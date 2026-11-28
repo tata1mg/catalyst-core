@@ -13,9 +13,11 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
 import { injectCacheKeyPlugin } from "./inject-cache-key-plugin.js"
 import { loadCustomViteConfig } from "./loadCustomViteConfig.js"
+import { isVite8 } from "./toolchain.js"
 
 export default defineConfig(async () => {
     const customViteConfig = await loadCustomViteConfig()
+    const vite8 = isVite8()
 
     return {
         ...baseConfig,
@@ -39,12 +41,12 @@ export default defineConfig(async () => {
             emptyOutDir: false,
             outDir: path.join(process.env.src_path, process.env.BUILD_OUTPUT_PATH || "build"),
             target: "es2022",
-            minify: "oxc",
+            minify: vite8 ? "oxc" : "esbuild",
             sourcemap: false,
             manifest: false,
             ssrManifest: false,
 
-            rolldownOptions: {
+            [vite8 ? "rolldownOptions" : "rollupOptions"]: {
                 // Advisory warnings about third-party code the app author
                 // cannot act on: a dependency's misplaced /*#__PURE__*/ comment
                 // and unused re-exports from our own entry. Genuine problems
@@ -76,7 +78,11 @@ export default defineConfig(async () => {
                     },
                     chunkFileNames: "server/assets/[name]-[hash].js",
                     assetFileNames: (assetInfo) => {
-                        const extType = (assetInfo.names?.[0] ?? assetInfo.name ?? "").split(".").pop()
+                        const extType = (
+                            vite8 ? (assetInfo.names?.[0] ?? assetInfo.name ?? "") : assetInfo.name
+                        )
+                            .split(".")
+                            .pop()
                         if (/png|jpe?g|svg|gif|tiff|bmp|ico/i.test(extType)) {
                             return "server/assets/images/[name]-[hash][extname]"
                         }
@@ -88,12 +94,16 @@ export default defineConfig(async () => {
                         }
                         return "server/assets/[name]-[hash][extname]"
                     },
-                    comments: { legal: false },
+                    // Vite 8 drops legal comments here; Vite 6 through esbuild below.
+                    ...(vite8 ? { comments: { legal: false } } : {}),
                 },
             },
 
             chunkSizeWarningLimit: 2000,
         },
+
+        // Optimization for production
+        ...(vite8 ? {} : { esbuild: { legalComments: "none" } }),
 
         // Production-specific define
         define: {

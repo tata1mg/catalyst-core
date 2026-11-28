@@ -2,6 +2,7 @@ import fs from "fs"
 import path from "path"
 import { createServer as createViteServer } from "vite"
 import { fileURLToPath } from "url"
+import { viteConfigLoaderOptions } from "../vite/toolchain.js"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -63,6 +64,7 @@ async function loadAppRoutes(appRoot) {
 
     const vite = await createViteServer({
         configFile: path.resolve(__dirname, "../vite/vite.config.js"),
+        ...viteConfigLoaderOptions(),
         root: appRoot,
         appType: "custom",
         logLevel: "error",

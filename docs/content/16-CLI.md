@@ -39,6 +39,36 @@ Through npm scripts, pass the option after `--`, for example `npm run build -- -
 
 `catalyst serve` is the exception to the formatted output. Once the production server is up, everything the app writes reaches stdout and stderr unchanged, so log shippers such as PM2, Docker or Datadog read the app's own lines.
 
+## Vite 8 (opt-in)
+
+`catalyst build`, `catalyst start` and `catalyst serve` run on Vite 6 by default. To run an app on Vite 8 (Rolldown and Oxc) instead, install the opt-in toolchain as a regular dependency, so it is present wherever the app is built:
+
+```bash
+npm install catalyst-core-vite8
+```
+
+Then add `--vite8` to the build and start scripts:
+
+```json title="package.json"
+{
+  "scripts": {
+    "start": "catalyst start --vite8",
+    "build": "catalyst build --vite8",
+    "serve": "catalyst serve"
+  }
+}
+```
+
+For a single run, pass the flag after `--`, for example `npm run build -- --vite8`. The flag works before or after the command, and `CATALYST_VITE=8` in the environment does the same. A `CATALYST_VITE` key in `config/config.json` is ignored.
+
+- Without the flag nothing changes, even with the package installed.
+- With the flag and without the package, the command stops and prints the install command before it touches the previous build.
+- To go back to Vite 6, remove the flag.
+
+`catalyst serve` runs a finished build, so it works without the flag whichever Vite built it. Leave the flag off `serve` so the production server does not need `catalyst-core-vite8`. With `--vite8`, `serve` loads the app's server files through Oxc instead of esbuild, and the package must be installed where the server runs.
+
+`buildApp` with `--vite8` starts its dev server on Vite 8. A dev server that is already running is reused as it is. Vite 8 keeps its dependency cache in `node_modules/.vite8`, apart from Vite 6's `node_modules/.vite`.
+
 ## Typical npm Scripts
 
 Most apps wrap the CLI in package scripts:

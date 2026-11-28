@@ -8,8 +8,57 @@ import { injectCacheKeyPlugin } from "./inject-cache-key-plugin.js"
 import { hoistImportsPlugin } from "./hoist-imports-plugin.js"
 import { scriptIntegrityPlugin } from "./script-integrity-plugin.js"
 import { loadCustomViteConfig } from "./loadCustomViteConfig.js"
+import { isVite8 } from "./toolchain.js"
 
-// Long-lived vendor chunks, highest priority first. Rolldown pulls each
+// Vite 6 (default): long-lived vendor chunks through Rollup's manualChunks.
+// Each manual chunk gets its own [hash] from chunkFileNames,
+// so a change in one group does not bust caches for the others.
+// Keep CSS out of manual chunks so cssCodeSplit works correctly.
+function manualChunks(id) {
+    if (/\.(css|scss|sass|less|styl)(\?.*)?$/.test(id)) {
+        return undefined
+    }
+    if (!/[\\/]node_modules[\\/]/.test(id)) {
+        return undefined
+    }
+    if (
+        /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(
+            id
+        )
+    ) {
+        return "vendor-react"
+    }
+    if (/[\\/]node_modules[\\/](react-router(?:-dom|-config)?|history)[\\/]/.test(id)) {
+        return "vendor-router"
+    }
+    if (/[\\/]node_modules[\\/]axios[\\/]/.test(id)) {
+        return "vendor-network"
+    }
+    if (/[\\/]node_modules[\\/]lottie[^\\/]*[\\/]/.test(id)) {
+        return "vendor-lottie"
+    }
+    if (
+        /[\\/]node_modules[\\/](react-google-recaptcha|react-async-script|react-dfp)[\\/]/.test(
+            id
+        )
+    ) {
+        return "vendor-ads"
+    }
+    if (
+        /[\\/]node_modules[\\/](react-loadable-visibility|react-detect-offline|normalize\.css)[\\/]/.test(
+            id
+        )
+    ) {
+        return "vendor-ui"
+    }
+    if (/[\\/]node_modules[\\/]catalyst-core[\\/]/.test(id)) {
+        return "app"
+    }
+    // Other node_modules → let Vite pack them with the chunks that use them.
+    return undefined
+}
+
+// Vite 8 (opt-in): long-lived vendor chunks, highest priority first. Rolldown pulls each
 // captured module's dependencies into the same group, and a higher-priority
 // group claims a module first. `app` (catalyst-core) must stay last: it
 // imports the app's routes (router/ClientRouter), so ranked any higher it
@@ -34,6 +83,7 @@ const isStyle = (id) => /\.(css|scss|sass|less|styl)(\?.*)?$/.test(id)
 
 const createClientConfig = async () => {
     const customViteConfig = await loadCustomViteConfig()
+    const vite8 = isVite8()
 
     return {
         ...baseConfig,
@@ -47,7 +97,8 @@ const createClientConfig = async () => {
                 publicPath: `${process.env.PUBLIC_STATIC_ASSET_URL}${process.env.PUBLIC_STATIC_ASSET_PATH}/client/assets/`,
             }),
             injectCacheKeyPlugin(),
-            hoistImportsPlugin(),
+            // Rolldown does not hoist transitive imports the way Rollup does.
+            ...(vite8 ? [hoistImportsPlugin()] : []),
             ...(customViteConfig?.clientPlugins || []),
             // Hashes the built JS. It waits for the other plugins' closeBundle hooks.
             scriptIntegrityPlugin(),
@@ -55,7 +106,7 @@ const createClientConfig = async () => {
 
         build: {
             target: "esnext",
-            minify: "oxc",
+            minify: vite8 ? "oxc" : "esbuild",
             sourcemap: false,
             manifest: true,
             ssrManifest: true,
@@ -69,7 +120,7 @@ const createClientConfig = async () => {
             // Since ALL CSS is served via external <link> tags (never inlined),
             // per-chunk CSS is fine — more files but each is small and cacheable.
 
-            rolldownOptions: {
+            [vite8 ? "rolldownOptions" : "rollupOptions"]: {
                 // Advisory warnings about third-party code the app author
                 // cannot act on: a dependency's misplaced /*#__PURE__*/ comment
                 // and unused re-exports from our own entry. Genuine problems
@@ -96,7 +147,7 @@ const createClientConfig = async () => {
                     },
                     chunkFileNames: "client/assets/[name]-[hash].js",
                     assetFileNames: (assetInfo) => {
-                        const extType = (assetInfo.names?.[0] ?? assetInfo.name ?? "").split(".").pop()
+                        const extType = (vite8 ? (assetInfo.names?.[0] ?? assetInfo.name ?? "") : assetInfo.name).split(".").pop()
                         if (/png|jpe?g|svg|gif|tiff|bmp|ico/i.test(extType)) {
                             return "client/assets/images/[name]-[hash][extname]"
                         }
@@ -109,22 +160,28 @@ const createClientConfig = async () => {
                         return "client/assets/[name]-[hash][extname]"
                     },
 
-                    // Each group gets its own [hash] from chunkFileNames,
-                    // so a change in one group does not bust caches for the others.
-                    codeSplitting: {
-                        groups: chunkGroups.map(([name, pattern], index) => ({
-                            name,
-                            priority: chunkGroups.length - index,
-                            test: (id) => !isStyle(id) && pattern.test(id),
-                        })),
-                    },
-                    comments: { legal: false },
+                    ...(vite8
+                        ? {
+                              // Each group gets its own [hash] from chunkFileNames,
+                              // so a change in one group does not bust caches for the others.
+                              codeSplitting: {
+                                  groups: chunkGroups.map(([name, pattern], index) => ({
+                                      name,
+                                      priority: chunkGroups.length - index,
+                                      test: (id) => !isStyle(id) && pattern.test(id),
+                                  })),
+                              },
+                              comments: { legal: false },
+                          }
+                        : { manualChunks }),
                 },
             },
 
             modulePreload: false,
             chunkSizeWarningLimit: 2000,
         },
+        // Vite 8 drops legal comments through output.comments above.
+        ...(vite8 ? {} : { esbuild: { legalComments: "none" } }),
 
         define: {
             ...getClientEnvVariables(),

@@ -27,7 +27,7 @@ beforeAll(() => {
     ]) {
         fs.writeFileSync(
             path.join(root, "dist", "native", `${name}.js`),
-            `console.log(JSON.stringify({ script: ${JSON.stringify(name)}, args: process.argv.slice(2) }))\n`
+            `console.log(JSON.stringify({ script: ${JSON.stringify(name)}, args: process.argv.slice(2), vite: process.env.CATALYST_VITE }))\n`
         )
     }
 })
@@ -65,6 +65,15 @@ describe("native build flags", () => {
     it("keeps flags given before the command away from node", () => {
         expect(run(["--release", "buildApp:android", "--verbose"])).toEqual([
             { script: "buildAppAndroid", args: ["--release", "--verbose"] },
+        ])
+    })
+
+    it("forwards --vite8 wherever it appears and sets CATALYST_VITE=8 for child processes", () => {
+        expect(run(["--vite8", "buildApp:android"])).toEqual([
+            { script: "buildAppAndroid", args: ["--vite8"], vite: "8" },
+        ])
+        expect(run(["buildApp:ios", "--device", "--vite8"])).toEqual([
+            { script: "buildAppIos", args: ["--device", "--vite8"], vite: "8" },
         ])
     })
 
