@@ -50,10 +50,12 @@ const VITE_ERROR_PATTERNS = [
     /\[(?:vite|plugin)[^\]]*\]\s*(?<message>Could not (?:load|resolve)[^:]*)(?::.*)?$/i,
     // Failed to resolve import "x" from "y"
     /^(?<message>Failed to resolve (?:import|entry)[^.]*)\.?$/i,
+    // file.js:12:3: error: message   (esbuild transform failures)
+    /^(?<file>[^\s:][^:]*):(?<line>\d+):(?<column>\d+):\s*ERROR:\s*(?<message>.+)$/i,
     // Bare "error during build:" is a header, not a message -- see NOISE.
 ]
 
-// Rolldown (Vite 8) diagnostics: "[CODE] message", with the location on a
+// Rolldown (opt-in Vite 8, `bundler: "rolldown"`) diagnostics: "[CODE] message", with the location on a
 // later code-frame line:
 //
 //     [PARSE_ERROR] Unexpected token
@@ -72,9 +74,12 @@ const MAX_ERRORS = 5
 
 /**
  * @param {string} output - everything the build printed
+ * @param {object} [options]
+ * @param {"native"|"vite"} [options.toolchain]
+ * @param {"rollup"|"rolldown"} [options.bundler] - "rolldown" for an opt-in Vite 8 build
  * @returns {Array<{file?: string, line?: number, column?: number, message: string}>}
  */
-function extractBuildErrors(output, { toolchain = "native" } = {}) {
+function extractBuildErrors(output, { toolchain = "native", bundler = "rollup" } = {}) {
     if (!output) return []
 
     const patterns = toolchain === "vite" ? VITE_ERROR_PATTERNS : ERROR_PATTERNS
@@ -94,7 +99,7 @@ function extractBuildErrors(output, { toolchain = "native" } = {}) {
         if (!line.trim()) continue
         if (NOISE.some((pattern) => pattern.test(line.trim()))) continue
 
-        if (toolchain === "vite") {
+        if (toolchain === "vite" && bundler === "rolldown") {
             const frame = viteFailed && ROLLDOWN_FRAME.exec(line.trim())
             if (frame) {
                 if (awaitingFrame) {

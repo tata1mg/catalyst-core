@@ -1,6 +1,7 @@
 import path from "path"
 import { spawn } from "child_process"
 import { arrayToObject, loaderImportArg, resolveOutputMode } from "./scriptUtils.js"
+import { resolveViteToolchainOrExit, TOOLCHAIN_ENV_KEYS } from "../vite/toolchain.js"
 import { runStaticPreflightOrExit } from "./preflight.js"
 import { fileURLToPath } from "url"
 import { dirname } from "path"
@@ -34,6 +35,8 @@ async function start() {
     const commandLineArguments = process.argv.slice(2)
     const argumentsObject = arrayToObject(commandLineArguments)
     const outputMode = resolveOutputMode(process.argv)
+    // Vite 6 unless --vite8 opts this run into Vite 8.
+    const vite = resolveViteToolchainOrExit(process.argv)
     const dirname = path.resolve(__dirname, "../../")
 
     // Read package.json
@@ -74,12 +77,14 @@ async function start() {
                 APPLICATION: name || "catalyst_app",
                 CATALYST_OUTPUT_MODE: outputMode,
                 ...argumentsObject,
+                ...vite.env,
                 filterKeys: JSON.stringify([
                     "CATALYST_WRAPPED",
                     "src_path",
                     "NODE_ENV",
                     "APPLICATION",
                     ...Object.keys(argumentsObject),
+                    ...TOOLCHAIN_ENV_KEYS,
                 ]),
             },
         }

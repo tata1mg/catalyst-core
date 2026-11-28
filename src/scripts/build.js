@@ -8,6 +8,11 @@ import { gzipSync } from "zlib"
 import { createRequire } from "module"
 import { getDocUrl, ERROR_CODES } from "../errors/index.js"
 import { runStaticPreflightOrExit, writeBuildInfo } from "./preflight.js"
+import {
+    viteBinPath as toolchainViteBinPath,
+    resolveViteToolchainOrExit,
+    TOOLCHAIN_ENV_KEYS,
+} from "../vite/toolchain.js"
 
 // Fail fast on a misconfigured app (missing/invalid config.json, package.json,
 // or moduleAliases) with a coded, doc-linked error — must run before the raw
@@ -124,7 +129,7 @@ function fencedTail(output, lines = 8) {
         : ""
 }
 
-function reportBundleFailures(failures, cwd, mode = "default") {
+function reportBundleFailures(failures, cwd, mode = "default", bundler = "rollup") {
     // Every bundle failure is the registry's upstream wrapper: its code and
     // docs head each block, as they did before the extracted-error view.
     const code = ERROR_CODES.BUNDLE_UPSTREAM_ERROR
@@ -133,7 +138,7 @@ function reportBundleFailures(failures, cwd, mode = "default") {
     const unrecognised = []
 
     for (const failure of failures) {
-        const found = extractBuildErrors(failure.output, { toolchain: "vite" })
+        const found = extractBuildErrors(failure.output, { toolchain: "vite", bundler })
         if (found.length === 0) {
             unrecognised.push(failure)
             continue
@@ -177,8 +182,9 @@ function reportBundleFailures(failures, cwd, mode = "default") {
                 // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - cause.file is a build-tool diagnostic path, only used to display a location.
                 file: cause.file ? path.resolve(cwd, cause.file.replace(/^(\.\.\/)+/, "")) : undefined,
                 line: cause.line,
-                // Rolldown code frames report 1-based columns, as the caret expects.
-                column: cause.column,
+                // esbuild reports columns 0-based; the frame's caret is 1-based.
+                // Rolldown (opt-in Vite 8) code frames are already 1-based.
+                column: cause.column != null ? cause.column + (bundler === "rolldown" ? 0 : 1) : undefined,
                 hint: hintFor(cause.message)?.hint,
                 docs,
                 cwd,
@@ -265,12 +271,15 @@ async function build() {
     const argumentsObject = arrayToObject(commandLineArguments)
     const outputMode = resolveOutputMode(process.argv)
     const dirname = path.resolve(__dirname, "../../")
+    // Vite 6 unless --vite8 opts this build into Vite 8.
+    const vite = resolveViteToolchainOrExit(process.argv)
+    const bundler = vite.major === 8 ? "rolldown" : "rollup"
 
     // Read package.json
     const packageJson = JSON.parse(readFileSync(path.join(process.env.PWD, "package.json"), "utf-8"))
     const { name } = packageJson
 
-    process.stdout.write(header("catalyst build", "production"))
+    process.stdout.write(header("catalyst build", vite.major === 8 ? "production, vite 8" : "production"))
 
     const buildOutputPath = path.join(process.env.PWD, configJSON.BUILD_OUTPUT_PATH || "build")
     if (existsSync(buildOutputPath)) {
@@ -292,17 +301,35 @@ async function build() {
         NODE_OPTIONS: `--import ${loaderImportArg(loaderPath)}`,
         CATALYST_OUTPUT_MODE: outputMode,
         ...argumentsObject,
+        ...vite.env,
         filterKeys: JSON.stringify([
             "src_path",
             "NODE_ENV",
             "VITE_BUILD_MODE",
             "APPLICATION",
             ...Object.keys(argumentsObject),
+            ...TOOLCHAIN_ENV_KEYS,
         ]),
     }
 
-    const serverBuildArgs = [viteBinPath, "build", "--config", "./dist/vite/vite.config.server.js", "--ssr"]
-    const clientBuildArgs = [viteBinPath, "build", "--config", "./dist/vite/vite.config.client.js"]
+    const viteBin = vite.major === 8 ? toolchainViteBinPath(vite.env) : viteBinPath
+    // Vite 8 imports the config files natively (see viteConfigLoaderOptions in toolchain.js).
+    const configLoaderArgs = vite.major === 8 ? ["--configLoader", "native"] : []
+    const serverBuildArgs = [
+        viteBin,
+        "build",
+        "--config",
+        "./dist/vite/vite.config.server.js",
+        "--ssr",
+        ...configLoaderArgs,
+    ]
+    const clientBuildArgs = [
+        viteBin,
+        "build",
+        "--config",
+        "./dist/vite/vite.config.client.js",
+        ...configLoaderArgs,
+    ]
     const spawnBase = { cwd: dirname }
 
     // A live row while the bundles build: a large app takes tens of seconds
@@ -331,7 +358,7 @@ async function build() {
 
     if (failures.length > 0) {
         bundling.stop("fail", "Build failed")
-        process.stderr.write(reportBundleFailures(failures, process.env.PWD, outputMode))
+        process.stderr.write(reportBundleFailures(failures, process.env.PWD, outputMode, bundler))
         // --verbose/--debug add the registry code and the bundler's full
         // output under the extracted errors.
         if (outputMode !== "default") {
@@ -354,7 +381,7 @@ async function build() {
     // chunk) vanished silently. Surface them under the step that produced them.
     const warnings = results
         .filter((result) => result.status === "fulfilled")
-        .flatMap((result) => bundleWarnings(result.value.output, result.value.label))
+        .flatMap((result) => bundleWarnings(result.value.output, result.value.label, { bundler }))
 
     bundling.stop("done", "Built client and server bundles")
     // Warnings belong to the step that produced them, beneath it.

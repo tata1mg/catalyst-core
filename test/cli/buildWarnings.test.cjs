@@ -56,7 +56,7 @@ test("reports each distinct warning once", () => {
     assert.equal(bundleWarnings(output, "client").length, 2)
 })
 
-test("keeps Rolldown warnings and skips its plugin timing report", () => {
+test("keeps Rolldown warnings and skips its plugin timing report (opt-in Vite 8)", () => {
     // Shapes from a real Vite 8.3.8 client build (code frames trimmed).
     const output = [
         "[EVAL] Use of direct `eval` function is strongly discouraged as it poses security risks and may cause issues with minification.",
@@ -67,10 +67,15 @@ test("keeps Rolldown warnings and skips its plugin timing report", () => {
         "  - plugin route-manifest-plugin closeBundle (12%, 1.5s, 1 call)",
     ].join("\n")
 
-    assert.deepEqual(bundleWarnings(output, "client"), [
+    assert.deepEqual(bundleWarnings(output, "client", { bundler: "rolldown" }), [
         "client [EVAL] Use of direct `eval` function is strongly discouraged as it poses security risks and may cause issues with minification.",
         "client [INEFFECTIVE_DYNAMIC_IMPORT] src/a.js is dynamically imported by src/b.js but also statically imported by src/c.js, dynamic import will not move module into another chunk.",
     ])
+})
+
+test("ignores Rolldown-shaped lines on the default Vite 6 toolchain", () => {
+    const output = "[EVAL] Use of direct `eval` function is strongly discouraged.\n(!) Circular dependency"
+    assert.deepEqual(bundleWarnings(output, "client"), ["client Circular dependency"])
 })
 
 test("returns nothing for empty or missing output", () => {
