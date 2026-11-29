@@ -9,6 +9,7 @@ import {
     isVite8,
     requireFromVite,
     resolveViteMajor,
+    resolveViteToolchainOrExit,
     TOOLCHAIN_ENV_KEYS,
     viteBinPath,
     viteConfigLoaderOptions,
@@ -85,6 +86,20 @@ describe("viteToolchainEnv", () => {
         } finally {
             fs.rmSync(dir, { recursive: true, force: true })
         }
+    })
+})
+
+describe("resolveViteToolchainOrExit", () => {
+    it("returns the major version and the children's env for the command line", () => {
+        // In this monorepo catalyst-core-vite8 is installed next to catalyst-core.
+        expect(resolveViteToolchainOrExit(["node", "build.js"], { PWD: catalystRoot })).toEqual({
+            major: 6,
+            env: { CATALYST_VITE_FROM: catalystRoot },
+        })
+        expect(resolveViteToolchainOrExit(["node", "build.js", "--vite8"], { PWD: catalystRoot })).toEqual({
+            major: 8,
+            env: { CATALYST_VITE: "8", CATALYST_VITE_FROM: vite8Dir },
+        })
     })
 })
 
