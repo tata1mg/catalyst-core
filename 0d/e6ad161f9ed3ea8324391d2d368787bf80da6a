@@ -1,0 +1,39 @@
+packages/catalyst-core/README.md
+  s_f4494d094e3781::t_d5db1cbd7f2bad 17
+docs/scripts/smoke-seo.mjs
+  s_f4494d094e3781::t_b8623589f8a6ce 1-53
+docs/package.json
+  s_f4494d094e3781::t_d8cb7dfa93eeb5 8
+.github/workflows/node.js.yml
+  s_f4494d094e3781::t_b8623589f8a6ce 1557-1563,1599-1601
+README.md
+  s_f4494d094e3781::t_d5db1cbd7f2bad 35-37
+docs/server/server.js
+  s_f4494d094e3781::t_6a43314000ebc2 4,83-88
+docs/src/js/routes/index.js
+  s_f4494d094e3781::t_d5db1cbd7f2bad 93
+docs/scripts/check-sitemap.test.mjs
+  s_f4494d094e3781::t_4d286fd49282f4 1-45
+.github/ISSUE_TEMPLATE/documentation.yml
+  s_f4494d094e3781::t_d5db1cbd7f2bad 25
+docs/server/legacyRedirects.test.js
+  s_f4494d094e3781::t_4d286fd49282f4 1-79
+docs/server/legacyRedirects.js
+  s_f4494d094e3781::t_6a43314000ebc2 1-59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0de6ad161f9ed3ea8324391d2d368787bf80da6a",
+  "prompts": {},
+  "sessions": {
+    "s_f4494d094e3781": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "63b0f26a-9f84-4441-8572-54e268c3208e",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
