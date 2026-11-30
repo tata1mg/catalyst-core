@@ -365,4 +365,19 @@ Landing.setMetaData = () => [
         name="description"
         content="Build cross-platform applications with native device capabilities, server-side rendering, and blazing-fast performance from a single React codebase."
     />,
+    // Ties the site to its other official profiles so search engines can
+    // connect them. Only profiles the project owns belong here.
+    <script key="ld-json" type="application/ld+json">
+        {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "Catalyst",
+            url: "https://catalyst.1mg.com",
+            sameAs: [
+                "https://x.com/shipcatalyst",
+                "https://github.com/tata1mg/catalyst-core",
+                "https://www.npmjs.com/package/catalyst-core",
+            ],
+        })}
+    </script>,
 ]
