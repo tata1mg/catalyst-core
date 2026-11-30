@@ -1,0 +1,29 @@
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/00-introduction.md"
+  s_f4494d094e3781::t_feb8668f437b69 2
+docs/server/legacyRedirects.js
+  s_f4494d094e3781::t_feb8668f437b69 32-34,36-39,43-49
+docs/scripts/check-page-metadata.test.mjs
+  s_f4494d094e3781::t_feb8668f437b69 42-44
+docs/scripts/check-sitemap.test.mjs
+  s_f4494d094e3781::t_feb8668f437b69 23-26
+docs/scripts/smoke-seo.mjs
+  s_f4494d094e3781::t_feb8668f437b69 13-15
+docs/server/legacyRedirects.test.js
+  s_f4494d094e3781::t_b40692df719c81 30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7418391055244785bc02560deb06b9847e1192eb",
+  "prompts": {},
+  "sessions": {
+    "s_f4494d094e3781": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "63b0f26a-9f84-4441-8572-54e268c3208e",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
