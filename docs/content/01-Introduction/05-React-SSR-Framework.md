@@ -47,7 +47,7 @@ Catalyst fits teams that:
 - already build in React and want to keep the web as the source of truth
 - prefer one deployment model for web and native
 
-It is a weaker fit if you need a fully native UI built from platform components, or an app that runs entirely without a server. For those cases see [Catalyst vs Expo and React Native](/content/Introduction/catalyst-vs-expo-react-native).
+It is a weaker fit if you need a fully native UI built from platform components, or an app that runs entirely without a server.
 
 ## Where to start
 
