@@ -1554,6 +1554,13 @@ jobs:
                   npm run docs:build
                   npm --prefix docs run docs:check-links -- --strict
 
+            # Sitemap/redirect/metadata unit tests: the sitemap must only list
+            # canonical, encoded, slash-less URLs; legacy /public_docs URLs
+            # must redirect in one hop; every page needs a usable title and
+            # description. (Search Console flagged 174 pages not indexed.)
+            - name: SEO tests (sitemap, redirects, page metadata)
+              run: npm --prefix docs test
+
             # `docs:build` alone cannot catch a server-render failure: the docs
             # app renders WebMcpProvider, and a production-only duplicate
             # router context (issue #550) built fine and then returned 500 on
@@ -1589,6 +1596,9 @@ jobs:
                           status=1
                       fi
                   done
+                  # Every sitemap URL must be a direct 200, and legacy
+                  # /public_docs URLs must resolve in a single 301.
+                  node scripts/smoke-seo.mjs http://localhost:3005 || status=1
                   if [ "$status" != "0" ]; then
                       echo "--- server log ---"
                       cat /tmp/docs-serve.log
