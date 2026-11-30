@@ -19,7 +19,9 @@ const probe = async (url) => {
     return res
 }
 
-const sitemap = await (await get(`${base}/sitemap.xml`)).text()
+const sitemapRes = await get(`${base}/sitemap.xml`)
+if (sitemapRes.status !== 200) fail(`sitemap.xml -> ${sitemapRes.status}, want 200`)
+const sitemap = await sitemapRes.text()
 const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1])
 if (locs.length === 0) fail('sitemap.xml has no <loc> entries')
 

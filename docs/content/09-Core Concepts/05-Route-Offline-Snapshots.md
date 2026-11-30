@@ -55,6 +55,8 @@ Catalyst production builds generate Catalyst-owned offline runtime files at the 
 - `catalyst-offline-manifest.json`
 - `catalyst-sw.js`
 
+(Both are skipped when `OFFLINE_SNAPSHOTS_ENABLE` is `false`; see the `OFFLINE_SNAPSHOTS_ENABLE` note below.)
+
 If the app provides `public/offline.html`, Catalyst copies it to `<BUILD_OUTPUT_PATH>/offline.html` and
 uses it as the fallback when an eligible route has not been visited online yet.
 

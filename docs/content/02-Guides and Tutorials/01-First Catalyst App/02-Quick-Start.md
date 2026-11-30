@@ -367,7 +367,12 @@ Use `serverFetcher` for data needed in the initial HTML, and `clientFetcher` for
 after hydration. This keeps the server response small without leaving the page empty:
 ```javascript
 Home.serverFetcher = async () => ({ listing: await fetchListing() });
-Home.clientFetcher = async () => ({ recommendations: await fetchRecommendations() });
+Home.clientFetcher = async () => ({
+  // Return the same fields the page reads (Step 5 returns `{ user }`), so client-side
+  // navigation to Home still has its data.
+  user: await fetchUser(),
+  recommendations: await fetchRecommendations(),
+});
 ```
 
 ---

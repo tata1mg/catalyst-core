@@ -13,7 +13,7 @@ Catalyst asset caching works differently on the web and in universal apps. On th
 
 The Catalyst Vite build produces hashed client assets and an SSR renderer. For web delivery:
 
-- serve emitted assets from `build/client/`
+- serve emitted assets from `build/client/` (Catalyst 0.2.x webpack apps emit to `build/public/` instead, see the deployment guide)
 - use a correct `PUBLIC_STATIC_ASSET_URL`
 - let immutable hashed assets benefit from long-lived CDN caching
 

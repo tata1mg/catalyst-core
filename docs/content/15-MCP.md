@@ -26,6 +26,8 @@ Accepting installs the MCP server's dependencies and prints the entry to add to 
 
 For an existing project, run `npx create-catalyst-app@latest catalyst-mcp` from the project root to set up the server there.
 
+The tools default `project_path` to the server's working directory. Some MCP clients, Claude Desktop for example, start servers from their own directory and not your project, so pass `project_path` explicitly in the tool call or set the client's working directory (`cwd`) to the project if it supports that.
+
 ## What The Generated Server Does
 
 The `mcp_v2/mcp.js` entrypoint exposes Catalyst project context to MCP-compatible tools. In practice, this gives AI clients a better understanding of:

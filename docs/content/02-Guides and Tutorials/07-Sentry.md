@@ -54,7 +54,7 @@ Add a `SENTRY_CONFIG` key to `config/config.json`. Catalyst reads it on both ser
 }
 ```
 
-`dsn` is required, or `init()` skips setup with a warning. `tracesSampleRate` defaults to `1.0`. Everything in `clientOptions` or `serverOptions` is passed straight to `Sentry.init` on that side, so put `environment`, `release` and other Sentry options there. Listing `SENTRY_CONFIG` in `CLIENT_ENV_VARIABLES` makes it, including the DSN, available to the browser.
+`dsn` is required, or `init()` skips setup with a warning. `tracesSampleRate` defaults to `1.0`. Everything in `clientOptions` or `serverOptions` is passed straight to `Sentry.init` on that side, so put `environment`, `release` and other Sentry options there. Listing `SENTRY_CONFIG` in `CLIENT_ENV_VARIABLES` makes the whole object available to the browser, including `serverOptions`. The DSN is safe to expose, but never put secrets in it, such as auth headers for a custom server transport or tokens. Keep those in server-only environment variables and read them in your server code.
 
 ## Initialization
 

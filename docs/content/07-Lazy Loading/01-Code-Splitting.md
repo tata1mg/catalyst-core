@@ -73,5 +73,5 @@ upgrade to `1.x`. Do not install `@loadable/component` in a `1.x` application.
 
 1. Split route-level components before small leaf components.
 2. Keep SSR enabled for above-the-fold and SEO-critical content.
-3. Use `ssr: false` for browser-only components and provide a hydration-stable fallback.
+3. Use `ssr: false` for browser-only components and provide a hydration-stable fallback. Known search-engine bots are still server-rendered (`ssr: false` is overridden for them), so keep module scope free of `window` or `document` access. If the import throws on the server, `split()` logs a warning and renders the fallback instead of the component.
 4. Use meaningful loading skeletons that match the final component dimensions.
