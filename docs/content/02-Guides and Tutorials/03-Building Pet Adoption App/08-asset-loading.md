@@ -29,10 +29,11 @@ Add your logo image (e.g., `dog-logo.png`) to this directory.
 Update `server/server.js` to serve static files:
 
 ```javascript title="server/server.js"
-const express = require("express");
-const path = require("path");
+import express from "express";
+import path from "path";
 
 export function addMiddlewares(app) {
+  // ...keep the middlewares the template already registers, then add:
   app.use("/assets", express.static(path.join(__dirname, "../src/static/images")));
 }
 ```

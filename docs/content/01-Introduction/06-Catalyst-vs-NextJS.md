@@ -37,7 +37,7 @@ The page reads the result with `useCurrentRouteData`, which also exposes `isFetc
 
 ## Server model
 
-Catalyst runs on an Express-based Node server (Node 22.12 or newer) and builds with Vite. You can add Express middleware ([Adding Express Middlewares](/content/Guides%20and%20Tutorials/adding-express-middlewares)) and export lifecycle hooks from `server/index.js`, such as `preServerInit` and `onRouteMatch` ([SSR Lifecycle](/content/API%20Reference/ssr-lifecycle)). HTML is streamed using React streaming SSR.
+Catalyst runs on an Express-based Node server (Node 22.12 or newer) and builds with Vite. You can add Express middleware ([Adding Express Middlewares](/content/Guides%20and%20Tutorials/adding-express-middlewares)) and export lifecycle hooks from `server/index.js`, such as `onRouteMatch` and `onRenderError` ([SSR Lifecycle](/content/API%20Reference/ssr-lifecycle)). HTML is streamed using React streaming SSR.
 
 ## Where Catalyst differs most: native apps
 

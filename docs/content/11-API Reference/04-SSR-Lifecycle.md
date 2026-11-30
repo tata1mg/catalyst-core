@@ -18,6 +18,7 @@ The hooks are listed in the order Catalyst calls them.
 | Hook | When it runs | Receives |
 |------|--------------|----------|
 | `preServerInit` | Once, before the server starts, in dev and production | nothing |
+| `onServerError` | When the server fails to bind its port, just before the process exits | nothing |
 | `onRouteMatch` | On each page request, after the URL is matched to your routes | `{ req, res, matches, store }` |
 | `onAppServerSideSuccess` | After `App.serverSideFunction` resolves | `{ req, res, store }` |
 | `onAppServerSideError` | After `App.serverSideFunction` throws | `{ req, res, store, error }` |
@@ -65,7 +66,7 @@ If a request hook sends a response, for example with `res.redirect()` or `res.st
 
 ## Errors
 
-`onServerError` is also read from `server/index.js`, but it is not called at the moment. Catalyst calls it only when Express passes an error to the `listen` callback, and Express 4 never does. When the port is taken, Catalyst prints its own error and exits.
+`onServerError` is also read from `server/index.js`. When the HTTP server emits an `error` while binding (for example, the port is already in use), Catalyst prints a diagnostic, calls `onServerError` with no arguments, and then exits with code 1. Use it for last-moment cleanup or alerting; it cannot keep the server running.
 
 `onFetcherError` runs when loading the route's data or preparing the page (its metadata and assets) fails during SSR. The page still renders, with the error's `status_code` when the fetcher returned one, and 404 otherwise. When `App.serverSideFunction` throws, the page also still renders, using the error's `status_code` if it has one.
 

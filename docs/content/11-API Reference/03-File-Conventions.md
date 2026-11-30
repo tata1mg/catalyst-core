@@ -74,17 +74,21 @@ Three checks are wired:
 Catalyst uses a central route definition file instead of file-based routing.
 
 ```javascript title="src/js/routes/index.js"
-import HomePage from "@pages/HomePage";
-import ProductPage from "@pages/ProductPage";
+import { split } from "catalyst-core";
+
+// split() lets Catalyst run the page's serverFetcher, clientFetcher and setMetaData.
+const Home = split(() => import("@containers/Home/Home"));
+const Product = split(() => import("@containers/Product/Product"));
 
 const routes = [
   {
     path: "/",
-    element: <HomePage />,
+    end: true,
+    component: Home,
   },
   {
     path: "/product/:id",
-    element: <ProductPage />,
+    component: Product,
   },
 ];
 
@@ -96,10 +100,13 @@ Common route properties:
 | Property | Purpose |
 |----------|---------|
 | `path` | URL pattern |
-| `element` | React element to render |
+| `component` | Page component, wrapped in `split()` so its fetchers and `setMetaData` are picked up |
+| `end` | Match the path exactly |
+| `index` | Marks an index route |
 | `children` | Nested routes |
-| `data` or route fetchers | Route-level data loading, depending on the app setup |
-| `preload` | Optional preloading behavior |
+| `offline` | Set `true` to snapshot the route's SSR HTML for offline use |
+
+Data loading is not a route property. Define `serverFetcher` and `clientFetcher` on the page component itself.
 
 ## Route Components
 
@@ -139,6 +146,7 @@ Typical responsibilities:
 Export lifecycle hooks used by the SSR server as named exports:
 
 - `preServerInit`
+- `onServerError`
 - `onRouteMatch`
 - `onAppServerSideSuccess` and `onAppServerSideError`
 - `onFetcherSuccess` and `onFetcherError`

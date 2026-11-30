@@ -14,9 +14,9 @@ Let's create a breed detail page and add client-side navigation.
 
 ## Create the Detail Page
 
-Create `src/js/pages/BreedDetails/BreedDetails.js`:
+Create `src/js/containers/BreedDetails/BreedDetails.js`:
 
-```jsx title="src/js/pages/BreedDetails/BreedDetails.js"
+```jsx title="src/js/containers/BreedDetails/BreedDetails.js"
 import React from "react";
 import { useCurrentRouteData } from "catalyst-core";
 import { useParams, Link } from "react-router";
@@ -65,8 +65,10 @@ export default BreedDetails;
 Update `src/js/routes/index.js`:
 
 ```jsx title="src/js/routes/index.js"
-import Home from "../pages/Home/Home";
-import BreedDetails from "../pages/BreedDetails/BreedDetails";
+import { split } from "catalyst-core";
+
+const Home = split(() => import("../containers/Home/Home"));
+const BreedDetails = split(() => import("../containers/BreedDetails/BreedDetails"));
 
 const routes = [
   {
@@ -87,9 +89,9 @@ export default routes;
 
 ## Add Links to Home Page
 
-Update `src/js/pages/Home/Home.js` to include navigation links:
+Update `src/js/containers/Home/Home.js` to include navigation links:
 
-```jsx title="src/js/pages/Home/Home.js"
+```jsx title="src/js/containers/Home/Home.js"
 import React from "react";
 import { useCurrentRouteData } from "catalyst-core";
 import { Link } from "react-router";
@@ -149,6 +151,6 @@ export default Home;
 
 ## Test Navigation
 
-Click on a breed card. Notice the page does a **full reload** instead of a smooth transition.
+Click on a breed card. Without a `clientFetcher`, client-side navigation has no way to fetch the new page's data in the browser.
 
-This is because we're missing a `clientFetcher`. We'll fix this in the next step.
+We'll fix this in the next step.

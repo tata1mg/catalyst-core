@@ -14,21 +14,21 @@ Load JavaScript only when needed to improve performance.
 
 ## Route-Based Code Splitting
 
-This tutorial targets Catalyst `0.3.x`. Use `split()` to lazy-load page components:
+The routes have used `split()` since step 2. Use `split()` to lazy-load page components:
 
 ```jsx title="src/js/routes/index.js"
 import { split } from "catalyst-core";
-import MainLayout from "../layouts/MainLayout/MainLayout";
+import MainLayout from "../containers/MainLayout/MainLayout";
 
-const Home = split(() => import("../pages/Home/Home"), {
+const Home = split(() => import("../containers/Home/Home"), {
   ssr: true,
 });
 
-const BreedDetails = split(() => import("../pages/BreedDetails/BreedDetails"), {
+const BreedDetails = split(() => import("../containers/BreedDetails/BreedDetails"), {
   ssr: true,
 });
 
-const About = split(() => import("../pages/About/About"), {
+const About = split(() => import("../containers/About/About"), {
   ssr: false,
   fallback: <div>Loading...</div>,
 });

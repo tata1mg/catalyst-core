@@ -20,9 +20,9 @@ Let's fetch real data from the [Dog API](https://dog.ceo/dog-api/) using `server
 
 ## Update the Home Component
 
-Replace `src/js/pages/Home/Home.js`:
+Replace `src/js/containers/Home/Home.js`:
 
-```jsx title="src/js/pages/Home/Home.js"
+```jsx title="src/js/containers/Home/Home.js"
 import React from "react";
 import { useCurrentRouteData } from "catalyst-core";
 

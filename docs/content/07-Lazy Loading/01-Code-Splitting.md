@@ -7,21 +7,21 @@ description: "Split code in Catalyst with the Vite-aware split() function, contr
 
 # Code Splitting
 
-## Catalyst 0.3.x+
+## Catalyst 1.x
 
 Use `split()` from `catalyst-core` for Vite-aware code splitting that works with Catalyst SSR and
 client hydration.
 
 ```jsx title="src/js/routes/index.js"
 import { split } from "catalyst-core"
-import HomeFallback from "@Fallback/HomeFallback/HomeFallback.js"
+import HomeFallback from "@containers/Home/HomeFallback"
 
-const Home = split(() => import("@pages/Home/Home.js"), {
+const Home = split(() => import("@containers/Home/Home"), {
     ssr: true,
     fallback: <HomeFallback />,
 })
 
-const Chart = split(() => import("@components/Chart/Chart.js"), {
+const Chart = split(() => import("@containers/Chart/Chart"), {
     ssr: false,
     fallback: <div>Loading chart...</div>,
 })
@@ -33,22 +33,32 @@ The client entry must wait for split modules used by SSR before hydrating:
 import { hydrationReady } from "catalyst-core"
 import { RouterProvider } from "react-router/dom"
 import { hydrateRoot } from "react-dom/client"
+import clientRouter from "catalyst-core/router/ClientRouter"
 
 window.addEventListener("load", () => {
     hydrationReady().then(() => {
+        const router = clientRouter({ routerInitialState: window.__ROUTER_INITIAL_DATA__ })
         hydrateRoot(document.getElementById("app"), <RouterProvider router={router} />)
     })
 })
 ```
 
-### Options
+### Arguments and options
 
-| Option | Type | Description |
+`split(importFn, options, rootOptions, cacheKey)`
+
+| Argument | Type | Description |
 | --- | --- | --- |
-| `ssr` | boolean | Render on the server. Defaults to `true`. |
-| `fallback` | ReactNode | Content rendered while the split module loads. |
-| `rootOptions` | object | Intersection observer options for visibility-based loading. |
-| `onVisible` | function | Called when a visibility-loaded split component becomes visible. |
+| `options.ssr` | boolean | Render on the server. Defaults to `true`. Always rendered on the server for known search-engine bots. |
+| `options.fallback` | ReactNode | Content rendered while the split module loads. |
+| `rootOptions` (3rd argument) | object | `IntersectionObserver` options for visibility-based loading of client-only (`ssr: false`) components. |
+| `cacheKey` (4th argument) | string | Optional key used for SSR asset tracking. |
+
+`onVisible` is not an option. It is a prop you pass to the rendered split component, and it is called when the component becomes visible:
+
+```jsx
+<Chart onVisible={() => console.log("chart in view")} />
+```
 
 Route components keep their `serverFetcher`, `clientFetcher`, and `setMetaData` statics when wrapped
 with `split()`.
@@ -57,7 +67,7 @@ with `split()`.
 
 Catalyst `0.2.x` uses `@loadable/component` and `loadableReady()`. Keep that implementation while
 the application remains on `0.2.x`; replace it with `split()` and `hydrationReady()` as part of the
-`0.3.x` migration. Do not install `@loadable/component` in a `0.3.x` application.
+upgrade to `1.x`. Do not install `@loadable/component` in a `1.x` application.
 
 ## Best Practices
 

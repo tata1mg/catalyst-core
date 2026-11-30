@@ -110,9 +110,9 @@ import "@css/base/pet-styles.css";
 
 ## Update Home Component
 
-Apply the new classes to `src/js/pages/Home/Home.js`:
+Apply the new classes to `src/js/containers/Home/Home.js`:
 
-```jsx title="src/js/pages/Home/Home.js"
+```jsx title="src/js/containers/Home/Home.js"
 import React from "react";
 import { useCurrentRouteData } from "catalyst-core";
 import { Link } from "react-router";
@@ -159,9 +159,9 @@ export default Home;
 
 ## Update BreedDetails Component
 
-Apply classes to `src/js/pages/BreedDetails/BreedDetails.js`:
+Apply classes to `src/js/containers/BreedDetails/BreedDetails.js`:
 
-```jsx title="src/js/pages/BreedDetails/BreedDetails.js"
+```jsx title="src/js/containers/BreedDetails/BreedDetails.js"
 import React from "react";
 import { useCurrentRouteData } from "catalyst-core";
 import { useParams, Link } from "react-router";

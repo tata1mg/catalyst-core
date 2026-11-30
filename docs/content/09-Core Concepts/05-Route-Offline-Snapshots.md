@@ -50,12 +50,12 @@ Examples:
 
 ## Build Output
 
-Catalyst `0.3.x` production builds generate Catalyst-owned offline runtime files at the build root:
+Catalyst production builds generate Catalyst-owned offline runtime files at the build root:
 
 - `catalyst-offline-manifest.json`
 - `catalyst-sw.js`
 
-If the app provides `public/offline.html`, Catalyst copies it to `build/offline.html` and
+If the app provides `public/offline.html`, Catalyst copies it to `<BUILD_OUTPUT_PATH>/offline.html` and
 uses it as the fallback when an eligible route has not been visited online yet.
 
 The manifest contains:
@@ -153,13 +153,11 @@ when the app guarantees `clearWebData` on logout and user switch.
 
 ## Custom Documents
 
-Native WebView requests include `X-Catalyst-Native-WebView: 1`. Catalyst uses this to expose
-`nativeWebView` to the SSR document and to inject `window.__CATALYST_NATIVE_WEBVIEW__` from the
-default `<Body />` component.
+The default `<Body />` component injects `window.__CATALYST_NATIVE_WEBVIEW__` into the document
+(it defaults to `false`). The server does not read a native WebView request header to set it.
 
 Apps with a custom `server/document.js` should pass all document props through to Catalyst's
-`<Body />`, or explicitly pass `nativeWebView`, so cached native SSR snapshots keep the same native
-layout/runtime behavior as online pages:
+`<Body />` so the document keeps the same runtime behavior as online pages:
 
 ```jsx title="server/document.js"
 import { Head, Body } from "catalyst-core";
@@ -181,7 +179,7 @@ If a custom document does not render Catalyst's `<Body />`, it must inject the e
 
 - `packages/catalyst-core/src/scripts/generateOfflineManifest.js`
 - `packages/catalyst-core/src/offline/registerServiceWorker.js`
-- `packages/catalyst-core/src/server/expressServer.js`
+- `packages/catalyst-core/src/server/expressServer.ts`
 - `packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/OfflineCacheService.kt`
 - `packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/Utils/OfflineCacheService.swift`
 - `packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/CustomWebview.kt`

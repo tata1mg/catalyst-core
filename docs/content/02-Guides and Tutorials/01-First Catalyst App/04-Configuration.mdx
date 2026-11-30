@@ -35,10 +35,10 @@ All variables in `config.json` are available on the server through `process.env.
 | `NODE_SERVER_PORT` | `3005` | Server port |
 | `BUILD_OUTPUT_PATH` | `"build"` | Build output directory |
 | `PUBLIC_STATIC_ASSET_PATH` | `"/assets/"` | Path for serving static assets |
-| `PUBLIC_STATIC_ASSET_URL` | `"http://localhost:3006"` | Base URL for assets (use CDN URL in production) |
-| `NODE_ENV` | `"development"` | Node environment |
+| `PUBLIC_STATIC_ASSET_URL` | `"http://localhost:3005"` | Base URL for assets (use CDN URL in production) |
+| `NODE_ENV` | set by the CLI | `development` for `catalyst start`, `production` for `catalyst serve`. Not set in `config.json` |
 | `API_URL` | `""` | Base URL for API requests |
-| `ENABLE_DEBUG_LOGS` | `false` | Enable debug-level logging |
+| `ENABLE_DEBUG_LOGS` | `true` | Enable debug-level logging |
 | `ENABLE_CONSOLE_LOGGING` | `true` | Enable console output |
 | `CLIENT_ENV_VARIABLES` | `[]` | Variables to expose to client |
 
@@ -81,15 +81,13 @@ Configure the display name of your application that appears in device launchers,
 ```json
 {
   "WEBVIEW_CONFIG": {
-    "android": {
-      "appName": "My Awesome App"
-    },
-    "ios": {
-      "appName": "My Awesome App"
-    }
+    "appId": "com.yourcompany.myapp",
+    "appName": "My Awesome App"
   }
 }
 ```
+
+`appId` is the Android application id and the iOS bundle id. `android.appName` and `ios.appName` still work as per-platform overrides.
 
 ---
 
@@ -115,7 +113,8 @@ Configure a custom splashscreen for your universal app.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `duration` | number | `1000` | Display time in milliseconds |
+| `duration` | number | none | Display time in milliseconds. When omitted, iOS dismisses the splash once the page loads |
+| `minDuration` | number | `0` | Minimum time in milliseconds the HTML splash stays on screen |
 | `backgroundColor` | string | `"#ffffff"` | Background color (hex) |
 | `imageWidth` | number | `120` | Image width in dp/px |
 | `imageHeight` | number | `120` | Image height in dp/px |
@@ -201,22 +200,17 @@ Control network access and navigation in universal apps through URL whitelisting
 
 ### Protocol Configuration
 
-Configure webview protocol settings for your universal app. Control whether the webview uses HTTP or HTTPS protocol.
+A release build loads `WEBVIEW_CONFIG.url`, and its scheme decides the protocol. Use `https://` for store builds.
 
 ```json
 {
   "WEBVIEW_CONFIG": {
-    "useHttps": true
+    "url": "https://www.myapp.com"
   }
 }
 ```
 
-- **Type**: Boolean
-- **Default**: `false`
-- **Description**: Controls the protocol used for webview URLs
-- **Behavior**:
-  - `true`: Uses HTTPS protocol
-  - `false`: Uses HTTP protocol
+Apps without `url` still use the older `LOCAL_IP`, `port` and `useHttps` keys (default `false`). See [Universal App Configuration](/content/Guides%20and%20Tutorials/First%20Universal%20App/universal-app-configuration#protocol-configuration).
 
 ---
 
@@ -232,6 +226,6 @@ Here's a complete example configuration file:
 
 1. **Never commit secrets** - Use environment-specific config files and add them to `.gitignore`
 2. **Use CLIENT_ENV_VARIABLES sparingly** - Only expose what's absolutely necessary to the client
-3. **Use HTTPS in production** - Always set `useHttps: true` for production builds
+3. **Use HTTPS in production** - Always set `WEBVIEW_CONFIG.url` to an `https://` address for production builds
 4. **Configure access control** - Enable whitelisting for production apps to enhance security
 5. **Optimize splash screen** - Keep duration reasonable and image size under 1MB

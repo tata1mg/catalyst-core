@@ -13,18 +13,40 @@ Catalyst supports both local fonts and Google Fonts.
 
 ## Local Fonts
 
+The simplest approach, and the one the scaffold uses, is to keep font files next to the stylesheet that declares them and reference them with a relative `url()`. Vite bundles and fingerprints them, and serves them from the built assets in production, so no server route is needed.
+
 ### 1. Add Font Files
 
-Place font files in `src/static/fonts`:
-
 ```
-src/static/fonts/
-├── Poppins-Regular.woff2
-├── Poppins-Bold.woff2
-└── Poppins-Medium.woff2
+src/js/containers/Home/
+├── Home.scss
+└── fonts/
+    ├── inter.woff2
+    └── jetbrains-mono.woff2
 ```
 
 ### 2. Define @font-face
+
+```scss title="src/js/containers/Home/Home.scss"
+@font-face {
+  font-family: "Inter Catalyst";
+  src: url("./fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+```
+
+### 3. Use in CSS
+
+```css
+body {
+  font-family: "Inter Catalyst", sans-serif;
+}
+```
+
+### Alternative: serve fonts from a static route
+
+If you prefer to keep fonts outside the bundle (for example to share them with non-Catalyst pages), place them in `src/static/fonts`, reference them by absolute URL, and serve them yourself from `addMiddlewares`. This is a hand-rolled setup; Catalyst does not serve `src/static/fonts` by default.
 
 ```scss title="src/static/css/base/index.scss"
 @font-face {
@@ -34,17 +56,7 @@ src/static/fonts/
   font-display: swap;
   src: url("/assets/fonts/Poppins-Regular.woff2") format("woff2");
 }
-
-@font-face {
-  font-family: "Poppins";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/assets/fonts/Poppins-Bold.woff2") format("woff2");
-}
 ```
-
-### 3. Serve Font Files
 
 ```javascript title="server/server.js"
 import express from "express";
@@ -52,14 +64,6 @@ import path from "path";
 
 export function addMiddlewares(app) {
   app.use("/assets/fonts", express.static(path.join(__dirname, "../src/static/fonts")));
-}
-```
-
-### 4. Use in CSS
-
-```css
-body {
-  font-family: "Poppins", sans-serif;
 }
 ```
 

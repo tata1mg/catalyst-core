@@ -1,6 +1,6 @@
 ---
 title: "React Compiler Setup (Catalyst 0.2.x)"
-description: "Legacy guide to enabling the React Compiler through the webpack integration in Catalyst 0.2.x; not supported by the Vite plugin hook in 0.3.x."
+description: "Legacy guide to enabling the React Compiler through the webpack integration in Catalyst 0.2.x; not supported by the Vite plugin hook in current versions."
 slug: react-compiler
 id: react-compiler
 ---
@@ -8,7 +8,7 @@ id: react-compiler
 # Legacy React Compiler Configuration (Catalyst 0.2.x)
 
 :::warning Version scope
-This page documents the webpack integration available in Catalyst `0.2.x`. Catalyst `0.3.x` does
+This page documents the webpack integration available in Catalyst `0.2.x`. current Catalyst versions do
 not expose the legacy `reactCompiler` option through its Vite plugin hook. Do not copy this
 configuration into `buildConfig.js`.
 :::

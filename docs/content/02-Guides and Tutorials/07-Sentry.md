@@ -29,37 +29,38 @@ import Sentry from "catalyst-core/sentry";
 
 ## Configuration
 
-### `sentry.config.json`
+### `SENTRY_CONFIG`
 
-Create a `sentry.config.json` file at the same level as your `config.json` file:
+Add a `SENTRY_CONFIG` key to `config/config.json`. Catalyst reads it on both server and client:
 
-```json
+```json title="config/config.json"
 {
-  "dsn": "YOUR_SENTRY_DSN",
-  "clientOptions": {
-    "environment": "development",
+  "SENTRY_CONFIG": {
+    "dsn": "YOUR_SENTRY_DSN",
     "tracesSampleRate": 1.0,
-    "replaysSessionSampleRate": 0.1,
-    "replaysOnErrorSampleRate": 1.0
+    "clientOptions": {
+      "environment": "development",
+      "release": "1.0.0",
+      "replaysSessionSampleRate": 0.1,
+      "replaysOnErrorSampleRate": 1.0
+    },
+    "serverOptions": {
+      "environment": "development",
+      "release": "1.0.0",
+      "profilesSampleRate": 1.0
+    }
   },
-  "serverOptions": {
-    "environment": "development",
-    "tracesSampleRate": 1.0,
-    "profilesSampleRate": 1.0
-  },
-  "enableTracing": true,
-  "enableProfiling": true,
-  "release": "1.0.0"
+  "CLIENT_ENV_VARIABLES": ["SENTRY_CONFIG"]
 }
 ```
 
-Use this file to keep environment, release, tracing, and profiling options in one place.
+`dsn` is required, or `init()` skips setup with a warning. `tracesSampleRate` defaults to `1.0`. Everything in `clientOptions` or `serverOptions` is passed straight to `Sentry.init` on that side, so put `environment`, `release` and other Sentry options there. Listing `SENTRY_CONFIG` in `CLIENT_ENV_VARIABLES` makes it, including the DSN, available to the browser.
 
 ## Initialization
 
 ### Client-side
 
-Initialize Sentry on the client side in your `client.js` file:
+Initialize Sentry on the client side in your `client/index.js` file:
 
 ```javascript
 // client.js

@@ -30,7 +30,13 @@ public/
     └── logo.png
 ```
 
-Access them at the root path:
+In development, `public/` is served at the root path. In production, Catalyst serves only the built client assets (`build/client/assets`) and the offline files by default, so other `public/` files need an `express.static` line in `addMiddlewares` in `server/server.js`:
+
+```javascript title="server/server.js"
+app.use("/images", express.static(path.join(__dirname, "../public/images")));
+```
+
+Once served, access them at the root path:
 
 ```jsx
 <img src="/images/logo.png" alt="Logo" />
@@ -39,15 +45,17 @@ Access them at the root path:
 
 ### Imported assets in app code
 
-Import assets from source when they are part of the application UI. This lets webpack fingerprint and bundle them correctly.
+Import assets from source when they are part of the application UI. This lets Vite fingerprint and bundle them correctly.
 
-```jsx
-import logo from "@static/images/logo.png";
+```jsx title="src/js/containers/Header/Header.js"
+import logo from "./logo.png";
 
 function Header() {
   return <img src={logo} alt="Logo" />;
 }
 ```
+
+A fresh app defines only the aliases `@api`, `@containers`, `@server`, `@config`, `@css` and `@routes`. To import from a folder such as `src/static/images` with an alias, add it to `_moduleAliases` in `package.json`.
 
 ### Native assets
 

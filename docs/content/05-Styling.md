@@ -23,11 +23,10 @@ src/
 │           ├── layout.css
 │           └── theme.css
 └── js/
-    ├── components/
-    │   └── Card/
-    │       ├── Card.js
-    │       └── Card.module.scss
-    └── pages/
+    └── containers/
+        ├── Card/
+        │   ├── Card.js
+        │   └── Card.scss
         └── Home/
             ├── Home.js
             └── Home.module.css
@@ -35,13 +34,13 @@ src/
 
 - Use `src/static/css/base` for global styles shared across the app.
 - Keep component or page-specific styles next to the component that uses them.
-- Use `.module.css` or `.module.scss` when styles should stay scoped to one component.
+- Use `.module.css` for scoped CSS. Every `.scss` file outside `src/static/css` is treated as a CSS Module automatically, so `Card.scss` and `Card.module.scss` behave the same.
 
 ---
 
 ## Global CSS
 
-Place global styles in `/src/static/css/base` and import them in `client/styles.js`:
+Place global styles in `/src/static/css/base` and import them in `client/styles.js` through the `@css` alias (it points to `src/static/css`):
 
 ```css title="src/static/css/base/layout.css"
 body {
@@ -57,10 +56,10 @@ body {
 ```
 
 ```javascript title="client/styles.js"
-import "@static/css/base/layout.css";
+import "@css/base/layout.css";
 ```
 
-> Files in `/src/static/css/base` are not processed as CSS Modules.
+> Files under `src/static/css` are not processed as CSS Modules. Put global SCSS there too (the scaffold imports `@css/base/index.scss`); any `.scss` file elsewhere is scoped as a CSS Module.
 
 ---
 
@@ -103,9 +102,9 @@ function Home() {
 
 ## SCSS
 
-Catalyst includes Sass support. Use `.scss` or `.module.scss` extensions:
+Catalyst includes Sass support. An `.scss` file outside `src/static/css` is a CSS Module, so import it as an object (`import css from "./Card.scss"`) and use `css.card`. For global SCSS, place the file in `src/static/css`.
 
-```scss title="src/js/components/Card/Card.module.scss"
+```scss title="src/js/containers/Card/Card.scss"
 $primary-color: #007bff;
 $border-radius: 8px;
 
@@ -133,4 +132,18 @@ $border-radius: 8px;
 
 ## Third-Party Libraries
 
-Libraries like Tailwind CSS or Material UI can be integrated without additional build configuration.
+Libraries like Material UI can be integrated without additional build configuration.
+
+### Tailwind CSS
+
+`create-catalyst-app` has a Tailwind option that sets this up for you. To add it to an existing app, install `tailwindcss` and `@tailwindcss/postcss`, and create a `postcss.config.cjs` in the project root:
+
+```javascript title="postcss.config.cjs"
+module.exports = {
+  plugins: {
+    "@tailwindcss/postcss": {},
+  },
+};
+```
+
+Then add `@import "tailwindcss";` to your global stylesheet, `src/static/css/base/index.scss` (this is what the scaffold does).

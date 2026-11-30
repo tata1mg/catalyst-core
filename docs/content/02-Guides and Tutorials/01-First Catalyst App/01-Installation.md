@@ -21,12 +21,12 @@ npx create-catalyst-app@latest
 
 Upon successful installation, you will see the following prompts in your terminal:
 
-* Enter the name of your Catalyst application
-* Enter a description for your application
-* Enable TypeScript support? (Y/n)
-* Include Tailwind CSS? (Y/n)
-* Add MCP (Model Context Protocol) support? (Y/n)
-* Choose a state management option
+* What is your project named?
+* What is your project description?
+* Would you like to use TypeScript?
+* Would you like to use Tailwind CSS?
+* Would you like to set up an MCP server?
+* Choose state management (None, Redux or Redux Toolkit)
 
 Once the packages are installed, move into the new project folder and start the development server with the following command:
 

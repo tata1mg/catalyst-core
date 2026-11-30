@@ -68,8 +68,8 @@ Android CLI tooling can be inconsistent with space-separated names. Prefer names
 
 ## How long does emulator setup take?
 
-- First run: usually 2-5 minutes
-- Next runs: usually under 1 minute
+- First run: several minutes
+- Next runs: faster, since the SDK and bridge checks are already done
 
 First setup is slower because SDK and bridge checks are performed.
 

@@ -33,8 +33,8 @@ Because the shell loads your site, a release build needs `WEBVIEW_CONFIG.url` to
 Catalyst has several separate cache layers, and the docs treat them separately:
 
 - **Route data.** Results from `serverFetcher` and `clientFetcher` are reused on the client during navigation. See [Universal App Cache Management](/content/Core%20Concepts/universal-app-cache-management).
-- **Static assets.** In universal apps, files matched by `cachePattern` in `WEBVIEW_CONFIG` are cached by native code. See [Caching of Assets in Catalyst](/content/Core%20Concepts/caching-of-assets-in-catalyst).
-- **Route offline snapshots.** Routes marked `offline: true` store their rendered HTML after an online visit and can serve it when the network is down. On the web this uses a service worker. Native apps use native cache services. See [Route Offline Snapshots](/content/Core%20Concepts/route-offline-snapshots).
+- **Static assets.** In universal apps, files matched by `WEBVIEW_CONFIG.android.cachePattern` or `WEBVIEW_CONFIG.ios.cachePattern` are cached by native code. See [Caching of Assets in Catalyst](/content/Core%20Concepts/caching-of-assets-in-catalyst).
+- **Route offline snapshots.** Routes marked `offline: true` store their rendered HTML after an online visit and can serve it when the network is down. On the web this uses a service worker, which is built unless `OFFLINE_SNAPSHOTS_ENABLE` is set to `false` in `config/config.json`. Native apps use native cache services. See [Route Offline Snapshots](/content/Core%20Concepts/route-offline-snapshots).
 - **Offline fallback page.** If `public/offline.html` exists, it is bundled into the native apps and shown when no snapshot is available.
 
 Production builds use Vite and emit hashed client assets, so a CDN can cache them for a long time. Catalyst also includes [Performance Profiling](/content/Core%20Concepts/performance-profiling) and [OpenTelemetry](/content/Guides%20and%20Tutorials/opentelemetry-integration) and [Sentry](/content/Guides%20and%20Tutorials/sentry-integration) guides.

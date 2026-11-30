@@ -19,20 +19,22 @@ npx create-catalyst-app@latest
 
 You'll be prompted with:
 ```
-Add MCP (Model Context Protocol) support? (Y/n)
+Would you like to set up an MCP server?
 ```
 
-Selecting `Y` will create a local `mcp.js` file in your project that can be linked to any MCP-supporting client.
+Accepting installs the MCP server's dependencies and prints the entry to add to your MCP client. No `mcp.js` is created in your project root. The entry point is `node_modules/catalyst-core/mcp_v2/mcp.js` inside the new project.
+
+For an existing project, run `npx create-catalyst-app@latest catalyst-mcp` from the project root to set up the server there.
 
 ## What The Generated Server Does
 
-The generated `mcp.js` entrypoint exposes Catalyst project context to MCP-compatible tools. In practice, this gives AI clients a better understanding of:
+The `mcp_v2/mcp.js` entrypoint exposes Catalyst project context to MCP-compatible tools. In practice, this gives AI clients a better understanding of:
 
 - the Catalyst project root
 - framework-specific configuration
 - routing and architecture concepts
 - build and universal app setup
-- version-scoped guidance for legacy Catalyst `0.2.x` and current `0.3.x` projects
+- version-scoped guidance for current Catalyst `1.x` projects
 
 The MCP server reads the installed `catalyst-core` version before returning router, build, hydration,
 or conversion instructions. This keeps webpack-era `0.2.x` guidance separate from the Vite and
@@ -45,7 +47,7 @@ The knowledge base covers on-device AI, so an MCP client can walk you through en
 
 ## Connecting To MCP Clients
 
-Replace `/complete/path/to/your/project/mcp/mcp.js` with the absolute path to your project's `mcp.js` file.
+Replace `/complete/path/to/your/project` with the absolute path to your project. The server entry is `node_modules/catalyst-core/mcp_v2/mcp.js` inside it.
 
 ### Claude Desktop
 
@@ -56,7 +58,7 @@ To connect your Catalyst MCP server to Claude Desktop, add the following configu
   "mcpServers": {
     "catalyst": {
       "command": "node",
-      "args": ["/complete/path/to/your/project/mcp/mcp.js"]
+      "args": ["/complete/path/to/your/project/node_modules/catalyst-core/mcp_v2/mcp.js"]
     }
   }
 }
@@ -81,7 +83,7 @@ For Cursor integration, create or update `.cursor/mcp.json` in your project root
   "mcpServers": {
     "catalyst": {
       "command": "node",
-      "args": ["/complete/path/to/your/project/mcp/mcp.js"]
+      "args": ["/complete/path/to/your/project/node_modules/catalyst-core/mcp_v2/mcp.js"]
     }
   }
 }
@@ -96,7 +98,7 @@ For Deputy Dev integration, create or update `.deputydev/mcp_settings.json` in y
   "mcp_servers": {
     "catalyst": {
       "command": "node",
-      "args": ["/complete/path/to/your/project/mcp/mcp.js"]
+      "args": ["/complete/path/to/your/project/node_modules/catalyst-core/mcp_v2/mcp.js"]
     }
   }
 }

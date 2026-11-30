@@ -23,9 +23,9 @@ Without `clientFetcher`, navigation triggers a full page reload to run `serverFe
 
 ## Add clientFetcher to BreedDetails
 
-Update `src/js/pages/BreedDetails/BreedDetails.js`:
+Update `src/js/containers/BreedDetails/BreedDetails.js`:
 
-```jsx title="src/js/pages/BreedDetails/BreedDetails.js"
+```jsx title="src/js/containers/BreedDetails/BreedDetails.js"
 import React from "react";
 import { useCurrentRouteData } from "catalyst-core";
 import { useParams, Link } from "react-router";
@@ -78,7 +78,7 @@ export default BreedDetails;
 
 ## Add clientFetcher to Home
 
-Update `src/js/pages/Home/Home.js` to add `clientFetcher`:
+Update `src/js/containers/Home/Home.js` to add `clientFetcher`:
 
 ```jsx
 // Add after serverFetcher

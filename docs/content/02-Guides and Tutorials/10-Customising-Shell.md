@@ -120,7 +120,10 @@ export default Document;
 |------|-------------|
 | `req` | Express request object |
 | `res` | Express response object |
-| `scripts` | Array of script tags for the page |
-| `styles` | Array of style tags for the page |
+| `jsScripts` | The page's module script tags, rendered by `Head` |
+| `inlineCss` | Critical CSS, inlined by `Head` |
+| `metaTags` | Route metadata from `setMetaData`, rendered by `Head` |
+| `jsx` | The rendered React tree, rendered by `Body` |
+| `fetcherData` | Data from the route's `serverFetcher` |
 | `initialState` | Serialized Redux state (if using Redux) |
 | `nonce` | Per-request CSP nonce, set when `CSP_NONCE_ENABLE` is on (undefined otherwise) |

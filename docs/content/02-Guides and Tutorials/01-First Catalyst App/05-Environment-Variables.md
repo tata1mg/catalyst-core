@@ -31,10 +31,10 @@ All variables in `config.json` are available on the server through `process.env.
 | `NODE_SERVER_PORT` | `3005` | Server port |
 | `BUILD_OUTPUT_PATH` | `"build"` | Build output directory |
 | `PUBLIC_STATIC_ASSET_PATH` | `"/assets/"` | Path for serving static assets |
-| `PUBLIC_STATIC_ASSET_URL` | `"http://localhost:3006"` | Base URL for assets (use CDN URL in production) |
-| `NODE_ENV` | `"development"` | Node environment |
+| `PUBLIC_STATIC_ASSET_URL` | `"http://localhost:3005"` | Base URL for assets (use CDN URL in production) |
+| `NODE_ENV` | set by the CLI | `development` for `catalyst start`, `production` for `catalyst serve`. Not set in `config.json` |
 | `API_URL` | `""` | Base URL for API requests |
-| `ENABLE_DEBUG_LOGS` | `false` | Enable debug-level logging |
+| `ENABLE_DEBUG_LOGS` | `true` | Enable debug-level logging |
 | `ENABLE_CONSOLE_LOGGING` | `true` | Enable console output |
 | `CLIENT_ENV_VARIABLES` | `[]` | Variables to expose to client |
 

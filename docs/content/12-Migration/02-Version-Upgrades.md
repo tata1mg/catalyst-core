@@ -19,7 +19,7 @@ npm install catalyst-core@1.3.1
 
 ## Upgrading From 1.2.x To 1.3.0
 
-`1.3.0` adds a CSP nonce, `runInParallel` in `App.serverSideFunction`, OpenTelemetry error sampling, `OFFLINE_SNAPSHOTS_ENABLE` and a location permission for universal apps. The public API has no breaking changes, and every new feature is off until you turn it on.
+`1.3.0` adds a CSP nonce, `runInParallel` in `App.serverSideFunction`, OpenTelemetry error sampling, `OFFLINE_SNAPSHOTS_ENABLE` and a location permission for universal apps. The public API has no breaking changes. The CSP nonce is off until you turn it on, but `OFFLINE_SNAPSHOTS_ENABLE` defaults to on: set it to `false` to opt out.
 
 ```bash
 npm install catalyst-core@1.3.0

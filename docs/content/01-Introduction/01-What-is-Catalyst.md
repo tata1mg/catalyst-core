@@ -13,7 +13,7 @@ Catalyst is a React framework for teams that need a server-rendered web app and 
 
 - One product codebase across web and mobile
 - SSR-first architecture for faster first paint and better SEO
-- Native bridge APIs for camera, files, storage, haptics, notifications, and device features
+- Native bridge APIs for camera, files, haptics, notifications, network status, and device features
 - Production-oriented defaults for caching, code splitting, and deployment
 
 ## Architectural Model

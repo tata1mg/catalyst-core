@@ -1,6 +1,6 @@
 ---
 title: "Webpack Customization (Catalyst 0.2.x)"
-description: "Legacy guide to customizing the webpack build in Catalyst 0.2.x and earlier; Catalyst 0.3.x uses Vite instead, so see the Vite customization guide."
+description: "Legacy guide to customizing the webpack build in Catalyst 0.2.x and earlier; current Catalyst versions use Vite instead, so see the Vite customization guide."
 slug: webpack-customization
 id: webpack-customization
 ---
@@ -8,7 +8,7 @@ id: webpack-customization
 # Legacy Webpack Customization (Catalyst 0.2.x)
 
 :::warning Version scope
-This guide applies to Catalyst `0.2.x` and earlier. Catalyst `0.3.x` uses Vite; see
+This guide applies to Catalyst `0.2.x` and earlier. current Catalyst versions use Vite; see
 [Vite Customization](./12-Vite-Customization.md). A `webpackConfig.js` filename may still be
 recognized during migration, but its legacy webpack callback contract is not supported by the Vite runtime.
 :::

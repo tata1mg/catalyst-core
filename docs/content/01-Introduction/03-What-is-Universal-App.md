@@ -39,7 +39,7 @@ The result is a web-first architecture with native delivery and native capabilit
 - Universal routing model
 - Server and client fetcher model
 - Universal cache management
-- Native bridge APIs (camera, file, storage, haptics, notifications)
+- Native bridge APIs (camera, files, haptics, notifications, network status)
 - Build targets for Android and iOS
 
 ## Architecture Overview
