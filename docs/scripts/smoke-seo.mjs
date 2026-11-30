@@ -34,7 +34,7 @@ const index = await fetchSitemap(`${base}/sitemap.xml`)
 if (index.status !== 200) fail(`sitemap.xml -> ${index.status}, want 200`)
 if (!index.xml.includes('<sitemapindex')) fail('sitemap.xml is not a sitemap index')
 const children = locsOf(index.xml)
-if (!children.some((c) => c.endsWith('/sitemap-docs.xml'))) fail('sitemap index does not list sitemap-docs.xml')
+if (!children.some((c) => c.includes('/sitemap-docs-'))) fail('sitemap index lists no docs section sitemaps')
 
 let pagesChecked = 0
 for (const child of children) {

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/First%20Catalyst%20App/installation</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/First%20Catalyst%20App/quick-start</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/First%20Catalyst%20App/folder-structure</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/First%20Catalyst%20App/configuration</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/First%20Catalyst%20App/environment-variables</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/First%20Universal%20App/first-universal-app</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/First%20Universal%20App/RunUniversalApp</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/First%20Universal%20App/Offline-Support</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/First%20Universal%20App/Cache-Management</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/First%20Universal%20App/universal-app-configuration</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/Building%20Pet%20Adoption%20App/pet-adoption-introduction</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/Building%20Pet%20Adoption%20App/installation</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/Building%20Pet%20Adoption%20App/route-with-mock-data</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/Building%20Pet%20Adoption%20App/server-fetcher</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/Building%20Pet%20Adoption%20App/navigation</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/Building%20Pet%20Adoption%20App/client-fetcher</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/Building%20Pet%20Adoption%20App/styling</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/Building%20Pet%20Adoption%20App/layout-setup</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/Building%20Pet%20Adoption%20App/asset-loading</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/Building%20Pet%20Adoption%20App/font-loading</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/Building%20Pet%20Adoption%20App/code-splitting</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/Building%20Pet%20Adoption%20App/conclusion</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/android-emulator-setup</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/ios-emulator-setup</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/opentelemetry-integration</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/sentry-integration</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/logging</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/adding-express-middlewares</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/customising-shell</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/linting</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/vite-customization</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/webpack-customization</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/react-compiler</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Guides%20and%20Tutorials/module-aliases</loc></url>
+</urlset>

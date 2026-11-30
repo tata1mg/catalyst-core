@@ -1,9 +1,14 @@
-// Sitemap pieces. The docs pages are listed in a sitemap generated at build
-// time (public/sitemap-docs.xml). The error reference pages come from a live
+// Sitemap pieces. The docs pages are listed in one sitemap per sidebar section,
+// generated at build time (public/sitemap-docs-<section>.xml, listed in
+// public/sitemap-sections.json). The error reference pages come from a live
 // catalog on GitHub (see src/js/data/errorsCatalog.js), so their sitemaps are
-// built when Google asks: /sitemap.xml is an index that lists the docs sitemap
-// plus one sitemap per error category, and each category sitemap lists that
-// category's code pages. A new code or category appears as soon as the pages do.
+// built when Google asks. /sitemap.xml is an index of both: the docs sections
+// plus one sitemap per error category, each listing that category's code
+// pages. A new code or category appears as soon as the pages do.
+
+import { categorySlug } from './sectionSlug.mjs'
+
+export { categorySlug }
 
 const NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'
 
@@ -14,13 +19,6 @@ export const xmlEscape = (text) =>
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&apos;')
-
-/** "PREFLIGHT" -> "preflight": the file name part of a category sitemap. */
-export const categorySlug = (category) =>
-    String(category)
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
 
 export const errorSitemapPath = (category) =>
     `/sitemap-errors-${categorySlug(category)}.xml`
@@ -45,9 +43,12 @@ export const codesOf = (catalog, category) =>
         .filter((code) => catalog[code]?.category === category)
         .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
 
-export function buildSitemapIndex({ origin, categories = [] }) {
+/** The docs section sitemaps are named sitemap-docs-<slug>.xml. */
+export const docsSitemapPath = (slug) => `/sitemap-docs-${slug}.xml`
+
+export function buildSitemapIndex({ origin, docsSections = [], categories = [] }) {
     const locs = [
-        `${origin}/sitemap-docs.xml`,
+        ...docsSections.map(({ slug }) => `${origin}${docsSitemapPath(slug)}`),
         ...categories.map((category) => `${origin}${errorSitemapPath(category)}`),
     ]
     return [
@@ -73,12 +74,13 @@ export function buildErrorsSitemap({ origin, category, codes }) {
 }
 
 /**
- * Express handlers for the three sitemap URLs. `loadCatalog` resolves to
+ * Express handlers for the sitemap URLs. `docsSections()` returns the build's
+ * `[{ name, slug }]` list of docs section sitemaps. `loadCatalog` resolves to
  * `{ ok: true, data }` or `{ ok: false, reason }` (errorsCatalog.js's shape).
  * The last good catalog is kept, so a GitHub outage serves slightly old
  * sitemaps instead of dropping the error pages from the index.
  */
-export function createSitemapHandlers({ origin, sendDocsSitemap, loadCatalog }) {
+export function createSitemapHandlers({ origin, docsSections, sendDocsSitemap, loadCatalog }) {
     let lastGood = null
 
     const catalog = async () => {
@@ -94,10 +96,23 @@ export function createSitemapHandlers({ origin, sendDocsSitemap, loadCatalog }) 
     return {
         index: async (req, res) => {
             const data = await catalog()
-            // With no catalog at all, still serve the docs sitemap rather than fail.
-            send(res, buildSitemapIndex({ origin, categories: categoriesOf(data) }))
+            // With no catalog at all, still serve the docs sitemaps rather than fail.
+            send(
+                res,
+                buildSitemapIndex({
+                    origin,
+                    docsSections: docsSections(),
+                    categories: categoriesOf(data),
+                })
+            )
         },
-        docs: (req, res) => sendDocsSitemap(res),
+        docs: (req, res) => {
+            const slug = req.params[0]
+            if (!docsSections().some((section) => section.slug === slug)) {
+                return res.status(404).type('text/plain').send('No such sitemap.')
+            }
+            sendDocsSitemap(res, slug)
+        },
         errors: async (req, res) => {
             const data = await catalog()
             if (!data) {

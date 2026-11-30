@@ -32,12 +32,18 @@ test('slugs are lowercase file-name parts and map back to a category', () => {
     assert.equal(categoryForSlug('nope', ['IOS', 'NATIVE']), null)
 })
 
-test('the index lists the docs sitemap and one sitemap per category', () => {
-    const xml = buildSitemapIndex({ origin, categories: ['IOS', 'NATIVE'] })
+const docsSections = [
+    { name: 'Introduction', slug: 'introduction' },
+    { name: 'Guides and Tutorials', slug: 'guides-and-tutorials' },
+]
+
+test('the index lists every docs section sitemap and one sitemap per error category', () => {
+    const xml = buildSitemapIndex({ origin, docsSections, categories: ['IOS', 'NATIVE'] })
     assert.match(xml, /<sitemapindex xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/)
     const locs = [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1])
     assert.deepEqual(locs, [
-        `${origin}/sitemap-docs.xml`,
+        `${origin}/sitemap-docs-introduction.xml`,
+        `${origin}/sitemap-docs-guides-and-tutorials.xml`,
         `${origin}/sitemap-errors-ios.xml`,
         `${origin}/sitemap-errors-native.xml`,
     ])
@@ -60,7 +66,12 @@ const fakeRes = () => {
     return r
 }
 const handlers = (loadCatalog) =>
-    createSitemapHandlers({ origin, sendDocsSitemap: (res) => res.send('DOCS'), loadCatalog })
+    createSitemapHandlers({
+        origin,
+        docsSections: () => docsSections,
+        sendDocsSitemap: (res, slug) => res.send(`DOCS:${slug}`),
+        loadCatalog,
+    })
 
 test('index handler serves categories from the live catalog', async () => {
     const res = fakeRes()
@@ -68,6 +79,20 @@ test('index handler serves categories from the live catalog', async () => {
     assert.equal(res.contentType, 'application/xml')
     assert.match(res.body, /sitemap-errors-preflight\.xml/)
     assert.equal(res.headers['Cache-Control'], 'public, max-age=300')
+})
+
+test('docs handler serves a known section and 404s an unknown one', async () => {
+    const h = handlers(async () => ({ ok: true, data: catalog }))
+    const ok = fakeRes()
+    await h.docs({ params: ['routing-nope'] }, ok)
+    assert.equal(ok.code, 404)
+    const known = fakeRes()
+    await h.docs({ params: ['introduction'] }, known)
+    assert.equal(known.body, 'DOCS:introduction')
+    // slugs are matched against the build's list, so a path-like slug never reaches the file system
+    const evil = fakeRes()
+    await h.docs({ params: ['../../etc/passwd'] }, evil)
+    assert.equal(evil.code, 404)
 })
 
 test('errors handler lists a category, 404s an unknown one', async () => {
@@ -87,7 +112,7 @@ test('a GitHub outage serves the last good catalog, and 503s only with none', as
     up = false
     const idx = fakeRes()
     await h.index({}, idx)
-    assert.match(idx.body, /sitemap-docs\.xml/)
+    assert.match(idx.body, /sitemap-docs-introduction\.xml/)
     assert.ok(!/sitemap-errors-/.test(idx.body))
     const none = fakeRes()
     await h.errors({ params: ['ios'] }, none)
