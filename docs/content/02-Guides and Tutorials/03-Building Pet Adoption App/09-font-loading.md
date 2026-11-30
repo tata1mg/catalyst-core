@@ -1,6 +1,6 @@
 ---
 title: "Load Google Fonts in Catalyst"
-description: "Add and preload custom Google Fonts in a Catalyst app through server/document.js, then apply the font to your CSS for consistent typography."
+description: "Load custom Google Fonts in a Catalyst app by adding preconnect links and a stylesheet in server/document.js, then apply the font in your CSS."
 slug: font-loading
 id: font-loading
 sidebar_position: 9
@@ -14,7 +14,7 @@ Add custom fonts to improve the application's typography.
 
 ## Add Google Fonts
 
-Update `server/document.js` to preload fonts:
+Update `server/document.js` to preconnect to the font hosts and load the font stylesheet:
 
 ```jsx title="server/document.js"
 import React from "react";

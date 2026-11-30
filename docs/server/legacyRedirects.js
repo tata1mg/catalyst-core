@@ -42,7 +42,12 @@ export function canonicalPathFor(pathname) {
         .replace(/ ?\/ ?/g, '/')
         .replace(/^[/\\]+/, '/')
         .replace(/\/+$/, '')
-    return encodeURI(normalized.startsWith('/') ? normalized : `/${normalized}`)
+    // Encode per segment so an encoded %23 or %3F stays inside the path
+    // instead of becoming a fragment or query delimiter.
+    return (normalized.startsWith('/') ? normalized : `/${normalized}`)
+        .split('/')
+        .map(encodeURIComponent)
+        .join('/')
 }
 
 /**

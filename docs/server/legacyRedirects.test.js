@@ -24,6 +24,9 @@ const cases = [
     ],
     ['/public_docs/content/Core%20%0AConcepts/universal-app-state-management-flow', '/content/Core%20Concepts/universal-app-state-management-flow'],
     ['/private_docs/content/Routing/navigation/', '/content/Routing/navigation'],
+    // encoded delimiters stay inside the path
+    ['/public_docs/content/a%23b', '/content/a%23b'],
+    ['/public_docs/content/what%3Fis', '/content/what%3Fis'],
     // protocol-relative lookalikes must not become open redirects
     ['/public_docs//evil.com', '/evil.com'],
     ['/public_docs/\\evil.com', '/evil.com'],

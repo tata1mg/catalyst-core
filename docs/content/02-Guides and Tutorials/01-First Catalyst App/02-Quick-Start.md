@@ -15,7 +15,7 @@ Get your first Catalyst app running in under 5 minutes. This guide will have you
 
 Before you begin, make sure you have:
 
-- **Node.js 20.4.0 or later** - [Download here](https://nodejs.org/)
+- **Node.js 22.12 or later** - [Download here](https://nodejs.org/)
 - **npm** or **yarn** package manager
 - A code editor (VS Code recommended)
 

@@ -18,7 +18,8 @@ const contentDir = path.join(root, 'content')
 const pages = manifest
     .filter(
         (p) =>
-            (p.version?.latest ?? true) &&
+            // archived versions are exported under /v/<major>/ and share titles
+            !p.url.startsWith('/v/') &&
             p.sourcePath &&
             fs.existsSync(path.join(contentDir, p.sourcePath))
     )

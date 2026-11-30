@@ -13,7 +13,7 @@ Catalyst and Next.js both render React on a server. They make different choices 
 
 | Area | Next.js (as described in the migration guide) | Catalyst |
 |------|-----------------------------------------------|----------|
-| Routing | File-based (`pages/`, or the App Router) | A route configuration in `src/routes/index.ts`, in React Router style |
+| Routing | File-based (`pages/`, or the App Router) | A route configuration in `src/js/routes/index.js`, in React Router style |
 | Server data (SSR) | Async Server Components in the App Router | `serverFetcher` on the route component |
 | Client navigation data | Depends on your setup | `clientFetcher`, read with `useCurrentRouteData` |
 | API routes | `pages/api/` | Express-based `server/` directory with middleware |
@@ -37,7 +37,7 @@ The page reads the result with `useCurrentRouteData`, which also exposes `isFetc
 
 ## Server model
 
-Catalyst runs on an Express-based Node server (Node 22.12 or newer) and builds with Vite. You can add Express middleware ([Adding Express Middlewares](/content/Guides%20and%20Tutorials/adding-express-middlewares)) and export lifecycle hooks from `server/index.js`, such as `onRouteMatch` and `onRenderError` ([SSR Lifecycle](/content/API%20Reference/ssr-lifecycle)). HTML is streamed using React streaming SSR.
+Catalyst runs on an Express-based Node server (Node 22.12 or newer) and builds with Vite. You can add Express middleware ([Adding Express Middlewares](/content/Guides%20and%20Tutorials/adding-express-middlewares)) and export lifecycle hooks from `server/index.js`, such as `preServerInit` and `onRouteMatch` ([SSR Lifecycle](/content/API%20Reference/ssr-lifecycle)). HTML is streamed using React streaming SSR.
 
 ## Where Catalyst differs most: native apps
 
