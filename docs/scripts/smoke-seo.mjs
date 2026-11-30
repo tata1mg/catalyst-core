@@ -11,6 +11,13 @@ const fail = (msg) => {
     console.error(`FAIL ${msg}`)
 }
 const get = (url) => fetch(url, { redirect: 'manual' })
+// Read the body to the end so each connection is released before the next
+// request (an unread body keeps it busy).
+const probe = async (url) => {
+    const res = await get(url)
+    await res.arrayBuffer()
+    return res
+}
 
 const sitemap = await (await get(`${base}/sitemap.xml`)).text()
 const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1])
@@ -19,7 +26,7 @@ if (locs.length === 0) fail('sitemap.xml has no <loc> entries')
 // Sitemap URLs carry the production origin; request the same path locally.
 const localize = (loc) => base + new URL(loc).pathname
 for (const loc of locs) {
-    const res = await get(localize(loc))
+    const res = await probe(localize(loc))
     if (res.status !== 200) fail(`sitemap URL ${loc} -> ${res.status}`)
 }
 console.log(`sitemap: ${locs.length} URLs checked`)
@@ -36,17 +43,17 @@ const legacy = [
     ],
 ]
 for (const [from, to] of legacy) {
-    const res = await get(base + from)
+    const res = await probe(base + from)
     const location = res.headers.get('location')
     if (res.status !== 301 || location !== to) {
         fail(`${from} -> ${res.status} ${location} (want 301 ${to})`)
         continue
     }
-    const landed = await get(base + location)
+    const landed = await probe(base + location)
     if (landed.status !== 200) fail(`${location} -> ${landed.status}`)
 }
 
-const missing = await get(`${base}/content/definitely-not-a-page`)
+const missing = await probe(`${base}/content/definitely-not-a-page`)
 if (missing.status !== 404) fail(`unknown page -> ${missing.status}, want 404`)
 
 if (failures.length) process.exit(1)
