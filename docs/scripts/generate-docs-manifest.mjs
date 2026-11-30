@@ -633,7 +633,8 @@ export default docsRoutes
 }
 
 /**
- * sitemap.xml + robots.txt for the public site, served by server/server.js.
+ * sitemap-docs.xml + robots.txt for the public site, served by server/server.js.
+ * (/sitemap.xml is an index the server builds: this file plus live error sitemaps.)
  * SITE_URL overrides the canonical origin (defaults to the production host).
  */
 const emitSeoFiles = (pages) => {
@@ -642,7 +643,9 @@ const emitSeoFiles = (pages) => {
     ).replace(/\/$/, '')
     // Companion surfaces (/app, /try, /showcase) are noindexed and deliberately
     // left out of the sitemap.
-    const staticUrls = ['/', RELEASES_BASE]
+    // /errors is the error reference index. Its code pages are listed in the
+    // live per-category sitemaps the server builds (server/sitemaps.js).
+    const staticUrls = ['/', RELEASES_BASE, '/errors']
     const allUrls = [...staticUrls, ...pages.map((page) => page.url)]
 
     const sitemap = [
@@ -669,9 +672,12 @@ const emitSeoFiles = (pages) => {
 
     const publicDir = path.join(APP_ROOT, 'public')
     fs.mkdirSync(publicDir, { recursive: true })
-    fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemap)
+    // /sitemap.xml itself is an index built by the server (docs sitemap plus the
+    // live error sitemaps), so this file must not shadow it.
+    fs.rmSync(path.join(publicDir, 'sitemap.xml'), { force: true })
+    fs.writeFileSync(path.join(publicDir, 'sitemap-docs.xml'), sitemap)
     fs.writeFileSync(path.join(publicDir, 'robots.txt'), robots)
-    console.log(`Generated sitemap.xml (${allUrls.length} URLs) + robots.txt`)
+    console.log(`Generated sitemap-docs.xml (${allUrls.length} URLs) + robots.txt`)
 }
 
 /** git archive each non-latest version into versions/<major>/. */
