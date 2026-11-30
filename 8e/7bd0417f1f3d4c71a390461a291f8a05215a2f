@@ -1,0 +1,19 @@
+docs/.gitignore
+  s_f4494d094e3781::t_ab729435d8ebab 17-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8e7bd0417f1f3d4c71a390461a291f8a05215a2f",
+  "prompts": {},
+  "sessions": {
+    "s_f4494d094e3781": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "63b0f26a-9f84-4441-8572-54e268c3208e",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
