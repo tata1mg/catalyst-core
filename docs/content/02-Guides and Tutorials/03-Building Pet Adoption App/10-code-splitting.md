@@ -1,5 +1,6 @@
 ---
 title: "Code Splitting Routes in Catalyst"
+sidebar_label: "Code Splitting"
 description: "Lazy-load route components with Catalyst's split() function to cut initial JavaScript and improve page load in your React SSR app."
 slug: code-splitting
 id: code-splitting

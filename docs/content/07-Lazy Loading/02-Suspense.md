@@ -1,5 +1,6 @@
 ---
 title: "Suspense and SSR Lazy Loading"
+sidebar_label: "Suspense"
 slug: suspense
 id: suspense
 description: "Use Suspense and split() in Catalyst 1.x for lazy components with per-component SSR control, streaming and asset deduplication."

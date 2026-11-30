@@ -1,5 +1,6 @@
 ---
 title: "Getting Started with Catalyst"
+sidebar_label: "Getting Started"
 description: "Follow the path from installing Catalyst to a production-ready React SSR web app, then add Android and iOS universal app delivery."
 slug: getting-started
 id: getting-started

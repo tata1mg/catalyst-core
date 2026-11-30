@@ -1,5 +1,6 @@
 ---
 title: "Sentry Error Tracking in Catalyst"
+sidebar_label: "Sentry Integration"
 description: "Set up Sentry in a Catalyst app to capture errors, messages and breadcrumbs on both client and server across the SSR lifecycle."
 slug: sentry-integration
 id: sentry-integration

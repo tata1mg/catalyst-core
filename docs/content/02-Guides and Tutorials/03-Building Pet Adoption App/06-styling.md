@@ -1,5 +1,6 @@
 ---
 title: "Style a Catalyst App with CSS"
+sidebar_label: "Styling"
 description: "Add a CSS stylesheet to the Catalyst pet adoption app, register it in client/styles.js and apply the new classes to the Home component."
 slug: styling
 id: styling

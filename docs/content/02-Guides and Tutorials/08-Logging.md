@@ -1,5 +1,6 @@
 ---
 title: "Server Logging in Catalyst"
+sidebar_label: "Logging"
 description: "Configure the Catalyst server-side logger from catalyst-core/logger in preServerInit() and use the global logger across your SSR application."
 slug: logging
 id: logging

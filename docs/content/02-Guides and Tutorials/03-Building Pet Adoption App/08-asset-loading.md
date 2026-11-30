@@ -1,5 +1,6 @@
 ---
 title: "Serve Static Images and Assets"
+sidebar_label: "Asset Loading"
 description: "Serve static images in a Catalyst app by adding an assets directory and configuring static file serving in server/server.js."
 slug: asset-loading
 id: asset-loading

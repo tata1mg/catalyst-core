@@ -1,5 +1,6 @@
 ---
 title: "Catalyst Project Folder Structure"
+sidebar_label: "Folder Structure"
 description: "Understand the Catalyst project layout: top-level folders, configuration files and static assets in a new React SSR app."
 slug: folder-structure
 id: folder-structure

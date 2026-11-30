@@ -1,5 +1,6 @@
 ---
 title: "Release a Full App to the Stores"
+sidebar_label: "Releasing a Full App"
 slug: releasing-a-full-app
 id: releasing-a-full-app
 description: "Take a Catalyst app from a debug build to Google Play internal testing and TestFlight, step by step, including store records and CI."

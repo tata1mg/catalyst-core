@@ -1,5 +1,6 @@
 ---
 title: "SEO and Dynamic Metadata in Catalyst"
+sidebar_label: "SEO"
 description: "Return the right titles and meta tags in the initial server-rendered HTML with setMetaData on route components, so search engines see them."
 slug: seo
 id: seo

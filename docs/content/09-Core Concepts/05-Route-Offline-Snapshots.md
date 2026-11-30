@@ -1,5 +1,6 @@
 ---
 title: "Route Offline Snapshots for SSR Pages"
+sidebar_label: "Route Offline Snapshots"
 description: "Cache rendered SSR HTML for selected Catalyst routes and serve them when the server or network is unavailable, then hydrate with cached assets."
 slug: route-offline-snapshots
 id: route-offline-snapshots

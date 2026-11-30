@@ -1,5 +1,6 @@
 ---
 title: "Migrate from Next.js to Catalyst"
+sidebar_label: "Migrating from Next.js to Catalyst"
 description: "Step-by-step guide to migrating a Next.js app to Catalyst: routing, data fetching, state, styling, fonts, layouts, metadata and environment variables."
 ---
 

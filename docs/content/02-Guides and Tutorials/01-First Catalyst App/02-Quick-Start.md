@@ -1,5 +1,6 @@
 ---
 title: "Catalyst Quick Start: First React SSR App"
+sidebar_label: "Quick Start"
 description: "Create and run your first Catalyst app in minutes: start the dev server, add data fetching, a new route and navigation, with optional mobile builds."
 slug: quick-start
 id: quick-start
@@ -217,7 +218,7 @@ function Home() {
   );
 }
 
-Home.serverFetcher = /* ... as in Step 5 */;
+// Home.serverFetcher stays as in Step 5
 
 export default Home;
 ```

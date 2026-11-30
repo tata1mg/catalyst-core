@@ -1,5 +1,6 @@
 ---
 title: "Catalyst SSR Flow: Route Match to Hydration"
+sidebar_label: "SSR Flow"
 description: "How Catalyst server-side rendering works: route matching, serverFetcher data loading, HTML streaming, client hydration and clientFetcher navigation."
 slug: ssr-flow
 id: ssr-flow

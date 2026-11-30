@@ -1,5 +1,6 @@
 ---
 title: "Navigation and Links in Catalyst"
+sidebar_label: "Navigation"
 slug: navigation
 id: navigation
 sidebar_position: 2

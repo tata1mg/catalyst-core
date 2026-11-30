@@ -1,5 +1,6 @@
 ---
 title: "Universal App Best Practices"
+sidebar_label: "Universal App"
 description: "Keep Catalyst universal apps maintainable: complete WEBVIEW_CONFIG, aligned environments, access control, graceful fallbacks and an offline page."
 slug: universal-app
 id: universal-app-best-practices

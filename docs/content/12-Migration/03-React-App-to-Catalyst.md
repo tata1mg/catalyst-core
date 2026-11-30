@@ -1,5 +1,6 @@
 ---
 title: "Migrate a React App to Catalyst"
+sidebar_label: "Migrating a React App to Catalyst"
 description: "How to move an existing React app onto Catalyst: get it running as a server-rendered web app first, then add Android and iOS universal builds."
 slug: react-app-to-catalyst
 id: react-app-to-catalyst

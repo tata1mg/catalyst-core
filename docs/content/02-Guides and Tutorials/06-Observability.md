@@ -1,5 +1,6 @@
 ---
 title: "OpenTelemetry Tracing for Catalyst"
+sidebar_label: "OpenTelemetry Integration"
 description: "Add OpenTelemetry tracing to a Catalyst server from preServerInit(), with configuration options, error sampling and local collector verification."
 slug: opentelemetry-integration
 id: opentelemetry-integration

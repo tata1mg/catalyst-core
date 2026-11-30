@@ -1,5 +1,6 @@
 ---
 title: "Defining Routes in Catalyst"
+sidebar_label: "Defining Routes"
 slug: routing/index
 id: definingRoutes
 sidebar_position: 1

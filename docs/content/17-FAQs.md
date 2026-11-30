@@ -1,5 +1,6 @@
 ---
 title: "Catalyst FAQs: Config, Ports, Android and iOS"
+sidebar_label: "FAQs"
 description: "Answers to common Catalyst questions on config.json keys, dev server ports, native dev IPs, access control, emulators, iOS builds and errors."
 id: faqs
 slug: faqs

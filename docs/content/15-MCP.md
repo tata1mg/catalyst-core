@@ -1,5 +1,6 @@
 ---
 title: "Catalyst MCP Server for AI Coding Tools"
+sidebar_label: "MCP Integration"
 description: "Set up the Catalyst MCP server so Claude Desktop and other MCP clients get project-aware answers on routing, config, builds and universal apps."
 slug: mcp-integration
 id: mcp-integration

@@ -1,5 +1,6 @@
 ---
 title: "Vite Customization in Catalyst 1.x"
+sidebar_label: "Vite Customization"
 description: "Customize the Catalyst Vite build with a root-level buildConfig.js: add browser and SSR plugins and tune the dev server base, HMR and allowed hosts."
 slug: vite-customization
 id: vite-customization

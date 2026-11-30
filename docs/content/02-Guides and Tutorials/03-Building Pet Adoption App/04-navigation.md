@@ -1,5 +1,6 @@
 ---
 title: "Detail Page and Client-Side Navigation"
+sidebar_label: "Navigation and Detail Page"
 description: "Create a breed detail page in Catalyst with route params and serverFetcher, then link to it from the home page using React Router."
 slug: navigation
 id: navigation

@@ -1,5 +1,6 @@
 ---
 title: "Build Your First Catalyst Universal App"
+sidebar_label: "First Universal App"
 description: "Create a Catalyst universal app and run it on web, Android and iOS, then build for release and call native device APIs."
 slug: first-universal-app
 id: first-universal-app

@@ -1,5 +1,6 @@
 ---
 title: "Catalyst Version Upgrade Guides"
+sidebar_label: "Catalyst Version Upgrades"
 description: "Upgrade notes for each Catalyst release, from 0.2.x and 0.3.x through 1.0 to 1.3.1, covering required changes, new flags and breaking behavior."
 slug: 0.0.1-beta.4
 id: 0.0.1-beta.4

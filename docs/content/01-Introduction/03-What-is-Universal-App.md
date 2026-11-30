@@ -1,5 +1,6 @@
 ---
 title: "What Is a Catalyst Universal App?"
+sidebar_label: "Universal App"
 description: "A Catalyst universal app is one React codebase that runs as a server-rendered web app plus Android and iOS apps hosted in a native webview."
 slug: universal-app
 id: universal-app

@@ -1,5 +1,6 @@
 ---
 title: "State Management in Catalyst Universal Apps"
+sidebar_label: "Universal App State Management Flow"
 description: "How Catalyst separates route data from app-wide state, and how to use useCurrentRouteData and an optional Redux store across SSR and client navigation."
 slug: universal-app-state-management-flow
 id: universal-app-state-management-flow

@@ -1,5 +1,6 @@
 ---
 title: "Offline Support for Universal Apps"
+sidebar_label: "Offline Support"
 description: "Show an offline fallback page in your Catalyst universal app, retry via catalyst://retry and read connectivity with the useNetworkStatus hook."
 ---
 

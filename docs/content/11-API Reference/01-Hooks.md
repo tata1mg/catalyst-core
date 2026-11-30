@@ -1,5 +1,6 @@
 ---
 title: "Catalyst Hooks API Reference"
+sidebar_label: "Hooks"
 description: "Reference for Catalyst hooks: useCurrentRouteData, useRouterData, useRouterState and the native hooks from catalyst-core/hooks, with platform support."
 slug: hooks
 id: hooks

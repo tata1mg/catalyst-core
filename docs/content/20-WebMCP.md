@@ -1,5 +1,6 @@
 ---
 title: "WebMCP in Catalyst: Browser Tools for AI Agents"
+sidebar_label: "WebMCP"
 description: "Experimental WebMCP support in catalyst-core/webmcp: expose page tools to in-browser AI agents with useTool and WebMcpProvider."
 slug: webmcp
 id: webmcp

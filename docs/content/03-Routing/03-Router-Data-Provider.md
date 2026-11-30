@@ -1,5 +1,6 @@
 ---
 title: "RouterDataProvider Reference"
+sidebar_label: "RouterDataProvider"
 slug: routing/router-data-provider
 id: router-data-provider
 sidebar_position: 3

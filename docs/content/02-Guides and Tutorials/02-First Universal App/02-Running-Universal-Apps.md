@@ -1,5 +1,6 @@
 ---
 title: "Run a Universal App on iOS and Android"
+sidebar_label: "Universal App Setup"
 description: "Run your Catalyst universal app on the Android emulator, iOS simulator or a physical phone, then set the app icon and build for release."
 slug: RunUniversalApp
 id: RunUniversalApp

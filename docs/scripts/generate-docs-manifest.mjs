@@ -296,11 +296,11 @@ const releasePages = (version) => {
     return pages.map((page, index) => ({
         ...page,
         prev: pages[index + 1]
-            ? { url: pages[index + 1].url, title: pages[index + 1].title }
+            ? { url: pages[index + 1].url, title: pages[index + 1].sidebarLabel }
             : null,
         next:
             index > 0
-                ? { url: pages[index - 1].url, title: pages[index - 1].title }
+                ? { url: pages[index - 1].url, title: pages[index - 1].sidebarLabel }
                 : null,
     }))
 }
@@ -359,15 +359,32 @@ const buildPages = (contentRoot, urlBase, version) => {
         duplicates.set(page.url, page.sourcePath)
     }
 
+    // A category has no page of its own, so its breadcrumb (and the
+    // BreadcrumbList JSON-LD, where every crumb but the last needs a URL)
+    // points at the category's first page.
+    const firstUrlByCategory = new Map()
+    for (const page of pages) {
+        page.categories.forEach((_, i) => {
+            const key = page.categories.slice(0, i + 1).join('\u0000')
+            if (!firstUrlByCategory.has(key)) firstUrlByCategory.set(key, page.url)
+        })
+    }
+
     return pages.map((page, index) => ({
         ...page,
+        breadcrumbs: page.categories.map((name, i) => ({
+            name,
+            url: firstUrlByCategory.get(page.categories.slice(0, i + 1).join('\u0000')),
+        })),
+        // Prev/next and breadcrumbs show the short sidebar label, not the
+        // longer SEO title.
         prev:
             index > 0
-                ? { url: pages[index - 1].url, title: pages[index - 1].title }
+                ? { url: pages[index - 1].url, title: pages[index - 1].sidebarLabel }
                 : null,
         next:
             index < pages.length - 1
-                ? { url: pages[index + 1].url, title: pages[index + 1].title }
+                ? { url: pages[index + 1].url, title: pages[index + 1].sidebarLabel }
                 : null,
     }))
 }
@@ -544,8 +561,11 @@ const structuredData = (meta) => {
     const url = SITE_URL + encodeURI(meta.canonical || meta.url)
     const crumbs = [
         { name: "Catalyst", item: SITE_URL },
-        ...(meta.categories || []).map((name) => ({ name })),
-        { name: meta.title, item: url },
+        ...(meta.breadcrumbs || []).map((crumb) => ({
+            name: crumb.name,
+            item: SITE_URL + encodeURI(crumb.url),
+        })),
+        { name: meta.sidebarLabel || meta.title, item: url },
     ]
     return JSON.stringify([
         {

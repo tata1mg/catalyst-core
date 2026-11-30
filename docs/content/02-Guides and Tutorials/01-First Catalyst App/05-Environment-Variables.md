@@ -1,5 +1,6 @@
 ---
 title: "Environment Variables in Catalyst"
+sidebar_label: "Environment Variables"
 description: "Define server and client environment variables in Catalyst's config/config.json and access them through process.env in your app."
 slug: environment-variables
 id: environment-variables

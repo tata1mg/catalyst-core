@@ -1,5 +1,6 @@
 ---
 title: "Load Google Fonts in Catalyst"
+sidebar_label: "Font Loading"
 description: "Load custom Google Fonts in a Catalyst app by adding preconnect links and a stylesheet in server/document.js, then apply the font in your CSS."
 slug: font-loading
 id: font-loading

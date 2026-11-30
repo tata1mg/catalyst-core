@@ -1,5 +1,6 @@
 ---
 title: "Code Splitting with split()"
+sidebar_label: "Code Splitting"
 slug: code-splitting
 id: code-splitting
 description: "Split code in Catalyst with the Vite-aware split() function, control SSR per component, set fallbacks and wait for hydrationReady."

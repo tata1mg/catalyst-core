@@ -60,3 +60,22 @@ test('titles and descriptions are unique across pages', () => {
         }
     }
 })
+
+test('sidebar labels stay short (the SEO title is for search results only)', () => {
+    for (const page of pages) {
+        assert.ok(
+            page.sidebarLabel.length <= 40,
+            `${page.sourcePath}: sidebar label "${page.sidebarLabel}" is ${page.sidebarLabel.length} chars; set sidebar_label in frontmatter`
+        )
+    }
+})
+
+test('every breadcrumb has a URL that resolves to a page (BreadcrumbList needs one)', () => {
+    const urls = new Set(manifest.map((p) => p.url))
+    for (const page of pages) {
+        for (const crumb of page.breadcrumbs ?? []) {
+            assert.ok(crumb.url && urls.has(crumb.url), `${page.sourcePath}: crumb "${crumb.name}" has no valid URL`)
+        }
+        assert.equal((page.breadcrumbs ?? []).length, page.categories.length, `${page.sourcePath}: breadcrumbs differ from categories`)
+    }
+})
