@@ -1,5 +1,6 @@
 ---
-title: File Conventions
+title: "Catalyst File Conventions and App Contract"
+description: "The files and paths a Catalyst app must provide, such as server/document.js, server/server.js and the routes module, and what each must export."
 slug: file-conventions
 id: file-conventions
 ---

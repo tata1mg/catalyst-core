@@ -1,5 +1,6 @@
 ---
-title: Creating Your First Page
+title: "Create Your First Catalyst Page"
+description: "Create a Home page component that lists pets from mock data and register it as a route in your Catalyst app's routes file."
 slug: route-with-mock-data
 id: route-with-mock-data
 sidebar_position: 2

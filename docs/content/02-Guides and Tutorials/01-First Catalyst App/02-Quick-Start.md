@@ -1,5 +1,6 @@
 ---
-title: Quick Start
+title: "Catalyst Quick Start: First React SSR App"
+description: "Create and run your first Catalyst app in minutes: start the dev server, add data fetching, a new route and navigation, with optional mobile builds."
 slug: quick-start
 id: quick-start
 ---

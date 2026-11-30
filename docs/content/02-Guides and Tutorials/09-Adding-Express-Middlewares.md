@@ -1,5 +1,6 @@
 ---
-title: Adding Express Middlewares
+title: "Add Express Middleware to Catalyst"
+description: "Add custom Express middleware to a Catalyst server in server/server.js, with examples for static files, headers, request logging and authentication."
 slug: adding-express-middlewares
 id: adding-express-middlewares
 ---

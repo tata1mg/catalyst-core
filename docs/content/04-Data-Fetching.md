@@ -1,7 +1,8 @@
 ---
-title: Data Fetching
+title: "Data Fetching with Fetchers"
 slug: data-fetching
 id: data-fetching
+description: "Load data in Catalyst with serverFetcher for SSR and clientFetcher for navigation, read it with route data hooks, and revalidate with refetch."
 ---
 
 # Data Fetching

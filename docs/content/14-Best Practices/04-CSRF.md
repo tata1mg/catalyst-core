@@ -1,5 +1,6 @@
 ---
-title: Security
+title: "Security Best Practices for Catalyst Apps"
+description: "Secure Catalyst apps with Express middleware in server/server.js, such as helmet, plus WebView access control for universal app builds."
 slug: security
 id: security
 ---

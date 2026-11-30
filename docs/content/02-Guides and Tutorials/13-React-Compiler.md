@@ -1,5 +1,6 @@
 ---
-title: Legacy React Compiler Configuration (0.2.x)
+title: "React Compiler Setup (Catalyst 0.2.x)"
+description: "Legacy guide to enabling the React Compiler through the webpack integration in Catalyst 0.2.x; not supported by the Vite plugin hook in 0.3.x."
 slug: react-compiler
 id: react-compiler
 ---

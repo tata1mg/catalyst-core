@@ -1,5 +1,6 @@
 ---
-title: Why Catalyst
+title: "Why Catalyst: React SSR and Native Framework"
+description: "Catalyst is a React framework for building a server-rendered web app and native mobile apps from one codebase, with SSR, routing and data loading built in."
 slug: why-catalyst
 id: why-catalyst
 ---

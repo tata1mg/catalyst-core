@@ -1,5 +1,6 @@
 ---
-title: Assets
+title: "Asset Best Practices: Public, Bundled, Native"
+description: "Choose where assets live in Catalyst: public files served as-is, bundled app assets, and native-only assets, to avoid broken URLs and bloat."
 slug: Assets
 id: Assets
 ---

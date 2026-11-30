@@ -1,8 +1,9 @@
 ---
-title: Defining Routes
+title: "Defining Routes in Catalyst"
 slug: routing/index
 id: definingRoutes
 sidebar_position: 1
+description: "Define basic, nested and dynamic routes in src/js/routes/index.js with React Router v7, and attach data fetchers to route components in Catalyst."
 ---
 
 # Defining Routes

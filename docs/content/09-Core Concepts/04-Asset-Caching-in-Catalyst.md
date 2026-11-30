@@ -1,5 +1,6 @@
 ---
-title: Caching of Assets in Catalyst
+title: "Asset Caching in Catalyst Web and Native Apps"
+description: "How Catalyst caches assets: hashed bundles and CDN caching on the web, plus native cachePattern caching for faster startup in universal apps."
 slug: caching-of-assets-in-catalyst
 id: caching-of-assets-in-catalyst
 ---

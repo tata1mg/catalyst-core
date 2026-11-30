@@ -1,7 +1,8 @@
 ---
-title: Styling
+title: "Styling: CSS, CSS Modules and SCSS"
 slug: styling
 id: styling
+description: "Style Catalyst apps with global CSS, scoped CSS Modules and SCSS, organise stylesheet folders, and integrate third-party CSS libraries."
 ---
 
 # Styling

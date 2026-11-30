@@ -1,5 +1,6 @@
 ---
-title: Server-Side Data Fetching
+title: "serverFetcher: Server-Side Data Fetching"
+description: "Fetch data from the Dog API with Catalyst's serverFetcher and useCurrentRouteData so breed names are rendered in the server-side HTML."
 slug: server-fetcher
 id: server-fetcher
 sidebar_position: 3

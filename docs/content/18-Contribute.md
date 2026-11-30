@@ -1,5 +1,6 @@
 ---
-title: Contribution
+title: "Contribute to Catalyst"
+description: "Contribute to the Catalyst framework through issues, discussions and pull requests on GitHub, or join the community on Discord."
 slug: contribution
 id: contribution
 ---

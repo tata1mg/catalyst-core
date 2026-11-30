@@ -1,5 +1,6 @@
 ---
-title: Legacy Webpack Customization (0.2.x)
+title: "Webpack Customization (Catalyst 0.2.x)"
+description: "Legacy guide to customizing the webpack build in Catalyst 0.2.x and earlier; Catalyst 0.3.x uses Vite instead, so see the Vite customization guide."
 slug: webpack-customization
 id: webpack-customization
 ---

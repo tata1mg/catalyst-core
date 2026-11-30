@@ -1,5 +1,6 @@
 ---
-title: Layout Setup
+title: "Shared Layout with Header and Footer"
+description: "Create a shared Catalyst layout with a header and footer using React Router's Outlet, with the footer lazy-loaded through split()."
 slug: layout-setup
 id: layout-setup
 sidebar_position: 7

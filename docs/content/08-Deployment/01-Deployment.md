@@ -1,7 +1,8 @@
 ---
-title: Catalyst App Deployment
+title: "Deploying a Catalyst Web App"
 slug: catalyst-app-deployment
 id: catalyst-app-deployment
+description: "Deploy a Catalyst SSR web app: build output, required config values, PM2 or Docker process management, and a pre-deploy checklist."
 ---
 
 # Catalyst App Deployment

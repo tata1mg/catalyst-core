@@ -1,7 +1,8 @@
 ---
-title: Fonts
+title: "Local and Google Fonts with SSR"
 slug: fonts
 id: fonts
+description: "Load local fonts and Google Fonts in a Catalyst SSR app: define @font-face, serve font files, and add font tags in server/document.js."
 ---
 
 # Fonts

@@ -537,6 +537,39 @@ import ReleasePage from "../containers/Releases/ReleasePage"
 import manifest from "./docsManifest.json"
 ${importLines}
 
+const SITE_URL = (process.env.SITE_URL || "https://catalyst.1mg.com").split("/").slice(0, 3).join("/")
+
+// JSON-LD for search engines: the article itself plus its breadcrumb trail.
+const structuredData = (meta) => {
+    const url = SITE_URL + encodeURI(meta.canonical || meta.url)
+    const crumbs = [
+        { name: "Catalyst", item: SITE_URL },
+        ...(meta.categories || []).map((name) => ({ name })),
+        { name: meta.title, item: url },
+    ]
+    return JSON.stringify([
+        {
+            "@context": "https://schema.org",
+            "@type": "TechArticle",
+            headline: meta.title,
+            description: meta.description,
+            url,
+            inLanguage: "en",
+            isPartOf: { "@type": "WebSite", name: "Catalyst", url: SITE_URL },
+        },
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: crumbs.map((crumb, index) => ({
+                "@type": "ListItem",
+                position: index + 1,
+                name: crumb.name,
+                ...(crumb.item ? { item: crumb.item } : {}),
+            })),
+        },
+    ])
+}
+
 const makeDocPage = (manifestIndex, Content) => {
     const meta = manifest[manifestIndex]
     const Page = () => <DocPage meta={meta} Content={Content} />
@@ -544,6 +577,11 @@ const makeDocPage = (manifestIndex, Content) => {
     Page.setMetaData = () => [
         <title key="title">{meta.title + " | Catalyst"}</title>,
         <meta key="description" name="description" content={meta.description} />,
+        <meta key="og:title" property="og:title" content={meta.title + " | Catalyst"} />,
+        <meta key="og:description" property="og:description" content={meta.description} />,
+        <meta key="twitter:title" name="twitter:title" content={meta.title + " | Catalyst"} />,
+        <meta key="twitter:description" name="twitter:description" content={meta.description} />,
+        <script key="ld-json" type="application/ld+json">{structuredData(meta)}</script>,
     ]
     return Page
 }

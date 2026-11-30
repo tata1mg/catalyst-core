@@ -1,5 +1,6 @@
 ---
-title: Module Aliases
+title: "Module Aliases in Catalyst"
+description: "Use Catalyst module aliases to replace long relative imports with shorter, more descriptive import paths that come pre-configured in new projects."
 slug: module-aliases
 id: module-aliases
 ---

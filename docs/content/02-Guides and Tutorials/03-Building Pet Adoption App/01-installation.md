@@ -1,5 +1,6 @@
 ---
-title: Installation
+title: "Install Catalyst and Create a Project"
+description: "Install Catalyst with create-catalyst-app, check Node.js requirements, start the dev server and tour the project structure of your new app."
 slug: installation
 id: installation
 sidebar_position: 1

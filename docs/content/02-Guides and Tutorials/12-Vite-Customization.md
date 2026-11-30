@@ -1,5 +1,6 @@
 ---
-title: Vite Customization (0.3.x+)
+title: "Vite Customization (Catalyst 0.3.x+)"
+description: "Customize the Catalyst 0.3.x Vite build by appending plugins to the browser and SSR pipelines through a root-level buildConfig.js file."
 slug: vite-customization
 id: vite-customization
 ---

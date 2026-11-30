@@ -1,5 +1,6 @@
 ---
-title: Logging
+title: "Server Logging in Catalyst"
+description: "Configure the Catalyst server-side logger from catalyst-core/logger in preServerInit() and use the global logger across your SSR application."
 slug: logging
 id: logging
 ---

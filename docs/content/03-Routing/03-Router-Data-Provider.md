@@ -1,8 +1,9 @@
 ---
-title: RouterDataProvider
+title: "RouterDataProvider Reference"
 slug: routing/router-data-provider
 id: router-data-provider
 sidebar_position: 3
+description: "Wrap your Catalyst app in RouterDataProvider to run route fetchers, hydrate server data on the client and pass a Redux store to fetchers."
 ---
 
 # RouterDataProvider

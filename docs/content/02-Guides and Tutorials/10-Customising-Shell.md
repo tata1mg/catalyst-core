@@ -1,5 +1,6 @@
 ---
-title: Customising Shell
+title: "Customize the HTML Document Shell"
+description: "Customize the server-rendered HTML shell in server/document.js to add head metadata, scripts and styles, and read request data in Catalyst."
 slug: customising-shell
 id: customising-shell
 ---

@@ -1,5 +1,6 @@
 ---
-title: Client-Side Data Fetching
+title: "clientFetcher: Client-Side Data Fetching"
+description: "Add clientFetcher to a Catalyst route so navigation fetches data on the client without a full page reload, alongside serverFetcher."
 slug: client-fetcher
 id: client-fetcher
 sidebar_position: 5

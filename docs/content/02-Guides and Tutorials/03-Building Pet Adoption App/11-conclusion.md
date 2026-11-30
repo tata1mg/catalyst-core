@@ -1,5 +1,6 @@
 ---
-title: Conclusion
+title: "Pet Adoption App Tutorial: Conclusion"
+description: "Recap what you built in the Catalyst pet adoption tutorial, the key concepts covered, and where to go next in the core concepts docs."
 slug: conclusion
 id: conclusion
 sidebar_position: 11

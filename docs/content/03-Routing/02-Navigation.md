@@ -1,8 +1,9 @@
 ---
-title: Navigation
+title: "Navigation and Links in Catalyst"
 slug: navigation
 id: navigation
 sidebar_position: 2
+description: "Navigate in Catalyst apps with React Router's Link component and useNavigate hook, pass state, replace history, and redirect from fetchers."
 ---
 
 # Navigation

@@ -1,5 +1,6 @@
 ---
-title: SSR Lifecycle
+title: "SSR Lifecycle Hooks in Catalyst"
+description: "Reference for the optional server lifecycle hooks exported from server/index.js, such as preServerInit and onRouteMatch, with call order and arguments."
 slug: ssr-lifecycle
 id: ssr-lifecycle
 ---

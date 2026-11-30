@@ -1,5 +1,6 @@
 ---
-title: Installation
+title: "Install Catalyst: System Requirements"
+description: "Check Catalyst system requirements (Node 20.4.0 or later on macOS and Linux, WSL on Windows) and install it to create a new React SSR app."
 slug: installation
 id: installation
 ---

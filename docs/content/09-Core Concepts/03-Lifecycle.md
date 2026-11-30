@@ -1,5 +1,6 @@
 ---
-title: Universal App Cache Management
+title: "Universal App Cache Layers Explained"
+description: "Understand the cache layers in a Catalyst universal app: route data, static assets, device storage, and native asset caches on Android and iOS."
 slug: universal-app-cache-management
 id: universal-app-cache-management
 ---

@@ -1,5 +1,6 @@
 ---
-title: Android Build Optimization
+title: "Android Build Optimization in Catalyst"
+description: "Preload selected static assets from device storage with buildOptimisation and cachePattern to cut first-load latency in the Android WebView."
 slug: android-build-optimization
 id: android-build-optimization
 ---

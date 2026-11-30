@@ -1,7 +1,8 @@
 ---
-title: Suspense
+title: "Suspense and SSR Lazy Loading"
 slug: suspense
 id: suspense
+description: "Use Suspense and split() in Catalyst 0.3.x for lazy components with per-component SSR control, streaming and asset deduplication."
 ---
 
 Catalyst `0.3.x` provides Suspense support with SSR asset management powered by Vite. Legacy
