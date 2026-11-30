@@ -33,7 +33,7 @@ walks it and emits, into the gitignored `src/js/generated/`:
 - `docsRoutes.jsx` — one route per page
 - compiled MDX, one `.mjs` module per page
 
-It also copies images into `public/`, and writes `sitemap.xml` and `robots.txt`.
+It also copies images into `public/`, and writes `sitemap-docs.xml` and `robots.txt`. `/sitemap.xml` is an index the server builds: that file plus one live sitemap per error category (`/sitemap-errors-<category>.xml`), read from the same GitHub catalog as the `/errors` pages.
 
 Nothing in `src/js/generated/` or `public/` is committed. Both are rebuilt on
 every run, so edit `content/` and never the output.

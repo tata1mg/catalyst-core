@@ -21,19 +21,40 @@ const probe = async (url) => {
     return res
 }
 
-const sitemapRes = await get(`${base}/sitemap.xml`)
-if (sitemapRes.status !== 200) fail(`sitemap.xml -> ${sitemapRes.status}, want 200`)
-const sitemap = await sitemapRes.text()
-const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1])
-if (locs.length === 0) fail('sitemap.xml has no <loc> entries')
-
+// /sitemap.xml is an index: the docs sitemap plus live error sitemaps.
+const fetchSitemap = async (url) => {
+    const res = await get(url)
+    return { status: res.status, xml: await res.text() }
+}
+const locsOf = (xml) => [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1])
 // Sitemap URLs carry the production origin; request the same path locally.
 const localize = (loc) => base + new URL(loc).pathname
-for (const loc of locs) {
-    const res = await probe(localize(loc))
-    if (res.status !== 200) fail(`sitemap URL ${loc} -> ${res.status}`)
+
+const index = await fetchSitemap(`${base}/sitemap.xml`)
+if (index.status !== 200) fail(`sitemap.xml -> ${index.status}, want 200`)
+if (!index.xml.includes('<sitemapindex')) fail('sitemap.xml is not a sitemap index')
+const children = locsOf(index.xml)
+if (!children.some((c) => c.endsWith('/sitemap-docs.xml'))) fail('sitemap index does not list sitemap-docs.xml')
+
+let pagesChecked = 0
+for (const child of children) {
+    const sm = await fetchSitemap(localize(child))
+    const isErrors = new URL(child).pathname.startsWith('/sitemap-errors-')
+    if (sm.status === 503 && isErrors) {
+        // The error sitemaps read a live GitHub catalog; an outage there is not a docs bug.
+        console.warn(`WARN ${child} -> 503 (error catalog unreachable), skipped`)
+        continue
+    }
+    if (sm.status !== 200) { fail(`${child} -> ${sm.status}`); continue }
+    const urls = locsOf(sm.xml)
+    if (urls.length === 0) fail(`${child} lists no URLs`)
+    for (const loc of urls) {
+        const res = await probe(localize(loc))
+        if (res.status !== 200) fail(`sitemap URL ${loc} -> ${res.status}`)
+        pagesChecked++
+    }
 }
-console.log(`sitemap: ${locs.length} URLs checked`)
+console.log(`sitemaps: ${children.length} sitemaps, ${pagesChecked} URLs checked`)
 
 const legacy = [
     ['/public_docs/', '/'],
@@ -56,6 +77,10 @@ for (const [from, to] of legacy) {
     const landed = await probe(base + location)
     if (landed.status !== 200) fail(`${location} -> ${landed.status}`)
 }
+
+// The error reference index is in the sitemap, so it must be a direct 200 (the
+// loop above already requests it); unknown nested paths are not this test's
+// business because they depend on the live GitHub catalog.
 
 const missing = await probe(`${base}/content/definitely-not-a-page`)
 if (missing.status !== 404) fail(`unknown page -> ${missing.status}, want 404`)

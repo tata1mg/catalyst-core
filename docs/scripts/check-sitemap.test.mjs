@@ -6,7 +6,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
-const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8')
+const sitemap = fs.readFileSync(path.join(root, 'public/sitemap-docs.xml'), 'utf8')
 const manifest = JSON.parse(
     fs.readFileSync(path.join(root, 'src/js/generated/docsManifest.json'), 'utf8')
 )
@@ -37,6 +37,14 @@ test('every manifest page of the latest version is listed', () => {
     for (const page of latest) {
         assert.ok(listed.has(page.url), `${page.url} missing from sitemap`)
     }
+})
+
+test('the error reference index is listed (its code pages are in the live error sitemaps)', () => {
+    assert.ok(locs.includes(`${origin}/errors`), '/errors missing from sitemap-docs.xml')
+})
+
+test('the build writes no static sitemap.xml that would shadow the live index', () => {
+    assert.equal(fs.existsSync(path.join(root, 'public/sitemap.xml')), false)
 })
 
 test('sitemap does not list versioned or redirecting URLs', () => {
