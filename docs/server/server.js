@@ -1,6 +1,7 @@
 import express from 'express'
 import path from 'path'
 import expressStaticGzip from 'express-static-gzip'
+import { legacyRedirect } from './legacyRedirects.js'
 
 // Server middlewares are added here.
 
@@ -79,38 +80,12 @@ export function addMiddlewares(app) {
     app.disable('x-powered-by')
     app.use(securityHeaders)
 
-    function stripPrefix(req, prefix) {
-        const path = '/' + req.path.slice(prefix.length).replace(/^[/\\]+/, '')
-        const qs = req.originalUrl.indexOf('?')
-        return qs === -1 ? path : path + req.originalUrl.slice(qs)
-    }
-
-    // The Docusaurus site this replaced was mounted under /public_docs, and
-    // every indexed URL carries that prefix (catalyst.1mg.com/public_docs/content/...).
-    // This app serves the same permalinks at the root, so the old prefix has to
-    // keep resolving or the whole search index breaks.
-    app.use((req, res, next) => {
-        if (
-            req.path === '/public_docs' ||
-            req.path.startsWith('/public_docs/')
-        ) {
-            return res.redirect(301, stripPrefix(req, '/public_docs'))
-        }
-        next()
-    })
-
-    // The private mount is gone — everything is public now. Its URLs were
-    // indexed too, and the content behind them still exists at the same
-    // permalink, so send them to the public copy rather than 404ing.
-    app.use((req, res, next) => {
-        if (
-            req.path === '/private_docs' ||
-            req.path.startsWith('/private_docs/')
-        ) {
-            return res.redirect(301, stripPrefix(req, '/private_docs'))
-        }
-        next()
-    })
+    // The Docusaurus site this replaced was mounted under /public_docs (and a
+    // private twin under /private_docs), and every indexed URL carries that
+    // prefix. This app serves the same permalinks at the root, so both
+    // prefixes keep resolving, in a single hop to the canonical URL (see
+    // legacyRedirects.js for the newline and trailing-slash handling).
+    app.use(legacyRedirect)
 
     // Legacy entry point → first docs page.
     app.get(['/docs', '/docs/'], (req, res) => {

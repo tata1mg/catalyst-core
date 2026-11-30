@@ -1,5 +1,7 @@
 ---
-title: Catalyst Version Upgrades
+title: "Catalyst Version Upgrade Guides"
+sidebar_label: "Catalyst Version Upgrades"
+description: "Upgrade notes for each Catalyst release, from 0.2.x and 0.3.x through 1.0 to 1.3.1, covering required changes, new flags and breaking behavior."
 slug: 0.0.1-beta.4
 id: 0.0.1-beta.4
 ---
@@ -18,7 +20,7 @@ npm install catalyst-core@1.3.1
 
 ## Upgrading From 1.2.x To 1.3.0
 
-`1.3.0` adds a CSP nonce, `runInParallel` in `App.serverSideFunction`, OpenTelemetry error sampling, `OFFLINE_SNAPSHOTS_ENABLE` and a location permission for universal apps. The public API has no breaking changes, and every new feature is off until you turn it on.
+`1.3.0` adds a CSP nonce, `runInParallel` in `App.serverSideFunction`, OpenTelemetry error sampling, `OFFLINE_SNAPSHOTS_ENABLE` and a location permission for universal apps. The public API has no breaking changes. The CSP nonce is off until you turn it on, but `OFFLINE_SNAPSHOTS_ENABLE` defaults to on: set it to `false` to opt out.
 
 ```bash
 npm install catalyst-core@1.3.0

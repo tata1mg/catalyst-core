@@ -635,8 +635,16 @@
 }
 
 .footerLogo {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 10px;
     margin-bottom: 1rem;
+}
+
+.footerLogoText {
+    color: var(--hub-text);
+    font-weight: 700;
+    font-size: 1.5rem;
 }
 
 .footerTagline {
@@ -743,8 +751,7 @@
     }
 
     .footerLogo {
-        margin-left: auto;
-        margin-right: auto;
+        justify-content: center;
     }
 }
 

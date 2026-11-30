@@ -1,7 +1,9 @@
 ---
-title: Building and Releasing a Catalyst iOS App
+title: "Release a Catalyst iOS App"
+sidebar_label: "Releasing a Catalyst iOS App"
 slug: ios-production-release
 id: ios-production-release
+description: "Build a signed IPA for a Catalyst iOS app with npm run ios:release, set up signing, upload to TestFlight and finish in App Store Connect."
 ---
 
 # Building and Releasing a Catalyst iOS App
