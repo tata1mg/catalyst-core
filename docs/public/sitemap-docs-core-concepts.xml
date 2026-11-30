@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url><loc>https://catalyst.1mg.com/content/Core%20Concepts/ssr-flow</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Core%20Concepts/universal-app-state-management-flow</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Core%20Concepts/universal-app-cache-management</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Core%20Concepts/caching-of-assets-in-catalyst</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Core%20Concepts/route-offline-snapshots</loc></url>
+    <url><loc>https://catalyst.1mg.com/content/Core%20Concepts/performance-profiling</loc></url>
+</urlset>

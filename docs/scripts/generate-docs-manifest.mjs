@@ -33,6 +33,7 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import matter from 'gray-matter'
+import { categorySlug } from '../server/sectionSlug.mjs'
 import GithubSlugger from 'github-slugger'
 import { compile } from '@mdx-js/mdx'
 import remarkGfm from 'remark-gfm'
@@ -633,8 +634,9 @@ export default docsRoutes
 }
 
 /**
- * sitemap-docs.xml + robots.txt for the public site, served by server/server.js.
- * (/sitemap.xml is an index the server builds: this file plus live error sitemaps.)
+ * One sitemap-docs-<section>.xml per sidebar section, plus robots.txt, served by
+ * server/server.js. (/sitemap.xml is an index the server builds from these and
+ * the live error sitemaps.)
  * SITE_URL overrides the canonical origin (defaults to the production host).
  */
 const emitSeoFiles = (pages) => {
@@ -645,22 +647,33 @@ const emitSeoFiles = (pages) => {
     // left out of the sitemap.
     // /errors is the error reference index. Its code pages are listed in the
     // live per-category sitemaps the server builds (server/sitemaps.js).
-    const staticUrls = ['/', RELEASES_BASE, '/errors']
-    const allUrls = [...staticUrls, ...pages.map((page) => page.url)]
+    // One sitemap per sidebar section, so Search Console reports indexing per
+    // section. Pages with no section (Fonts, CLI, MCP...) go under "General".
+    const sections = new Map()
+    const addTo = (name, url) => {
+        const slug = categorySlug(name)
+        if (!sections.has(slug)) sections.set(slug, { name, slug, urls: [] })
+        sections.get(slug).urls.push(url)
+    }
+    addTo('Site', '/')
+    addTo('Site', '/errors')
+    addTo('Releases', RELEASES_BASE)
+    for (const page of pages) addTo(page.categories?.[0] ?? 'General', page.url)
 
-    const sitemap = [
-        `<?xml version="1.0" encoding="UTF-8"?>`,
-        `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
-        ...allUrls.map((url) => {
-            const escaped = `${siteUrl}${url === '/' ? '' : encodeURI(url)}`
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-            return `    <url><loc>${escaped || siteUrl}</loc></url>`
-        }),
-        `</urlset>`,
-        '',
-    ].join('\n')
+    const xmlFor = (urls) =>
+        [
+            `<?xml version="1.0" encoding="UTF-8"?>`,
+            `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
+            ...urls.map((url) => {
+                const escaped = `${siteUrl}${url === '/' ? '' : encodeURI(url)}`
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                return `    <url><loc>${escaped || siteUrl}</loc></url>`
+            }),
+            `</urlset>`,
+            '',
+        ].join('\n')
 
     const robots = [
         'User-agent: *',
@@ -672,12 +685,26 @@ const emitSeoFiles = (pages) => {
 
     const publicDir = path.join(APP_ROOT, 'public')
     fs.mkdirSync(publicDir, { recursive: true })
-    // /sitemap.xml itself is an index built by the server (docs sitemap plus the
-    // live error sitemaps), so this file must not shadow it.
-    fs.rmSync(path.join(publicDir, 'sitemap.xml'), { force: true })
-    fs.writeFileSync(path.join(publicDir, 'sitemap-docs.xml'), sitemap)
+    // /sitemap.xml itself is an index built by the server (these section
+    // sitemaps plus the live error sitemaps), so no static copy may shadow it.
+    for (const file of fs.readdirSync(publicDir)) {
+        if (/^sitemap(-docs(-.*)?)?\.xml$/.test(file) || file === 'sitemap-sections.json') {
+            fs.rmSync(path.join(publicDir, file), { force: true })
+        }
+    }
+    const manifestOfSections = []
+    for (const { name, slug, urls } of sections.values()) {
+        fs.writeFileSync(path.join(publicDir, `sitemap-docs-${slug}.xml`), xmlFor(urls))
+        manifestOfSections.push({ name, slug, urls: urls.length })
+    }
+    // The server reads this to build the sitemap index.
+    fs.writeFileSync(
+        path.join(publicDir, 'sitemap-sections.json'),
+        JSON.stringify(manifestOfSections, null, 2)
+    )
     fs.writeFileSync(path.join(publicDir, 'robots.txt'), robots)
-    console.log(`Generated sitemap-docs.xml (${allUrls.length} URLs) + robots.txt`)
+    const total = manifestOfSections.reduce((n, section) => n + section.urls, 0)
+    console.log(`Generated ${manifestOfSections.length} section sitemaps (${total} URLs) + robots.txt`)
 }
 
 /** git archive each non-latest version into versions/<major>/. */

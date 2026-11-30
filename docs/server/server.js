@@ -1,4 +1,5 @@
 import express from 'express'
+import fs from 'fs'
 import path from 'path'
 import expressStaticGzip from 'express-static-gzip'
 import { legacyRedirect } from './legacyRedirects.js'
@@ -125,16 +126,27 @@ export function addMiddlewares(app) {
     // /sitemap.xml is an index: the docs sitemap (generated at build) plus one
     // live sitemap per error category, read from the same GitHub catalog the
     // /errors pages use (see sitemaps.js).
+    const publicDir = path.join(__dirname, '../public')
+    const docsSections = () => {
+        try {
+            return JSON.parse(
+                fs.readFileSync(path.join(publicDir, 'sitemap-sections.json'), 'utf8')
+            )
+        } catch {
+            return []
+        }
+    }
     const sitemaps = createSitemapHandlers({
         origin: SITE_ORIGIN,
-        sendDocsSitemap: (res) => {
+        docsSections,
+        sendDocsSitemap: (res, slug) => {
             res.type('application/xml')
-            res.sendFile(path.join(__dirname, '../public/sitemap-docs.xml'))
+            res.sendFile(path.join(publicDir, `sitemap-docs-${slug}.xml`))
         },
         loadCatalog: loadErrorsCatalog,
     })
     app.get('/sitemap.xml', sitemaps.index)
-    app.get('/sitemap-docs.xml', sitemaps.docs)
+    app.get(/^\/sitemap-docs-([a-z0-9-]+)\.xml$/, sitemaps.docs)
     app.get(/^\/sitemap-errors-([a-z0-9-]+)\.xml$/, sitemaps.errors)
     app.get('/robots.txt', (req, res) => {
         res.type('text/plain')
