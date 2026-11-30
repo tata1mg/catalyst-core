@@ -27,6 +27,7 @@ const cases = [
     // encoded delimiters stay inside the path
     ['/public_docs/content/a%23b', '/content/a%23b'],
     ['/public_docs/content/what%3Fis', '/content/what%3Fis'],
+    ['/public_docs/content/a%2Fb', '/content/a%2Fb'],
     // protocol-relative lookalikes must not become open redirects
     ['/public_docs//evil.com', '/evil.com'],
     ['/public_docs/\\evil.com', '/evil.com'],

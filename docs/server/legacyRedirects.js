@@ -29,25 +29,24 @@ export function legacyPrefixOf(pathname) {
 export function canonicalPathFor(pathname) {
     const prefix = legacyPrefixOf(pathname)
     if (!prefix) return null
-    let decoded
+    // Work per segment: decoding the whole suffix first would let %2F change
+    // segment boundaries and %3F/%23 become query/fragment delimiters.
+    let segments
     try {
-        decoded = decodeURIComponent(pathname.slice(prefix.length))
+        segments = pathname
+            .slice(prefix.length)
+            .split('/')
+            .map((segment) => decodeURIComponent(segment))
     } catch {
         return null
     }
-    const normalized = decoded
-        .replace(/\s+/g, ' ')
-        // "First \nCatalyst App" collapses to "First Catalyst App" above, but a
-        // newline that sat at a segment edge must not leave a stray space.
-        .replace(/ ?\/ ?/g, '/')
-        .replace(/^[/\\]+/, '/')
-        .replace(/\/+$/, '')
-    // Encode per segment so an encoded %23 or %3F stays inside the path
-    // instead of becoming a fragment or query delimiter.
-    return (normalized.startsWith('/') ? normalized : `/${normalized}`)
-        .split('/')
-        .map(encodeURIComponent)
-        .join('/')
+    // Backslashes are path separators to browsers, so treat them as such, and
+    // collapse newlines/tabs/runs of whitespace left by the old Docusaurus links.
+    const parts = segments
+        .flatMap((segment) => segment.split('\\'))
+        .map((segment) => segment.replace(/\s+/g, ' ').trim())
+        .filter((segment) => segment !== '')
+    return '/' + parts.map(encodeURIComponent).join('/')
 }
 
 /**

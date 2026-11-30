@@ -1,5 +1,5 @@
 ---
-title: "Build a Pet Adoption App with Catalyst (React SSR Tutorial)"
+title: "Build a Pet Adoption App with Catalyst (SSR)"
 description: "Step-by-step React SSR tutorial: build a dog adoption app with Catalyst covering routing, server data fetching, styling and code splitting."
 slug: pet-adoption-introduction
 id: pet-adoption-introduction

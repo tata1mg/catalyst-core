@@ -20,8 +20,10 @@ test('sitemap is not empty and has no duplicates', () => {
 
 test('every URL is absolute, percent-encoded, slash-less and not legacy', () => {
     for (const loc of locs) {
-        assert.ok(loc.startsWith(origin), loc)
-        const p = loc.slice(origin.length)
+        const parsed = new URL(loc)
+        assert.equal(parsed.origin, new URL(origin).origin, loc)
+        // Compare the raw text after the origin: it must stay percent-encoded.
+        const p = loc.slice(parsed.origin.length)
         assert.ok(!/[\s]/.test(loc), `raw whitespace in ${loc}`)
         assert.ok(!/%0A/i.test(loc), `newline in ${loc}`)
         assert.ok(!/^\/(public|private)_docs/.test(p), `legacy prefix in ${loc}`)
