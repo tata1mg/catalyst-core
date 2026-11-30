@@ -10,7 +10,9 @@ const fail = (msg) => {
     failures.push(msg)
     console.error(`FAIL ${msg}`)
 }
-const get = (url) => fetch(url, { redirect: 'manual' })
+// A stalled server must fail the check promptly, not hang the CI job.
+const get = (url) =>
+    fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(10_000) })
 // Read the body to the end so each connection is released before the next
 // request (an unread body keeps it busy).
 const probe = async (url) => {

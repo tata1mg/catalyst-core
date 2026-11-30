@@ -39,7 +39,9 @@ test('every page sets description and title in frontmatter', () => {
 
 test('titles and descriptions fit a search result', () => {
     for (const page of pages) {
-        assert.ok(page.title.length <= 60, `${page.sourcePath}: title ${page.title.length} chars`)
+        // The page <title> and the og/twitter titles append " | Catalyst".
+        const rendered = `${page.title} | Catalyst`
+        assert.ok(rendered.length <= 60, `${page.sourcePath}: rendered title ${rendered.length} chars`)
         const d = page.description.length
         assert.ok(d >= 70 && d <= 160, `${page.sourcePath}: description ${d} chars`)
     }
