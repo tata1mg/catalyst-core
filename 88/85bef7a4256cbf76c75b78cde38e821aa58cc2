@@ -1,0 +1,31 @@
+"docs/content/09-Core Concepts/05-Route-Offline-Snapshots.md"
+  s_f4494d094e3781::t_4ffd3e734058b1 58-59
+docs/content/15-MCP.md
+  s_f4494d094e3781::t_4ffd3e734058b1 29-30
+"docs/content/02-Guides and Tutorials/07-Sentry.md"
+  s_f4494d094e3781::t_4ffd3e734058b1 57
+"docs/content/07-Lazy Loading/01-Code-Splitting.md"
+  s_f4494d094e3781::t_4ffd3e734058b1 76
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/02-Quick-Start.md"
+  s_f4494d094e3781::t_4ffd3e734058b1 370-375
+"docs/content/09-Core Concepts/04-Asset-Caching-in-Catalyst.md"
+  s_f4494d094e3781::t_4ffd3e734058b1 16
+docs/scripts/smoke-seo.mjs
+  s_f4494d094e3781::t_4ffd3e734058b1 22-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8885bef7a4256cbf76c75b78cde38e821aa58cc2",
+  "prompts": {},
+  "sessions": {
+    "s_f4494d094e3781": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "63b0f26a-9f84-4441-8572-54e268c3208e",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
