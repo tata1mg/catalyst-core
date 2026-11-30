@@ -73,6 +73,9 @@ jobs:
                         - '!packages/catalyst-core/src/native/iosnativeWebView/**'
                         - 'packages/create-catalyst-app/**'
                         - 'packages/catalyst-ai/**'
+                        # READMEs are documentation, not code: a README-only
+                        # change must not start the web chain.
+                        - '!packages/**/README.md'
                         # catalyst-ai/android is a standalone com.android.library
                         # module (io.catalyst.nativeai). It is not web code and
                         # not part of androidProject's Gradle build -- the app
@@ -133,8 +136,11 @@ jobs:
                         - 'packages/catalyst-core/scripts/**'
                         - 'packages/catalyst-core/package.json'
                         - 'examples/catalyst-core-test/**'
+                      # The docs image bakes in the catalyst-core changelog
+                      # (docs/Dockerfile), so it counts as a docs change.
                       docs:
                         - 'docs/**'
+                        - 'packages/catalyst-core/changelog.md'
 
     lint:
         needs: detect-changes
@@ -1517,19 +1523,13 @@ jobs:
                   echo "Coverage OK on every platform that reported it (or not applicable to this PR)."
 
     docs:
-        # docs/** is independent of every test/coverage job's own logic,
-        # but depends only on coverage-summary now (not the individual
-        # jobs it aggregates) -- one join point instead of five, and it
-        # means docs always builds against a pipeline that has already
-        # been confirmed not to have regressed/failed anywhere, rather
-        # than racing ahead of jobs it doesn't otherwise relate to.
-        # `if: always()` is still required: coverage-summary itself runs
-        # unconditionally (`if: always()`), but on a docs-only PR every
-        # job it depends on is skipped -- without `always()` here, GitHub
-        # would treat a skipped (not failed) upstream as unmet and skip
-        # docs too, even though the docs-changed filter says it should run.
-        needs: [detect-changes, coverage-summary]
-        if: always() && needs.detect-changes.outputs.docs == 'true'
+        # Docs depend only on detect-changes, not on the test/coverage jobs:
+        # they are independent of every platform's logic, so a docs-only PR
+        # runs just detect-changes -> docs (the platform chains are skipped by
+        # their own `if:`), and a mixed PR builds docs in parallel with the
+        # rest instead of queueing behind coverage-summary.
+        needs: detect-changes
+        if: needs.detect-changes.outputs.docs == 'true'
         runs-on: ubuntu-latest
 
         steps:
