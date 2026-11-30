@@ -1,0 +1,19 @@
+docs/content/01-Introduction/05-React-SSR-Framework.md
+  s_f4494d094e3781::t_22caa1fcc74bb8 50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "689a0f419c9567233a9cbb5ef0e583245d9b1c37",
+  "prompts": {},
+  "sessions": {
+    "s_f4494d094e3781": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "63b0f26a-9f84-4441-8572-54e268c3208e",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

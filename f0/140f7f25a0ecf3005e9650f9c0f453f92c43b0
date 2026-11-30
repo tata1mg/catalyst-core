@@ -1,0 +1,21 @@
+docs/src/js/containers/Landing/Landing.js
+  s_f4494d094e3781::t_075beeb7e2725e 368-382
+docs/server/document.js
+  s_f4494d094e3781::t_075beeb7e2725e 65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f0140f7f25a0ecf3005e9650f9c0f453f92c43b0",
+  "prompts": {},
+  "sessions": {
+    "s_f4494d094e3781": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "63b0f26a-9f84-4441-8572-54e268c3208e",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

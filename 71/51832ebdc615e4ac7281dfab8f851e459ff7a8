@@ -1,0 +1,33 @@
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/01-Installation.md"
+  s_f4494d094e3781::t_af4afdf690632f 3,9
+docs/server/legacyRedirects.js
+  s_f4494d094e3781::t_af4afdf690632f 45-50
+docs/scripts/check-page-metadata.test.mjs
+  s_f4494d094e3781::t_af4afdf690632f 21-22
+docs/server/legacyRedirects.test.js
+  s_f4494d094e3781::t_af4afdf690632f 27-29
+docs/content/01-Introduction/06-Catalyst-vs-NextJS.md
+  s_f4494d094e3781::t_af4afdf690632f 16,40
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/09-font-loading.md"
+  s_f4494d094e3781::t_af4afdf690632f 3,17
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/02-Quick-Start.md"
+  s_f4494d094e3781::t_098e397bec312a 18
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/01-installation.md"
+  s_f4494d094e3781::t_f8f48d546a1d67 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7151832ebdc615e4ac7281dfab8f851e459ff7a8",
+  "prompts": {},
+  "sessions": {
+    "s_f4494d094e3781": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "63b0f26a-9f84-4441-8572-54e268c3208e",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
