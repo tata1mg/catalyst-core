@@ -1,0 +1,45 @@
+docs/README.md
+  s_f4494d094e3781::t_f28b9c05e1444c 36
+docs/package.json
+  s_f4494d094e3781::t_d3dfd93f4891c0 8
+docs/src/js/components/docs/ErrorPage.js
+  s_f4494d094e3781::t_59745220aa0c99 7,39,45-48,91,94,96,145-146,157-180,186-191,193-198
+docs/server/server.js
+  s_f4494d094e3781::t_f28b9c05e1444c 5-6,125-134,136-138
+docs/src/js/data/errorsRoute.test.js
+  s_f4494d094e3781::t_6f9bae945f1ced 1-70
+docs/scripts/check-sitemap.test.mjs
+  s_f4494d094e3781::t_d3dfd93f4891c0 9,42-47
+  s_f4494d094e3781::t_59745220aa0c99 48-49
+docs/server/sitemaps.test.js
+  s_f4494d094e3781::t_f28b9c05e1444c 1-103
+docs/public/sitemap-docs.xml
+  s_f4494d094e3781::t_d3dfd93f4891c0 1-89
+docs/scripts/smoke-seo.mjs
+  s_f4494d094e3781::t_d3dfd93f4891c0 24-29,32-55,57
+  s_f4494d094e3781::t_59745220aa0c99 81-84
+docs/server/sitemaps.js
+  s_f4494d094e3781::t_66b15fb55d4704 1-117
+docs/scripts/generate-docs-manifest.mjs
+  s_f4494d094e3781::t_59745220aa0c99 648
+  s_f4494d094e3781::t_f28b9c05e1444c 636-637,646-647,675-678,680
+docs/src/js/data/errorsRoute.js
+  s_f4494d094e3781::t_6f9bae945f1ced 1-19,21-60
+  s_f4494d094e3781::t_6f9070231e4054 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "417b21b3b921bb96441c59167e87003dc10b4709",
+  "prompts": {},
+  "sessions": {
+    "s_f4494d094e3781": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "63b0f26a-9f84-4441-8572-54e268c3208e",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
