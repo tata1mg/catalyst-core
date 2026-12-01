@@ -173,6 +173,10 @@ Set `WEBVIEW_CONFIG.location.enabled` to let web content use `navigator.geolocat
 
 When a page calls `navigator.geolocation`, Android asks for the runtime permission the first time and passes the result to the page. iOS shows its own prompt using `usageDescription`. With `enabled` off, location requests are denied.
 
+## Camera and microphone
+
+Web content can record with `navigator.mediaDevices.getUserMedia` inside the universal app. Every app declares the camera and microphone permissions, so there is nothing to configure. Android asks for the runtime permission the first time a page requests it and grants the page only what the user allowed. iOS shows its own prompt. The permissions appear in the store listing of every app, even one that never records.
+
 ## Validation Notes
 
 - Missing required top-level config keys cause startup failures.
