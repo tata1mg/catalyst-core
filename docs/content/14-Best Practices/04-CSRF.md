@@ -57,7 +57,7 @@ export const addMiddlewares = (app) => {
 };
 ```
 
-If you'd rather generate the nonce yourself (e.g. to reuse one already produced by `helmet` or another library), set `res.locals.cspNonce` in your middleware. Catalyst uses your value for the rendered tags, so the header and the tags stay in sync.
+If you'd rather generate the nonce yourself (e.g. to reuse one already produced by `helmet` or another library), set `res.locals.cspNonce` in your middleware. Catalyst uses your value for the rendered tags, so the header and the tags stay in sync. The value must be a base64 string (letters, digits, `+`, `/`, `-`, `_`, with optional `=` padding). Catalyst replaces any other value with a generated nonce, and the tags then no longer match a header built from yours.
 
 Assign your value on every request. Catalyst has already set `res.locals.cspNonce` when your middleware runs, so a middleware that fills it only when it is empty keeps Catalyst's value.
 
