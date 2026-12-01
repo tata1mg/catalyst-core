@@ -2,9 +2,9 @@
 
 ## [Unreleased]
 
-### Fixes
+### Added
 
-- Native: web content can use the microphone. iOS apps now carry `NSMicrophoneUsageDescription`, so `getUserMedia({ audio: true })` gets the system prompt, and the Android manifest declares `RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS`. Android also asks for the camera or microphone permission when a page requests it, where before a page's camera request was denied unless the app already held the permission, and audio was always denied. A request that includes audio is no longer granted on the camera permission alone.
+- Native: microphone access for web content. Pages in the universal app can record audio with `getUserMedia({ audio: true })`, and `MediaRecorder` works on the stream. iOS apps carry `NSMicrophoneUsageDescription` and the Android manifest declares `RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS`, the same way the camera is declared for every app. On Android, a page's camera or microphone request asks for the runtime permission the first time and is granted once the user allows it.
 
 ## [1.3.2] - 2026-12-01
 
