@@ -1,0 +1,31 @@
+packages/catalyst-core/changelog.md
+  39839a1082d1fa0c 3-8
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  39839a1082d1fa0c 1775,1789,1795,1881-1882,1890
+"docs/content/14-Best Practices/04-CSRF.md"
+  39839a1082d1fa0c 62-64
+docs/content/12-Migration/02-Version-Upgrades.md
+  39839a1082d1fa0c 4,11-22,52
+packages/catalyst-core/context.md
+  39839a1082d1fa0c 128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.7",
+  "base_commit_sha": "664b5664b82ba5e32b9d934dd9eedd560ea5adc5",
+  "prompts": {
+    "39839a1082d1fa0c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1f85d2c9-2d96-4e8c-beb0-0e8431d686e9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "mayan.sharma@1mg.com",
+      "messages": [],
+      "total_additions": 31,
+      "total_deletions": 8,
+      "accepted_lines": 30,
+      "overriden_lines": 0
+    }
+  }
+}
