@@ -59,7 +59,9 @@ export const addMiddlewares = (app) => {
 
 If you'd rather generate the nonce yourself (e.g. to reuse one already produced by `helmet` or another library), set `res.locals.cspNonce` in your middleware. Catalyst uses your value for the rendered tags, so the header and the tags stay in sync.
 
-In 1.3.0 the nonce was generated after the app's middlewares, so the example above sent `'nonce-undefined'` in the header. Upgrade to a later release, or set `res.locals.cspNonce` yourself as described here.
+Assign your value on every request. Catalyst has already set `res.locals.cspNonce` when your middleware runs, so a middleware that fills it only when it is empty keeps Catalyst's value.
+
+In 1.3.0 and 1.3.1 the nonce was generated after the app's middlewares, so the example above sent `'nonce-undefined'` in the header. Upgrade to 1.3.2, or set `res.locals.cspNonce` yourself as described here.
 
 Any custom script you add in `server/document.js` needs the same nonce applied by hand — see the `nonce` prop in [Customising Shell](/content/Guides%20and%20Tutorials/customising-shell#props-reference).
 

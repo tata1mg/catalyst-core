@@ -1,7 +1,7 @@
 # Catalyst Core — Claude Context Reference
 
 > Machine-first. Dense. No prose filler. Read this when MCP is unavailable.
-> Source: https://github.com/tata1mg/catalyst-core | Version: 1.3.1
+> Source: https://github.com/tata1mg/catalyst-core | Version: 1.3.2
 
 ---
 
@@ -125,7 +125,7 @@ Key exports from `catalyst-core` package:
 - `android.buildType` / `ios.buildType`: leave `"debug"` or omit; `"release"` is deprecated, use `--release`
 - `CLIENT_ENV_VARIABLES`: only listed keys are sent to browser bundle — security boundary
 - `accessControl.enabled: false` → all URLs allowed; `true` → only allowedUrls pass
-- `CSP_NONCE_ENABLE: true` (1.3.0+): every script and modulepreload tag Catalyst renders carries a per-request nonce, not styles. The `Content-Security-Policy` header is the app's to set. Catalyst sets `res.locals.cspNonce` after the app's middlewares have run, so a middleware from `addMiddlewares` that only reads it gets `undefined` (header `'nonce-undefined'`): generate the nonce in the middleware and assign `res.locals.cspNonce`; Catalyst uses that value for the tags (a value outside the base64 alphabet is replaced)
+- `CSP_NONCE_ENABLE: true` (1.3.0+): every script and modulepreload tag Catalyst renders carries a per-request nonce, not styles. The `Content-Security-Policy` header is the app's to set. From 1.3.2 Catalyst sets `res.locals.cspNonce` before the app's middlewares run, so a middleware from `addMiddlewares` can read it and send it in the header. To use your own nonce, assign `res.locals.cspNonce` in the middleware on every request; Catalyst uses that value for the tags (a value outside the base64 alphabet is replaced). In 1.3.0 and 1.3.1 the value is set after the app's middlewares, so a middleware that only reads it gets `undefined` (header `'nonce-undefined'`): upgrade, or generate the nonce in the middleware
 - `SCRIPT_INTEGRITY_ENABLE: true` (1.3.1+): `catalyst build` writes sha384 hashes to `build/.vite/integrity.json`; the production server adds `integrity` + `crossorigin="anonymous"` to the script and modulepreload tags in the document. Read at build time: rebuild after turning it on (flag on + no file → startup warning, scripts served without integrity). Not covered: scripts loaded by static `import` or `import()`, CSS, scripts added in `server/document.js`. No effect in `catalyst start`. Assets on another origin need CORS headers
 - `OFFLINE_SNAPSHOTS_ENABLE: false` (1.3.0+): the build skips `catalyst-sw.js` and `catalyst-offline-manifest.json` and the client never registers the worker; route `offline` flags are ignored. For apps that ship their own service worker
 - `location.enabled: true` (1.3.0+): adds the Android location permissions and the WebView geolocation prompt, and `NSLocationWhenInUseUsageDescription` on iOS (`location.usageDescription` sets the text). Off → `navigator.geolocation` requests in the app are denied

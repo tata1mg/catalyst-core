@@ -1,12 +1,24 @@
 ---
 title: "Catalyst Version Upgrade Guides"
 sidebar_label: "Catalyst Version Upgrades"
-description: "Upgrade notes for each Catalyst release, from 0.2.x and 0.3.x through 1.0 to 1.3.1, covering required changes, new flags and breaking behavior."
+description: "Upgrade notes for each Catalyst release, from 0.2.x and 0.3.x through 1.0 to 1.3.2, covering required changes, new flags and breaking behavior."
 slug: 0.0.1-beta.4
 id: 0.0.1-beta.4
 ---
 
 # Catalyst Version Upgrades
+
+## Upgrading From 1.3.1 To 1.3.2
+
+`1.3.2` fixes the CSP nonce setup. Apps that do not use `CSP_NONCE_ENABLE` have nothing to change.
+
+```bash
+npm install catalyst-core@1.3.2
+```
+
+With `CSP_NONCE_ENABLE: true`, Catalyst now sets `res.locals.cspNonce` before the app's middlewares run. A middleware from `addMiddlewares` can read it and send it in the `Content-Security-Policy` header, as the [nonce guide](/content/Best%20Practices/security#content-security-policy-nonce) shows. In 1.3.0 and 1.3.1 that middleware read `undefined`.
+
+A middleware that generates its own nonce keeps working, as long as it assigns `res.locals.cspNonce` on every request. One that fills the value only when it is empty now keeps Catalyst's nonce, so change it to assign.
 
 ## Upgrading From 1.3.0 To 1.3.1
 
@@ -37,7 +49,7 @@ Two fixes can also change what you see:
 - `preServerInit` runs again for apps whose `server/index.js` imports an alias from `_moduleAliases`. Since 1.1.0 the hook was skipped for those apps without a message, so work in it, such as `Otel.init`, starts running after the upgrade.
 - `MetaTag` is the only owner of the tags from `setMetaData`, apart from the title. The server no longer renders them twice.
 
-If you turn on `CSP_NONCE_ENABLE` and set the `Content-Security-Policy` header from a middleware, generate the nonce in that middleware and assign it to `res.locals.cspNonce`. Catalyst sets its own value after the app's middlewares have run, so a middleware that only reads it gets `undefined`.
+If you turn on `CSP_NONCE_ENABLE` and set the `Content-Security-Policy` header from a middleware, generate the nonce in that middleware and assign it to `res.locals.cspNonce`. In 1.3.0 and 1.3.1 Catalyst sets its own value after the app's middlewares have run, so a middleware that only reads it gets `undefined`. 1.3.2 fixes this.
 
 ## Upgrading From 1.2.0 To 1.2.1
 
