@@ -10,6 +10,7 @@
 ### Fixes
 
 - CSP nonce. With `CSP_NONCE_ENABLE: true`, `res.locals.cspNonce` is set before the app's middlewares run, so a middleware from `addMiddlewares` can read it and put it in the `Content-Security-Policy` header. In 1.3.0 and 1.3.1 the value was set after those middlewares, so the header carried `'nonce-undefined'` and the browser blocked Catalyst's inline scripts. A middleware that sets its own nonce must assign `res.locals.cspNonce` every time, because the value is no longer empty when the middleware runs.
+- CSP nonce on inline styles. With `CSP_NONCE_ENABLE: true`, the inline `<style>` tags for critical and deferred CSS now carry the same per-request nonce as the scripts. A `style-src` policy can drop `'unsafe-inline'` and use `'nonce-<value>'` instead. A policy that keeps `'unsafe-inline'` in `style-src` and has no nonce there works as before.
 
 ## [1.3.1] - 2026-11-27
 
