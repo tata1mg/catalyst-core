@@ -19,9 +19,11 @@ const loadEnvironmentVariables = async () => {
         }
         for (let i = 0; i < filterKeys.length; i++) {
             const key = filterKeys[i]
-            // Handle both primitive values and objects
-            newConfig[key] =
-                typeof process.env[key] === "object" ? JSON.stringify(process.env[key]) : process.env[key]
+            if (process.env[key] !== undefined) {
+                // Handle both primitive values and objects
+                newConfig[key] =
+                    typeof process.env[key] === "object" ? JSON.stringify(process.env[key]) : process.env[key]
+            }
         }
         process.env = newConfig
     } catch (error) {
