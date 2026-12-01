@@ -10,7 +10,7 @@ id: 0.0.1-beta.4
 
 ## Upgrading From 1.3.1 To 1.3.2
 
-`1.3.2` fixes the CSP nonce setup. Apps that do not use `CSP_NONCE_ENABLE` have nothing to change.
+`1.3.2` fixes the CSP nonce setup and adds `ios.deviceFamily` for universal apps. A web-only app that does not use `CSP_NONCE_ENABLE` has nothing to change.
 
 ```bash
 npm install catalyst-core@1.3.2
@@ -19,6 +19,22 @@ npm install catalyst-core@1.3.2
 With `CSP_NONCE_ENABLE: true`, Catalyst now sets `res.locals.cspNonce` before the app's middlewares run. A middleware from `addMiddlewares` can read it and send it in the `Content-Security-Policy` header, as the [nonce guide](/content/Best%20Practices/security#content-security-policy-nonce) shows. In 1.3.0 and 1.3.1 that middleware read `undefined`.
 
 A middleware that generates its own nonce keeps working, as long as it assigns `res.locals.cspNonce` on every request. One that fills the value only when it is empty now keeps Catalyst's nonce, so change it to assign.
+
+### iOS device family
+
+`WEBVIEW_CONFIG.ios.deviceFamily` sets the devices the iOS app runs on: `iphone`, `ipad` or `universal`. An existing config has no key and stays universal, so nothing changes on upgrade. Set it to `iphone` only for an app that has not shipped with iPad support, because Apple does not let a published app drop iPad.
+
+```json title="config/config.json"
+{
+  "WEBVIEW_CONFIG": {
+    "ios": {
+      "deviceFamily": "iphone"
+    }
+  }
+}
+```
+
+One build can now stop where it used to pass. If the app targets iPad and its icons are the sized files in `public/ios/appIcons`, `catalyst buildApp:ios --release` for App Store Connect fails with [IOS-017](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-017.md). Those files cover iPhone sizes only, and App Store Connect was already rejecting such uploads for missing iPad icons. Either set `deviceFamily` to `iphone`, or replace the sized icons with a single 1024x1024 `public/icon.png`.
 
 ## Upgrading From 1.3.0 To 1.3.1
 
