@@ -1,0 +1,25 @@
+docs/config/config_template.json
+  s_9c30995dfd391d::t_e6cb761faa7c2c 8-9
+.github/workflows/node.js.yml
+  s_9c30995dfd391d::t_3b60b8971efe1d 1599-1609
+docs/server/server.js
+  s_9c30995dfd391d::t_78830abbbb8b5d 1,6,10-16,33-58,91-94
+docs/src/js/components/DocumentBootstrap.js
+  s_9c30995dfd391d::t_079894051bb97e 52-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6c194db36779c73f1cca2c753da2c62aa91cd8a7",
+  "prompts": {},
+  "sessions": {
+    "s_9c30995dfd391d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "de50b158-ca2f-4df2-8cc1-8074770a2762",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}
