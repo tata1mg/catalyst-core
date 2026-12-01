@@ -1,0 +1,23 @@
+packages/catalyst-core/vitest.config.ts
+  39839a1082d1fa0c 76-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.7",
+  "base_commit_sha": "5f21f14c04daa49bac9bcdcb3f1d820ea8730428",
+  "prompts": {
+    "39839a1082d1fa0c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1f85d2c9-2d96-4e8c-beb0-0e8431d686e9",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "mayan.sharma@1mg.com",
+      "messages": [],
+      "total_additions": 9,
+      "total_deletions": 0,
+      "accepted_lines": 9,
+      "overriden_lines": 0
+    }
+  }
+}
