@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { resolveErrorRequest, errorPageMeta, sanitizeCatalog } from './errorsRoute.js'
+import { resolveErrorRequest, errorPageMeta, sanitizeCatalog, lookupEntry } from './errorsRoute.js'
 
 const catalog = {
     'NATIVE-001': {
@@ -86,4 +86,12 @@ test('sanitizeCatalog keeps well-formed entries and drops the rest', () => {
     assert.equal(clean['A-2'].details, '')
     assert.equal(dropped, 5)
     assert.deepEqual(sanitizeCatalog(null), { catalog: {}, dropped: 0 })
+})
+
+test('lookupEntry finds own codes only', () => {
+    assert.equal(lookupEntry(catalog, 'NATIVE-001'), catalog['NATIVE-001'])
+    for (const code of ['constructor', '__proto__', 'toString', 'hasOwnProperty', 'NATIVE-999', '', undefined]) {
+        assert.equal(lookupEntry(catalog, code), null, String(code))
+    }
+    assert.equal(lookupEntry(null, 'NATIVE-001'), null)
 })

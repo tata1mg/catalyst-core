@@ -7,6 +7,14 @@
  */
 
 /**
+ * The catalog entry for a code, own keys only: `constructor` or `__proto__`
+ * must not resolve to something inherited from Object.prototype.
+ */
+export function lookupEntry(catalog, code) {
+    return catalog && code && Object.hasOwn(catalog, code) ? catalog[code] : null
+}
+
+/**
  * Keeps only well-formed catalog entries: a string category and message, and
  * string (or absent) details and suggestedAction. A single malformed entry
  * from the remote file must not break the other pages or the sitemaps.

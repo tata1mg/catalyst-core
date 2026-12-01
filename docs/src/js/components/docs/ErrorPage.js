@@ -4,7 +4,7 @@ import { useParams, Link } from 'react-router'
 import DocsSidebar from './DocsSidebar'
 import ErrorsUnavailable from './ErrorsUnavailable'
 import { loadErrorsCatalog, githubBlobUrlFor } from '../../data/errorsCatalog'
-import { resolveErrorRequest, errorPageMeta } from '../../data/errorsRoute'
+import { resolveErrorRequest, errorPageMeta, lookupEntry } from '../../data/errorsRoute'
 
 /**
  * One error code's page — `/errors/:category/:code`.
@@ -46,8 +46,7 @@ const ErrorPage = () => {
     // unreachable) by throwing from serverFetcher, so those arrive as `error`.
     const notFound = error?.status_code === 404
     const unavailable = (data && data.ok === false) || error?.status_code === 503
-    // Own keys only: a code like "constructor" must not resolve through the prototype.
-    const entry = catalog && Object.hasOwn(catalog, code) ? catalog[code] : null
+    const entry = lookupEntry(catalog, code)
 
     return (
         <div className="docs-shell">
@@ -195,7 +194,8 @@ ErrorPage.setMetaData = (routeData) => {
         (d) => d?.data?.code || d?.error?.code
     )
     const code = found?.data?.code || found?.error?.code || 'Error'
-    const entry = found?.data?.catalog?.[code]
+    // Own keys only, like the article: an unknown code such as "constructor" must get noindex.
+    const entry = lookupEntry(found?.data?.catalog, code)
     const { title, description } = errorPageMeta(code, entry)
     return [
         <title key="title">{title}</title>,
