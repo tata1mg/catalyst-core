@@ -68,7 +68,9 @@ function checkSizedIconsCoverDevices(
     { appRoot = process.cwd(), release = false, exportMethod, log = () => {} } = {}
 ) {
     if (!release || !deviceFamily.ipad) return
-    if (!hasSizedAppIcons(path.join(appRoot, "public", "ios", "appIcons"))) return
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - appRoot is the app root the build runs in; the rest are fixed literals.
+    const iconsDir = path.join(appRoot, "public", "ios", "appIcons")
+    if (!hasSizedAppIcons(iconsDir)) return
     const error = nativeError("IOS-017")
     if (exportMethod === "app-store-connect") throw error
     log(`${error.message}; App Store Connect would reject this build. ${error.hint}`, "warning")
