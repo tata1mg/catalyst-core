@@ -1,0 +1,21 @@
+packages/catalyst-core/test/vite/manifestCategorization.test.ts
+  s_3ca46022834db6::t_eda43739ed3632 1-349
+packages/catalyst-core/test/vite/nodeLoaderResolve.test.ts
+  s_3ca46022834db6::t_f4233db5cf0454 1-240
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b2ba91e130537897538d2aa959075e42d6cedda0",
+  "prompts": {},
+  "sessions": {
+    "s_3ca46022834db6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9ff76b59-22af-4ad0-8067-7589cecebe7b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}
