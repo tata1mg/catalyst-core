@@ -82,6 +82,9 @@ function printHelp() {
         `${GUTTER}  ${"--debug".padEnd(width)}${paint("dim", "Also print stacks and the environment")}`
     )
     lines.push(
+        `${GUTTER}  ${"--vite8".padEnd(width)}${paint("dim", "Run on Vite 8 (needs catalyst-core-vite8)")}`
+    )
+    lines.push(
         `${GUTTER}  ${"--release".padEnd(width)}${paint("dim", "buildApp: build the signed store release")}`
     )
     lines.push(
@@ -154,6 +157,12 @@ for (let i = 0; i < args.length; i++) {
         const takesValue = nativeFlags[name] > 0 && !arg.includes("=")
         forwardedFlags.push(...args.slice(i, i + 1 + (takesValue ? 1 : 0)))
         if (takesValue) i++
+    } else if (arg === "--vite8") {
+        // Opts the command into Vite 8 (dist/vite/toolchain.js), wherever the flag
+        // appears. Set in the environment too, so a dev server that buildApp
+        // starts runs on Vite 8 as well.
+        process.env.CATALYST_VITE = "8"
+        forwardedFlags.push(arg)
     } else {
         commandArgs.push(arg)
     }

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Vite 8 as an opt-in toolchain. `catalyst build`, `start` and `serve` still run on Vite 6 by default, unchanged. Install `catalyst-core-vite8` and pass `--vite8` (or set `CATALYST_VITE=8`) to run a command on Vite 8 with Rolldown and Oxc. `serve` runs a Vite 8 build without the flag. A `CATALYST_VITE` key in `config/config.json` is ignored. See the CLI reference.
+
 ## [1.3.1] - 2026-11-27
 
 ### Added

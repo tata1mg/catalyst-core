@@ -4,6 +4,32 @@ import { readFileSync, existsSync, statSync } from "fs"
 import { createRequire } from "module"
 import { transformSync } from "esbuild"
 import { getModuleAliases } from "./moduleAliases.js"
+import { isVite8 } from "./toolchain.js"
+
+// Vite 8 is opt-in (see toolchain.js). In that mode the loader transforms with
+// Oxc from the Vite 8 toolchain; otherwise with esbuild, as it always has.
+const useOxc = isVite8()
+
+// The folder the CLI pinned `vite` to for this process, if any. Every import
+// of `vite` or `@vitejs/plugin-react` resolves from there -- including the
+// ones inside shared plugins such as vite-plugin-svgr, which runs
+// `import("vite")` from its own folder -- so one Vite copy runs per process.
+const toolchainParentURL = process.env.CATALYST_VITE_FROM
+    ? pathToFileURL(join(process.env.CATALYST_VITE_FROM, "noop.js")).href
+    : null
+const TOOLCHAIN_SPECIFIER = /^(?:vite|@vitejs\/plugin-react)(?:\/|$)/
+
+// Vite 8's own parseSync/transformWithOxc, loaded on first use. The loader's
+// own imports do not pass through its resolve hook, so this resolves from
+// the pinned folder explicitly.
+let vite8Api = null
+async function loadVite8Api() {
+    if (!vite8Api) {
+        const entry = createRequire(join(process.env.CATALYST_VITE_FROM, "noop.js")).resolve("vite")
+        vite8Api = await import(pathToFileURL(entry).href)
+    }
+    return vite8Api
+}
 
 // Cache for loaded aliases
 let aliasCache = null
@@ -145,6 +171,9 @@ function resolveBareSpecifier(specifier, parentURL) {
  * Node.js loader hook for resolving modules
  */
 export async function resolve(specifier, context, defaultResolve) {
+    if (toolchainParentURL && TOOLCHAIN_SPECIFIER.test(specifier)) {
+        return defaultResolve(specifier, { ...context, parentURL: toolchainParentURL })
+    }
     try {
         // 1. Try alias resolution first
         const aliasResolved = resolveAlias(specifier, context.parentURL)
@@ -297,19 +326,73 @@ const REQUIRE_CALL_PATTERN = /\brequire\s*\(/
  *
  * esbuild parses properly and lowers CJS itself, so a file it wraps in its
  * __commonJS helper had no ESM syntax of its own — that is the CJS signal.
+ *
+ * Vite 8 (opt-in, `oxc` passed): the same rule read from Oxc's parse -- the
+ * file has no ESM syntax of its own, and its code (not its comments or
+ * strings) reads `module` or `exports` as a free identifier.
  */
-function isCjsSource(source, filePath) {
+function isCjsSource(source, filePath, oxc) {
+    if (!oxc) {
+        try {
+            const { code } = transformSync(source, {
+                loader: "jsx",
+                format: "esm",
+                sourcefile: filePath,
+                target: "node20",
+            })
+            return /\bvar __commonJS =/.test(code)
+        } catch {
+            return false
+        }
+    }
     try {
-        const { code } = transformSync(source, {
-            loader: "jsx",
-            format: "esm",
-            sourcefile: filePath,
-            target: "node20",
-        })
-        return /\bvar __commonJS =/.test(code)
+        const { program, module, errors } = oxc.parseSync(filePath, source, { lang: "jsx" })
+        if (errors.length || module.hasModuleSyntax) return false
+        return readsCjsGlobal(program, null, null)
     } catch {
         return false
     }
+}
+
+const CJS_GLOBALS = new Set(["module", "exports"])
+
+// `foo.module` and `{ exports: 1 }` name a property, not the CJS global.
+function readsCjsGlobal(node, parent, key) {
+    if (!node || typeof node !== "object") return false
+    if (Array.isArray(node)) return node.some((child) => readsCjsGlobal(child, parent, key))
+    if (node.type === "Identifier" && CJS_GLOBALS.has(node.name)) {
+        const isPropertyName =
+            parent &&
+            !parent.computed &&
+            ((parent.type === "MemberExpression" && key === "property") ||
+                (parent.type === "Property" && key === "key"))
+        if (!isPropertyName) return true
+    }
+    for (const childKey in node) {
+        if (childKey === "type") continue
+        const child = node[childKey]
+        if (child && typeof child === "object" && readsCjsGlobal(child, node, childKey)) return true
+    }
+    return false
+}
+
+// JSX (classic React.createElement calls) to ESM Node can run: esbuild by
+// default, Oxc with the same output shape under Vite 8.
+async function toNodeEsm(code, filePath) {
+    if (useOxc) {
+        const { transformWithOxc } = await loadVite8Api()
+        return transformWithOxc(code, filePath, {
+            lang: "jsx",
+            jsx: { runtime: "classic" },
+            target: "node20",
+        })
+    }
+    return transformSync(code, {
+        loader: "jsx",
+        format: "esm",
+        sourcefile: filePath,
+        target: "node20",
+    })
 }
 
 // Shim __dirname and __filename for ESM app files (these globals only exist in CJS)
@@ -397,7 +480,7 @@ export async function load(url, context, defaultLoad) {
         // We can't use createRequire here because the file lives in a "type":"module"
         // package — Node's CJS require refuses to load it. Instead, we wrap the
         // source inline so that `module.exports` becomes the default export.
-        if (isCjsSource(source, filePath)) {
+        if (isCjsSource(source, filePath, useOxc ? await loadVite8Api() : null)) {
             const shimmed = [
                 createRequireShim(source),
                 createDirnameShim(source),
@@ -407,17 +490,12 @@ export async function load(url, context, defaultLoad) {
                 `export default module.exports;`,
             ].join("\n")
 
-            // Run through esbuild in case the CJS file also has JSX
+            // Transform in case the CJS file also has JSX
             try {
-                const result = transformSync(shimmed, {
-                    loader: "jsx",
-                    format: "esm",
-                    sourcefile: filePath,
-                    target: "node20",
-                })
+                const result = await toNodeEsm(shimmed, filePath)
                 return { format: "module", source: result.code, shortCircuit: true }
             } catch {
-                // If esbuild fails, return the shimmed source as-is
+                // If the transform fails, return the shimmed source as-is
                 return { format: "module", source: shimmed, shortCircuit: true }
             }
         }
@@ -426,35 +504,25 @@ export async function load(url, context, defaultLoad) {
         {
             const transformed = `${createRequireShim(source)}\n${createDirnameShim(source)}\n${source}`
             try {
-                const result = transformSync(transformed, {
-                    loader: "jsx",
-                    format: "esm",
-                    sourcefile: filePath,
-                    target: "node20",
-                })
+                const result = await toNodeEsm(transformed, filePath)
                 return {
                     format: "module",
                     source: result.code,
                     shortCircuit: true,
                 }
             } catch {
-                // If esbuild fails, return with just the shim
+                // If the transform fails, return with just the shim
                 return { format: "module", source: transformed, shortCircuit: true }
             }
         }
     }
 
-    // .jsx files in node_modules still need esbuild transformation
+    // .jsx files in node_modules still need a JSX transform
     // since Node.js cannot natively handle the .jsx extension
     if (ext === ".jsx") {
         const source = readFileSync(filePath, "utf8")
         try {
-            const result = transformSync(source, {
-                loader: "jsx",
-                format: "esm",
-                sourcefile: filePath,
-                target: "node20",
-            })
+            const result = await toNodeEsm(source, filePath)
             return { format: "module", source: result.code, shortCircuit: true }
         } catch {
             return { format: "module", source, shortCircuit: true }

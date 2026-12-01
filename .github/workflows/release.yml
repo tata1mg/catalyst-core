@@ -3,7 +3,8 @@
 # latest:
 #   1. Bring your tested branch up to date with main, then dispatch this workflow from
 #      main with channel=latest, the version to release and Branch set to that branch
-#      (include_ai + ai_version to ship catalyst-ai too).
+#      (include_ai + ai_version to ship catalyst-ai too, include_vite8 + vite8_version
+#      to ship catalyst-core-vite8 too).
 #   2. prepare commits the version bumps and .release-meta.json onto the branch. That
 #      commit is pushed with github.token, so it gets no CI run.
 #   3. Merging the PR changes .release-meta.json on main, which runs publish: every
@@ -71,6 +72,16 @@ on:
                 default: false
             ai_version:
                 description: "catalyst-ai version (X.Y.Z)"
+                required: false
+                type: string
+                default: ""
+            include_vite8:
+                description: "Include catalyst-core-vite8"
+                required: false
+                type: boolean
+                default: false
+            vite8_version:
+                description: "catalyst-core-vite8 version (X.Y.Z)"
                 required: false
                 type: string
                 default: ""
@@ -158,11 +169,14 @@ jobs:
                   SOURCE_REF: ${{ inputs.source_ref }}
                   AI_VERSION: ${{ inputs.ai_version }}
                   INCLUDE_AI: ${{ inputs.include_ai && '--include-ai' || '' }}
+                  VITE8_VERSION: ${{ inputs.vite8_version }}
+                  INCLUDE_VITE8: ${{ inputs.include_vite8 && '--include-vite8' || '' }}
               run: |
-                  # INCLUDE_AI is intentionally unquoted: empty means no argument
+                  # INCLUDE_AI and INCLUDE_VITE8 are intentionally unquoted: empty means no argument
                   node scripts/release/release.js version --version "$VERSION" --branch "$SOURCE_REF" \
-                    $INCLUDE_AI \
-                    ${AI_VERSION:+--ai-version "$AI_VERSION"}
+                    $INCLUDE_AI $INCLUDE_VITE8 \
+                    ${AI_VERSION:+--ai-version "$AI_VERSION"} \
+                    ${VITE8_VERSION:+--vite8-version "$VITE8_VERSION"}
 
             - name: Commit to the branch
               env:
@@ -171,6 +185,7 @@ jobs:
                   CORE_VERSION: ${{ steps.versions.outputs.core_version }}
                   CCA_VERSION: ${{ steps.versions.outputs.cca_version }}
                   AI_VERSION: ${{ steps.versions.outputs.ai_version }}
+                  VITE8_VERSION: ${{ steps.versions.outputs.vite8_version }}
               run: |
                   git config user.email "github-actions[bot]@users.noreply.github.com"
                   git config user.name "github-actions[bot]"
@@ -178,6 +193,9 @@ jobs:
                   SUMMARY="catalyst-core@$CORE_VERSION create-catalyst-app@$CCA_VERSION"
                   if [ -n "$AI_VERSION" ]; then
                     SUMMARY="$SUMMARY catalyst-ai@$AI_VERSION"
+                  fi
+                  if [ -n "$VITE8_VERSION" ]; then
+                    SUMMARY="$SUMMARY catalyst-core-vite8@$VITE8_VERSION"
                   fi
 
                   # an already-prepared branch has nothing to commit and fails here
@@ -282,15 +300,18 @@ jobs:
               env:
                   VERSION: ${{ inputs.version }}
                   AI_VERSION: ${{ inputs.ai_version }}
+                  VITE8_VERSION: ${{ inputs.vite8_version }}
                   CHANNEL: ${{ github.event_name == 'push' && 'latest' || inputs.channel }}
                   INCLUDE_AI: ${{ github.event_name == 'workflow_dispatch' && inputs.include_ai && '--include-ai' || '' }}
+                  INCLUDE_VITE8: ${{ github.event_name == 'workflow_dispatch' && inputs.include_vite8 && '--include-vite8' || '' }}
                   DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '--dry-run' || '' }}
               run: |
-                  # INCLUDE_AI and DRY_RUN are intentionally unquoted: empty means no argument
+                  # INCLUDE_AI, INCLUDE_VITE8 and DRY_RUN are intentionally unquoted: empty means no argument
                   node scripts/release/release.js publish \
                     ${VERSION:+--version "$VERSION"} ${AI_VERSION:+--ai-version "$AI_VERSION"} \
+                    ${VITE8_VERSION:+--vite8-version "$VITE8_VERSION"} \
                     --channel "$CHANNEL" \
-                    $INCLUDE_AI \
+                    $INCLUDE_AI $INCLUDE_VITE8 \
                     $DRY_RUN
 
             # latest only: notes run when core is listed and its GitHub release does not exist yet
