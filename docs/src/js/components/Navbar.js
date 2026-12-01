@@ -150,11 +150,15 @@ const Navbar = ({ onToggleSidebar, hasSidebar }) => {
                 <img
                     src="/img/logo-light.svg"
                     alt="catalyst logo"
+                    width="28"
+                    height="32"
                     className="hub-logo hub-logo-light"
                 />
                 <img
                     src="/img/logo-dark.svg"
                     alt="catalyst logo"
+                    width="28"
+                    height="32"
                     className="hub-logo hub-logo-dark"
                 />
                 <span>Catalyst</span>

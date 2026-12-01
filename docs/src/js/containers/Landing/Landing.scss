@@ -199,7 +199,7 @@
     gap: 0.5rem;
     background: var(--hub-primary-soft);
     border: 1px solid var(--hub-primary-soft);
-    color: var(--hub-primary);
+    color: var(--hub-primary-text);
     padding: 0.5rem 1rem;
     border-radius: var(--radius-full);
     font-size: var(--text-sm);
@@ -294,7 +294,7 @@
 }
 
 .heroInstall code {
-    color: var(--hub-primary);
+    color: var(--hub-primary-text);
     font-family: var(--font-mono);
     font-size: 0.95rem;
     background: none;
@@ -666,7 +666,7 @@
     min-width: 220px;
 }
 
-.footerLinkColumn h4 {
+.footerLinkColumn h2 {
     font-size: var(--text-sm);
     font-weight: 600;
     text-transform: uppercase;
