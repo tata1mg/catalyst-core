@@ -1,5 +1,7 @@
 ---
-title: Module Aliases
+title: "Module Aliases in Catalyst"
+sidebar_label: "Module Aliases"
+description: "Use Catalyst module aliases to replace long relative imports with shorter, more descriptive import paths that come pre-configured in new projects."
 slug: module-aliases
 id: module-aliases
 ---
@@ -9,16 +11,19 @@ Catalyst supports module aliases to create shorter, more descriptive import path
 
 ## Default Aliases
 
+Aliases are defined in the `_moduleAliases` field of your `package.json`. A new app starts with:
+
 | Alias | Path |
 |-------|------|
-| `@pages` | `src/js/pages` |
-| `@components` | `src/js/components` |
+| `@api` | `api.js` |
 | `@containers` | `src/js/containers` |
-| `@reducers` | `src/js/reducers` |
-| `@actions` | `src/js/actions` |
-| `@static` | `src/static` |
-| `@api` | `src/js/api.js` |
-| `@Fallback` | `src/js/Fallback` |
+| `@server` | `server` |
+| `@config` | `config` |
+| `@css` | `src/static/css` |
+| `@routes` | `src/js/routes/` |
+| `@store` | `src/js/store/index.js` (Redux and Redux Toolkit templates only) |
+
+Add your own by adding entries to `_moduleAliases`.
 
 ## Usage
 
@@ -26,8 +31,7 @@ Instead of relative paths:
 
 ```javascript
 // Without aliases
-import Header from "../../../components/Header/Header";
-import homeReducer from "../../../reducers/homeReducer";
+import Header from "../../../containers/Header/Header";
 import styles from "../../../static/css/base/layout.css";
 ```
 
@@ -35,9 +39,8 @@ Use aliases:
 
 ```javascript
 // With aliases
-import Header from "@components/Header/Header";
-import homeReducer from "@reducers/homeReducer";
-import styles from "@static/css/base/layout.css";
+import Header from "@containers/Header/Header";
+import styles from "@css/base/layout.css";
 ```
 
 ## Benefits

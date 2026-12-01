@@ -5,6 +5,7 @@
     "scripts": {
         "docs:generate": "node scripts/generate-docs-manifest.mjs",
         "docs:check-links": "node scripts/check-docs-links.mjs",
+        "test": "npm run docs:generate && node --test server/legacyRedirects.test.js scripts/check-sitemap.test.mjs scripts/check-page-metadata.test.mjs scripts/check-docs-vs-code.test.mjs",
         "prestart": "npm run docs:generate",
         "prebuild": "npm run docs:generate",
         "start": "catalyst start",

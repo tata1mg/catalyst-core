@@ -271,18 +271,21 @@ function HomepageFooter() {
             <div className="container">
                 <div className={styles.footerContent}>
                     <div className={styles.footerBrand}>
-                        <picture>
-                            <source
-                                media="(prefers-color-scheme: dark)"
-                                srcSet="https://onemg.gumlet.io/staging/7ee66dfb-b5fb-4fbe-8dea-789685e45f7a.svg"
+                        <span className={styles.footerLogo}>
+                            <img
+                                src="/img/logo-light.svg"
+                                alt="Catalyst logo"
+                                className="hub-logo hub-logo-light"
                             />
                             <img
-                                src="https://onemg.gumlet.io/staging/2fdb0975-8f51-4fd1-bd7d-6375d793f581.svg"
-                                width="160px"
-                                alt="Catalyst Logo"
-                                className={styles.footerLogo}
+                                src="/img/logo-dark.svg"
+                                alt="Catalyst logo"
+                                className="hub-logo hub-logo-dark"
                             />
-                        </picture>
+                            <span className={styles.footerLogoText}>
+                                Catalyst
+                            </span>
+                        </span>
                         <p className={styles.footerTagline}>
                             Universal React framework for Web, iOS, and Android.
                         </p>
@@ -362,4 +365,19 @@ Landing.setMetaData = () => [
         name="description"
         content="Build cross-platform applications with native device capabilities, server-side rendering, and blazing-fast performance from a single React codebase."
     />,
+    // Ties the site to its other official profiles so search engines can
+    // connect them. Only profiles the project owns belong here.
+    <script key="ld-json" type="application/ld+json">
+        {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "Catalyst",
+            url: "https://catalyst.1mg.com",
+            sameAs: [
+                "https://x.com/shipcatalyst",
+                "https://github.com/tata1mg/catalyst-core",
+                "https://www.npmjs.com/package/catalyst-core",
+            ],
+        })}
+    </script>,
 ]

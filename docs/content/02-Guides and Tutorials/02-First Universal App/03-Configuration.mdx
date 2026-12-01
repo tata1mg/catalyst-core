@@ -1,5 +1,7 @@
 ---
-title: Universal App Configuration
+title: "Universal App Configuration (config.json)"
+sidebar_label: "Universal App Configuration"
+description: "Configure a Catalyst universal app in config/config.json: app name, icons, splash screen, security settings and platform-specific options."
 slug: universal-app-configuration
 id: universal-app-configuration
 sidebar_position: 11
@@ -139,7 +141,7 @@ Configure a custom splashscreen displayed during app startup.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `duration` | number | `1000` | Display time in milliseconds. Ignored when an HTML splash is used |
+| `duration` | number | none | Display time in milliseconds. When omitted, iOS dismisses the splash once the page loads. Ignored when an HTML splash is used |
 | `minDuration` | number | `0` | Minimum time in milliseconds the HTML splash stays on screen |
 | `backgroundColor` | string | `"#ffffff"` | Background color (hex) |
 | `imageWidth` | number | `120` | Image width in dp/px |

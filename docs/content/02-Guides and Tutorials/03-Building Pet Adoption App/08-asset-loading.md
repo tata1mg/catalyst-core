@@ -1,5 +1,7 @@
 ---
-title: Asset Loading
+title: "Serve Static Images and Assets"
+sidebar_label: "Asset Loading"
+description: "Serve static images in a Catalyst app by adding an assets directory and configuring static file serving in server/server.js."
 slug: asset-loading
 id: asset-loading
 sidebar_position: 8
@@ -28,10 +30,11 @@ Add your logo image (e.g., `dog-logo.png`) to this directory.
 Update `server/server.js` to serve static files:
 
 ```javascript title="server/server.js"
-const express = require("express");
-const path = require("path");
+import express from "express";
+import path from "path";
 
 export function addMiddlewares(app) {
+  // ...keep the middlewares the template already registers, then add:
   app.use("/assets", express.static(path.join(__dirname, "../src/static/images")));
 }
 ```
