@@ -1877,9 +1877,39 @@
         ]
     },
     {
+        "section": "config_structure",
+        "title": "iOS Device Family \u2014 WEBVIEW_CONFIG.ios.deviceFamily (1.3.2+)",
+        "content": "WEBVIEW_CONFIG.ios.deviceFamily in config/config.json sets the devices the iOS app runs on: \"iphone\", \"ipad\" or \"universal\" (both). It is written to TARGETED_DEVICE_FAMILY in the generated Shared.xcconfig (1, 2 or 1,2). A config without the key is universal, which is what every build was before 1.3.2; new apps from create-catalyst-app start with \"iphone\". Before 1.3.2 the key is ignored and the app is always universal.\n\nERRORS: any other value, or a value that is not a string, stops the build with IOS-016 before Xcode runs. IOS-017 stops an App Store release (ios.exportMethod app-store-connect, the default) when the app targets iPad and its icons are the sized files in public/ios/appIcons: those cover iPhone sizes only, and App Store Connect rejects an iPad-capable upload without iPad icons. Other export methods get a warning and debug builds are not checked.\n\nFIX FOR IOS-017 OR A TESTFLIGHT REJECTION FOR MISSING IPAD ICONS: for an iPhone-only app set ios.deviceFamily to \"iphone\". To keep iPad, remove the sized icons and use a single 1024x1024 public/icon.png with no transparency, which covers every device. There are no iPad sized-icon file names.\n\nCAUTION: Apple does not let a published app drop iPad support in a later version. Do not set \"iphone\" on an app that already shipped as universal.\n\nNOT AVAILABLE: there is no config key for other Xcode build settings, and editing Shared.xcconfig by hand does not stick because the build regenerates it.\n\nDocs: docs/content/11-API Reference/02-Configuration.mdx, docs/content/08-Deployment/03-iOS-Production-Release.md.",
+        "layer": "Config",
+        "source": "static",
+        "tags": [
+            "config",
+            "ios",
+            "deviceFamily",
+            "device-family",
+            "iphone",
+            "ipad",
+            "universal",
+            "TARGETED_DEVICE_FAMILY",
+            "app-icon",
+            "appIcons",
+            "testflight",
+            "app-store-connect",
+            "IOS-016",
+            "IOS-017",
+            "webview_config",
+            "1.3.2"
+        ],
+        "github_files": [
+            "packages/catalyst-core/changelog.md",
+            "docs/content/11-API Reference/02-Configuration.mdx",
+            "packages/catalyst-core/src/native/buildIos/deviceFamily.js"
+        ]
+    },
+    {
         "section": "version_migration",
         "title": "Upgrading catalyst-core 1.2.x to 1.3.0, 1.3.1 and 1.3.2",
-        "content": "1.3.0, 1.3.1 and 1.3.2 have no breaking changes to the public API, and every new feature is off until its flag or option is set. Read the installed catalyst-core version from package.json first. Prefer 1.3.2 over the earlier two.\n\n1. DEPENDENCIES: set catalyst-core to 1.3.2 and reinstall.\n\n2. BEHAVIOUR CHANGES IN 1.3.0:\n- A server/index.js that exists but fails to import stops startup with the import error. It used to be skipped. If catalyst start or catalyst serve now exits at startup, fix the import the error names.\n- <script type=\"application/ld+json\"> passed to setMetaData renders in the page body, where MetaTag sits, instead of in <head>. Update code or tests that select it under head.\n- Route-data cache keys are HTML-escaped (& becomes &amp;). Server and client agree; only code that builds a key by hand is affected.\n\n3. FIXES THAT CHANGE WHAT RUNS (1.3.0): preServerInit runs again for apps whose server/index.js imports a _moduleAliases alias (skipped without a message since 1.1.0), so work in it such as Otel.init starts running. MetaTag is the only owner of setMetaData tags apart from the title; the server no longer renders them twice.\n\n4. NEW IN 1.3.0, ALL OPT-IN: CSP_NONCE_ENABLE (see 'CSP Nonce — CSP_NONCE_ENABLE (1.3.0+)'), runInParallel in App.serverSideFunction, Otel errorSampling (see 'OpenTelemetry Error Sampling — errorSampling (1.3.0+)'), OFFLINE_SNAPSHOTS_ENABLE and WEBVIEW_CONFIG.location (see 'OFFLINE_SNAPSHOTS_ENABLE and WEBVIEW_CONFIG.location (1.3.0+)').\n\n5. 1.3.1: adds SCRIPT_INTEGRITY_ENABLE (see 'Script Integrity (SRI) — SCRIPT_INTEGRITY_ENABLE (1.3.1+)'), which needs a rebuild after it is turned on.\n\n6. 1.3.2: with CSP_NONCE_ENABLE on, res.locals.cspNonce is set before the app's middlewares run, so a middleware that reads it no longer sends 'nonce-undefined'. A middleware that sets its own nonce must assign res.locals.cspNonce on every request, not only when it is empty.\n\nFull guide: docs/content/12-Migration/02-Version-Upgrades.md.",
+        "content": "1.3.0, 1.3.1 and 1.3.2 have no breaking changes to the public API, and every new feature is off until its flag or option is set. Read the installed catalyst-core version from package.json first. Prefer 1.3.2 over the earlier two.\n\n1. DEPENDENCIES: set catalyst-core to 1.3.2 and reinstall.\n\n2. BEHAVIOUR CHANGES IN 1.3.0:\n- A server/index.js that exists but fails to import stops startup with the import error. It used to be skipped. If catalyst start or catalyst serve now exits at startup, fix the import the error names.\n- <script type=\"application/ld+json\"> passed to setMetaData renders in the page body, where MetaTag sits, instead of in <head>. Update code or tests that select it under head.\n- Route-data cache keys are HTML-escaped (& becomes &amp;). Server and client agree; only code that builds a key by hand is affected.\n\n3. FIXES THAT CHANGE WHAT RUNS (1.3.0): preServerInit runs again for apps whose server/index.js imports a _moduleAliases alias (skipped without a message since 1.1.0), so work in it such as Otel.init starts running. MetaTag is the only owner of setMetaData tags apart from the title; the server no longer renders them twice.\n\n4. NEW IN 1.3.0, ALL OPT-IN: CSP_NONCE_ENABLE (see 'CSP Nonce — CSP_NONCE_ENABLE (1.3.0+)'), runInParallel in App.serverSideFunction, Otel errorSampling (see 'OpenTelemetry Error Sampling — errorSampling (1.3.0+)'), OFFLINE_SNAPSHOTS_ENABLE and WEBVIEW_CONFIG.location (see 'OFFLINE_SNAPSHOTS_ENABLE and WEBVIEW_CONFIG.location (1.3.0+)').\n\n5. 1.3.1: adds SCRIPT_INTEGRITY_ENABLE (see 'Script Integrity (SRI) — SCRIPT_INTEGRITY_ENABLE (1.3.1+)'), which needs a rebuild after it is turned on.\n\n6. 1.3.2: with CSP_NONCE_ENABLE on, res.locals.cspNonce is set before the app's middlewares run, so a middleware that reads it no longer sends 'nonce-undefined'. A middleware that sets its own nonce must assign res.locals.cspNonce on every request, not only when it is empty. 1.3.2 also adds WEBVIEW_CONFIG.ios.deviceFamily (see 'iOS Device Family — WEBVIEW_CONFIG.ios.deviceFamily (1.3.2+)'): existing configs have no key and stay universal. One build can now stop where it passed: an App Store release that targets iPad with the sized icons in public/ios/appIcons fails with IOS-017, because App Store Connect rejects that upload anyway.\n\nFull guide: docs/content/12-Migration/02-Version-Upgrades.md.",
         "layer": "Framework",
         "source": "static",
         "tags": [
@@ -1900,6 +1930,8 @@
             "cache-key",
             "csp",
             "sri",
+            "deviceFamily",
+            "IOS-017",
             "latest"
         ],
         "github_files": [
