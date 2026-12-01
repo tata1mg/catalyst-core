@@ -265,6 +265,20 @@
         "suggestedAction": "Join the Mac and the iPhone to the same Wi-Fi network and check the Local Hostname in System Settings > General > Sharing, then retry.",
         "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-015.md"
     },
+    "IOS-016": {
+        "category": "IOS",
+        "message": "Unknown iOS device family",
+        "details": "WEBVIEW_CONFIG.ios.deviceFamily picks the devices the app runs on. It takes one of three strings: iphone, ipad or universal (both). Without the key the app is universal.",
+        "suggestedAction": "Set WEBVIEW_CONFIG.ios.deviceFamily to \"iphone\", \"ipad\" or \"universal\".",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-016.md"
+    },
+    "IOS-017": {
+        "category": "IOS",
+        "message": "App icons do not cover iPad",
+        "details": "The app targets iPad (WEBVIEW_CONFIG.ios.deviceFamily is ipad or universal, and universal is what a config without the key gets), but its icons are the sized files in public/ios/appIcons, which cover iPhone sizes only. App Store Connect rejects an iPad-capable upload that has no iPad icons, so a release exported for App Store Connect stops here, before signing and Xcode. A release with another ios.exportMethod only warns, and debug builds are not checked.",
+        "suggestedAction": "For an iPhone-only app, set WEBVIEW_CONFIG.ios.deviceFamily to iphone. To keep iPad, replace the sized icons in public/ios/appIcons with a single 1024x1024 public/icon.png, which covers every device.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-017.md"
+    },
     "ANDROID-000": {
         "category": "ANDROID",
         "message": "Android build failed in an upstream toolchain step",

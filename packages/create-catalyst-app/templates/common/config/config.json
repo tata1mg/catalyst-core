@@ -16,7 +16,8 @@
             "buildType": "debug"
         },
         "ios": {
-            "buildType": "debug"
+            "buildType": "debug",
+            "deviceFamily": "iphone"
         },
         "splashScreen": {
             "backgroundColor": "#0b0a14",
