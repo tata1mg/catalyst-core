@@ -37,6 +37,7 @@ const {
 } = require("../releaseOutput.js")
 
 const createConfigPhase = require("./config.js")
+const { resolveDeviceFamily, checkSizedIconsCoverDevices } = require("./deviceFamily.js")
 const createPluginsPhase = require("./plugins.js")
 const createAssetsPhase = require("./assets.js")
 const createBuildPhase = require("./build.js")
@@ -123,7 +124,12 @@ function createIosBuild(
     // Before signing files are read or Xcode runs: a second release in the
     // same minute would overwrite the first one's IPA.
     if (release) assertReleaseFolderFree(releaseOutputDir(appRoot, version), [".ipa"])
+    // An unknown ios.deviceFamily fails here (IOS-016), before Xcode runs.
+    const deviceFamily = resolveDeviceFamily(WEBVIEW_CONFIG.ios || {})
     const exportMethod = release ? resolveExportMethod(WEBVIEW_CONFIG.ios || {}, { log }) : undefined
+    // iPhone-only sized icons in an app that targets iPad fail an App Store
+    // release here (IOS-017), before signing is set up.
+    checkSizedIconsCoverDevices(deviceFamily, { appRoot, release, exportMethod, log })
 
     // Signing files come from credentials/ios/, or in CI from
     // CATALYST_IOS_CREDENTIALS unpacked to a temp folder that cleanup()
@@ -361,6 +367,7 @@ function createIosBuild(
         progress,
         release,
         version,
+        deviceFamily,
         target,
         // Debug Info.plist gets NSAllowsLocalNetworking when the app loads the dev server.
         localNetworking: !release && usesDevServer,
