@@ -664,8 +664,11 @@ module.exports = function createAssetsPhase(ctx) {
                 const expectedName = `icon-${size}-${scale}`
                 let foundImage = null
                 for (const ext of imageExtensions) {
+                    // The scan above lowercases extensions, so icon-60x60-3x.PNG counts too.
                     const matchingImage = allImages.find(
-                        (imgPath) => path.basename(imgPath, `.${ext}`) === expectedName
+                        (imgPath) =>
+                            path.parse(imgPath).name === expectedName &&
+                            path.extname(imgPath).toLowerCase() === `.${ext}`
                     )
                     if (matchingImage) {
                         foundImage = { path: matchingImage, ext }

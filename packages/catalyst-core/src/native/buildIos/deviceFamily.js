@@ -52,7 +52,8 @@ function hasSizedAppIcons(dir) {
  * The sized icons in public/ios/appIcons are iPhone sizes only, and App
  * Store Connect rejects an iPad-capable upload without iPad icons. A release
  * for App Store Connect that targets iPad with sized icons fails here
- * (IOS-017), before signing and Xcode, not after the upload. Other export
+ * (IOS-017), before the archive, not after the upload. buildAppIos.js settles
+ * the signing team first, so a signing error (IOS-010) can come before it. Other export
  * methods are not checked by Apple, so they get a warning; debug builds get
  * nothing.
  *

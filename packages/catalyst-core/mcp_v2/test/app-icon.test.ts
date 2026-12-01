@@ -64,7 +64,11 @@ function makeProject({
         fs.mkdirSync(dir, { recursive: true })
         fs.writeFileSync(path.join(dir, "icon-mdpi.png"), png(48, 48))
     }
-    if (iosSized) fs.mkdirSync(path.join(root, "public", "ios", "appIcons"), { recursive: true })
+    if (iosSized) {
+        const dir = path.join(root, "public", "ios", "appIcons")
+        fs.mkdirSync(dir, { recursive: true })
+        fs.writeFileSync(path.join(dir, "icon-60x60-3x.png"), png(180, 180))
+    }
     return root
 }
 
@@ -184,6 +188,21 @@ describe("check_config: ios.deviceFamily", () => {
         expect(familyFindings(handle_check_config({ project_path: single, platform: "ios" })).icons).toEqual(
             []
         )
+    })
+
+    it("does not count an appIcons folder without sized icon files, as the build does not", () => {
+        const root = project(undefined, { iosSized: false })
+        const dir = path.join(root, "public", "ios", "appIcons")
+        const icons = () => familyFindings(handle_check_config({ project_path: root, platform: "ios" })).icons
+        fs.mkdirSync(dir, { recursive: true })
+        expect(icons()).toEqual([])
+        for (const file of [".DS_Store", "icon.png", "icon-76x76-2x.png", "icon-60x60-3x.svg"]) {
+            fs.writeFileSync(path.join(dir, file), "")
+        }
+        expect(icons()).toEqual([])
+        fs.mkdirSync(path.join(dir, "set"))
+        fs.writeFileSync(path.join(dir, "set", "icon-1024x1024-1x.JPG"), "")
+        expect(icons()).toHaveLength(1)
     })
 
     it("errors with IOS-016 for an unknown family or a value that is not a string", () => {
