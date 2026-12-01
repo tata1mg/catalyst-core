@@ -1,0 +1,19 @@
+.github/workflows/node.js.yml
+  s_f4494d094e3781::t_f45aeba255e730 76-78,139-140,143,1526-1532
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c16a791cf6d4a505aa45c262fb58f8082a12f03b",
+  "prompts": {},
+  "sessions": {
+    "s_f4494d094e3781": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "63b0f26a-9f84-4441-8572-54e268c3208e",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

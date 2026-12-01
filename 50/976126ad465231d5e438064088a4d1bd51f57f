@@ -1,0 +1,137 @@
+"docs/content/02-Guides and Tutorials/06-Observability.md"
+  s_f4494d094e3781::t_4953dd43af9e58 30-31,65,67,75,84,87-90,94,140
+docs/content/01-Introduction/06-Catalyst-vs-NextJS.md
+  s_f4494d094e3781::t_e37074b6535aa0 40
+"docs/content/02-Guides and Tutorials/14-Module-Aliases.md"
+  s_f4494d094e3781::t_799bb2d22e8008 13-14,17,19-25,33,41-42
+"docs/content/02-Guides and Tutorials/08-Logging.md"
+  s_f4494d094e3781::t_4953dd43af9e58 32-33,52,59
+  s_f4494d094e3781::t_abe0b18c33f0b2 60
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/07-layout-setup.md"
+  s_f4494d094e3781::t_2a7d94e1e191e3 128-132
+  s_f4494d094e3781::t_a8e570874bc287 17,19,23,26,52,54,80,82,103,105,127
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/01-installation.md"
+  s_f4494d094e3781::t_2a7d94e1e191e3 37,51,58
+"docs/content/14-Best Practices/05-Assets.md"
+  s_f4494d094e3781::t_a09742c824e08a 51,58
+  s_f4494d094e3781::t_361c94e473c166 33-39,48,50
+  s_f4494d094e3781::t_1282320a979a42 59
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/05-Environment-Variables.md"
+  s_f4494d094e3781::t_13928635a3e004 34-35,37
+docs/content/01-Introduction/03-What-is-Universal-App.md
+  s_f4494d094e3781::t_50e59d37afc29d 42
+"docs/content/14-Best Practices/01-Dynamic-Metadata.md"
+  s_f4494d094e3781::t_0fd1fe5ad5701c 17-18,24-31,33,37,45-53
+  s_f4494d094e3781::t_602eb60df2fc77 54-55
+docs/content/20-WebMCP.md
+  s_f4494d094e3781::t_1d440b100257a0 78,83
+docs/content/01-Introduction/02-Features.md
+  s_f4494d094e3781::t_50e59d37afc29d 47,57
+"docs/content/09-Core Concepts/05-Route-Offline-Snapshots.md"
+  s_f4494d094e3781::t_2d5a5fa7431efe 53,58,156-157,160,182
+"docs/content/09-Core Concepts/04-Asset-Caching-in-Catalyst.md"
+  s_f4494d094e3781::t_2d5a5fa7431efe 14
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/03-Project-Structure.md"
+  s_f4494d094e3781::t_cd54db4239d2c3 30
+"docs/content/02-Guides and Tutorials/12-Vite-Customization.md"
+  s_f4494d094e3781::t_799bb2d22e8008 2,8,10,32,35-50,53
+  s_f4494d094e3781::t_cd54db4239d2c3 3,66
+"docs/content/02-Guides and Tutorials/10-Customising-Shell.md"
+  s_f4494d094e3781::t_4953dd43af9e58 123-127
+"docs/content/02-Guides and Tutorials/12-Webpack-Customization.md"
+  s_f4494d094e3781::t_cd54db4239d2c3 3,11
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/05-client-fetcher.md"
+  s_f4494d094e3781::t_a8e570874bc287 26,28,81
+docs/content/01-Introduction/05-React-SSR-Framework.md
+  s_f4494d094e3781::t_50e59d37afc29d 36-37
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/02-route-with-mock-data.md"
+  s_f4494d094e3781::t_a8e570874bc287 17,19
+  s_f4494d094e3781::t_2a7d94e1e191e3 63-66
+docs/package.json
+  s_f4494d094e3781::t_82a0fdedf02713 8
+docs/content/12-Migration/02-Version-Upgrades.md
+  s_f4494d094e3781::t_c2bb0def7da50e 22
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/08-asset-loading.md"
+  s_f4494d094e3781::t_2a7d94e1e191e3 32-33,36
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/03-server-fetcher.md"
+  s_f4494d094e3781::t_a8e570874bc287 23,25
+"docs/content/02-Guides and Tutorials/07-Sentry.md"
+  s_f4494d094e3781::t_4953dd43af9e58 32,34,36,38-39,41-51,53,57,63
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/04-navigation.md"
+  s_f4494d094e3781::t_a8e570874bc287 17,19,92,94
+  s_f4494d094e3781::t_2a7d94e1e191e3 68-71,154,156
+docs/content/15-MCP.md
+  s_f4494d094e3781::t_1d440b100257a0 22,25,31,37,50,61,86,101
+  s_f4494d094e3781::t_c2bb0def7da50e 27
+  s_f4494d094e3781::t_380471e9057c83 26
+docs/content/17-FAQs.md
+  s_f4494d094e3781::t_1d440b100257a0 71-72
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/10-code-splitting.md"
+  s_f4494d094e3781::t_2a7d94e1e191e3 17
+  s_f4494d094e3781::t_a8e570874bc287 21,23,27,31
+docs/content/04-Data-Fetching.md
+  s_f4494d094e3781::t_1fab5dfc3862a0 177,179-180,185,187
+  s_f4494d094e3781::t_cec0eb68a4a2a9 10,24,53-65,75,79-84,181
+docs/content/05-Styling.md
+  s_f4494d094e3781::t_81708e9669cce9 149
+  s_f4494d094e3781::t_32b3287031a862 26-29,37,43,59,62,105,107,135-148
+"docs/content/02-Guides and Tutorials/13-React-Compiler.md"
+  s_f4494d094e3781::t_cd54db4239d2c3 11
+  s_f4494d094e3781::t_9310a6a746103c 3
+docs/content/03-Routing/03-Router-Data-Provider.md
+  s_f4494d094e3781::t_b2db86fc6e944c 11-12,26-27,33,45,49-50,64,76,80-81
+"docs/content/11-API Reference/04-SSR-Lifecycle.md"
+  s_f4494d094e3781::t_2d5a5fa7431efe 21,69
+docs/content/08-Deployment/01-Deployment.md
+  s_f4494d094e3781::t_1d440b100257a0 20,25,31,47,71
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/01-Installation.md"
+  s_f4494d094e3781::t_13928635a3e004 24-29
+docs/content/01-Introduction/01-What-is-Catalyst.md
+  s_f4494d094e3781::t_50e59d37afc29d 16
+"docs/content/11-API Reference/01-Hooks.md"
+  s_f4494d094e3781::t_2d5a5fa7431efe 642-643
+docs/content/06-Fonts.md
+  s_f4494d094e3781::t_81708e9669cce9 16,18,21-25,30,32-34,37-47,49-51,55,57
+"docs/content/07-Lazy Loading/01-Code-Splitting.md"
+  s_f4494d094e3781::t_361c94e473c166 10,17,19,24,36,40,46,48-50,52-61,70
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/04-Configuration.mdx"
+  s_f4494d094e3781::t_8caecddbaadb17 84-85,90-91,116-117,203,208,213,229
+  s_f4494d094e3781::t_13928635a3e004 38-39,41
+"docs/content/02-Guides and Tutorials/02-First Universal App/03-Configuration.mdx"
+  s_f4494d094e3781::t_50e59d37afc29d 143
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/02-Quick-Start.md"
+  s_f4494d094e3781::t_c56af88e186b22 35-40,56,74,87,93,96,98-107,111-113,117-126,135,157-160,165,177-178,185,204-207,213,280,299,320,322,346
+  s_f4494d094e3781::t_13928635a3e004 203,219-222,225
+  s_f4494d094e3781::t_15689c4ac0b96f 226
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/06-styling.md"
+  s_f4494d094e3781::t_a8e570874bc287 113,115,162,164
+docs/scripts/check-docs-vs-code.test.mjs
+  s_f4494d094e3781::t_82a0fdedf02713 92,129-130,144-145
+  s_f4494d094e3781::t_05f0cac1d7c514 1-91,93-128,131-143,146-177
+"docs/content/07-Lazy Loading/02-Suspense.md"
+  s_f4494d094e3781::t_361c94e473c166 5,8,15,92,104,164,166
+"docs/content/11-API Reference/03-File-Conventions.md"
+  s_f4494d094e3781::t_2d5a5fa7431efe 77-81,86-87,91,103-105,107-109,149
+"docs/content/02-Guides and Tutorials/09-Adding-Express-Middlewares.md"
+  s_f4494d094e3781::t_cd54db4239d2c3 12
+docs/content/03-Routing/01-Defining-Routes.md
+  s_f4494d094e3781::t_67f868b7d2d3f1 11,18-19,27-31,36-37,41,45,57-61,66,70,74,90,94,98,102,111,113-114,122,125-126
+docs/content/03-Routing/02-Navigation.md
+  s_f4494d094e3781::t_e960e213d1a4d7 11,81,100,103,107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "50976126ad465231d5e438064088a4d1bd51f57f",
+  "prompts": {},
+  "sessions": {
+    "s_f4494d094e3781": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "63b0f26a-9f84-4441-8572-54e268c3208e",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

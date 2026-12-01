@@ -1,0 +1,23 @@
+packages/catalyst-core/test/server/handler.earlyFlush.test.ts
+  80e0c6dba1b1be87 1-16,19,21-23,25-52,54-68,85-101,103-104,111,115-140,142-144,146-147,150,152-220
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.7",
+  "base_commit_sha": "959f96bc3d61b30ac33c9276a9f80036b5bcf88b",
+  "prompts": {
+    "80e0c6dba1b1be87": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a019e237-b4f4-4d48-b214-d2a13566ee47",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "mayan.sharma@1mg.com",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 0,
+      "accepted_lines": 184,
+      "overriden_lines": 0
+    }
+  }
+}
