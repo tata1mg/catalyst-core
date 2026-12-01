@@ -39,6 +39,7 @@ function start() {
                 "NODE_ENV",
                 "IS_DEV_COMMAND",
                 "APPLICATION",
+                "RELEASE_TAG",
                 ...Object.keys(argumentsObject),
             ]),
         },

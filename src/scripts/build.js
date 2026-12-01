@@ -65,6 +65,7 @@ async function build() {
             "NODE_ENV",
             "VITE_BUILD_MODE",
             "APPLICATION",
+            "RELEASE_TAG",
             ...Object.keys(argumentsObject),
         ]),
     }
