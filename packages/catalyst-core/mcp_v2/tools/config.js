@@ -13,7 +13,7 @@ const {
 // The release that added appId/url, NATIVE-010 and public/icon.png.
 const NATIVE_120 = "1.2.0"
 // The release that added ios.deviceFamily, IOS-016 and IOS-017.
-const DEVICE_FAMILY_VERSION = "1.4.0"
+const DEVICE_FAMILY_VERSION = "1.3.2"
 const IOS_DEVICE_FAMILIES = ["iphone", "ipad", "universal"]
 
 let _projectInfo
@@ -528,7 +528,7 @@ function handle_check_config({ project_path, platform = "both" } = {}) {
             passed.push({ field: "WEBVIEW_CONFIG.ios.cachePattern", value: iosPattern })
         }
 
-        // ios.deviceFamily (catalyst-core 1.4.0+): iphone, ipad or universal.
+        // ios.deviceFamily (catalyst-core 1.3.2+): iphone, ipad or universal.
         // Without it, and on older versions, the app targets iPhone and iPad.
         const family = ios.deviceFamily
         const familyName = typeof family === "string" ? family.trim().toLowerCase() : family

@@ -160,14 +160,14 @@ describe("check_config: ios.deviceFamily", () => {
         passed: r.passed.filter((f: any) => f.field === "WEBVIEW_CONFIG.ios.deviceFamily"),
         icons: r.warnings.filter((f: any) => f.field === "public/ios/appIcons"),
     })
-    const project = (deviceFamily: unknown, { version = "1.4.0", iosSized = true } = {}) =>
+    const project = (deviceFamily: unknown, { version = "1.3.2", iosSized = true } = {}) =>
         makeProject({
             version,
             iosSized,
             webview: { ...IDENTITY, ios: deviceFamily === undefined ? {} : { deviceFamily } },
         })
 
-    it("passes iphone with sized icons on 1.4.0", () => {
+    it("passes iphone with sized icons on 1.3.2", () => {
         const f = familyFindings(handle_check_config({ project_path: project("iPhone"), platform: "ios" }))
         expect(f.issues).toEqual([])
         expect(f.passed).toEqual([{ field: "WEBVIEW_CONFIG.ios.deviceFamily", value: "iphone" }])
@@ -197,8 +197,8 @@ describe("check_config: ios.deviceFamily", () => {
     it("says 1.3.x ignores the key, and still warns about the icons", () => {
         const root = project("iphone", { version: "1.3.1" })
         const f = familyFindings(handle_check_config({ project_path: root, platform: "ios" }))
-        expect(f.warnings[0].message).toMatch(/works from catalyst-core 1\.4\.0; 1\.3\.1 ignores it/)
-        expect(f.icons[0].message).toMatch(/upgrade to catalyst-core 1\.4\.0/)
+        expect(f.warnings[0].message).toMatch(/works from catalyst-core 1\.3\.2; 1\.3\.1 ignores it/)
+        expect(f.icons[0].message).toMatch(/upgrade to catalyst-core 1\.3\.2/)
         expect(f.passed).toEqual([])
     })
 
