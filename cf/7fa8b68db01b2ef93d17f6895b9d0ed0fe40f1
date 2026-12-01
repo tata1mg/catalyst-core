@@ -1,0 +1,25 @@
+docs/src/js/data/errorsRoute.test.js
+  s_f4494d094e3781::t_834cba54682362 3,90-96
+  s_f4494d094e3781::t_b990af1175bca5 97
+docs/src/js/data/errorsRoute.js
+  s_f4494d094e3781::t_834cba54682362 10-16
+  s_f4494d094e3781::t_09a9fd1bed95d6 9
+docs/src/js/components/docs/ErrorPage.js
+  s_f4494d094e3781::t_834cba54682362 7,49,197-198
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cf7fa8b68db01b2ef93d17f6895b9d0ed0fe40f1",
+  "prompts": {},
+  "sessions": {
+    "s_f4494d094e3781": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "63b0f26a-9f84-4441-8572-54e268c3208e",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
