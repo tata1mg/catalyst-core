@@ -38,7 +38,7 @@ const BOOTSTRAP_HASH = `'sha256-${crypto
     .update(BOOTSTRAP_SNIPPET)
     .digest('base64')}'`
 
-// Without a nonce (CSP_NONCE_ENABLE off, or a catalyst-core older than 1.3.2)
+// Without a nonce (CSP_NONCE_ENABLE off, or a catalyst-core older than 1.3.3)
 // the inline tags carry none, so the policy falls back to 'unsafe-inline'
 // rather than blocking the page.
 const contentSecurityPolicy = (nonce) =>

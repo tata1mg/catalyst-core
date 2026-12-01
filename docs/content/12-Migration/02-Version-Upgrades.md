@@ -20,8 +20,6 @@ With `CSP_NONCE_ENABLE: true`, Catalyst now sets `res.locals.cspNonce` before th
 
 A middleware that generates its own nonce keeps working, as long as it assigns `res.locals.cspNonce` on every request. One that fills the value only when it is empty now keeps Catalyst's nonce, so change it to assign.
 
-Catalyst's inline `<style>` tags now carry the nonce too. A `style-src` policy can replace `'unsafe-inline'` with `'nonce-<value>'`. A policy that keeps `'unsafe-inline'` works as before.
-
 ### iOS device family
 
 `WEBVIEW_CONFIG.ios.deviceFamily` sets the devices the iOS app runs on: `iphone`, `ipad` or `universal`. An existing config has no key and stays universal, so nothing changes on upgrade. Set it to `iphone` only for an app that has not shipped with iPad support, because Apple does not let a published app drop iPad.
