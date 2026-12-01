@@ -128,7 +128,7 @@ function createIosBuild(
     const deviceFamily = resolveDeviceFamily(WEBVIEW_CONFIG.ios || {})
     const exportMethod = release ? resolveExportMethod(WEBVIEW_CONFIG.ios || {}, { log }) : undefined
     // iPhone-only sized icons in an app that targets iPad fail an App Store
-    // release here (IOS-017), before signing is set up.
+    // release here (IOS-017), before the credentials are read and Xcode runs.
     checkSizedIconsCoverDevices(deviceFamily, { appRoot, release, exportMethod, log })
 
     // Signing files come from credentials/ios/, or in CI from
