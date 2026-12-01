@@ -46,7 +46,8 @@ const ErrorPage = () => {
     // unreachable) by throwing from serverFetcher, so those arrive as `error`.
     const notFound = error?.status_code === 404
     const unavailable = (data && data.ok === false) || error?.status_code === 503
-    const entry = catalog ? catalog[code] : null
+    // Own keys only: a code like "constructor" must not resolve through the prototype.
+    const entry = catalog && Object.hasOwn(catalog, code) ? catalog[code] : null
 
     return (
         <div className="docs-shell">
@@ -143,15 +144,22 @@ const ErrorPage = () => {
 ErrorPage.load = () => Promise.resolve({ default: ErrorPage })
 
 // Client navigation keeps the sentinel shape so the page can render every state
-// itself; the server answers with a real HTTP status (below).
-const fetchData = async ({ params } = {}) => {
+// itself; the server answers with a real HTTP status (below). It applies the
+// same routing decisions as the server, so a URL behaves alike either way: a
+// wrong-case or wrong-category URL is replaced with the canonical one.
+const fetchData = async ({ params, navigate } = {}) => {
     const res = await loadErrorsCatalog()
     // Echo the requested code back so setMetaData (which is handed the fetcher
     // data map, not the route match) can title the page.
     const code = params?.code
-    return res.ok
-        ? { ok: true, catalog: res.data, code }
-        : { ok: false, reason: res.reason, status: res.status, code }
+    if (!res.ok) {
+        return { ok: false, reason: res.reason, status: res.status, code }
+    }
+    const resolved = resolveErrorRequest(res.data, params)
+    if (resolved.kind === 'redirect' && navigate) {
+        navigate(resolved.to, { replace: true })
+    }
+    return { ok: true, catalog: res.data, code }
 }
 
 // An error the SSR handler renders with `status_code` as the HTTP status. The

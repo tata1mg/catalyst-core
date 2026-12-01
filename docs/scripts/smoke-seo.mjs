@@ -36,16 +36,21 @@ if (!index.xml.includes('<sitemapindex')) fail('sitemap.xml is not a sitemap ind
 const children = locsOf(index.xml)
 if (!children.some((c) => c.includes('/sitemap-docs-'))) fail('sitemap index lists no docs section sitemaps')
 
+// The error sitemaps read a live GitHub catalog. A run that exercised none of
+// them has not tested the live path, so it fails unless the caller says the
+// catalog is expected to be unreachable (SMOKE_ALLOW_NO_ERROR_SITEMAPS=1).
+const allowNoErrorSitemaps = process.env.SMOKE_ALLOW_NO_ERROR_SITEMAPS === '1'
+let errorSitemapsFetched = 0
 let pagesChecked = 0
 for (const child of children) {
     const sm = await fetchSitemap(localize(child))
     const isErrors = new URL(child).pathname.startsWith('/sitemap-errors-')
-    if (sm.status === 503 && isErrors) {
-        // The error sitemaps read a live GitHub catalog; an outage there is not a docs bug.
+    if (sm.status === 503 && isErrors && allowNoErrorSitemaps) {
         console.warn(`WARN ${child} -> 503 (error catalog unreachable), skipped`)
         continue
     }
     if (sm.status !== 200) { fail(`${child} -> ${sm.status}`); continue }
+    if (isErrors) errorSitemapsFetched++
     const urls = locsOf(sm.xml)
     if (urls.length === 0) fail(`${child} lists no URLs`)
     for (const loc of urls) {
@@ -54,7 +59,10 @@ for (const child of children) {
         pagesChecked++
     }
 }
-console.log(`sitemaps: ${children.length} sitemaps, ${pagesChecked} URLs checked`)
+if (errorSitemapsFetched === 0 && !allowNoErrorSitemaps) {
+    fail('no live error sitemap was fetched (catalog unreachable? rerun, or set SMOKE_ALLOW_NO_ERROR_SITEMAPS=1)')
+}
+console.log(`sitemaps: ${children.length} sitemaps (${errorSitemapsFetched} error), ${pagesChecked} URLs checked`)
 
 const legacy = [
     ['/public_docs/', '/'],

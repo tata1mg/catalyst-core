@@ -7,6 +7,37 @@
  */
 
 /**
+ * Keeps only well-formed catalog entries: a string category and message, and
+ * string (or absent) details and suggestedAction. A single malformed entry
+ * from the remote file must not break the other pages or the sitemaps.
+ */
+export function sanitizeCatalog(data) {
+    const catalog = {}
+    let dropped = 0
+    for (const [code, entry] of Object.entries(data ?? {})) {
+        const ok =
+            entry &&
+            typeof entry === 'object' &&
+            !Array.isArray(entry) &&
+            typeof entry.category === 'string' &&
+            entry.category !== '' &&
+            typeof entry.message === 'string' &&
+            entry.message !== ''
+        if (!ok) {
+            dropped++
+            continue
+        }
+        catalog[code] = {
+            ...entry,
+            details: typeof entry.details === 'string' ? entry.details : '',
+            suggestedAction:
+                typeof entry.suggestedAction === 'string' ? entry.suggestedAction : '',
+        }
+    }
+    return { catalog, dropped }
+}
+
+/**
  * What to do with a request for /errors/<category>/<code>:
  *   ok        the exact category and code exist
  *   redirect  the code exists but the URL has the wrong case or category, so
@@ -47,7 +78,8 @@ export function errorPageMeta(code, entry) {
             description: `Reference for Catalyst framework error ${code || ''}.`.trim(),
         }
     }
-    const description = [entry.details, entry.suggestedAction]
+    // The message leads: it is the wording people search for.
+    const description = [entry.message, entry.details, entry.suggestedAction]
         .filter(Boolean)
         .join(' ')
     return {

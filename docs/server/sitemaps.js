@@ -12,6 +12,9 @@ export { categorySlug }
 
 const NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'
 
+// The sitemap protocol allows at most 50,000 URLs per file.
+export const MAX_SITEMAP_URLS = 50000
+
 export const xmlEscape = (text) =>
     String(text)
         .replace(/&/g, '&amp;')
@@ -33,7 +36,7 @@ export const categoriesOf = (catalog) =>
         ...new Set(
             Object.values(catalog ?? {})
                 .map((entry) => entry?.category)
-                .filter(Boolean)
+                .filter((category) => typeof category === 'string' && category !== '')
         ),
     ].sort((a, b) => a.localeCompare(b, 'en'))
 
@@ -61,6 +64,14 @@ export function buildSitemapIndex({ origin, docsSections = [], categories = [] }
 }
 
 export function buildErrorsSitemap({ origin, category, codes }) {
+    // An over-limit file is invalid and would be discarded whole, so refuse to
+    // build it. (The catalog has about a hundred codes; if a category ever
+    // approaches this, split it into parts and list them in the index.)
+    if (codes.length > MAX_SITEMAP_URLS) {
+        throw new RangeError(
+            `Category ${category} has ${codes.length} codes, over the ${MAX_SITEMAP_URLS} URL sitemap limit`
+        )
+    }
     return [
         '<?xml version="1.0" encoding="UTF-8"?>',
         `<urlset xmlns="${NS}">`,
@@ -76,17 +87,14 @@ export function buildErrorsSitemap({ origin, category, codes }) {
 /**
  * Express handlers for the sitemap URLs. `docsSections()` returns the build's
  * `[{ name, slug }]` list of docs section sitemaps. `loadCatalog` resolves to
- * `{ ok: true, data }` or `{ ok: false, reason }` (errorsCatalog.js's shape).
- * The last good catalog is kept, so a GitHub outage serves slightly old
- * sitemaps instead of dropping the error pages from the index.
+ * `{ ok: true, data }` or `{ ok: false, reason }` (errorsCatalog.js's shape). That
+ * loader already serves the last good catalog while GitHub is unreachable, so
+ * the pages and the sitemaps share one cache and one fallback.
  */
 export function createSitemapHandlers({ origin, docsSections, sendDocsSitemap, loadCatalog }) {
-    let lastGood = null
-
     const catalog = async () => {
         const res = await loadCatalog()
-        if (res.ok) lastGood = res.data
-        return res.ok ? res.data : lastGood
+        return res.ok ? res.data : null
     }
     const send = (res, body) => {
         res.setHeader('Cache-Control', 'public, max-age=300')
@@ -126,7 +134,12 @@ export function createSitemapHandlers({ origin, docsSections, sendDocsSitemap, l
             if (!category) {
                 return res.status(404).type('text/plain').send('No such error category.')
             }
-            send(res, buildErrorsSitemap({ origin, category, codes: codesOf(data, category) }))
+            try {
+                send(res, buildErrorsSitemap({ origin, category, codes: codesOf(data, category) }))
+            } catch (error) {
+                console.error(error.message)
+                res.status(500).type('text/plain').send('This category sitemap is too large.')
+            }
         },
     }
 }

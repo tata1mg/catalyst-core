@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
     buildSitemapIndex,
     buildErrorsSitemap,
+    MAX_SITEMAP_URLS,
     categoriesOf,
     codesOf,
     categorySlug,
@@ -105,11 +106,8 @@ test('errors handler lists a category, 404s an unknown one', async () => {
     assert.equal(bad.code, 404)
 })
 
-test('a GitHub outage serves the last good catalog, and 503s only with none', async () => {
-    let up = true
-    const h = handlers(async () => (up ? { ok: true, data: catalog } : { ok: false, reason: 'down' }))
-    // down from the start: index still serves the docs sitemap, a category 503s
-    up = false
+test('with the catalog unreachable the index still lists the docs sections and a category 503s', async () => {
+    const h = handlers(async () => ({ ok: false, reason: 'down' }))
     const idx = fakeRes()
     await h.index({}, idx)
     assert.match(idx.body, /sitemap-docs-introduction\.xml/)
@@ -118,11 +116,33 @@ test('a GitHub outage serves the last good catalog, and 503s only with none', as
     await h.errors({ params: ['ios'] }, none)
     assert.equal(none.code, 503)
     assert.equal(none.headers['Retry-After'], '300')
-    // once it has loaded, an outage keeps serving the last good data
-    up = true
-    await h.index({}, fakeRes())
-    up = false
-    const stale = fakeRes()
-    await h.errors({ params: ['ios'] }, stale)
-    assert.match(stale.body, /IOS-001/)
+})
+
+test('a malformed category in the catalog cannot break the index', async () => {
+    const odd = { ...catalog, 'X-1': { category: 7 }, 'X-2': { category: null }, 'X-3': null }
+    assert.deepEqual(categoriesOf(odd), ['IOS', 'NATIVE', 'PREFLIGHT'])
+    const res = fakeRes()
+    await handlers(async () => ({ ok: true, data: odd })).index({}, res)
+    assert.match(res.body, /sitemap-errors-ios\.xml/)
+})
+
+test('a category sitemap stops at the 50,000 URL limit', async () => {
+    const codes = (n) => Array.from({ length: n }, (_, i) => `C-${i}`)
+    const at = buildErrorsSitemap({ origin, category: 'C', codes: codes(MAX_SITEMAP_URLS) })
+    assert.equal([...at.matchAll(/<loc>/g)].length, MAX_SITEMAP_URLS)
+    assert.throws(
+        () => buildErrorsSitemap({ origin, category: 'C', codes: codes(MAX_SITEMAP_URLS + 1) }),
+        RangeError
+    )
+    // and the handler answers 500 instead of emitting an invalid file
+    const big = Object.fromEntries(codes(MAX_SITEMAP_URLS + 1).map((c) => [c, { category: 'C' }]))
+    const res = fakeRes()
+    const quiet = console.error
+    console.error = () => {}
+    try {
+        await handlers(async () => ({ ok: true, data: big })).errors({ params: ['c'] }, res)
+    } finally {
+        console.error = quiet
+    }
+    assert.equal(res.code, 500)
 })

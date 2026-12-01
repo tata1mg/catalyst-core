@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { resolveErrorRequest, errorPageMeta } from './errorsRoute.js'
+import { resolveErrorRequest, errorPageMeta, sanitizeCatalog } from './errorsRoute.js'
 
 const catalog = {
     'NATIVE-001': {
@@ -58,7 +58,10 @@ test('prototype keys are not codes', () => {
 test('title and description lead with the catalog message', () => {
     const m = errorPageMeta('NATIVE-001', catalog['NATIVE-001'])
     assert.equal(m.title, 'NATIVE-001: config not found in config folder | Catalyst')
-    assert.equal(m.description, 'A config object must be exported. Create config/config.json.')
+    assert.equal(
+        m.description,
+        'config not found in config folder A config object must be exported. Create config/config.json.'
+    )
 })
 
 test('long text is clipped and an empty entry still gets a description', () => {
@@ -67,4 +70,20 @@ test('long text is clipped and an empty entry still gets a description', () => {
     assert.ok(long.description.length <= 155)
     assert.match(errorPageMeta('X-2', { message: 'boom', details: '', suggestedAction: '' }).description, /boom/)
     assert.equal(errorPageMeta('NOPE', null).title, 'NOPE | Catalyst Errors')
+})
+
+test('sanitizeCatalog keeps well-formed entries and drops the rest', () => {
+    const { catalog: clean, dropped } = sanitizeCatalog({
+        'A-1': { category: 'A', message: 'ok', details: 'd', suggestedAction: 's' },
+        'A-2': { category: 'A', message: 'no details' },
+        'B-1': { category: 7, message: 'numeric category' },
+        'B-2': { category: 'B' },
+        'B-3': null,
+        'B-4': ['x'],
+        'B-5': { category: '', message: 'empty category' },
+    })
+    assert.deepEqual(Object.keys(clean), ['A-1', 'A-2'])
+    assert.equal(clean['A-2'].details, '')
+    assert.equal(dropped, 5)
+    assert.deepEqual(sanitizeCatalog(null), { catalog: {}, dropped: 0 })
 })
