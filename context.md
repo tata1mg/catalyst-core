@@ -340,15 +340,15 @@ const info = await getDeviceInfo()
 
 ### Tier 2 — Native Build (first native build won't run without these)
 
-| ID                 | Task                                                                                                                                                  | Key check      |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| T9_WEBVIEW_ANDROID | WEBVIEW_CONFIG.appId (not com.example.*), appName, url (https origin)                                                                                 | all 3 fields   |
-| T10_WEBVIEW_IOS    | T9 fields + WEBVIEW_CONFIG.ios.developmentTeam (iPhone and release builds)                                                                            | team ID set    |
-| T11_ACCESS_CONTROL | WEBVIEW_CONFIG.accessControl.enabled=true + allowedUrls non-empty                                                                                     | both set       |
-| T12_SPLASH_SCREEN  | WEBVIEW_CONFIG.splashScreen set (images optional; HTML splash in public/splashscreen.html)                                                            | config present |
-| T13_ANDROID_ICONS  | 1.2.0+: public/icon.png (square PNG >= 1024px, else ANDROID-010) or public/android/appIcons/icon-{density}.png; before 1.2.0 all 5 icon-{density}.png | icon present   |
-| T14_IOS_ICONS      | 1.2.0+: public/icon.png (else IOS-005; alpha fails a release with IOS-006) or public/ios/appIcons/icon-{WxH}-{scale}.png; before 1.2.0 all 9 sizes    | icon present   |
-| T15_OFFLINE_HTML   | public/offline.html                                                                                                                                   | file exists    |
+| ID                 | Task                                                                                                                                                                                                                                                          | Key check      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| T9_WEBVIEW_ANDROID | WEBVIEW_CONFIG.appId (not com.example.*), appName, url (https origin)                                                                                                                                                                                         | all 3 fields   |
+| T10_WEBVIEW_IOS    | T9 fields + WEBVIEW_CONFIG.ios.developmentTeam (iPhone and release builds)                                                                                                                                                                                    | team ID set    |
+| T11_ACCESS_CONTROL | WEBVIEW_CONFIG.accessControl.enabled=true + allowedUrls non-empty                                                                                                                                                                                             | both set       |
+| T12_SPLASH_SCREEN  | WEBVIEW_CONFIG.splashScreen set (images optional; HTML splash in public/splashscreen.html)                                                                                                                                                                    | config present |
+| T13_ANDROID_ICONS  | 1.2.0+: public/icon.png (square PNG >= 1024px, else ANDROID-010) or public/android/appIcons/icon-{density}.png; before 1.2.0 all 5 icon-{density}.png                                                                                                         | icon present   |
+| T14_IOS_ICONS      | 1.2.0+: public/icon.png (else IOS-005; alpha fails a release with IOS-006) or public/ios/appIcons/icon-{WxH}-{scale}.png (iPhone sizes only: needs ios.deviceFamily iphone on 1.4.0+, else an App Store release fails with IOS-017); before 1.2.0 all 9 sizes | icon present   |
+| T15_OFFLINE_HTML   | public/offline.html                                                                                                                                                                                                                                           | file exists    |
 
 ### Tier 3 — Enhancements (feature-gated, only if feature is used)
 
@@ -462,6 +462,8 @@ Use MCP `debug_issue` with symptom text. Matches via keyword scoring against kno
 
 - ANDROID-010 / IOS-005: `public/icon.png` is not a PNG, not square or under 1024px
 - IOS-006: `public/icon.png` has an alpha channel; flatten it before an iOS release
+- IOS-016: `ios.deviceFamily` is not `iphone`, `ipad` or `universal` (1.4.0+)
+- IOS-017: an App Store release targets iPad but `public/ios/appIcons` has iPhone sizes only; set `ios.deviceFamily` to `iphone` or use `public/icon.png` (1.4.0+)
 
 **Blank page on native / hydration mismatch**
 

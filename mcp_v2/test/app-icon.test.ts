@@ -153,6 +153,63 @@ describe("check_config: public/icon.png", () => {
     })
 })
 
+describe("check_config: ios.deviceFamily", () => {
+    const familyFindings = (r: any) => ({
+        issues: r.issues.filter((f: any) => f.field === "WEBVIEW_CONFIG.ios.deviceFamily"),
+        warnings: r.warnings.filter((f: any) => f.field === "WEBVIEW_CONFIG.ios.deviceFamily"),
+        passed: r.passed.filter((f: any) => f.field === "WEBVIEW_CONFIG.ios.deviceFamily"),
+        icons: r.warnings.filter((f: any) => f.field === "public/ios/appIcons"),
+    })
+    const project = (deviceFamily: unknown, { version = "1.4.0", iosSized = true } = {}) =>
+        makeProject({
+            version,
+            iosSized,
+            webview: { ...IDENTITY, ios: deviceFamily === undefined ? {} : { deviceFamily } },
+        })
+
+    it("passes iphone with sized icons on 1.4.0", () => {
+        const f = familyFindings(handle_check_config({ project_path: project("iPhone"), platform: "ios" }))
+        expect(f.issues).toEqual([])
+        expect(f.passed).toEqual([{ field: "WEBVIEW_CONFIG.ios.deviceFamily", value: "iphone" }])
+        expect(f.icons).toEqual([])
+    })
+
+    it("warns that sized icons do not cover iPad when the app targets it (IOS-017)", () => {
+        for (const family of [undefined, "universal", "ipad"]) {
+            const f = familyFindings(handle_check_config({ project_path: project(family), platform: "ios" }))
+            expect(f.icons).toHaveLength(1)
+            expect(f.icons[0].message).toMatch(/IOS-017/)
+        }
+        const single = project(undefined, { iosSized: false })
+        expect(familyFindings(handle_check_config({ project_path: single, platform: "ios" })).icons).toEqual(
+            []
+        )
+    })
+
+    it("errors with IOS-016 for an unknown family or a value that is not a string", () => {
+        for (const family of ["tablet", 1]) {
+            const f = familyFindings(handle_check_config({ project_path: project(family), platform: "ios" }))
+            expect(f.issues).toHaveLength(1)
+            expect(f.issues[0].message).toMatch(/IOS-016/)
+        }
+    })
+
+    it("says 1.3.x ignores the key, and still warns about the icons", () => {
+        const root = project("iphone", { version: "1.3.1" })
+        const f = familyFindings(handle_check_config({ project_path: root, platform: "ios" }))
+        expect(f.warnings[0].message).toMatch(/works from catalyst-core 1\.4\.0; 1\.3\.1 ignores it/)
+        expect(f.icons[0].message).toMatch(/upgrade to catalyst-core 1\.4\.0/)
+        expect(f.passed).toEqual([])
+    })
+
+    it("is not checked for an android-only run", () => {
+        const f = familyFindings(
+            handle_check_config({ project_path: project("tablet"), platform: "android" })
+        )
+        expect(f).toEqual({ issues: [], warnings: [], passed: [], icons: [] })
+    })
+})
+
 describe("check_config: NATIVE-010", () => {
     it("errors for an iOS bundleIdentifier with an underscore on 1.2.0", () => {
         const webview = { ...IDENTITY, ios: { bundleIdentifier: "com.acme.my_shop" } }
