@@ -1,0 +1,36 @@
+docs/src/js/components/docs/ErrorPage.js
+  s_f4494d094e3781::t_3bdf4f7e1e9b35 77
+  s_f4494d094e3781::t_8f9d2b89e08be8 133
+docs/src/js/components/docs/ErrorsIndexPage.js
+  s_f4494d094e3781::t_3bdf4f7e1e9b35 120
+  s_f4494d094e3781::t_8f9d2b89e08be8 255
+docs/src/js/containers/Landing/Landing.scss
+  s_f4494d094e3781::t_3bdf4f7e1e9b35 669
+  s_f4494d094e3781::t_0462904dfb5db8 202,297
+docs/src/js/components/Navbar.js
+  s_f4494d094e3781::t_3bdf4f7e1e9b35 153-154,160-161
+docs/src/js/components/docs/DocPage.js
+  s_f4494d094e3781::t_3bdf4f7e1e9b35 147
+  s_f4494d094e3781::t_8f9d2b89e08be8 192
+docs/src/static/css/base/docs.scss
+  s_f4494d094e3781::t_3bdf4f7e1e9b35 2068-2072
+  s_f4494d094e3781::t_0462904dfb5db8 48,119
+docs/src/js/containers/Landing/Landing.js
+  s_f4494d094e3781::t_3bdf4f7e1e9b35 278-279,285-286,300,312
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3f5bec9a8b328b169b926c2797ddff6d8175a302",
+  "prompts": {},
+  "sessions": {
+    "s_f4494d094e3781": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "63b0f26a-9f84-4441-8572-54e268c3208e",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
