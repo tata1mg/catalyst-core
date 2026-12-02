@@ -2,6 +2,8 @@ package io.yourname.androidproject
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -28,6 +30,7 @@ import io.yourname.androidproject.WebCacheManager
 import io.yourname.androidproject.URLWhitelistManager
 import io.yourname.androidproject.matchesCachePattern
 import io.yourname.androidproject.utils.BridgeUtils
+import io.yourname.androidproject.utils.IntentUtils
 import io.yourname.androidproject.utils.NetworkUtils
 import io.yourname.androidproject.utils.PerfEventBuffer
 import io.yourname.androidproject.utils.ProfilerNavigationState
@@ -52,6 +55,10 @@ class CustomWebView(
     // One at a time: the answer for the request still waiting runs when a new one starts.
     private var pendingPermissionAnswer: (() -> Unit)? = null
     private var permissionLauncher: ActivityResultLauncher<Array<String>>? = null
+
+    // <input type="file">: Android WebView has no picker of its own, so the app opens one
+    private var pendingFileChooser: ValueCallback<Array<Uri>>? = null
+    private var fileChooserLauncher: ActivityResultLauncher<Intent>? = null
 
     private var cacheManager: WebCacheManager
     private var offlineCacheService: OfflineCacheService
@@ -362,6 +369,21 @@ class CustomWebView(
             val answer = pendingPermissionAnswer
             pendingPermissionAnswer = null
             answer?.invoke()
+        }
+        fileChooserLauncher = activity.registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+            val data = result.data
+            val uris = if (result.resultCode != Activity.RESULT_OK || data == null) {
+                null
+            } else {
+                data.clipData?.let { clip -> Array(clip.itemCount) { clip.getItemAt(it).uri } }
+                    ?: data.data?.let { arrayOf(it) }
+            }
+            val callback = pendingFileChooser
+            pendingFileChooser = null
+            // null on cancel too; a callback left unanswered blocks every later file input
+            callback?.onReceiveValue(uris)
         }
     }
 
@@ -1351,6 +1373,32 @@ class CustomWebView(
                 ) {
                     answer()
                 }
+            }
+
+            override fun onShowFileChooser(
+                webView: WebView?,
+                filePathCallback: ValueCallback<Array<Uri>>?,
+                fileChooserParams: FileChooserParams?
+            ): Boolean {
+                val launcher = fileChooserLauncher
+                if (launcher == null || filePathCallback == null) return false
+                pendingFileChooser?.onReceiveValue(null)
+                pendingFileChooser = filePathCallback
+                // accept="image/*,application/pdf" maps to MIME types; extensions like
+                // ".pdf" can't be filtered on with the system picker, so they allow any file.
+                val mimeTypes = fileChooserParams?.acceptTypes.orEmpty().filter { it.contains("/") }
+                val intent = IntentUtils.createFilePickerIntent(
+                    mimeTypes.joinToString(",").ifEmpty { "*/*" },
+                    fileChooserParams?.mode == FileChooserParams.MODE_OPEN_MULTIPLE
+                )
+                try {
+                    launcher.launch(intent)
+                } catch (e: ActivityNotFoundException) {
+                    Log.w(TAG, "No app to pick files with: ${e.message}")
+                    pendingFileChooser = null
+                    filePathCallback.onReceiveValue(null)
+                }
+                return true
             }
 
             override fun onPermissionRequest(request: PermissionRequest) {
