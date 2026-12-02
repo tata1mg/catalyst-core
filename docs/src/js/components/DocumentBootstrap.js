@@ -49,10 +49,5 @@ const DocumentBootstrap = () => (
     <script dangerouslySetInnerHTML={{ __html: BOOTSTRAP_SNIPPET }} />
 )
 
-export {
-    THEME_STORAGE_KEY,
-    BOOTSTRAP_SNIPPET,
-    isNativeShell,
-    applyShellAttribute,
-}
+export { THEME_STORAGE_KEY, isNativeShell, applyShellAttribute }
 export default DocumentBootstrap
