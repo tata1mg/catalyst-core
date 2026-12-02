@@ -1,11 +1,6 @@
 {
     "name": "create-catalyst-app",
     "bin": "scripts/cli.cjs",
-    "files": [
-        "scripts",
-        "templates",
-        "codemod"
-    ],
     "version": "1.3.2",
     "engines": {
         "node": ">=20.12.0"
