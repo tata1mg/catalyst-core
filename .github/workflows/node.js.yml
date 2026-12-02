@@ -1596,6 +1596,18 @@ jobs:
                           status=1
                       fi
                   done
+                  # Inline scripts and styles run by per-request nonce
+                  # (CSP_NONCE_ENABLE), so the policy must not fall back to
+                  # 'unsafe-inline' (ZAP 10055), and two responses must not
+                  # share a nonce.
+                  csp=$(grep -i "^content-security-policy:" /tmp/headers.txt || true)
+                  nonce1=$(echo "$csp" | grep -o "nonce-[^']*" || true)
+                  csp2=$(curl -fs -o /dev/null -D - http://localhost:3005/ | grep -i "^content-security-policy:" || true)
+                  nonce2=$(echo "$csp2" | grep -o "nonce-[^']*" || true)
+                  if echo "$csp $csp2" | grep -q "unsafe-inline" || [ -z "$nonce1" ] || [ -z "$nonce2" ] || [ "$nonce1" = "$nonce2" ]; then
+                      echo "CSP must use a fresh nonce and no 'unsafe-inline': $csp"
+                      status=1
+                  fi
                   # Every sitemap URL must be a direct 200, and legacy
                   # /public_docs URLs must resolve in a single 301.
                   node scripts/smoke-seo.mjs http://localhost:3005 || status=1
