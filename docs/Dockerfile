@@ -3,9 +3,9 @@ ARG BUILDPLATFORM=linux/amd64
 # Node.js security release (22.23.4) fixed four High CVEs (TLS hostname checks,
 # dns.resolve, Brotli decoder), and a cached 22-alpine layer silently kept
 # serving 22.22.x. Bump this on every Node security release.
-FROM --platform=$BUILDPLATFORM node:22.23.4-alpine AS build
+FROM --platform=$BUILDPLATFORM node:22.23.5-alpine AS build
 
-# node:22.23.4-alpine is on alpine 3.24, which already carries the patched
+# node:22.23.5-alpine is on alpine 3.24, which already carries the patched
 # libcrypto3/libssl3 (3.5.8-r0). This upgrade is here so a cached base layer
 # cannot pin us to the vulnerable 3.5.7-r0 — build with --pull as well. zlib
 # is upgraded for the same reason (a Medium fixed in the current alpine repo).
@@ -43,8 +43,8 @@ RUN npm install -g --prefix /tmp/npmpatch \
         ip-address@10.7.4 \
         brace-expansion@5.0.12 \
         postcss-selector-parser@7.1.6 \
-        glob@14.0.2 \
-        minimatch@11.0.7 && \
+        glob@14.0.6 \
+        minimatch@11.0.8 && \
     for pkg in undici ip-address brace-expansion postcss-selector-parser glob minimatch; do \
         rm -rf "/usr/local/lib/node_modules/npm/node_modules/$pkg" && \
         cp -R "/tmp/npmpatch/lib/node_modules/$pkg" \
