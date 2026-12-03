@@ -155,7 +155,7 @@ const program = new Commander.Command()
             const subDirectoriesToExtract = [commonCodeDirectory, selectedTemplateCode]
             if (tailWindSupport) subDirectoriesToExtract.push(tailwindCodeDirectory)
 
-            const extractionDestination = `/${projectName}/`
+            const extractionDestination = projectName
             let tempDir
             ;(() => {
                 try {
