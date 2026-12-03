@@ -23,7 +23,7 @@
         "commander": "^8.2.0",
         "jscodeshift": "^17.4.0",
         "prompts": "^2.4.0",
-        "tar": "^8.1.0",
+        "tar": "^8.0.2",
         "validate-npm-package-name": "^5.0.0"
     },
     "devDependencies": {
