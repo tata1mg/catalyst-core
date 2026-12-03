@@ -1,0 +1,1171 @@
+README.md
+  s_88bd6f80f85f5e::t_7b897601ff05e5 1-44
+babel.native.config.cjs
+  s_88bd6f80f85f5e::t_6fc3ef3c00b7c5 1-8
+bin/catalyst.js
+  s_88bd6f80f85f5e::t_6c53440878f7ee 1-224
+changelog.md
+  s_88bd6f80f85f5e::t_28ceb13ee94817 1-438
+config.json
+  s_88bd6f80f85f5e::t_99df3372b3c59d 1-7
+dist/cli/README.md
+  s_88bd6f80f85f5e::t_5e7444f62b7af9 1-119
+dist/cli/appConfig.js
+  s_88bd6f80f85f5e::t_339b8235c9cbad 1-51
+dist/cli/buildErrors.js
+  s_88bd6f80f85f5e::t_1ec53b76fcd380 1-232
+dist/cli/buildWarnings.js
+  s_88bd6f80f85f5e::t_a1af28b81884d6 1-28
+dist/cli/devOutput.js
+  s_88bd6f80f85f5e::t_89091b7d3aa500 1-524
+dist/cli/diagnostic.js
+  s_88bd6f80f85f5e::t_70a470eb459e6d 1-388
+dist/cli/hints.js
+  s_88bd6f80f85f5e::t_77a55fe158b518 1-76
+dist/cli/package.json
+  s_88bd6f80f85f5e::t_b68d311f9b18d7 1-3
+dist/cli/spinner.js
+  s_88bd6f80f85f5e::t_6ca502e94da197 1-141
+dist/cli/theme.js
+  s_88bd6f80f85f5e::t_8bb8782fb58dca 1-155
+dist/errors-index.json
+  s_88bd6f80f85f5e::t_84fb2f594b2259 1-730
+dist/errors/generateDocs.js
+  s_88bd6f80f85f5e::t_208dc9f1eef95b 1-100
+dist/errors/index.js
+  s_88bd6f80f85f5e::t_1539c9faaef74f 1-247
+dist/errors/registry.js
+  s_88bd6f80f85f5e::t_d0bb70a7034a9e 1-796
+dist/globals.d.ts
+  s_88bd6f80f85f5e::t_3c3d176a47a4c5 1-69
+dist/index.d.ts
+  s_88bd6f80f85f5e::t_6a87c52d9a7794 1-7
+dist/index.jsx
+  s_88bd6f80f85f5e::t_edffc4874d3d76 1-7
+dist/logger.js
+  s_88bd6f80f85f5e::t_a5c0b7043ed5f5 1-136
+dist/native/androidProject/app/build.gradle.kts
+  s_88bd6f80f85f5e::t_f38db19e8de242 1-622
+dist/native/androidProject/app/proguard-rules.pro
+  s_88bd6f80f85f5e::t_656e192e09ff4e 1-92
+dist/native/androidProject/app/src/debug/res/xml/network_security_config.xml
+  s_88bd6f80f85f5e::t_5e36f82339db91 1-8
+dist/native/androidProject/app/src/main/AndroidManifest.xml
+  s_88bd6f80f85f5e::t_50ea2761d70153 1-59
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/BridgeMessageValidator.kt
+  s_88bd6f80f85f5e::t_64295dfe3fc079 1-552
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/CatalystConstants.kt
+  s_88bd6f80f85f5e::t_0905636a31d955 1-111
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/CustomWebview.kt
+  s_88bd6f80f85f5e::t_6d6367c7326cc3 1-1421
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/MainActivity.kt
+  s_88bd6f80f85f5e::t_999f6479d07dd4 1-648
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/MetricsMonitor.kt
+  s_88bd6f80f85f5e::t_3ce8f6f9037b8f 1-467
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/NativeBridge.kt
+  s_88bd6f80f85f5e::t_acc1956b732f1d 1-1506
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/NativeCameraManager.kt
+  s_88bd6f80f85f5e::t_4628740aeb5189 1-337
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/OfflineCacheService.kt
+  s_88bd6f80f85f5e::t_c57707ae7bafa0 1-374
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/SplashActivity.kt
+  s_88bd6f80f85f5e::t_879a30415f7334 1-147
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/SplashOverlay.kt
+  s_88bd6f80f85f5e::t_a44afaa15b6899 1-109
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/TransitionManager.kt
+  s_88bd6f80f85f5e::t_04fdd4df46ff9b 1-202
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/URLWhitelistManager.kt
+  s_88bd6f80f85f5e::t_20f3ca226d99a4 1-231
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/Utils.kt
+  s_88bd6f80f85f5e::t_b48972a88811cb 1-58
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/WebCacheManager.kt
+  s_88bd6f80f85f5e::t_6e85dbcc0a43fb 1-605
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/camera/BarcodeDetector.kt
+  s_88bd6f80f85f5e::t_fc03d82247d1b9 1-126
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/camera/CameraSessionManager.kt
+  s_88bd6f80f85f5e::t_2d7b5590209074 1-247
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/camera/HoldController.kt
+  s_88bd6f80f85f5e::t_45840bcd71747a 1-70
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/camera/TorchController.kt
+  s_88bd6f80f85f5e::t_12a62807a4d70c 1-57
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/camera/VideoStreamState.kt
+  s_88bd6f80f85f5e::t_e0635f01764ce4 1-41
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/camera/VideoStreamStateMachine.kt
+  s_88bd6f80f85f5e::t_e2d8a8cc22e0f1 1-40
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/camera/ViewfinderMapper.kt
+  s_88bd6f80f85f5e::t_3bab155ffe135b 1-75
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/camera/ZoomController.kt
+  s_88bd6f80f85f5e::t_230e1d7bf29fa0 1-156
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/design/DesignTokens.kt
+  s_88bd6f80f85f5e::t_c124ecab50855f 1-307
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/plugins/CatalystPlugin.kt
+  s_88bd6f80f85f5e::t_88f98494d30723 1-7
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/plugins/GeneratedPluginIndex.kt
+  s_88bd6f80f85f5e::t_ae7833757db300 1-6
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/plugins/PluginBridge.kt
+  s_88bd6f80f85f5e::t_2eff17837c7474 1-253
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/security/EmulatorDetector.kt
+  s_88bd6f80f85f5e::t_3ce0ab8506da3b 1-203
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/security/FridaDetector.kt
+  s_88bd6f80f85f5e::t_cdf1d9fbdfb784 1-198
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/security/SecurityAlertHandler.kt
+  s_88bd6f80f85f5e::t_c17fcf9461eb5b 1-170
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/security/SecurityAlertUI.kt
+  s_88bd6f80f85f5e::t_df895cd4d0efd2 1-366
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/security/SecurityBottomSheet.kt
+  s_88bd6f80f85f5e::t_4eba9867cb6d01 1-138
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/security/SecurityCheckManager.kt
+  s_88bd6f80f85f5e::t_dd140511287db5 1-511
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/security/SecurityCheckScheduler.kt
+  s_88bd6f80f85f5e::t_cd2f359e683ad3 1-68
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/BridgeUtils.kt
+  s_88bd6f80f85f5e::t_21b8a4127e7f82 1-357
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/CameraUtils.kt
+  s_88bd6f80f85f5e::t_7c7f5c0107f797 1-269
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/DeviceInfoUtils.kt
+  s_88bd6f80f85f5e::t_e994d5ebc082ab 1-85
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/DownloadUtils.kt
+  s_88bd6f80f85f5e::t_e8302a76b3b18b 1-273
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/EdgeToEdgeUtils.kt
+  s_88bd6f80f85f5e::t_0ffcdae144dc8b 1-53
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/FileSizeRouterUtils.kt
+  s_88bd6f80f85f5e::t_1f37914ada0b8a 1-347
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/FileUtils.kt
+  s_88bd6f80f85f5e::t_088176faf6625d 1-335
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/FrameworkServerUtils.kt
+  s_88bd6f80f85f5e::t_56b255eb6ad703 1-610
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/IntentUtils.kt
+  s_88bd6f80f85f5e::t_3afc9093c0b767 1-299
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/KeyboardUtil.kt
+  s_88bd6f80f85f5e::t_f87abf37dc8429 1-154
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/NetworkUtils.kt
+  s_88bd6f80f85f5e::t_18d0182416cc8a 1-105
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/NotificationConstants.kt
+  s_88bd6f80f85f5e::t_2980383ac80d0d 1-28
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/NotificationUtils.kt
+  s_88bd6f80f85f5e::t_f2aa46e2243cf0 1-639
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/PerfDeliveryState.kt
+  s_88bd6f80f85f5e::t_aa54a154f0aca8 1-36
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/PerfEventBuffer.kt
+  s_88bd6f80f85f5e::t_12010e68a9bcbc 1-289
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/ProfilerNavigationState.kt
+  s_88bd6f80f85f5e::t_7826f15d157403 1-13
+dist/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/SafeAreaUtils.kt
+  s_88bd6f80f85f5e::t_074ad4f00b8c31 1-59
+dist/native/androidProject/app/src/main/res/drawable/debug_viewfinder_border.xml
+  s_88bd6f80f85f5e::t_5593307fcf6d97 1-8
+dist/native/androidProject/app/src/main/res/drawable/ic_launcher_background.xml
+  s_88bd6f80f85f5e::t_612fc0cfa347eb 1-170
+dist/native/androidProject/app/src/main/res/drawable/ic_launcher_foreground.xml
+  s_88bd6f80f85f5e::t_99b1b7b09a7494 1-30
+dist/native/androidProject/app/src/main/res/layout/activity_main.xml
+  s_88bd6f80f85f5e::t_8de05014876a7d 1-66
+dist/native/androidProject/app/src/main/res/layout/activity_splash.xml
+  s_88bd6f80f85f5e::t_b336453d0d3c9e 1-20
+dist/native/androidProject/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+  s_88bd6f80f85f5e::t_36e4e7ee82e655 1-6
+dist/native/androidProject/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+  s_88bd6f80f85f5e::t_0cf2b3487e3f86 1-6
+dist/native/androidProject/app/src/main/res/values-night/themes.xml
+  s_88bd6f80f85f5e::t_6e266a15f6ac2c 1-26
+dist/native/androidProject/app/src/main/res/values/colors.xml
+  s_88bd6f80f85f5e::t_f4df0e56ba0f29 1-10
+dist/native/androidProject/app/src/main/res/values/strings.xml
+  s_88bd6f80f85f5e::t_fdd02ae6296041 1-3
+dist/native/androidProject/app/src/main/res/values/themes.xml
+  s_88bd6f80f85f5e::t_ebb2206cad3946 1-38
+dist/native/androidProject/app/src/main/res/xml/backup_rules.xml
+  s_88bd6f80f85f5e::t_51e4ea1c4604ef 1-13
+dist/native/androidProject/app/src/main/res/xml/data_extraction_rules.xml
+  s_88bd6f80f85f5e::t_5563d3a85979c0 1-19
+dist/native/androidProject/app/src/main/res/xml/file_paths.xml
+  s_88bd6f80f85f5e::t_ee4a7ecd441d76 1-18
+dist/native/androidProject/app/src/main/res/xml/network_security_config.xml
+  s_88bd6f80f85f5e::t_512d3e836bf3a2 1-12
+dist/native/androidProject/app/src/noFcm/java/io/yourname/androidproject/utils/NotificationManager.kt
+  s_88bd6f80f85f5e::t_f5ec2bd705d7b0 1-166
+dist/native/androidProject/app/src/noFcm/java/io/yourname/androidproject/utils/PushNotificationUtils.kt
+  s_88bd6f80f85f5e::t_b78b8797f5021b 1-94
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/BridgeMessageValidatorTest.kt
+  s_88bd6f80f85f5e::t_83a39a74dd6d9d 1-267
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/BridgeUtilsTest.kt
+  s_88bd6f80f85f5e::t_fd1fbcb402a1b3 1-466
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/CameraUtilsTest.kt
+  s_88bd6f80f85f5e::t_25d83f50d8742c 1-216
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/ConfigMappingTest.kt
+  s_88bd6f80f85f5e::t_6875490f5d51c4 1-619
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/CustomWebviewTest.kt
+  s_88bd6f80f85f5e::t_50f66202e85d8a 1-471
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/FileSizeRouterUtilsTest.kt
+  s_88bd6f80f85f5e::t_8bc5c8de382b80 1-471
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/FileUtilsTest.kt
+  s_88bd6f80f85f5e::t_db7f7ffc89512e 1-300
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/FrameworkServerUtilsTest.kt
+  s_88bd6f80f85f5e::t_49913c227db670 1-300
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/IntentUtilsTest.kt
+  s_88bd6f80f85f5e::t_a8bbf0aa33f435 1-244
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/MetricsMonitorTest.kt
+  s_88bd6f80f85f5e::t_c44d328978684c 1-359
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/NativeBridgeTest.kt
+  s_88bd6f80f85f5e::t_d274b36431fc08 1-469
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/NotificationUtilsTest.kt
+  s_88bd6f80f85f5e::t_c796929e9c4ba8 1-413
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/OfflineCacheServiceTest.kt
+  s_88bd6f80f85f5e::t_4d7f51f9c7b3cd 1-302
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/PerfEventBufferTest.kt
+  s_88bd6f80f85f5e::t_ddf394aabb0ece 1-133
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/ProfilerLifecycleTest.kt
+  s_88bd6f80f85f5e::t_b1c39663a2a042 1-51
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/SecurityBridgeTest.kt
+  s_88bd6f80f85f5e::t_2e5017152c5f8b 1-199
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/URLWhitelistManagerTest.kt
+  s_88bd6f80f85f5e::t_3a614ede78fb97 1-462
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/UtilsKtTest.kt
+  s_88bd6f80f85f5e::t_e232394e60092d 1-152
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/WebCacheManagerTest.kt
+  s_88bd6f80f85f5e::t_9d495e79bb9926 1-238
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/camera/BarcodeDetectorTest.kt
+  s_88bd6f80f85f5e::t_f943cefec2b792 1-132
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/camera/HoldControllerTest.kt
+  s_88bd6f80f85f5e::t_29a6d72c6c4172 1-155
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/camera/TorchControllerTest.kt
+  s_88bd6f80f85f5e::t_27878b4c9893e8 1-150
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/camera/VideoStreamStateMachineTest.kt
+  s_88bd6f80f85f5e::t_4119f0a1834825 1-120
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/camera/VideoStreamStateTest.kt
+  s_88bd6f80f85f5e::t_edf3803fd67791 1-62
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/camera/ViewfinderMapperTest.kt
+  s_88bd6f80f85f5e::t_af371eacf38f10 1-143
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/camera/ZoomControllerTest.kt
+  s_88bd6f80f85f5e::t_a1d600287f7e32 1-421
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/design/DesignTokensTest.kt
+  s_88bd6f80f85f5e::t_082a0d4b0b70c3 1-207
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/plugins/PluginBridgeTest.kt
+  s_88bd6f80f85f5e::t_2366f680e30fd1 1-507
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/security/FridaDetectorTest.kt
+  s_88bd6f80f85f5e::t_d5bf88ee5ed099 1-193
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/security/SecurityCheckManagerTest.kt
+  s_88bd6f80f85f5e::t_8d45067f20a6f3 1-260
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/security/SecurityCheckSchedulerTest.kt
+  s_88bd6f80f85f5e::t_32454d5fefd2a3 1-166
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/utils/DeviceInfoUtilsTest.kt
+  s_88bd6f80f85f5e::t_135ec93a842b02 1-167
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/utils/DownloadUtilsTest.kt
+  s_88bd6f80f85f5e::t_33f4db77fe47d9 1-197
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/utils/EdgeToEdgeUtilsTest.kt
+  s_88bd6f80f85f5e::t_b3866cb8c6653a 1-87
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/utils/NetworkMonitorTest.kt
+  s_88bd6f80f85f5e::t_65900c76e91d39 1-271
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/utils/PushNotificationUtilsTest.kt
+  s_88bd6f80f85f5e::t_e42e9522647946 1-119
+dist/native/androidProject/app/src/test/java/io/yourname/androidproject/utils/SafeAreaUtilsTest.kt
+  s_88bd6f80f85f5e::t_ce776a3d00110e 1-157
+dist/native/androidProject/app/src/withFcm/java/io/yourname/androidproject/utils/NotificationManager.kt
+  s_88bd6f80f85f5e::t_1f22ae17bed28c 1-224
+dist/native/androidProject/app/src/withFcm/java/io/yourname/androidproject/utils/PushNotificationUtils.kt
+  s_88bd6f80f85f5e::t_5454955c9bd886 1-399
+dist/native/androidProject/build.gradle.kts
+  s_88bd6f80f85f5e::t_439077578b95b7 1-12
+dist/native/androidProject/gradle.properties
+  s_88bd6f80f85f5e::t_95eb687a4ef920 1-23
+dist/native/androidProject/gradle/libs.versions.toml
+  s_88bd6f80f85f5e::t_c3a5c4ba9fc929 1-58
+dist/native/androidProject/gradle/wrapper/gradle-wrapper.properties
+  s_88bd6f80f85f5e::t_6a8e1e60852b19 1-6
+dist/native/androidProject/gradlew
+  s_88bd6f80f85f5e::t_7d6174649d1ded 1-185
+dist/native/androidProject/gradlew.bat
+  s_88bd6f80f85f5e::t_d5e326cbb6b8bb 1-89
+dist/native/androidProject/settings.gradle.kts
+  s_88bd6f80f85f5e::t_9c982f59c72d0a 1-48
+dist/native/androidSetup.js
+  s_88bd6f80f85f5e::t_373b7a23b297d6 1-198
+dist/native/androidToolchain.js
+  s_88bd6f80f85f5e::t_203e1a45dca544 1-661
+dist/native/appIcon.js
+  s_88bd6f80f85f5e::t_15e9c3e4275216 1-100
+dist/native/bridge/WebBridge.d.ts
+  s_88bd6f80f85f5e::t_6ab2877afb0d49 1-98
+dist/native/bridge/WebBridge.js
+  s_88bd6f80f85f5e::t_490e3ba634a6c1 1-515
+dist/native/bridge/constants/NativeInterfaces.d.ts
+  s_88bd6f80f85f5e::t_3c3f147cf5d5a1 1-393
+dist/native/bridge/constants/NativeInterfaces.js
+  s_88bd6f80f85f5e::t_5c79da461b5b1d 1-307
+dist/native/bridge/errors.d.ts
+  s_88bd6f80f85f5e::t_ba91ba98f74800 1-67
+dist/native/bridge/errors.js
+  s_88bd6f80f85f5e::t_738b4bb1654ba1 1-178
+dist/native/bridge/hooks.d.ts
+  s_88bd6f80f85f5e::t_20d0f9dd5123b1 1
+dist/native/bridge/hooks.js
+  s_88bd6f80f85f5e::t_0878d1a7d9b77c 1-16
+dist/native/bridge/hooks/aiProviders.d.ts
+  s_88bd6f80f85f5e::t_9fa03502e63135 1-5
+dist/native/bridge/hooks/aiProviders.js
+  s_88bd6f80f85f5e::t_a49f2ba32eff71 1-27
+dist/native/bridge/hooks/index.d.ts
+  s_88bd6f80f85f5e::t_65f43350146b4d 1-13
+dist/native/bridge/hooks/index.js
+  s_88bd6f80f85f5e::t_9f13fd5e50fb1e 1-126
+dist/native/bridge/hooks/useAI.d.ts
+  s_88bd6f80f85f5e::t_9b4a3430a05750 1
+dist/native/bridge/hooks/useAI.js
+  s_88bd6f80f85f5e::t_c77bdadc0512d9 1-97
+dist/native/bridge/hooks/useCamera.d.ts
+  s_88bd6f80f85f5e::t_5d1abc7f6ce75f 1-86
+dist/native/bridge/hooks/useCamera.js
+  s_88bd6f80f85f5e::t_268e626518d575 1-376
+dist/native/bridge/hooks/useDataProtection.d.ts
+  s_88bd6f80f85f5e::t_ffdb13495a7ae0 1-17
+dist/native/bridge/hooks/useDataProtection.js
+  s_88bd6f80f85f5e::t_bb411ca72dad01 1-200
+dist/native/bridge/hooks/useDeviceInfo.d.ts
+  s_88bd6f80f85f5e::t_4cef1bcfb69ca5 1-34
+dist/native/bridge/hooks/useDeviceInfo.js
+  s_88bd6f80f85f5e::t_1bb433d2b00457 1-76
+dist/native/bridge/hooks/useFilePicker.d.ts
+  s_88bd6f80f85f5e::t_8e668aa8bd8061 1-53
+dist/native/bridge/hooks/useFilePicker.js
+  s_88bd6f80f85f5e::t_3914b9cf20efb1 1-442
+dist/native/bridge/hooks/useGoogleSignIn.d.ts
+  s_88bd6f80f85f5e::t_78ef674c8eedcf 1-12
+dist/native/bridge/hooks/useGoogleSignIn.js
+  s_88bd6f80f85f5e::t_ba1159884f1944 1-81
+dist/native/bridge/hooks/useHapticFeedback.d.ts
+  s_88bd6f80f85f5e::t_95372ccde2d7f1 1-76
+dist/native/bridge/hooks/useHapticFeedback.js
+  s_88bd6f80f85f5e::t_5e8ffff6d58283 1-201
+dist/native/bridge/hooks/useIntent.d.ts
+  s_88bd6f80f85f5e::t_2e0998b53dc720 1-35
+dist/native/bridge/hooks/useIntent.js
+  s_88bd6f80f85f5e::t_2953b7a29b24cd 1-109
+dist/native/bridge/hooks/useNativeTransition.d.ts
+  s_88bd6f80f85f5e::t_3f292323e2b478 1-53
+dist/native/bridge/hooks/useNativeTransition.js
+  s_88bd6f80f85f5e::t_162416e2f61580 1-225
+dist/native/bridge/hooks/useNetworkStatus.d.ts
+  s_88bd6f80f85f5e::t_4b54683bf572ea 1-22
+dist/native/bridge/hooks/useNetworkStatus.js
+  s_88bd6f80f85f5e::t_5ad7fd90826348 1-91
+dist/native/bridge/hooks/useNotification.d.ts
+  s_88bd6f80f85f5e::t_a9246cc2fa2ca1 1-83
+dist/native/bridge/hooks/useNotification.js
+  s_88bd6f80f85f5e::t_335ebcfbf1d9f0 1-365
+dist/native/bridge/hooks/useSafeArea.d.ts
+  s_88bd6f80f85f5e::t_8aea89ff90b453 1-12
+dist/native/bridge/hooks/useSafeArea.js
+  s_88bd6f80f85f5e::t_d20f30c958e37d 1-92
+dist/native/bridge/hooks/useSafeNavigate.d.ts
+  s_88bd6f80f85f5e::t_5e2894be0a41eb 1-10
+dist/native/bridge/hooks/useSafeNavigate.js
+  s_88bd6f80f85f5e::t_43dbbd4e4f8391 1-22
+dist/native/bridge/hooks/useVideoStream.d.ts
+  s_88bd6f80f85f5e::t_46244ea64ca121 1-67
+dist/native/bridge/hooks/useVideoStream.js
+  s_88bd6f80f85f5e::t_698556a4f5d817 1-420
+dist/native/bridge/hooks/utils.d.ts
+  s_88bd6f80f85f5e::t_913875961c172c 1-4
+dist/native/bridge/hooks/utils.js
+  s_88bd6f80f85f5e::t_55efc9154bf268 1-27
+dist/native/bridge/perf/collectors/ApiCollector.d.ts
+  s_88bd6f80f85f5e::t_4afec3067d560f 1-30
+dist/native/bridge/perf/collectors/ApiCollector.js
+  s_88bd6f80f85f5e::t_46d60be52b08a9 1-89
+dist/native/bridge/perf/collectors/CacheCollector.d.ts
+  s_88bd6f80f85f5e::t_93f32dae7aa53a 1-43
+dist/native/bridge/perf/collectors/CacheCollector.js
+  s_88bd6f80f85f5e::t_53afd9bb8127a7 1-219
+dist/native/bridge/perf/collectors/HookCollector.d.ts
+  s_88bd6f80f85f5e::t_40c31fee8c7d67 1-37
+dist/native/bridge/perf/collectors/HookCollector.js
+  s_88bd6f80f85f5e::t_d214230dd5eed5 1-169
+dist/native/bridge/perf/collectors/InsightsCollector.d.ts
+  s_88bd6f80f85f5e::t_4df3905e596abd 1-103
+dist/native/bridge/perf/collectors/InsightsCollector.js
+  s_88bd6f80f85f5e::t_a2647800b59a2e 1-509
+dist/native/bridge/perf/collectors/InteractionCollector.d.ts
+  s_88bd6f80f85f5e::t_d61cf84f79412b 1-53
+dist/native/bridge/perf/collectors/InteractionCollector.js
+  s_88bd6f80f85f5e::t_ef666b91365ecb 1-277
+dist/native/bridge/perf/collectors/KeyboardCollector.d.ts
+  s_88bd6f80f85f5e::t_0466db051abf45 1-30
+dist/native/bridge/perf/collectors/KeyboardCollector.js
+  s_88bd6f80f85f5e::t_e4fccb58f6f307 1-128
+dist/native/bridge/perf/collectors/NavigationCollector.d.ts
+  s_88bd6f80f85f5e::t_24750adae4e378 1-37
+dist/native/bridge/perf/collectors/NavigationCollector.js
+  s_88bd6f80f85f5e::t_3ae600fb6347d1 1-298
+dist/native/bridge/perf/collectors/NetworkTimingCollector.d.ts
+  s_88bd6f80f85f5e::t_c1ed6c7a7ad875 1-30
+dist/native/bridge/perf/collectors/NetworkTimingCollector.js
+  s_88bd6f80f85f5e::t_c2ea86772d3f9b 1-187
+dist/native/bridge/perf/collectors/RenderCollector.d.ts
+  s_88bd6f80f85f5e::t_8fd4a4a3613178 1-47
+dist/native/bridge/perf/collectors/RenderCollector.js
+  s_88bd6f80f85f5e::t_be3fb2530daa77 1-292
+dist/native/bridge/perf/collectors/ScrollCollector.d.ts
+  s_88bd6f80f85f5e::t_fe455d42f532ed 1-29
+dist/native/bridge/perf/collectors/ScrollCollector.js
+  s_88bd6f80f85f5e::t_d8cfd7f7fe774d 1-115
+dist/native/bridge/perf/collectors/ThreadCollector.d.ts
+  s_88bd6f80f85f5e::t_99392e44a5c156 1-31
+dist/native/bridge/perf/collectors/ThreadCollector.js
+  s_88bd6f80f85f5e::t_4cce6de37b6d71 1-115
+dist/native/bridge/perf/core/constants.d.ts
+  s_88bd6f80f85f5e::t_bac1c23d12fa0c 1-76
+dist/native/bridge/perf/core/constants.js
+  s_88bd6f80f85f5e::t_a4c4766fdce70d 1-126
+dist/native/bridge/perf/core/measure.d.ts
+  s_88bd6f80f85f5e::t_9b7ab3f24f2285 1-39
+dist/native/bridge/perf/core/measure.js
+  s_88bd6f80f85f5e::t_5f4e72910863db 1-193
+dist/native/bridge/perf/core/session.d.ts
+  s_88bd6f80f85f5e::t_b2e55649a2c582 1-49
+dist/native/bridge/perf/core/session.js
+  s_88bd6f80f85f5e::t_1099ee7b5c39e1 1-104
+dist/native/bridge/perf/core/store.d.ts
+  s_88bd6f80f85f5e::t_549f95068da4d7 1-37
+dist/native/bridge/perf/core/store.js
+  s_88bd6f80f85f5e::t_bdc6ae095ef73d 1-558
+dist/native/bridge/perf/core/summary.d.ts
+  s_88bd6f80f85f5e::t_f78bdf15daaab5 1-60
+dist/native/bridge/perf/core/summary.js
+  s_88bd6f80f85f5e::t_5dc6e6b77193ce 1-174
+dist/native/bridge/perf/core/traceExport.d.ts
+  s_88bd6f80f85f5e::t_b6a0da29e4364e 1-10
+dist/native/bridge/perf/core/traceExport.js
+  s_88bd6f80f85f5e::t_cf92b5f6ea2fbf 1-240
+dist/native/bridge/perf/core/waterfalls.d.ts
+  s_88bd6f80f85f5e::t_494b679ea7dcc2 1-2
+dist/native/bridge/perf/core/waterfalls.js
+  s_88bd6f80f85f5e::t_fb5f8311a7bdae 1-146
+dist/native/bridge/perf/index.d.ts
+  s_88bd6f80f85f5e::t_6668deeca83d5a 1-63
+dist/native/bridge/perf/index.js
+  s_88bd6f80f85f5e::t_0ba8f6fa708fb8 1-406
+dist/native/bridge/safeArea.d.ts
+  s_88bd6f80f85f5e::t_afb89641bd4e6e 1-11
+dist/native/bridge/safeArea.js
+  s_88bd6f80f85f5e::t_10cbeb98e9277d 1-55
+dist/native/bridge/useBaseHook.d.ts
+  s_88bd6f80f85f5e::t_5ef4b75da2855c 1-137
+dist/native/bridge/useBaseHook.js
+  s_88bd6f80f85f5e::t_53fdee8303be4e 1-313
+dist/native/bridge/utils/CameraUtils.d.ts
+  s_88bd6f80f85f5e::t_864b011e27a7fd 1-94
+dist/native/bridge/utils/CameraUtils.js
+  s_88bd6f80f85f5e::t_9299e7b83ca5af 1-207
+dist/native/bridge/utils/FileObjectConverter.d.ts
+  s_88bd6f80f85f5e::t_0b265baf5b48bf 1-36
+dist/native/bridge/utils/FileObjectConverter.js
+  s_88bd6f80f85f5e::t_5b5946d7751d42 1-151
+dist/native/bridge/utils/NativeBridge.d.ts
+  s_88bd6f80f85f5e::t_ad21e1aa62bbc9 1-275
+dist/native/bridge/utils/NativeBridge.js
+  s_88bd6f80f85f5e::t_268b06c7402054 1-443
+dist/native/build.swift
+  s_88bd6f80f85f5e::t_7eb02f219ef09e 1-31
+dist/native/buildAndroid/assets.js
+  s_88bd6f80f85f5e::t_2cbd53862db831 1-607
+dist/native/buildAndroid/build.js
+  s_88bd6f80f85f5e::t_9634b6148f2dc7 1-442
+dist/native/buildAndroid/config.js
+  s_88bd6f80f85f5e::t_0483b007c5394d 1-110
+dist/native/buildAndroid/devices.js
+  s_88bd6f80f85f5e::t_e095104a4b4af5 1-176
+dist/native/buildAndroid/index.js
+  s_88bd6f80f85f5e::t_25e3aa5f706170 1-526
+dist/native/buildAndroid/location.js
+  s_88bd6f80f85f5e::t_9ecf863de63be7 1-38
+dist/native/buildAndroid/output.js
+  s_88bd6f80f85f5e::t_48efe9398489d6 1-217
+dist/native/buildAndroid/signing.js
+  s_88bd6f80f85f5e::t_12d6e118c22b01 1-460
+dist/native/buildAppAndroid.js
+  s_88bd6f80f85f5e::t_ecd20aadb651de 1-99
+dist/native/buildAppIos.js
+  s_88bd6f80f85f5e::t_b8c36709d1eb8e 1-362
+dist/native/buildErrorFormat.js
+  s_88bd6f80f85f5e::t_7818bcc71411f5 1-57
+dist/native/buildIos/assets.js
+  s_88bd6f80f85f5e::t_24c23e5dc5c814 1-676
+dist/native/buildIos/build.js
+  s_88bd6f80f85f5e::t_af5bad21158f58 1-527
+dist/native/buildIos/config.js
+  s_88bd6f80f85f5e::t_64d9e2468fd76f 1-524
+dist/native/buildIos/index.js
+  s_88bd6f80f85f5e::t_8ee9b5ea4d2b41 1-784
+dist/native/buildIos/localhostCert.js
+  s_88bd6f80f85f5e::t_41bdc173b4f387 1-87
+dist/native/buildIos/output.js
+  s_88bd6f80f85f5e::t_43c7c471b70db1 1-28
+dist/native/buildIos/plugins.js
+  s_88bd6f80f85f5e::t_ef5757725b1cc4 1-380
+dist/native/buildIos/signing.js
+  s_88bd6f80f85f5e::t_2585f7010b8a73 1-1256
+dist/native/credentials.js
+  s_88bd6f80f85f5e::t_ccae7cb8d52609 1-310
+dist/native/exportCredentials.js
+  s_88bd6f80f85f5e::t_79d293ffa97d69 1-51
+dist/native/internal-plugins/device-info-plugin/android/DeviceInfoPlugin.kt
+  s_88bd6f80f85f5e::t_2c601b5fc29c30 1-43
+dist/native/internal-plugins/device-info-plugin/ios/DeviceInfoPlugin.swift
+  s_88bd6f80f85f5e::t_0080965c71811f 1-28
+dist/native/internal-plugins/device-info-plugin/manifest.json
+  s_88bd6f80f85f5e::t_dfc596e5579cdc 1-19
+dist/native/internalPluginUtils.js
+  s_88bd6f80f85f5e::t_c992c8f090dbda 1-309
+dist/native/iosToolchain.js
+  s_88bd6f80f85f5e::t_b70205c228a5b9 1-584
+dist/native/iosnativeWebView/Configurations/Debug.xcconfig
+  s_88bd6f80f85f5e::t_f34421914a01a2 1-21
+dist/native/iosnativeWebView/Configurations/Release.xcconfig
+  s_88bd6f80f85f5e::t_591dc050c6c340 1-24
+dist/native/iosnativeWebView/Configurations/Shared.xcconfig
+  s_88bd6f80f85f5e::t_a8a4750fafbcd2 1-48
+dist/native/iosnativeWebView/CoreLogic/Package.swift
+  s_88bd6f80f85f5e::t_8a84c8abac8e52 1-36
+dist/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Camera/VideoStreamState.swift
+  s_88bd6f80f85f5e::t_efa8dcc1c06702 1-44
+dist/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Camera/VideoStreamStateMachine.swift
+  s_88bd6f80f85f5e::t_6728cf4d5daf0a 1-62
+dist/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Constants/CatalystConstants.swift
+  s_88bd6f80f85f5e::t_e315bcb5e5b9ff 1-155
+dist/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Constants/ConfigConstants.swift
+  s_88bd6f80f85f5e::t_53562070537485 1-77
+dist/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Notifications/NotificationModels.swift
+  s_88bd6f80f85f5e::t_6a6c6db806d606 1-156
+dist/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Protocols/NotificationHandlerProtocol.swift
+  s_88bd6f80f85f5e::t_d6b245c3d40a6d 1-35
+dist/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/BootTimingUtility.swift
+  s_88bd6f80f85f5e::t_13c75273afaa7e 1-30
+dist/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/FrameworkServerUtils+NativeAI.swift
+  s_88bd6f80f85f5e::t_5d432648b69285 1-221
+dist/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/FrameworkServerUtils+Requests.swift
+  s_88bd6f80f85f5e::t_e29d629256e173 1-215
+dist/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/FrameworkServerUtils.swift
+  s_88bd6f80f85f5e::t_ea643cfbaad653 1-911
+dist/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/NativeAI.swift
+  s_88bd6f80f85f5e::t_5a3c1d6935fb04 1-76
+dist/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/NetworkMonitor.swift
+  s_88bd6f80f85f5e::t_e4335f953ab130 1-114
+dist/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/NotificationHandlerProvider.swift
+  s_88bd6f80f85f5e::t_c3bbeb20765cc9 1-20
+dist/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/NullNotificationHandler.swift
+  s_88bd6f80f85f5e::t_535e6e1e87c357 1-85
+dist/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/URLWhitelistManager.swift
+  s_88bd6f80f85f5e::t_358ba639a4bffe 1-224
+dist/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/AnyCodableTests.swift
+  s_88bd6f80f85f5e::t_16cf8d9b6e8379 1-154
+dist/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/BootTimingUtilityTests.swift
+  s_88bd6f80f85f5e::t_7d2b4c4e927cc6 1-254
+dist/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/CatalystConstantsTests.swift
+  s_88bd6f80f85f5e::t_8f624c12ffd0b9 1-192
+dist/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/ConfigMappingTests.swift
+  s_88bd6f80f85f5e::t_958484b1bf54b2 1-301
+dist/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/FrameworkServerUtilsConnectionHandlerTests.swift
+  s_88bd6f80f85f5e::t_3593daa9bc1e16 1-133
+dist/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/FrameworkServerUtilsErrorPathTests.swift
+  s_88bd6f80f85f5e::t_736c26d9a4df2c 1-106
+dist/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/FrameworkServerUtilsLoopbackTests.swift
+  s_88bd6f80f85f5e::t_4045373eec4772 1-360
+dist/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/FrameworkServerUtilsNativeAITests.swift
+  s_88bd6f80f85f5e::t_efd97d51d50c8e 1-351
+dist/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/FrameworkServerUtilsTests.swift
+  s_88bd6f80f85f5e::t_f3fad81a15326f 1-391
+dist/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/NetworkMonitorTests.swift
+  s_88bd6f80f85f5e::t_b0be0308713a26 1-126
+dist/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/NotificationHandlerProviderTests.swift
+  s_88bd6f80f85f5e::t_cd9612e993c253 1-59
+dist/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/NotificationHandlerTests.swift
+  s_88bd6f80f85f5e::t_152c8879109f7f 1-430
+dist/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/URLWhitelistManagerTests.swift
+  s_88bd6f80f85f5e::t_842582001da4b0 1-367
+dist/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/VideoStreamStateMachineTests.swift
+  s_88bd6f80f85f5e::t_f84aa4b18a0599 1-171
+dist/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/VideoStreamStateTests.swift
+  s_88bd6f80f85f5e::t_3b3a524ecf97f0 1-91
+dist/native/iosnativeWebView/Package.resolved
+  s_88bd6f80f85f5e::t_dd54d6b2ac5957 1-68
+dist/native/iosnativeWebView/Package.swift
+  s_88bd6f80f85f5e::t_6d0a909bf9ecfe 1-38
+dist/native/iosnativeWebView/Sources/CatalystNotifications/LocalNotificationHandler.swift
+  s_88bd6f80f85f5e::t_f812ec0ccf91df 1-298
+dist/native/iosnativeWebView/Sources/CatalystNotifications/NotificationManager.swift
+  s_88bd6f80f85f5e::t_a14cdeabe676aa 1-298
+dist/native/iosnativeWebView/Sources/CatalystNotifications/PushNotificationHandler.swift
+  s_88bd6f80f85f5e::t_39f48aaf3e75fb 1-200
+dist/native/iosnativeWebView/Sources/Core/Camera/BarcodeDetector.swift
+  s_88bd6f80f85f5e::t_a0aac9ccd7b829 1-116
+dist/native/iosnativeWebView/Sources/Core/Camera/CameraPreviewView.swift
+  s_88bd6f80f85f5e::t_dce1c9213813cb 1-58
+dist/native/iosnativeWebView/Sources/Core/Camera/CameraSessionManager.swift
+  s_88bd6f80f85f5e::t_76387dd059e7f4 1-309
+dist/native/iosnativeWebView/Sources/Core/Camera/HoldController.swift
+  s_88bd6f80f85f5e::t_4697633ffdd229 1-64
+dist/native/iosnativeWebView/Sources/Core/Camera/NativeCameraManager.swift
+  s_88bd6f80f85f5e::t_d87fcab8a7c585 1-195
+dist/native/iosnativeWebView/Sources/Core/Camera/TorchController.swift
+  s_88bd6f80f85f5e::t_77306353444701 1-60
+dist/native/iosnativeWebView/Sources/Core/Camera/ZoomController.swift
+  s_88bd6f80f85f5e::t_c79759ac5bdd85 1-131
+dist/native/iosnativeWebView/Sources/Core/Plugins/CatalystPlugin.swift
+  s_88bd6f80f85f5e::t_09457b76637adf 1-5
+dist/native/iosnativeWebView/Sources/Core/Plugins/GeneratedPluginIndex.swift
+  s_88bd6f80f85f5e::t_0bee3ca98f44c9 1-6
+dist/native/iosnativeWebView/Sources/Core/Plugins/PluginBridge.swift
+  s_88bd6f80f85f5e::t_cf72f35b707a95 1-380
+dist/native/iosnativeWebView/Sources/Core/Utils/CacheManager.swift
+  s_88bd6f80f85f5e::t_336ee4bda9abb0 1-334
+dist/native/iosnativeWebView/Sources/Core/Utils/CameraTransportUtils.swift
+  s_88bd6f80f85f5e::t_9827631f9167c3 1-364
+dist/native/iosnativeWebView/Sources/Core/Utils/DeviceInfoUtils.swift
+  s_88bd6f80f85f5e::t_13f892a3997622 1-67
+dist/native/iosnativeWebView/Sources/Core/Utils/DisplayLinkPerfMonitor.swift
+  s_88bd6f80f85f5e::t_35776ae9f371a8 1-89
+dist/native/iosnativeWebView/Sources/Core/Utils/FilePickerHandler.swift
+  s_88bd6f80f85f5e::t_89f37d176cd6c7 1-1056
+dist/native/iosnativeWebView/Sources/Core/Utils/ImageHandler.swift
+  s_88bd6f80f85f5e::t_3fa6d5979a5173 1-475
+dist/native/iosnativeWebView/Sources/Core/Utils/OfflineCacheService.swift
+  s_88bd6f80f85f5e::t_ef4330c1170577 1-683
+dist/native/iosnativeWebView/Sources/Core/Utils/OfflineURLSchemeHandler.swift
+  s_88bd6f80f85f5e::t_5148229978a8a7 1-94
+dist/native/iosnativeWebView/Sources/Core/Utils/PerfEventBuffer.swift
+  s_88bd6f80f85f5e::t_1933471bfc6f2c 1-374
+dist/native/iosnativeWebView/Sources/Core/Utils/ResourceURLProtocol.swift
+  s_88bd6f80f85f5e::t_dc75b62b06c386 1-166
+dist/native/iosnativeWebView/Sources/Core/Utils/SafeAreaUtils.swift
+  s_88bd6f80f85f5e::t_38b201328c920b 1-133
+dist/native/iosnativeWebView/Sources/Core/Utils/ScreenSecureManager.swift
+  s_88bd6f80f85f5e::t_77a33b000b50d5 1-131
+dist/native/iosnativeWebView/Sources/Core/Utils/WebKitConfig.swift
+  s_88bd6f80f85f5e::t_da53d6fe8e28c2 1-44
+dist/native/iosnativeWebView/Sources/Core/WebView/BridgeCommandHandler.swift
+  s_88bd6f80f85f5e::t_7b3877c1140c2b 1-1034
+dist/native/iosnativeWebView/Sources/Core/WebView/BridgeDelegateHandler.swift
+  s_88bd6f80f85f5e::t_9ba1c4722dda98 1-167
+dist/native/iosnativeWebView/Sources/Core/WebView/BridgeFileHandler.swift
+  s_88bd6f80f85f5e::t_5ecee6de62260d 1-375
+dist/native/iosnativeWebView/Sources/Core/WebView/BridgeJavaScriptInterface.swift
+  s_88bd6f80f85f5e::t_ce58a849d1d366 1-150
+dist/native/iosnativeWebView/Sources/Core/WebView/BridgeMessageValidator.swift
+  s_88bd6f80f85f5e::t_f93ac4894f9aaf 1-633
+dist/native/iosnativeWebView/Sources/Core/WebView/NativeBridge.swift
+  s_88bd6f80f85f5e::t_dff4630a3ab509 1-576
+dist/native/iosnativeWebView/Sources/Core/WebView/SplashHTMLView.swift
+  s_88bd6f80f85f5e::t_2caf34abb7ba00 1-31
+dist/native/iosnativeWebView/Sources/Core/WebView/SplashView.swift
+  s_88bd6f80f85f5e::t_1dce16dcda8c1f 1-112
+dist/native/iosnativeWebView/Sources/Core/WebView/SplashViewModel.swift
+  s_88bd6f80f85f5e::t_ce1e8011d82026 1-127
+dist/native/iosnativeWebView/Sources/Core/WebView/TransitionManager.swift
+  s_88bd6f80f85f5e::t_af272f3471e762 1-169
+dist/native/iosnativeWebView/Sources/Core/WebView/WeakScriptMessageHandler.swift
+  s_88bd6f80f85f5e::t_bc526ff0bfcf8b 1-14
+dist/native/iosnativeWebView/Sources/Core/WebView/WebView.swift
+  s_88bd6f80f85f5e::t_9fd3545001e2db 1-365
+dist/native/iosnativeWebView/Sources/Core/WebView/WebViewModel.swift
+  s_88bd6f80f85f5e::t_88d8086001b342 1-189
+dist/native/iosnativeWebView/Sources/Core/WebView/WebViewNavigationDelegate.swift
+  s_88bd6f80f85f5e::t_f05e818e7936c6 1-555
+dist/native/iosnativeWebView/iosnativeWebView.xcodeproj/project.pbxproj
+  s_88bd6f80f85f5e::t_1f71eb2dfef471 1-613
+dist/native/iosnativeWebView/iosnativeWebView.xcodeproj/project.xcworkspace/contents.xcworkspacedata
+  s_88bd6f80f85f5e::t_ebf6f0f4e314a0 1-7
+dist/native/iosnativeWebView/iosnativeWebView.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+  s_88bd6f80f85f5e::t_aaef9ded85f272 1-8
+dist/native/iosnativeWebView/iosnativeWebView.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+  s_88bd6f80f85f5e::t_dcf927e0ad2621 1-69
+dist/native/iosnativeWebView/iosnativeWebView.xcodeproj/xcshareddata/xcschemes/iosnativeWebView.xcscheme
+  s_88bd6f80f85f5e::t_82a85af617928f 1-117
+dist/native/iosnativeWebView/iosnativeWebView.xctestplan
+  s_88bd6f80f85f5e::t_fce90b0413aafc 1-47
+dist/native/iosnativeWebView/iosnativeWebView/AppDelegate.swift
+  s_88bd6f80f85f5e::t_c468a577f928ad 1-89
+dist/native/iosnativeWebView/iosnativeWebView/Assets.xcassets/AccentColor.colorset/Contents.json
+  s_88bd6f80f85f5e::t_ebe8dc0c0f7356 1-11
+dist/native/iosnativeWebView/iosnativeWebView/Assets.xcassets/AppIcon.appiconset/Contents.json
+  s_88bd6f80f85f5e::t_051f9ac01838ad 1-13
+dist/native/iosnativeWebView/iosnativeWebView/Assets.xcassets/Contents.json
+  s_88bd6f80f85f5e::t_578310cde982fb 1-6
+dist/native/iosnativeWebView/iosnativeWebView/ContentView.swift
+  s_88bd6f80f85f5e::t_f348c7f10ac9c0 1-131
+dist/native/iosnativeWebView/iosnativeWebView/Info-Release.plist
+  s_88bd6f80f85f5e::t_386f29e9250758 1-23
+dist/native/iosnativeWebView/iosnativeWebView/Info.plist
+  s_88bd6f80f85f5e::t_0810e00cdcb5cd 1-22
+"dist/native/iosnativeWebView/iosnativeWebView/Preview Content/Preview Assets.xcassets/Contents.json"
+  s_88bd6f80f85f5e::t_4b380c38c56799 1-6
+dist/native/iosnativeWebView/iosnativeWebView/PrivacyInfo.xcprivacy
+  s_88bd6f80f85f5e::t_3ed9f55438f4bd 1-40
+dist/native/iosnativeWebView/iosnativeWebView/iosnativeWebView.entitlements
+  s_88bd6f80f85f5e::t_2d799b0aae69fd 1-10
+dist/native/iosnativeWebView/iosnativeWebView/iosnativeWebViewApp.swift
+  s_88bd6f80f85f5e::t_bf663786480841 1-101
+dist/native/iosnativeWebView/iosnativeWebViewTests/BridgeCommandHandlerSecurityTests.swift
+  s_88bd6f80f85f5e::t_d58da78b8588ef 1-212
+dist/native/iosnativeWebView/iosnativeWebViewTests/BridgeMessageValidatorTests.swift
+  s_88bd6f80f85f5e::t_b19b57d3f7f3d7 1-432
+dist/native/iosnativeWebView/iosnativeWebViewTests/CacheManagerTests.swift
+  s_88bd6f80f85f5e::t_0898c539ca3533 1-391
+dist/native/iosnativeWebView/iosnativeWebViewTests/FilePickerHandlerTests.swift
+  s_88bd6f80f85f5e::t_6baf406ad90b38 1-384
+dist/native/iosnativeWebView/iosnativeWebViewTests/NativeBridgeTests.swift
+  s_88bd6f80f85f5e::t_f2d8d24b0ed819 1-587
+dist/native/iosnativeWebView/iosnativeWebViewTests/PluginBridgeTests.swift
+  s_88bd6f80f85f5e::t_058034ca6b8b54 1-183
+dist/native/iosnativeWebView/iosnativeWebViewTests/ScreenSecureManagerTests.swift
+  s_88bd6f80f85f5e::t_32b1179ad66797 1-121
+dist/native/iosnativeWebView/iosnativeWebViewTests/WebViewTests.swift
+  s_88bd6f80f85f5e::t_6fb1ffef9dc29c 1-441
+dist/native/localState.js
+  s_88bd6f80f85f5e::t_d299f2af9ba8db 1-150
+dist/native/nativeConfig.js
+  s_88bd6f80f85f5e::t_8e8e0770722572 1-644
+dist/native/package.json
+  s_88bd6f80f85f5e::t_d1f72ed9c615fd 1-3
+dist/native/plugin-bridge/PluginBridge.js
+  s_88bd6f80f85f5e::t_5e58ca5168d818 1-227
+dist/native/pluginComposerAndroid.js
+  s_88bd6f80f85f5e::t_6bafc70cdebdeb 1-411
+dist/native/pluginComposerIos.js
+  s_88bd6f80f85f5e::t_3b309d6eabc22f 1-444
+dist/native/releaseOutput.js
+  s_88bd6f80f85f5e::t_0b5bef0fce4f1e 1-90
+dist/native/renameAndroidProject.js
+  s_88bd6f80f85f5e::t_914376e70ca7a1 1-917
+dist/native/setupEmulatorIos.js
+  s_88bd6f80f85f5e::t_79490fcdeaf924 1-98
+dist/native/setupServer.js
+  s_88bd6f80f85f5e::t_f080ace46ffc94 1-827
+dist/native/splashConfig.js
+  s_88bd6f80f85f5e::t_5a827b616dfb21 1-64
+dist/native/terminalProgress.js
+  s_88bd6f80f85f5e::t_cb046faf029d4e 1-238
+dist/native/utils.js
+  s_88bd6f80f85f5e::t_bc249eee96f020 1-782
+dist/offline/catalyst-sw.js
+  s_88bd6f80f85f5e::t_3f9a287a1b6344 1-146
+dist/offline/registerServiceWorker.js
+  s_88bd6f80f85f5e::t_540fa14a807f5b 1-35
+dist/otel.js
+  s_88bd6f80f85f5e::t_29bb83e0cd98e7 1-921
+dist/router/ClientRouter.d.ts
+  s_88bd6f80f85f5e::t_eee4f1c5bb7306 1-8
+dist/router/ClientRouter.js
+  s_88bd6f80f85f5e::t_bfb209e6834a10 1-19
+dist/router/ServerRouter.d.ts
+  s_88bd6f80f85f5e::t_13e23160343cfb 1-13
+dist/router/ServerRouter.js
+  s_88bd6f80f85f5e::t_31d5edc30b0c4d 1-21
+dist/scripts/build.js
+  s_88bd6f80f85f5e::t_91186800dffde4 1-413
+dist/scripts/generateOfflineManifest.js
+  s_88bd6f80f85f5e::t_b396153744eef2 1-127
+dist/scripts/loadEnvironmentVariables.js
+  s_88bd6f80f85f5e::t_92b203b722618f 1-75
+dist/scripts/plugins.js
+  s_88bd6f80f85f5e::t_d24965dd909f62 1-309
+dist/scripts/preServerInit.js
+  s_88bd6f80f85f5e::t_8b60c6ace17afd 1-103
+dist/scripts/preflight.js
+  s_88bd6f80f85f5e::t_a13c4d4fc80f33 1-215
+dist/scripts/scriptUtils.js
+  s_88bd6f80f85f5e::t_b3a4c52edf6717 1-134
+dist/scripts/serve.js
+  s_88bd6f80f85f5e::t_93fbf86ea34849 1-116
+dist/scripts/start.js
+  s_88bd6f80f85f5e::t_05b0a768813ab9 1-91
+dist/sentry.cjs
+  s_88bd6f80f85f5e::t_a81646060d2ec5 1-127
+dist/sentry.js
+  s_88bd6f80f85f5e::t_f70ab8315e9547 1-125
+dist/server/expressServer.d.ts
+  s_88bd6f80f85f5e::t_bf4986e46b1efa 1
+dist/server/expressServer.js
+  s_88bd6f80f85f5e::t_ea3336f8eea2c7 1-424
+dist/server/manifestCache.d.ts
+  s_88bd6f80f85f5e::t_47b49be23e0fa9 1-8
+dist/server/manifestCache.js
+  s_88bd6f80f85f5e::t_af0bccd132ecb6 1-61
+dist/server/renderer/ChunkExtractor.d.ts
+  s_88bd6f80f85f5e::t_bf32fc9723454c 1-44
+dist/server/renderer/ChunkExtractor.js
+  s_88bd6f80f85f5e::t_311efcf7a56257 1-132
+dist/server/renderer/document/Body.d.ts
+  s_88bd6f80f85f5e::t_3ec9f8fdd75f92 1-12
+dist/server/renderer/document/Body.jsx
+  s_88bd6f80f85f5e::t_b65cf9ce672a49 1-56
+dist/server/renderer/document/FastRefresh.d.ts
+  s_88bd6f80f85f5e::t_ba16cd75ed4f24 1-3
+dist/server/renderer/document/FastRefresh.jsx
+  s_88bd6f80f85f5e::t_2f8965e2493f2e 1-14
+dist/server/renderer/document/Head.d.ts
+  s_88bd6f80f85f5e::t_26102f6a28cc4a 1-7
+dist/server/renderer/document/Head.jsx
+  s_88bd6f80f85f5e::t_01da11860acbcc 1-54
+dist/server/renderer/document/index.d.ts
+  s_88bd6f80f85f5e::t_e3396212e58a6e 1-2
+dist/server/renderer/document/index.jsx
+  s_88bd6f80f85f5e::t_913122d332e0fb 1-2
+dist/server/renderer/extract.d.ts
+  s_88bd6f80f85f5e::t_f3e775c5923f11 1-81
+dist/server/renderer/extract.js
+  s_88bd6f80f85f5e::t_a39a1af5637aab 1-188
+dist/server/renderer/handler.d.ts
+  s_88bd6f80f85f5e::t_b69d7055e63782 1-3
+dist/server/renderer/handler.jsx
+  s_88bd6f80f85f5e::t_2a1da463a66f7c 1-1352
+dist/server/renderer/index.d.ts
+  s_88bd6f80f85f5e::t_c506474b8eb208 1-2
+dist/server/renderer/index.js
+  s_88bd6f80f85f5e::t_9f6d00abe6b868 1-5
+dist/server/renderer/ppr.d.ts
+  s_88bd6f80f85f5e::t_b27c9e78185f07 1-98
+dist/server/renderer/ppr.js
+  s_88bd6f80f85f5e::t_2f7b67909c10ac 1-330
+dist/server/renderer/render.d.ts
+  s_88bd6f80f85f5e::t_e5e0dac2ec2012 1-35
+dist/server/renderer/render.js
+  s_88bd6f80f85f5e::t_163e2a5b069936 1-40
+dist/server/utils/botDetectionMiddleware.d.ts
+  s_88bd6f80f85f5e::t_1a46a08d00e59d 1
+dist/server/utils/botDetectionMiddleware.js
+  s_88bd6f80f85f5e::t_11bdd5eca6474e 1-39
+dist/server/utils/cjsRequire.d.ts
+  s_88bd6f80f85f5e::t_22722c2e5aa0c8 1-8
+dist/server/utils/cjsRequire.js
+  s_88bd6f80f85f5e::t_4c608f46fa6e5c 1-10
+dist/server/utils/userAgentUtil.d.ts
+  s_88bd6f80f85f5e::t_78585f0779801f 1-7
+dist/server/utils/userAgentUtil.js
+  s_88bd6f80f85f5e::t_339415afb0ed0e 1-90
+dist/server/utils/validator.d.ts
+  s_88bd6f80f85f5e::t_8dccae2663be74 1-38
+dist/server/utils/validator.js
+  s_88bd6f80f85f5e::t_f4faf6b45f7ff9 1-161
+dist/vite/FastRefresh.jsx
+  s_88bd6f80f85f5e::t_90cbe75b1e7772 1-23
+dist/vite/inject-cache-key-plugin.js
+  s_88bd6f80f85f5e::t_e1e5f3a16f0f89 1-259
+dist/vite/loadCustomViteConfig.js
+  s_88bd6f80f85f5e::t_388548787bf7ca 1-51
+dist/vite/manifest-categorization-plugin.js
+  s_88bd6f80f85f5e::t_7d03911c994f90 1-459
+dist/vite/moduleAliases.js
+  s_88bd6f80f85f5e::t_3b66622a0d6a04 1-36
+dist/vite/node-loader.mjs
+  s_88bd6f80f85f5e::t_719a92ac40eb74 1-465
+dist/vite/resolveDevServerConfig.js
+  s_88bd6f80f85f5e::t_20785288ec7cf9 1-78
+dist/vite/script-integrity-plugin.js
+  s_88bd6f80f85f5e::t_bd74ee5d16cf43 1-81
+dist/vite/scssParams.js
+  s_88bd6f80f85f5e::t_4ac89c2419c0e2 1-21
+dist/vite/vite.config.client.js
+  s_88bd6f80f85f5e::t_b0b58462252628 1-151
+dist/vite/vite.config.js
+  s_88bd6f80f85f5e::t_f7b8703c6e5848 1-619
+dist/vite/vite.config.server.js
+  s_88bd6f80f85f5e::t_5360afc10c2cc7 1-109
+dist/web-router/components/DataFetcher.d.ts
+  s_88bd6f80f85f5e::t_e338cb3d1400b8 1-37
+dist/web-router/components/DataFetcher.jsx
+  s_88bd6f80f85f5e::t_9bf89b59af12d3 1-113
+dist/web-router/components/DataFetcher.test.jsx
+  s_88bd6f80f85f5e::t_d8bc16e8706c7a 1-135
+dist/web-router/components/MetaTag.d.ts
+  s_88bd6f80f85f5e::t_53df5d54099e6a 1-5
+dist/web-router/components/MetaTag.jsx
+  s_88bd6f80f85f5e::t_4b3cf14951d087 1-58
+dist/web-router/components/MetaTag.test.jsx
+  s_88bd6f80f85f5e::t_f1c412fbdd9107 1-295
+dist/web-router/components/PPR.d.ts
+  s_88bd6f80f85f5e::t_ad42f6205f8a78 1-54
+dist/web-router/components/PPR.jsx
+  s_88bd6f80f85f5e::t_0dcfde40f2eb54 1-109
+dist/web-router/components/PPR.test.jsx
+  s_88bd6f80f85f5e::t_73e64914d5e298 1-162
+dist/web-router/components/RouterDataProvider.d.ts
+  s_88bd6f80f85f5e::t_fa38577a083dc6 1-120
+dist/web-router/components/RouterDataProvider.jsx
+  s_88bd6f80f85f5e::t_13a678eb4e032a 1-369
+dist/web-router/components/RouterDataProvider.server.test.jsx
+  s_88bd6f80f85f5e::t_3741fb62d532e9 1-113
+dist/web-router/components/RouterDataProvider.test.jsx
+  s_88bd6f80f85f5e::t_21e9c136b1e375 1-356
+dist/web-router/components/Split.d.ts
+  s_88bd6f80f85f5e::t_dd6a796bc759ec 1-78
+dist/web-router/components/Split.jsx
+  s_88bd6f80f85f5e::t_4b7190ea3be37d 1-197
+dist/web-router/components/Split.server.test.jsx
+  s_88bd6f80f85f5e::t_02f0625ec6bd05 1-52
+dist/web-router/components/Split.test.jsx
+  s_88bd6f80f85f5e::t_ef8ad14be309d4 1-167
+dist/web-router/components/SplitInview.d.ts
+  s_88bd6f80f85f5e::t_ea0fa6f6a3c025 1-22
+dist/web-router/components/SplitInview.jsx
+  s_88bd6f80f85f5e::t_ff69476db03c78 1-95
+dist/web-router/components/SplitInview.test.jsx
+  s_88bd6f80f85f5e::t_77fda2e310f679 1-112
+dist/web-router/components/SsrRequestContext.d.ts
+  s_88bd6f80f85f5e::t_877689b3b769e7 1-24
+dist/web-router/components/SsrRequestContext.jsx
+  s_88bd6f80f85f5e::t_c3ea66b80e9185 1-24
+dist/web-router/components/SsrRequestContext.test.jsx
+  s_88bd6f80f85f5e::t_1177f03398d4ac 1-53
+dist/web-router/context.d.ts
+  s_88bd6f80f85f5e::t_320c67ae8cd053 1-30
+dist/web-router/context.jsx
+  s_88bd6f80f85f5e::t_e917839ae29b96 1-32
+dist/web-router/context.test.jsx
+  s_88bd6f80f85f5e::t_b9ddff9f231b70 1-21
+dist/web-router/utils/metaDataUtils.d.ts
+  s_88bd6f80f85f5e::t_1aa87eaf1e0835 1-24
+dist/web-router/utils/metaDataUtils.jsx
+  s_88bd6f80f85f5e::t_70d67f360973ff 1-119
+dist/web-router/utils/metaDataUtils.test.jsx
+  s_88bd6f80f85f5e::t_88e6a0d95eef5e 1-188
+dist/web-router/vitest.setup.js
+  s_88bd6f80f85f5e::t_af1a89e6b59e73 1-12
+dist/webmcp/WebMcpProvider.jsx
+  s_88bd6f80f85f5e::t_9d894389846108 1-235
+dist/webmcp/declarative.js
+  s_88bd6f80f85f5e::t_f2218947ef5e7b 1-207
+dist/webmcp/declarative.test.js
+  s_88bd6f80f85f5e::t_e59bbf703ad4d3 1-122
+dist/webmcp/errors.js
+  s_88bd6f80f85f5e::t_6b1fc0a2c91465 1-59
+dist/webmcp/errors.test.js
+  s_88bd6f80f85f5e::t_8d882da7d38918 1-47
+dist/webmcp/index.js
+  s_88bd6f80f85f5e::t_2b4819cf78bb7e 1-40
+dist/webmcp/native.js
+  s_88bd6f80f85f5e::t_23ce491cf5c4b1 1-37
+dist/webmcp/native.test.js
+  s_88bd6f80f85f5e::t_bd5efcb8f18dc6 1-41
+dist/webmcp/pageInfo.js
+  s_88bd6f80f85f5e::t_12c26c317ef364 1-119
+dist/webmcp/pageInfo.test.js
+  s_88bd6f80f85f5e::t_8b3bfc1f1a44f3 1-85
+dist/webmcp/registry.dom.test.js
+  s_88bd6f80f85f5e::t_799ecbd02d4cd2 1-175
+dist/webmcp/registry.js
+  s_88bd6f80f85f5e::t_38bd932f546868 1-540
+dist/webmcp/registry.test.js
+  s_88bd6f80f85f5e::t_0e63e69902ae76 1-228
+dist/webmcp/routeContext.js
+  s_88bd6f80f85f5e::t_33d01415066428 1-11
+dist/webmcp/shim-entry.js
+  s_88bd6f80f85f5e::t_0805bc3db8fcaa 1-8
+dist/webmcp/shim.js
+  s_88bd6f80f85f5e::t_08f4416f13ac37 1-149
+dist/webmcp/useTool.js
+  s_88bd6f80f85f5e::t_e19a952ec9c304 1-124
+mcp_v2/conversion-tasks.json
+  s_88bd6f80f85f5e::t_1cf89d036a21aa 1-343
+mcp_v2/knowledge-base.json
+  s_88bd6f80f85f5e::t_7e3a118d884903 1-1907
+mcp_v2/lib/helpers.js
+  s_88bd6f80f85f5e::t_8176443d2ec605 1-327
+mcp_v2/lib/seed.js
+  s_88bd6f80f85f5e::t_8900490c0c4ee1 1-88
+mcp_v2/mcp.js
+  s_88bd6f80f85f5e::t_63482ec8ecdc0f 1-879
+mcp_v2/package-lock.json
+  s_88bd6f80f85f5e::t_17d224b52b3320 1-2031
+mcp_v2/package.json
+  s_88bd6f80f85f5e::t_6ae4e4eb639828 1-25
+mcp_v2/schema.sql
+  s_88bd6f80f85f5e::t_86c9fad71c7560 1-88
+mcp_v2/scripts/copyErrorsIndex.cjs
+  s_88bd6f80f85f5e::t_855abfdeeff748 1-34
+mcp_v2/setup.js
+  s_88bd6f80f85f5e::t_457a80bca57757 1-115
+mcp_v2/test/app-icon.test.ts
+  s_88bd6f80f85f5e::t_a2da18c8b5a467 1-289
+mcp_v2/test/build.test.ts
+  s_88bd6f80f85f5e::t_3bc98b66d66b69 1-136
+mcp_v2/test/config.test.ts
+  s_88bd6f80f85f5e::t_9ab39c51981622 1-403
+mcp_v2/test/errors.test.ts
+  s_88bd6f80f85f5e::t_bf3ad353273b1d 1-123
+mcp_v2/test/github.test.ts
+  s_88bd6f80f85f5e::t_40c5651f94bc21 1-177
+mcp_v2/test/native-scripts.test.ts
+  s_88bd6f80f85f5e::t_e8f1286f691d1f 1-129
+mcp_v2/tools/build.js
+  s_88bd6f80f85f5e::t_19cb2db7dedc4d 1-995
+mcp_v2/tools/config.d.ts
+  s_88bd6f80f85f5e::t_5396f9869ac19b 1-21
+mcp_v2/tools/config.js
+  s_88bd6f80f85f5e::t_4a06e92b1181dd 1-710
+mcp_v2/tools/conversion.js
+  s_88bd6f80f85f5e::t_3b08f32ffab3ab 1-1036
+mcp_v2/tools/debug.js
+  s_88bd6f80f85f5e::t_60eb5682af7437 1-113
+mcp_v2/tools/errors.d.ts
+  s_88bd6f80f85f5e::t_e7f0427f38a49d 1-20
+mcp_v2/tools/errors.js
+  s_88bd6f80f85f5e::t_85bfc900f64109 1-63
+mcp_v2/tools/github.d.ts
+  s_88bd6f80f85f5e::t_253990c72caca3 1-41
+mcp_v2/tools/github.js
+  s_88bd6f80f85f5e::t_2e51c2d29fac01 1-1359
+mcp_v2/tools/knowledge.js
+  s_88bd6f80f85f5e::t_4bb908457f294e 1-232
+mcp_v2/tools/sync.js
+  s_88bd6f80f85f5e::t_eeb2a262bf15b2 1-192
+mcp_v2/tools/tasks.js
+  s_88bd6f80f85f5e::t_68b583df641127 1-965
+mcp_v2/vitest.config.mjs
+  s_88bd6f80f85f5e::t_3dc05e68f4110f 1-22
+package.json
+  s_88bd6f80f85f5e::t_5f8196e8a13658 1-146
+test/cli/buildErrors.test.ts
+  s_88bd6f80f85f5e::t_1bf0f0acc6e61e 1-282
+test/cli/buildWarnings.test.cjs
+  s_88bd6f80f85f5e::t_315f82ebe65a51 1-62
+test/cli/devOutput.test.ts
+  s_88bd6f80f85f5e::t_5ed85a919d6be5 1-549
+test/cli/diagnostic.test.ts
+  s_88bd6f80f85f5e::t_f9db75eb886b9c 1-434
+test/cli/nativeFlags.test.ts
+  s_88bd6f80f85f5e::t_337898ea6e488d 1-97
+test/cli/output.test.cjs
+  s_88bd6f80f85f5e::t_2ac9c699d3e4cc 1-90
+test/cli/spinner.test.ts
+  s_88bd6f80f85f5e::t_6169b01000b2ce 1-177
+test/cli/theme.test.ts
+  s_88bd6f80f85f5e::t_e7d62746e2a880 1-163
+test/errors/docsDrift.test.ts
+  s_88bd6f80f85f5e::t_1a85e71e29c578 1-113
+test/errors/index.test.ts
+  s_88bd6f80f85f5e::t_b18a6201ef777b 1-200
+test/errors/registry.test.ts
+  s_88bd6f80f85f5e::t_87591f33a672c0 1-108
+test/hooks/aiProviders.test.ts
+  s_88bd6f80f85f5e::t_3737c3fd62c745 1-33
+test/hooks/useSafeNavigate.test.ts
+  s_88bd6f80f85f5e::t_b3506a53bdec73 1-21
+test/native/aiPluginComposition.test.js
+  s_88bd6f80f85f5e::t_fc88ec6e76622d 1-161
+test/native/androidDevices.test.ts
+  s_88bd6f80f85f5e::t_2661d9d436594b 1-230
+test/native/androidElfAlignment.test.ts
+  s_88bd6f80f85f5e::t_710ddcd7056e6d 1-148
+test/native/androidOutput.test.ts
+  s_88bd6f80f85f5e::t_a429a2c5ca37d0 1-228
+test/native/androidSigning.test.ts
+  s_88bd6f80f85f5e::t_daa59a01f4bb71 1-650
+test/native/androidToolchain.test.ts
+  s_88bd6f80f85f5e::t_444cc3a674286b 1-766
+test/native/appIcon.test.ts
+  s_88bd6f80f85f5e::t_6f218c76c9a516 1-124
+test/native/credentials.test.ts
+  s_88bd6f80f85f5e::t_4333991f859a38 1-241
+test/native/interaction.test.ts
+  s_88bd6f80f85f5e::t_5c63f8c276ab3f 1-179
+test/native/iosConfigPhase.test.ts
+  s_88bd6f80f85f5e::t_7447fd35b2db14 1-624
+test/native/iosInstalledSigning.test.ts
+  s_88bd6f80f85f5e::t_5d7b30571a8a53 1-770
+test/native/iosSigning.test.ts
+  s_88bd6f80f85f5e::t_7e4296dcbf4778 1-1167
+test/native/iosToolchain.test.ts
+  s_88bd6f80f85f5e::t_53c3d76c9b6256 1-821
+test/native/localState.test.ts
+  s_88bd6f80f85f5e::t_6239a013b2af02 1-79
+test/native/locationPermissions.test.ts
+  s_88bd6f80f85f5e::t_8c60a73e84eabc 1-73
+test/native/nativeConfig.test.ts
+  s_88bd6f80f85f5e::t_99d9777d803496 1-695
+test/native/redactSecrets.test.ts
+  s_88bd6f80f85f5e::t_eec5c8597b8262 1-72
+test/native/setupServer.test.ts
+  s_88bd6f80f85f5e::t_13d8f50f97ec24 1-840
+test/native/splashConfig.test.ts
+  s_88bd6f80f85f5e::t_fe63670571817f 1-177
+test/native/utils.test.ts
+  s_88bd6f80f85f5e::t_d7f9a79dbba14b 1-507
+test/scripts/build.test.ts
+  s_88bd6f80f85f5e::t_dfcd7ab6face7a 1-300
+test/scripts/preServerInit.test.ts
+  s_88bd6f80f85f5e::t_28cebc78078a0a 1-84
+test/scripts/preflight.test.ts
+  s_88bd6f80f85f5e::t_353c34fd5ff1f7 1-216
+test/scripts/serve.test.ts
+  s_88bd6f80f85f5e::t_eed91467d84851 1-116
+test/server/ChunkExtractor.test.ts
+  s_88bd6f80f85f5e::t_30903ee8edc1be 1-97
+test/server/Head.test.ts
+  s_88bd6f80f85f5e::t_b26411bbfc74e6 1-18
+test/server/extract.test.ts
+  s_88bd6f80f85f5e::t_564b0d6e709555 1-171
+test/server/fixtures/template/server/document.jsx
+  s_88bd6f80f85f5e::t_e36a5f9aeab5dd 1-19
+test/server/fixtures/template/server/index.js
+  s_88bd6f80f85f5e::t_d46a18fb3deb9c 1-10
+test/server/fixtures/template/src/js/containers/App/index.jsx
+  s_88bd6f80f85f5e::t_0157c79a70f545 1-33
+test/server/fixtures/template/src/js/routes/index.jsx
+  s_88bd6f80f85f5e::t_c294eb81c12ea5 1-184
+test/server/fixtures/template/src/js/routes/utils.jsx
+  s_88bd6f80f85f5e::t_d52abf99dcc25a 1-39
+test/server/fixtures/template/src/js/store/index.js
+  s_88bd6f80f85f5e::t_829bf49e22e734 1-19
+test/server/handler.assets.test.ts
+  s_88bd6f80f85f5e::t_322bf6ab63b4ce 1-452
+test/server/handler.ppr.test.ts
+  s_88bd6f80f85f5e::t_77fee499b73ae1 1-739
+test/server/handler.runInParallel.test.ts
+  s_88bd6f80f85f5e::t_b3c292c60d67e7 1-410
+test/server/handler.test.ts
+  s_88bd6f80f85f5e::t_b4b0bd109e47f2 1-225
+test/server/logger.test.ts
+  s_88bd6f80f85f5e::t_8309590507296a 1-185
+test/server/manifestCache.test.ts
+  s_88bd6f80f85f5e::t_9443949d223da4 1-159
+test/server/otel.errorSampling.test.ts
+  s_88bd6f80f85f5e::t_c1861c0023dd2d 1-461
+test/server/otel.test.ts
+  s_88bd6f80f85f5e::t_a4071667c83eda 1-557
+test/server/ppr.test.ts
+  s_88bd6f80f85f5e::t_9054bd6daecee3 1-329
+test/server/render.test.ts
+  s_88bd6f80f85f5e::t_fded7270030460 1-71
+test/server/scriptUtils.test.ts
+  s_88bd6f80f85f5e::t_46daab213955ff 1-103
+test/server/userAgentUtil.test.ts
+  s_88bd6f80f85f5e::t_c6cebe10c36909 1-48
+test/server/validator.test.ts
+  s_88bd6f80f85f5e::t_ce3f849f37a791 1-273
+test/types/split.test.ts
+  s_88bd6f80f85f5e::t_a9e4e5d1744cb8 1-14
+test/vite/resolveDevServerConfig.test.js
+  s_88bd6f80f85f5e::t_db75cd89ac794c 1-149
+test/vite/scriptIntegrityPlugin.test.ts
+  s_88bd6f80f85f5e::t_cc7e5570a70c42 1-111
+tsconfig.test.json
+  s_88bd6f80f85f5e::t_96663dec8066c1 1-23
+vitest.config.ts
+  s_88bd6f80f85f5e::t_2dbd99e3c7ffc2 1-97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "00ca789c2becf98a18838448f02722c686d536fa",
+  "prompts": {},
+  "sessions": {
+    "s_88bd6f80f85f5e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "dfe73835-4e34-44ef-9b7b-0bce225498a5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}

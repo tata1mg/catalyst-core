@@ -1,0 +1,24 @@
+.npmrc
+  s_3a28c197439268::t_3c143e45ecd832 2-3
+docs/Dockerfile
+  s_3a28c197439268::t_3c143e45ecd832 6,8
+  s_3a28c197439268::t_8d5757afd409c1 46-47
+packages/create-catalyst-app/.npmrc
+  s_3a28c197439268::t_3c143e45ecd832 2-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5ed6f5e72197747625a697bd6d49edcd80b6e406",
+  "prompts": {},
+  "sessions": {
+    "s_3a28c197439268": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "229eb7dd-9103-47ed-a974-b8263a5aab18",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
