@@ -1,5 +1,7 @@
 ---
-title: WebMCP
+title: "WebMCP in Catalyst: Browser Tools for AI Agents"
+sidebar_label: "WebMCP"
+description: "Experimental WebMCP support in catalyst-core/webmcp: expose page tools to in-browser AI agents with useTool and WebMcpProvider."
 slug: webmcp
 id: webmcp
 sidebar_position: 40
@@ -74,10 +76,10 @@ useTool({ name: "remove_from_cart", /* schema built from cartItemIds */ execute 
 
 ## Errors
 
-Throw `WebMcpError` with a code from `WEBMCP_ERROR_CODES` (for example `INVALID_ARGS`, `TOOL_NOT_FOUND`) so the agent gets something to act on. Arguments listed in the schema's `required` array are checked before `execute` runs.
+Throw `WebMcpError` with a code from `WEBMCP_ERROR_CODES` (for example `WEBMCP_ERROR_CODES.INVALID_ARGS`, whose value is `"WEBMCP_INVALID_ARGS"`, or `TOOL_NOT_FOUND`) so the agent gets something to act on. Arguments listed in the schema's `required` array are checked before `execute` runs.
 
 ## Design lessons
 
 - **Do side effects in the tool, not in a hint.** Agents routinely ignore "now call X" hints in a result. If navigating, highlighting or saving matters, the tool must do it itself.
-- **Mark intent.** Use `readOnlyHint` for reads and `consequentialHint` for irreversible actions such as checkout.
+- **Mark intent.** Pass an `annotations` object in the tool spec. Catalyst forwards it unchanged to the browser's tool registration, so use standard WebMCP annotations such as `readOnlyHint: true` for reads.
 - **Keep names unique.** Route tool names derive from the path and must not collide with `navigate`, `get_current_route` or `get_page_info`. Collisions log a warning and the later tool is dropped.
