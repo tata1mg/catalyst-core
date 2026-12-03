@@ -1,0 +1,19 @@
+docs/README.md
+  s_461fa84f01c4d6::t_21a73f7993576b 36-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "984dc8a0795ae1159f3453b8213249e3f6d46cc5",
+  "prompts": {},
+  "sessions": {
+    "s_461fa84f01c4d6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1bf68f06-105c-47fb-8e76-81b151da6814",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}
