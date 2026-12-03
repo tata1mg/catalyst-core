@@ -393,7 +393,7 @@ describe("SSR handler — CSP nonce (CSP_NONCE_ENABLE)", () => {
         return { html: res.getHtml() as string, res }
     }
 
-    it("stamps one per-request nonce on every script and modulepreload in the document, but not on <style>", async () => {
+    it("stamps one per-request nonce on every script, modulepreload and <style> in the document", async () => {
         const { html, res } = await renderWithNonce("/")
 
         const nonce = res.locals.cspNonce
@@ -407,8 +407,10 @@ describe("SSR handler — CSP nonce (CSP_NONCE_ENABLE)", () => {
         expect(preloads.length).toBeGreaterThan(0)
         for (const tag of preloads) expect(tag).toContain(`nonce="${nonce}"`)
 
-        expect(html).toContain("<style>.home{color:red}</style>")
-        expect(html).not.toMatch(/<style[^>]*nonce=/)
+        const styles = html.match(/<style\b[^>]*>/gi) || []
+        expect(styles.length).toBeGreaterThan(0)
+        for (const tag of styles) expect(tag).toBe(`<style nonce="${nonce}">`)
+        expect(html).toContain(`<style nonce="${nonce}">.home{color:red}</style>`)
     })
 
     it("reuses res.locals.cspNonce set by app middleware, including on the scripts flushed after the document", async () => {
@@ -422,7 +424,8 @@ describe("SSR handler — CSP nonce (CSP_NONCE_ENABLE)", () => {
         expect(tail).toContain(
             '<script type="module" nonce="app-nonce-123" src="http://localhost/assets/widget.def456.js"></script>'
         )
-        expect(tail).toContain("<style>.widget{color:blue}</style>")
+        expect(tail).toContain('<style nonce="app-nonce-123">.widget{color:blue}</style>')
+        for (const tag of html.match(/<style\b[^>]*>/gi) || []) expect(tag).toBe('<style nonce="app-nonce-123">')
     })
 
     it("replaces an app-supplied nonce that could break out of the attribute", async () => {

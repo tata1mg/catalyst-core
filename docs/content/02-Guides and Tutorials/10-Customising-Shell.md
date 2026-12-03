@@ -80,7 +80,7 @@ function Document(props) {
 export default Document;
 ```
 
-If [`CSP_NONCE_ENABLE`](/content/11-API%20Reference/02-Configuration.mdx) is on, apply `props.nonce` to any script you add here yourself — Catalyst only nonces the script tags it renders, not custom ones (and never nonces CSS/`<style>`):
+If [`CSP_NONCE_ENABLE`](/content/11-API%20Reference/02-Configuration.mdx) is on, apply `props.nonce` to any script or inline style you add here yourself. Catalyst only nonces the script and `<style>` tags it renders, not custom ones:
 
 ```jsx title="server/document.js"
 <script src="https://analytics.example.com/script.js" async nonce={props.nonce} />
@@ -88,7 +88,10 @@ If [`CSP_NONCE_ENABLE`](/content/11-API%20Reference/02-Configuration.mdx) is on,
   nonce={props.nonce}
   dangerouslySetInnerHTML={{ __html: `console.log('App loaded');` }}
 />
+<style nonce={props.nonce}>{`body { margin: 0; }`}</style>
 ```
+
+Catalyst's own `<style>` tags carry the nonce from 1.3.3.
 
 See [Security](/content/Best%20Practices/security) for how the nonce is generated and how to set a matching `Content-Security-Policy` header.
 
