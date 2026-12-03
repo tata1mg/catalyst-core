@@ -161,6 +161,7 @@ export function addMiddlewares(app) {
         docsSections,
         sendDocsSitemap: (res, slug) => {
             res.type('application/xml')
+            // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - false positive: slug is constrained by the route regex /^\/sitemap-docs-([a-z0-9-]+)\.xml$/ and checked against the generated docsSections allowlist (sitemaps.js) before this runs.
             res.sendFile(path.join(publicDir, `sitemap-docs-${slug}.xml`))
         },
         loadCatalog: loadErrorsCatalog,
