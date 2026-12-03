@@ -15,7 +15,7 @@ const { Option } = require("commander")
 /** @type {typeof import("@clack/prompts")} */
 let clack
 const { red, green, cyan, gray, bold } = require("ansis")
-const tar = require("tar")
+const { extractScaffoldArchive, extractMcpArchive } = require("./extractArchives.cjs")
 const path = require("path")
 const fs = require("fs")
 var validate = require("validate-npm-package-name")
@@ -286,23 +286,12 @@ const program = new Commander.Command()
             // Function to extract subdirectory from npm package and delete tar file
             function extractSubdirectory(packageFilePath) {
                 try {
-                    tar.extractSync({
-                        file: packageFilePath,
-                        cwd: path.join(process.cwd()),
-                        filter: (entryPath, entry) => {
-                            const shouldExtract = subDirectoriesToExtract.reduce((acc, item) => {
-                                return acc || entryPath.startsWith(item)
-                            }, false)
-                            if (!shouldExtract) return false
-                            if (entry.path.startsWith(commonCodeDirectory)) {
-                                entry.path = entry.path.replace(commonCodeDirectory, extractionDestination)
-                            } else if (entry.path.startsWith(selectedTemplateCode)) {
-                                entry.path = entry.path.replace(selectedTemplateCode, extractionDestination)
-                            } else if (entry.path.startsWith(tailwindCodeDirectory)) {
-                                entry.path = entry.path.replace(tailwindCodeDirectory, extractionDestination)
-                            }
-                            return true
-                        },
+                    extractScaffoldArchive(packageFilePath, path.join(process.cwd()), {
+                        subDirectoriesToExtract,
+                        commonCodeDirectory,
+                        selectedTemplateCode,
+                        tailwindCodeDirectory,
+                        extractionDestination,
                     })
                 } catch (e) {
                     throw createError("CCA-007", { cause: e })
@@ -332,12 +321,7 @@ program
                 const repoMcpDir = "catalyst-core-main/packages/catalyst-core/mcp_v2"
                 execSync(`curl -fsSL "${tarballUrl}" -o "${tarballPath}"`, { stdio: "inherit" })
                 fs.mkdirSync(mcpDir, { recursive: true })
-                tar.extractSync({
-                    file: tarballPath,
-                    cwd: mcpDir,
-                    strip: 4,
-                    filter: (entryPath) => entryPath === repoMcpDir || entryPath.startsWith(`${repoMcpDir}/`),
-                })
+                extractMcpArchive(tarballPath, mcpDir, repoMcpDir)
                 fs.unlinkSync(tarballPath)
                 console.log(cyan("mcp_v2 downloaded successfully."))
             }
