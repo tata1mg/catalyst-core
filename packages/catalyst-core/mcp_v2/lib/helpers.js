@@ -304,10 +304,37 @@ function hasAndroidSizedIcons(root) {
     )
 }
 
-/** True when public/ios/appIcons exists: the iOS build then uses it instead of icon.png. */
+// The names the iOS build picks up from public/ios/appIcons (buildIos/assets.js copyAppIcon).
+const IOS_SIZED_ICON_NAME = /^icon-(?:(?:20x20|29x29|40x40|60x60)-[23]x|1024x1024-1x)$/
+const IOS_SIZED_ICON_EXTENSIONS = [".png", ".jpg", ".jpeg"]
+
+function dirHasIosSizedIcon(dir) {
+    let entries
+    try {
+        entries = fs.readdirSync(dir, { withFileTypes: true })
+    } catch {
+        return false
+    }
+    return entries.some((entry) => {
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - dir is under the project's public/ios/appIcons; entry comes from readdirSync on it.
+        if (entry.isDirectory()) return dirHasIosSizedIcon(path.join(dir, entry.name))
+        const { name, ext } = path.parse(entry.name)
+        return (
+            entry.isFile() &&
+            IOS_SIZED_ICON_EXTENSIONS.includes(ext.toLowerCase()) &&
+            IOS_SIZED_ICON_NAME.test(name)
+        )
+    })
+}
+
+/**
+ * True when public/ios/appIcons holds a sized icon (icon-{WxH}-{scale}, in
+ * subfolders too): the iOS build then uses the sized set instead of icon.png.
+ * An empty folder, or one with other files, does not count.
+ */
 function hasIosSizedIcons(root) {
     // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - root is the local project being checked; the rest are fixed literals.
-    return fs.existsSync(path.join(root, "public", "ios", "appIcons"))
+    return dirHasIosSizedIcon(path.join(root, "public", "ios", "appIcons"))
 }
 
 module.exports = {

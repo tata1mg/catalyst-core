@@ -62,6 +62,7 @@ function Document(props) {
                     <meta property="og:video:type" content="video/mp4" />
                 )}
                 <meta name="twitter:card" content="summary_large_image" />
+                <meta name="twitter:site" content="@shipcatalyst" />
                 <meta name="twitter:image" content={image} />
             </Head>
             <Body {...props} />

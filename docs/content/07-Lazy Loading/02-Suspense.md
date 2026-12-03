@@ -1,17 +1,19 @@
 ---
-title: Suspense
+title: "Suspense and SSR Lazy Loading"
+sidebar_label: "Suspense"
 slug: suspense
 id: suspense
+description: "Use Suspense and split() in Catalyst 1.x for lazy components with per-component SSR control, streaming and asset deduplication."
 ---
 
-Catalyst `0.3.x` provides Suspense support with SSR asset management powered by Vite. Legacy
+Catalyst `1.x` provides Suspense support with SSR asset management powered by Vite. Legacy
 Catalyst `0.2.x` applications should continue using their `@loadable/component` integration until
 they upgrade.
 
 ## Installation
 
 ```bash
-npm install catalyst-core@0.3.0-beta.1 react@19.0.0 react-dom@19.0.0
+npm install catalyst-core@1.3.2 react@19.0.0 react-dom@19.0.0 react-router@^7.18.2
 ```
 
 ## Overview
@@ -88,7 +90,7 @@ const InteractiveChart = split(() => import("./InteractiveChart"), {
     fallback: <div className="chart-skeleton">Loading chart...</div>
 })
 
-// Settings modal - lazy load when needed
+// Settings modal - client-only, loads when it scrolls into view
 const SettingsModal = split(() => import("./SettingsModal"), {
     ssr: false,
     fallback: null // No fallback needed for modals
@@ -100,7 +102,7 @@ const Dashboard = () => {
             <DashboardHeader />
             <div className="content">
                 <InteractiveChart />
-                {/* SettingsModal loads only when state changes trigger it */}
+                {/* With ssr: false, SettingsModal loads when it scrolls into view (IntersectionObserver) */}
                 <SettingsModal />
             </div>
         </div>
@@ -160,19 +162,9 @@ const App = () => <LazyComponent />
 
 ## Advanced Patterns
 
-### Conditional SSR Based on User Agent
+### SSR for Search Engine Bots
 
-```js
-const MobileOptimizedComponent = split(() => import("./MobileComponent"), {
-    ssr: true,
-    fallback: <div>Loading mobile view...</div>
-})
-
-const DesktopComponent = split(() => import("./DesktopComponent"), {
-    ssr: true,
-    fallback: <div>Loading desktop view...</div>
-})
-```
+Components with `ssr: false` are rendered on the server anyway when the request comes from a known search-engine bot, so crawlers see the full content while regular visitors get the client-only behavior. You do not need any user-agent logic in your code.
 
 ### Progressive Enhancement
 

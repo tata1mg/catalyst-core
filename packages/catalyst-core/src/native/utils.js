@@ -566,6 +566,14 @@ const NATIVE_ERRORS = {
         message: "No address the iPhone can reach this Mac on",
         hint: "Join the Mac and the iPhone to the same Wi-Fi network and check the Local Hostname in System Settings > General > Sharing, then retry.",
     },
+    "IOS-016": {
+        message: "Unknown iOS device family",
+        hint: 'Set WEBVIEW_CONFIG.ios.deviceFamily to "iphone", "ipad" or "universal".',
+    },
+    "IOS-017": {
+        message: "App icons do not cover iPad",
+        hint: "For an iPhone-only app, set WEBVIEW_CONFIG.ios.deviceFamily to iphone. To keep iPad, replace the sized icons in public/ios/appIcons with a single 1024x1024 public/icon.png, which covers every device.",
+    },
     "NATIVE-001": {
         message: "Release build points at a local or private host",
         hint: "Set WEBVIEW_CONFIG.url to your production origin (e.g. https://shop.acme.com) or pass --url, or set WEBVIEW_CONFIG.allowPrivateHost to true for an internal app on a private network.",

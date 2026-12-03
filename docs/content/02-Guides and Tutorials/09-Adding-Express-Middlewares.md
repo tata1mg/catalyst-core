@@ -1,5 +1,7 @@
 ---
-title: Adding Express Middlewares
+title: "Add Express Middleware to Catalyst"
+sidebar_label: "Adding Express Middlewares"
+description: "Add custom Express middleware to a Catalyst server in server/server.js, with examples for static files, headers, request logging and authentication."
 slug: adding-express-middlewares
 id: adding-express-middlewares
 ---
@@ -8,7 +10,7 @@ id: adding-express-middlewares
 
 Catalyst uses Express.js under the hood, allowing you to add custom middlewares in `server/server.js`.
 
-The examples below use the ESM server contract in Catalyst `0.3.x`. Legacy `0.2.x` applications may
+The examples below use the ESM server contract in current Catalyst versions. Legacy `0.2.x` applications may
 retain CommonJS imports until they upgrade.
 
 ## Basic Setup

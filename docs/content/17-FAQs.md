@@ -1,5 +1,7 @@
 ---
-title: FAQs
+title: "Catalyst FAQs: Config, Ports, Android and iOS"
+sidebar_label: "FAQs"
+description: "Answers to common Catalyst questions on config.json keys, dev server ports, native dev IPs, access control, emulators, iOS builds and errors."
 id: faqs
 slug: faqs
 ---
@@ -71,8 +73,8 @@ Android CLI tooling can be inconsistent with space-separated names. Prefer names
 
 ## How long does emulator setup take?
 
-- First run: usually 2-5 minutes
-- Next runs: usually under 1 minute
+- First run: several minutes
+- Next runs: faster, since the SDK and bridge checks are already done
 
 First setup is slower because SDK and bridge checks are performed.
 

@@ -190,7 +190,7 @@ const MASTER_FLOWS = {
             step: 3,
             cmd: "npm run ios:release",
             label: "iOS release build",
-            detail: "catalyst buildApp:ios --release. No Xcode UI: xcodebuild archive (Release, generic/platform=iOS), then -exportArchive with ios.exportMethod (default app-store-connect). Writes build-output/ios/<version>-<build>/<name>.ipa and <name>-dSYMs.zip. ITSAppUsesNonExemptEncryption=false.",
+            detail: "catalyst buildApp:ios --release. No Xcode UI: xcodebuild archive (Release, generic/platform=iOS), then -exportArchive with ios.exportMethod (default app-store-connect). Writes build-output/ios/<version>-<build>/<name>.ipa and <name>-dSYMs.zip. ITSAppUsesNonExemptEncryption=false. From 1.3.2, ios.deviceFamily (iphone, ipad or universal; universal when unset) sets the devices, and an App Store release that targets iPad with the sized icons in public/ios/appIcons stops with IOS-017.",
         },
         {
             step: 4,
@@ -420,6 +420,7 @@ const MASTER_DIAGRAMS = {
         configurable_today: [
             "appId: Android application id and iOS bundle id; android.packageName / ios.bundleIdentifier / ios.appBundleId win when set (release refuses com.example.*)",
             "appName: name under the app icon on both platforms",
+            "ios.deviceFamily (1.3.2+): iphone, ipad or universal; universal when unset",
             "url: production origin release builds load (--url overrides); debug builds use the dev server",
             "allowPrivateHost: lets a release load a private host (internal apps)",
             "accessControl.allowedUrls — whitelist for outbound requests from WebView",
