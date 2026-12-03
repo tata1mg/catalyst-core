@@ -1,0 +1,109 @@
+"docs/content/09-Core Concepts/07-Rendering-Modes.md"
+  s_1b63d346cfeeac::t_cc744bcda5b80b 1-138
+docs/content/12-Migration/02-Version-Upgrades.md
+  s_1b63d346cfeeac::t_14f41c82454b50 9-28
+docs/package-lock.json
+  s_1b63d346cfeeac::t_39f7f5607b94aa 14-15,2576-2596,2606-2611,7521-7523,7530-7532,7535,7538,8178-8180
+docs/package.json
+  s_1b63d346cfeeac::t_16048a13631ef3 29-30
+examples/catalyst-core-test/client/index.js
+  s_1b63d346cfeeac::t_a89e3340b92b7c 4,15-19
+examples/catalyst-core-test/config/config.json
+  s_1b63d346cfeeac::t_fdd37745409271 9
+examples/catalyst-core-test/package.json
+  s_1b63d346cfeeac::t_60af0f53c06f26 21-22
+examples/catalyst-core-test/src/js/pages/PPRPage/PPRPage.js
+  s_1b63d346cfeeac::t_12bbdbc22b34d1 1-27
+examples/catalyst-core-test/src/js/routes/index.js
+  s_1b63d346cfeeac::t_ecd5c888e0f509 18-25,43-46
+examples/catalyst-core-test/tests/main.spec.js
+  s_1b63d346cfeeac::t_98edf50977e862 50-74
+examples/error-catalog/package.json
+  s_1b63d346cfeeac::t_accbbef1833712 30-31
+examples/test-video-hook-poc/package.json
+  s_1b63d346cfeeac::t_273bfefaa6974a 34-35
+examples/useai/package.json
+  s_1b63d346cfeeac::t_31432665f95ee5 38-39
+examples/webmcp-poc/package.json
+  s_1b63d346cfeeac::t_11762e231a88c5 34-35
+examples/webmcpcooldemo/package.json
+  s_1b63d346cfeeac::t_a754bd555f2c4e 29-30
+package.json
+  s_1b63d346cfeeac::t_f594e6818ddd73 39-41
+packages/catalyst-core/changelog.md
+  s_1b63d346cfeeac::t_7c0b4d03818fc7 9-12
+packages/catalyst-core/package.json
+  s_1b63d346cfeeac::t_b79be9b07b3cc0 94-95,134-135,148-149
+packages/catalyst-core/src/index.tsx
+  s_1b63d346cfeeac::t_eaa9633899c6da 11-12
+packages/catalyst-core/src/router/ClientRouter.ts
+  s_1b63d346cfeeac::t_56bc932b739cef 4,13
+packages/catalyst-core/src/server/renderer/document/Body.tsx
+  s_1b63d346cfeeac::t_c028c2bed095bb 16-17,30,52-57,62-64
+packages/catalyst-core/src/server/renderer/handler.tsx
+  s_1b63d346cfeeac::t_8b6896ca1e2ba9 10-13,35-56,67-72,218-221,231-243,290-361,393-405,407-414,419-429,433-435,446-447,465-549,553-554,557-558,563,566,596,656-1216,1218-1219,1241-1249,1320-1322,1333-1383,1415,1432,1453,1476-1477
+packages/catalyst-core/src/server/renderer/ppr.ts
+  s_1b63d346cfeeac::t_8ba88929cc47db 1-373
+packages/catalyst-core/src/web-router/components/DataFetcher.test.jsx
+  s_1b63d346cfeeac::t_ed0986c361d172 1-135
+packages/catalyst-core/src/web-router/components/DataFetcher.tsx
+  s_1b63d346cfeeac::t_926b0e1932d94e 1-138
+packages/catalyst-core/src/web-router/components/PPR.test.jsx
+  s_1b63d346cfeeac::t_325cda4da2d49b 1-162
+packages/catalyst-core/src/web-router/components/PPR.tsx
+  s_1b63d346cfeeac::t_aa0bde0ff6e9ee 1-118
+packages/catalyst-core/src/web-router/components/Split.tsx
+  s_1b63d346cfeeac::t_e4f0c5fee67a2f 39-42,98-102,110-112
+packages/catalyst-core/src/web-router/components/SsrRequestContext.tsx
+  s_1b63d346cfeeac::t_4a5d0f9edb1e3f 10-11
+packages/catalyst-core/test/server/fixtures/template/src/js/routes/index.jsx
+  s_1b63d346cfeeac::t_112d866fb339a7 2-5,76-169,172-177
+packages/catalyst-core/test/server/handler.ppr.test.ts
+  s_1b63d346cfeeac::t_27bac21af85291 1-739
+packages/catalyst-core/test/server/handler.runInParallel.test.ts
+  s_1b63d346cfeeac::t_cb3193cfbd80ad 62-65
+packages/catalyst-core/test/server/ppr.test.ts
+  s_1b63d346cfeeac::t_3c4dc727056956 1-329
+packages/catalyst-core/test/types/split.test.ts
+  s_1b63d346cfeeac::t_ca3379751357ec 1-14
+packages/create-catalyst-app/templates/none-js/client/index.js
+  s_1b63d346cfeeac::t_4c26ef22c08942 4,15-19
+packages/create-catalyst-app/templates/none-js/package.json
+  s_1b63d346cfeeac::t_9eb557ac0a94f0 31-32
+packages/create-catalyst-app/templates/none-ts/client/index.js
+  s_1b63d346cfeeac::t_9f0edec349b4cd 4,15-19
+packages/create-catalyst-app/templates/none-ts/package.json
+  s_1b63d346cfeeac::t_8ac5916a51b834 32-33
+packages/create-catalyst-app/templates/redux-js/client/index.js
+  s_1b63d346cfeeac::t_a5f4f425aacccf 5,18-24
+packages/create-catalyst-app/templates/redux-js/package.json
+  s_1b63d346cfeeac::t_0986f2a68a0437 34-35
+packages/create-catalyst-app/templates/redux-ts/client/index.js
+  s_1b63d346cfeeac::t_9f8985913e10b3 5,18-24
+packages/create-catalyst-app/templates/redux-ts/package.json
+  s_1b63d346cfeeac::t_82daa7102bd5ed 35-36
+packages/create-catalyst-app/templates/rtk-js/client/index.js
+  s_1b63d346cfeeac::t_0b0e56baa23669 5,18-24
+packages/create-catalyst-app/templates/rtk-js/package.json
+  s_1b63d346cfeeac::t_3fb310b71bc650 34-35
+packages/create-catalyst-app/templates/rtk-ts/client/index.js
+  s_1b63d346cfeeac::t_574f3b055f19ec 5,18-24
+packages/create-catalyst-app/templates/rtk-ts/package.json
+  s_1b63d346cfeeac::t_7156be569af85e 35-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3a8b2f099af2e815b0d469ddaa71625958162dac",
+  "prompts": {},
+  "sessions": {
+    "s_1b63d346cfeeac": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9770b4f9-1994-4ae7-81b5-e16710fd3f0e",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+docs/scripts/check-sitemap.test.mjs
+  s_f4494d094e3781::t_cc7eb4b5c5c038 9-17,55-79
+docs/public/sitemap-docs-guides-and-tutorials.xml
+  s_f4494d094e3781::t_228b95d96577bf 1-37
+docs/server/server.js
+  s_f4494d094e3781::t_228b95d96577bf 2,129-138,141-142,144,149
+docs/public/sitemap-docs-deployment.xml
+  s_f4494d094e3781::t_228b95d96577bf 1-7
+docs/public/sitemap-docs-general.xml
+  s_f4494d094e3781::t_228b95d96577bf 1-13
+docs/public/sitemap-docs-site.xml
+  s_f4494d094e3781::t_228b95d96577bf 1-5
+docs/public/sitemap-docs-releases.xml
+  s_f4494d094e3781::t_228b95d96577bf 1-10
+docs/public/sitemap-docs-routing.xml
+  s_f4494d094e3781::t_228b95d96577bf 1-6
+docs/public/sitemap-docs-lazy-loading.xml
+  s_f4494d094e3781::t_228b95d96577bf 1-5
+docs/public/sitemap-sections.json
+  s_f4494d094e3781::t_228b95d96577bf 1-62
+docs/scripts/smoke-seo.mjs
+  s_f4494d094e3781::t_cc7eb4b5c5c038 37
+docs/server/sitemaps.test.js
+  s_f4494d094e3781::t_cc7eb4b5c5c038 35-41,45-46,69-74,84-97,115
+docs/server/sitemaps.js
+  s_f4494d094e3781::t_cc7eb4b5c5c038 1-3,5-7
+  s_f4494d094e3781::t_8432b1edfc4d25 9-11
+  s_f4494d094e3781::t_228b95d96577bf 46-49,51,77-78,83,99-114
+  s_f4494d094e3781::t_78d3eae0f22248 8
+docs/scripts/generate-docs-manifest.mjs
+  s_f4494d094e3781::t_8432b1edfc4d25 36,691
+  s_f4494d094e3781::t_a49b89ad90de71 637-639,650-676,688-690,692-704,706-707
+docs/public/sitemap-docs-api-reference.xml
+  s_f4494d094e3781::t_228b95d96577bf 1-8
+docs/public/sitemap-docs-migration.xml
+  s_f4494d094e3781::t_228b95d96577bf 1-6
+docs/public/sitemap-docs-best-practices.xml
+  s_f4494d094e3781::t_228b95d96577bf 1-9
+docs/public/sitemap-docs-core-concepts.xml
+  s_f4494d094e3781::t_228b95d96577bf 1-9
+docs/server/sectionSlug.mjs
+  s_f4494d094e3781::t_8432b1edfc4d25 1-8
+docs/public/sitemap-docs-introduction.xml
+  s_f4494d094e3781::t_228b95d96577bf 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4a24bf2edc57494b4e3232ff7052f62822d20010",
+  "prompts": {},
+  "sessions": {
+    "s_f4494d094e3781": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "63b0f26a-9f84-4441-8572-54e268c3208e",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

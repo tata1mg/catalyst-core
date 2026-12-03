@@ -1,0 +1,32 @@
+packages/catalyst-core/test/vite/toolchain.test.ts
+  s_3ca46022834db6::t_b50e6bf6c326b9 12,92-102
+  s_3ca46022834db6::t_38aba172f5c955 103-105
+packages/catalyst-core/test/vite/manifestCategorization.test.ts
+  s_3ca46022834db6::t_c3dba00517c3f4 1-169,175-194,196-204,209-211,214-217,219-252,256-311,347-370
+  s_3ca46022834db6::t_68b80af3fd172e 195,205-208
+  s_3ca46022834db6::t_504fed20dbd12c 170-174,253-255
+  s_3ca46022834db6::t_208180220a63dc 212-213,218
+  s_3ca46022834db6::t_6f64391ea11719 312-346
+packages/catalyst-core/test/vite/nodeLoaderResolve.test.ts
+  s_3ca46022834db6::t_0677a50f0162c8 1-28,33-77,82-89,91,94-112,117-150,152-156,165-166,182-215,219-242
+  s_3ca46022834db6::t_962ac67c69ca03 151,157-164
+  s_3ca46022834db6::t_21dbbfa0db170d 167-181
+  s_3ca46022834db6::t_b808ffbe8cea0e 90,92-93
+  s_3ca46022834db6::t_504fed20dbd12c 29-32,78-81,113-116,216-218
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5b78dce2be99112b5ec82f60dc21c49da32a7edd",
+  "prompts": {},
+  "sessions": {
+    "s_3ca46022834db6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9ff76b59-22af-4ad0-8067-7589cecebe7b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}

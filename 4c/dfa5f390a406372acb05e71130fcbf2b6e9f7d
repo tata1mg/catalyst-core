@@ -1,0 +1,19 @@
+package-lock.json
+  s_1b63d346cfeeac::t_fa8661ca965f4c 11193-11195,11202-11205,11208,11211,11842-11845,13648-13649,13660-13661
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4cdfa5f390a406372acb05e71130fcbf2b6e9f7d",
+  "prompts": {},
+  "sessions": {
+    "s_1b63d346cfeeac": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9770b4f9-1994-4ae7-81b5-e16710fd3f0e",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

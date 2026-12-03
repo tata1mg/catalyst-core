@@ -1,0 +1,23 @@
+.github/workflows/node.js.yml
+  s_9c30995dfd391d::t_3a3fa0e307281e 1605-1607
+"docs/content/02-Guides and Tutorials/10-Customising-Shell.md"
+  s_9c30995dfd391d::t_37f465d8cdc38d 83,91,94-95
+packages/catalyst-core/test/server/handler.assets.test.ts
+  s_9c30995dfd391d::t_09f02c34d625a0 410-412,428
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0ff8b85b5c1419aae17b61b7cf55734cab53bd2d",
+  "prompts": {},
+  "sessions": {
+    "s_9c30995dfd391d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "de50b158-ca2f-4df2-8cc1-8074770a2762",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}
