@@ -12,7 +12,7 @@ sidebar_position: 1
 ## System Requirements
 
 - Node.js version 22.12 or later
-- macOS or Linux (Windows users should use WSL)
+- macOS, Linux or Windows
 
 ---
 
