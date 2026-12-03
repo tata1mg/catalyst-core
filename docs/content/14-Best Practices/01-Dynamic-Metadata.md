@@ -1,5 +1,7 @@
 ---
-title: SEO
+title: "SEO and Dynamic Metadata in Catalyst"
+sidebar_label: "SEO"
+description: "Return the right titles and meta tags in the initial server-rendered HTML with setMetaData on route components, so search engines see them."
 slug: seo
 id: seo
 ---
@@ -13,23 +15,43 @@ Catalyst renders pages through SSR, so metadata should be treated as part of the
 Define metadata on the route component with `setMetaData` so search engines receive the correct tags in the initial HTML.
 > **Warning:** `setMetaData` must return an array, not an object. If you return an object, it breaks silently in the background without throwing any error, but your titles and meta tags won't show up.
 
+`setMetaData` does not receive the fetcher result directly. It receives the same keyed map that `useRouterData()` returns: one entry per matched route, keyed by pathname plus query string (for example `"/product/42"` or `"/search?q=shoes"`; a route with `children` is keyed `"index/..."`). Each entry has `data`, `error`, `isFetching` and `isFetched`. Pick the entry you need and read `data` from it:
+
 ```jsx title="src/js/containers/Home/Home.js"
 function HomePage() {
   return <div>Homepage</div>;
 }
 
-HomePage.setMetaData = (apiResponse) => {
+HomePage.serverFetcher = async () => {
+  const response = await fetch("https://api.example.com/home");
+  return response.json(); // { title, description }
+};
+
+HomePage.setMetaData = (routeData) => {
+  // routeData is keyed by route, so look the entry up instead of reading routeData.title
+  const page = Object.values(routeData || {}).find((entry) => entry?.data)?.data;
   return [
-    <title key="title">{apiResponse?.title || "Home"}</title>,
+    <title key="title">{page?.title || "Home"}</title>,
     <meta
       key="description"
       name="description"
-      content={apiResponse?.description || "Default description"}
+      content={page?.description || "Default description"}
     />,
   ];
 };
 
 export default HomePage;
+```
+
+For a route with a known path you can read the entry directly, for example `routeData?.["/"]?.data`. The route must be registered with `split()` for `setMetaData` to be picked up.
+
+`<MetaTag />` renders the returned tags, and it must be placed inside `RouterDataProvider` (the scaffold already does this in `src/js/routes/utils.js`):
+
+```jsx
+<RouterDataProvider config={{}} initialState={routerInitialState}>
+  <MetaTag />
+  <App />
+</RouterDataProvider>
 ```
 
 ## What to Set Per Route

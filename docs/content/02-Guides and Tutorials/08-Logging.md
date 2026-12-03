@@ -1,5 +1,7 @@
 ---
-title: Logging
+title: "Server Logging in Catalyst"
+sidebar_label: "Logging"
+description: "Configure the Catalyst server-side logger from catalyst-core/logger in preServerInit() and use the global logger across your SSR application."
 slug: logging
 id: logging
 ---
@@ -28,8 +30,8 @@ Keys in `config/config.json` are available on `process.env` by the time `preServ
 
 ```javascript
 logger.info("User logged in");
-logger.debug("Processing request", { userId: 123 });
-logger.error("Failed to connect to database", error);
+logger.debug({ message: "Processing request", userId: 123 });
+logger.error(error);
 ```
 
 ---
@@ -48,11 +50,14 @@ logger.error("Failed to connect to database", error);
 
 ```json
 {
+  "loglevel": "info",
   "level": "info",
   "message": "User logged in",
   "timestamp": "2024-01-15 10:30:45"
 }
 ```
+
+Each logger method takes a single argument: a string, an `Error` or a plain object. Extra arguments are ignored.
 
 ---
 

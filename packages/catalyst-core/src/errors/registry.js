@@ -41,6 +41,8 @@ export const ERROR_CODES = {
     IOS_EXPORT_METHOD_INVALID: "IOS-013",
     IOS_DEVICE_NOT_FOUND: "IOS-014",
     IOS_DEVICE_HOST_UNREACHABLE: "IOS-015",
+    IOS_DEVICE_FAMILY_INVALID: "IOS-016",
+    IOS_APP_ICON_MISSING_IPAD: "IOS-017",
     ANDROID_UPSTREAM_ERROR: "ANDROID-000",
     ANDROID_EMULATOR_BOOT_TIMEOUT: "ANDROID-001",
     ANDROID_UPLOAD_KEY_MISSING: "ANDROID-005",
@@ -374,6 +376,21 @@ export const ERROR_DEFINITIONS = {
             "A debug build on a physical iPhone loads the dev server from this Mac over the local network, at the Mac's Bonjour name (its Local Hostname plus .local) or its LAN IP address. This Mac has neither a Local Hostname nor a private IPv4 address on an active interface.",
         suggestedAction:
             "Join the Mac and the iPhone to the same Wi-Fi network and check the Local Hostname in System Settings > General > Sharing, then retry.",
+    },
+    [ERROR_CODES.IOS_DEVICE_FAMILY_INVALID]: {
+        category: "IOS",
+        defaultMessage: "Unknown iOS device family",
+        defaultDetails:
+            "WEBVIEW_CONFIG.ios.deviceFamily picks the devices the app runs on. It takes one of three strings: iphone, ipad or universal (both). Without the key the app is universal.",
+        suggestedAction: 'Set WEBVIEW_CONFIG.ios.deviceFamily to "iphone", "ipad" or "universal".',
+    },
+    [ERROR_CODES.IOS_APP_ICON_MISSING_IPAD]: {
+        category: "IOS",
+        defaultMessage: "App icons do not cover iPad",
+        defaultDetails:
+            "The app targets iPad (WEBVIEW_CONFIG.ios.deviceFamily is ipad or universal, and universal is what a config without the key gets), but its icons are the sized files in public/ios/appIcons, which cover iPhone sizes only. App Store Connect rejects an iPad-capable upload that has no iPad icons, so a release exported for App Store Connect stops here, before Xcode archives it. The release checks signing first, so when signing is not set up IOS-010 is reported before this. A release with another ios.exportMethod only warns, and debug builds are not checked.",
+        suggestedAction:
+            "For an iPhone-only app, set WEBVIEW_CONFIG.ios.deviceFamily to iphone. To keep iPad, replace the sized icons in public/ios/appIcons with a single 1024x1024 public/icon.png, which covers every device.",
     },
     [ERROR_CODES.ANDROID_UPSTREAM_ERROR]: {
         category: "ANDROID",

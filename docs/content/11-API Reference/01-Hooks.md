@@ -1,5 +1,7 @@
 ---
-title: Hooks
+title: "Catalyst Hooks API Reference"
+sidebar_label: "Hooks"
+description: "Reference for Catalyst hooks: useCurrentRouteData, useRouterData, useRouterState and the native hooks from catalyst-core/hooks, with platform support."
 slug: hooks
 id: hooks
 ---
@@ -670,8 +672,8 @@ Wrap `useNavigate` with native slide and fade transitions. On native, the shell 
 |----------|------|-------------|
 | `navigate` | `(to, options?) => void` | Navigate with a transition |
 | `cancelTransition` | `function` | Cancel an in-flight transition |
-| `transitioning` | `boolean` | A transition is in progress |
-| `loading` | `boolean` | Alias for `transitioning` |
+| `transitioning` | `boolean` | Deprecated alias for `loading` |
+| `loading` | `boolean` | A transition is in progress |
 | `isNative` | `boolean` | Running inside the native shell |
 | `isWeb` | `boolean` | Running in a browser context |
 

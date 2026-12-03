@@ -14,6 +14,9 @@ const {
 
 // The release that added appId/url, NATIVE-010 and public/icon.png.
 const NATIVE_120 = "1.2.0"
+// The release that added ios.deviceFamily, IOS-016 and IOS-017.
+const DEVICE_FAMILY_VERSION = "1.3.2"
+const IOS_DEVICE_FAMILIES = ["iphone", "ipad", "universal"]
 
 
 /**
@@ -592,6 +595,41 @@ function handle_check_config({ project_path, platform = "both" } = {}) {
             })
         } else if (iosPattern && iosPattern.length) {
             passed.push({ field: "WEBVIEW_CONFIG.ios.cachePattern", value: iosPattern })
+        }
+
+        // ios.deviceFamily (catalyst-core 1.3.2+): iphone, ipad or universal.
+        // Without it, and on older versions, the app targets iPhone and iPad.
+        const family = ios.deviceFamily
+        const familyName = typeof family === "string" ? family.trim().toLowerCase() : family
+        const familyUnset = family === undefined || family === null || familyName === ""
+        const beforeDeviceFamily =
+            Boolean(catalystVersion) && versionOlderThan(catalystVersion, DEVICE_FAMILY_VERSION)
+        let targetsIpad = true
+        if (beforeDeviceFamily) {
+            if (!familyUnset)
+                warnings.push({
+                    field: "WEBVIEW_CONFIG.ios.deviceFamily",
+                    message: `ios.deviceFamily works from catalyst-core ${DEVICE_FAMILY_VERSION}; ${catalystVersion} ignores it and builds for iPhone and iPad.`,
+                })
+        } else if (!familyUnset && !IOS_DEVICE_FAMILIES.includes(familyName)) {
+            issues.push({
+                field: "WEBVIEW_CONFIG.ios.deviceFamily",
+                severity: "error",
+                message: `ios.deviceFamily ${JSON.stringify(family)} is not a device family, so the build fails with IOS-016. Use "iphone", "ipad" or "universal".`,
+            })
+        } else if (!familyUnset) {
+            targetsIpad = familyName !== "iphone"
+            passed.push({ field: "WEBVIEW_CONFIG.ios.deviceFamily", value: familyName })
+        }
+        // The sized icons are iPhone sizes only; App Store Connect wants iPad
+        // icons from an app that targets iPad.
+        if (targetsIpad && hasIosSizedIcons(root)) {
+            warnings.push({
+                field: "public/ios/appIcons",
+                message: beforeDeviceFamily
+                    ? `The app targets iPhone and iPad, but the sized icons in public/ios/appIcons cover iPhone only, so App Store Connect rejects the upload for missing iPad icons. Replace them with a single 1024x1024 public/icon.png, or upgrade to catalyst-core ${DEVICE_FAMILY_VERSION} and set ios.deviceFamily to "iphone".`
+                    : 'The app targets iPad (ios.deviceFamily is "ipad" or "universal", and a config without the key is universal), but the sized icons in public/ios/appIcons cover iPhone only. A release for App Store Connect fails with IOS-017. For an iPhone-only app set ios.deviceFamily to "iphone"; to keep iPad, replace the sized icons with a single 1024x1024 public/icon.png.',
+            })
         }
     }
 
