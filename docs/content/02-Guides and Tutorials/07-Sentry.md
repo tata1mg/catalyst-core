@@ -1,5 +1,7 @@
 ---
-title: Sentry Integration
+title: "Sentry Error Tracking in Catalyst"
+sidebar_label: "Sentry Integration"
+description: "Set up Sentry in a Catalyst app to capture errors, messages and breadcrumbs on both client and server across the SSR lifecycle."
 slug: sentry-integration
 id: sentry-integration
 ---
@@ -28,37 +30,38 @@ import Sentry from "catalyst-core/sentry";
 
 ## Configuration
 
-### `sentry.config.json`
+### `SENTRY_CONFIG`
 
-Create a `sentry.config.json` file at the same level as your `config.json` file:
+Add a `SENTRY_CONFIG` key to `config/config.json`. Catalyst reads it on both server and client:
 
-```json
+```json title="config/config.json"
 {
-  "dsn": "YOUR_SENTRY_DSN",
-  "clientOptions": {
-    "environment": "development",
+  "SENTRY_CONFIG": {
+    "dsn": "YOUR_SENTRY_DSN",
     "tracesSampleRate": 1.0,
-    "replaysSessionSampleRate": 0.1,
-    "replaysOnErrorSampleRate": 1.0
+    "clientOptions": {
+      "environment": "development",
+      "release": "1.0.0",
+      "replaysSessionSampleRate": 0.1,
+      "replaysOnErrorSampleRate": 1.0
+    },
+    "serverOptions": {
+      "environment": "development",
+      "release": "1.0.0",
+      "profilesSampleRate": 1.0
+    }
   },
-  "serverOptions": {
-    "environment": "development",
-    "tracesSampleRate": 1.0,
-    "profilesSampleRate": 1.0
-  },
-  "enableTracing": true,
-  "enableProfiling": true,
-  "release": "1.0.0"
+  "CLIENT_ENV_VARIABLES": ["SENTRY_CONFIG"]
 }
 ```
 
-Use this file to keep environment, release, tracing, and profiling options in one place.
+`dsn` is required, or `init()` skips setup with a warning. `tracesSampleRate` defaults to `1.0`. Everything in `clientOptions` or `serverOptions` is passed straight to `Sentry.init` on that side, so put `environment`, `release` and other Sentry options there. Listing `SENTRY_CONFIG` in `CLIENT_ENV_VARIABLES` makes the whole object available to the browser, including `serverOptions`. The DSN is safe to expose, but never put secrets in it, such as auth headers for a custom server transport or tokens. Keep those in server-only environment variables and read them in your server code.
 
 ## Initialization
 
 ### Client-side
 
-Initialize Sentry on the client side in your `client.js` file:
+Initialize Sentry on the client side in your `client/index.js` file:
 
 ```javascript
 // client.js

@@ -1,5 +1,7 @@
 ---
-title: Folder Structure
+title: "Catalyst Project Folder Structure"
+sidebar_label: "Folder Structure"
+description: "Understand the Catalyst project layout: top-level folders, configuration files and static assets in a new React SSR app."
 slug: folder-structure
 id: folder-structure
 ---
@@ -26,7 +28,7 @@ This page provides an overview of the project structure of a Catalyst app.
 
 New apps from `create-catalyst-app` list `credentials/`, `build-output/` and `.catalyst/` in `.gitignore`. Back up `credentials/android/` somewhere safe: Google Play only accepts updates signed with the upload key in it.
 
-In Catalyst `0.3.x`, `build/client` contains browser assets and `build/server` contains the Vite SSR
+In current Catalyst versions, `build/client` contains browser assets and `build/server` contains the Vite SSR
 renderer. Legacy `0.2.x` applications use the webpack-era output layout documented in their
 deployment configuration.
 

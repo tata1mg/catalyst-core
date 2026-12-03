@@ -1,10 +1,71 @@
 ---
-title: Catalyst Version Upgrades
+title: "Catalyst Version Upgrade Guides"
+sidebar_label: "Catalyst Version Upgrades"
+description: "Upgrade notes for each Catalyst release, from 0.2.x and 0.3.x through 1.0 to 1.3.2, covering required changes, new flags and breaking behavior."
 slug: 0.0.1-beta.4
 id: 0.0.1-beta.4
 ---
 
 # Catalyst Version Upgrades
+
+## Upgrading From 1.3.1 To 1.3.2
+
+`1.3.2` fixes the CSP nonce setup and adds `ios.deviceFamily` for universal apps. A web-only app that does not use `CSP_NONCE_ENABLE` has nothing to change.
+
+```bash
+npm install catalyst-core@1.3.2
+```
+
+With `CSP_NONCE_ENABLE: true`, Catalyst now sets `res.locals.cspNonce` before the app's middlewares run. A middleware from `addMiddlewares` can read it and send it in the `Content-Security-Policy` header, as the [nonce guide](/content/Best%20Practices/security#content-security-policy-nonce) shows. In 1.3.0 and 1.3.1 that middleware read `undefined`.
+
+A middleware that generates its own nonce keeps working, as long as it assigns `res.locals.cspNonce` on every request. One that fills the value only when it is empty now keeps Catalyst's nonce, so change it to assign.
+
+### iOS device family
+
+`WEBVIEW_CONFIG.ios.deviceFamily` sets the devices the iOS app runs on: `iphone`, `ipad` or `universal`. An existing config has no key and stays universal, so nothing changes on upgrade. Set it to `iphone` only for an app that has not shipped with iPad support, because Apple does not let a published app drop iPad.
+
+```json title="config/config.json"
+{
+  "WEBVIEW_CONFIG": {
+    "ios": {
+      "deviceFamily": "iphone"
+    }
+  }
+}
+```
+
+One build can now stop where it used to pass. If the app targets iPad and its icons are the sized files in `public/ios/appIcons`, `catalyst buildApp:ios --release` for App Store Connect fails with [IOS-017](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-017.md). Those files cover iPhone sizes only, and App Store Connect was already rejecting such uploads for missing iPad icons. Either set `deviceFamily` to `iphone`, or replace the sized icons with a single 1024x1024 `public/icon.png`.
+
+## Upgrading From 1.3.0 To 1.3.1
+
+`1.3.1` adds script integrity behind a flag. Nothing changes until you turn it on.
+
+```bash
+npm install catalyst-core@1.3.1
+```
+
+`SCRIPT_INTEGRITY_ENABLE: true` adds `integrity` to the script tags Catalyst renders. It is read at build time, so rebuild after turning it on. Read the limits in [Security](/content/Best%20Practices/security#subresource-integrity) first: scripts loaded through imports are not checked.
+
+## Upgrading From 1.2.x To 1.3.0
+
+`1.3.0` adds a CSP nonce, `runInParallel` in `App.serverSideFunction`, OpenTelemetry error sampling, `OFFLINE_SNAPSHOTS_ENABLE` and a location permission for universal apps. The public API has no breaking changes. The CSP nonce is off until you turn it on, but `OFFLINE_SNAPSHOTS_ENABLE` defaults to on: set it to `false` to opt out.
+
+```bash
+npm install catalyst-core@1.3.0
+```
+
+Three behaviours changed. Check each one against your app:
+
+- A `server/index.js` that exists but fails to import now stops startup with the import error. Before 1.3.0 the file was skipped and the server started without your hooks. If `catalyst start` or `catalyst serve` now exits at startup, fix the import the error names.
+- `<script type="application/ld+json">` passed to `setMetaData` renders in the page body, where `MetaTag` sits, instead of in `<head>`. Search engines read JSON-LD from either place. Code or tests that look for it with a `head` selector need updating.
+- Route-data cache keys are HTML-escaped, so `&` becomes `&amp;`. Server and client compute them the same way. This matters only to code that builds a key by hand.
+
+Two fixes can also change what you see:
+
+- `preServerInit` runs again for apps whose `server/index.js` imports an alias from `_moduleAliases`. Since 1.1.0 the hook was skipped for those apps without a message, so work in it, such as `Otel.init`, starts running after the upgrade.
+- `MetaTag` is the only owner of the tags from `setMetaData`, apart from the title. The server no longer renders them twice.
+
+If you turn on `CSP_NONCE_ENABLE` and set the `Content-Security-Policy` header from a middleware, generate the nonce in that middleware and assign it to `res.locals.cspNonce`. In 1.3.0 and 1.3.1 Catalyst sets its own value after the app's middlewares have run, so a middleware that only reads it gets `undefined`. 1.3.2 fixes this.
 
 ## Upgrading From 1.2.0 To 1.2.1
 

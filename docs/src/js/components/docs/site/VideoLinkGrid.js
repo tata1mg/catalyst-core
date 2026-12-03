@@ -19,7 +19,7 @@ const getYouTubeId = (url) => {
 const VideoCard = ({ title, url, featured }) => {
     const videoId = getYouTubeId(url)
     const thumbnail = videoId
-        ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
+        ? `/img/talks/${videoId}.jpg`
         : 'https://placehold.co/640x360?text=Video'
 
     return (
@@ -35,6 +35,14 @@ const VideoCard = ({ title, url, featured }) => {
                     alt={title}
                     className="video-thumbnail"
                     loading="lazy"
+                    onError={(event) => {
+                        // Thumbnails are committed under public/img/talks; a
+                        // newly added video falls back to YouTube's own.
+                        const remote = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
+                        if (videoId && event.currentTarget.src !== remote) {
+                            event.currentTarget.src = remote
+                        }
+                    }}
                 />
                 <span className="video-play-badge">YouTube</span>
             </span>

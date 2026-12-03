@@ -1,5 +1,7 @@
 ---
-title: Features Overview
+title: "Catalyst Features Overview"
+sidebar_label: "Features Overview"
+description: "Explore Catalyst features: React server-side rendering, route-aware data fetching, universal web and mobile delivery, native device APIs and WebMCP."
 slug: features-overview
 id: features-overview
 ---
@@ -43,7 +45,7 @@ Catalyst is built around a small set of framework capabilities that work togethe
 
 ## Native Device APIs
 
-- Camera, files, storage, haptics, notifications, and device info.
+- Camera, files, haptics, notifications, network status, and device info.
 - Unified usage model through hooks.
 - Platform-aware behavior across Web, iOS, and Android.
 
@@ -53,7 +55,7 @@ Catalyst is built around a small set of framework capabilities that work togethe
 
 - Cache bundled static assets in universal apps, such as JS, CSS, images, and other files matched by `cachePattern`, to improve startup and repeat-load speed.
 - Reuse fetched route data on the client through the `serverFetcher` and `clientFetcher` flow so navigation stays fast after hydration.
-- Store app-level data in device storage when needed for persistence, offline resilience, and faster resume behavior.
+- Show an offline fallback page and read connectivity with `useNetworkStatus` for offline resilience.
 
 [Performance and Cache Management →](/content/Guides%20and%20Tutorials/First%20Universal%20App/Cache-Management)
 

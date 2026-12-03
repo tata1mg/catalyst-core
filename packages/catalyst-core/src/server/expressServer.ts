@@ -11,8 +11,9 @@ import fs from "fs"
 import { toMountPathPrefix } from "../vite/resolveDevServerConfig.js"
 import { validateMiddleware, handleError, safeCall } from "./utils/validator.js"
 import { botDetectionMiddleware } from "./utils/botDetectionMiddleware.js"
+import { cspNonceMiddleware } from "./utils/cspNonce.js"
 import { cjsRequire } from "./utils/cjsRequire.js"
-import { mountAIBodyParser, parseAIConfig } from "./utils/aiBodyParser.js"
+import { mountAIBodyParser, parseAIConfig, resolveAIBasePath } from "./utils/aiBodyParser.js"
 
 const { header, row, glyph, t, GUTTER, duration } = cjsRequire("../../cli/theme.js")
 const { diagnostic, runtimeFailure } = cjsRequire("../../cli/diagnostic.js")
@@ -128,7 +129,7 @@ function mountAIRouter(app: any) {
             return
         }
 
-        const aiBasePath = aiConfig.basePath || "/ai"
+        const aiBasePath = resolveAIBasePath(aiConfig.basePath)
         app.use(aiBasePath, aiRouter)
     } catch (mountErr) {
         console.error("[catalyst-core/ai] Failed to mount AI router:", mountErr)
@@ -253,6 +254,11 @@ async function createServer() {
 
     // This middleware is being used to parse cookies!
     app.use(cookieParser())
+
+    // Before the app's middlewares, so they can read res.locals.cspNonce and
+    // set a matching Content-Security-Policy header (no-op unless
+    // CSP_NONCE_ENABLE is on).
+    app.use(cspNonceMiddleware)
 
     // All the middlewares defined by the user will run here.
     {

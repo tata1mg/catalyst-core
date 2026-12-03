@@ -73,6 +73,15 @@ export default defineConfig({
                 test: {
                     name: "node",
                     environment: "node",
+                    // theme.js is CommonJS. Tests reach it both through
+                    // require (diagnostic.js, the native commands) and through
+                    // ESM imports that Vite would transform (build.js,
+                    // expressServer.ts). v8 coverage merges those two copies
+                    // badly, so the reported line coverage of this one file
+                    // moved between 57% and 97% from run to run and tripped
+                    // the CI coverage gate. Loading it natively everywhere
+                    // leaves one copy.
+                    server: { deps: { external: [/\/src\/cli\/theme\.js$/] } },
                     include: [
                         "test/**/*.test.ts",
                         "src/web-router/**/*.server.test.{js,jsx}",
