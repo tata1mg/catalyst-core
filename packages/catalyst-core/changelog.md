@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Native: microphone access for web content. Pages in the universal app can record audio with `getUserMedia({ audio: true })`, and `MediaRecorder` works on the stream. iOS apps carry `NSMicrophoneUsageDescription` and the Android manifest declares `RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS`, the same way the camera is declared for every app. On Android, a page's camera or microphone request asks for the runtime permission the first time and is granted once the user allows it.
+- Native: `<input type="file">` works on Android. The app opens the system file picker for the page, filtered by the MIME types in `accept`, with `multiple` supported. Before, tapping a file input on Android did nothing. iOS already showed its own picker.
+
 ## [1.3.2] - 2026-12-01
 
 ### Added
