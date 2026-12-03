@@ -1,9 +1,16 @@
 #!/usr/bin/env node
+// tar 8 (and this CLI) require Node 22+. Check before loading any dependency.
+if (parseInt(process.versions.node.split(".")[0], 10) < 22) {
+    console.error(
+        `create-catalyst-app requires Node.js 22 or later (found ${process.versions.node}). Please upgrade Node and retry.`
+    )
+    process.exit(1)
+}
 const { execFileSync, execSync } = require("child_process")
 const Commander = require("commander")
 const { Option } = require("commander")
 // @clack/prompts is ESM-only. require() of ESM is only on by default from
-// Node 20.19 / 22.12 (engines allows >=20.12), so it is imported lazily in the
+// Node 20.19 / 22.12 (engines now requires >=22), so it is imported lazily in the
 // scaffold action -- the only path that uses it.
 /** @type {typeof import("@clack/prompts")} */
 let clack
@@ -279,9 +286,8 @@ const program = new Commander.Command()
             // Function to extract subdirectory from npm package and delete tar file
             function extractSubdirectory(packageFilePath) {
                 try {
-                    tar.extract({
+                    tar.extractSync({
                         file: packageFilePath,
-                        sync: true,
                         cwd: path.join(process.cwd()),
                         filter: (entryPath, entry) => {
                             const shouldExtract = subDirectoriesToExtract.reduce((acc, item) => {
@@ -326,10 +332,9 @@ program
                 const repoMcpDir = "catalyst-core-main/packages/catalyst-core/mcp_v2"
                 execSync(`curl -fsSL "${tarballUrl}" -o "${tarballPath}"`, { stdio: "inherit" })
                 fs.mkdirSync(mcpDir, { recursive: true })
-                tar.extract({
+                tar.extractSync({
                     file: tarballPath,
                     cwd: mcpDir,
-                    sync: true,
                     strip: 4,
                     filter: (entryPath) => entryPath === repoMcpDir || entryPath.startsWith(`${repoMcpDir}/`),
                 })
