@@ -12,9 +12,9 @@ import {
 import { createRequire } from "module"
 import { tmpdir } from "os"
 import path from "path"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { createChannel, connect, readServers } from "../../src/cli/diagnosticsChannel.js"
+import { createChannel, connect, install, readServers } from "../../src/cli/diagnosticsChannel.js"
 import { createError, ERROR_CODES } from "../../src/errors/index.js"
 
 // The server processes these tests spawn require the module by path.
@@ -112,6 +112,12 @@ describe("emit and receive", () => {
         expect([first.seq, again.seq, other.seq]).toEqual([1, 2, 3])
     })
 
+    it("drops what it cannot read as an error instead of throwing into the server", async () => {
+        const channel = await open()
+        expect(channel.emit(null)).toBeNull()
+        expect(channel.emit(renderFailure()).seq).toBe(1)
+    })
+
     it("sends every subscriber the same stream", async () => {
         const channel = await open()
         const one = await client()
@@ -177,10 +183,29 @@ describe("requests", () => {
         expect(JSON.parse(await reply)).toEqual({ id: null, error: { message: "Request is not valid JSON" } })
         session.close()
     })
+
+    it("disconnects a client that sends 64 KiB without ending the line", async () => {
+        await open()
+        const closed = new Promise<boolean>((resolve) => {
+            connect(readServers(app)[0], { onClose: () => resolve(true) }).then((session: any) =>
+                session.socket.write("x".repeat(64 * 1024 + 1))
+            )
+        })
+        expect(await closed).toBe(true)
+    })
+
+    it("fails a request still waiting when the server goes away", async () => {
+        const channel = await open()
+        const { session } = await client()
+        const answer = session.request("info")
+        channel.close()
+        await expect(answer).rejects.toThrow("The server closed the connection")
+    })
 })
 
 describe("the record", () => {
     it("advertises the socket, adds the port once the server listens, and leaves the app folder as it was on close", async () => {
+        expect(readServers(app)).toEqual([])
         const channel = await open()
         const [record] = readServers(app)
         expect(record).toMatchObject({ protocol: 1, pid: process.pid, mode: "development", port: null })
@@ -194,6 +219,47 @@ describe("the record", () => {
         expect(existsSync(record.address)).toBe(false)
         expect(existsSync(path.dirname(record.address))).toBe(false)
         expect(readdirSync(app)).toEqual([])
+
+        // Another server may have made the folder again; a late listen does not advertise a closed channel.
+        mkdirSync(path.dirname(record.file), { recursive: true })
+        channel.serverListening(3006)
+        expect(existsSync(record.file)).toBe(false)
+    })
+
+    it("closes quietly when the record cannot be written, and still takes findings", async () => {
+        // The socket folder goes under TMPDIR; a private one shows whether it is removed.
+        const sockets = mkdtempSync(path.join(tmpdir(), "catalyst-sockets-"))
+        const saved = process.env.TMPDIR
+        process.env.TMPDIR = sockets
+        let channel: any
+        try {
+            channel = createChannel({ appRoot: app })
+        } finally {
+            if (saved === undefined) delete process.env.TMPDIR
+            else process.env.TMPDIR = saved
+        }
+        channels.push(channel)
+        const servers = path.join(app, ".catalyst", "servers")
+        rmSync(servers, { recursive: true })
+        writeFileSync(servers, "")
+
+        expect(await channel.ready).toBeNull()
+        expect(readServers(app)).toEqual([])
+        expect(readdirSync(sockets)).toEqual([])
+        expect(channel.emit(renderFailure()).seq).toBe(1)
+        rmSync(sockets, { recursive: true, force: true })
+    })
+
+    it("keeps a record whose socket cannot be reached for a reason other than a gone server", async () => {
+        const notAFolder = path.join(app, "catalyst-abc123")
+        writeFileSync(notAFolder, "")
+        const file = path.join(app, ".catalyst", "servers", "999998.json")
+        mkdirSync(path.dirname(file), { recursive: true })
+        writeFileSync(file, JSON.stringify({ protocol: 1, pid: 999998, address: path.join(notAFolder, "s") }))
+
+        const [record] = readServers(app)
+        await expect(connect(record)).rejects.toMatchObject({ code: "ENOTDIR" })
+        expect(existsSync(file)).toBe(true)
     })
 })
 
@@ -223,6 +289,29 @@ describe("a slow client", () => {
         expect(gap).toBeDefined()
         // Every finding is either delivered or inside the gap.
         expect(seqs.length + (gap.to - gap.from + 1)).toBe(400)
+        session.close()
+    })
+
+    it("falls behind again while catching up, and still gets every finding or a gap", async () => {
+        const channel = await open()
+        const { session, events } = await client()
+        await session.request("subscribe")
+        session.socket.pause()
+
+        // ~12 KiB per finding: once the ring has moved past what the client got, it
+        // holds more than the 1 MiB cap, so catching up hits the cap too.
+        const details = "x".repeat(12000)
+        for (let i = 0; i < 300; i++) {
+            channel.emit(createError(ERROR_CODES.RUNTIME_WEB_RENDER_FAILED, { details: `${i} ${details}` }))
+        }
+
+        session.socket.resume()
+        await until(() => events.at(-1)?.finding?.seq === 300)
+        const seqs = events.filter((e) => e.event === "finding").map((e) => e.finding.seq)
+        const gaps = events.filter((e) => e.event === "gap")
+        expect(seqs).toEqual([...seqs].sort((a, b) => a - b))
+        expect(new Set(seqs).size).toBe(seqs.length)
+        expect(seqs.length + gaps.reduce((sum, gap) => sum + gap.to - gap.from + 1, 0)).toBe(300)
         session.close()
     })
 
@@ -330,6 +419,58 @@ describe("a server process", () => {
         child.kill("SIGTERM")
         expect(await exited(child)).toEqual({ code: null, signal: "SIGTERM" })
         expect(readdirSync(app)).toEqual([])
+    })
+
+    it("installs one channel per process and clears a dead server's record once it listens", async () => {
+        const signals: any[] = ["exit", "SIGTERM", "SIGHUP"]
+        const before = new Map<string, Function[]>(
+            signals.map((signal) => [signal, process.listeners(signal)])
+        )
+        const dead = path.join(app, ".catalyst", "servers", "999999.json")
+        const deadSocketDir = path.join(tmpdir(), "catalyst-Xdead0")
+        mkdirSync(path.dirname(dead), { recursive: true })
+        writeFileSync(
+            dead,
+            JSON.stringify({ protocol: 1, pid: 999999, address: path.join(deadSocketDir, "s"), port: null })
+        )
+        try {
+            expect(install(app, { CATALYST_DIAGNOSTICS: "0" })).toBeNull()
+            const notAFolder = path.join(app, "file")
+            writeFileSync(notAFolder, "")
+            expect(install(notAFolder, {})).toBeNull()
+            const channel = install(app, { NODE_ENV: "development" })
+            channels.push(channel)
+            expect(install(app)).toBe(channel)
+            await channel.ready
+
+            await until(() => !existsSync(dead))
+            expect(readServers(app).map((record: any) => record.pid)).toEqual([process.pid])
+
+            // Another handler owns SIGTERM here, so the channel stays open.
+            const owner = () => {}
+            process.on("SIGTERM", owner)
+            process.emit("SIGTERM", "SIGTERM")
+            process.removeListener("SIGTERM", owner)
+            expect(readServers(app)).toHaveLength(1)
+
+            // With no other handler, it removes the record and re-raises the signal.
+            const kill = vi.spyOn(process, "kill").mockImplementation(() => true)
+            const others = before.get("SIGHUP")!
+            for (const listener of others) process.removeListener("SIGHUP", listener as any)
+            try {
+                process.emit("SIGHUP", "SIGHUP")
+                expect(kill).toHaveBeenCalledWith(process.pid, "SIGHUP")
+            } finally {
+                for (const listener of others) process.on("SIGHUP", listener as any)
+                kill.mockRestore()
+            }
+            expect(readServers(app)).toEqual([])
+        } finally {
+            delete (globalThis as any).__catalystDiagnostics
+            for (const signal of signals)
+                for (const listener of process.listeners(signal))
+                    if (!before.get(signal)!.includes(listener)) process.removeListener(signal, listener)
+        }
     })
 
     it("opens nothing under CATALYST_DIAGNOSTICS=0", () => {
