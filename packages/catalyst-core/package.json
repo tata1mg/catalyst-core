@@ -35,6 +35,7 @@
             "default": "./dist/native/bridge/hooks.js"
         },
         "./errors": "./dist/errors/index.js",
+        "./doctor": "./dist/doctor/index.js",
         "./webmcp": "./dist/webmcp/index.js",
         "./webmcp/shim": "./dist/webmcp/shim-entry.js",
         "./sentry": "./dist/sentry.cjs",
