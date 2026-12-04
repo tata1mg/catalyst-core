@@ -961,6 +961,10 @@ const _renderMarkUpPPR = async ({ req, res, store, allMatches, cachedRoutes, wai
     // The nonce this response's CSP header uses, when the app sets one.
     // Only the base64 alphabet a CSP nonce may use, since it goes into raw HTML strings.
     const appNonce = isValidNonce(res.locals?.cspNonce) ? res.locals.cspNonce : undefined
+    // A nonce outside that alphabet gets no placeholder, so a Document that reads
+    // res.locals.cspNonce would write this request's raw value into the shared shell.
+    // Serve such a request on the classic path instead.
+    if (res.locals?.cspNonce && !appNonce) return false
     const cacheKey = getPathname(req)
     // A shell built for a nonce request carries a nonce placeholder, one built without a nonce
     // has none to replace, so the two are cached apart.
@@ -1109,6 +1113,8 @@ const _renderMarkUpPPR = async ({ req, res, store, allMatches, cachedRoutes, wai
     await new Promise<void>((resolve) => {
         let timeout: any
         let abort: any
+        let closed = false
+        let timedOut = false
         // Start of the resumed output, where React writes the priority image preloads.
         const resumed: any[] = []
         let resumedBytes = 0
@@ -1120,6 +1126,7 @@ const _renderMarkUpPPR = async ({ req, res, store, allMatches, cachedRoutes, wai
         res.once("finish", done)
         res.once("close", () => {
             // Client went away: stop rendering and fetching for it.
+            closed = true
             if (!res.writableFinished) abort?.(new Error("PPR client disconnected"))
             done()
         })
@@ -1161,9 +1168,7 @@ const _renderMarkUpPPR = async ({ req, res, store, allMatches, cachedRoutes, wai
                         this.push(`<style>${readCssFromDisk(missingCss, buildDir)}</style>`)
                     }
                     this.push(guard.scripts(appNonce))
-                    this.push(
-                        generateScriptStrings(deferredAssets.js, appNonce, integrityManifest)
-                    )
+                    this.push(generateScriptStrings(deferredAssets.js, appNonce, integrityManifest))
                 } catch (error) {
                     logSSRError("RENDER", error, req)
                 }
@@ -1173,43 +1178,54 @@ const _renderMarkUpPPR = async ({ req, res, store, allMatches, cachedRoutes, wai
         tail.on("error", () => {})
         tail.pipe(res)
 
-        const stream: any = resumeToPipeableStream(
-            <PPRDocument
-                phase="resume"
-                nonce={appNonce}
-                routeData={routeData}
-                shellStart={shellStart}
-                store={store}
-                req={req}
-                res={res}
-                tree={tree}
-            />,
-            JSON.parse(shell.postponed),
-            {
-                nonce: appNonce,
-                onShellReady() {
-                    pipe(tail)
-                },
-                onShellError(error: any) {
-                    logSSRError("RENDER", error, req)
-                    safeCall(onRenderError, { req, res, store, error })
-                    tail.end()
-                },
-                onError(error: any) {
-                    // Our own aborts (timeout, disconnect) are reported once where they happen.
-                    if (/^PPR (resume timed out|client disconnected)/.test(error?.message || "")) return
-                    logSSRError("RENDER", error, req)
-                    safeCall(onRenderError, { req, res, store, error })
-                },
-            } as any
-        )
-        const { pipe } = stream
-        abort = stream.abort
         // On timeout React marks what is still pending for client rendering and ends.
         timeout = setTimeout(() => {
             getLogger().warn?.(`[PPR] Resume of ${req.originalUrl} timed out; the rest renders on the client`)
-            abort(new Error("PPR resume timed out"))
+            timedOut = true
+            abort?.(new Error("PPR resume timed out"))
         }, PPR_RESUME_TIMEOUT_MS())
+
+        // The resume renders the Document again, and its props (initialState, res.locals) are read
+        // as it renders. Start it once route data has settled, so <PPRDynamic> holes see the
+        // runInParallel and fetcher results as they would on the classic path. The app hole waited
+        // for the same promise, so this delays nothing that was not already waiting. routeData
+        // never rejects.
+        routeData.then(() => {
+            if (closed || res.writableEnded) return
+            const stream: any = resumeToPipeableStream(
+                <PPRDocument
+                    phase="resume"
+                    nonce={appNonce}
+                    routeData={routeData}
+                    shellStart={shellStart}
+                    store={store}
+                    req={req}
+                    res={res}
+                    tree={tree}
+                />,
+                JSON.parse(shell.postponed),
+                {
+                    nonce: appNonce,
+                    onShellReady() {
+                        pipe(tail)
+                    },
+                    onShellError(error: any) {
+                        logSSRError("RENDER", error, req)
+                        safeCall(onRenderError, { req, res, store, error })
+                        tail.end()
+                    },
+                    onError(error: any) {
+                        // Our own aborts (timeout, disconnect) are reported once where they happen.
+                        if (/^PPR (resume timed out|client disconnected)/.test(error?.message || "")) return
+                        logSSRError("RENDER", error, req)
+                        safeCall(onRenderError, { req, res, store, error })
+                    },
+                } as any
+            )
+            const { pipe } = stream
+            abort = stream.abort
+            if (timedOut) abort(new Error("PPR resume timed out"))
+        })
     })
     return true
 }

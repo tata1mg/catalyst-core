@@ -736,4 +736,69 @@ describe("SSR handler — PPR and static routes with CSP_NONCE_ENABLE and runInP
         expect(page.mode).toBeUndefined()
         expect(onAppServerSideError).toHaveBeenCalledTimes(1)
     })
+
+    it("renders the Document's <PPRDynamic> holes after runInParallel work, on a miss and on a hit", async () => {
+        // Same module instance as the handler's, so the hole sees the PPR context.
+        const { PPRDynamic }: any = await import("../../src/web-router/components/PPR.jsx")
+        mockDocument((props: any) =>
+            React.createElement(
+                "html",
+                null,
+                React.createElement("head", null),
+                React.createElement(
+                    "body",
+                    null,
+                    props.jsx,
+                    React.createElement(
+                        PPRDynamic,
+                        null,
+                        React.createElement("i", null, `[locals]:${props.res.locals.user}`)
+                    )
+                )
+            )
+        )
+        const AppModule: any = await import("./fixtures/template/src/js/containers/App/index.jsx")
+        vi.spyOn(AppModule.default, "serverSideFunction").mockImplementation(
+            async ({ res, runInParallel }: any) =>
+                runInParallel(
+                    // Longer than PPR_PRERENDER_SETTLE_MS, so a miss can't pass by finishing early.
+                    new Promise((resolve) => setTimeout(resolve, 150)).then(() => {
+                        res.locals.user = "loaded"
+                    })
+                )
+        )
+        const get = await load()
+        const first = await get("/ppr", { cookies: USER_A })
+        const second = await get("/ppr", { cookies: USER_B })
+        expect([first.mode, second.mode]).toEqual(["ppr-miss", "ppr-hit"])
+        for (const page of [first, second]) {
+            expect(page.html).toContain("[locals]:loaded")
+            expect(page.html).not.toContain("[locals]:undefined")
+        }
+    })
+
+    it("serves a request whose app nonce isn't a valid CSP nonce on the classic path", async () => {
+        // A Document that reads the nonce itself: with no placeholder, a shell would keep the
+        // first request's raw value and replay it to later requests.
+        mockDocument((props: any) =>
+            React.createElement(
+                "html",
+                null,
+                React.createElement(
+                    "head",
+                    null,
+                    React.createElement("script", { nonce: props.res.locals.cspNonce, src: "/x.js" })
+                ),
+                React.createElement("body", null, props.jsx)
+            )
+        )
+        const get = await load()
+        const first = await get("/ppr", { cookies: USER_A, nonce: "bad.nonce.A" })
+        const second = await get("/ppr", { cookies: USER_B, nonce: "bad.nonce.B" })
+        for (const page of [first, second]) expect(page.mode ?? "").not.toMatch(/^ppr-/)
+        expect(second.html).toContain('nonce="bad.nonce.B"')
+        expect(second.html).not.toContain("bad.nonce.A")
+        // A valid nonce still takes the PPR path.
+        expect((await get("/ppr", { cookies: USER_A, nonce: "good-nonce" })).mode).toBe("ppr-miss")
+    })
 })
