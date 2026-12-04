@@ -1,10 +1,10 @@
 # Error Catalog Example (`examples/error-catalog`)
 
 A standalone Catalyst app whose scenarios reproduce a **real developer
-mistake** for every one of the framework's 104 error codes, then assert the dev
+mistake** for every one of the framework's 106 error codes, then assert the dev
 sees the right coded error (message + doc URL).
 
-- **`npm run test:error`**: runs all 104, one block per code: the mistake, what
+- **`npm run test:error`**: runs all 106, one block per code: the mistake, what
   the dev sees, and PASS / FAIL / SKIP. This is the command to run.
 - **`npm run demo`** — interactive walk of the server-reachable scenarios only
   (the `cli` / `http` tiers); other kinds are contract assertions, see
@@ -13,7 +13,7 @@ sees the right coded error (message + doc URL).
 
 ## Coverage
 
-104 / 104 codes accounted for: **69 reproduced by a scenario**, **35 in the
+106 / 106 codes accounted for: **71 reproduced by a scenario**, **35 in the
 LEDGER** as `not-example-reproducible` — each with a specific reason below, not
 a hand-wave.
 
@@ -55,7 +55,7 @@ a hand-wave.
 terminalProgress.js import casing` — the ANDROID-000 / IOS-000 scenarios here
    are what surfaced it (first CI exercise of `buildApp:*` on Linux).
 
-## The 104-code ledger
+## The 106-code ledger
 
 | Code                 | Dev mistake                                                                  | Tier           | What the dev sees                                                       | Coverage                             |
 | -------------------- | ---------------------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------- | ------------------------------------ |
@@ -137,6 +137,8 @@ terminalProgress.js import casing` — the ANDROID-000 / IOS-000 scenarios here
 | `PREFLIGHT-020`      | document missing from server/document.js                                     | no-call-site   | document not found in file server/document.js                           | scenario                             |
 | `PREFLIGHT-021`      | server/document.js default export not a function                             | cli (warns)    | document should be a react component exported from server/document.js   | scenario                             |
 | `PREFLIGHT-022`      | config/config.json changed after the build                                   | cli (halts)    | The build is stale: config/config.json changed since it was built       | scenario                             |
+| `PREFLIGHT-023`      | useTool used, WebMcpProvider never mounted                                   | cli (warns)    | useTool is used, but WebMcpProvider is not mounted                      | scenario                             |
+| `PREFLIGHT-024`      | WebMcpProvider mounted, WebMCP shim never installed                          | cli (warns)    | WebMCP tools are set up, but the WebMCP shim is not installed           | scenario                             |
 | `PROCESS-001`        | preServerInit hook throws during server startup                              | cli (warns)    | preServerInit threw an error during server startup                      | scenario                             |
 | `PROCESS-002`        | User-defined hook onRouteMatch throws when invoked                           | cli (warns)    | A user-defined hook threw an error                                      | scenario                             |
 | `RUNTIME-NATIVE-001` | Native string 'permission denied' maps to RUNTIME-NATIVE-001                 | mapping        | Permission denied                                                       | scenario                             |
@@ -174,7 +176,7 @@ terminalProgress.js import casing` — the ANDROID-000 / IOS-000 scenarios here
 npm run sync-core
 npm run sync-packages
 
-# All 104, human-readable
+# All 106, human-readable
 npm run test:error
 
 # One code

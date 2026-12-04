@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from "vitest"
-import { mkdtempSync, rmSync, readFileSync, readdirSync, existsSync } from "fs"
+import { mkdtempSync, rmSync, readFileSync, readdirSync, existsSync, writeFileSync } from "fs"
 import { tmpdir } from "os"
 import path from "path"
 import { fileURLToPath } from "url"
@@ -47,13 +47,17 @@ describe("generated error docs match committed output (docs-drift check)", () =>
             const scratchPath = path.join(scratchDir, relPath)
 
             if (!existsSync(committedPath)) {
-                mismatches.push(`${relPath}: missing from committed errors/ — run generateDocs.js and commit the output`)
+                mismatches.push(
+                    `${relPath}: missing from committed errors/ — run generateDocs.js and commit the output`
+                )
                 continue
             }
             const committed = readFileSync(committedPath, "utf8")
             const fresh = readFileSync(scratchPath, "utf8")
             if (committed !== fresh) {
-                mismatches.push(`${relPath}: committed content differs from what generateDocs() produces today`)
+                mismatches.push(
+                    `${relPath}: committed content differs from what generateDocs() produces today`
+                )
             }
         }
         expect(mismatches).toEqual([])
@@ -70,10 +74,16 @@ describe("generated error docs match committed output (docs-drift check)", () =>
                 mismatches.push(`${code}: missing from committed errors/index.json`)
                 continue
             }
-            if (entry.category !== def.category) mismatches.push(`${code}: index.json category "${entry.category}" !== registry "${def.category}"`)
-            if (entry.message !== def.defaultMessage) mismatches.push(`${code}: index.json message drifted from registry defaultMessage`)
-            if (entry.details !== def.defaultDetails) mismatches.push(`${code}: index.json details drifted from registry defaultDetails`)
-            if (entry.suggestedAction !== def.suggestedAction) mismatches.push(`${code}: index.json suggestedAction drifted from registry`)
+            if (entry.category !== def.category)
+                mismatches.push(
+                    `${code}: index.json category "${entry.category}" !== registry "${def.category}"`
+                )
+            if (entry.message !== def.defaultMessage)
+                mismatches.push(`${code}: index.json message drifted from registry defaultMessage`)
+            if (entry.details !== def.defaultDetails)
+                mismatches.push(`${code}: index.json details drifted from registry defaultDetails`)
+            if (entry.suggestedAction !== def.suggestedAction)
+                mismatches.push(`${code}: index.json suggestedAction drifted from registry`)
         }
         expect(mismatches).toEqual([])
     })
@@ -86,7 +96,9 @@ describe("generated error docs match committed output (docs-drift check)", () =>
         const stale: string[] = []
         for (const [code, entry] of Object.entries(committedIndex)) {
             if (ownedCategories.has(entry.category) && !(code in ERROR_DEFINITIONS)) {
-                stale.push(`${code}: stale entry in errors/index.json — its category ("${entry.category}") is core-owned but this code no longer exists in the registry`)
+                stale.push(
+                    `${code}: stale entry in errors/index.json — its category ("${entry.category}") is core-owned but this code no longer exists in the registry`
+                )
             }
         }
         expect(stale).toEqual([])
@@ -109,5 +121,33 @@ describe("generated error docs match committed output (docs-drift check)", () =>
             }
         }
         expect(stray).toEqual([])
+    })
+})
+
+describe("regenerating is stable", () => {
+    it("leaves a generated index.json byte-identical, with other packages' entries in place", () => {
+        scratchDir = mkdtempSync(path.join(tmpdir(), "catalyst-core-docs-order-"))
+        generateDocs(scratchDir)
+        const indexPath = path.join(scratchDir, "index.json")
+        // Another package's entry in the middle of the file, as create-catalyst-app's generator leaves it.
+        const entries = Object.entries(JSON.parse(readFileSync(indexPath, "utf8")))
+        entries.splice(3, 0, [
+            "OTHER-001",
+            { category: "OTHER", message: "m", details: "d", suggestedAction: "a", docUrl: "u" },
+        ])
+        const withForeign = `${JSON.stringify(Object.fromEntries(entries), null, 4)}\n`
+        writeFileSync(indexPath, withForeign)
+
+        generateDocs(scratchDir)
+
+        expect(readFileSync(indexPath, "utf8")).toBe(withForeign)
+    })
+
+    it("regenerating the committed errors/ changes nothing", () => {
+        scratchDir = mkdtempSync(path.join(tmpdir(), "catalyst-core-docs-order-"))
+        const committed = readFileSync(path.join(COMMITTED_ERRORS_DIR, "index.json"), "utf8")
+        writeFileSync(path.join(scratchDir, "index.json"), committed)
+        generateDocs(scratchDir)
+        expect(readFileSync(path.join(scratchDir, "index.json"), "utf8")).toBe(committed)
     })
 })

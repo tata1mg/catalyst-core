@@ -54,6 +54,26 @@ function readExistingIndex(indexPath) {
     }
 }
 
+// Keys stay where they already are, so regenerating changes only the entries
+// that changed. Deleting this package's keys and adding them back moved them
+// to the end, and each of the two generators that share index.json then
+// reordered the other's entries on every run. A new code goes after the last
+// entry of its category.
+function mergeIndex(existing, owned, ownedCategories) {
+    const entries = Object.entries(existing)
+        .filter(([code, entry]) => !ownedCategories.has(entry.category) || owned[code])
+        .map(([code, entry]) => [code, owned[code] || entry])
+    for (const [code, entry] of Object.entries(owned)) {
+        if (entries.some(([existingCode]) => existingCode === code)) continue
+        let last = -1
+        entries.forEach(([, other], i) => {
+            if (other.category === entry.category) last = i
+        })
+        entries.splice(last === -1 ? entries.length : last + 1, 0, [code, entry])
+    }
+    return Object.fromEntries(entries)
+}
+
 /**
  * Regenerate errors/**\/*.md + errors/index.json from ERROR_DEFINITIONS.
  *
@@ -68,10 +88,7 @@ export function generateDocs(errorsDir = DEFAULT_ERRORS_DIR) {
     clearGeneratedCategoryDirs(errorsDir)
 
     const ownedCategories = new Set(Object.values(ERROR_DEFINITIONS).map((d) => d.category))
-    const index = readExistingIndex(indexPath)
-    for (const code of Object.keys(index)) {
-        if (ownedCategories.has(index[code].category)) delete index[code]
-    }
+    const owned = {}
 
     for (const [code, def] of Object.entries(ERROR_DEFINITIONS)) {
         const dir = path.join(errorsDir, def.category)
@@ -79,7 +96,7 @@ export function generateDocs(errorsDir = DEFAULT_ERRORS_DIR) {
         const filePath = path.join(dir, `${code}.md`)
         writeFileSync(filePath, renderMarkdown(code, def))
 
-        index[code] = {
+        owned[code] = {
             category: def.category,
             message: def.defaultMessage,
             details: def.defaultDetails,
@@ -88,8 +105,9 @@ export function generateDocs(errorsDir = DEFAULT_ERRORS_DIR) {
         }
     }
 
+    const index = mergeIndex(readExistingIndex(indexPath), owned, ownedCategories)
     mkdirSync(errorsDir, { recursive: true })
-    writeFileSync(indexPath, JSON.stringify(index, null, 4))
+    writeFileSync(indexPath, `${JSON.stringify(index, null, 4)}\n`)
 
     return { count: Object.keys(ERROR_DEFINITIONS).length, errorsDir }
 }
