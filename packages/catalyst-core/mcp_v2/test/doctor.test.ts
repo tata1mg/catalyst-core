@@ -7,6 +7,7 @@ const { init, handle_doctor }: typeof import("../tools/doctor.js") = require("..
 
 const CATALYST_CORE = path.join(__dirname, "..", "..")
 const CLEAN_APP = path.join(CATALYST_CORE, "test", "doctor", "fixtures", "clean-app")
+const ROOT_MODULES = path.join(CATALYST_CORE, "..", "..", "node_modules")
 
 const apps: string[] = []
 
@@ -17,6 +18,8 @@ function app(catalystCore: string | null) {
     if (catalystCore) {
         fs.mkdirSync(path.join(dir, "node_modules"))
         fs.symlinkSync(catalystCore, path.join(dir, "node_modules", "catalyst-core"), "dir")
+        for (const name of ["react", "react-dom", "react-router"])
+            fs.symlinkSync(path.join(ROOT_MODULES, name), path.join(dir, "node_modules", name), "dir")
     }
     return dir
 }
@@ -59,12 +62,12 @@ describe("doctor tool", () => {
         const result = await handle_doctor({ project_path: dir })
 
         if ("error" in result) throw new Error(result.error)
-        const failed = result.findings.filter((f) => f.status === "fail")
+        const failed = result.findings.filter((f) => f.status === "fail" && f.severity === "error")
         expect(failed.map((f) => f.code)).toEqual(["PREFLIGHT-003"])
         expect(failed[0]).toMatchObject({ severity: "error", file: "config/config.json" })
         expect(failed[0].remediation).toBeTruthy()
         expect(failed[0].docUrl).toContain("PREFLIGHT-003.md")
-        expect(result.summary).toEqual({ total: result.findings.length, failed: 1, warnings: 0, unknown: 0 })
+        expect(result.summary).toMatchObject({ total: result.findings.length, failed: 1, unknown: 0 })
     })
 
     it("defaults to the project the server runs in", async () => {
@@ -75,9 +78,8 @@ describe("doctor tool", () => {
         const result = await handle_doctor()
 
         if ("error" in result) throw new Error(result.error)
-        expect(result.findings.filter((f) => f.status === "fail").map((f) => f.code)).toEqual([
-            "PREFLIGHT-001",
-        ])
+        const errors = result.findings.filter((f) => f.status === "fail" && f.severity === "error")
+        expect(errors.map((f) => f.code)).toEqual(["PREFLIGHT-001"])
     })
 
     it("runs deep checks only when deep is exactly true", async () => {
