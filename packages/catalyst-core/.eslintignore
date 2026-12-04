@@ -1,5 +1,6 @@
 **/node_modules
 dist
+test/doctor/fixtures
 loadable-stats.json
 
 # TypeScript sources. The eslint config parses with @babel/eslint-parser, which

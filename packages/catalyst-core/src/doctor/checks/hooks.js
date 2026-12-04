@@ -265,7 +265,7 @@ function classify(node, ctx, depth = 0) {
         case "BooleanLiteral":
             return { kind: node.value ? "truthy" : "falsy" }
         case "BigIntLiteral":
-            return { kind: BigInt(node.value) ? "truthy" : "falsy" }
+            return { kind: Number(node.value) ? "truthy" : "falsy" }
         case "NullLiteral":
             return { kind: "falsy" }
         case "TemplateLiteral":
