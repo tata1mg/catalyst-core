@@ -9,7 +9,7 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 const TIMEOUT_MS = 60_000
 
 /** Load the hook files in a child process and return {id: {kind} | {error}}. */
-function loadInChild(root, hooks) {
+export function loadInChild(root, hooks, timeoutMs = TIMEOUT_MS) {
     return new Promise((resolve, reject) => {
         const child = spawn(
             process.execPath,
@@ -23,7 +23,9 @@ function loadInChild(root, hooks) {
                 cwd: path.join(here, "../../.."),
                 env: { ...process.env, src_path: root, PWD: root, NODE_ENV: "development", filterKeys: "[]" },
                 stdio: ["ignore", "ignore", "pipe", "ipc"],
-                timeout: TIMEOUT_MS,
+                timeout: timeoutMs,
+                // An app that handles SIGTERM would outlive the default kill.
+                killSignal: "SIGKILL",
             }
         )
         let stderr = ""
@@ -34,7 +36,8 @@ function loadInChild(root, hooks) {
         child.on("close", (code, signal) => {
             if (results) return resolve(results)
             const why = signal ? `was stopped by ${signal}` : `exited with code ${code}`
-            reject(new Error(`loading the hook files ${why}: ${stderr.trim().split("\n").pop() ?? ""}`))
+            const lastLine = stderr.trim().split("\n").pop()
+            reject(new Error(`loading the hook files ${why}${lastLine ? `: ${lastLine}` : ""}`))
         })
     })
 }

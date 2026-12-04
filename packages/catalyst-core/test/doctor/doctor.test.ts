@@ -5,6 +5,8 @@ import path from "path"
 import { fileURLToPath } from "url"
 import { runDoctor } from "../../src/doctor/index.js"
 import { doctorReport } from "../../src/doctor/render.js"
+import { HOOKS, resolveHookFile } from "../../src/doctor/checks/hooks.js"
+import { loadInChild } from "../../src/doctor/checks/hooksDeep.js"
 
 const CLEAN_APP = fileURLToPath(new URL("./fixtures/clean-app", import.meta.url))
 const ROOT_MODULES = fileURLToPath(new URL("../../../../node_modules", import.meta.url))
@@ -508,6 +510,30 @@ describe("catalyst doctor --deep", () => {
         const { findings } = await runDoctor(loadableApp(brokenImport), { deep: true })
 
         expect(failingCodes(findings)).toEqual(["PREFLIGHT-019"])
+    }, 30_000)
+
+    it("stops a hook file that ignores SIGTERM and never finishes loading", async () => {
+        const stuck: Fault = {
+            id: "stuck",
+            what: "server/index.js handles SIGTERM and never settles",
+            expect: [],
+            apply: (app) =>
+                app.write(
+                    "server/index.js",
+                    `process.on("SIGTERM", () => {})\nsetInterval(() => {}, 1000)\nawait new Promise(() => {})\nexport const preServerInit = () => {}\n`
+                ),
+        }
+        const dir = loadableApp(stuck)
+        const hook = HOOKS.find((h) => h.id === "hook-preServerInit")!
+        const file = resolveHookFile(dir, hook)
+
+        await expect(
+            loadInChild(
+                dir,
+                [{ id: hook.id, file, exportName: hook.exportName, loadedBy: hook.loadedBy }],
+                1000
+            )
+        ).rejects.toThrow(/stopped by SIGKILL$/)
     }, 30_000)
 })
 
