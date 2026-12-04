@@ -1,0 +1,34 @@
+packages/catalyst-core/src/doctor/checks/hooksDeep.js
+  s_4cb72d4aa3c1da::t_0aa36ebdfab30a 1-69
+  s_4cb72d4aa3c1da::t_0b0ee215a305c7 70-71
+packages/catalyst-core/src/doctor/hooksChild.js
+  s_4cb72d4aa3c1da::t_d0266bffd5028f 1-62
+packages/catalyst-core/bin/catalyst.js
+  s_4cb72d4aa3c1da::t_a42f2ddabe4d82 86-88
+packages/catalyst-core/src/doctor/checks/index.js
+  s_4cb72d4aa3c1da::t_241c08b138738f 7,106
+packages/catalyst-core/src/doctor/finding.js
+  s_4cb72d4aa3c1da::t_52946595284101 42
+packages/catalyst-core/src/doctor/index.js
+  s_4cb72d4aa3c1da::t_e69433c5d272eb 13-16
+packages/catalyst-core/src/scripts/doctor.js
+  s_4cb72d4aa3c1da::t_abb1498124ad4b 4-7
+packages/catalyst-core/test/doctor/doctor.test.ts
+  s_4cb72d4aa3c1da::t_ea40fc2c2dcb8e 2,10,359-388
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "42232fc548f070ccc1a5b8599743a8f15c159fc8",
+  "prompts": {},
+  "sessions": {
+    "s_4cb72d4aa3c1da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b733a506-f7d4-4e26-b60f-15a6f80f303e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}
