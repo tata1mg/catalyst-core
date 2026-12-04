@@ -1,0 +1,21 @@
+.npmrc
+  s_3a28c197439268::t_1445b0d7360cb1 2
+packages/create-catalyst-app/.npmrc
+  s_3a28c197439268::t_1445b0d7360cb1 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "371fc1b82ecad06678b602ec8faa8121ad203b8b",
+  "prompts": {},
+  "sessions": {
+    "s_3a28c197439268": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "229eb7dd-9103-47ed-a974-b8263a5aab18",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
