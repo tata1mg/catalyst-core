@@ -71,6 +71,7 @@ export function watch(
     // Launched: servers already running belong to someone else.
     const ignored = new Set(command ? readServers(appRoot).map((record) => record.pid) : [])
     let lastId = null
+    let stopping = false
     let finish
     const exited = new Promise((resolve) => (finish = resolve))
 
@@ -101,7 +102,8 @@ export function watch(
                 },
                 onClose() {
                     sessions.delete(record.pid)
-                    note(`Server ${record.pid} stopped.${command ? "" : " Waiting for the next one."}`)
+                    if (!stopping)
+                        note(`Server ${record.pid} stopped.${command ? "" : " Waiting for the next one."}`)
                 },
             })
             if (!session) return
@@ -129,6 +131,7 @@ export function watch(
 
     const timer = setInterval(poll, POLL_MS)
     function stop(code) {
+        stopping = true
         clearInterval(timer)
         for (const session of sessions.values()) session.close()
         finish(code)

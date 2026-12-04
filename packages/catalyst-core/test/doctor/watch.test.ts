@@ -147,3 +147,12 @@ it("prints a runtime error the way the server's terminal does, and shortens a re
     expect(text).toContain("at src/pages/Boom.jsx:12:5")
     expect(text).toMatch(/Same error again {2}GET \/boom · render\n$/)
 })
+
+it("says nothing about the server when the watch itself stops", async () => {
+    await startServer()
+    const watcher = startWatch()
+    await until(() => watcher.out.stderr.includes("Attached"))
+    watchers.pop()!.stop()
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(watcher.out.stderr).not.toContain("stopped")
+})
