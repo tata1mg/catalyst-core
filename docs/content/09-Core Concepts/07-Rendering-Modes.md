@@ -1,5 +1,6 @@
 ---
 title: Rendering Modes
+description: "Choose per route between streaming SSR, partial prerendering (PPR) with a cached shell, and a static full-page cache, and what each mode may depend on."
 slug: rendering-modes
 id: rendering-modes
 ---
