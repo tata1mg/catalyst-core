@@ -699,6 +699,27 @@
         "suggestedAction": "Check that the model is compatible with this browser/device, or use useCloudAI/useNativeAI instead.",
         "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/AI/AI-009.md"
     },
+    "AUDIT-001": {
+        "category": "AUDIT",
+        "message": "A route's page defines fetchers or metadata that Catalyst never calls",
+        "details": "Catalyst calls a page's serverFetcher and clientFetcher only after it calls load() on the route's component (or Component). split() gives a page load(). A page imported directly has no load(), and Catalyst never loads an element, so either page renders without its data. Catalyst reads setMetaData only from component, so a page passed as Component or element gets no meta tags.",
+        "suggestedAction": "Create the page with split(() => import(\"...\")) and pass it as the route's component.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/AUDIT/AUDIT-001.md"
+    },
+    "AUDIT-002": {
+        "category": "AUDIT",
+        "message": "A child route's absolute path is not under its parent's path",
+        "details": "React Router requires an absolute child path to start with the full path of its parent routes. It checks every route each time it matches a URL, and Catalyst matches on every server request, so every page fails, not just this route.",
+        "suggestedAction": "Write the child path relative to its parent (\"settings\", not \"/settings\"), or start it with the parent's full path.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/AUDIT/AUDIT-002.md"
+    },
+    "AUDIT-003": {
+        "category": "AUDIT",
+        "message": "A serverFetcher calls a URLSearchParams method on searchParams, which is a plain object on the server",
+        "details": "On the server Catalyst passes Express's req.query as searchParams: a plain object with no get(), has() or getAll(). The call throws a TypeError, so the route's server-side data is always an error. In the browser clientFetcher gets a URLSearchParams, which is why the same code works there.",
+        "suggestedAction": "In serverFetcher read the value as searchParams.name or searchParams[\"name\"]. Keep searchParams.get() for clientFetcher.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/AUDIT/AUDIT-003.md"
+    },
     "RUNTIME-WEB-001": {
         "category": "RUNTIME-WEB",
         "message": "Rendering failed on the server",

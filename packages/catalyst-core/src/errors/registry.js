@@ -112,6 +112,10 @@ export const ERROR_CODES = {
     AI_NATIVE_CALLBACK_ERROR: "AI-007",
     AI_WEB_WORKER_UNAVAILABLE: "AI-008",
     AI_WEB_WORKER_CRASHED: "AI-009",
+
+    AUDIT_ROUTE_FETCHERS_UNREACHABLE: "AUDIT-001",
+    AUDIT_CHILD_PATH_OUTSIDE_PARENT: "AUDIT-002",
+    AUDIT_SERVER_SEARCH_PARAMS_METHOD: "AUDIT-003",
 }
 
 // One entry per catalyst-owned code. Foreign/wrapped errors (see wrapForeignError)
@@ -834,6 +838,32 @@ export const ERROR_DEFINITIONS = {
             "The in-browser AI worker threw during model load or generation (e.g. all device backends failed, or an uncaught exception). See the cause above for the worker's reported message.",
         suggestedAction:
             "Check that the model is compatible with this browser/device, or use useCloudAI/useNativeAI instead.",
+    },
+
+    [ERROR_CODES.AUDIT_ROUTE_FETCHERS_UNREACHABLE]: {
+        category: "AUDIT",
+        defaultMessage: "A route's page defines fetchers or metadata that Catalyst never calls",
+        defaultDetails:
+            "Catalyst calls a page's serverFetcher and clientFetcher only after it calls load() on the route's component (or Component). split() gives a page load(). A page imported directly has no load(), and Catalyst never loads an element, so either page renders without its data. Catalyst reads setMetaData only from component, so a page passed as Component or element gets no meta tags.",
+        suggestedAction:
+            'Create the page with split(() => import("...")) and pass it as the route\'s component.',
+    },
+    [ERROR_CODES.AUDIT_CHILD_PATH_OUTSIDE_PARENT]: {
+        category: "AUDIT",
+        defaultMessage: "A child route's absolute path is not under its parent's path",
+        defaultDetails:
+            "React Router requires an absolute child path to start with the full path of its parent routes. It checks every route each time it matches a URL, and Catalyst matches on every server request, so every page fails, not just this route.",
+        suggestedAction:
+            'Write the child path relative to its parent ("settings", not "/settings"), or start it with the parent\'s full path.',
+    },
+    [ERROR_CODES.AUDIT_SERVER_SEARCH_PARAMS_METHOD]: {
+        category: "AUDIT",
+        defaultMessage:
+            "A serverFetcher calls a URLSearchParams method on searchParams, which is a plain object on the server",
+        defaultDetails:
+            "On the server Catalyst passes Express's req.query as searchParams: a plain object with no get(), has() or getAll(). The call throws a TypeError, so the route's server-side data is always an error. In the browser clientFetcher gets a URLSearchParams, which is why the same code works there.",
+        suggestedAction:
+            'In serverFetcher read the value as searchParams.name or searchParams["name"]. Keep searchParams.get() for clientFetcher.',
     },
 
     [ERROR_CODES.RUNTIME_WEB_RENDER_FAILED]: {

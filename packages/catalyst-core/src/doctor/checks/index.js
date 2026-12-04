@@ -7,6 +7,7 @@ import { HOOK_CHECKS } from "./hooks.js"
 import { HOOKS_DEEP } from "./hooksDeep.js"
 import { DEPENDENCY_CHECKS } from "./deps.js"
 import { CONFIG_CHECKS } from "./config.js"
+import { AUDIT_CHECK } from "./audit.js"
 
 const CONFIG = "config/config.json"
 const PACKAGE = "package.json"
@@ -137,4 +138,5 @@ export const CHECKS = [
     HOOKS_DEEP,
     ...DEPENDENCY_CHECKS,
     ...CONFIG_CHECKS,
+    AUDIT_CHECK,
 ]

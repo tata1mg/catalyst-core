@@ -7,6 +7,7 @@ import { buildNativeScenarios } from "./build-native.js"
 import { mappingScenarios } from "./mapping.js"
 import { clientScenarios } from "./client.js"
 import { aiScenarios } from "./ai.js"
+import { auditScenarios } from "./audit.js"
 
 export const scenarios = [
     ...preflightScenarios,
@@ -18,6 +19,7 @@ export const scenarios = [
     ...mappingScenarios,
     ...clientScenarios,
     ...aiScenarios,
+    ...auditScenarios,
 ]
 
 export const LEDGER = {
