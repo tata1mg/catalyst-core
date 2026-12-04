@@ -28,7 +28,7 @@ function fakeCatalystCore(exports: Record<string, string>) {
         name: "catalyst-core",
         version: "0.3.0",
         type: "module",
-        exports: { "./package.json": "./package.json", ...exports },
+        exports,
     }
     fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify(pkg))
     return dir
@@ -95,18 +95,32 @@ describe("doctor tool", () => {
         expect(await deepOf({ deep: true })).toBe(true)
     })
 
-    it("asks for an upgrade when the app's catalyst-core predates doctor", async () => {
-        const old = fakeCatalystCore({})
+    const PACKAGE_JSON = { "./package.json": "./package.json" }
+    it.each<{ what: string; exports: Record<string, string>; says: RegExp }>([
+        {
+            what: "predates doctor",
+            exports: PACKAGE_JSON,
+            says: /^catalyst-core 0\.3\.0 in .* predates catalyst doctor/,
+        },
+        {
+            what: "predates doctor and hides package.json",
+            exports: { ".": "./index.js" },
+            says: /^catalyst-core in .* predates catalyst doctor/,
+        },
+        {
+            what: "exports doctor but is unbuilt",
+            exports: { ...PACKAGE_JSON, "./doctor": "./dist/doctor/index.js" },
+            says: /^catalyst-core 0\.3\.0 in .* build is missing/,
+        },
+    ])("tells the developer what to do when catalyst-core $what", async ({ exports, says }) => {
+        const result = await handle_doctor({ project_path: app(fakeCatalystCore(exports)) })
 
-        const result = await handle_doctor({ project_path: app(old) })
-
-        expect(result).toEqual({ error: expect.stringContaining("catalyst-core 0.3.0") })
-        expect("error" in result && result.error).toContain("predates catalyst doctor")
+        expect(result).toEqual({ error: expect.stringMatching(says) })
     })
 
     it("asks for npm install when catalyst-core is missing", async () => {
         const result = await handle_doctor({ project_path: app(null) })
 
-        expect("error" in result && result.error).toContain("not installed")
+        expect(result).toEqual({ error: expect.stringContaining("not installed") })
     })
 })
