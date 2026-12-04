@@ -62,6 +62,24 @@ const FetcherErrorLoadable = loadable({
     }),
 })
 
+const FetcherThrowLoadable = loadable({
+    default: Object.assign(() => <p>fetcher threw</p>, {
+        serverFetcher: async () => {
+            throw new Error("fetcher threw")
+        },
+    }),
+})
+
+const FetcherNotFoundLoadable = loadable({
+    default: Object.assign(() => <p>fetcher not found</p>, {
+        serverFetcher: async () => {
+            const e = new Error("fetcher not found")
+            e.status_code = 404
+            throw e
+        },
+    }),
+})
+
 // A component that throws while rendering -- the most common dev-time
 // failure. The handler must report it once and answer with a 500, not
 // re-render it from every fallback and leave the request open.
@@ -74,6 +92,8 @@ const routes = [
     { path: "/render-error", component: RenderErrorPage },
     { path: "/widget", component: WidgetPage },
     { path: "/fetcher-error", component: FetcherErrorLoadable },
+    { path: "/fetcher-throw", component: FetcherThrowLoadable },
+    { path: "/fetcher-not-found", component: FetcherNotFoundLoadable },
     { path: "*", component: NotFoundPage },
 ]
 

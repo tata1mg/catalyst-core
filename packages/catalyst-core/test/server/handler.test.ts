@@ -138,6 +138,42 @@ describe("SSR handler", () => {
         expect(res.getHtml()).toContain("<html")
     })
 
+    it.each([
+        { url: "/fetcher-throw", message: "fetcher threw", statusCode: undefined, logged: true },
+        { url: "/fetcher-error", message: "fetcher exploded", statusCode: 503, logged: true },
+        { url: "/fetcher-not-found", message: "fetcher not found", statusCode: 404, logged: false },
+    ])(
+        "serverFetcher throw on $url keeps its status, RUNTIME-WEB-002 logged: $logged",
+        async ({ url, message, statusCode, logged }) => {
+            const onFetcherError = vi.fn()
+            vi.doMock("@catalyst/template/server/index.js", () => ({
+                onRouteMatch: undefined,
+                onFetcherSuccess: undefined,
+                onFetcherError,
+                onAppServerSideSuccess: undefined,
+                onAppServerSideError: undefined,
+                onRenderError: undefined,
+                onRequestError: undefined,
+            }))
+            try {
+                const { default: handler } = await import("../../src/server/renderer/handler.jsx")
+                const { req, res } = makeReqRes(url)
+
+                await handler(req, res)
+                await res.waitForEnd()
+
+                expect(res.status).toHaveBeenCalledWith(statusCode ?? 404)
+                const output = (console.error as any).mock.calls.flat().join("\n")
+                expect(output.includes("[RUNTIME-WEB-002]")).toBe(logged)
+                const { error } = onFetcherError.mock.calls[0][0]
+                expect(error.message).toBe(message)
+                expect(error.status_code).toBe(statusCode)
+            } finally {
+                vi.doUnmock("@catalyst/template/server/index.js")
+            }
+        }
+    )
+
     it("propagates a throwing App.serverSideFunction: logs SERVER_SIDE_FUNCTION, still responds", async () => {
         const AppModule = await import(
             "../server/fixtures/template/src/js/containers/App/index.jsx"
