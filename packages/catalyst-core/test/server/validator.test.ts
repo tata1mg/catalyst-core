@@ -138,11 +138,15 @@ describe("validateCustomDocument with a class", () => {
                 return null
             }
         }
-        expect(validateCustomDocument(Document)?.code).toBe(ERROR_CODES.PREFLIGHT_CUSTOM_DOCUMENT_NOT_FUNCTION)
+        expect(validateCustomDocument(Document)?.code).toBe(
+            ERROR_CODES.PREFLIGHT_CUSTOM_DOCUMENT_NOT_FUNCTION
+        )
     })
     it("PREFLIGHT-021 for a plain class", () => {
         class Document {}
-        expect(validateCustomDocument(Document)?.code).toBe(ERROR_CODES.PREFLIGHT_CUSTOM_DOCUMENT_NOT_FUNCTION)
+        expect(validateCustomDocument(Document)?.code).toBe(
+            ERROR_CODES.PREFLIGHT_CUSTOM_DOCUMENT_NOT_FUNCTION
+        )
     })
     it("returns null for a function component", () => {
         function Document() {
