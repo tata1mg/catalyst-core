@@ -1,0 +1,19 @@
+packages/catalyst-core/src/doctor/watch.js
+  s_4cb72d4aa3c1da::t_e76bad7ae07ffa 139-143
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d785a1e50a789bb8d3de9c81ce2ed71b3416b12b",
+  "prompts": {},
+  "sessions": {
+    "s_4cb72d4aa3c1da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b733a506-f7d4-4e26-b60f-15a6f80f303e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}
