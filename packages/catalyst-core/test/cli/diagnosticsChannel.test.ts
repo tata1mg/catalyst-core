@@ -1,4 +1,4 @@
-import { spawn, spawnSync } from "child_process"
+import { spawn, spawnSync, type ChildProcess } from "child_process"
 import { existsSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from "fs"
 import { createRequire } from "module"
 import { tmpdir } from "os"
@@ -14,14 +14,23 @@ const { createChannel, connect, readServers }: any = load(modulePath)
 
 let app: string
 let channels: any[]
+let children: ChildProcess[]
 
 beforeEach(() => {
     app = realpathSync(mkdtempSync(path.join(tmpdir(), "catalyst-channel-")))
     channels = []
+    children = []
 })
 
-afterEach(() => {
+afterEach(async () => {
     for (const channel of channels) channel.close()
+    // SIGTERM, so a server a failed test left running removes its socket folder too.
+    for (const child of children) {
+        if (child.exitCode !== null || child.signalCode !== null) continue
+        const exit = new Promise((resolve) => child.once("exit", resolve))
+        child.kill("SIGTERM")
+        await exit
+    }
     rmSync(app, { recursive: true, force: true })
 })
 
@@ -220,10 +229,12 @@ describe("a slow client", () => {
 describe("a server process", () => {
     // install() is per process and hooks exit and signals, so it runs in a child.
     function startServer(script: string, env: Record<string, string> = {}) {
-        return spawn(process.execPath, ["-e", script], {
+        const child = spawn(process.execPath, ["-e", script], {
             env: { ...process.env, CATALYST_DIAGNOSTICS: "", APP_ROOT: app, MODULE: modulePath, ...env },
             stdio: ["ignore", "pipe", "pipe"],
         })
+        children.push(child)
+        return child
     }
     const SERVE = `
         const channel = require(process.env.MODULE).install(process.env.APP_ROOT)
