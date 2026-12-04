@@ -28,9 +28,14 @@ const renderError = (e: any) => {
     return formatError(e, outputMode, debugEnv)
 }
 
-const handleError = (e: any) => {
-    console.log(renderError(e))
+// Every in-server report also goes to the diagnostics channel when the server
+// opened one (cli/diagnosticsChannel.js).
+const logError = (e: any, log: (text: string) => void) => {
+    ;(globalThis as any).__catalystDiagnostics?.emit(e, { scope: "server" })
+    log(renderError(e))
 }
+
+const handleError = (e: any) => logError(e, console.log)
 
 const validatePreInitServer = (fn: any) => {
     if (!fn) return createError(ERROR_CODES.PREFLIGHT_PRE_SERVER_INIT_MISSING)
@@ -132,8 +137,7 @@ const safeCall = async (fn, ...args) => {
     try {
         return await fn(...args)
     } catch (e) {
-        const wrapped = createError(ERROR_CODES.PROCESS_USER_HOOK_FAILED, { cause: e })
-        console.error(renderError(wrapped))
+        logError(createError(ERROR_CODES.PROCESS_USER_HOOK_FAILED, { cause: e }), console.error)
     }
 }
 
@@ -152,7 +156,7 @@ const safeCallNamed = async (hookName, fn, ...args) => {
             details: `The "${hookName}" hook threw. See the cause below.`,
             cause: e,
         })
-        console.error(renderError(wrapped))
+        logError(wrapped, console.error)
     }
 }
 

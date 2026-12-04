@@ -13,7 +13,7 @@ import { validateMiddleware, handleError, safeCall } from "./utils/validator.js"
 import { botDetectionMiddleware } from "./utils/botDetectionMiddleware.js"
 import { cspNonceMiddleware } from "./utils/cspNonce.js"
 import { cjsRequire } from "./utils/cjsRequire.js"
-import { ERROR_CODES, getDocUrl } from "../errors/index.js"
+import { createError, ERROR_CODES, getDocUrl } from "../errors/index.js"
 
 const { header, row, glyph, t, GUTTER, duration } = cjsRequire("../../cli/theme.js")
 const { diagnostic, runtimeFailure } = cjsRequire("../../cli/diagnostic.js")
@@ -50,6 +50,7 @@ function reportRuntimeError({ error, code, docs, scope }: any) {
             // A stack we cannot map is still worth printing as-is.
         }
     }
+    ;(globalThis as any).__catalystDiagnostics?.emit(createError(code, { cause: error }), { scope })
     const fingerprint = `${code}|${error?.message ?? String(error)}|${String(error?.stack || "").split("\n")[1] || ""}`
     if (fingerprint === lastReport && outputMode === "default") {
         process.stderr.write(`${GUTTER}${t.bad(glyph.fail)} ${t.dim(`Same error again${scope ? `  ${scope}` : ""}`)}\n`)
@@ -423,6 +424,7 @@ async function createServer() {
 
     const server = app.listen({ port, host }, () => {
         server.removeListener("error", onListenError)
+        ;(globalThis as any).__catalystDiagnostics?.serverListening(server.address()?.port)
         const { NODE_SERVER_HOSTNAME, NODE_SERVER_PORT } = process.env
 
         const isDev = process.env.NODE_ENV === "development"
