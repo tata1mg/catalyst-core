@@ -3,6 +3,7 @@ import path from "path"
 import { validateConfigFile, validatePackageJson, validateModuleAlias } from "../../server/utils/validator.js"
 import { createError, ERROR_CODES } from "../../errors/index.js"
 import { passed, failed, skipped } from "../finding.js"
+import { HOOK_CHECKS } from "./hooks.js"
 
 const CONFIG = "config/config.json"
 const PACKAGE = "package.json"
@@ -100,4 +101,5 @@ export const CHECKS = [
             ]
         },
     },
+    ...HOOK_CHECKS,
 ]

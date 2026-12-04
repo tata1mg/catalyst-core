@@ -31,15 +31,253 @@ const FAULTS: Fault[] = [
         apply: (app) => app.write("config/config.json", '{ "NODE_SERVER_PORT": 3005,, }'),
     },
     {
+        id: "F07",
+        what: "getRoutes = [] (not a function)",
+        expect: ["PREFLIGHT-019"],
+        apply: (app) =>
+            app.write(
+                "src/js/routes/utils.js",
+                `import routes from "./index.js"\nexport const preparedRoutes = () => []\nexport const getRoutes = []\n`
+            ),
+    },
+    {
+        id: "F08",
+        what: "getRoutes export removed",
+        expect: ["PREFLIGHT-018"],
+        apply: (app) =>
+            app.write(
+                "src/js/routes/utils.js",
+                `import routes from "./index.js"\nexport const preparedRoutes = () => []\n`
+            ),
+    },
+    {
+        id: "F09",
+        what: "server/server.js has no addMiddlewares export",
+        expect: ["PREFLIGHT-012"],
+        apply: (app) => app.write("server/server.js", `export function addMiddleware(app) {}\n`),
+    },
+    {
+        id: "F10",
+        what: "server/server.js deleted",
+        expect: ["PREFLIGHT-012"],
+        apply: (app) => app.rm("server/server.js"),
+    },
+    {
         id: "F11",
         what: "_moduleAliases has the restricted @catalyst-custom",
         expect: ["PREFLIGHT-008"],
         apply: (app) =>
             app.json("package.json", (pkg) => (pkg._moduleAliases["@catalyst-custom"] = "src/custom")),
     },
+    {
+        id: "F12",
+        what: "preServerInit = 123",
+        expect: ["PREFLIGHT-011"],
+        apply: (app) => app.write("server/index.js", `export const preServerInit = 123\n`),
+    },
+    {
+        id: "F13",
+        what: "store default export = 123",
+        expect: ["PREFLIGHT-017"],
+        apply: (app) => app.write("src/js/store/index.js", `export default 123\n`),
+    },
+    {
+        id: "F14",
+        what: "server/document.js default = 123",
+        expect: ["PREFLIGHT-021"],
+        apply: (app) => app.write("server/document.js", `export default 123\n`),
+    },
+    {
+        id: "F16",
+        what: "server/document.js deleted (every GET 500s)",
+        expect: ["PREFLIGHT-020"],
+        apply: (app) => app.rm("server/document.js"),
+    },
+    {
+        id: "F17",
+        what: "server/document.js default = class component (the handler calls it as a function)",
+        expect: ["PREFLIGHT-021"],
+        apply: (app) => app.write("server/document.js", CLASS_DOCUMENT),
+    },
 ]
 
+const CLASS_DOCUMENT = `import React from "react"
+class Document extends React.Component { render() { return <html><body /></html> } }
+export default Document
+`
+
 const fault = (id: string) => FAULTS.find((f) => f.id === id)!
+
+const ROUTES_HEAD = `import routes from "./index.js"\n`
+const IMPL = `${ROUTES_HEAD}export const getRoutes = () => routes\n`
+
+// Export shapes that are hard to read without running the file, with what the
+// real loader sees (expect) and whether the static check can tell (staticKnows).
+// From the prototype's q1-edges run, except E09: a class document is
+// PREFLIGHT-021 because the handler calls it as a function.
+type Edge = Fault & { hook: string; staticKnows: boolean; loads?: false }
+const EDGES: Edge[] = [
+    {
+        id: "E01",
+        what: "imported binding re-exported",
+        hook: "hook-getRoutes",
+        expect: [],
+        staticKnows: true,
+        apply: (app) => {
+            app.write("src/js/routes/impl.js", IMPL)
+            app.write(
+                "src/js/routes/utils.js",
+                `import { getRoutes as g } from "./impl.js"\nexport const preparedRoutes = () => []\nexport const getRoutes = g\n`
+            )
+        },
+    },
+    {
+        id: "E02",
+        what: "export {x} from a relative file",
+        hook: "hook-getRoutes",
+        expect: [],
+        staticKnows: true,
+        apply: (app) => {
+            app.write("src/js/routes/impl.js", IMPL)
+            app.write(
+                "src/js/routes/utils.js",
+                `export const preparedRoutes = () => []\nexport { getRoutes } from "./impl.js"\n`
+            )
+        },
+    },
+    {
+        id: "E03",
+        what: "export * from a relative file",
+        hook: "hook-getRoutes",
+        expect: [],
+        staticKnows: true,
+        apply: (app) => {
+            app.write("src/js/routes/impl.js", IMPL)
+            app.write(
+                "src/js/routes/utils.js",
+                `export const preparedRoutes = () => []\nexport * from "./impl.js"\n`
+            )
+        },
+    },
+    {
+        id: "E04",
+        what: "routes/utils.ts with TS syntax",
+        hook: "hook-getRoutes",
+        expect: [],
+        staticKnows: true,
+        apply: (app) => {
+            app.rm("src/js/routes/utils.js")
+            app.write(
+                "src/js/routes/utils.ts",
+                `${ROUTES_HEAD}type R = { path: string }[]\nexport const preparedRoutes = (): R => []\nexport const getRoutes = (): R => routes as R\n`
+            )
+        },
+    },
+    {
+        id: "E05",
+        what: "getRoutes wrapped in a call",
+        hook: "hook-getRoutes",
+        expect: [],
+        staticKnows: false,
+        apply: (app) =>
+            app.write(
+                "src/js/routes/utils.js",
+                `${ROUTES_HEAD}const once = (f) => f\nexport const preparedRoutes = () => []\nexport const getRoutes = once(() => routes)\n`
+            ),
+    },
+    {
+        id: "E06",
+        what: "preServerInit inside export default {}",
+        hook: "hook-preServerInit",
+        expect: [],
+        staticKnows: true,
+        apply: (app) => app.write("server/index.js", `export default { preServerInit: () => {} }\n`),
+    },
+    {
+        id: "E07",
+        what: "CommonJS server/server.js",
+        hook: "hook-addMiddlewares",
+        expect: ["PREFLIGHT-012"],
+        staticKnows: true,
+        apply: (app) => app.write("server/server.js", `module.exports = { addMiddlewares(app) {} }\n`),
+    },
+    {
+        id: "E08",
+        what: "document = React.memo(Doc)",
+        hook: "hook-document",
+        expect: ["PREFLIGHT-021"],
+        staticKnows: false,
+        apply: (app) =>
+            app.write(
+                "server/document.js",
+                `import React from "react"\nfunction Document() { return <html><body /></html> }\nexport default React.memo(Document)\n`
+            ),
+    },
+    {
+        id: "E09",
+        what: "document is a class component",
+        hook: "hook-document",
+        expect: ["PREFLIGHT-021"],
+        staticKnows: true,
+        apply: (app) => app.write("server/document.js", CLASS_DOCUMENT),
+    },
+    {
+        id: "E10",
+        what: "store default = an imported function",
+        hook: "hook-store",
+        expect: [],
+        staticKnows: false,
+        apply: (app) =>
+            app.write(
+                "src/js/store/index.js",
+                `import { createStore } from "redux"\nexport default createStore\n`
+            ),
+    },
+    {
+        id: "E11",
+        what: "routes/utils.js syntax error",
+        hook: "hook-getRoutes",
+        expect: [],
+        staticKnows: false,
+        loads: false,
+        apply: (app) => app.write("src/js/routes/utils.js", `export const getRoutes = () => {\n`),
+    },
+    {
+        id: "E12",
+        what: "routes/utils.jsx",
+        hook: "hook-getRoutes",
+        expect: [],
+        staticKnows: true,
+        apply: (app) => {
+            app.rm("src/js/routes/utils.js")
+            app.write(
+                "src/js/routes/utils.jsx",
+                `${ROUTES_HEAD}export const preparedRoutes = () => []\nexport const getRoutes = () => routes\n`
+            )
+        },
+    },
+    {
+        id: "E13",
+        what: "conditional export",
+        hook: "hook-preServerInit",
+        expect: ["PREFLIGHT-011"],
+        staticKnows: false,
+        apply: (app) =>
+            app.write("server/index.js", `export const preServerInit = process.env.NOPE ? () => {} : 42\n`),
+    },
+    {
+        id: "E14",
+        what: "document wrapped in a HOC that returns a function",
+        hook: "hook-document",
+        expect: [],
+        staticKnows: false,
+        apply: (app) =>
+            app.write(
+                "server/document.js",
+                `const withX = (C) => (p) => <C {...p} />\nfunction Document() { return <html><body /></html> }\nexport default withX(Document)\n`
+            ),
+    },
+]
 
 const apps: string[] = []
 
@@ -98,6 +336,22 @@ describe("catalyst doctor faults", () => {
 
         expect(failingCodes(result.findings).sort()).toEqual(["PREFLIGHT-003", "PREFLIGHT-008"])
         expect(result.summary.failed).toBe(2)
+    })
+})
+
+describe("static hook check on hard export shapes", () => {
+    it.each(EDGES)("$id ($what)", async (edge) => {
+        const { findings } = await runDoctor(brokenApp(edge))
+        const hook = findings.find((f) => f.id === edge.hook)!
+
+        if (edge.staticKnows) {
+            expect(hook.status).toBe(edge.expect.length ? "fail" : "pass")
+            expect(failingCodes(findings)).toEqual(edge.expect)
+        } else {
+            expect(hook.status).toBe("unknown")
+            expect(hook.message).toContain("catalyst doctor --deep")
+            expect(failingCodes(findings)).toEqual([])
+        }
     })
 })
 
