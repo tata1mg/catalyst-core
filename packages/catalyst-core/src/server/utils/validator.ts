@@ -107,6 +107,10 @@ const validateGetRoutes = (fn: any) => {
 const validateCustomDocument = (fn: any) => {
     if (!fn) return createError(ERROR_CODES.PREFLIGHT_CUSTOM_DOCUMENT_MISSING)
     if (typeof fn !== "function") return createError(ERROR_CODES.PREFLIGHT_CUSTOM_DOCUMENT_NOT_FUNCTION)
+    if (fn.prototype?.isReactComponent || /^class\b/.test(Function.prototype.toString.call(fn)))
+        return createError(ERROR_CODES.PREFLIGHT_CUSTOM_DOCUMENT_NOT_FUNCTION, {
+            details: "document is a class component. Catalyst calls it as a function.",
+        })
     return null
 }
 
