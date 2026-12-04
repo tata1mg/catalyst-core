@@ -1,5 +1,14 @@
 import { spawn, spawnSync, type ChildProcess } from "child_process"
-import { existsSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from "fs"
+import {
+    existsSync,
+    mkdirSync,
+    mkdtempSync,
+    readdirSync,
+    readFileSync,
+    realpathSync,
+    rmSync,
+    writeFileSync,
+} from "fs"
 import { createRequire } from "module"
 import { tmpdir } from "os"
 import path from "path"
@@ -280,6 +289,40 @@ describe("a server process", () => {
         expect(readServers(app).map((record: any) => record.pid)).toEqual([next.pid])
         next.kill("SIGTERM")
         await exited(next)
+    })
+
+    it("never touches a file named by a record it did not write", async () => {
+        const precious = path.join(app, "precious.txt")
+        const lookalike = path.join(app, "catalyst-abcdef", "s")
+        mkdirSync(path.dirname(lookalike))
+        for (const file of [precious, lookalike]) writeFileSync(file, "keep")
+        mkdirSync(path.join(app, ".catalyst", "servers"), { recursive: true })
+        const forge = (pid: number, address: string) =>
+            writeFileSync(
+                path.join(app, ".catalyst", "servers", `${pid}.json`),
+                JSON.stringify({ protocol: 1, pid, address })
+            )
+        forge(1, precious)
+        forge(2, lookalike)
+
+        expect(readServers(app).map((record: any) => record.pid)).toEqual([2])
+        const server = startServer(SERVE)
+        await firstLine(server)
+        await new Promise((resolve) => setTimeout(resolve, 300))
+        expect(readFileSync(precious, "utf8")).toBe("keep")
+        expect(readFileSync(lookalike, "utf8")).toBe("keep")
+    })
+
+    it("stays open when the app handles a signal itself", async () => {
+        const server = startServer(`${SERVE}; process.on("SIGHUP", () => console.log("reloaded"))`)
+        await firstLine(server)
+        const reloaded = firstLine(server)
+        server.kill("SIGHUP")
+        expect(await reloaded).toBe("reloaded")
+
+        const session = await connect(readServers(app)[0])
+        expect((await session.request("info")).pid).toBe(server.pid)
+        session.close()
     })
 
     it("removes its record on SIGTERM and still dies by the signal", async () => {

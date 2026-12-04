@@ -54,16 +54,19 @@ function quietly(action) {
     }
 }
 
-/**
- * Remove a server's advertisement and its socket folder. rmdir, never a
- * recursive delete: the address comes from a file on disk.
- */
+// What socketAddress() makes. A record is a file in the app folder, which a
+// cloned repo could ship, so an address of any other shape is never used.
+const OWN_ADDRESS =
+    process.platform === "win32"
+        ? /^\\\\\.\\pipe\\catalyst-\d+-[0-9a-f]{12}$/
+        : /[/\\]catalyst-[A-Za-z0-9]{6}[/\\]s$/
+
+/** Remove a server's advertisement, and its socket and socket folder. */
 function removeServerFiles(record) {
     quietly(() => fs.unlinkSync(record.file))
-    if (process.platform === "win32" || !record.address) return
-    quietly(() => fs.unlinkSync(record.address))
-    const folder = path.dirname(record.address)
-    if (path.basename(folder).startsWith("catalyst-")) quietly(() => fs.rmdirSync(folder))
+    if (process.platform === "win32") return
+    quietly(() => fs.lstatSync(record.address).isSocket() && fs.unlinkSync(record.address))
+    quietly(() => fs.rmdirSync(path.dirname(record.address)))
 }
 
 function socketAddress(pid) {
@@ -361,11 +364,11 @@ function install(appRoot, env = process.env) {
     // what it would have done: re-raise it when no other handler wants it.
     for (const signal of ["SIGTERM", "SIGHUP"]) {
         const onSignal = () => {
+            // Another handler decides whether the process ends; "exit" cleans up if it does.
+            if (process.listenerCount(signal) > 1) return
             channel.close()
-            if (process.listenerCount(signal) === 1) {
-                process.removeListener(signal, onSignal)
-                process.kill(process.pid, signal)
-            }
+            process.removeListener(signal, onSignal)
+            process.kill(process.pid, signal)
         }
         process.on(signal, onSignal)
     }
@@ -403,8 +406,12 @@ function readServers(appRoot) {
         const file = path.join(dir, name)
         try {
             const record = JSON.parse(fs.readFileSync(file, "utf8"))
-            if (record?.protocol === PROTOCOL && typeof record.address === "string")
-                records.push({ ...record, file })
+            const own =
+                record?.protocol === PROTOCOL &&
+                `${record.pid}.json` === name &&
+                typeof record.address === "string" &&
+                OWN_ADDRESS.test(record.address)
+            if (own) records.push({ ...record, file })
         } catch {
             // Mid-write or foreign; the next read sees it whole.
         }
