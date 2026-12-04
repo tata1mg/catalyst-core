@@ -278,6 +278,116 @@ const EDGES: Edge[] = [
                 `const withX = (C) => (p) => <C {...p} />\nfunction Document() { return <html><body /></html> }\nexport default withX(Document)\n`
             ),
     },
+    {
+        id: "E15",
+        what: "getRoutes taken from an object by destructuring, then exported",
+        hook: "hook-getRoutes",
+        expect: [],
+        staticKnows: false,
+        apply: (app) =>
+            app.write(
+                "src/js/routes/utils.js",
+                `const { getRoutes, ...rest } = { getRoutes: () => [] }\nlet x\nfor (x of []);\nexport const preparedRoutes = () => []\nexport { getRoutes, rest }\n`
+            ),
+    },
+    {
+        id: "E16",
+        what: "getRoutes destructured from an array in the export",
+        hook: "hook-getRoutes",
+        expect: [],
+        staticKnows: false,
+        apply: (app) =>
+            app.write(
+                "src/js/routes/utils.js",
+                `export const preparedRoutes = () => []\nexport const [getRoutes = () => [], ...rest] = []\n`
+            ),
+    },
+    {
+        id: "E17",
+        what: "preServerInit = 0n",
+        hook: "hook-preServerInit",
+        expect: ["PREFLIGHT-010"],
+        staticKnows: true,
+        apply: (app) => app.write("server/index.js", `export const preServerInit = 0n\n`),
+    },
+    {
+        id: "E18",
+        what: "preServerInit = null",
+        hook: "hook-preServerInit",
+        expect: ["PREFLIGHT-010"],
+        staticKnows: true,
+        apply: (app) => app.write("server/index.js", `export const preServerInit = null\n`),
+    },
+    {
+        id: "E19",
+        what: "preServerInit = a template string with text",
+        hook: "hook-preServerInit",
+        expect: ["PREFLIGHT-011"],
+        staticKnows: true,
+        apply: (app) => app.write("server/index.js", "export const preServerInit = `init`\n"),
+    },
+    {
+        id: "E20",
+        what: "preServerInit = a template string of expressions only",
+        hook: "hook-preServerInit",
+        expect: ["PREFLIGHT-011"],
+        staticKnows: false,
+        apply: (app) => app.write("server/index.js", "const a = 1\nexport const preServerInit = `${a}`\n"),
+    },
+    {
+        id: "E21",
+        what: "preServerInit = undefined",
+        hook: "hook-preServerInit",
+        expect: [],
+        staticKnows: true,
+        apply: (app) => app.write("server/index.js", `export const preServerInit = undefined\n`),
+    },
+    {
+        id: "E22",
+        what: "getRoutes imported from a path without its extension",
+        hook: "hook-getRoutes",
+        expect: [],
+        staticKnows: true,
+        apply: (app) => {
+            app.write("src/js/routes/impl.js", IMPL)
+            app.write(
+                "src/js/routes/utils.js",
+                `import { getRoutes as g } from "./impl"\nexport const preparedRoutes = () => []\nexport const getRoutes = g\n`
+            )
+        },
+    },
+    {
+        id: "E23",
+        what: "CommonJS routes/utils.js",
+        hook: "hook-getRoutes",
+        expect: [],
+        staticKnows: false,
+        loads: false,
+        apply: (app) => app.write("src/js/routes/utils.js", `module.exports = { getRoutes: () => [] }\n`),
+    },
+    {
+        id: "E24",
+        what: "default-exported document function reassigned to a number",
+        hook: "hook-document",
+        expect: ["PREFLIGHT-021"],
+        staticKnows: false,
+        apply: (app) =>
+            app.write("server/document.js", `export default function Document() {}\nDocument = 1\n`),
+    },
+    {
+        id: "E25",
+        what: "routes/utils.ts exports getRoutes as an enum",
+        hook: "hook-getRoutes",
+        expect: ["PREFLIGHT-019"],
+        staticKnows: false,
+        apply: (app) => {
+            app.rm("src/js/routes/utils.js")
+            app.write(
+                "src/js/routes/utils.ts",
+                `export const preparedRoutes = () => []\nexport enum getRoutes { A }\n`
+            )
+        },
+    },
 ]
 
 const apps: string[] = []
