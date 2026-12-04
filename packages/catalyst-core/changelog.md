@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- Early Hints. With `CLOUDFLARE_EARLY_HINTS_ENABLE: true` in `config/config.json`, server-rendered responses carry a `Link` header with the route's scripts and app-supplied preconnect/preload entries (`EARLY_HINTS_LINKS`, the `getEarlyHintLinks` hook in `server/index.js`), so a CDN with Early Hints can replay it as a `103`. See Configuration.
+- `PRELOAD_STATIC_IMPORTS_ENABLE` (opt-in, default off): render a route's static imports as `<link rel="modulepreload">` in the head, so the browser fetches them alongside the route chunk instead of after it. Only the route chunk gets a `<script type="module">`. The Early Hints `Link` header always lists them, whatever this flag says.
+
 ## [1.3.2] - 2026-12-01
 
 ### Added
