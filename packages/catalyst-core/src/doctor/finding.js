@@ -40,6 +40,7 @@
  *
  * @typedef {object} Project
  * @property {string} root
+ * @property {Record<string, string | undefined>} env - the environment Catalyst would start in
  * @property {(rel: string) => {value: any, error: any}} readJson
  * @property {(name: string, from?: string) => InstalledPackage | null} resolvePackage -
  *   the copy of `name` that an import from `from` (default: the root) loads

@@ -6,18 +6,21 @@ import { passed, failed, skipped } from "../finding.js"
 import { HOOK_CHECKS } from "./hooks.js"
 import { HOOKS_DEEP } from "./hooksDeep.js"
 import { DEPENDENCY_CHECKS } from "./deps.js"
+import { CONFIG_CHECKS } from "./config.js"
 
 const CONFIG = "config/config.json"
 const PACKAGE = "package.json"
 
 /**
  * @param {string} root
+ * @param {Record<string, string | undefined>} [env] - the environment Catalyst would start in
  * @returns {import("../finding.js").Project}
  */
-export function createProject(root) {
+export function createProject(root, env = process.env) {
     const cache = new Map()
     return {
         root,
+        env,
         readJson(rel) {
             if (!cache.has(rel)) {
                 try {
@@ -133,4 +136,5 @@ export const CHECKS = [
     ...HOOK_CHECKS,
     HOOKS_DEEP,
     ...DEPENDENCY_CHECKS,
+    ...CONFIG_CHECKS,
 ]

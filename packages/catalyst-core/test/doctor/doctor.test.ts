@@ -17,6 +17,7 @@ import { doctorReport } from "../../src/doctor/render.js"
 import { HOOKS, resolveHookFile } from "../../src/doctor/checks/hooks.js"
 import { loadInChild } from "../../src/doctor/checks/hooksDeep.js"
 import { failed } from "../../src/doctor/finding.js"
+import { CONFIG_CHECKS } from "../../src/doctor/checks/config.js"
 import { createError, ERROR_CODES } from "../../src/errors/index.js"
 
 const CLEAN_APP = fileURLToPath(new URL("./fixtures/clean-app", import.meta.url))
@@ -30,7 +31,17 @@ type App = {
     json: (rel: string, edit: (value: any) => void) => void
 }
 // expect lists failing codes; a warning-severity one is written "CODE warning".
-type Fault = { id: string; what: string; expect: string[]; node?: string; apply: (app: App) => void }
+// passes names a check that must run and pass. env is the environment doctor
+// sees, empty unless given.
+type Fault = {
+    id: string
+    what: string
+    expect: string[]
+    passes?: string
+    node?: string
+    env?: Record<string, string>
+    apply: (app: App) => void
+}
 
 const pkgJson = (fields: object) => JSON.stringify(fields, null, 4)
 
@@ -197,6 +208,87 @@ const FAULTS: Fault[] = [
                     },
                 })
             ),
+    },
+    {
+        id: "I26",
+        what: "#26: an edited config.json whose port and client key list the server and build cannot use",
+        expect: ["PREFLIGHT-027", "PREFLIGHT-027"],
+        apply: (app) =>
+            app.json("config/config.json", (config) => {
+                config.NODE_SERVER_PORT = "30o5"
+                config.CLIENT_ENV_VARIABLES = "API_URL"
+            }),
+    },
+    {
+        id: "F23",
+        what: 'CSP_NONCE_ENABLE is the string "true", which leaves CSP nonces off',
+        expect: ["PREFLIGHT-027 warning"],
+        apply: (app) => app.json("config/config.json", (config) => (config.CSP_NONCE_ENABLE = "true")),
+    },
+    {
+        id: "F28",
+        what: "NODE_SERVER_PORT is -1",
+        expect: ["PREFLIGHT-027"],
+        apply: (app) => app.json("config/config.json", (config) => (config.NODE_SERVER_PORT = -1)),
+    },
+    {
+        id: "I296",
+        what: "#296: config.json sets PORT 3000 while the platform set PORT=8080",
+        expect: ["PREFLIGHT-028 warning"],
+        env: { PORT: "8080" },
+        apply: (app) => app.json("config/config.json", (config) => (config.PORT = "3000")),
+    },
+    {
+        id: "F24",
+        what: "config.json repeats the environment's PORT, and sets NODE_ENV, which the CLI always sets",
+        expect: [],
+        passes: "config-env-shadow",
+        env: { PORT: "3000", NODE_ENV: "production" },
+        apply: (app) =>
+            app.json("config/config.json", (config) => {
+                config.PORT = 3000
+                config.NODE_ENV = "development"
+            }),
+    },
+    {
+        id: "I299",
+        what: "#299: deployed with NODE_SERVER_HOSTNAME 0.0.0.0 and PUBLIC_STATIC_ASSET_URL left at http://localhost:3005",
+        expect: ["PREFLIGHT-029 warning"],
+        apply: (app) => app.json("config/config.json", (config) => (config.NODE_SERVER_HOSTNAME = "0.0.0.0")),
+    },
+    {
+        id: "F25",
+        what: 'served on 0.0.0.0 with PUBLIC_STATIC_ASSET_URL "", so asset URLs are relative',
+        expect: [],
+        passes: "config-asset-url",
+        apply: (app) =>
+            app.json("config/config.json", (config) => {
+                config.NODE_SERVER_HOSTNAME = "0.0.0.0"
+                config.PUBLIC_STATIC_ASSET_URL = ""
+            }),
+    },
+    {
+        id: "F26",
+        what: "CSP_NONCE_ENABLED, a lower-case otel_enable and NODE_SERVER_HOST in config.json",
+        expect: ["PREFLIGHT-030 warning", "PREFLIGHT-030 warning", "PREFLIGHT-030 warning"],
+        apply: (app) =>
+            app.json("config/config.json", (config) => {
+                config.CSP_NONCE_ENABLED = true
+                config.otel_enable = true
+                config.NODE_SERVER_HOST = "localhost"
+            }),
+    },
+    {
+        id: "F27",
+        what: "app keys API_CONFIG, DB_CONFIG and LOGGER_CONFIG, which only resemble AI_CONFIG",
+        expect: [],
+        passes: "config-key-spelling",
+        apply: (app) =>
+            app.json("config/config.json", (config) => {
+                config.API_CONFIG = {}
+                config.DB_CONFIG = {}
+                config.LOGGER_CONFIG = {}
+            }),
     },
     {
         id: "F11",
@@ -578,11 +670,12 @@ const failingCodes = (findings: { status: string; code: string | null; severity:
 
 async function runOn(fault: Fault) {
     const dir = brokenApp(fault)
-    if (!fault.node) return runDoctor(dir)
+    const env = fault.env ?? {}
+    if (!fault.node) return runDoctor(dir, { env })
     const real = Object.getOwnPropertyDescriptor(process, "version")!
     Object.defineProperty(process, "version", { ...real, value: fault.node })
     try {
-        return await runDoctor(dir)
+        return await runDoctor(dir, { env })
     } finally {
         Object.defineProperty(process, "version", real)
     }
@@ -597,12 +690,17 @@ describe("catalyst doctor faults", () => {
         const result = await runOn(fault)
 
         expect(failingCodes(result.findings).sort()).toEqual([...fault.expect].sort())
+        if (fault.passes) {
+            expect(result.findings).toContainEqual(
+                expect.objectContaining({ id: fault.passes, status: "pass" })
+            )
+        }
         const errors = fault.expect.filter((code) => !code.endsWith(" warning"))
         expect(doctorReport(result, []).exitCode).toBe(errors.length > 0 ? 1 : 0)
     })
 
     it("F00 passes every check", async () => {
-        const { findings, summary } = await runDoctor(brokenApp(fault("F00")))
+        const { findings, summary } = await runOn(fault("F00"))
 
         expect(findings.length).toBeGreaterThan(0)
         expect(findings.every((f) => f.status === "pass")).toBe(true)
@@ -625,7 +723,7 @@ describe("catalyst doctor faults", () => {
 
 describe("static hook check on hard export shapes", () => {
     it.each(EDGES)("$id ($what)", async (edge) => {
-        const { findings } = await runDoctor(brokenApp(edge))
+        const { findings } = await runDoctor(brokenApp(edge), { env: {} })
         const hook = findings.find((f) => f.id === edge.hook)!
 
         if (edge.staticKnows) {
@@ -655,7 +753,7 @@ describe("catalyst doctor --deep", () => {
     it.each([...EDGES, fault("F00")])(
         "$id ($what) reports what the loader sees",
         async (edge: Fault & Partial<Edge>) => {
-            const { findings } = await runDoctor(loadableApp(edge), { deep: true })
+            const { findings } = await runDoctor(loadableApp(edge), { deep: true, env: {} })
 
             expect(findings.filter((f) => f.id.startsWith("hook-"))).toHaveLength(5)
             if (edge.loads === false) {
@@ -678,7 +776,7 @@ describe("catalyst doctor --deep", () => {
             apply: (app) =>
                 app.write("src/js/routes/utils.js", `import "./missing.js"\nexport const getRoutes = []\n`),
         }
-        const { findings } = await runDoctor(loadableApp(brokenImport), { deep: true })
+        const { findings } = await runDoctor(loadableApp(brokenImport), { deep: true, env: {} })
 
         expect(failingCodes(findings)).toEqual(["PREFLIGHT-019"])
     }, 30_000)
@@ -706,6 +804,36 @@ describe("catalyst doctor --deep", () => {
             )
         ).rejects.toThrow(/stopped by SIGKILL$/)
     }, 30_000)
+})
+
+// Configs of the example apps, the create-catalyst-app template and the docs
+// site: each config row must pass on every one of them.
+const REPO = fileURLToPath(new URL("../../../../", import.meta.url))
+const EXAMPLE_CONFIGS = [
+    "examples/catalyst-core-test/config/config.json",
+    "examples/webmcp-poc/config/config.template.json",
+    "examples/useai/config/config.template.json",
+    "examples/error-catalog/config/config.template.json",
+    "packages/create-catalyst-app/templates/common/config/config.json",
+    "docs/config/config_template.json",
+]
+
+const CONFIG_ROWS = ["config-values", "config-env-shadow", "config-asset-url", "config-key-spelling"]
+
+describe("config checks on example app configs", () => {
+    it.each(EXAMPLE_CONFIGS)("%s passes every config check", async (rel) => {
+        const config = JSON.parse(readFileSync(path.join(REPO, rel), "utf8"))
+        const project = {
+            root: path.dirname(path.join(REPO, rel)),
+            readJson: () => ({ value: config, error: null }),
+            resolvePackage: () => null,
+            env: {},
+        }
+
+        const findings = (await Promise.all(CONFIG_CHECKS.map((check) => check.run(project)))).flat()
+
+        expect(findings.map((f) => [f.id, f.status])).toEqual(CONFIG_ROWS.map((id) => [id, "pass"]))
+    })
 })
 
 describe("doctorReport", () => {
@@ -740,6 +868,37 @@ describe("doctorReport", () => {
         )
     })
 
+    it("names a key that shadows the environment without printing either value", async () => {
+        const leak: Fault = {
+            id: "I296-secret",
+            what: "an API key in both config.json and the environment",
+            expect: [],
+            env: { OPENAI_API_KEY: "sk-from-env" },
+            apply: (app) =>
+                app.json("config/config.json", (config) => (config.OPENAI_API_KEY = "sk-from-config")),
+        }
+        const result = await runOn(leak)
+
+        for (const argv of [[], ["--json"], ["--debug"]]) {
+            const { output } = doctorReport(result, argv)
+            expect(output).toContain("OPENAI_API_KEY")
+            expect(output).not.toMatch(/sk-from-(env|config)/)
+        }
+    })
+
+    it("names the Catalyst key a misspelt one was meant to be", async () => {
+        const { output } = doctorReport(await runOn(fault("F26")), [])
+
+        const text = output.replace(/\x1b\[[0-9;]*m/g, "").replace(/\s+/g, " ")
+        expect(text).toContain(
+            "has CSP_NONCE_ENABLED, which Catalyst does not read. Did you mean CSP_NONCE_ENABLE?"
+        )
+        expect(text).toContain("has otel_enable, which Catalyst does not read. Did you mean OTEL_ENABLE?")
+        expect(text).toContain(
+            "has NODE_SERVER_HOST, which Catalyst does not read. Did you mean NODE_SERVER_HOSTNAME?"
+        )
+    })
+
     it("labels a warning-severity failure as a warning and exits 0", () => {
         const check = {
             id: "some-check",
@@ -759,7 +918,7 @@ describe("doctorReport", () => {
     })
 
     it("prints {findings, summary} as JSON under --json", async () => {
-        const result = await runDoctor(brokenApp(fault("F11")))
+        const result = await runOn(fault("F11"))
         const { output, exitCode } = doctorReport(result, ["--json"])
 
         const parsed = JSON.parse(output)
