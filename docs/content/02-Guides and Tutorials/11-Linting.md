@@ -1,5 +1,7 @@
 ---
-title: Linting
+title: "ESLint Linting Setup for Catalyst"
+sidebar_label: "Linting"
+description: "Set up ESLint with React and React Hooks rules in a Catalyst project, including manual setup for apps created before ESLint was bundled."
 slug: linting
 id: linting
 ---

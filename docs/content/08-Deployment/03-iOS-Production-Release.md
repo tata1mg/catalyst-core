@@ -1,7 +1,9 @@
 ---
-title: Building and Releasing a Catalyst iOS App
+title: "Release a Catalyst iOS App"
+sidebar_label: "Releasing a Catalyst iOS App"
 slug: ios-production-release
 id: ios-production-release
+description: "Build a signed IPA for a Catalyst iOS app with npm run ios:release, set up signing, upload to TestFlight and finish in App Store Connect."
 ---
 
 # Building and Releasing a Catalyst iOS App
@@ -22,6 +24,7 @@ The IPA and its zipped debug symbols land in `build-output/ios/<version>-<build>
 - Register the bundle ID (your `appId`) under Certificates, Identifiers & Profiles, and create the app in App Store Connect (Apps > + > New App) with that bundle ID.
 - Deploy the production web application over HTTPS and set `WEBVIEW_CONFIG.url` to it. The app loads that URL in a WebView.
 - Finish the app's identity: `appId`, `appName`, the `version` in `package.json`, and `public/icon.png` (opaque, at least 1024x1024).
+- Decide the devices before the first store release: set `WEBVIEW_CONFIG.ios.deviceFamily` to `iphone` for an iPhone-only app. Without the key the app also targets iPad, and Apple does not let a published app drop iPad later.
 - Install a full Xcode 26 or newer. The build checks it and offers to finish Xcode's first-launch setup.
 - Sign in to Xcode with the Apple account that is in your company's developer team: Xcode > Settings > Accounts.
 
@@ -151,3 +154,4 @@ The Xcode project lives inside the installed package (`node_modules/catalyst-cor
 | [IOS-011](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-011.md) App Store Connect API key settings are incomplete or wrong | Keep one `AuthKey_<KEYID>.p8` and an `ascIssuerId` line in `signing.properties` |
 | [IOS-012](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-012.md) Manual signing inputs are incomplete or wrong | Check that the `.p12`, its password and the profile belong together and match `appId` |
 | [IOS-006](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-006.md) App icon has transparency | Flatten `public/icon.png` onto a solid background |
+| [IOS-017](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-017.md) App icons do not cover iPad | For an iPhone-only app set `ios.deviceFamily` to `iphone`. To keep iPad, replace the sized icons in `public/ios/appIcons` with a single `public/icon.png` |

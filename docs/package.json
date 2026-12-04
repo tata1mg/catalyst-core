@@ -5,6 +5,7 @@
     "scripts": {
         "docs:generate": "node scripts/generate-docs-manifest.mjs",
         "docs:check-links": "node scripts/check-docs-links.mjs",
+        "test": "npm run docs:generate && node --test server/legacyRedirects.test.js scripts/check-sitemap.test.mjs scripts/check-page-metadata.test.mjs scripts/check-docs-vs-code.test.mjs src/js/data/errorsRoute.test.js server/sitemaps.test.js src/js/data/errorsCatalog.test.js",
         "prestart": "npm run docs:generate",
         "prebuild": "npm run docs:generate",
         "start": "catalyst start",
@@ -24,7 +25,7 @@
     },
     "dependencies": {
         "@mdx-js/react": "^3.1.1",
-        "catalyst-core": "1.0.3-canary.1",
+        "catalyst-core": "1.3.3-canary.2",
         "prism-react-renderer": "^2.4.1",
         "react": "19.2.9",
         "react-dom": "19.2.9"
