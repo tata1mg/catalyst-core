@@ -1,0 +1,112 @@
+// The doctor tool against the real catalyst-core/doctor build (dist/, made by
+// `npm run prepare`, which root `npm ci` runs).
+const fs = require("fs")
+const os = require("os")
+const path = require("path")
+const { init, handle_doctor }: typeof import("../tools/doctor.js") = require("../tools/doctor.js")
+
+const CATALYST_CORE = path.join(__dirname, "..", "..")
+const CLEAN_APP = path.join(CATALYST_CORE, "test", "doctor", "fixtures", "clean-app")
+
+const apps: string[] = []
+
+function app(catalystCore: string | null) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mcp-doctor-"))
+    apps.push(dir)
+    fs.cpSync(CLEAN_APP, dir, { recursive: true })
+    if (catalystCore) {
+        fs.mkdirSync(path.join(dir, "node_modules"))
+        fs.symlinkSync(catalystCore, path.join(dir, "node_modules", "catalyst-core"), "dir")
+    }
+    return dir
+}
+
+function fakeCatalystCore(exports: Record<string, string>) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mcp-doctor-core-"))
+    apps.push(dir)
+    const pkg = {
+        name: "catalyst-core",
+        version: "0.3.0",
+        type: "module",
+        exports: { "./package.json": "./package.json", ...exports },
+    }
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify(pkg))
+    return dir
+}
+
+function editConfig(dir: string, edit: (config: any) => void) {
+    const file = path.join(dir, "config", "config.json")
+    const config = JSON.parse(fs.readFileSync(file, "utf8"))
+    edit(config)
+    fs.writeFileSync(file, JSON.stringify(config))
+}
+
+beforeAll(() => {
+    if (!fs.existsSync(path.join(CATALYST_CORE, "dist", "doctor", "index.js"))) {
+        throw new Error("dist/doctor is missing: run npm run prepare in packages/catalyst-core")
+    }
+})
+
+afterEach(() => {
+    for (const dir of apps.splice(0)) fs.rmSync(dir, { recursive: true, force: true })
+})
+
+describe("doctor tool", () => {
+    it("returns the failing code with its remediation and docs link", async () => {
+        const dir = app(CATALYST_CORE)
+        editConfig(dir, (config) => delete config.NODE_SERVER_HOSTNAME)
+
+        const result = await handle_doctor({ project_path: dir })
+
+        if ("error" in result) throw new Error(result.error)
+        const failed = result.findings.filter((f) => f.status === "fail")
+        expect(failed.map((f) => f.code)).toEqual(["PREFLIGHT-003"])
+        expect(failed[0]).toMatchObject({ severity: "error", file: "config/config.json" })
+        expect(failed[0].remediation).toBeTruthy()
+        expect(failed[0].docUrl).toContain("PREFLIGHT-003.md")
+        expect(result.summary).toEqual({ total: result.findings.length, failed: 1, warnings: 0, unknown: 0 })
+    })
+
+    it("defaults to the project the server runs in", async () => {
+        const dir = app(CATALYST_CORE)
+        fs.writeFileSync(path.join(dir, "config", "config.json"), "{ not json")
+        init({ dir })
+
+        const result = await handle_doctor()
+
+        if ("error" in result) throw new Error(result.error)
+        expect(result.findings.filter((f) => f.status === "fail").map((f) => f.code)).toEqual([
+            "PREFLIGHT-001",
+        ])
+    })
+
+    it("runs deep checks only when deep is exactly true", async () => {
+        const stub = fakeCatalystCore({ "./doctor": "./doctor.js" })
+        fs.writeFileSync(
+            path.join(stub, "doctor.js"),
+            "export const runDoctor = async (root, options) => ({ findings: [], summary: {}, options })"
+        )
+        const dir = app(stub)
+        const deepOf = async (args: object) =>
+            ((await handle_doctor({ project_path: dir, ...args })) as any).options.deep
+
+        expect(await deepOf({})).toBe(false)
+        expect(await deepOf({ deep: "true" })).toBe(false)
+        expect(await deepOf({ deep: true })).toBe(true)
+    })
+
+    it("asks for an upgrade when the app's catalyst-core predates doctor", async () => {
+        const old = fakeCatalystCore({})
+
+        const result = await handle_doctor({ project_path: app(old) })
+
+        expect(result).toEqual({ error: expect.stringContaining("catalyst-core 0.3.0") })
+        expect("error" in result && result.error).toContain("predates catalyst doctor")
+    })
+
+    it("asks for npm install when catalyst-core is missing", async () => {
+        const result = await handle_doctor({ project_path: app(null) })
+
+        expect("error" in result && result.error).toContain("not installed")
+    })
+})

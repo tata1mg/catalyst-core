@@ -27,6 +27,7 @@ const sync = require("./tools/sync")
 const knowledge = require("./tools/knowledge")
 const github = require("./tools/github")
 const errors = require("./tools/errors")
+const doctor = require("./tools/doctor")
 
 const MCP_DIR = __dirname
 const DB_PATH = path.join(MCP_DIR, "context.db")
@@ -123,6 +124,7 @@ sync.init(db)
 knowledge.init(db)
 github.init(projectInfo)
 errors.init()
+doctor.init(projectInfo)
 
 // ── Intent classification (internal, not exposed as tool) ─────────────────────
 
@@ -249,6 +251,26 @@ const TOOLS = [
                 },
             },
             required: ["code"],
+        },
+    },
+    {
+        name: "doctor",
+        description:
+            "Use when the developer asks: 'what's wrong with my app?', 'run a health check', 'run catalyst doctor', 'why won't my app start?'. Runs the app's own catalyst doctor checks and returns the same findings as `catalyst doctor --json`: { findings, summary }. Each failed finding has a registry code, severity, remediation and docUrl. Web checks only.",
+        inputSchema: {
+            type: "object",
+            properties: {
+                project_path: {
+                    type: "string",
+                    description:
+                        "Path to the catalyst project root. Defaults to the project this server runs in.",
+                },
+                deep: {
+                    type: "boolean",
+                    description:
+                        "Also run deep checks, which execute the app's code. Default false; set it only when the developer asks for a deep check.",
+                },
+            },
         },
     },
     {
@@ -745,6 +767,7 @@ const TOOL_HANDLERS = {
     create_github_issue: github.handle_create_github_issue,
     create_github_pr: github.handle_create_github_pr,
     explain_error: errors.handle_explain_error,
+    doctor: doctor.handle_doctor,
 }
 
 // ── MCP JSON-RPC over stdio ───────────────────────────────────────────────────
