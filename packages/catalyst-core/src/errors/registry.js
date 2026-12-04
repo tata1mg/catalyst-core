@@ -112,6 +112,8 @@ export const ERROR_CODES = {
     AI_NATIVE_CALLBACK_ERROR: "AI-007",
     AI_WEB_WORKER_UNAVAILABLE: "AI-008",
     AI_WEB_WORKER_CRASHED: "AI-009",
+
+    AUDIT_SERVER_SEARCH_PARAMS_METHOD: "AUDIT-003",
 }
 
 // One entry per catalyst-owned code. Foreign/wrapped errors (see wrapForeignError)
@@ -834,6 +836,16 @@ export const ERROR_DEFINITIONS = {
             "The in-browser AI worker threw during model load or generation (e.g. all device backends failed, or an uncaught exception). See the cause above for the worker's reported message.",
         suggestedAction:
             "Check that the model is compatible with this browser/device, or use useCloudAI/useNativeAI instead.",
+    },
+
+    [ERROR_CODES.AUDIT_SERVER_SEARCH_PARAMS_METHOD]: {
+        category: "AUDIT",
+        defaultMessage:
+            "A serverFetcher calls a URLSearchParams method on searchParams, which is a plain object on the server",
+        defaultDetails:
+            "On the server Catalyst passes Express's req.query as searchParams: a plain object with no get(), has() or getAll(). The call throws a TypeError, so the route's server-side data is always an error. In the browser clientFetcher gets a URLSearchParams, which is why the same code works there.",
+        suggestedAction:
+            'In serverFetcher read the value as searchParams.name or searchParams["name"]. Keep searchParams.get() for clientFetcher.',
     },
 
     [ERROR_CODES.RUNTIME_WEB_RENDER_FAILED]: {

@@ -699,6 +699,13 @@
         "suggestedAction": "Check that the model is compatible with this browser/device, or use useCloudAI/useNativeAI instead.",
         "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/AI/AI-009.md"
     },
+    "AUDIT-003": {
+        "category": "AUDIT",
+        "message": "A serverFetcher calls a URLSearchParams method on searchParams, which is a plain object on the server",
+        "details": "On the server Catalyst passes Express's req.query as searchParams: a plain object with no get(), has() or getAll(). The call throws a TypeError, so the route's server-side data is always an error. In the browser clientFetcher gets a URLSearchParams, which is why the same code works there.",
+        "suggestedAction": "In serverFetcher read the value as searchParams.name or searchParams[\"name\"]. Keep searchParams.get() for clientFetcher.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/AUDIT/AUDIT-003.md"
+    },
     "RUNTIME-WEB-001": {
         "category": "RUNTIME-WEB",
         "message": "Rendering failed on the server",
