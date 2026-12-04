@@ -304,4 +304,56 @@ export const preflightScenarios = [
         },
         expect: { inOutput: ["PREFLIGHT-022", "/errors/PREFLIGHT/PREFLIGHT-022.md"], exitNonZero: true },
     },
+    {
+        code: "PREFLIGHT-024",
+        title: "package.json asks for a react-router version that is not installed",
+        tier: "halt",
+        break: (appDir) => {
+            writeJson(path.join(appDir, "package.json"), {
+                ...BASELINE_PKG,
+                dependencies: { ...BASELINE_PKG.dependencies, "react-router": "^99.0.0" },
+            })
+        },
+        run: { cmd: "catalyst", args: ["doctor"], kind: "cli-startup" },
+        restore: (appDir) => {
+            writeBaselineFile(appDir, "package.json")
+        },
+        expect: {
+            inOutput: ["PREFLIGHT-024", "package.json needs ^99.0.0", "/errors/PREFLIGHT/PREFLIGHT-024.md"],
+            exitNonZero: true,
+        },
+    },
+    {
+        code: "PREFLIGHT-025",
+        title: "catalyst-core loads a second copy of react",
+        tier: "halt",
+        break(appDir) {
+            const nested = path.join(appDir, "node_modules", "catalyst-core", "node_modules", "react")
+            this.createdReact = !fs.existsSync(nested)
+            if (this.createdReact)
+                writeJson(path.join(nested, "package.json"), { name: "react", version: "19.0.0" })
+        },
+        run: { cmd: "catalyst", args: ["doctor"], kind: "cli-startup" },
+        restore(appDir) {
+            const nested = path.join(appDir, "node_modules", "catalyst-core", "node_modules", "react")
+            if (this.createdReact) fs.rmSync(nested, { recursive: true, force: true })
+        },
+        expect: { inOutput: ["PREFLIGHT-025", "/errors/PREFLIGHT/PREFLIGHT-025.md"], exitNonZero: true },
+    },
+    {
+        code: "PREFLIGHT-026",
+        title: "package.json declares a package that is not installed",
+        tier: "halt",
+        break: (appDir) => {
+            writeJson(path.join(appDir, "package.json"), {
+                ...BASELINE_PKG,
+                dependencies: { ...BASELINE_PKG.dependencies, "error-catalog-absent-package": "^1.0.0" },
+            })
+        },
+        run: { cmd: "catalyst", args: ["doctor"], kind: "cli-startup" },
+        restore: (appDir) => {
+            writeBaselineFile(appDir, "package.json")
+        },
+        expect: { inOutput: ["PREFLIGHT-026", "/errors/PREFLIGHT/PREFLIGHT-026.md"], exitNonZero: true },
+    },
 ]
