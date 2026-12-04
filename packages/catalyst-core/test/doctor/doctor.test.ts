@@ -384,6 +384,19 @@ describe("catalyst doctor --deep", () => {
         },
         30_000
     )
+
+    it("keeps the static failure when the file also fails to load", async () => {
+        const brokenImport: Fault = {
+            id: "F07+import",
+            what: "F07 with an import that does not resolve",
+            expect: ["PREFLIGHT-019"],
+            apply: (app) =>
+                app.write("src/js/routes/utils.js", `import "./missing.js"\nexport const getRoutes = []\n`),
+        }
+        const { findings } = await runDoctor(loadableApp(brokenImport), { deep: true })
+
+        expect(failingCodes(findings)).toEqual(["PREFLIGHT-019"])
+    }, 30_000)
 })
 
 describe("doctorReport", () => {

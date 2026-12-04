@@ -62,6 +62,9 @@ export const HOOKS_DEEP = {
             const check = HOOK_CHECKS[i]
             const result = loaded[hook.id]
             if (result?.error) {
+                // A file that fails to load can still have an export the source shows is wrong.
+                const [fromSource] = check.run(project)
+                if (fromSource.status === "fail") return fromSource
                 const rel = path.relative(project.root, files[i])
                 return inconclusive(check, `${rel} could not be loaded: ${result.error}`, { file: rel })
             }
