@@ -699,6 +699,13 @@
         "suggestedAction": "Check that the model is compatible with this browser/device, or use useCloudAI/useNativeAI instead.",
         "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/AI/AI-009.md"
     },
+    "AUDIT-002": {
+        "category": "AUDIT",
+        "message": "A child route's absolute path is not under its parent's path",
+        "details": "React Router requires an absolute child path to start with the full path of its parent routes. It checks every route each time it matches a URL, and Catalyst matches on every server request, so every page fails, not just this route.",
+        "suggestedAction": "Write the child path relative to its parent (\"settings\", not \"/settings\"), or start it with the parent's full path.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/AUDIT/AUDIT-002.md"
+    },
     "AUDIT-003": {
         "category": "AUDIT",
         "message": "A serverFetcher calls a URLSearchParams method on searchParams, which is a plain object on the server",

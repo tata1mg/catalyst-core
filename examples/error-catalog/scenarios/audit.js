@@ -17,6 +17,21 @@ const restore =
 
 export const auditScenarios = [
     {
+        code: "AUDIT-002",
+        title: "A child route's absolute path is outside its parent's",
+        tier: "halt",
+        break: (appDir) => {
+            writeText(
+                appDir,
+                ROUTES,
+                `import Home from "../containers/App/Home.jsx"\n\nconst routes = [\n    {\n        path: "/",\n        component: Home,\n    },\n    {\n        path: "/account",\n        component: Home,\n        children: [{ path: "/orders", component: Home }],\n    },\n]\n\nexport default routes\n`
+            )
+        },
+        run: { cmd: "catalyst", args: ["doctor"], kind: "cli-startup" },
+        restore: restore(ROUTES),
+        expect: { inOutput: ["AUDIT-002", "/errors/AUDIT/AUDIT-002.md"], exitNonZero: true },
+    },
+    {
         code: "AUDIT-003",
         title: "A serverFetcher calls searchParams.get()",
         tier: "halt",

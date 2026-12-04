@@ -113,6 +113,7 @@ export const ERROR_CODES = {
     AI_WEB_WORKER_UNAVAILABLE: "AI-008",
     AI_WEB_WORKER_CRASHED: "AI-009",
 
+    AUDIT_CHILD_PATH_OUTSIDE_PARENT: "AUDIT-002",
     AUDIT_SERVER_SEARCH_PARAMS_METHOD: "AUDIT-003",
 }
 
@@ -838,6 +839,14 @@ export const ERROR_DEFINITIONS = {
             "Check that the model is compatible with this browser/device, or use useCloudAI/useNativeAI instead.",
     },
 
+    [ERROR_CODES.AUDIT_CHILD_PATH_OUTSIDE_PARENT]: {
+        category: "AUDIT",
+        defaultMessage: "A child route's absolute path is not under its parent's path",
+        defaultDetails:
+            "React Router requires an absolute child path to start with the full path of its parent routes. It checks every route each time it matches a URL, and Catalyst matches on every server request, so every page fails, not just this route.",
+        suggestedAction:
+            'Write the child path relative to its parent ("settings", not "/settings"), or start it with the parent\'s full path.',
+    },
     [ERROR_CODES.AUDIT_SERVER_SEARCH_PARAMS_METHOD]: {
         category: "AUDIT",
         defaultMessage:
