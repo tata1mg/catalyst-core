@@ -21,9 +21,15 @@ beforeEach(() => {
     watchers = []
 })
 
-afterEach(() => {
+afterEach(async () => {
     for (const watcher of watchers) watcher.stop()
-    for (const server of servers) server.kill("SIGKILL")
+    // SIGTERM, so each server removes its socket folder from the temp dir.
+    for (const server of servers) {
+        if (server.exitCode !== null || server.signalCode !== null) continue
+        const exit = new Promise((resolve) => server.once("exit", resolve))
+        server.kill("SIGTERM")
+        await exit
+    }
     rmSync(app, { recursive: true, force: true })
 })
 
