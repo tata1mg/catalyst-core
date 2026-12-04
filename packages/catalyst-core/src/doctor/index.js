@@ -10,8 +10,10 @@ import { unknown } from "./finding.js"
 export async function runDoctor(projectRoot, { deep = false } = {}) {
     const project = createProject(projectRoot)
     const findings = []
-    for (const check of CHECKS) {
-        if (check.tier === "deep" && !deep) continue
+    const active = CHECKS.filter((check) => deep || check.tier !== "deep")
+    const replaced = new Set(active.flatMap((check) => check.replaces ?? []))
+    for (const check of active) {
+        if (replaced.has(check.id)) continue
         try {
             findings.push(...(await check.run(project)))
         } catch (error) {

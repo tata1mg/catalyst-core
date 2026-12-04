@@ -39,6 +39,7 @@
  * @property {string} id
  * @property {"preflight" | "doctor" | "deep"} tier
  * @property {"error" | "warning"} severity
+ * @property {string[]} [replaces] - ids of checks this one supersedes when both run
  * @property {(project: Project) => CheckFinding[] | Promise<CheckFinding[]>} run
  */
 

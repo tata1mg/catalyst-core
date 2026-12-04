@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from "vitest"
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "fs"
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "fs"
 import { tmpdir } from "os"
 import path from "path"
 import { fileURLToPath } from "url"
@@ -7,6 +7,7 @@ import { runDoctor } from "../../src/doctor/index.js"
 import { doctorReport } from "../../src/doctor/render.js"
 
 const CLEAN_APP = fileURLToPath(new URL("./fixtures/clean-app", import.meta.url))
+const ROOT_MODULES = fileURLToPath(new URL("../../../../node_modules", import.meta.url))
 
 type App = {
     dir: string
@@ -353,6 +354,36 @@ describe("static hook check on hard export shapes", () => {
             expect(failingCodes(findings)).toEqual([])
         }
     })
+})
+
+describe("catalyst doctor --deep", () => {
+    // Loads each app through node-loader and Vite, so it needs the packages the
+    // shapes import.
+    function loadableApp(fault: Fault) {
+        const dir = brokenApp(fault)
+        mkdirSync(path.join(dir, "node_modules"))
+        for (const name of ["react", "react-dom", "redux"])
+            symlinkSync(path.join(ROOT_MODULES, name), path.join(dir, "node_modules", name))
+        return dir
+    }
+
+    it.each([...EDGES, fault("F00")])(
+        "$id ($what) reports what the loader sees",
+        async (edge: Fault & Partial<Edge>) => {
+            const { findings } = await runDoctor(loadableApp(edge), { deep: true })
+
+            expect(findings.filter((f) => f.id.startsWith("hook-"))).toHaveLength(5)
+            if (edge.loads === false) {
+                const hook = findings.find((f) => f.id === edge.hook)!
+                expect(hook.status).toBe("unknown")
+                expect(hook.message).toContain("could not be loaded")
+            } else {
+                expect(findings.filter((f) => f.status !== "pass" && f.status !== "fail")).toEqual([])
+            }
+            expect(failingCodes(findings)).toEqual(edge.expect)
+        },
+        30_000
+    )
 })
 
 describe("doctorReport", () => {
