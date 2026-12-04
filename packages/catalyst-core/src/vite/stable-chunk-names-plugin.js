@@ -174,13 +174,21 @@ export const isStableChunkNamesEnabled = (value) => value === true || value === 
  * @param {object} [options]
  * @param {number} [options.minImporters] - static importers needed for a chunk to count as a hub
  * @param {string} [options.root] - path stable ids are relative to (defaults to the app root)
+ * @param {boolean} [options.strict] - fail the build instead of warning when a hub is left unchanged, so
+ *   the saving can't disappear unnoticed in CI (defaults to STABLE_CHUNK_NAMES_STRICT from config.json)
  */
-export function stableChunkNamesPlugin({ minImporters = DEFAULT_MIN_IMPORTERS, root } = {}) {
+export function stableChunkNamesPlugin({
+    minImporters = DEFAULT_MIN_IMPORTERS,
+    root,
+    strict = isStableChunkNamesEnabled(process.env.STABLE_CHUNK_NAMES_STRICT),
+} = {}) {
     // Rollup's module ids are real paths, so the root must be too: a root reached through a symlink (a CI
     // workspace, macOS /tmp) would otherwise put "../../private/..." into every id, and the ids would change
     // with the checkout path.
     const appRoot = realPath(root || process.env.src_path || process.cwd())
     // per output: placeholder file name -> { imports, importedCss } recorded at renderChunk time
+    // A hub left as Vite emitted it: a warning, or a build error in strict mode.
+    const report = (ctx, message) => (strict ? ctx.error(message) : ctx.warn(message))
     let records = new Map()
     let plan = null // { hubs: Set<fileName>, table: Map<sid, targetFileName>, rewritten: Set<fileName> }
 
@@ -192,6 +200,25 @@ export function stableChunkNamesPlugin({ minImporters = DEFAULT_MIN_IMPORTERS, r
         const hubFiles = Object.values(chunks)
             .filter((c) => !c.isEntry && (importers.get(c.fileName) || 0) >= minImporters && chunkModule(c))
             .map((c) => c.fileName)
+        // The table is published by `main` only. Another entry whose static imports reach a hub would run
+        // that hub without the table, and every rewritten import() in it would wait forever (a pending
+        // promise never rejects, so chunk-error handling never sees it). Leave every hub as it is then.
+        const staticClosure = (file, seen = new Set()) => {
+            if (seen.has(file)) return seen
+            seen.add(file)
+            for (const imported of chunks[file]?.imports || []) staticClosure(imported, seen)
+            return seen
+        }
+        const hubSet = new Set(hubFiles)
+        for (const entry of Object.values(chunks)) {
+            if (!entry.isEntry || entry.name === "main") continue
+            const reached = [...staticClosure(entry.fileName)].find((file) => hubSet.has(file))
+            if (reached)
+                return {
+                    error: `entry "${entry.name}" imports hub ${reached} but only "main" carries the chunk table`,
+                    hubs: new Set(),
+                }
+        }
         const targets = [...new Set(hubFiles.flatMap((file) => chunks[file].dynamicImports))]
         const sidByTarget = uniqueIds(targets, chunks, appRoot)
         // A stable key per hub: Vite leaves the calling chunk's own CSS out of a dynamic import's deps,
@@ -316,7 +343,7 @@ export function stableChunkNamesPlugin({ minImporters = DEFAULT_MIN_IMPORTERS, r
                 })
                 if (!plan) {
                     plan = { ...buildPlan(meta.chunks), rewritten: new Set() }
-                    if (plan.error) this.warn(`[${NAME}] left every hub unchanged: ${plan.error}`)
+                    if (plan.error) report(this, `[${NAME}] left every hub unchanged: ${plan.error}`)
                 }
 
                 if (plan.hubs.has(chunk.fileName)) {
@@ -330,7 +357,7 @@ export function stableChunkNamesPlugin({ minImporters = DEFAULT_MIN_IMPORTERS, r
                     if (!s) return null
                     if (s.failed) {
                         const at = s.offset === undefined ? "" : ` (offset ${s.offset})`
-                        this.warn(`[${NAME}] left ${chunk.fileName} unchanged: ${s.reason}${at}`)
+                        report(this, `[${NAME}] left ${chunk.fileName} unchanged: ${s.reason}${at}`)
                         return null
                     }
                     plan.rewritten.add(chunk.fileName)
@@ -364,6 +391,12 @@ export function stableChunkNamesPlugin({ minImporters = DEFAULT_MIN_IMPORTERS, r
             order: "post",
             handler(outputOptions, bundle) {
                 if (!plan) return
+                // Every hub fell back: main still carries the table (written before the hubs were known), so the
+                // first visit pays for it with nothing saved. Strict builds stop here.
+                if (strict && plan.hubs.size && !plan.rewritten.size)
+                    this.error(
+                        `[${NAME}] no hub was rewritten (hubs: ${[...plan.hubs].map(baseName).join(", ")})`
+                    )
                 const main = Object.values(bundle).find(
                     (c) => c.type === "chunk" && c.isEntry && c.name === "main"
                 )

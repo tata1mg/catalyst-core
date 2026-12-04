@@ -90,8 +90,13 @@ const HUB_CODE = [
     `export{a,b,p,c};`,
 ].join("\n")
 
-const setup = ({ extraTargets = {} as ChunkGraph, sourcemap = false } = {}) => {
-    const plugin: Plugin = stableChunkNamesPlugin({ minImporters: 2, root: ROOT })
+const setup = ({
+    extraTargets = {} as ChunkGraph,
+    sourcemap = false,
+    strict = false,
+    mutate = (_: ChunkGraph) => {},
+} = {}) => {
+    const plugin: Plugin = stableChunkNamesPlugin({ minImporters: 2, root: ROOT, strict })
     const warnings: string[] = []
     const ctx = {
         parse: (code: string) => parseAst(code),
@@ -108,6 +113,7 @@ const setup = ({ extraTargets = {} as ChunkGraph, sourcemap = false } = {}) => {
     }
     // `app` must have >= 2 static importers to be a hub
     chunks[`${A}/pageA-!~{008}~.js`] = chunk("pageA", { imports: [`${A}/app-!~{002}~.js`] })
+    mutate(chunks)
     // Rollup's RenderedChunk carries its own (placeholder) file name
     for (const [fileName, info] of Object.entries(chunks)) info.fileName = fileName
     plugin.renderStart.call(ctx)
@@ -325,6 +331,39 @@ describe("stable-chunk-names plugin", () => {
         expect(warnings).toHaveLength(1)
         expect(warnings[0]).toMatch(/left .*app.* unchanged: /)
         expect(warnings[0]).toMatch(reason)
+    })
+
+    it("fails the build in strict mode when a hub can't be rewritten", () => {
+        const { render } = setup({ strict: true })
+        expect(() => render(`${A}/app-!~{002}~.js`, `${HUB_CODE}\nconst m=__VITE_PRELOAD__;`)).toThrow(
+            /left .*app.* unchanged: a Vite preload marker outside a preload call/
+        )
+    })
+
+    it("fails the build in strict mode when no hub was rewritten", () => {
+        const { plugin, ctx, render } = setup({ strict: true })
+        // a hub with nothing to rewrite: not an error by itself
+        expect(
+            render(`${A}/app-!~{002}~.js`, `export async function m(e){return import(e.module)}`)
+        ).toBeNull()
+        expect(() => plugin.generateBundle.handler.call(ctx, { format: "es" }, {})).toThrow(
+            /no hub was rewritten/
+        )
+    })
+
+    it("leaves every hub unchanged when another entry statically reaches a hub (only main has the table)", () => {
+        const { render, warnings } = setup({
+            mutate: (chunks) => {
+                chunks[`${A}/other-!~{009}~.js`] = chunk("other", {
+                    isEntry: true,
+                    imports: [`${A}/pageA-!~{008}~.js`],
+                })
+            },
+        })
+        expect(render(`${A}/app-!~{002}~.js`, HUB_CODE)).toBeNull()
+        expect(warnings).toEqual([
+            expect.stringMatching(/entry "other" imports hub .*app.* only "main" carries/),
+        ])
     })
 
     it("gives clashing or Object.prototype-named ids a hash of the full module path", () => {
