@@ -23,6 +23,10 @@ export const ERROR_CODES = {
     PREFLIGHT_CUSTOM_DOCUMENT_MISSING: "PREFLIGHT-020",
     PREFLIGHT_CUSTOM_DOCUMENT_NOT_FUNCTION: "PREFLIGHT-021",
     PREFLIGHT_BUILD_STALE: "PREFLIGHT-022",
+    PREFLIGHT_NODE_VERSION: "PREFLIGHT-023",
+    PREFLIGHT_DEPENDENCY_VERSION: "PREFLIGHT-024",
+    PREFLIGHT_REACT_DUPLICATE: "PREFLIGHT-025",
+    PREFLIGHT_DEPENDENCY_MISSING: "PREFLIGHT-026",
 
     PROCESS_SERVER_INIT_FAILED: "PROCESS-001",
     PROCESS_USER_HOOK_FAILED: "PROCESS-002",
@@ -245,6 +249,36 @@ export const ERROR_DEFINITIONS = {
         defaultDetails:
             "PUBLIC_STATIC_ASSET_URL, PUBLIC_STATIC_ASSET_PATH and the CLIENT_ENV_VARIABLES values are inlined into the bundles at build time, so serving this build would use the old values.",
         suggestedAction: "Run `npm run build` again, then `npm run serve`.",
+    },
+    [ERROR_CODES.PREFLIGHT_NODE_VERSION]: {
+        category: "PREFLIGHT",
+        defaultMessage: "This Node.js version is outside the range catalyst-core supports",
+        defaultDetails:
+            "catalyst-core declares the Node.js versions it runs on in the engines.node field of its package.json. On an older Node.js, the server fails later with unrelated-looking errors, such as require() of an ES module.",
+        suggestedAction:
+            "Switch to a Node.js version in catalyst-core's engines.node range (for example with nvm), then run `npm install` again.",
+    },
+    [ERROR_CODES.PREFLIGHT_DEPENDENCY_VERSION]: {
+        category: "PREFLIGHT",
+        defaultMessage: "An installed package is outside its declared version range",
+        defaultDetails:
+            "The version in node_modules does not satisfy the range declared for it in package.json: the app's dependencies, catalyst-core's dependencies or peerDependencies, or the peerDependencies of one of catalyst-core's dependencies.",
+        suggestedAction: "Install a version in the declared range, then run `catalyst doctor` again.",
+    },
+    [ERROR_CODES.PREFLIGHT_REACT_DUPLICATE]: {
+        category: "PREFLIGHT",
+        defaultMessage: "More than one copy of React is installed",
+        defaultDetails:
+            "The app, catalyst-core and react-dom must load the same physical copy of react. With two copies, hooks fail at render time with errors such as \"Cannot read properties of null (reading 'useRef')\".",
+        suggestedAction:
+            "Give the app the react version catalyst-core depends on, then reinstall so npm keeps one copy. `npm ls react` lists every copy.",
+    },
+    [ERROR_CODES.PREFLIGHT_DEPENDENCY_MISSING]: {
+        category: "PREFLIGHT",
+        defaultMessage: "A declared package is not installed",
+        defaultDetails:
+            "package.json declares the package, but it cannot be found in node_modules from the package that imports it.",
+        suggestedAction: "Run `npm install`, then run `catalyst doctor` again.",
     },
 
     [ERROR_CODES.PROCESS_SERVER_INIT_FAILED]: {

@@ -8,6 +8,7 @@ import {
     safeCallNamed,
     ignoredDefaultHooks,
 } from "../server/utils/validator.js"
+import { satisfies } from "../doctor/versionRange.js"
 
 const { diagnostic, registryFailure } = createRequire(import.meta.url)("../cli/diagnostic.js")
 
@@ -38,7 +39,8 @@ globalThis.__catalystRenderRegistryError = (error, scope) => registryFailure(err
 // react-router is a peer dependency: fail loudly at startup rather than on a
 // missing export deep inside a render. Resolve from the app root, not from
 // catalyst-core's own tree — the app's copy is the one vite and SSR load.
-const REQUIRED_REACT_ROUTER = "^7.18.2"
+const { peerDependencies } = createRequire(import.meta.url)("../../package.json")
+const REQUIRED_REACT_ROUTER = peerDependencies["react-router"]
 const appRequire = createRequire(path.join(appRoot, "package.json"))
 let reactRouterVersion
 try {
@@ -49,12 +51,7 @@ try {
         `Install it with \`npm install react-router@${REQUIRED_REACT_ROUTER}\`.`
     )
 }
-const [major, minor, patch] = reactRouterVersion.split("-")[0].split(".").map(Number)
-const isValid =
-    [major, minor, patch].every(Number.isFinite) &&
-    major === 7 &&
-    (minor > 18 || (minor === 18 && patch >= 2))
-if (!isValid) {
+if (!satisfies(reactRouterVersion, REQUIRED_REACT_ROUTER)) {
     failStartup(
         `catalyst-core needs react-router ${REQUIRED_REACT_ROUTER}, but the app has ${reactRouterVersion}`,
         `Upgrade it with \`npm install react-router@${REQUIRED_REACT_ROUTER}\`.`

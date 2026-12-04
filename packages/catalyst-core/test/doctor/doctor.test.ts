@@ -1,5 +1,14 @@
 import { describe, it, expect, afterEach } from "vitest"
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "fs"
+import {
+    cpSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    renameSync,
+    rmSync,
+    symlinkSync,
+    writeFileSync,
+} from "fs"
 import { tmpdir } from "os"
 import path from "path"
 import { fileURLToPath } from "url"
@@ -7,9 +16,12 @@ import { runDoctor } from "../../src/doctor/index.js"
 import { doctorReport } from "../../src/doctor/render.js"
 import { HOOKS, resolveHookFile } from "../../src/doctor/checks/hooks.js"
 import { loadInChild } from "../../src/doctor/checks/hooksDeep.js"
+import { failed } from "../../src/doctor/finding.js"
+import { createError, ERROR_CODES } from "../../src/errors/index.js"
 
 const CLEAN_APP = fileURLToPath(new URL("./fixtures/clean-app", import.meta.url))
 const ROOT_MODULES = fileURLToPath(new URL("../../../../node_modules", import.meta.url))
+const CATALYST_CORE = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"))
 
 type App = {
     dir: string
@@ -17,7 +29,10 @@ type App = {
     rm: (rel: string) => void
     json: (rel: string, edit: (value: any) => void) => void
 }
-type Fault = { id: string; what: string; expect: string[]; apply: (app: App) => void }
+// expect lists failing codes; a warning-severity one is written "CODE warning".
+type Fault = { id: string; what: string; expect: string[]; node?: string; apply: (app: App) => void }
+
+const pkgJson = (fields: object) => JSON.stringify(fields, null, 4)
 
 const FAULTS: Fault[] = [
     { id: "F00", what: "clean app", expect: [], apply: () => {} },
@@ -66,6 +81,124 @@ const FAULTS: Fault[] = [
         apply: (app) => app.rm("server/server.js"),
     },
     {
+        id: "F03",
+        what: "Node 20.15.1 (catalyst-core engines >=22.12)",
+        expect: ["PREFLIGHT-023"],
+        node: "v20.15.1",
+        apply: () => {},
+    },
+    {
+        id: "F04",
+        what: "app on react 18.3.1 while catalyst-core keeps its own react 19.0.0",
+        expect: ["PREFLIGHT-024", "PREFLIGHT-025"],
+        apply: (app) => {
+            app.json("package.json", (pkg) => (pkg.dependencies.react = "^18.3.1"))
+            app.json("node_modules/react/package.json", (react) => (react.version = "18.3.1"))
+            app.write(
+                "node_modules/catalyst-core/node_modules/react/package.json",
+                pkgJson({ name: "react", version: "19.0.0" })
+            )
+        },
+    },
+    {
+        id: "F05",
+        what: "react-router not installed",
+        expect: ["PREFLIGHT-026", "PREFLIGHT-026"],
+        apply: (app) => app.rm("node_modules/react-router"),
+    },
+    {
+        id: "F06",
+        what: "express-static-gzip declared by the app but not installed",
+        expect: ["PREFLIGHT-026", "PREFLIGHT-026"],
+        apply: (app) => {
+            app.json("package.json", (pkg) => (pkg.dependencies["express-static-gzip"] = "^2.1.7"))
+            app.rm("node_modules/express-static-gzip")
+        },
+    },
+    {
+        id: "F18",
+        what: "catalyst-core linked from a workspace at a version outside the app's range",
+        expect: ["PREFLIGHT-024 warning"],
+        apply: (app) => {
+            app.json("package.json", (pkg) => (pkg.dependencies["catalyst-core"] = "1.0.0"))
+            renameSync(path.join(app.dir, "node_modules/catalyst-core"), path.join(app.dir, "packages-core"))
+            symlinkSync("../packages-core", path.join(app.dir, "node_modules/catalyst-core"))
+        },
+    },
+    {
+        id: "F22",
+        what: "catalyst-core linked from a workspace that has its own react",
+        expect: ["PREFLIGHT-025"],
+        apply: (app) => {
+            renameSync(path.join(app.dir, "node_modules/catalyst-core"), path.join(app.dir, "workspace-core"))
+            symlinkSync("../workspace-core", path.join(app.dir, "node_modules/catalyst-core"))
+            app.write(
+                "workspace-core/node_modules/react/package.json",
+                pkgJson({ name: "react", version: "19.0.0" })
+            )
+        },
+    },
+    {
+        id: "F19",
+        what: "catalyst-core resolves redux 5.0.1 but declares ^4.2.1",
+        expect: ["PREFLIGHT-024"],
+        apply: (app) => app.json("node_modules/redux/package.json", (redux) => (redux.version = "5.0.1")),
+    },
+    {
+        id: "F20",
+        what: "package.json asks for react-router ^7.20.0 but 7.18.2 is installed",
+        expect: ["PREFLIGHT-024"],
+        apply: (app) => app.json("package.json", (pkg) => (pkg.dependencies["react-router"] = "^7.20.0")),
+    },
+    {
+        id: "I427",
+        what: "#427: catalyst-core 0.3.0-beta.3 depended on react-helmet-async 1.3.0, whose peer range excludes React 19",
+        expect: ["PREFLIGHT-024 warning"],
+        apply: (app) => {
+            app.json("node_modules/catalyst-core/package.json", (core) => {
+                core.dependencies["react-helmet-async"] = "^1.3.0"
+            })
+            app.write(
+                "node_modules/react-helmet-async/package.json",
+                pkgJson({
+                    name: "react-helmet-async",
+                    version: "1.3.0",
+                    peerDependencies: { react: "^16.6.0 || ^17.0.0 || ^18.0.0" },
+                })
+            )
+        },
+    },
+    {
+        id: "F21",
+        what: "a catalyst-core dependency survives only nested under another package, as esbuild did after npm prune in #539",
+        expect: ["PREFLIGHT-026"],
+        apply: (app) => {
+            app.rm("node_modules/sass")
+            app.write(
+                "node_modules/vite/node_modules/sass/package.json",
+                pkgJson({ name: "sass", version: "1.89.2" })
+            )
+        },
+    },
+    {
+        id: "I514",
+        what: "#514: react-redux 9's optional peer redux ^5 is installed at 4.2.1; an absent optional peer stays quiet",
+        expect: ["PREFLIGHT-024 warning"],
+        apply: (app) =>
+            app.write(
+                "node_modules/react-redux/package.json",
+                pkgJson({
+                    name: "react-redux",
+                    version: "9.3.0",
+                    peerDependencies: { redux: "^5.0.0", "@types/react-absent": "^19" },
+                    peerDependenciesMeta: {
+                        redux: { optional: true },
+                        "@types/react-absent": { optional: true },
+                    },
+                })
+            ),
+    },
+    {
         id: "F11",
         what: "_moduleAliases has the restricted @catalyst-custom",
         expect: ["PREFLIGHT-008"],
@@ -101,6 +234,19 @@ const FAULTS: Fault[] = [
         what: "server/document.js default = class component (the handler calls it as a function)",
         expect: ["PREFLIGHT-021"],
         apply: (app) => app.write("server/document.js", CLASS_DOCUMENT),
+    },
+    {
+        id: "F15",
+        what: "three at once: config key missing, getRoutes not a function, react-router not installed",
+        expect: ["PREFLIGHT-003", "PREFLIGHT-019", "PREFLIGHT-026", "PREFLIGHT-026"],
+        apply: (app) => {
+            app.json("config/config.json", (config) => delete config.BUILD_OUTPUT_PATH)
+            app.write(
+                "src/js/routes/utils.js",
+                `export const preparedRoutes = () => []\nexport const getRoutes = {}\n`
+            )
+            app.rm("node_modules/react-router")
+        },
     },
 ]
 
@@ -399,12 +545,22 @@ function brokenApp(fault: Fault) {
     apps.push(dir)
     cpSync(CLEAN_APP, dir, { recursive: true })
     const at = (rel: string) => path.join(dir, rel)
+    const write = (rel: string, text: string) => {
+        mkdirSync(path.dirname(at(rel)), { recursive: true })
+        writeFileSync(at(rel), text)
+    }
+    // node_modules holds the real catalyst-core package.json and, for each
+    // package it declares, a stub at the lowest version in range.
+    write("node_modules/catalyst-core/package.json", pkgJson(CATALYST_CORE))
+    for (const [name, range] of Object.entries({
+        ...CATALYST_CORE.dependencies,
+        ...CATALYST_CORE.peerDependencies,
+    }) as [string, string][]) {
+        write(`node_modules/${name}/package.json`, pkgJson({ name, version: range.replace(/^[\^~>=]+/, "") }))
+    }
     fault.apply({
         dir,
-        write: (rel, text) => {
-            mkdirSync(path.dirname(at(rel)), { recursive: true })
-            writeFileSync(at(rel), text)
-        },
+        write,
         rm: (rel) => rmSync(at(rel), { recursive: true, force: true }),
         json: (rel, edit) => {
             const value = JSON.parse(readFileSync(at(rel), "utf8"))
@@ -415,8 +571,22 @@ function brokenApp(fault: Fault) {
     return dir
 }
 
-const failingCodes = (findings: { status: string; code: string | null }[]) =>
-    findings.filter((f) => f.status === "fail").map((f) => f.code)
+const failingCodes = (findings: { status: string; code: string | null; severity: string }[]) =>
+    findings
+        .filter((f) => f.status === "fail")
+        .map((f) => (f.severity === "warning" ? `${f.code} warning` : f.code))
+
+async function runOn(fault: Fault) {
+    const dir = brokenApp(fault)
+    if (!fault.node) return runDoctor(dir)
+    const real = Object.getOwnPropertyDescriptor(process, "version")!
+    Object.defineProperty(process, "version", { ...real, value: fault.node })
+    try {
+        return await runDoctor(dir)
+    } finally {
+        Object.defineProperty(process, "version", real)
+    }
+}
 
 afterEach(() => {
     for (const dir of apps.splice(0)) rmSync(dir, { recursive: true, force: true })
@@ -424,10 +594,11 @@ afterEach(() => {
 
 describe("catalyst doctor faults", () => {
     it.each(FAULTS)("$id ($what) reports $expect", async (fault) => {
-        const result = await runDoctor(brokenApp(fault))
+        const result = await runOn(fault)
 
         expect(failingCodes(result.findings).sort()).toEqual([...fault.expect].sort())
-        expect(doctorReport(result, []).exitCode).toBe(fault.expect.length > 0 ? 1 : 0)
+        const errors = fault.expect.filter((code) => !code.endsWith(" warning"))
+        expect(doctorReport(result, []).exitCode).toBe(errors.length > 0 ? 1 : 0)
     })
 
     it("F00 passes every check", async () => {
@@ -445,7 +616,7 @@ describe("catalyst doctor faults", () => {
             expect: [],
             apply: (app) => (fault("F01").apply(app), fault("F11").apply(app)),
         }
-        const result = await runDoctor(brokenApp(both))
+        const result = await runOn(both)
 
         expect(failingCodes(result.findings).sort()).toEqual(["PREFLIGHT-003", "PREFLIGHT-008"])
         expect(result.summary.failed).toBe(2)
@@ -539,13 +710,52 @@ describe("catalyst doctor --deep", () => {
 
 describe("doctorReport", () => {
     it("prints each failure with its fix and docs link, and exits 1", async () => {
-        const { output, exitCode } = doctorReport(await runDoctor(brokenApp(fault("F01"))), [])
+        const { output, exitCode } = doctorReport(await runOn(fault("F01")), [])
 
         expect(output).toContain("PREFLIGHT-003")
         expect(output).toContain("NODE_SERVER_HOSTNAME key not found inside config.json")
         expect(output).toContain("Add the missing key to config.json")
         expect(output).toContain("errors/PREFLIGHT/PREFLIGHT-003.md")
         expect(exitCode).toBe(1)
+    })
+
+    it("tells a mismatched react/react-dom pair to move to catalyst-core's react", async () => {
+        const { output } = doctorReport(await runOn(fault("F04")), [])
+
+        const text = output.replace(/\x1b\[[0-9;]*m/g, "").replace(/\s+/g, " ")
+        const react = CATALYST_CORE.dependencies.react
+        expect(text).toContain("react 18.3.1 and react-dom 19.0.0 are installed")
+        expect(text).toContain(`npm install react@${react} react-dom@${react}`)
+        expect(text).toContain(
+            "catalyst-core loads react 19.0.0 from node_modules/catalyst-core/node_modules/react"
+        )
+    })
+
+    it("blames the link when a linked catalyst-core brings its own react", async () => {
+        const { output } = doctorReport(await runOn(fault("F22")), [])
+
+        const text = output.replace(/\x1b\[[0-9;]*m/g, "").replace(/\s+/g, " ")
+        expect(text).toMatch(
+            /catalyst-core is linked from \S+workspace-core, so it loads react from that tree/
+        )
+    })
+
+    it("labels a warning-severity failure as a warning and exits 0", () => {
+        const check = {
+            id: "some-check",
+            tier: "doctor" as const,
+            severity: "warning" as const,
+            run: () => [],
+        }
+        const finding = failed(check, createError(ERROR_CODES.PREFLIGHT_CONFIG_KEY_MISSING))
+        const summary = { total: 1, failed: 0, warnings: 1, unknown: 0 }
+
+        const { output, exitCode } = doctorReport({ findings: [finding], summary }, [])
+
+        const plain = output.replace(/\x1b\[[0-9;]*m/g, "")
+        expect(plain).toContain("warning PREFLIGHT-003  some-check")
+        expect(plain).not.toMatch(/\berror\b/)
+        expect(exitCode).toBe(0)
     })
 
     it("prints {findings, summary} as JSON under --json", async () => {

@@ -22,7 +22,7 @@ function renderText({ findings, summary }, mode) {
         ...findings.filter((f) => f.status !== "fail").map((f) => `${GUTTER}${MARK[f.status]} ${f.message}`),
         ...findings
             .filter((f) => f.status === "fail")
-            .map((f) => renderRegistryError(errorOf(f), mode, { scope: f.id })),
+            .map((f) => renderRegistryError(errorOf(f), mode, { scope: f.id, severity: f.severity })),
         `${GUTTER}${t.dim(`${summary.total} checks:`)} ${tally.join(t.dim(", "))}`,
         "",
     ].join("\n")

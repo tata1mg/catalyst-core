@@ -15,10 +15,10 @@ const { GUTTER, glyph, t } = requireCjs("../cli/theme.js")
  * registry's box under --verbose and --debug.
  * @param {import("../errors/index.js").CatalystError} err
  * @param {string} mode - "default" | "verbose" | "debug"
- * @param {{scope?: string}} [options]
+ * @param {{scope?: string, severity?: "error" | "warning"}} [options]
  */
-export function renderRegistryError(err, mode, { scope } = {}) {
-    if (mode === "default") return registryFailure(err, { scope })
+export function renderRegistryError(err, mode, { scope, severity } = {}) {
+    if (mode === "default") return registryFailure(err, { scope, severity })
     return formatError(err, mode, mode === "debug" ? getDebugEnvInfo() : undefined)
 }
 

@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs"
 import { tmpdir } from "os"
 import path from "path"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
+import catalystCore from "../../package.json"
 
 // preServerInit.js runs on import. Env loading is stubbed, and process.exit
 // throws so a failed startup check stops the module where it would stop.
@@ -15,13 +16,13 @@ const originalSrcPath = process.env.src_path
 
 // A minimal app: react-router satisfies the startup check, and server/index.js
 // is whatever the test writes.
-function makeApp(serverIndex?: string) {
+function makeApp(serverIndex?: string, reactRouter = "7.18.2") {
     appDir = mkdtempSync(path.join(tmpdir(), "catalyst-preinit-"))
     writeFileSync(path.join(appDir, "package.json"), JSON.stringify({ name: "fixture-app" }))
     mkdirSync(path.join(appDir, "node_modules", "react-router"), { recursive: true })
     writeFileSync(
         path.join(appDir, "node_modules", "react-router", "package.json"),
-        JSON.stringify({ name: "react-router", version: "7.18.2" })
+        JSON.stringify({ name: "react-router", version: reactRouter })
     )
     if (serverIndex !== undefined) {
         mkdirSync(path.join(appDir, "server"))
@@ -81,4 +82,12 @@ it("runs preServerInit from a server/index.js that imports cleanly", async () =>
 
     expect(await runPreInit()).toBe("ran")
     expect((globalThis as any).__preInitCalls).toBe(1)
+})
+
+it("stops startup when react-router is outside catalyst-core's peer range", async () => {
+    const peerRange = catalystCore.peerDependencies["react-router"]
+    makeApp(undefined, "7.18.1")
+
+    expect(await runPreInit()).toBe("exited")
+    expect(stderr).toContain(`catalyst-core needs react-router ${peerRange}, but the app has 7.18.1`)
 })
