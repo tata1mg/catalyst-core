@@ -68,17 +68,13 @@ function removeServerFiles(record) {
 
 function socketAddress(pid) {
     if (process.platform === "win32") {
-        return {
-            address: `\\\\.\\pipe\\catalyst-${pid}-${crypto.randomBytes(6).toString("hex")}`,
-            folder: null,
-        }
+        return `\\\\.\\pipe\\catalyst-${pid}-${crypto.randomBytes(6).toString("hex")}`
     }
     const base =
         Buffer.byteLength(path.join(os.tmpdir(), "catalyst-XXXXXX", "s")) > MAX_SOCKET_PATH
             ? "/tmp"
             : os.tmpdir()
-    const folder = fs.mkdtempSync(path.join(base, "catalyst-"))
-    return { address: path.join(folder, "s"), folder }
+    return path.join(fs.mkdtempSync(path.join(base, "catalyst-")), "s")
 }
 
 /**
@@ -143,7 +139,7 @@ function createChannel({ appRoot, mode = null }) {
     const dir = recordsDir(appRoot)
     fs.mkdirSync(dir, { recursive: true, mode: 0o700 })
     quietly(() => fs.writeFileSync(path.join(appRoot, ".catalyst", ".gitignore"), "*\n", { flag: "wx" }))
-    const { address, folder } = socketAddress(pid)
+    const address = socketAddress(pid)
     const record = { file: path.join(dir, `${pid}.json`), address }
     let listening = false
     let closed = false
@@ -158,7 +154,6 @@ function createChannel({ appRoot, mode = null }) {
 
     function removeFiles() {
         removeServerFiles(record)
-        if (folder) quietly(() => fs.rmdirSync(folder))
         // Leave the app folder as it was: drop our folders once nothing is left in them.
         quietly(() => {
             fs.rmdirSync(dir)
