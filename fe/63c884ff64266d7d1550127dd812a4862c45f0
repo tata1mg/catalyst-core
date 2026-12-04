@@ -1,0 +1,25 @@
+packages/catalyst-core/test/doctor/fixtures/clean-app/config/config.json
+  s_4cb72d4aa3c1da::t_f62d3acd7a28a3 1-30
+packages/catalyst-core/test/doctor/doctor.test.ts
+  s_4cb72d4aa3c1da::t_acf464e9f2cd62 1-127
+  s_4cb72d4aa3c1da::t_c846bb50132e8c 128
+  s_4cb72d4aa3c1da::t_9a1fd7cc44b9f0 129-133
+packages/catalyst-core/test/doctor/fixtures/clean-app/package.json
+  s_4cb72d4aa3c1da::t_b05bb3e05cf341 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fe63c884ff64266d7d1550127dd812a4862c45f0",
+  "prompts": {},
+  "sessions": {
+    "s_4cb72d4aa3c1da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b733a506-f7d4-4e26-b60f-15a6f80f303e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}
