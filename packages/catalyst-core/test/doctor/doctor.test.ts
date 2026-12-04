@@ -471,9 +471,11 @@ describe("catalyst doctor --deep", () => {
     // shapes import.
     function loadableApp(fault: Fault) {
         const dir = brokenApp(fault)
-        mkdirSync(path.join(dir, "node_modules"))
-        for (const name of ["react", "react-dom", "redux"])
+        mkdirSync(path.join(dir, "node_modules"), { recursive: true })
+        for (const name of ["react", "react-dom", "redux"]) {
+            rmSync(path.join(dir, "node_modules", name), { recursive: true, force: true })
             symlinkSync(path.join(ROOT_MODULES, name), path.join(dir, "node_modules", name))
+        }
         return dir
     }
 
