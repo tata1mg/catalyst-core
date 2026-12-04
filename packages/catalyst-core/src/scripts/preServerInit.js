@@ -9,6 +9,7 @@ import {
     ignoredDefaultHooks,
 } from "../server/utils/validator.js"
 import { satisfies } from "../doctor/versionRange.js"
+import { install } from "../cli/diagnosticsChannel.js"
 
 const { diagnostic, registryFailure } = createRequire(import.meta.url)("../cli/diagnostic.js")
 
@@ -30,7 +31,7 @@ if (!appRoot) {
     )
 }
 
-createRequire(import.meta.url)("../cli/diagnosticsChannel.js").install(appRoot)
+install(appRoot)
 
 // validator.ts renders registry errors through this. It is also bundled into
 // the app's SSR build, which cannot reach the CLI by a relative path, so the

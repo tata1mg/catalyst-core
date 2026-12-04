@@ -14,12 +14,11 @@ import { tmpdir } from "os"
 import path from "path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
+import { createChannel, connect, readServers } from "../../src/cli/diagnosticsChannel.js"
 import { createError, ERROR_CODES } from "../../src/errors/index.js"
 
-// The CLI modules are CommonJS; loaded with require, as in diagnostic.test.ts.
-const load = createRequire(import.meta.url)
-const modulePath = load.resolve("../../src/cli/diagnosticsChannel.js")
-const { createChannel, connect, readServers }: any = load(modulePath)
+// The server processes these tests spawn require the module by path.
+const modulePath = createRequire(import.meta.url).resolve("../../src/cli/diagnosticsChannel.js")
 
 let app: string
 let channels: any[]
