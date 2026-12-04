@@ -136,8 +136,11 @@ export function watch(
 
     if (command) {
         // Matched by record, not by parent pid: npm and the bin each put a
-        // process between this one and the server.
-        const child = spawn(process.execPath, [binPath, ...command], { stdio: "inherit" })
+        // process between this one and the server. With --json, stdout carries
+        // only findings, so the server's own output goes to stderr.
+        const child = spawn(process.execPath, [binPath, ...command], {
+            stdio: ["inherit", json ? process.stderr : "inherit", "inherit"],
+        })
         child.on("exit", (code, signal) => stop(code ?? (signal ? 1 : 0)))
     } else {
         note(`Watching for catalyst start and serve in ${appRoot}. Press Ctrl+C to stop.`)
