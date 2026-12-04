@@ -64,7 +64,11 @@ function makeProject({
         fs.mkdirSync(dir, { recursive: true })
         fs.writeFileSync(path.join(dir, "icon-mdpi.png"), png(48, 48))
     }
-    if (iosSized) fs.mkdirSync(path.join(root, "public", "ios", "appIcons"), { recursive: true })
+    if (iosSized) {
+        const dir = path.join(root, "public", "ios", "appIcons")
+        fs.mkdirSync(dir, { recursive: true })
+        fs.writeFileSync(path.join(dir, "icon-60x60-3x.png"), png(180, 180))
+    }
     return root
 }
 
@@ -150,6 +154,78 @@ describe("check_config: public/icon.png", () => {
         const f = iconFindings(r)
         expect(f.issues).toEqual([])
         expect(f.warnings[0].message).toMatch(/from catalyst-core 1\.2\.0; 1\.1\.0 ignores it/)
+    })
+})
+
+describe("check_config: ios.deviceFamily", () => {
+    const familyFindings = (r: any) => ({
+        issues: r.issues.filter((f: any) => f.field === "WEBVIEW_CONFIG.ios.deviceFamily"),
+        warnings: r.warnings.filter((f: any) => f.field === "WEBVIEW_CONFIG.ios.deviceFamily"),
+        passed: r.passed.filter((f: any) => f.field === "WEBVIEW_CONFIG.ios.deviceFamily"),
+        icons: r.warnings.filter((f: any) => f.field === "public/ios/appIcons"),
+    })
+    const project = (deviceFamily: unknown, { version = "1.3.2", iosSized = true } = {}) =>
+        makeProject({
+            version,
+            iosSized,
+            webview: { ...IDENTITY, ios: deviceFamily === undefined ? {} : { deviceFamily } },
+        })
+
+    it("passes iphone with sized icons on 1.3.2", () => {
+        const f = familyFindings(handle_check_config({ project_path: project("iPhone"), platform: "ios" }))
+        expect(f.issues).toEqual([])
+        expect(f.passed).toEqual([{ field: "WEBVIEW_CONFIG.ios.deviceFamily", value: "iphone" }])
+        expect(f.icons).toEqual([])
+    })
+
+    it("warns that sized icons do not cover iPad when the app targets it (IOS-017)", () => {
+        for (const family of [undefined, "universal", "ipad"]) {
+            const f = familyFindings(handle_check_config({ project_path: project(family), platform: "ios" }))
+            expect(f.icons).toHaveLength(1)
+            expect(f.icons[0].message).toMatch(/IOS-017/)
+        }
+        const single = project(undefined, { iosSized: false })
+        expect(familyFindings(handle_check_config({ project_path: single, platform: "ios" })).icons).toEqual(
+            []
+        )
+    })
+
+    it("does not count an appIcons folder without sized icon files, as the build does not", () => {
+        const root = project(undefined, { iosSized: false })
+        const dir = path.join(root, "public", "ios", "appIcons")
+        const icons = () => familyFindings(handle_check_config({ project_path: root, platform: "ios" })).icons
+        fs.mkdirSync(dir, { recursive: true })
+        expect(icons()).toEqual([])
+        for (const file of [".DS_Store", "icon.png", "icon-76x76-2x.png", "icon-60x60-3x.svg"]) {
+            fs.writeFileSync(path.join(dir, file), "")
+        }
+        expect(icons()).toEqual([])
+        fs.mkdirSync(path.join(dir, "set"))
+        fs.writeFileSync(path.join(dir, "set", "icon-1024x1024-1x.JPG"), "")
+        expect(icons()).toHaveLength(1)
+    })
+
+    it("errors with IOS-016 for an unknown family or a value that is not a string", () => {
+        for (const family of ["tablet", 1]) {
+            const f = familyFindings(handle_check_config({ project_path: project(family), platform: "ios" }))
+            expect(f.issues).toHaveLength(1)
+            expect(f.issues[0].message).toMatch(/IOS-016/)
+        }
+    })
+
+    it("says 1.3.x ignores the key, and still warns about the icons", () => {
+        const root = project("iphone", { version: "1.3.1" })
+        const f = familyFindings(handle_check_config({ project_path: root, platform: "ios" }))
+        expect(f.warnings[0].message).toMatch(/works from catalyst-core 1\.3\.2; 1\.3\.1 ignores it/)
+        expect(f.icons[0].message).toMatch(/upgrade to catalyst-core 1\.3\.2/)
+        expect(f.passed).toEqual([])
+    })
+
+    it("is not checked for an android-only run", () => {
+        const f = familyFindings(
+            handle_check_config({ project_path: project("tablet"), platform: "android" })
+        )
+        expect(f).toEqual({ issues: [], warnings: [], passed: [], icons: [] })
     })
 })
 

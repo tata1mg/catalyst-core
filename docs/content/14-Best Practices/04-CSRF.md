@@ -1,5 +1,7 @@
 ---
-title: Security
+title: "Security Best Practices for Catalyst Apps"
+sidebar_label: "Security"
+description: "Secure Catalyst apps with Express middleware in server/server.js, such as helmet, plus WebView access control for universal app builds."
 slug: security
 id: security
 ---
@@ -41,7 +43,7 @@ Enable it via `CSP_NONCE_ENABLE` in `config/config.json`:
 
 It's off by default — no tags change unless you turn it on.
 
-When enabled, Catalyst generates one nonce per request and stores it on `res.locals.cspNonce`. Read it from your own middleware (registered in `addMiddlewares`) to set a matching header:
+When enabled, Catalyst generates one nonce per request and stores it on `res.locals.cspNonce` before your middlewares run. Read it from your own middleware (registered in `addMiddlewares`) to set a matching header:
 
 ```javascript title="server/server.js"
 export const addMiddlewares = (app) => {
@@ -55,7 +57,11 @@ export const addMiddlewares = (app) => {
 };
 ```
 
-Middleware runs before the document renders, so if you'd rather generate the nonce yourself (e.g. to reuse one already produced by `helmet` or another library), set `res.locals.cspNonce` before the request reaches the renderer — Catalyst reuses it instead of generating a new one, keeping the header and the rendered tags in sync.
+If you'd rather generate the nonce yourself (e.g. to reuse one already produced by `helmet` or another library), set `res.locals.cspNonce` in your middleware. Catalyst uses your value for the rendered tags, so the header and the tags stay in sync. The value must be a base64 string (letters, digits, `+`, `/`, `-`, `_`, with optional `=` padding). Catalyst replaces any other value with a generated nonce, and the tags then no longer match a header built from yours.
+
+Assign your value on every request. Catalyst has already set `res.locals.cspNonce` when your middleware runs, so a middleware that fills it only when it is empty keeps Catalyst's value.
+
+In 1.3.0 and 1.3.1 the nonce was generated after the app's middlewares, so the example above sent `'nonce-undefined'` in the header. Upgrade to 1.3.2, or set `res.locals.cspNonce` yourself as described here.
 
 Any custom script you add in `server/document.js` needs the same nonce applied by hand — see the `nonce` prop in [Customising Shell](/content/Guides%20and%20Tutorials/customising-shell#props-reference).
 

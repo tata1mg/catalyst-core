@@ -33,6 +33,7 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import matter from 'gray-matter'
+import { categorySlug } from '../server/sectionSlug.mjs'
 import GithubSlugger from 'github-slugger'
 import { compile } from '@mdx-js/mdx'
 import remarkGfm from 'remark-gfm'
@@ -296,11 +297,11 @@ const releasePages = (version) => {
     return pages.map((page, index) => ({
         ...page,
         prev: pages[index + 1]
-            ? { url: pages[index + 1].url, title: pages[index + 1].title }
+            ? { url: pages[index + 1].url, title: pages[index + 1].sidebarLabel }
             : null,
         next:
             index > 0
-                ? { url: pages[index - 1].url, title: pages[index - 1].title }
+                ? { url: pages[index - 1].url, title: pages[index - 1].sidebarLabel }
                 : null,
     }))
 }
@@ -359,15 +360,32 @@ const buildPages = (contentRoot, urlBase, version) => {
         duplicates.set(page.url, page.sourcePath)
     }
 
+    // A category has no page of its own, so its breadcrumb (and the
+    // BreadcrumbList JSON-LD, where every crumb but the last needs a URL)
+    // points at the category's first page.
+    const firstUrlByCategory = new Map()
+    for (const page of pages) {
+        page.categories.forEach((_, i) => {
+            const key = page.categories.slice(0, i + 1).join('\u0000')
+            if (!firstUrlByCategory.has(key)) firstUrlByCategory.set(key, page.url)
+        })
+    }
+
     return pages.map((page, index) => ({
         ...page,
+        breadcrumbs: page.categories.map((name, i) => ({
+            name,
+            url: firstUrlByCategory.get(page.categories.slice(0, i + 1).join('\u0000')),
+        })),
+        // Prev/next and breadcrumbs show the short sidebar label, not the
+        // longer SEO title.
         prev:
             index > 0
-                ? { url: pages[index - 1].url, title: pages[index - 1].title }
+                ? { url: pages[index - 1].url, title: pages[index - 1].sidebarLabel }
                 : null,
         next:
             index < pages.length - 1
-                ? { url: pages[index + 1].url, title: pages[index + 1].title }
+                ? { url: pages[index + 1].url, title: pages[index + 1].sidebarLabel }
                 : null,
     }))
 }
@@ -537,6 +555,42 @@ import ReleasePage from "../containers/Releases/ReleasePage"
 import manifest from "./docsManifest.json"
 ${importLines}
 
+const SITE_URL = (process.env.SITE_URL || "https://catalyst.1mg.com").split("/").slice(0, 3).join("/")
+
+// JSON-LD for search engines: the article itself plus its breadcrumb trail.
+const structuredData = (meta) => {
+    const url = SITE_URL + encodeURI(meta.canonical || meta.url)
+    const crumbs = [
+        { name: "Catalyst", item: SITE_URL },
+        ...(meta.breadcrumbs || []).map((crumb) => ({
+            name: crumb.name,
+            item: SITE_URL + encodeURI(crumb.url),
+        })),
+        { name: meta.sidebarLabel || meta.title, item: url },
+    ]
+    return JSON.stringify([
+        {
+            "@context": "https://schema.org",
+            "@type": "TechArticle",
+            headline: meta.title,
+            description: meta.description,
+            url,
+            inLanguage: "en",
+            isPartOf: { "@type": "WebSite", name: "Catalyst", url: SITE_URL },
+        },
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: crumbs.map((crumb, index) => ({
+                "@type": "ListItem",
+                position: index + 1,
+                name: crumb.name,
+                ...(crumb.item ? { item: crumb.item } : {}),
+            })),
+        },
+    ])
+}
+
 const makeDocPage = (manifestIndex, Content) => {
     const meta = manifest[manifestIndex]
     const Page = () => <DocPage meta={meta} Content={Content} />
@@ -544,6 +598,11 @@ const makeDocPage = (manifestIndex, Content) => {
     Page.setMetaData = () => [
         <title key="title">{meta.title + " | Catalyst"}</title>,
         <meta key="description" name="description" content={meta.description} />,
+        <meta key="og:title" property="og:title" content={meta.title + " | Catalyst"} />,
+        <meta key="og:description" property="og:description" content={meta.description} />,
+        <meta key="twitter:title" name="twitter:title" content={meta.title + " | Catalyst"} />,
+        <meta key="twitter:description" name="twitter:description" content={meta.description} />,
+        <script key="ld-json" type="application/ld+json">{structuredData(meta)}</script>,
     ]
     return Page
 }
@@ -575,7 +634,9 @@ export default docsRoutes
 }
 
 /**
- * sitemap.xml + robots.txt for the public site, served by server/server.js.
+ * One sitemap-docs-<section>.xml per sidebar section, plus robots.txt, served by
+ * server/server.js. (/sitemap.xml is an index the server builds from these and
+ * the live error sitemaps.)
  * SITE_URL overrides the canonical origin (defaults to the production host).
  */
 const emitSeoFiles = (pages) => {
@@ -584,22 +645,35 @@ const emitSeoFiles = (pages) => {
     ).replace(/\/$/, '')
     // Companion surfaces (/app, /try, /showcase) are noindexed and deliberately
     // left out of the sitemap.
-    const staticUrls = ['/', RELEASES_BASE]
-    const allUrls = [...staticUrls, ...pages.map((page) => page.url)]
+    // /errors is the error reference index. Its code pages are listed in the
+    // live per-category sitemaps the server builds (server/sitemaps.js).
+    // One sitemap per sidebar section, so Search Console reports indexing per
+    // section. Pages with no section (Fonts, CLI, MCP...) go under "General".
+    const sections = new Map()
+    const addTo = (name, url) => {
+        const slug = categorySlug(name)
+        if (!sections.has(slug)) sections.set(slug, { name, slug, urls: [] })
+        sections.get(slug).urls.push(url)
+    }
+    addTo('Site', '/')
+    addTo('Site', '/errors')
+    addTo('Releases', RELEASES_BASE)
+    for (const page of pages) addTo(page.categories?.[0] ?? 'General', page.url)
 
-    const sitemap = [
-        `<?xml version="1.0" encoding="UTF-8"?>`,
-        `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
-        ...allUrls.map((url) => {
-            const escaped = `${siteUrl}${url === '/' ? '' : encodeURI(url)}`
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-            return `    <url><loc>${escaped || siteUrl}</loc></url>`
-        }),
-        `</urlset>`,
-        '',
-    ].join('\n')
+    const xmlFor = (urls) =>
+        [
+            `<?xml version="1.0" encoding="UTF-8"?>`,
+            `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
+            ...urls.map((url) => {
+                const escaped = `${siteUrl}${url === '/' ? '' : encodeURI(url)}`
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                return `    <url><loc>${escaped || siteUrl}</loc></url>`
+            }),
+            `</urlset>`,
+            '',
+        ].join('\n')
 
     const robots = [
         'User-agent: *',
@@ -611,9 +685,26 @@ const emitSeoFiles = (pages) => {
 
     const publicDir = path.join(APP_ROOT, 'public')
     fs.mkdirSync(publicDir, { recursive: true })
-    fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemap)
+    // /sitemap.xml itself is an index built by the server (these section
+    // sitemaps plus the live error sitemaps), so no static copy may shadow it.
+    for (const file of fs.readdirSync(publicDir)) {
+        if (/^sitemap(-docs(-.*)?)?\.xml$/.test(file) || file === 'sitemap-sections.json') {
+            fs.rmSync(path.join(publicDir, file), { force: true })
+        }
+    }
+    const manifestOfSections = []
+    for (const { name, slug, urls } of sections.values()) {
+        fs.writeFileSync(path.join(publicDir, `sitemap-docs-${slug}.xml`), xmlFor(urls))
+        manifestOfSections.push({ name, slug, urls: urls.length })
+    }
+    // The server reads this to build the sitemap index.
+    fs.writeFileSync(
+        path.join(publicDir, 'sitemap-sections.json'),
+        JSON.stringify(manifestOfSections, null, 2)
+    )
     fs.writeFileSync(path.join(publicDir, 'robots.txt'), robots)
-    console.log(`Generated sitemap.xml (${allUrls.length} URLs) + robots.txt`)
+    const total = manifestOfSections.reduce((n, section) => n + section.urls, 0)
+    console.log(`Generated ${manifestOfSections.length} section sitemaps (${total} URLs) + robots.txt`)
 }
 
 /** git archive each non-latest version into versions/<major>/. */

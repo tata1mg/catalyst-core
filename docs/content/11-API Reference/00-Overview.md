@@ -1,5 +1,7 @@
 ---
-title: Overview
+title: "Catalyst API Reference Overview"
+sidebar_label: "Overview"
+description: "Entry point to the Catalyst API reference: hooks, the configuration API, file conventions and SSR lifecycle methods for the framework."
 slug: overview
 id: overview
 ---

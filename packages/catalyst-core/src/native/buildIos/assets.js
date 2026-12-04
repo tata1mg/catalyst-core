@@ -591,6 +591,8 @@ module.exports = function createAssetsPhase(ctx) {
     /**
      * App icons, first match wins: the sized files in public/ios/appIcons,
      * then the single public/icon.png. With neither, the template's icon stays.
+     * The sized files are iPhone sizes only: an App Store release that targets
+     * iPad with them stops earlier, in checkSizedIconsCoverDevices (IOS-017).
      *
      * @param {object} [options]
      * @param {boolean} [options.release] - an icon with alpha fails a release (ITMS-90717)
@@ -662,8 +664,11 @@ module.exports = function createAssetsPhase(ctx) {
                 const expectedName = `icon-${size}-${scale}`
                 let foundImage = null
                 for (const ext of imageExtensions) {
+                    // The scan above lowercases extensions, so icon-60x60-3x.PNG counts too.
                     const matchingImage = allImages.find(
-                        (imgPath) => path.basename(imgPath, `.${ext}`) === expectedName
+                        (imgPath) =>
+                            path.parse(imgPath).name === expectedName &&
+                            path.extname(imgPath).toLowerCase() === `.${ext}`
                     )
                     if (matchingImage) {
                         foundImage = { path: matchingImage, ext }

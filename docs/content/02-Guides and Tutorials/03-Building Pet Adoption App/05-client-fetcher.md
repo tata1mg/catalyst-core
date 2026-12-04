@@ -1,5 +1,7 @@
 ---
-title: Client-Side Data Fetching
+title: "clientFetcher: Client-Side Data Fetching"
+sidebar_label: "Client-Side Data Fetching"
+description: "Add clientFetcher to a Catalyst route so navigation fetches data on the client without a full page reload, alongside serverFetcher."
 slug: client-fetcher
 id: client-fetcher
 sidebar_position: 5
@@ -22,9 +24,9 @@ Without `clientFetcher`, navigation triggers a full page reload to run `serverFe
 
 ## Add clientFetcher to BreedDetails
 
-Update `src/js/pages/BreedDetails/BreedDetails.js`:
+Update `src/js/containers/BreedDetails/BreedDetails.js`:
 
-```jsx title="src/js/pages/BreedDetails/BreedDetails.js"
+```jsx title="src/js/containers/BreedDetails/BreedDetails.js"
 import React from "react";
 import { useCurrentRouteData } from "catalyst-core";
 import { useParams, Link } from "react-router";
@@ -77,7 +79,7 @@ export default BreedDetails;
 
 ## Add clientFetcher to Home
 
-Update `src/js/pages/Home/Home.js` to add `clientFetcher`:
+Update `src/js/containers/Home/Home.js` to add `clientFetcher`:
 
 ```jsx
 // Add after serverFetcher

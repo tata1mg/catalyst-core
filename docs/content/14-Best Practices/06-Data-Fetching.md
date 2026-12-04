@@ -1,5 +1,7 @@
 ---
-title: Data Fetching
+title: "Data Fetching Best Practices in Catalyst"
+sidebar_label: "Data Fetching"
+description: "Use serverFetcher, clientFetcher and useCurrentRouteData as the default Catalyst data model, and when manual useEffect fetching is appropriate."
 slug: data-fetching
 id: data-fetching
 ---

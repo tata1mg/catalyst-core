@@ -1,7 +1,7 @@
 {
-  "branch": "fix/script-integrity-manifest",
+  "branch": "release/1.3.2",
   "packages": {
-    "catalyst-core": "1.3.1",
-    "create-catalyst-app": "1.3.1"
+    "catalyst-core": "1.3.2",
+    "create-catalyst-app": "1.3.2"
   }
 }
