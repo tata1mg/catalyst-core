@@ -101,6 +101,8 @@ export const ERROR_CODES = {
     RUNTIME_WEB_FETCHER_FAILED: "RUNTIME-WEB-002",
     RUNTIME_WEB_SERVER_SIDE_FUNCTION_FAILED: "RUNTIME-WEB-003",
     RUNTIME_WEB_REQUEST_HANDLING_FAILED: "RUNTIME-WEB-004",
+    RUNTIME_WEB_UNCAUGHT_EXCEPTION: "RUNTIME-WEB-005",
+    RUNTIME_WEB_UNHANDLED_REJECTION: "RUNTIME-WEB-006",
 
     AI_UPSTREAM_ERROR: "AI-000",
     AI_DISABLED: "AI-001",
@@ -893,6 +895,21 @@ export const ERROR_DEFINITIONS = {
         defaultDetails:
             "An unhandled error reached the top level of the SSR request handler. This may originate from app code, a third-party dependency, or catalyst-core itself — see the cause above for the actual error.",
         suggestedAction: "See the cause above for the underlying error.",
+    },
+    [ERROR_CODES.RUNTIME_WEB_UNCAUGHT_EXCEPTION]: {
+        category: "RUNTIME-WEB",
+        defaultMessage: "Uncaught exception in the server",
+        defaultDetails:
+            "An error was thrown outside any request Catalyst was handling, for example in a timer, an event handler or a callback, and nothing caught it. The server keeps running. This may originate from app code, a third-party dependency, or catalyst-core itself — see the cause above for the actual error.",
+        suggestedAction: "Catch the error where it is thrown. The location above points at it.",
+    },
+    [ERROR_CODES.RUNTIME_WEB_UNHANDLED_REJECTION]: {
+        category: "RUNTIME-WEB",
+        defaultMessage: "Unhandled promise rejection in the server",
+        defaultDetails:
+            "A promise rejected and nothing handled the rejection. The server keeps running. This may originate from app code, a third-party dependency, or catalyst-core itself — see the cause above for the actual error.",
+        suggestedAction:
+            "Await the promise inside a try/catch, or add a .catch() to it. The location above points at where it was rejected.",
     },
 }
 

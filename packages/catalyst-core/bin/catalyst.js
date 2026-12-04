@@ -87,6 +87,9 @@ function printHelp() {
         `${GUTTER}  ${"--deep".padEnd(width)}${paint("dim", "doctor: also load the app's hook files, which runs their code")}`
     )
     lines.push(
+        `${GUTTER}  ${"--no-diagnostics".padEnd(width)}${paint("dim", "start, serve: don't publish runtime errors to a local socket")}`
+    )
+    lines.push(
         `${GUTTER}  ${"--release".padEnd(width)}${paint("dim", "buildApp: build the signed store release")}`
     )
     lines.push(
@@ -155,7 +158,10 @@ const commandArgs = []
 for (let i = 0; i < args.length; i++) {
     const arg = args[i]
     const name = arg.split("=")[0]
-    if (name in nativeFlags) {
+    if (arg === "--no-diagnostics") {
+        // An env var, so it reaches the server through start and serve unparsed.
+        process.env.CATALYST_DIAGNOSTICS = "0"
+    } else if (name in nativeFlags) {
         const takesValue = nativeFlags[name] > 0 && !arg.includes("=")
         forwardedFlags.push(...args.slice(i, i + 1 + (takesValue ? 1 : 0)))
         if (takesValue) i++

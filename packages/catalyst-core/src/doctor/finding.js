@@ -15,19 +15,24 @@
  * @property {string} [file] - relative to the project root
  * @property {number} [line]
  *
- * @typedef {object} EventFinding
+ * @typedef {object} EventFinding - an error a running server reported
+ *   (cli/diagnosticsChannel.js)
  * @property {"event"} kind
- * @property {string} id
- * @property {number} seq
- * @property {string} ts
+ * @property {string} id - the same for every repeat of one error: code and a hash
+ *   of the cause's message and location
+ * @property {number} seq - counts up from 1 in each server process
+ * @property {string} ts - ISO time
+ * @property {number} pid - the server process
  * @property {string} code
- * @property {string} category
+ * @property {string | null} category
  * @property {"error" | "warning"} severity
  * @property {string} message
+ * @property {string | null} details
  * @property {string | null} remediation
  * @property {string | null} docUrl
- * @property {string} scope
- * @property {unknown} cause
+ * @property {string | null} scope - where it happened, e.g. "GET /products · render"
+ * @property {{name: string | null, message: string, at: {file: string, line: number, column: number} | null} | null} cause -
+ *   what was thrown; `at` is the first frame in the app's own code, relative to the app root
  *
  * @typedef {CheckFinding | EventFinding} Finding
  *

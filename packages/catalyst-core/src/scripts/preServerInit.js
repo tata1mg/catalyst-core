@@ -30,6 +30,8 @@ if (!appRoot) {
     )
 }
 
+createRequire(import.meta.url)("../cli/diagnosticsChannel.js").install(appRoot)
+
 // validator.ts renders registry errors through this. It is also bundled into
 // the app's SSR build, which cannot reach the CLI by a relative path, so the
 // server process hands the renderer over here, in the first module it loads.

@@ -30,6 +30,13 @@ beforeAll(() => {
             `console.log(JSON.stringify({ script: ${JSON.stringify(name)}, args: process.argv.slice(2) }))\n`
         )
     }
+    fs.mkdirSync(path.join(root, "dist", "scripts"))
+    for (const name of ["start", "serve"]) {
+        fs.writeFileSync(
+            path.join(root, "dist", "scripts", `${name}.js`),
+            `console.log(JSON.stringify({ script: ${JSON.stringify(name)}, diagnostics: process.env.CATALYST_DIAGNOSTICS ?? null }))\n`
+        )
+    }
 })
 
 afterAll(() => {
@@ -93,5 +100,13 @@ describe("native build flags", () => {
         expect(run(["credentials:export", "android"])).toEqual([
             { script: "exportCredentials", args: ["android"] },
         ])
+    })
+})
+
+describe("--no-diagnostics", () => {
+    it("turns the diagnostics channel off for start and serve, wherever it appears", () => {
+        expect(run(["start", "--no-diagnostics"])).toEqual([{ script: "start", diagnostics: "0" }])
+        expect(run(["--no-diagnostics", "serve"])).toEqual([{ script: "serve", diagnostics: "0" }])
+        expect(run(["serve"])).toEqual([{ script: "serve", diagnostics: null }])
     })
 })
