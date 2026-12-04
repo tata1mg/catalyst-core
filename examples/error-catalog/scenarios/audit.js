@@ -17,6 +17,21 @@ const restore =
 
 export const auditScenarios = [
     {
+        code: "AUDIT-001",
+        title: "A route page imported without split() defines a serverFetcher",
+        tier: "halt",
+        break: (appDir) => {
+            writeText(
+                appDir,
+                HOME,
+                `export default function Home() {\n    return <div>Error Catalog App</div>\n}\nHome.serverFetcher = async () => ({})\n`
+            )
+        },
+        run: { cmd: "catalyst", args: ["doctor"], kind: "cli-startup" },
+        restore: restore(HOME),
+        expect: { inOutput: ["AUDIT-001", "/errors/AUDIT/AUDIT-001.md"], exitNonZero: true },
+    },
+    {
         code: "AUDIT-002",
         title: "A child route's absolute path is outside its parent's",
         tier: "halt",

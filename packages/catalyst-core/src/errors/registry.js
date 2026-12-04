@@ -113,6 +113,7 @@ export const ERROR_CODES = {
     AI_WEB_WORKER_UNAVAILABLE: "AI-008",
     AI_WEB_WORKER_CRASHED: "AI-009",
 
+    AUDIT_ROUTE_FETCHERS_UNREACHABLE: "AUDIT-001",
     AUDIT_CHILD_PATH_OUTSIDE_PARENT: "AUDIT-002",
     AUDIT_SERVER_SEARCH_PARAMS_METHOD: "AUDIT-003",
 }
@@ -839,6 +840,14 @@ export const ERROR_DEFINITIONS = {
             "Check that the model is compatible with this browser/device, or use useCloudAI/useNativeAI instead.",
     },
 
+    [ERROR_CODES.AUDIT_ROUTE_FETCHERS_UNREACHABLE]: {
+        category: "AUDIT",
+        defaultMessage: "A route's page defines fetchers or metadata that Catalyst never calls",
+        defaultDetails:
+            "Catalyst calls a page's serverFetcher and clientFetcher only after it calls load() on the route's component (or Component). split() gives a page load(). A page imported directly has no load(), and Catalyst never loads an element, so either page renders without its data. Catalyst reads setMetaData only from component, so a page passed as Component or element gets no meta tags.",
+        suggestedAction:
+            'Create the page with split(() => import("...")) and pass it as the route\'s component.',
+    },
     [ERROR_CODES.AUDIT_CHILD_PATH_OUTSIDE_PARENT]: {
         category: "AUDIT",
         defaultMessage: "A child route's absolute path is not under its parent's path",

@@ -99,6 +99,8 @@ export default routes
 describe("source audit", () => {
     it("reports each planted mistake at its file and line", async () => {
         expect(await problems(PLANTED)).toEqual([
+            `AUDIT-001 ${ROUTES}:11`,
+            `AUDIT-001 ${ROUTES}:13`,
             `AUDIT-002 ${ROUTES}:19`,
             "AUDIT-003 src/js/containers/Direct/Direct.js:2",
             "AUDIT-003 src/js/containers/Lazy/Lazy.jsx:3",
@@ -195,6 +197,104 @@ describe("AUDIT-003: serverFetcher calls a URLSearchParams method", () => {
         ["another object's get", 'Page.serverFetcher = async ({ searchParams, store }) => store.get("q")'],
     ])("ignores %s", async (_, fetcher) => {
         expect(await problems(page(fetcher))).toEqual([])
+    })
+})
+
+describe("AUDIT-001: a route page's fetchers or metadata never run", () => {
+    const pages = {
+        "src/js/containers/Page/Page.js":
+            "export const Header = () => null\n" +
+            "const Page = () => null\n" +
+            "Page.serverFetcher = async () => ({})\n" +
+            "export default Page\n",
+        "src/js/containers/Meta/Meta.js":
+            "const Meta = () => null\nMeta.setMetaData = () => []\nexport default Meta\n",
+        "src/js/containers/Wrapped/Wrapped.js":
+            'import { connect } from "react-redux"\n' +
+            "const Wrapped = () => null\n" +
+            "Wrapped.clientFetcher = async () => ({})\n" +
+            "export default connect(() => ({}))(Wrapped)\n",
+    }
+    const routes = (head: string, route: string) => ({
+        ...pages,
+        [ROUTES]: `${head}\nexport default [\n    ${route},\n]\n`,
+    })
+    const LINE = `AUDIT-001 ${ROUTES}:3`
+
+    it.each([
+        [
+            "a direct import as component",
+            'import Page from "@containers/Page/Page"',
+            '{ path: "/", component: Page }',
+        ],
+        [
+            "a direct import as Component",
+            'import Page from "@containers/Page/Page"',
+            '{ path: "/", Component: Page }',
+        ],
+        [
+            "a split page as element",
+            'const Page = split(() => import("@containers/Page/Page"))',
+            '{ path: "/", element: <Page /> }',
+        ],
+        [
+            "setMetaData on a split Component",
+            'const Meta = split(() => import("@containers/Meta/Meta"))',
+            '{ path: "/", Component: Meta }',
+        ],
+        [
+            "setMetaData on an element",
+            'import Meta from "../containers/Meta/Meta"',
+            '{ path: "/", element: <Meta /> }',
+        ],
+        [
+            "a HOC-wrapped default export",
+            'import Wrapped from "@containers/Wrapped/Wrapped"',
+            '{ path: "/", component: Wrapped }',
+        ],
+        [
+            "a page defined in the routes file",
+            "const Local = () => null; Local.serverFetcher = () => ({})",
+            '{ path: "/", component: Local }',
+        ],
+        [
+            "component winning over element",
+            'import Page from "@containers/Page/Page"',
+            '{ path: "/", element: <div />, component: Page }',
+        ],
+    ])("reports %s", async (_, head, route) => {
+        expect(await problems(routes(head, route))).toEqual([LINE])
+    })
+
+    it.each([
+        [
+            "a split page as component",
+            'const Page = split(() => import("@containers/Page/Page"))',
+            '{ path: "/", component: Page }',
+        ],
+        [
+            "setMetaData on a direct component",
+            'import Meta from "@containers/Meta/Meta"',
+            '{ path: "/", component: Meta }',
+        ],
+        [
+            "a split Component without setMetaData",
+            'const Page = split(() => import("@containers/Page/Page"))',
+            '{ path: "/", Component: Page }',
+        ],
+        [
+            "another export of the page's file",
+            'import { Header } from "@containers/Page/Page"',
+            '{ path: "/", component: Header }',
+        ],
+        ["a package import", 'import Page from "some-package"', '{ path: "/", component: Page }'],
+        [
+            "a spread that may hold the component",
+            'import Page from "@containers/Page/Page"\nconst base = {}',
+            "{ ...base, element: <Page /> }",
+        ],
+    ])("ignores %s", async (_, head, route) => {
+        expect(await problems(routes(head, route))).toEqual([])
     })
 })
 
