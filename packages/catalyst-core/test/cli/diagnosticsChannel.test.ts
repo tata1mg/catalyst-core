@@ -255,6 +255,22 @@ describe("a server process", () => {
         expect(existsSync(path.dirname(record.address))).toBe(false)
     })
 
+    it("clears a record left by kill -9 when the next server starts", async () => {
+        const killed = startServer(SERVE)
+        const stale = await firstLine(killed)
+        const staleAddress = readServers(app)[0].address
+        killed.kill("SIGKILL")
+        await exited(killed)
+
+        const next = startServer(SERVE)
+        await firstLine(next)
+        await until(() => !existsSync(stale))
+        expect(existsSync(path.dirname(staleAddress))).toBe(false)
+        expect(readServers(app).map((record: any) => record.pid)).toEqual([next.pid])
+        next.kill("SIGTERM")
+        await exited(next)
+    })
+
     it("removes its record on SIGTERM and still dies by the signal", async () => {
         const child = startServer(SERVE)
         await firstLine(child)

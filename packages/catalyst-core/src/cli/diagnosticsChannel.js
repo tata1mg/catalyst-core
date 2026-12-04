@@ -374,6 +374,19 @@ function install(appRoot, env = process.env) {
         }
         process.on(signal, onSignal)
     }
+    // A server killed with SIGKILL (Playwright stops its webServer that way)
+    // leaves its record and socket folder. The next server in the app clears them.
+    channel.ready.then(() => {
+        for (const record of readServers(appRoot)) {
+            if (record.pid !== process.pid)
+                connect(record).then(
+                    (session) => session?.close(),
+                    () => {
+                        // Not ours to judge: only a gone server's record is removed.
+                    }
+                )
+        }
+    })
     return channel
 }
 
