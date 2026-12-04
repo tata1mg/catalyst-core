@@ -39,6 +39,7 @@
  * @property {string} id
  * @property {"preflight" | "doctor" | "deep"} tier
  * @property {"error" | "warning"} severity
+ * @property {string[]} [replaces] - ids of checks this one supersedes when both run
  * @property {(project: Project) => CheckFinding[] | Promise<CheckFinding[]>} run
  */
 
@@ -70,6 +71,17 @@ export const skipped = (check, message) => finding(check, "skip", message)
 
 export const unknown = (check, error) =>
     finding(check, "unknown", `Check could not run: ${error?.message ?? error}`)
+
+/**
+ * The check ran but the input does not settle the answer.
+ * @param {Check} check
+ * @param {string} message
+ * @param {{file?: string, line?: number}} [location]
+ */
+export const inconclusive = (check, message, location = {}) => ({
+    ...finding(check, "unknown", message),
+    ...location,
+})
 
 const registryErrorByFinding = new WeakMap()
 

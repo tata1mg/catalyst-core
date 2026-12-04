@@ -84,6 +84,9 @@ function printHelp() {
     )
     lines.push(`${GUTTER}  ${"--json".padEnd(width)}${paint("dim", "doctor: print the findings as JSON")}`)
     lines.push(
+        `${GUTTER}  ${"--deep".padEnd(width)}${paint("dim", "doctor: also load the app's hook files, which runs their code")}`
+    )
+    lines.push(
         `${GUTTER}  ${"--release".padEnd(width)}${paint("dim", "buildApp: build the signed store release")}`
     )
     lines.push(
