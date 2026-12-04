@@ -1,0 +1,29 @@
+README.md
+  s_3a28c197439268::t_b325c71d2c105a 14-15,48
+packages/create-catalyst-app/Readme.md
+  s_3a28c197439268::t_a641fcfefa80b1 3-4
+packages/create-catalyst-app/scripts/cli.cjs
+  s_3a28c197439268::t_9d49f51d0ec6da 18,289-294,324
+packages/create-catalyst-app/scripts/extractArchives.cjs
+  s_3a28c197439268::t_3fd24f03e5f3cc 1-43
+packages/create-catalyst-app/test/cli-require-esm.test.ts
+  s_3a28c197439268::t_965d7f681b7d9a 1-3
+packages/create-catalyst-app/test/extractArchives.test.ts
+  s_3a28c197439268::t_0fad90a055f6d7 1-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fdb6e6130a8b8df3018dbe55b0c8a2dbcf06e620",
+  "prompts": {},
+  "sessions": {
+    "s_3a28c197439268": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "229eb7dd-9103-47ed-a974-b8263a5aab18",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,148 @@
+packages/catalyst-core-vite8/package.json
+  s_7aa30e1fd93549::t_36b2bd4bbbdccb 1-23
+packages/catalyst-core/src/vite/inject-cache-key-plugin.js
+  s_3ca46022834db6::t_aa53f12017a19c 170-182,185-235,238,240-241,243-248,250-254,256-258,260-261
+packages/catalyst-core/src/vite/node-loader.mjs
+  s_7aa30e1fd93549::t_3159b1ef336457 384-388
+  s_7aa30e1fd93549::t_556e84b29c6a0a 5,7-32,174-176,327-332,334-347,349,379-383,389-396,483,493
+packages/catalyst-core/src/scripts/start.js
+  s_efd74a8b426897::t_01e3797fb31362 4,87
+  s_7aa30e1fd93549::t_b1b1d70f5016d8 38-39,80
+packages/catalyst-core/package.json
+  s_7aa30e1fd93549::t_27718b5267cf4a 74,89,96-97,102-103
+  s_7aa30e1fd93549::t_b4b48efd34d51a 104
+packages/catalyst-core/src/scripts/build.js
+  s_7aa30e1fd93549::t_cb8f7365dcabb1 274-276,282,304,315,361,384
+  s_efd74a8b426897::t_2a549fc4797cf5 326-332
+  s_efd74a8b426897::t_f237e240ad1594 11-15,311,316-325
+  s_7aa30e1fd93549::t_d95c8c9659de6e 132,141,185-187
+packages/catalyst-core/test/cli/buildWarnings.test.cjs
+  s_7aa30e1fd93549::t_c9b97778ca70f6 59,70,76-78
+  s_7aa30e1fd93549::t_561f46f2e56567 79-80
+packages/catalyst-core/src/server/expressServer.ts
+  s_efd74a8b426897::t_9174243119f43c 12,311,416-417
+docs/content/16-CLI.md
+  s_7aa30e1fd93549::t_f9aa494ff211c4 42-43,45-46,48-49,60,67,69
+  s_efd74a8b426897::t_ad946305ee3085 44,47,50-59,61-66,68,70
+  s_efd74a8b426897::t_3025fc398506ae 71
+scripts/release/release.test.js
+  s_efd74a8b426897::t_2a0718e5b7a86e 88-96
+packages/catalyst-core/test/scripts/build.test.ts
+  s_efd74a8b426897::t_2a549fc4797cf5 36-40
+  s_efd74a8b426897::t_670a72444ea4f0 31-33,41,126,201-227,230-237
+  s_7aa30e1fd93549::t_c9b75513a99d86 181,190,197-200
+  s_efd74a8b426897::t_42b33e5a528083 2,228-229
+  s_7aa30e1fd93549::t_1d23c08782d775 65-69,138,175-180,182-189,191-196,241-242
+  s_efd74a8b426897::t_d8ddfa91b4403b 238
+.github/workflows/release.yml
+  s_efd74a8b426897::t_d8d0430584b4a1 6-7,78-87,172-173,175,177-179,188,197-199,303,306,309,312,314
+packages/catalyst-core/bin/catalyst.js
+  s_efd74a8b426897::t_6ffa815aa818a4 85-86,160-165
+  s_efd74a8b426897::t_8b5b123d565c6f 84
+packages/catalyst-core/src/vite/vite.config.client.js
+  s_7aa30e1fd93549::t_f3e6d55fcace25 11,13-61,86,100-101,109,123,150,163-176,183-184
+packages/catalyst-core/test/cli/buildErrors.test.ts
+  s_7aa30e1fd93549::t_847820730d3e97 103,105-106,110,113,115,184-266,279,289,291-293,295-297
+packages/catalyst-core/test/cli/nativeFlags.test.ts
+  s_efd74a8b426897::t_3cb6eba4b35601 30,71-77
+  s_efd74a8b426897::t_a003428f118858 78-79
+packages/catalyst-core/src/vite/vite.config.server.js
+  s_7aa30e1fd93549::t_fdb08fc6b6bea9 16,20,44,49,97-98,105-106
+  s_7aa30e1fd93549::t_3159b1ef336457 81-85
+  s_7aa30e1fd93549::t_e2a529407e38e5 107
+packages/catalyst-core/test/vite/toolchain.test.ts
+  s_3ca46022834db6::t_eb67dc5159ebd2 156-159,163-169,173-184
+  s_7aa30e1fd93549::t_c46478f895d7f1 1-3,5-9,11,13,15-18,21-57,59,61-67,69-71,129-155,185-209,213-218
+  s_efd74a8b426897::t_2a549fc4797cf5 114-118,122-123,226-227
+  s_3ca46022834db6::t_45411041d6e31a 170-172
+  s_7aa30e1fd93549::t_3159b1ef336457 210-212
+  s_efd74a8b426897::t_cbb487ba41d9e8 12,14,19-20,58,60,68,72-113,119-121,124-128
+  s_efd74a8b426897::t_3cb6eba4b35601 219-225,228-238
+  s_3ca46022834db6::t_8d0846e7160f6e 160-162
+  s_3ca46022834db6::t_05be41b78232b4 4,10
+packages/catalyst-core/src/vite/toolchain.js
+  s_7aa30e1fd93549::t_19faf42341d32b 1-10,12-19,26-27,32,34-52,59-71,73,75-76,85-89,125-126,133-134,144
+  s_7aa30e1fd93549::t_c46478f895d7f1 74
+  s_3ca46022834db6::t_a8ddd2d0320b6c 127-132,135-143
+  s_7aa30e1fd93549::t_df13149dc624be 28-31,33
+  s_efd74a8b426897::t_ece3a336ff8430 120-121
+  s_efd74a8b426897::t_309a67f378cb88 11,20-25,53-58,72,77-84,90-119,122-124
+scripts/release/release.js
+  s_efd74a8b426897::t_25f3d0f80ac560 16,88,93-95,117,131,133,151,157,182,398,406-407,411
+  s_efd74a8b426897::t_6c7cfd9116e91b 134-138
+packages/catalyst-core/test/vite/nodeLoader.test.ts
+  s_7aa30e1fd93549::t_135be31d0ee561 37-38
+  s_7aa30e1fd93549::t_3faaf85ca656d2 5,8-14,17,40-47,50-51,54-81,84-108
+  s_7aa30e1fd93549::t_af5d011fbaeeac 39
+packages/catalyst-core/src/vite/vite.config.js
+  s_3ca46022834db6::t_65b95b31e4d106 113-116,119-123,125-126,128,130
+  s_3ca46022834db6::t_311ab46441de86 127
+  s_3ca46022834db6::t_aa53f12017a19c 32-36,117-118
+  s_3ca46022834db6::t_449028370cce6d 8
+  s_3ca46022834db6::t_7aacd4061c3abd 140
+  s_3ca46022834db6::t_545e1e694e8222 571-577
+  s_3ca46022834db6::t_45411041d6e31a 578-580
+  s_efd74a8b426897::t_89fdcab1cc36b7 446-449
+  s_efd74a8b426897::t_2a549fc4797cf5 457-459
+  s_7aa30e1fd93549::t_c18b0ba7284a97 1,10,100,429-445,503,562
+  s_3ca46022834db6::t_a845941d53e4af 22-31,37-40,42-51,53-54
+  s_3ca46022834db6::t_4bb3ed0f211a8a 81-99,101
+  s_3ca46022834db6::t_f5affbd872870f 9
+packages/catalyst-core/src/scripts/generateOfflineManifest.js
+  s_efd74a8b426897::t_9174243119f43c 5,67
+scripts/test-catalyst-core.sh
+  s_efd74a8b426897::t_bccfb1023168d3 34,37-52
+  s_efd74a8b426897::t_722bf24c3b8cba 53
+packages/catalyst-core/changelog.md
+  s_efd74a8b426897::t_66b02edda33247 7
+  s_7aa30e1fd93549::t_f97de9d4cbfb49 3-6,8
+packages/catalyst-core-vite8/index.js
+  s_7aa30e1fd93549::t_36b2bd4bbbdccb 1-4
+packages/catalyst-core/src/scripts/serve.js
+  s_7aa30e1fd93549::t_b1b1d70f5016d8 38-39,106
+  s_efd74a8b426897::t_01e3797fb31362 4,112
+packages/catalyst-core-vite8/README.md
+  s_7aa30e1fd93549::t_36b2bd4bbbdccb 1-5,9-10,12-13,16-24
+  s_efd74a8b426897::t_89659ad6e5ed26 6-8,11,14-15,25-31
+packages/catalyst-core/src/vite/manifest-categorization-plugin.js
+  s_efd74a8b426897::t_6d68b38abe48a6 12,419-431
+  s_3ca46022834db6::t_aa53f12017a19c 335-347,350-368,371-393,395-396
+packages/catalyst-core/src/cli/buildWarnings.js
+  s_7aa30e1fd93549::t_3d6b4b36bab327 12,16,23
+packages/catalyst-core/src/cli/buildErrors.js
+  s_7aa30e1fd93549::t_9724867b6c51ab 53-54,58,77-79,82,102
+package-lock.json
+  s_7aa30e1fd93549::t_ff7f2b234b4d15 1483-1512,4149-4154,4194,4207,4220,4233,4246,4259,4272,4285,4298,4311,4324,4337,4350,4363,4376,4389,4402,4415,4428,4441,4454,4467,4480,4493,4506,4887-4927,5351-5379,6168-6171,13598,13613,13657,13663-13665,13669-13680,13689,13705,13721,13737,13753,13769,13785,13801,13817,13833,13849,13865,13881,13897,13913,13929,13935,13964,13992,14026,14100-14630
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "249c80182e268d009ee590ed86334ec8d5c447e6",
+  "prompts": {},
+  "sessions": {
+    "s_3ca46022834db6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9ff76b59-22af-4ad0-8067-7589cecebe7b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    },
+    "s_7aa30e1fd93549": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "be4da623-3db1-4e03-b016-8af13511cce7",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    },
+    "s_efd74a8b426897": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "abc8e947-6063-43b5-b98f-ae02456e02f8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}

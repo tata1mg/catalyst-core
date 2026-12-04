@@ -1,0 +1,23 @@
+packages/catalyst-core/src/doctor/finding.js
+  s_4cb72d4aa3c1da::t_a02781dbacf876 35-36,74,92,100
+packages/catalyst-core/src/doctor/render.js
+  s_4cb72d4aa3c1da::t_bcd32a4918e298 32
+packages/catalyst-core/src/scripts/preflight.js
+  s_4cb72d4aa3c1da::t_6100d3d49326f3 25-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7957cb329f9391158a64632b3a340f566884fa00",
+  "prompts": {},
+  "sessions": {
+    "s_4cb72d4aa3c1da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b733a506-f7d4-4e26-b60f-15a6f80f303e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+packages/catalyst-core/src/scripts/doctor.js
+  s_4cb72d4aa3c1da::t_2bd661d1cfd717 1-6
+packages/catalyst-core/src/doctor/render.js
+  s_4cb72d4aa3c1da::t_bf14636c0846b4 1-45
+packages/catalyst-core/bin/catalyst.js
+  s_4cb72d4aa3c1da::t_95217b3334cd32 14,45,85
+packages/catalyst-core/package.json
+  s_4cb72d4aa3c1da::t_1fdf89322b33ff 38
+packages/catalyst-core/src/doctor/checks/index.js
+  s_4cb72d4aa3c1da::t_da634d618c2c96 23-26,66-70,101-102,104-108
+packages/catalyst-core/src/doctor/finding.js
+  s_4cb72d4aa3c1da::t_55eb9af8d6c384 73-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c1b56b70ceab776793af7805473b48d71446a62a",
+  "prompts": {},
+  "sessions": {
+    "s_4cb72d4aa3c1da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b733a506-f7d4-4e26-b60f-15a6f80f303e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}

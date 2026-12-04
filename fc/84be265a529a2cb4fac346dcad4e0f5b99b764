@@ -1,0 +1,41 @@
+docs/src/js/data/errorsCatalog.test.js
+  s_f4494d094e3781::t_06b73b12c0cdd4 17
+  s_f4494d094e3781::t_6a9bd50ab5b0da 1-16,18-111
+docs/scripts/smoke-seo.mjs
+  s_f4494d094e3781::t_7f57eea563acd6 39-43,48,53,62-65
+docs/src/js/components/docs/ErrorPage.js
+  s_f4494d094e3781::t_7f57eea563acd6 49-50,147-150,155-162
+docs/server/sitemaps.test.js
+  s_f4494d094e3781::t_6a9bd50ab5b0da 6,109-110,119-147
+docs/src/js/data/errorsRoute.js
+  s_f4494d094e3781::t_abef604d6a5fe0 10-39,81-82
+  s_f4494d094e3781::t_d29fb0b963d288 9
+docs/package.json
+  s_f4494d094e3781::t_6a9bd50ab5b0da 8
+docs/server/sitemaps.js
+  s_f4494d094e3781::t_7f57eea563acd6 15-17,39,67-74,90-92,97,137-141
+  s_f4494d094e3781::t_6cb88d2b2c3983 142
+docs/src/js/data/errorsCatalog.js
+  s_f4494d094e3781::t_abef604d6a5fe0 13-23,26-27,33-34,36-37,39-40,46-51,53,89-134
+docs/README.md
+  s_f4494d094e3781::t_7f57eea563acd6 36
+docs/src/js/data/errorsRoute.test.js
+  s_f4494d094e3781::t_6a9bd50ab5b0da 3,61-64,74-88
+  s_f4494d094e3781::t_4c5702710a18e0 89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fc84be265a529a2cb4fac346dcad4e0f5b99b764",
+  "prompts": {},
+  "sessions": {
+    "s_f4494d094e3781": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "63b0f26a-9f84-4441-8572-54e268c3208e",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

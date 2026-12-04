@@ -1,0 +1,33 @@
+packages/catalyst-core/test/doctor/audit.test.ts
+  s_4cb72d4aa3c1da::t_6c262cd8458dbc 6,102
+  s_4cb72d4aa3c1da::t_d81ec822f311f0 201-265
+packages/catalyst-core/src/doctor/audit/rules/childPathOutsideParent.js
+  s_4cb72d4aa3c1da::t_a027ea1d412172 1-61
+  s_4cb72d4aa3c1da::t_ac4edd1f09725b 62
+errors/AUDIT/AUDIT-002.md
+  s_4cb72d4aa3c1da::t_5d467a9d2c2c78 1-15
+errors/index.json
+  s_4cb72d4aa3c1da::t_badbc9ad7a01bb 702-708
+examples/error-catalog/scenarios/audit.js
+  s_4cb72d4aa3c1da::t_47972e42448b60 19-33
+packages/catalyst-core/src/doctor/audit/rules/index.js
+  s_4cb72d4aa3c1da::t_ab471188dfbcc5 1,5
+packages/catalyst-core/src/errors/registry.js
+  s_4cb72d4aa3c1da::t_252c0306e46165 116,842-849
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "26726f81986bdc7f7059246c037571e308f21fea",
+  "prompts": {},
+  "sessions": {
+    "s_4cb72d4aa3c1da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b733a506-f7d4-4e26-b60f-15a6f80f303e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}

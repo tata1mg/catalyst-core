@@ -1,0 +1,21 @@
+docs/package-lock.json
+  s_9c30995dfd391d::t_9ba11e7f5908cb 12,2535-2537,2542
+docs/package.json
+  s_9c30995dfd391d::t_e96a72b5f08f18 28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "625c2caed6e4a591abf091a7f5cfac2030320361",
+  "prompts": {},
+  "sessions": {
+    "s_9c30995dfd391d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "de50b158-ca2f-4df2-8cc1-8074770a2762",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}
