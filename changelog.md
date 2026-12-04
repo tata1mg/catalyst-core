@@ -6,6 +6,17 @@
 - `react` and `react-dom` are now peer dependencies (`^19.0.0`) instead of exact dependencies, so an app's own React is the only copy. PPR needs React 19.2 or newer: on an older React, PPR routes render on the streaming path and the server logs one error saying so. New apps are created with React 19.2.9.
 - New apps wrap the hydrated root in `<PPRHydrationBoundary>`. On a PPR response without it, the browser console shows an error naming the fix.
 
+## [1.3.2] - 2026-12-01
+
+### Added
+
+- iOS device family. `WEBVIEW_CONFIG.ios.deviceFamily` sets the devices the iOS app runs on: `iphone`, `ipad` or `universal`. A config without the key stays universal, as every build was before, and new apps from `create-catalyst-app` start as `iphone`. Any other value stops the build with IOS-016. Apple does not let a published app drop iPad support, so decide before the first store release.
+- iPad icon check. The sized icons in `public/ios/appIcons` cover iPhone sizes only, and App Store Connect rejects an upload that targets iPad without iPad icons. An App Store release (`ios.exportMethod` `app-store-connect`, the default) that targets iPad with sized icons now stops before the archive with IOS-017. Set `ios.deviceFamily` to `iphone`, or replace the sized icons with the single `public/icon.png`. Other export methods get a warning, and debug builds are not checked.
+
+### Fixes
+
+- CSP nonce. With `CSP_NONCE_ENABLE: true`, `res.locals.cspNonce` is set before the app's middlewares run, so a middleware from `addMiddlewares` can read it and put it in the `Content-Security-Policy` header. In 1.3.0 and 1.3.1 the value was set after those middlewares, so the header carried `'nonce-undefined'` and the browser blocked Catalyst's inline scripts. A middleware that sets its own nonce must assign `res.locals.cspNonce` every time, because the value is no longer empty when the middleware runs.
+
 ## [1.3.1] - 2026-11-27
 
 ### Added
