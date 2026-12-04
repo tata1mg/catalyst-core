@@ -1,7 +1,7 @@
 import { readFileSync, statSync } from "fs"
 import path from "path"
 import { createRequire } from "module"
-import { createError, ERROR_CODES } from "../../errors/index.js"
+import { createError } from "../../errors/index.js"
 import {
     validateConfigureStore,
     validateCustomDocument,
@@ -10,14 +10,6 @@ import {
     validatePreInitServer,
 } from "../../server/utils/validator.js"
 import { failed, inconclusive, passed } from "../finding.js"
-
-const isClass = (value) =>
-    typeof value === "function" && /^class\b/.test(Function.prototype.toString.call(value))
-
-// handler.tsx calls the document as CustomDocument(props), which throws for a class.
-const validateDocument = (doc) =>
-    validateCustomDocument(doc) ??
-    (isClass(doc) ? createError(ERROR_CODES.PREFLIGHT_CUSTOM_DOCUMENT_NOT_FUNCTION) : null)
 
 /**
  * The app exports Catalyst reads at boot, one row per file.
@@ -59,7 +51,7 @@ export const HOOKS = [
         exportName: "default",
         required: true,
         when: Boolean,
-        validate: validateDocument,
+        validate: validateCustomDocument,
     },
     {
         // vite.config.js optionalTemplateStorePlugin serves a stub store when the file is missing.
