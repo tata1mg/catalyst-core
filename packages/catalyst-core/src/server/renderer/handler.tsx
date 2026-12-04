@@ -32,6 +32,7 @@ import {
 } from "./extract.js"
 import path from "path"
 import { Transform } from "node:stream"
+import sanitizeHtml from "sanitize-html"
 
 import CustomDocument from "@catalyst/template/server/document"
 
@@ -605,7 +606,8 @@ async function _handler(req: any, res: any) {
 
                 if (res.headersSent) return
 
-                const err = fetcherData?.[req.originalUrl]?.error
+                // Route keys are HTML-escaped ("&" -> "&amp;"), so look up the same form.
+                const err = fetcherData?.[sanitizeHtml(req.originalUrl)]?.error
                 allTags = tracedGetMetaData(allMatches, fetcherData)
                 const chunkExtractor = collectAssets(req, allMatches)
 

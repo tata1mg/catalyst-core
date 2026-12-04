@@ -138,6 +138,17 @@ describe("SSR handler", () => {
         expect(res.getHtml()).toContain("<html")
     })
 
+    it("keeps the fetcher error's status_code when the URL has several query params", async () => {
+        const { default: handler } = await import("../../src/server/renderer/handler.jsx")
+        const { req, res } = makeReqRes("/fetcher-error?a=1&b=2")
+        req.query = { a: "1", b: "2" }
+
+        await handler(req, res)
+        await res.waitForEnd()
+
+        expect(res.status).toHaveBeenCalledWith(503)
+    })
+
     it("propagates a throwing App.serverSideFunction: logs SERVER_SIDE_FUNCTION, still responds", async () => {
         const AppModule = await import("../server/fixtures/template/src/js/containers/App/index.jsx")
         vi.spyOn(AppModule.default, "serverSideFunction").mockRejectedValueOnce(new Error("server-side boom"))

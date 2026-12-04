@@ -120,11 +120,9 @@ describe("split()", () => {
     it("copies clientFetcher / serverFetcher / setMetaData statics onto the wrapper after load()", async () => {
         const clientFetcher = () => {}
         const setMetaData = () => {}
-        const importFn = vi
-            .fn()
-            .mockResolvedValue({
-                default: Object.assign(() => <span>c</span>, { clientFetcher, setMetaData }),
-            })
+        const importFn = vi.fn().mockResolvedValue({
+            default: Object.assign(() => <span>c</span>, { clientFetcher, setMetaData }),
+        })
         const LazyThing = split(importFn, {})
         await LazyThing.load()
         expect(LazyThing.clientFetcher).toBe(clientFetcher)

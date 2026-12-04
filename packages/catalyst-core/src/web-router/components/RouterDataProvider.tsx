@@ -107,14 +107,12 @@ export const serverDataFetcher = async (
     if (matchedRoutes) {
         const searchParams = req.query
         const params = matchedRoutes[matchedRoutes.length - 1].params
-        let searchParamsString = ""
-        if (searchParams) {
-            for (const key in searchParams) {
-                searchParamsString += `${key}=${searchParams[key]}&`
-            }
-            searchParamsString = searchParamsString.slice(0, -1)
-            searchParamsString = searchParamsString ? `?${searchParamsString}` : searchParamsString
-        }
+        // Key on the raw query string, as the browser does with location.search.
+        // Rebuilding it from the decoded req.query gave a different key for
+        // encoded values ("%20", "+") and repeated params.
+        const queryStart = url.indexOf("?")
+        const searchParamsString =
+            queryStart === -1 || queryStart === url.length - 1 ? "" : url.slice(queryStart)
         await Promise.allSettled(
             matchedRoutes.map(async (match) => {
                 const res = await fetchRouteData(
@@ -309,7 +307,7 @@ export const RouterDataProvider = ({
             )
             setRouteData((prevData) => ({ ...prevData, [routeKey]: { ...routerDataRes } }))
         })
-    }, [match.pathname, match.params])
+    }, [match.pathname, match.params, location.search])
 
     return (
         <OneMgRouterContext.Provider
@@ -346,7 +344,15 @@ export const useCurrentRouteData = (): RouteData => {
         }
     }, [])
 
-    if (!currentPageData) return { ...INITIAL_DATA_STATE }
+    // No entry for this key yet: refetch still loads it.
+    if (!currentPageData) {
+        if (!refetchData || !clear) return { ...INITIAL_DATA_STATE }
+        return {
+            ...INITIAL_DATA_STATE,
+            refetch: refetchData(currentPageMatch.route, routeKey),
+            clear: clear(routeKey),
+        }
+    }
 
     if (currentPageData) {
         delete currentPageData.fetcherNotAvailable

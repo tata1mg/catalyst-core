@@ -87,23 +87,35 @@ describe("serverDataFetcher (node environment — serverFetcher branch)", () => 
         expect(result).toEqual({})
     })
 
-    it("builds the query-string suffix onto the route key from req.query", async () => {
+    it("builds the query-string suffix onto the route key from the url's query string", async () => {
         const serverFetcher = vi.fn().mockResolvedValue({})
         const routes = [{ path: "/page", component: loadableComponent({ default: { serverFetcher } }) }]
         const req = { query: { a: "1", b: "2" } }
 
-        const result = await serverDataFetcher({ routes, url: "/page", req }, {})
+        const result = await serverDataFetcher({ routes, url: "/page?a=1&b=2", req }, {})
         // sanitizeHtml entity-encodes "&"; the client key goes through the same
         // function, so server and client keys still match.
         expect(Object.keys(result)[0]).toBe("/page?a=1&amp;b=2")
     })
+
+    it("keys on the raw query string, matching the browser's location.search", async () => {
+        // req.query is what Express decodes from the same URL; the key must not
+        // be rebuilt from it ("%20" and "+" become spaces, repeats join with ",").
+        const routes = [{ path: "/page", component: loadableComponent({ default: {} }) }]
+        const req = { query: { q: "a b", tag: ["x y", "z"] } }
+
+        const result = await serverDataFetcher({ routes, url: "/page?q=a%20b&tag=x+y&tag=z", req }, {})
+        expect(Object.keys(result)[0]).toBe("/page?q=a%20b&amp;tag=x+y&amp;tag=z")
+    })
+
     it("strips markup from a request-controlled query value before it becomes a route key", async () => {
         // The key is serialized into the inline SSR <script> as part of
         // window.__ROUTER_INITIAL_DATA__ (#471).
         const routes = [{ path: "/page", component: loadableComponent({ default: {} }) }]
-        const req = { query: { lang: '"></script><script>alert(document.domain)</script>' } }
+        const lang = '"></script><script>alert(document.domain)</script>'
+        const req = { query: { lang } }
 
-        const result = await serverDataFetcher({ routes, url: "/page", req }, {})
+        const result = await serverDataFetcher({ routes, url: `/page?lang=${lang}`, req }, {})
         const key = Object.keys(result)[0]
 
         expect(key.startsWith("/page?lang=")).toBe(true)
