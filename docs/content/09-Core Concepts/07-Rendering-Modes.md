@@ -87,7 +87,14 @@ Config (`config.json`): `PPR_ENABLE` (default `false`), `PPR_SHELL_CACHE_MAX` (5
 
 Bots, requests with native safe-area headers (`X-Safe-Area-*`), `getPPRShellKey` returning `null`, a shell that could not be built (retried after 60 s) and `PPR_ENABLE=false` all take the streaming path. Requires React 19.2 (`resume` APIs): on an older React, PPR routes take the streaming path and the server logs one error.
 
-**Behaviour changes on PPR responses:** the status line goes out with the shell, so it is 200 even when `serverFetcher` fails (the app renders its error state; `window.__STATUS_CODE__` has the real code); meta tags that depend on fetcher data arrive in the body.
+**Status codes and redirects on PPR responses.** The status line and headers go out with the shell, before route data is fetched, so where a status or redirect is decided matters:
+
+| Set in | What the client gets |
+| --- | --- |
+| `onRouteMatch` or `App.serverSideFunction` (runs before the shell) | A real HTTP status and `Location` header, as on the streaming path |
+| A `serverFetcher`, or anything else after the shell is written | Status `200`. A redirect is replayed in the browser from the trailer (see above), so clients that don't run JavaScript don't follow it; a failure renders the app's error state, with the real code in `window.__STATUS_CODE__` |
+
+Anything that must be a real `301`, `302`, `404` or `410` for caches and crawlers (a moved or removed product, for example) has to be decided in `onRouteMatch` or `App.serverSideFunction`, or the route should stay on streaming. Bots always take the streaming path, so they get the real codes either way. Meta tags that depend on fetcher data arrive in the body, not the shell.
 
 ### `usePPRRouteData()`
 
