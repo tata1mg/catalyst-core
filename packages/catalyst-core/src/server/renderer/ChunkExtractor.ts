@@ -19,10 +19,21 @@ export class ChunkExtractor {
     depsOnly: Set<string>
 
     /**
+     * @param includeStaticImports - also track each chunk's static imports as preload-only JS (hinted and
+     *   modulepreloaded, no <script> of their own). Off by default, so the rendered HTML is unchanged
+     *   unless the app asks for it (PRELOAD_STATIC_IMPORTS_ENABLE) or the extractor only builds hints.
      * @param registerGlobal - false for extractors that never render (e.g. Early Hints), so they
      *   don't replace global.__CHUNK_EXTRACTOR__ while a render is in flight.
      */
-    constructor({ manifest = {}, assetManifest = {}, registerGlobal = true }: any = {}) {
+    includeStaticImports: boolean
+
+    constructor({
+        manifest = {},
+        assetManifest = {},
+        registerGlobal = true,
+        includeStaticImports = false,
+    }: any = {}) {
+        this.includeStaticImports = includeStaticImports
         this.manifest = manifest
         this.assetManifest = assetManifest
         this.components = new Set()
@@ -133,7 +144,7 @@ export class ChunkExtractor {
             }
         }
 
-        this._addStaticImports(manifestEntry, bucket)
+        if (this.includeStaticImports) this._addStaticImports(manifestEntry, bucket)
     }
 
     // Static imports execute with their importer, so the browser always requests them; announcing

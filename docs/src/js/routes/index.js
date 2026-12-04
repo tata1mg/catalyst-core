@@ -90,7 +90,7 @@ const routes = [
             // errors/index.json on GitHub (see data/errorsCatalog.js), so
             // these two routes carry no generated content. getDocUrl() in
             // catalyst-core points developers at /errors/<category>/<code>
-            // (via the /public_docs/ → root redirect in server/server.js).
+            // (old /public_docs/ links redirect via server/legacyRedirects.js).
             {
                 path: '/errors',
                 end: true,

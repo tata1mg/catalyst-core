@@ -1,5 +1,7 @@
 ---
-title: SSR Lifecycle
+title: "SSR Lifecycle Hooks in Catalyst"
+sidebar_label: "SSR Lifecycle"
+description: "Reference for the optional server lifecycle hooks exported from server/index.js, such as preServerInit and onRouteMatch, with call order and arguments."
 slug: ssr-lifecycle
 id: ssr-lifecycle
 ---
@@ -17,6 +19,7 @@ The hooks are listed in the order Catalyst calls them.
 | Hook | When it runs | Receives |
 |------|--------------|----------|
 | `preServerInit` | Once, before the server starts, in dev and production | nothing |
+| `onServerError` | When the server fails to bind its port, just before the process exits | nothing |
 | `onRouteMatch` | On each page request, after the URL is matched to your routes | `{ req, res, matches, store }` |
 | `getEarlyHintLinks` | On each page request, after `onRouteMatch`, when `CLOUDFLARE_EARLY_HINTS_ENABLE` is on | `{ req, res, matches }` |
 | `onAppServerSideSuccess` | After `App.serverSideFunction` resolves | `{ req, res, store }` |
@@ -65,7 +68,7 @@ If a request hook sends a response, for example with `res.redirect()` or `res.st
 
 ## Errors
 
-`onServerError` is also read from `server/index.js`, but it is not called at the moment. Catalyst calls it only when Express passes an error to the `listen` callback, and Express 4 never does. When the port is taken, Catalyst prints its own error and exits.
+`onServerError` is also read from `server/index.js`. When the HTTP server emits an `error` while binding (for example, the port is already in use), Catalyst prints a diagnostic, calls `onServerError` with no arguments, and then exits with code 1. Use it for last-moment cleanup or alerting; it cannot keep the server running.
 
 `onFetcherError` runs when loading the route's data or preparing the page (its metadata and assets) fails during SSR. The page still renders, with the error's `status_code` when the fetcher returned one, and 404 otherwise. When `App.serverSideFunction` throws, the page also still renders, using the error's `status_code` if it has one.
 
@@ -82,7 +85,7 @@ export const getEarlyHintLinks = ({ req, res, matches }) => [
 ]
 ```
 
-Unlike the other request hooks, Catalyst waits for this one, so it may return a promise; keep it fast, since the response waits too. Its entries go into the header after the route scripts and `EARLY_HINTS_LINKS`, and count against `EARLY_HINTS_MAX_LINK_BYTES`. If it throws or returns something other than an array, it adds nothing and the rest of the header is still sent. Like the other request hooks, a hook that sends a response (for example `res.redirect()`) skips the rest of the request. An entry whose `url`, `as` or `type` holds anything other than visible ASCII (for example an unencoded non-ASCII path or a line break), or `<`, `>` or `"`, is skipped with a warning; percent-encode such paths.
+Unlike the other request hooks, Catalyst waits for this one, and it runs before the route's data fetchers start, so every rendered response waits for it. It may return a promise, but keep it synchronous in practice: build the entries from values already in memory, with no network, disk or cache lookups. Its entries go into the header after the route scripts and `EARLY_HINTS_LINKS`, and count against `EARLY_HINTS_MAX_LINK_BYTES`. If it throws or returns something other than an array, it adds nothing and the rest of the header is still sent. Like the other request hooks, a hook that sends a response (for example `res.redirect()`) skips the rest of the request. An entry whose `url`, `as` or `type` holds anything other than visible ASCII (for example an unencoded non-ASCII path or a line break), or `<`, `>` or `"`, is skipped with a warning; percent-encode such paths.
 
 ## Rendering Flow
 

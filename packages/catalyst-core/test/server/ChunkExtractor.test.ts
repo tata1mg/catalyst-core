@@ -93,8 +93,22 @@ describe("ChunkExtractor", () => {
         expect(ce.getCriticalAssets().js).toEqual(["https://cdn.example.com/static/assets/shared.js"])
     })
 
+    it("leaves static imports out by default", () => {
+        const ce = new ChunkExtractor({
+            manifest: {
+                "pages/Home": { file: "assets/home.js", imports: ["_vendor.js"] },
+                "_vendor.js": { file: "assets/vendor.js" },
+            },
+        })
+        ce.preloadRouteCss([{ route: { component: { __cacheKey: "pages/Home" } } }])
+        const home = "https://cdn.example.com/static/assets/home.js"
+        expect(ce.getCriticalAssets().js).toEqual([home])
+        expect(ce.getCriticalAssets().scripts).toEqual([home])
+    })
+
     it("adds static imports as preload-only JS: hinted in `js`, no <script> of their own in `scripts`", () => {
         const ce = new ChunkExtractor({
+            includeStaticImports: true,
             manifest: {
                 "pages/Home": { file: "assets/home.js", imports: ["_vendor.js"] },
                 "_vendor.js": { file: "assets/vendor.js", imports: ["_util.js"] },
@@ -109,6 +123,7 @@ describe("ChunkExtractor", () => {
 
     it("gives a chunk first seen as a static import its own script once it is requested directly", () => {
         const ce = new ChunkExtractor({
+            includeStaticImports: true,
             manifest: {
                 "pages/Home": { file: "assets/home.js", imports: ["widgets/Shared"] },
                 "widgets/Shared": { file: "assets/shared.js", css: ["assets/shared.css"] },
@@ -124,6 +139,7 @@ describe("ChunkExtractor", () => {
 
     it("skips static imports missing from the manifest and ones already tracked", () => {
         const ce = new ChunkExtractor({
+            includeStaticImports: true,
             manifest: {
                 "pages/Home": { file: "assets/home.js", imports: ["_missing.js", "_vendor.js", "_vendor.js"] },
                 "_vendor.js": { file: "assets/vendor.js", imports: ["pages/Home"] },
@@ -137,6 +153,7 @@ describe("ChunkExtractor", () => {
 
     it("moves a static import of a deferred chunk to critical when a route then requests it", () => {
         const ce = new ChunkExtractor({
+            includeStaticImports: true,
             manifest: {
                 "widgets/Lazy": { file: "assets/lazy.js", imports: ["widgets/Shared"] },
                 "widgets/Shared": { file: "assets/shared.js", css: ["assets/shared.css"] },

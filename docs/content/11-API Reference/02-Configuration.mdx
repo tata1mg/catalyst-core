@@ -1,5 +1,7 @@
 ---
-title: Configuration API
+title: "Catalyst Configuration API (config.json)"
+sidebar_label: "Configuration API"
+description: "Reference for config/config.json in Catalyst: server, build and asset settings, client environment variables and WEBVIEW_CONFIG for universal apps."
 slug: configuration-api
 id: configuration-api
 ---
@@ -67,6 +69,8 @@ Optional keys. With `CLOUDFLARE_EARLY_HINTS_ENABLE` on, server-rendered response
 
 Order in the header: route scripts, `EARLY_HINTS_LINKS`, entries from the [`getEarlyHintLinks({ req, res, matches })`](/content/API%20Reference/ssr-lifecycle#early-hints-links) export in `server/index.js` (for URLs that change per release or route, never per user), the route's static imports, then learned `split()` chunks.
 
+`PRELOAD_STATIC_IMPORTS_ENABLE` (`boolean`, default `false`, works with or without Early Hints): also render a `<link rel="modulepreload">` in the HTML head for each of the route's static imports, so the browser fetches them alongside the route chunk instead of after parsing it. Only the JSON boolean `true` turns it on. The `Link` header lists the static imports either way.
+
 Whether or not the flag is on, a route's static imports are rendered as `<link rel="modulepreload">` in the document head, and only the route chunk itself gets a `<script type="module">` (its imports load through it).
 
 ## `WEBVIEW_CONFIG`
@@ -117,6 +121,7 @@ The app version comes from `package.json`, and the build number from the clock o
 | `WEBVIEW_CONFIG.ios.developmentTeam` | Yes for iPhone builds and CI releases | Apple team ID. Debug builds on a physical iPhone need it. With no `.p12` in `credentials/ios/` and no `provisioningProfile`, Xcode signs automatically for this team. A release on a Mac signed in to Xcode reads it from Xcode or an installed profile, and saves it here when it came from Xcode |
 | `WEBVIEW_CONFIG.ios.provisioningProfile` | No | Name (or UUID) of an installed profile for manual signing. A release run in a terminal saves the installed App Store profile it picked here, which pins later releases to it. Remove the key to let the build pick again |
 | `WEBVIEW_CONFIG.ios.exportMethod` | No | How the release archive is exported: `app-store-connect` (default), `release-testing`, `enterprise` or `debugging` |
+| `WEBVIEW_CONFIG.ios.deviceFamily` | No | The devices the app runs on: `iphone`, `ipad` or `universal` (both). Without the key the app is `universal`; new apps from `create-catalyst-app` start as `iphone`. An app that targets iPad needs the single `public/icon.png`, because the sized icons in `public/ios/appIcons` cover iPhone only: an App Store release with both stops with IOS-017. Apple does not let a published app drop iPad support later |
 | `WEBVIEW_CONFIG.ios.cachePattern` | No | Array of glob-style URL patterns (e.g. `["*.css", "*.js"]`) the native WebView cache should match — a single string is treated as one literal pattern, not comma-split; when unset, no pattern-based caching is enabled (offline-route caching can still apply) |
 
 Signing keys and passwords never go in `config.json`. They live in `credentials/android/` and `credentials/ios/`, or in CI in the `CATALYST_ANDROID_CREDENTIALS` and `CATALYST_IOS_CREDENTIALS` secrets.

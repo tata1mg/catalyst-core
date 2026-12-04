@@ -1,3 +1,8 @@
+---
+title: "Universal App Cache Management"
+description: "Configure web resource caching for Catalyst Android and iOS WebView apps, including cache patterns, revalidation and cache lifecycle."
+---
+
 # Universal App Cache Management
 
 ## Overview

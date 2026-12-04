@@ -9,6 +9,7 @@ import { StaticRouter, matchRoutes as NestedMatchRoutes } from "react-router"
 import ServerRouter from "../../router/ServerRouter.js"
 import { renderToPipeableStream } from "react-dom/server"
 import { getUserAgentDetails } from "../utils/userAgentUtil.js"
+import { generateNonce, isCspNonceEnabled, isValidNonce } from "../utils/cspNonce.js"
 import { serverDataFetcher } from "../../web-router/components/RouterDataProvider.jsx"
 import { getMetaData } from "../../web-router/utils/metaDataUtils.jsx"
 import {
@@ -32,7 +33,6 @@ import {
     generateCustomLinkHeader,
 } from "./extract.js"
 import path from "path"
-import crypto from "node:crypto"
 import { Transform } from "node:stream"
 
 import CustomDocument from "@catalyst/template/server/document"
@@ -230,6 +230,11 @@ const SSR_SERVICE = process.env.SERVICE_NAME || `pwa-${process.env.APPLICATION}-
 // later requests to the same URL. Off by default. (Cast: config.json booleans survive the env swap.)
 const CLOUDFLARE_EARLY_HINTS_ENABLE = (process.env.CLOUDFLARE_EARLY_HINTS_ENABLE as any) === true
 
+// PRELOAD_STATIC_IMPORTS_ENABLE: render a <link rel="modulepreload"> in the head for each static import
+// of the route's chunks, so they download alongside the route chunk instead of after it is parsed. Off by
+// default: on a slow link, dozens of extra preloads at the LCP image's priority can delay it.
+const PRELOAD_STATIC_IMPORTS_ENABLE = (process.env.PRELOAD_STATIC_IMPORTS_ENABLE as any) === true
+
 // EARLY_HINTS_LINKS: static app-supplied preconnect/preload entries, a JSON array of
 // { url, rel: "preconnect"|"preload", as?, type?, crossorigin?, fetchPriority? }. URLs that change per
 // release or route belong in the getEarlyHintLinks hook instead.
@@ -261,8 +266,9 @@ const capDeferredHints = (urls: string[]) =>
 // EARLY_HINTS_MAX_LINK_BYTES: byte budget for the hint list sent as the 200's `Link` header. A route's
 // static-import closure can run to dozens of chunks, and proxies/CDNs reject or drop oversized response
 // headers. Entries are kept in priority order (route scripts, static links, app links, static deps,
-// learned deferred) until the budget is spent; deps left out still get <link rel="modulepreload"> in
-// the HTML. Default 4096; negative means no budget.
+// learned deferred). An entry that doesn't fit is skipped and later, smaller ones may still fit, so a
+// large high-priority entry can be left out while lower-priority ones go in (more hints in the same
+// bytes). Default 4096; negative means no budget.
 const EARLY_HINTS_MAX_LINK_BYTES = readNumber(process.env.EARLY_HINTS_MAX_LINK_BYTES, 4096)
 const fitLinkBudget = (links: string[]) => {
     if (EARLY_HINTS_MAX_LINK_BYTES < 0) return links
@@ -278,17 +284,7 @@ const fitLinkBudget = (links: string[]) => {
     return kept
 }
 
-// Config-driven (config.json → CSP_NONCE_ENABLE): when on, every script Catalyst injects
-// carries a per-request nonce so the app can serve a nonce-based CSP without opening up
-// 'unsafe-inline'. Off by default — no behavior change unless explicitly enabled.
-// Same boolean contract as OTEL_ENABLE above.
-const CSP_NONCE_ENABLE = (process.env.CSP_NONCE_ENABLE as any) === true
-const generateNonce = () => crypto.randomBytes(16).toString("base64")
-// An app-supplied nonce goes into raw HTML strings as well as React props, so
-// only the base64 alphabet a CSP nonce may use is accepted; anything else is
-// replaced with a generated one.
-const isValidNonce = (value: unknown): value is string =>
-    typeof value === "string" && /^[A-Za-z0-9+/_-]+={0,2}$/.test(value)
+const CSP_NONCE_ENABLE = isCspNonceEnabled()
 
 const traceHook = (fn: any, spanName: string) =>
     typeof fn === "function" ? withSyncObservability(SSR_SERVICE, fn, spanName) : fn
@@ -306,6 +302,7 @@ const _collectAssets = (req: any, allMatches: any) => {
     const chunkExtractor = new ChunkExtractor({
         manifest: getManifest() || {},
         assetManifest: getAssetManifest() || {},
+        includeStaticImports: PRELOAD_STATIC_IMPORTS_ENABLE,
     })
 
     // Add route-matched CSS/JS to critical bucket (loaded in <head>)
@@ -328,6 +325,8 @@ const getCriticalHintLinks = (allMatches: any) => {
             manifest: getManifest() || {},
             assetManifest: getAssetManifest() || {},
             registerGlobal: false,
+            // the Link header carries the static-import closure whatever PRELOAD_STATIC_IMPORTS_ENABLE says
+            includeStaticImports: true,
         })
         extractor.preloadRouteCss(allMatches)
         const { js, scripts } = extractor.getCriticalAssets()
@@ -652,9 +651,10 @@ async function _handler(req: any, res: any) {
         }
         const store = await createStore({}, req, res)
 
-        // If app-level middleware already generated a nonce for its CSP header
-        // (res.locals.cspNonce), reuse it so the header and the script tags match.
-        // Otherwise generate one here and expose it the same way.
+        // res.locals.cspNonce is set before the app's middlewares run (see
+        // cspNonceMiddleware) and may be replaced by the app's own nonce. Use it
+        // so the header and the script tags match; a missing or invalid value
+        // is replaced with a generated one.
         const nonce = CSP_NONCE_ENABLE
             ? isValidNonce(res.locals.cspNonce)
                 ? res.locals.cspNonce

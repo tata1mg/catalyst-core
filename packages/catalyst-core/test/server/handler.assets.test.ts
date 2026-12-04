@@ -526,8 +526,42 @@ describe("SSR handler — Early Hints Link header (CLOUDFLARE_EARLY_HINTS_ENABLE
         )
         const html = res.getHtml()
         expect(html).toContain(`<script type="module" src="${home}">`)
-        expect(html).toContain(`<link rel="modulepreload" href="${vendor}"`)
+        // PRELOAD_STATIC_IMPORTS_ENABLE is off: the header hints the import, the HTML does not repeat it
+        expect(html).not.toContain(`<link rel="modulepreload" href="${vendor}"`)
         expect(html).not.toContain(`<script type="module" src="${vendor}">`)
+    })
+
+    it("renders a modulepreload for each static import when PRELOAD_STATIC_IMPORTS_ENABLE is on", async () => {
+        ;(process.env as any).PRELOAD_STATIC_IMPORTS_ENABLE = true
+        vi.doMock(TEMPLATE_DOC, () => ({ default: undefined }))
+        vi.doMock(MANIFEST_CACHE, () => ({
+            getManifest: () => ({
+                ...FAKE_MANIFEST,
+                "src/js/routes/HomePage": {
+                    ...FAKE_MANIFEST["src/js/routes/HomePage"],
+                    imports: ["_vendor.js"],
+                },
+                "_vendor.js": { file: "vendor.111.js" },
+            }),
+            getAssetManifest: () => ({ ssrTrue: {}, ssrFalse: {}, essential: {} }),
+            getIntegrityManifest: () => ({}),
+        }))
+
+        try {
+            const { default: handler } = await import("../../src/server/renderer/handler.jsx")
+            const { req, res } = makeReqRes("/")
+
+            await handler(req, res)
+            await res.waitForEnd()
+
+            const vendor = "http://localhost/assets/vendor.111.js"
+            const html = res.getHtml()
+            expect(res.headers.link).toBeUndefined()
+            expect(html).toContain(`<link rel="modulepreload" href="${vendor}"`)
+            expect(html).not.toContain(`<script type="module" src="${vendor}">`)
+        } finally {
+            delete (process.env as any).PRELOAD_STATIC_IMPORTS_ENABLE
+        }
     })
 
     it.each([

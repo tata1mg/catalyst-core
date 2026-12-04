@@ -3,7 +3,18 @@
 ## [Unreleased]
 
 - Early Hints. With `CLOUDFLARE_EARLY_HINTS_ENABLE: true` in `config/config.json`, server-rendered responses carry a `Link` header with the route's scripts and app-supplied preconnect/preload entries (`EARLY_HINTS_LINKS`, the `getEarlyHintLinks` hook in `server/index.js`), so a CDN with Early Hints can replay it as a `103`. See Configuration.
-- Behaviour change, with or without the flag: a route's static imports are now rendered as `<link rel="modulepreload">` in the head, so the browser fetches them alongside the route chunk instead of after it. Only the route chunk gets a `<script type="module">`.
+- `PRELOAD_STATIC_IMPORTS_ENABLE` (opt-in, default off): render a route's static imports as `<link rel="modulepreload">` in the head, so the browser fetches them alongside the route chunk instead of after it. Only the route chunk gets a `<script type="module">`. The Early Hints `Link` header always lists them, whatever this flag says.
+
+## [1.3.2] - 2026-12-01
+
+### Added
+
+- iOS device family. `WEBVIEW_CONFIG.ios.deviceFamily` sets the devices the iOS app runs on: `iphone`, `ipad` or `universal`. A config without the key stays universal, as every build was before, and new apps from `create-catalyst-app` start as `iphone`. Any other value stops the build with IOS-016. Apple does not let a published app drop iPad support, so decide before the first store release.
+- iPad icon check. The sized icons in `public/ios/appIcons` cover iPhone sizes only, and App Store Connect rejects an upload that targets iPad without iPad icons. An App Store release (`ios.exportMethod` `app-store-connect`, the default) that targets iPad with sized icons now stops before the archive with IOS-017. Set `ios.deviceFamily` to `iphone`, or replace the sized icons with the single `public/icon.png`. Other export methods get a warning, and debug builds are not checked.
+
+### Fixes
+
+- CSP nonce. With `CSP_NONCE_ENABLE: true`, `res.locals.cspNonce` is set before the app's middlewares run, so a middleware from `addMiddlewares` can read it and put it in the `Content-Security-Policy` header. In 1.3.0 and 1.3.1 the value was set after those middlewares, so the header carried `'nonce-undefined'` and the browser blocked Catalyst's inline scripts. A middleware that sets its own nonce must assign `res.locals.cspNonce` every time, because the value is no longer empty when the middleware runs.
 
 ## [1.3.1] - 2026-11-27
 
