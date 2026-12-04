@@ -748,6 +748,20 @@
         "suggestedAction": "See the cause above for the underlying error.",
         "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/RUNTIME-WEB/RUNTIME-WEB-004.md"
     },
+    "RUNTIME-WEB-005": {
+        "category": "RUNTIME-WEB",
+        "message": "Uncaught exception in the server",
+        "details": "An error was thrown outside any request Catalyst was handling, for example in a timer, an event handler or a callback, and nothing caught it. The server keeps running. This may originate from app code, a third-party dependency, or catalyst-core itself — see the cause above for the actual error.",
+        "suggestedAction": "Catch the error where it is thrown. The location above points at it.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/RUNTIME-WEB/RUNTIME-WEB-005.md"
+    },
+    "RUNTIME-WEB-006": {
+        "category": "RUNTIME-WEB",
+        "message": "Unhandled promise rejection in the server",
+        "details": "A promise rejected and nothing handled the rejection. The server keeps running. This may originate from app code, a third-party dependency, or catalyst-core itself — see the cause above for the actual error.",
+        "suggestedAction": "Await the promise inside a try/catch, or add a .catch() to it. The location above points at where it was rejected.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/RUNTIME-WEB/RUNTIME-WEB-006.md"
+    },
     "CCA-000": {
         "category": "CCA",
         "message": "An upstream command failed",
