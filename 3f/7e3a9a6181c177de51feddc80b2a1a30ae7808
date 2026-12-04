@@ -1,0 +1,33 @@
+errors/PREFLIGHT/PREFLIGHT-028.md
+  s_4cb72d4aa3c1da::t_cd9f54fa04b178 1-15
+errors/index.json
+  s_4cb72d4aa3c1da::t_80c4e7b8002430 191-197
+packages/catalyst-core/src/doctor/checks/config.js
+  s_4cb72d4aa3c1da::t_0f18c0e4f6fb6a 103-109,132-156
+packages/catalyst-core/src/doctor/checks/index.js
+  s_4cb72d4aa3c1da::t_9c4f56ea34c43a 14,17,21
+packages/catalyst-core/src/doctor/finding.js
+  s_4cb72d4aa3c1da::t_bc960f6bd4c0e2 43
+packages/catalyst-core/src/doctor/index.js
+  s_4cb72d4aa3c1da::t_bb48790b33c283 8-9,11-12
+packages/catalyst-core/src/errors/registry.js
+  s_4cb72d4aa3c1da::t_da6ae5fc3f7fa5 31,292-299
+packages/catalyst-core/test/doctor/doctor.test.ts
+  s_4cb72d4aa3c1da::t_96c8ab605d9325 31-39,191-208,260-261,265,285,299,318,338,368-385,405
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3f7e3a9a6181c177de51feddc80b2a1a30ae7808",
+  "prompts": {},
+  "sessions": {
+    "s_4cb72d4aa3c1da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b733a506-f7d4-4e26-b60f-15a6f80f303e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}
