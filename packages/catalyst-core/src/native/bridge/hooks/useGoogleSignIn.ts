@@ -1,6 +1,7 @@
 /* eslint-disable react-compiler/react-compiler, react-hooks/exhaustive-deps */
 import { useEffect, useCallback } from "react"
 import nativeBridge from "../utils/NativeBridge.js"
+import WebBridge from "../WebBridge.js"
 import { NATIVE_CALLBACKS } from "../constants/NativeInterfaces.js"
 import { useBaseHook } from "../useBaseHook.js"
 import { ERROR_CODES, createStandardError } from "../errors.js"
@@ -23,9 +24,7 @@ export const useGoogleSignIn = (defaultOptions = {}) => {
         }
     }
 
-    if (!window.WebBridge) {
-        throw new Error("WebBridge is not initialized. Call WebBridge.init() first.")
-    }
+    WebBridge.ensureAttached()
 
     useEffect(() => {
         const handleSuccess = (payload) => {

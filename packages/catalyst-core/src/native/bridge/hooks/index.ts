@@ -1,3 +1,10 @@
+import WebBridge from "../WebBridge.js"
+
+// Importing a hook starts the web half of the native bridge, so an app does
+// not have to call WebBridge.init() before using one. Does nothing during a
+// server render or when the bridge is already attached.
+WebBridge.ensureAttached()
+
 export { useAI } from "./useAI.js"
 export { useGoogleSignIn } from "./useGoogleSignIn.js"
 export { useCamera, requestCameraPermission, useCameraPermission } from "./useCamera.js"

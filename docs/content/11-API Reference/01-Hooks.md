@@ -715,7 +715,7 @@ Several hooks carry alias keys kept from earlier releases. Both names work and r
 | Resolves with | The raw status string | The parsed result object |
 | During SSR | `Promise<null>` | Not available — `window.WebBridge` does not exist |
 | Bridge unavailable | Rejects `Native bridge not available` | Rejects on the bridge's own timeout |
-| Uninitialized bridge | Throws synchronously | N/A |
+| Uninitialized bridge | Attaches the bridge itself, then behaves as above | N/A |
 
 **`requestCameraPermission`**
 
@@ -725,7 +725,7 @@ Several hooks carry alias keys kept from earlier releases. Both names work and r
 | Resolves with | The status string, only when granted | The parsed result object, whatever the status |
 | On denial | Rejects `Camera permission denied` | Resolves with the denied status |
 | During SSR | `Promise<null>` | Not available — `window.WebBridge` does not exist |
-| Uninitialized bridge | Throws synchronously | N/A |
+| Uninitialized bridge | Attaches the bridge itself, then behaves as above | N/A |
 
 Prefer the `catalyst-core/hooks` exports in application code: they are SSR-safe and treat denial as a rejection. Use the `WebBridge` methods when you need the full result object or the `config` argument. The two surfaces are unified in 2.0.
 
