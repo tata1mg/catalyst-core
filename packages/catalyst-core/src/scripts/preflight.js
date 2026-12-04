@@ -1,12 +1,9 @@
 import { readFileSync, writeFileSync } from "fs"
 import path from "path"
 import { createRequire } from "module"
-import {
-    validateConfigFile,
-    validatePackageJson,
-    validateModuleAlias,
-} from "../server/utils/validator.js"
 import { formatError, createError, ERROR_CODES } from "../errors/index.js"
+import { CHECKS, createProject } from "../doctor/checks/index.js"
+import { errorOf } from "../doctor/finding.js"
 import { resolveOutputMode, getDebugEnvInfo } from "./scriptUtils.js"
 
 const requireCjs = createRequire(import.meta.url)
@@ -58,59 +55,11 @@ function readJson(filePath) {
  * @returns {import("../errors/index.js").CatalystError[]} all failures (empty = passed)
  */
 export function runStaticPreflight(appDir = process.env.PWD || process.cwd()) {
-    const failures = []
-
-    // config/config.json
-    const cfgPath = path.join(appDir, "config", "config.json")
-    const cfg = readJson(cfgPath)
-    if (cfg.error) {
-        // A file that exists but does not parse is not "missing": the default
-        // message and its "create the file" advice would send people the
-        // wrong way.
-        const unparsable = cfg.error.code !== "ENOENT"
-        failures.push(
-            createError(ERROR_CODES.PREFLIGHT_CONFIG_MISSING, {
-                details: unparsable
-                    ? `config/config.json could not be parsed: ${cfg.error.message}`
-                    : `config/config.json not found at ${cfgPath}`,
-                ...(unparsable && {
-                    message: "config/config.json is not valid JSON",
-                    suggestedAction: "Fix the JSON syntax in config/config.json at the position shown.",
-                }),
-            })
-        )
-    } else {
-        const err = validateConfigFile(cfg.value)
-        if (err) failures.push(err)
-    }
-
-    // package.json (+ its moduleAliases)
-    const pkgPath = path.join(appDir, "package.json")
-    const pkg = readJson(pkgPath)
-    if (pkg.error) {
-        failures.push(
-            createError(
-                pkg.error.code === "ENOENT"
-                    ? ERROR_CODES.PREFLIGHT_PACKAGE_JSON_MISSING
-                    : ERROR_CODES.PREFLIGHT_PACKAGE_JSON_INVALID,
-                {
-                    details:
-                        pkg.error.code === "ENOENT"
-                            ? `package.json not found at ${pkgPath} — run this command from the project root`
-                            : `package.json could not be parsed: ${pkg.error.message}`,
-                }
-            )
-        )
-    } else {
-        const pkgErr = validatePackageJson(pkg.value)
-        if (pkgErr) failures.push(pkgErr)
-
-        const aliases = pkg.value._moduleAliases ?? pkg.value.moduleAliases
-        const aliasErr = validateModuleAlias(aliases)
-        if (aliasErr) failures.push(aliasErr)
-    }
-
-    return failures
+    const project = createProject(appDir)
+    return CHECKS.filter((check) => check.tier === "preflight")
+        .flatMap((check) => check.run(project))
+        .filter((finding) => finding.status === "fail")
+        .map(errorOf)
 }
 
 /**
