@@ -2,9 +2,9 @@ import { spawn } from "child_process"
 import path from "path"
 import { createRequire } from "module"
 import { fileURLToPath } from "url"
+import { readServers, connect } from "../cli/diagnosticsChannel.js"
 
 const requireCjs = createRequire(import.meta.url)
-const { readServers, connect } = requireCjs("../cli/diagnosticsChannel.js")
 const { diagnostic } = requireCjs("../cli/diagnostic.js")
 const { GUTTER, glyph, t } = requireCjs("../cli/theme.js")
 
