@@ -972,6 +972,9 @@ const _renderMarkUpPPR = async ({
     // status it would have had exposed as window.__STATUS_CODE__.
     // Work a fetcher hands to defer() is not part of it: the app resumes as soon as the
     // fetchers return, and each <Deferred> section streams in when its own work settles.
+    // The resume below times out PPR_RESUME_TIMEOUT_MS after it starts, which is about now. A blocking
+    // request stops waiting for deferred work before then, so the app still renders (with a 504).
+    const deferDeadline = Date.now() + PPR_RESUME_TIMEOUT_MS() - resumeRenderReserveMs()
     const routeData = (async () => {
         try {
             const fetcherResult = tracedServerDataFetcher(
@@ -982,13 +985,26 @@ const _renderMarkUpPPR = async ({
             // app reads route data, so the serialized state holds its results. A failure is
             // handled like a rejected serverSideFunction on the classic path.
             const parallelResult = waitForParallelWork?.() ?? null
-            await fetcherResult.catch(() => {})
+            let fetcherFailed = false
+            await fetcherResult.catch(() => {
+                fetcherFailed = true
+            })
             // The fetchers have returned: a later defer() is ignored (see deferred.js).
             deferred?.seal()
             const failed = await parallelResult
             if (failed) {
                 console.error("Error in executing serverSideFunction inside App:", failed.error)
+                const settled = await settleAfterParallelFailure({
+                    req,
+                    res,
+                    store,
+                    deferred,
+                    fetcherResult,
+                    fetcherFailed,
+                    deadline: deferDeadline,
+                })
                 if (failed.error?.status_code) statusCode = failed.error.status_code
+                else if (settled?.error) statusCode = settled.error.status_code || 404
                 safeCall(onAppServerSideError, { req, res, store, error: failed.error })
                 return fetcherData
             }
@@ -996,7 +1012,8 @@ const _renderMarkUpPPR = async ({
             fetcherData = data || {}
             let settled = null
             if (fetcherData?.[req.originalUrl]?.error) deferred?.abandon()
-            else settled = await settleBlockingDeferred({ req, res, store, deferred })
+            else
+                settled = await settleBlockingDeferred({ req, res, store, deferred, deadline: deferDeadline })
             // Redirected (replayed client-side) or the client left: the route's hooks do not apply.
             if (settled?.redirected || settled?.gone) return fetcherData
             const err = fetcherData?.[req.originalUrl]?.error || settled?.error
@@ -1008,6 +1025,8 @@ const _renderMarkUpPPR = async ({
             }
         } catch (error) {
             console.error(`[PPR] serverFetcher failed for ${req.originalUrl}:`, error)
+            // Nothing waits for the deferred work any more; its failures still reach onDeferredError.
+            deferred?.abandon()
             statusCode = 404
             safeCall(onFetcherError, { req, res, store, error })
         }
@@ -1212,8 +1231,9 @@ const reportDeferredError = ({ req, res, store, error, name }) => {
 // The first failure is handled like a failed fetcher: the redirect its onError mapped it to
 // ({ redirected: true }), or else { error } for the caller's fetcher-error path (onFetcherError,
 // error status); other failures are reported to onDeferredError. On a PPR response the headers
-// are out, so res.redirect is replayed client-side.
-const settleBlockingDeferred = async ({ req, res, store, deferred }) => {
+// are out, so res.redirect is replayed client-side. `deadline` (a time in ms) ends the wait earlier:
+// a PPR resume times out on its own clock.
+const settleBlockingDeferred = async ({ req, res, store, deferred, deadline }) => {
     if (!deferred?.blocking) return null
     deferred.seal()
     if (!deferred.size) return null
@@ -1222,12 +1242,15 @@ const settleBlockingDeferred = async ({ req, res, store, deferred }) => {
         deferred.abandon()
         return { gone: true }
     }
+    const waitMs = deadline
+        ? Math.max(0, Math.min(DEFER_TIMEOUT_MS(), deadline - Date.now()))
+        : DEFER_TIMEOUT_MS()
     let timer
     let onClose
     const outcome = await Promise.race([
         deferred.settleAll(),
         new Promise((resolve) => {
-            timer = setTimeout(() => resolve("timeout"), DEFER_TIMEOUT_MS())
+            timer = setTimeout(() => resolve("timeout"), waitMs)
         }),
         new Promise((resolve) => {
             onClose = () => resolve("gone")
@@ -1242,7 +1265,7 @@ const settleBlockingDeferred = async ({ req, res, store, deferred }) => {
     if (outcome === "timeout") {
         const error = new Error(`${DEFER_TIMED_OUT}: ${deferred.pending().join(", ")}`)
         error.status_code = 504
-        return { error }
+        return { error, name: deferred.pending().join(", ") }
     }
     const [failed, ...others] = outcome.filter((result) => !result.ok)
     for (const other of others) reportDeferredError({ req, res, store, error: other.error, name: other.name })
@@ -1252,8 +1275,35 @@ const settleBlockingDeferred = async ({ req, res, store, deferred }) => {
         else res.redirect(failed.redirect)
         return { redirected: true }
     }
-    return { error: asError(failed.error) }
+    return { error: asError(failed.error), name: failed.name }
 }
+
+// After a runInParallel failure the page still renders, with that failure's status, and a static
+// route caches it: a blocking request awaits its deferred work first, as on the success path, so
+// the page is complete. A failed fetcher is answered at once. A deferred failure found here goes to
+// onDeferredError, since the page is rendered for the parallel failure.
+const settleAfterParallelFailure = async ({
+    req,
+    res,
+    store,
+    deferred,
+    fetcherResult,
+    fetcherFailed,
+    deadline,
+}) => {
+    if (!deferred) return null
+    const fetcherError = fetcherFailed || (await fetcherResult)?.[req.originalUrl]?.error
+    if (fetcherError) {
+        deferred.abandon()
+        return null
+    }
+    const settled = await settleBlockingDeferred({ req, res, store, deferred, deadline })
+    if (settled?.error) reportDeferredError({ req, res, store, error: settled.error, name: settled.name })
+    return settled
+}
+
+// Time kept for the app to render once a blocking PPR request stops waiting for deferred work.
+const resumeRenderReserveMs = () => Math.min(1000, Math.floor(PPR_RESUME_TIMEOUT_MS() / 4))
 
 // The app's isBlockingRequest hook must answer synchronously.
 const isBlockingByApp = (args) => {
@@ -1316,6 +1366,8 @@ async function _handler(req, res) {
         // instead of holding it, unless the request is blocking. Created after
         // App.serverSideFunction, so isBlockingRequest can read what it set up.
         let deferred = null
+        // Set when deferred work failed on the parallel-failure path: that page is not a clean 200.
+        let deferredErrorStatus = null
         const createRequestDeferred = () =>
             createDeferredRegistry({
                 store,
@@ -1425,17 +1477,41 @@ async function _handler(req, res) {
 
             // Both finish before any fetcher hook runs or store state is serialized.
             // A fetcher rejection is ignored here and rethrown by the await below.
-            await fetcherResult.catch(() => {})
+            let fetcherFailed = false
+            await fetcherResult.catch(() => {
+                fetcherFailed = true
+            })
             const failed = await parallelResult
 
             // A response a fetcher already sent (e.g. a redirect) wins over a parallel failure.
             // Otherwise it takes the same catch below as a rejected serverSideFunction.
-            if (failed && !res.headersSent) throw failed.error
+            if (failed && !res.headersSent) {
+                const settled = await settleAfterParallelFailure({
+                    req,
+                    res,
+                    store,
+                    deferred,
+                    fetcherResult,
+                    fetcherFailed,
+                })
+                if (settled?.error) deferredErrorStatus = settled.error.status_code || 404
+                // The client left: nothing renders, so nothing incomplete reaches the static cache.
+                if (settled?.gone) {
+                    safeCall(onAppServerSideError, { req, res, store, error: failed.error })
+                    return
+                }
+                throw failed.error
+            }
 
             try {
                 fetcherData = await fetcherResult
 
-                if (res.headersSent) return
+                // A fetcher answered (e.g. a redirect): nothing waits for the deferred work, whose
+                // failures still reach onDeferredError.
+                if (res.headersSent) {
+                    deferred.abandon()
+                    return
+                }
 
                 // A fetcher error is answered without waiting for deferred work.
                 let settled = null
@@ -1486,6 +1562,9 @@ async function _handler(req, res) {
                     )
                 }
             } catch (error) {
+                // The fetcher itself failed: nothing waits for its deferred work, whose failures still
+                // reach onDeferredError.
+                if (fetcherFailed) deferred.abandon()
                 console.error("Error in executing serverFetcher functions:", error)
                 safeCall(onFetcherError, { req, res, store, error })
 
@@ -1521,7 +1600,7 @@ async function _handler(req, res) {
 
             const chunkExtractor = collectAssets(req, allMatches)
             await renderMarkUp(
-                error.status_code,
+                error.status_code || deferredErrorStatus,
                 req,
                 res,
                 allTags,

@@ -6,22 +6,27 @@ import { PPRRenderContext } from "./PPR.jsx"
 // section is postponed with the rest of the app.
 const NEVER = { then() {} }
 
-function DeferredServer({ name, children }) {
+function DeferredServer({ name, fallback, children }) {
     const { deferred, nonce } = useContext(SsrRequestContext) || {}
     const pprPhase = useContext(PPRRenderContext)?.phase
     if (pprPhase === "prerender") use(NEVER)
 
+    // The children get their own boundary, here and on the client: when one throws, React
+    // client-renders only that boundary, so the script before it (the state slice, the onError
+    // redirect) still reaches the client.
+    const content = <Suspense fallback={fallback}>{children}</Suspense>
+
     const entry = deferred?.get(name)
     // Nothing was deferred under this name, or the request is blocking (the work was awaited
     // before rendering and its state is in window.__INITIAL_STATE__): plain content, no script.
-    if (!entry || deferred.blocking) return children
+    if (!entry || deferred.blocking) return content
 
     // Built now, from the same store state this section's HTML is rendered from.
     const html = deferred.scriptFor(name, use(entry.result))
     return (
         <>
             <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: html }} />
-            {children}
+            {content}
         </>
     )
 }
@@ -31,7 +36,7 @@ const hasServerScript = (name) => {
     return Boolean(markers) && Object.prototype.hasOwnProperty.call(markers, name)
 }
 
-function DeferredClient({ name, children }) {
+function DeferredClient({ name, fallback, children }) {
     // The server wrote a script before this section's content and it set this marker. The client
     // renders the same (empty) element at the same position so hydration matches; React never
     // runs it. The marker is kept: every section with this name (e.g. at different Suspense
@@ -40,7 +45,7 @@ function DeferredClient({ name, children }) {
     return (
         <>
             {withScript && <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />}
-            {children}
+            <Suspense fallback={fallback}>{children}</Suspense>
         </>
     )
 }
@@ -57,7 +62,9 @@ export function Deferred({ name, fallback = null, children }) {
     const Section = typeof window === "undefined" ? DeferredServer : DeferredClient
     return (
         <Suspense fallback={fallback}>
-            <Section name={name}>{children}</Section>
+            <Section name={name} fallback={fallback}>
+                {children}
+            </Section>
         </Suspense>
     )
 }

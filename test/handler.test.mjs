@@ -8,6 +8,7 @@ import vm from "node:vm"
 import { fileURLToPath } from "node:url"
 import express from "express"
 import compression from "compression"
+import App from "./fixtures/template/App.mjs"
 
 process.env.src_path = fileURLToPath(new URL("./fixtures/template", import.meta.url))
 process.env.PUBLIC_STATIC_ASSET_URL = ""
@@ -22,6 +23,7 @@ const { default: handler } = await import("../src/server/renderer/handler.jsx")
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const NEVER = new Promise(() => {})
+const BOT = { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" }
 const quietConsole = { error: console.error, warn: console.warn }
 
 let server
@@ -587,4 +589,77 @@ test("concurrent requests keep their own nonce and data", async () => {
         const nonces = new Set(Array.from(r.html.matchAll(/nonce="([^"]+)"/g), (m) => m[1]))
         assert.deepEqual([...nonces], [`nonce${n}`])
     })
+})
+
+// Review of #609 (4 Dec): every exit settles or abandons the deferred work, a section whose children
+// throw keeps its script, and a PPR blocking wait ends before the resume times out.
+test("static route: a runInParallel failure does not cache the page without its deferred data", async () => {
+    T.renderMode = "static"
+    T.fetcher = deferOrders(150, [1, 2])
+    App.serverSideFunction = async ({ runInParallel }) =>
+        runInParallel(Promise.reject(new Error("flaky side call")))
+    try {
+        await get("/orders?r1a")
+    } finally {
+        App.serverSideFunction = async () => {}
+    }
+    const second = await get("/orders?r1a")
+    assert.ok(second.html.includes("orders:2"), "the static cache holds a page without the deferred data")
+})
+
+test("bot: a deferred failure after the fetcher redirected is reported to onDeferredError", async () => {
+    T.fetcher = ({ res }, { defer }) => {
+        defer(
+            "orders",
+            delay(100).then(() => Promise.reject(new Error("late failure"))),
+            { stateKeys: ["orders"] }
+        )
+        res.redirect("/elsewhere")
+        return {}
+    }
+    await get("/orders", { headers: BOT })
+    await delay(200)
+    assert.equal(hookCalls("onDeferredError").length, 1, "the failure reached no hook")
+})
+
+test("streaming: the onError redirect survives a section whose children throw", async () => {
+    T.throwInOrders = true
+    T.fetcher = (_props, { store, defer }) => {
+        const work = delay(80).then(() => {
+            store.dispatch({ type: "orders", list: [1] })
+            throw new Error("401")
+        })
+        defer("orders", work, { stateKeys: ["orders"], onError: () => "/login" })
+        return {}
+    }
+    const r = await get("/orders")
+    assert.match(r.html, /location\.replace\("\/login"\)/, "the /login redirect is missing")
+})
+
+test("streaming: the state slice reaches the client when the section's children throw", async () => {
+    T.throwInOrders = true
+    T.fetcher = deferOrders(80, [1, 2, 3])
+    const r = await get("/orders")
+    assert.deepEqual(clientState(r.html).orders, { list: [1, 2, 3] })
+})
+
+test("PPR + blocking + hung defer with equal timeouts: 504 with the app rendered", async () => {
+    process.env.PPR_ENABLE = "true"
+    process.env.PPR_RESUME_TIMEOUT_MS = "400" // = DEFER_TIMEOUT_MS in this file
+    try {
+        T.renderMode = "ppr"
+        T.blocking = true
+        T.fetcher = deferOrders(20, [1])
+        await get("/orders") // builds the shell
+        T.fetcher = (_props, { defer }) => {
+            defer("orders", NEVER, { stateKeys: ["orders"] })
+            return {}
+        }
+        const r = await get("/orders")
+        assert.equal(r.html.match(/__STATUS_CODE__=(\d+)/)?.[1], "504")
+        assert.ok(r.html.includes("Header"), "no server-rendered app")
+    } finally {
+        delete process.env.PPR_ENABLE
+        delete process.env.PPR_RESUME_TIMEOUT_MS
+    }
 })
