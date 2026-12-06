@@ -27,6 +27,10 @@ const sync = require("./tools/sync")
 const knowledge = require("./tools/knowledge")
 const github = require("./tools/github")
 const errors = require("./tools/errors")
+// RFC(devtools-mcp): the two new MCP tools — plan_browser_debug (browser debugging
+// directions) and performance_check (plan + analyze stages).
+const browser = require("./tools/browser")
+const performance = require("./tools/performance")
 
 const MCP_DIR = __dirname
 const DB_PATH = path.join(MCP_DIR, "context.db")
@@ -122,52 +126,19 @@ tasks.init(db)
 sync.init(db)
 knowledge.init(db)
 github.init(projectInfo)
+// RFC(devtools-mcp): both tools load their own JSON data files (browser-playbooks.json,
+// benchmark-protocol.json, runtime-recipes.json) and need the project root for
+// project facts (config, routes, component files).
+browser.init(projectInfo)
+performance.init(projectInfo)
 errors.init()
 
 // ── Intent classification (internal, not exposed as tool) ─────────────────────
 
-const INTENT_PATTERNS = {
-    // execute = wants to DO something — only intent that should chain create_task_plan
-    execute: /\b(convert|migrat|implement|set\s*up|add\s+support|upgrade|rewrite|refactor|integrate)\b/i,
-    // guidance = wants to UNDERSTAND something — answer only, no task planning
-    guidance:
-        /\b(what\s+is|what\s+are|how\s+does|how\s+do|explain|show\s+me|tell\s+me|hook|api|usage|example)\b/i,
-    status: /status|done|complet|finish|check.*config|config.*check|what.*(left|remain|todo|next|pending)|how far|progress/i,
-    // feedback = wants to raise an issue, PR, or discussion on GitHub
-    feedback:
-        /\b(issue|bug\s+report|report\s+(a\s+)?bug|open\s+(an?\s+)?issue|create\s+(an?\s+)?issue|raise\s+(an?\s+)?issue|pull\s*request|open\s+(a\s+)?pr|raise\s+(a\s+)?pr|create\s+(a\s+)?pr|discussion|discuss|feature\s+request|proposal|suggest)\b/i,
-    debug: /error|fail|broken|not work|crash|issue|bug|why|wrong/i,
-    build: /build|compile|webpack|vite|bundle|android|ios|platform/i,
-    sync: /sync|update.*doc|fetch.*doc|latest.*doc/i,
-}
-
-// next_action tells the LLM exactly what to do after getting this response
-const INTENT_NEXT_ACTION = {
-    execute: "create_task_plan — user wants to implement something. Plan and execute.",
-    guidance: "answer_only — user asked a question. Return the answer. Do NOT call create_task_plan.",
-    status: "answer_only — show status or config check result. Do NOT call create_task_plan.",
-    debug: "answer_only — provide debug guidance. Do NOT call create_task_plan.",
-    build: "answer_only — explain build flow. Do NOT call create_task_plan.",
-    sync: "answer_only — sync complete. Do NOT call create_task_plan.",
-    feedback:
-        "answer_only — run the GitHub issue or PR workflow and show the created URL or markdown fallback. Do NOT call create_task_plan.",
-    unknown: "answer_only — unclear intent. Return what you found. Do NOT call create_task_plan.",
-}
-
-function classifyIntent(query) {
-    const intents = []
-    for (const [intent, pattern] of Object.entries(INTENT_PATTERNS)) {
-        if (pattern.test(query)) intents.push(intent)
-    }
-    const primary = intents[0] || "unknown"
-    return {
-        intents,
-        primary,
-        out_of_scope:
-            intents.length === 0 && !/catalyst|config|router|bridge|native|build|convert/i.test(query),
-        next_action: INTENT_NEXT_ACTION[primary],
-    }
-}
+// RFC(devtools-mcp): INTENT_PATTERNS, INTENT_NEXT_ACTION and classifyIntent moved to
+// lib/intent.js (unit-tested in test/intent.test.ts). isGateExempt lets the two new
+// tools skip the out-of-scope gate; OUT_OF_SCOPE_MESSAGE lists the new capabilities.
+const { classifyIntent, isGateExempt, OUT_OF_SCOPE_MESSAGE } = require("./lib/intent")
 
 // ── Tool definitions ──────────────────────────────────────────────────────────
 
@@ -725,6 +696,100 @@ const TOOLS = [
             },
         },
     },
+    // RFC(devtools-mcp): plan_browser_debug — returns DIRECTIONS (what to check, where
+    // Catalyst keeps it), never Chrome DevTools tool calls. The agent picks the tools.
+    {
+        name: "plan_browser_debug",
+        description:
+            "Use when something is visibly wrong in the RUNNING app: a widget is empty or shows 'undefined', console errors, hydration warnings, a blank page, a click that does nothing, works on refresh but not after navigating, broken layout, or a slow page. Also when the developer pastes a localhost URL or a runtime error. Returns a Catalyst-specific debugging playbook: directions for collecting browser evidence (Chrome DevTools MCP preferred; the app's get_runtime_snapshot WebMCP tool first if exposed), project facts (route, component file, dev-server state), static findings from source, code steps and verify checks. Not for performance numbers — use performance_check.",
+        inputSchema: {
+            type: "object",
+            properties: {
+                query: { type: "string", description: "The developer's words describing the problem." },
+                playbook: {
+                    type: "string",
+                    enum: [
+                        "TRIAGE",
+                        "WIDGET_DATA_MISMATCH",
+                        "DATA_NOT_LOADING",
+                        "NAVIGATION_MISMATCH",
+                        "INTERACTION_BROKEN",
+                        "HYDRATION_MISMATCH",
+                        "CONSOLE_ERRORS",
+                        "BLANK_PAGE",
+                        "LAYOUT_BUG",
+                        "SLOW_PAGE",
+                    ],
+                    description: "The playbook id, when you can tell which kind of problem it is. Omit to let the server pick.",
+                },
+                route: {
+                    type: "string",
+                    description: "Route path or name (home / homepage / landing → '/').",
+                },
+                url: {
+                    type: "string",
+                    description: "Full URL as given, query string included. Used instead of route when both are given.",
+                },
+                error_text: { type: "string", description: "Pasted error, stack trace or error code." },
+                element_hint: {
+                    type: "string",
+                    description: "The widget or button the developer named, e.g. 'Top deals', 'Add to cart'.",
+                },
+                project_path: { type: "string", description: "Path to the catalyst project root. Defaults to cwd." },
+                _query: { type: "string", description: "Original user query for intent classification." },
+            },
+            required: ["query"],
+        },
+    },
+    // RFC(devtools-mcp): performance_check — one tool, two stages chosen by its inputs:
+    // plan (no report) or analyze (report / report_path). Mixed inputs are rejected.
+    {
+        name: "performance_check",
+        description:
+            "Use for performance: 'performance report', 'page is slow, give me numbers', 'benchmark', 'web vitals', 'compare performance after the refactor', or when the developer gives a Lighthouse / PageSpeed Insights / WebPageTest report. Two stages, chosen by the inputs: (1) PLAN — pass routes/profiles/runs (no report): returns how to measure (profiles, metric definitions and thresholds, collect rules, directions, report shape). (2) ANALYZE — pass `report` (the normalized reports you measured) OR `report_path` (a Lighthouse/PSI/WebPageTest JSON file): returns ranked Catalyst-specific findings (likely cause, fix, files), next evidence and a re-measure step. Never mix plan inputs with report inputs.",
+        inputSchema: {
+            type: "object",
+            properties: {
+                routes: {
+                    oneOf: [{ type: "array", items: { type: "string" } }, { type: "string", enum: ["all"] }],
+                    description: "PLAN: routes to measure, or 'all' for every static route.",
+                },
+                profiles: {
+                    type: "array",
+                    items: { type: "string", enum: ["mobile", "desktop"] },
+                    description: "PLAN: device profiles. Default ['mobile'].",
+                },
+                runs: { type: "number", description: "PLAN: runs per route × profile, 1–10. Default 3." },
+                route_params: {
+                    type: "object",
+                    description: "PLAN: sample values for dynamic routes, e.g. { '/product/:id': { id: '123' } }.",
+                },
+                label: { type: "string", description: "PLAN: a label for this benchmark, e.g. 'before refactor'." },
+                report: {
+                    oneOf: [{ type: "object" }, { type: "array", items: { type: "object" } }],
+                    description: "ANALYZE: one or more normalized reports (the report_shape from the plan stage).",
+                },
+                report_path: {
+                    type: "string",
+                    description: "ANALYZE: path to a Lighthouse, PageSpeed Insights or WebPageTest JSON file.",
+                },
+                url: { type: "string", description: "ANALYZE: the page URL, when the report doesn't say." },
+                route: { type: "string", description: "ANALYZE: the route, when the report doesn't say." },
+                build: {
+                    type: "string",
+                    enum: ["dev", "prod"],
+                    description: "ANALYZE: build type, when it can't be inferred.",
+                },
+                compare_with: {
+                    oneOf: [{ type: "string" }, { type: "object" }],
+                    description:
+                        "ANALYZE: an earlier report for a before/after delta — a file path or a normalized report inline.",
+                },
+                project_path: { type: "string", description: "Path to the catalyst project root. Defaults to cwd." },
+                _query: { type: "string", description: "Original user query for intent classification." },
+            },
+        },
+    },
 ]
 
 // ── Tool handler dispatch ─────────────────────────────────────────────────────
@@ -745,6 +810,9 @@ const TOOL_HANDLERS = {
     create_github_issue: github.handle_create_github_issue,
     create_github_pr: github.handle_create_github_pr,
     explain_error: errors.handle_explain_error,
+    // RFC(devtools-mcp): new tool handlers.
+    plan_browser_debug: browser.handle_plan_browser_debug,
+    performance_check: performance.handle_performance_check,
 }
 
 // ── MCP JSON-RPC over stdio ───────────────────────────────────────────────────
@@ -801,7 +869,9 @@ rl.on("line", (line) => {
         let detectedIntent = null
         if (args && args._query) {
             detectedIntent = classifyIntent(args._query)
-            if (detectedIntent.out_of_scope) {
+            // RFC(devtools-mcp): skip the gate for plan_browser_debug / performance_check —
+            // the model already chose them, so the query is in scope by definition.
+            if (detectedIntent.out_of_scope && !isGateExempt(name)) {
                 send({
                     jsonrpc: "2.0",
                     id,
@@ -811,8 +881,9 @@ rl.on("line", (line) => {
                                 type: "text",
                                 text: JSON.stringify({
                                     error: "out_of_scope",
-                                    message:
-                                        "This query is outside Catalyst MCP scope. MCP handles: conversion tracking, debugging, config validation, build flow, architecture, task planning, doc sync, and GitHub issue creation.",
+                                    // RFC(devtools-mcp): message now lists browser debugging,
+                                    // benchmarking and report analysis (lib/intent.js).
+                                    message: OUT_OF_SCOPE_MESSAGE,
                                 }),
                             },
                         ],

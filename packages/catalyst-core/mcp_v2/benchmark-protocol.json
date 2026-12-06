@@ -1,0 +1,131 @@
+{
+    "_comment": "RFC(devtools-mcp): measuring protocol for performance_check (plan stage) and the single source of thresholds for the analyze stage. Metric definitions use web APIs, never Chrome DevTools MCP tool names.",
+    "version": 1,
+
+    "build_check": {
+        "dev_marker": "/@react-refresh",
+        "dev_warning": "This is a dev build (/@react-refresh found in the HTML). Dev numbers are not representative. Run `npm run build && npm run serve` and measure again.",
+        "legacy_note": "Catalyst 0.2.x has no reliable dev marker; the build type is `unknown`. Confirm with the developer."
+    },
+
+    "profiles": {
+        "mobile": {
+            "network": "Slow 4G (~1.6 Mbps down, 750 Kbps up, 150 ms RTT)",
+            "cpu_throttling": 4,
+            "viewport": "412x823",
+            "user_agent": "mobile"
+        },
+        "desktop": { "network": "no throttling", "cpu_throttling": 1, "viewport": "1350x940", "user_agent": "desktop" }
+    },
+
+    "metrics": {
+        "ttfb": {
+            "unit": "ms",
+            "good": 800,
+            "poor": 1800,
+            "layer": "SSR",
+            "how_to_measure": "performance.getEntriesByType('navigation')[0].responseStart"
+        },
+        "fcp": {
+            "unit": "ms",
+            "good": 1800,
+            "poor": 3000,
+            "layer": "SSR / assets",
+            "how_to_measure": "startTime of the 'first-contentful-paint' entry from performance.getEntriesByType('paint')"
+        },
+        "lcp": {
+            "unit": "ms",
+            "good": 2500,
+            "poor": 4000,
+            "layer": "assets / data",
+            "how_to_measure": "startTime of the last 'largest-contentful-paint' entry (PerformanceObserver, buffered: true) before any user input"
+        },
+        "cls": {
+            "unit": "score",
+            "good": 0.1,
+            "poor": 0.25,
+            "layer": "layout",
+            "how_to_measure": "sum of 'layout-shift' entry values where hadRecentInput is false (PerformanceObserver, buffered: true)"
+        },
+        "tbt": {
+            "unit": "ms",
+            "good": 200,
+            "poor": 600,
+            "layer": "JS & hydration",
+            "approximation": true,
+            "how_to_measure": "sum of (duration - 50) for each 'longtask' entry after FCP (PerformanceObserver, buffered: true)"
+        },
+        "inp": {
+            "unit": "ms",
+            "good": 200,
+            "poor": 500,
+            "layer": "JS & hydration",
+            "field_only": true,
+            "how_to_measure": "field data only (PageSpeed Insights / CrUX); not collected in lab runs"
+        },
+        "js_kb": {
+            "unit": "KB",
+            "good": 350,
+            "poor": 700,
+            "layer": "JS & hydration",
+            "budget": true,
+            "how_to_measure": "sum of transferSize / 1024 for 'resource' entries with initiatorType 'script'"
+        },
+        "transfer_kb": {
+            "unit": "KB",
+            "good": 1600,
+            "poor": 3000,
+            "layer": "assets",
+            "budget": true,
+            "how_to_measure": "navigation transferSize plus the sum of transferSize for all 'resource' entries, / 1024"
+        },
+        "requests": {
+            "unit": "count",
+            "good": 60,
+            "poor": 120,
+            "layer": "assets",
+            "budget": true,
+            "how_to_measure": "number of 'resource' entries plus 1 for the document"
+        }
+    },
+
+    "budgets_note": "js_kb, transfer_kb and requests thresholds are project budgets (defaults shown). Teams can change them here.",
+
+    "collect_rules": [
+        "Write ONE collect function from the metric definitions and use it unchanged for every run, route and profile.",
+        "Return exactly these keys: ttfb, fcp, lcp, cls, tbt, js_kb, transfer_kb, requests. Use null when a value is unavailable.",
+        "Collect after the page is idle (no network for 2 s), and before any user input."
+    ],
+
+    "directions": [
+        "Apply the profile's network, CPU and viewport conditions.",
+        "For each run: cold-load the page (no cache), then collect.",
+        "Capture one performance trace per route × profile, for explanations only (server response, LCP breakdown).",
+        "List the 5 largest assets (url, type, KB)."
+    ],
+
+    "observer_note": "If the page exposes get_runtime_snapshot (dev builds only), its vitals can replace the collect function. Production builds don't register it, so production numbers always come from the collect function.",
+
+    "report_shape": {
+        "source": "agent",
+        "kind": "lab",
+        "build": "dev | prod | unknown",
+        "url": "",
+        "profile": "mobile | desktop",
+        "runs": 0,
+        "metrics": {
+            "ttfb": null,
+            "fcp": null,
+            "lcp": null,
+            "lcp_phases": { "ttfb": null, "load_delay": null, "load_time": null, "render_delay": null },
+            "cls": null,
+            "tbt": null,
+            "inp": null,
+            "js_kb": null,
+            "transfer_kb": null,
+            "requests": null
+        },
+        "largest_assets": [{ "url": "", "type": "", "kb": null }],
+        "raw_runs": []
+    }
+}

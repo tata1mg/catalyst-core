@@ -1,0 +1,319 @@
+{
+    "_comment": "RFC(devtools-mcp): playbooks for plan_browser_debug. Directions say WHAT to check and WHERE Catalyst keeps it; they never name Chrome DevTools MCP tools or arguments. Data in JSON, logic in tools/browser.js (same pattern as conversion-tasks.json).",
+    "version": 1,
+
+    "requires": {
+        "server": "chrome-devtools",
+        "preferred": true,
+        "if_missing": "No browser tools are available. Give the developer the directions to follow by hand in Chrome DevTools and ask for the result. To enable automatic collection, add this to the MCP client config and restart it.",
+        "setup": {
+            "chrome-devtools": { "command": "npx", "args": ["-y", "chrome-devtools-mcp@latest"] }
+        }
+    },
+
+    "page_handling": "Prefer a tab already showing the target URL (keeps login and cart state). Ask the developer before any click that submits, pays, deletes or sends data. If target.read_only is true, only read.",
+
+    "observer": "If the page exposes the WebMCP tool get_runtime_snapshot (dev builds), call it first: it answers the route-data, error and vitals directions. Use the other directions only for what it doesn't cover.",
+
+    "inspect_rules": [
+        "Directions say WHAT to check; you decide which tools to use.",
+        "Return shapes, not payloads: keys and types, at most 4 levels deep, only the first item of each array plus its length.",
+        "Keep the code read-only: do not change page state, storage or cookies.",
+        "Only re-send GET requests. Never re-send POST, PUT, PATCH or DELETE."
+    ],
+
+    "error_text_rules": [
+        {
+            "pattern": "\\b[A-Z][A-Z0-9]{1,11}-\\d{3}\\b",
+            "playbook": "CONSOLE_ERRORS",
+            "then_call": "explain_error",
+            "hint": "Catalyst error code found; explain_error has the exact cause and fix."
+        },
+        {
+            "pattern": "Cannot read propert(?:y|ies) of (?:undefined|null) \\(reading '([^']+)'\\)",
+            "playbook": "WIDGET_DATA_MISMATCH",
+            "hint": "Code read '$1' from a value that is undefined or null. Find which object in the property path is missing."
+        },
+        {
+            "pattern": "Hydration failed|did not match|Text content does not match",
+            "playbook": "HYDRATION_MISMATCH",
+            "hint": "Server and client rendered different markup."
+        },
+        {
+            "pattern": "is not a function",
+            "playbook": "CONSOLE_ERRORS",
+            "hint": "A value expected to be a function isn't; check imports and the shape of the data it comes from."
+        }
+    ],
+
+    "verify_default": [
+        "Reload the page without cache.",
+        "No new console errors or warnings compared with before the fix.",
+        "The content that was wrong is now correct."
+    ],
+
+    "shared_catalyst_notes": {
+        "route_data": "Route data is keyed by pathname plus query (HTML-escaped, so & becomes &amp;), with an `index` prefix for routes with children. Each entry is { data, error, isFetching, isFetched, fetcherNotAvailable }.",
+        "error_serialisation": "serverFetcher errors are captured, not thrown. A thrown Error serialises to {}, so check `error` for non-null; the message is only in the server terminal.",
+        "server_fetch_network": "serverFetcher runs on the server, so its API call never appears in the browser Network panel."
+    },
+
+    "playbooks": [
+        {
+            "id": "TRIAGE",
+            "title": "Vague or mixed symptom",
+            "use_when": "The symptom is vague ('some error', 'acting weird') or mixes several problems.",
+            "match": ["error", "weird", "broken", "issue", "problem", "not working"],
+            "goal": "Collect general evidence, then switch to the specific playbook it points to.",
+            "directions": [
+                { "check": "Console errors and warnings since page load.", "why": "Most runtime problems leave a console trace." },
+                { "check": "Failed or slow requests (status >= 400, or > 2 s)." },
+                {
+                    "check": "Route data for the current page.",
+                    "where": "get_runtime_snapshot → route_data, if exposed. Otherwise window.__ROUTER_INITIAL_DATA__ (read the keys; `index` prefix for routes with children).",
+                    "look_for": "A non-null `error` (even {}), or missing data."
+                },
+                { "check": "What the page shows: blank, fallback, partial content, or normal." }
+            ],
+            "decide": [
+                { "if": "route data has a non-null error, or requests fail", "then": "DATA_NOT_LOADING" },
+                { "if": "console shows 'Cannot read properties of undefined' and one widget is empty", "then": "WIDGET_DATA_MISMATCH" },
+                { "if": "console shows a hydration warning", "then": "HYDRATION_MISMATCH" },
+                { "if": "the page is blank, 404 or 500", "then": "BLANK_PAGE" },
+                { "if": "console has other errors", "then": "CONSOLE_ERRORS" },
+                { "if": "nothing conclusive", "then": "ask the developer what exactly looks wrong" }
+            ],
+            "code_steps": ["After switching playbook, follow that playbook's code steps."],
+            "catalyst_notes": ["{{note:route_data}}", "{{note:error_serialisation}}"],
+            "verify": [],
+            "then_call": { "tool": "debug_issue", "args_hint": "symptom = the evidence summary, if no playbook fits." },
+            "alternatives": ["CONSOLE_ERRORS", "DATA_NOT_LOADING"]
+        },
+        {
+            "id": "WIDGET_DATA_MISMATCH",
+            "title": "A widget is empty or shows undefined although the page loads",
+            "use_when": "One widget, section, card or list is empty, shows a fallback or 'undefined', while the rest of the page renders; 'Cannot read properties of undefined'; API shape changed; destructuring suspected.",
+            "match": ["widget", "section", "card", "carousel", "list", "undefined", "destructuring", "shape", "populating", "not showing", "empty"],
+            "goal": "Compare the data the widget actually receives with the property paths its code reads, and find the first path that does not exist or has the wrong type.",
+            "directions": [
+                {
+                    "check": "Whether the widget ({{element_hint}}) is on the page, and whether it shows a fallback or empty state.",
+                    "why": "Confirms the symptom."
+                },
+                {
+                    "check": "What the route's fetcher returned during SSR.",
+                    "where": "get_runtime_snapshot → route_data, if exposed. Otherwise window.__ROUTER_INITIAL_DATA__; read its keys: `${pathname}${search}` (HTML-escaped: & becomes &amp;), or `index${pathname}${search}` for routes with children. Each entry has data, error, isFetching, isFetched, fetcherNotAvailable.",
+                    "look_for": "The exact nesting (data.items vs data.result.items). A non-null `error` means the fetch failed, even if it looks like {}."
+                },
+                {
+                    "check": "The props the widget's component actually received.",
+                    "where": "The React fiber on the DOM node (key starting with __reactFiber$): walk `.return` to the first function component; report its name, 3-4 parent names and the shape of memoizedProps. Real component names need a dev build.",
+                    "look_for": "Undefined props are the clue."
+                },
+                { "check": "Requests the widget makes by itself (useEffect or clientFetcher), and their status." }
+            ],
+            "code_steps": [
+                "Open static_findings.route_component and static_findings.candidate_files. Follow the props from the route component down to the widget's component.",
+                "List every property path the widget reads: destructuring, defaults, optional chains, index access and array methods (x.items.map).",
+                "Check each path against the shapes collected above. The first path that is missing, null or a different type is the bug; name the line.",
+                "If static_findings.route_data_usage flags a key, check that first.",
+                "Fix the read path (or map the API response once in the fetcher), keep a safe fallback for empty data, then run the verify checks."
+            ],
+            "catalyst_notes": [
+                "useCurrentRouteData() returns { data, error, isFetching, isFetched, refetch, clear }. The fetcher's result is under `data`: `const { items } = useCurrentRouteData()` is always undefined.",
+                "{{note:route_data}} Reading data for a different query gives undefined.",
+                "{{note:error_serialisation}} If `error` is set, the problem is the fetch, not the widget.",
+                "serverFetcher and clientFetcher must return the same shape, or the widget works on refresh but not after navigation.",
+                "Data from the server is serialised: Dates arrive as strings, Maps and class instances as plain objects."
+            ],
+            "verify": ["{{element_hint}} shows data after a full reload.", "No new console errors."],
+            "then_call": {
+                "tool": "query_knowledge",
+                "args_hint": "keywords ['useCurrentRouteData', 'serverFetcher', 'clientFetcher'] if the mismatch is in route data."
+            },
+            "alternatives": ["DATA_NOT_LOADING", "NAVIGATION_MISMATCH"]
+        },
+        {
+            "id": "DATA_NOT_LOADING",
+            "title": "The page has no data",
+            "use_when": "The whole page has no data; API failing; CORS error; spinner forever.",
+            "match": ["no data", "api", "cors", "spinner", "loading forever", "stuck on loading", "stuck loading", "keeps loading", "never loads","500", "failed to fetch", "network"],
+            "goal": "Find whether the server fetch, the client fetch or the API itself fails.",
+            "directions": [
+                {
+                    "check": "Route data entries for the current page and their `error`, `isFetched` and `fetcherNotAvailable`.",
+                    "where": "get_runtime_snapshot → route_data, if exposed. Otherwise window.__ROUTER_INITIAL_DATA__.",
+                    "look_for": "Non-null `error` (even {}) means the server fetch failed; `fetcherNotAvailable: true` means the route has no serverFetcher."
+                },
+                { "check": "Client requests to {{api_host}} and their status, CORS errors and timing." },
+                { "check": "Console errors around the fetch." }
+            ],
+            "code_steps": [
+                "Open the route component's serverFetcher / clientFetcher (static_findings.route_data_usage).",
+                "If route data has an error, ask the developer for the server terminal output (the message is not in the browser).",
+                "Check that the page handles `error` and `isFetching` instead of assuming data."
+            ],
+            "catalyst_notes": ["{{note:error_serialisation}}", "{{note:server_fetch_network}}"],
+            "verify": ["The page shows data after a full reload.", "Route data `error` is null.", "No failed requests."],
+            "then_call": { "tool": "debug_issue", "args_hint": "symptom = the failing call and its status." },
+            "alternatives": ["WIDGET_DATA_MISMATCH", "NAVIGATION_MISMATCH"]
+        },
+        {
+            "id": "NAVIGATION_MISMATCH",
+            "title": "Works on refresh but not after navigating, or the reverse",
+            "use_when": "Content differs between a full page load (SSR) and a client-side navigation.",
+            "match": ["after navigating", "on refresh", "navigation", "back button", "client side", "only on reload"],
+            "goal": "Compare the SSR result (serverFetcher) with the client navigation result (clientFetcher).",
+            "directions": [
+                {
+                    "check": "Route data after a full reload of the target page.",
+                    "where": "get_runtime_snapshot → route_data, or window.__ROUTER_INITIAL_DATA__.",
+                    "look_for": "The data shape from serverFetcher."
+                },
+                {
+                    "check": "Route data after navigating to the target page from another page in the app.",
+                    "where": "get_runtime_snapshot → route_data (live), or the props the page component receives.",
+                    "look_for": "The data shape from clientFetcher; compare with the SSR shape."
+                },
+                { "check": "The request clientFetcher makes on navigation and its status." }
+            ],
+            "code_steps": [
+                "Open the route component's serverFetcher and clientFetcher side by side.",
+                "Make both return the same shape (map the API response in one shared function)."
+            ],
+            "catalyst_notes": [
+                "serverFetcher runs during SSR; clientFetcher runs on client navigation. They must return the same shape.",
+                "{{note:route_data}}"
+            ],
+            "verify": ["Same content after a full reload and after navigating to the page.", "No new console errors."],
+            "then_call": { "tool": "query_knowledge", "args_hint": "keywords ['serverFetcher', 'clientFetcher']" },
+            "alternatives": ["WIDGET_DATA_MISMATCH", "DATA_NOT_LOADING"]
+        },
+        {
+            "id": "INTERACTION_BROKEN",
+            "title": "A click, tap or submit does nothing or fails",
+            "use_when": "A button, link or form does nothing, or fails with 4xx/5xx.",
+            "match": ["click", "button", "tap", "submit", "form", "does nothing", "add to cart", "400", "422"],
+            "goal": "Find whether the handler doesn't run, throws, or its request fails.",
+            "directions": [
+                { "check": "Whether the element ({{element_hint}}) exists, is visible, enabled and not covered by another element." },
+                { "check": "Console output when the element is used (ask the developer first if it submits, pays, deletes or sends data)." },
+                { "check": "The request it triggers, its payload shape and response status." }
+            ],
+            "code_steps": [
+                "Find the handler in static_findings.candidate_files.",
+                "Check the handler is attached, not swallowed by preventDefault, and that the request payload matches the API."
+            ],
+            "catalyst_notes": ["Interactions only work after hydration; a hydration error can leave buttons dead."],
+            "verify": ["The interaction works.", "No new console errors."],
+            "then_call": { "tool": "debug_issue", "args_hint": "symptom = what the request returned." },
+            "alternatives": ["HYDRATION_MISMATCH", "CONSOLE_ERRORS"]
+        },
+        {
+            "id": "HYDRATION_MISMATCH",
+            "title": "Hydration warning or content flicker",
+            "use_when": "Hydration warning in the console; content changes or flickers right after load.",
+            "match": ["hydration", "flicker", "did not match", "mismatch", "text content"],
+            "goal": "Find what renders differently on the server and the client.",
+            "directions": [
+                { "check": "The full hydration warning text and the component it names." },
+                { "check": "The element's text or attributes in the server HTML vs after hydration." }
+            ],
+            "code_steps": [
+                "Look for window/localStorage/Date.now()/Math.random() used during render in that component.",
+                "Move client-only values into useEffect, or render them only after mount."
+            ],
+            "catalyst_notes": ["Data from the server is serialised: Dates arrive as strings, which often causes text mismatches."],
+            "verify": ["No hydration warning after a full reload.", "No flicker."],
+            "then_call": { "tool": "query_knowledge", "args_hint": "keywords ['hydration']" },
+            "alternatives": ["CONSOLE_ERRORS"]
+        },
+        {
+            "id": "CONSOLE_ERRORS",
+            "title": "Console errors or warnings",
+            "use_when": "The developer reports console errors or warnings, or pastes one; a Catalyst error code.",
+            "match": ["console", "error", "warning", "exception", "stack trace", "is not a function"],
+            "goal": "Explain each console error and find its source line.",
+            "directions": [
+                { "check": "Every console error and warning, with its source file and line." },
+                { "check": "Whether each error happens on load or after an interaction." }
+            ],
+            "code_steps": [
+                "Open the source file and line for each error (dev builds keep real file names).",
+                "For Catalyst error codes, call explain_error."
+            ],
+            "catalyst_notes": ["Catalyst error codes look like PREFLIGHT-001; explain_error has the exact cause and fix."],
+            "verify": ["No console errors after a full reload."],
+            "then_call": { "tool": "explain_error", "args_hint": "code = the Catalyst error code, if any." },
+            "alternatives": ["TRIAGE"]
+        },
+        {
+            "id": "BLANK_PAGE",
+            "title": "White screen, 404 or 500",
+            "use_when": "The page is blank, shows 404 or 500.",
+            "match": ["blank", "white screen", "404", "500", "nothing renders", "empty page"],
+            "goal": "Find whether the server, the route table or the client bundle fails.",
+            "directions": [
+                { "check": "The document response status and whether the HTML has rendered content." },
+                {
+                    "check": "The server status code Catalyst set.",
+                    "where": "window.__STATUS_CODE__."
+                },
+                { "check": "Console errors and failed script requests." }
+            ],
+            "code_steps": [
+                "If the route isn't in src/js/routes/index.js (target.route_match = none), add it or fix the path.",
+                "If HTML has content but the page is blank, look at the first console error.",
+                "For a 500, ask for the server terminal output."
+            ],
+            "catalyst_notes": ["{{note:error_serialisation}}"],
+            "verify": ["The page renders after a full reload with status 200.", "No console errors."],
+            "then_call": { "tool": "debug_issue", "args_hint": "symptom = status code + first error." },
+            "alternatives": ["CONSOLE_ERRORS", "DATA_NOT_LOADING"]
+        },
+        {
+            "id": "LAYOUT_BUG",
+            "title": "Overlap, cut-off content, broken on mobile, missing styles",
+            "use_when": "Visual layout problems.",
+            "match": ["layout", "overlap", "cut off", "css", "style", "mobile view", "alignment", "responsive"],
+            "goal": "Find the element and the CSS rule causing the layout problem.",
+            "directions": [
+                { "check": "A screenshot at the developer's viewport (mobile 412x823 if they said mobile)." },
+                { "check": "The element's ({{element_hint}}) box size, position and computed styles that matter (display, position, overflow, width)." },
+                { "check": "Failed stylesheet requests." }
+            ],
+            "code_steps": ["Find the component's styles in static_findings.candidate_files and fix the rule."],
+            "catalyst_notes": ["Missing styles after navigation can mean a CSS chunk failed to load for a split() component."],
+            "verify": ["Screenshot at the same viewport shows the fix.", "No new console errors."],
+            "then_call": null,
+            "alternatives": ["HYDRATION_MISMATCH"]
+        },
+        {
+            "id": "SLOW_PAGE",
+            "title": "Slow or laggy page",
+            "use_when": "The page is slow to load or laggy, and the developer wants the cause (not just numbers).",
+            "match": ["slow", "laggy", "takes long", "performance", "loading time", "janky"],
+            "goal": "Find the slow phase: SSR, JS/hydration, data or assets.",
+            "directions": [
+                {
+                    "check": "Server response time (TTFB) and the LCP breakdown from one performance trace.",
+                    "why": "High TTFB points at serverFetcher; high LCP load delay points at the LCP resource."
+                },
+                { "check": "The largest JS and image files and their sizes." },
+                { "check": "Long tasks during hydration." },
+                {
+                    "check": "Dev or production build.",
+                    "look_for": "/@react-refresh in the HTML means dev; dev numbers are not representative."
+                }
+            ],
+            "code_steps": [
+                "For numbers and ranked findings, call performance_check.",
+                "For high TTFB, open the route's serverFetcher and look for sequential API calls."
+            ],
+            "catalyst_notes": ["{{note:server_fetch_network}}", "Measure performance on a production build (npm run build && npm run serve)."],
+            "verify": ["Re-measure with performance_check and compare_with the earlier report."],
+            "then_call": { "tool": "performance_check", "args_hint": "routes = [target.route]" },
+            "alternatives": ["TRIAGE"]
+        }
+    ]
+}

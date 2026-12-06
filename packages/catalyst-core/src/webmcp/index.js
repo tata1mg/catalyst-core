@@ -38,3 +38,6 @@ export { WebMcpError, WEBMCP_ERROR_CODES } from "./errors.js"
 export { inspect, invokeTool, isNative } from "./registry.js"
 export { declarativeToolFor, frameworkTools, toolNameFromPath, paramNames, fillPath, buildInputSchema } from "./declarative.js"
 export { pageInfoTool, flattenHeadElements } from "./pageInfo.js"
+// RFC(devtools-mcp): exported like pageInfoTool, for apps and tests. WebMcpProvider
+// itself loads this module lazily, and only in development.
+export { runtimeSnapshotTool, describeShape, startVitals } from "./runtimeSnapshot.js"

@@ -1,0 +1,252 @@
+"use strict"
+
+/**
+ * RFC(devtools-mcp): performance_check — one tool, two stages chosen by its inputs.
+ *
+ *   no report, no report_path ─▶ PLAN    how to measure (benchmark-protocol.json)
+ *   report                    ─▶ ANALYZE ranked findings (runtime-recipes.json)
+ *   report_path               ─▶ ANALYZE same, from a Lighthouse / PSI / WPT file
+ *
+ * Mixed inputs are rejected; every response has `stage`.
+ *
+ * New file.
+ */
+
+const fs = require("fs")
+const path = require("path")
+const { findCatalystRoot } = require("../lib/helpers")
+const { buildProjectContext, matchRoute, probeDevServer, routeUsesSplit } = require("../lib/browser-context")
+const { toNormalized, readReportFile } = require("../lib/report-adapters/detect")
+const { runRecipes, missingMetrics, delta, rate, CORE_METRICS } = require("../lib/recipe-engine")
+
+const PROTOCOL_PATH = path.join(__dirname, "..", "benchmark-protocol.json")
+const RECIPES_PATH = path.join(__dirname, "..", "runtime-recipes.json")
+
+const PLAN_KEYS = ["routes", "profiles", "runs", "route_params", "label"]
+
+let _projectInfo = null
+let _protocol = null
+let _recipes = null
+
+// RFC(devtools-mcp): load the protocol and recipes once at startup (mcp.js).
+function init(projectInfo, { protocol, recipes } = {}) {
+    _projectInfo = projectInfo || null
+    _protocol = protocol || JSON.parse(fs.readFileSync(PROTOCOL_PATH, "utf8"))
+    _recipes = recipes || JSON.parse(fs.readFileSync(RECIPES_PATH, "utf8")).recipes
+}
+
+function projectContext(project_path) {
+    const info = project_path ? { dir: path.resolve(project_path) } : _projectInfo || findCatalystRoot()
+    if (!info || !info.dir) return null
+    return buildProjectContext(info.dir, info)
+}
+
+/** RFC(devtools-mcp): reject calls that mix plan inputs with report inputs. */
+function validateStage(args) {
+    const hasReport = args.report != null
+    const hasPath = args.report_path != null
+    const planGiven = PLAN_KEYS.filter((k) => args[k] != null)
+    if (hasReport && hasPath) return { error: "Pass either `report` or `report_path`, not both." }
+    if ((hasReport || hasPath) && planGiven.length) {
+        return {
+            error: `Mixed inputs: ${planGiven.join(", ")} belong to the plan stage, ${hasPath ? "report_path" : "report"} to the analyze stage. Drop one set.`,
+        }
+    }
+    return { stage: hasReport || hasPath ? "analyze" : "plan" }
+}
+
+async function handle_performance_check(args = {}) {
+    if (!_protocol) init(_projectInfo)
+    const v = validateStage(args)
+    if (v.error) return { stage: null, error: v.error }
+    const ctx = projectContext(args.project_path)
+    if (!ctx) return { stage: v.stage, error: "Not a Catalyst project." }
+    return v.stage === "plan" ? planStage(args, ctx) : analyzeStage(args, ctx)
+}
+
+// ── Plan stage ────────────────────────────────────────────────────────────────
+
+function fillParams(routePath, params) {
+    return routePath.replace(/:(\w+)/g, (all, k) => (params && params[k] != null ? encodeURIComponent(params[k]) : all))
+}
+
+async function planStage(args, ctx) {
+    const profiles = (args.profiles && args.profiles.length ? args.profiles : ["mobile"]).filter((p) => _protocol.profiles[p])
+    const runs = Math.min(10, Math.max(1, Number(args.runs) || 3))
+
+    // Expand routes: "all" = every static route; dynamic routes need sample values.
+    let requested = args.routes
+    if (requested === "all" || requested == null) {
+        requested = ctx.routes.map((r) => r.path).filter((p) => !p.includes(":"))
+        if (!requested.length) requested = ["/"]
+    } else if (typeof requested === "string") {
+        requested = [requested]
+    }
+
+    const needsSampleValues = []
+    const targets = []
+    for (const r of requested) {
+        const filled = fillParams(r, (args.route_params || {})[r])
+        if (filled.includes(":")) needsSampleValues.push(r)
+        else targets.push({ route: r, path: filled })
+    }
+
+    // Build check against the running app.
+    const probe = await probeDevServer(ctx.baseUrl + "/")
+    const checks = { server: probe.up ? "up" : "down", build: "unknown", warnings: [] }
+    if (!probe.up) checks.warnings.push("The app is not reachable. Start it (`npm run build && npm run serve` for real numbers).")
+    else if (ctx.generation === "legacy") checks.warnings.push(_protocol.build_check.legacy_note)
+    else if (probe.mode === "dev") {
+        checks.build = "dev"
+        checks.warnings.push(_protocol.build_check.dev_warning)
+    } else checks.build = "prod"
+
+    const plan = []
+    for (const t of targets) {
+        for (const p of profiles) {
+            plan.push({
+                route: t.route,
+                url: ctx.baseUrl + t.path,
+                profile: p,
+                conditions: _protocol.profiles[p],
+                runs,
+                directions: _protocol.directions,
+            })
+        }
+    }
+
+    return {
+        stage: "plan",
+        label: args.label || null,
+        checks,
+        protocol: { collect_rules: _protocol.collect_rules, observer_note: _protocol.observer_note, budgets_note: _protocol.budgets_note },
+        metrics: _protocol.metrics,
+        plan,
+        needs_sample_values: needsSampleValues,
+        report_shape: { ..._protocol.report_shape, build: checks.build },
+        next: "Fill one normalized report per plan block (median of the runs) and call performance_check({ report: [...] }).",
+    }
+}
+
+// ── Analyze stage ─────────────────────────────────────────────────────────────
+
+function thresholds() {
+    return _protocol.metrics
+}
+
+function loadReports(input, ctx, opts) {
+    if (typeof input === "string") return readReportFile(input, ctx.root, opts)
+    const list = Array.isArray(input) ? input : [input]
+    const reports = []
+    for (const item of list) {
+        const res = toNormalized(item, opts)
+        if (res.error) return res
+        reports.push(...res.reports)
+    }
+    return { format: "inline", reports }
+}
+
+function pathnameOf(u) {
+    if (!u) return null
+    try {
+        return new URL(u).pathname
+    } catch {
+        return u.startsWith("/") ? u.split("?")[0] : null
+    }
+}
+
+/** RFC(devtools-mcp): project facts that recipes can use (`fact` conditions). */
+function factsFor(report, ctx, siblings) {
+    const pathname = pathnameOf(report.url)
+    const match = pathname ? matchRoute(pathname, ctx.routes) : null
+    const route = match ? match.route : null
+    const lab = siblings.find((r) => r !== report && r.kind === "lab" && typeof (r.metrics || {}).lcp === "number")
+    return {
+        route: route ? route.path : null,
+        component_file: route ? route.componentFile : null,
+        route_uses_split: route ? routeUsesSplit(ctx, route.path) : null,
+        lab_lcp_good: lab ? rate("lcp", lab.metrics.lcp, thresholds()) === "good" : null,
+    }
+}
+
+function analyzeStage(args, ctx) {
+    const opts = { build: args.build }
+    const loaded = loadReports(args.report_path != null ? args.report_path : args.report, ctx, opts)
+    if (loaded.error) return { stage: "analyze", error: loaded.error }
+
+    const reports = loaded.reports.map((r) => ({
+        ...r,
+        build: args.build || r.build || "unknown",
+        url: r.url || args.url || (args.route ? ctx.baseUrl + args.route : null),
+        metrics: { ...(r.metrics || {}) },
+    }))
+
+    const notes = []
+    const results = reports.map((report) => {
+        const facts = factsFor(report, ctx, reports)
+        const findings = runRecipes(report, _recipes, thresholds(), facts, ctx.generation)
+        const ratings = {}
+        for (const k of [...CORE_METRICS, "inp"]) {
+            const r = rate(k, report.metrics[k], thresholds())
+            if (r) ratings[k] = { value: report.metrics[k], rating: r }
+        }
+        if (report.kind === "field") notes.push(`${report.url || "report"}: field data (real users, 75th percentile).`)
+        for (const n of report.notes || []) notes.push(n)
+        return {
+            source: report.source,
+            kind: report.kind,
+            build: report.build,
+            url: report.url,
+            profile: report.profile,
+            ratings,
+            facts,
+            findings,
+            missing_metrics: missingMetrics(report),
+        }
+    })
+
+    // next_evidence: unique evidence requests across all findings.
+    const seen = new Set()
+    const nextEvidence = []
+    for (const res of results) {
+        for (const f of res.findings) {
+            if (!f.evidence_needed) continue
+            const key = JSON.stringify(f.evidence_needed)
+            if (seen.has(key)) continue
+            seen.add(key)
+            nextEvidence.push({ for: f.recipe, ...f.evidence_needed })
+        }
+    }
+
+    // compare_with: a path or an inline normalized report.
+    let deltaOut = null
+    if (args.compare_with != null) {
+        const before = loadReports(args.compare_with, ctx, opts)
+        if (before.error) notes.push(`compare_with ignored: ${before.error}`)
+        else {
+            deltaOut = reports.map((after) => {
+                const b =
+                    before.reports.find((x) => x.kind === after.kind && x.profile === after.profile) || before.reports[0]
+                return { url: after.url, profile: after.profile, kind: after.kind, metrics: delta(b, after, thresholds()) }
+            })
+        }
+    }
+
+    return {
+        stage: "analyze",
+        format: loaded.format,
+        results,
+        next_evidence: nextEvidence,
+        remeasure: reports
+            .filter((r) => r.kind !== "field")
+            .map((r) => ({
+                url: r.url,
+                profile: r.profile,
+                how: "Measure again with the same route, profile and runs (performance_check plan stage, or a new Lighthouse run), then call performance_check with compare_with set to this report.",
+            })),
+        delta: deltaOut,
+        notes,
+    }
+}
+
+module.exports = { init, handle_performance_check, validateStage }

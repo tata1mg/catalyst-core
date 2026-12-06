@@ -1,5 +1,20 @@
 # Changelog
 
+## [Unreleased]
+
+<!-- RFC(devtools-mcp): Chrome DevTools MCP integration. -->
+
+### Added
+
+- Catalyst MCP: `plan_browser_debug` returns a Catalyst-specific playbook for a problem in the running app (directions, route component, static findings, verify checks). The agent collects the evidence with Chrome DevTools MCP, or the developer does it by hand.
+- Catalyst MCP: `performance_check` plans a benchmark, or analyses measured numbers or a Lighthouse / PageSpeed Insights JSON and returns ranked findings with a Catalyst fix. `compare_with` gives a before/after delta.
+- WebMCP: dev builds register `get_runtime_snapshot`, which returns route-data keys, fetch errors, data shapes and Web Vitals. It is not registered in production builds.
+- `generateRouteKey` is exported from the router module.
+
+### Behaviour changes
+
+- Catalyst MCP intent classification: runtime queries ("widget not populating", "homepage loading slow") are no longer rejected as out of scope, and the two new tools skip the out-of-scope check.
+
 ## [1.3.0] - 2026-11-25
 
 This release adds the server features that 1mg's mweb app ran on its own branch, and fixes `preServerInit` being skipped for some apps since 1.1.0. There are no breaking changes to the public API. Three behaviour changes are listed below.

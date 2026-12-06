@@ -1,0 +1,35 @@
+{
+    "_comment": "RFC(devtools-mcp): TRIMMED SYNTHETIC PageSpeed Insights API v5 response (lab + field). TODO(devtools-mcp): replace with a real trimmed export.",
+    "id": "https://example.com/",
+    "loadingExperience": {
+        "id": "https://example.com/",
+        "metrics": {
+            "LARGEST_CONTENTFUL_PAINT_MS": { "percentile": 4500 },
+            "FIRST_CONTENTFUL_PAINT_MS": { "percentile": 2000 },
+            "CUMULATIVE_LAYOUT_SHIFT_SCORE": { "percentile": 15 },
+            "INTERACTION_TO_NEXT_PAINT": { "percentile": 350 },
+            "EXPERIMENTAL_TIME_TO_FIRST_BYTE": { "percentile": 900 }
+        }
+    },
+    "lighthouseResult": {
+        "lighthouseVersion": "12.0.0",
+        "finalDisplayedUrl": "https://example.com/",
+        "configSettings": { "formFactor": "desktop" },
+        "audits": {
+            "server-response-time": { "numericValue": 300 },
+            "first-contentful-paint": { "numericValue": 900 },
+            "largest-contentful-paint": { "numericValue": 1800 },
+            "cumulative-layout-shift": { "numericValue": 0.01 },
+            "total-blocking-time": { "numericValue": 50 },
+            "total-byte-weight": { "numericValue": 819200 },
+            "network-requests": {
+                "details": {
+                    "items": [
+                        { "url": "https://example.com/", "resourceType": "Document", "transferSize": 20480 },
+                        { "url": "https://example.com/assets/main.js", "resourceType": "Script", "transferSize": 204800 }
+                    ]
+                }
+            }
+        }
+    }
+}

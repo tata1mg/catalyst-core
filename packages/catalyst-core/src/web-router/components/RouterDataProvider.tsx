@@ -194,7 +194,10 @@ const getMatchedRoutes = ({ matches, outlet }: any): any[] => {
  * @param searchParamsString Query params string
  * @returns routerKey
  */
-const generateRouteKey = (match: RouteMatch, searchParamsString = ""): string => {
+// RFC(devtools-mcp): exported (no behaviour change) so the dev-only WebMCP tool
+// get_runtime_snapshot (src/webmcp/runtimeSnapshot.js) builds route keys exactly
+// the way Catalyst does, including the `index` prefix for routes with children.
+export const generateRouteKey = (match: RouteMatch, searchParamsString = ""): string => {
     const { pathname, route } = match
     // The key ends up JSON-serialized into an inline SSR <script> (fetcherData),
     // so strip markup from the request-controlled pathname and query string.

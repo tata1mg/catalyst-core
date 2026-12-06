@@ -101,6 +101,36 @@ For Deputy Dev integration, create or update `.deputydev/mcp_settings.json` in y
 }
 ```
 
+<!-- RFC(devtools-mcp): new section for plan_browser_debug, performance_check and get_runtime_snapshot. -->
+## Browser debugging, benchmarking and report analysis
+
+Catalyst MCP only reads your source. To debug the **running** app it works with [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp): Catalyst MCP says what to check and where Catalyst keeps it, and the agent collects the evidence in the browser. Add both servers to your MCP client:
+
+```json
+{
+  "mcpServers": {
+    "catalyst": { "command": "node", "args": ["node_modules/catalyst-core/mcp_v2/mcp.js"] },
+    "chrome-devtools": { "command": "npx", "args": ["-y", "chrome-devtools-mcp@latest"] }
+  }
+}
+```
+
+Without Chrome DevTools MCP the agent gives you the same directions to follow by hand in DevTools.
+
+**`plan_browser_debug`** — something is wrong in the page. Returns a playbook (widget data mismatch, data not loading, hydration, blank page, …) with directions, the route's component file, static findings from your code and checks to run after the fix.
+
+- "The Top deals widget on the homepage is not populating"
+- "Some error is coming on http://localhost:3005/products?cat=shoes"
+
+**`performance_check`** — numbers and what to fix. Call it without a report to get a measuring plan; call it with `report` (what the agent measured) or `report_path` (a Lighthouse or PageSpeed Insights JSON) to get ranked, Catalyst-specific findings. Pass `compare_with` for a before/after comparison. Measure a production build (`npm run build && npm run serve`); dev numbers are flagged.
+
+- "Performance report for the homepage and /products, mobile and desktop"
+- "Here's our Lighthouse report ./reports/home-lh.json, why is LCP poor?"
+
+WebPageTest reports are not supported yet.
+
+**`get_runtime_snapshot` (WebMCP, dev builds only)** — when your app mounts `WebMcpProvider`, dev builds register this tool. It returns the page's route-data keys, whether each fetch failed, the shape of the data (never values) and Web Vitals in one call, so the agent doesn't have to dig through `window.__ROUTER_INITIAL_DATA__`. Chrome DevTools MCP's WebMCP support is experimental and behind a flag; everything works without it.
+
 ## Looking for WebMCP?
 
 This page covers the **MCP server that helps AI coding tools understand your Catalyst project** (build time, runs in Node). If you want your *running app* to expose tools to in-browser agents, see [WebMCP](/content/webmcp) instead. They are unrelated mechanisms that share a name.

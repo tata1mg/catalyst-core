@@ -1,0 +1,169 @@
+{
+    "_comment": "RFC(devtools-mcp): hand-written performance recipes for performance_check (analyze stage). signal (when) -> likely cause -> Catalyst fix (by generation: 'current' = 0.3.x+, 'legacy' = 0.2.x) -> verify. Conditions are plain data, no scripts. Each recipe needs a fixture it must fire on and one it must not (test/performance.test.ts).",
+    "version": 1,
+    "recipes": [
+        {
+            "id": "dev-build-numbers",
+            "when": { "all": [{ "build": "dev" }] },
+            "severity": "info",
+            "likely_cause": "These numbers come from a dev build (unminified, React refresh, no code splitting optimisations).",
+            "evidence_needed": null,
+            "catalyst_fix": {
+                "current": ["Run `npm run build && npm run serve` and measure again."],
+                "legacy": ["Build for production and serve the build, then measure again."]
+            },
+            "verify": "Re-measure on a production build."
+        },
+        {
+            "id": "slow-ssr-fetch",
+            "when": { "all": [{ "metric": "ttfb", "gt": 1800 }, { "not_build": "dev" }] },
+            "metric": "ttfb",
+            "likely_cause": "serverFetcher waits on slow or sequential API calls before sending HTML.",
+            "evidence_needed": { "playbook": "SLOW_PAGE", "or": "API timings for this route from the server logs." },
+            "catalyst_fix": {
+                "current": [
+                    "Run independent API calls in parallel (Promise.all).",
+                    "Move below-the-fold data to clientFetcher.",
+                    "Cache stable API responses."
+                ],
+                "legacy": ["Same as current; data fetching lives in the route component's serverFetcher."]
+            },
+            "verify": "Re-measure with the same profile; TTFB < 800 ms."
+        },
+        {
+            "id": "large-js-no-split",
+            "when": { "all": [{ "metric": "js_kb", "gt": 700 }, { "fact": "route_uses_split", "eq": false }] },
+            "metric": "js_kb",
+            "likely_cause": "The route's component is imported directly, so its code ships in the main bundle.",
+            "evidence_needed": { "or": "The largest scripts list (largest_assets)." },
+            "catalyst_fix": {
+                "current": ["Load the route component with split(() => import(...)) in src/js/routes/index.js."],
+                "legacy": ["Load the route component with loadable() (0.2.x)."]
+            },
+            "verify": "Re-measure; js_kb < 350 KB."
+        },
+        {
+            "id": "large-js",
+            "when": { "all": [{ "metric": "js_kb", "gt": 700 }, { "fact": "route_uses_split", "ne": false }] },
+            "metric": "js_kb",
+            "likely_cause": "Large dependencies or shared code in the initial bundle.",
+            "evidence_needed": { "or": "The largest scripts list (largest_assets)." },
+            "catalyst_fix": {
+                "current": ["Split heavy below-the-fold components with split().", "Replace or lazy-load heavy libraries."],
+                "legacy": ["Split heavy components with loadable().", "Replace or lazy-load heavy libraries."]
+            },
+            "verify": "Re-measure; js_kb < 350 KB."
+        },
+        {
+            "id": "lcp-load-delay",
+            "when": { "all": [{ "metric": "lcp", "gt": 2500 }, { "metric": "lcp_phases.load_delay", "gt": 800 }] },
+            "metric": "lcp",
+            "likely_cause": "The LCP resource is discovered late: lazy-loaded, set by JS, or inside a split() component.",
+            "evidence_needed": { "or": "The LCP element from a performance trace." },
+            "catalyst_fix": {
+                "current": [
+                    "Render the LCP image in the server HTML, outside split() components.",
+                    "Don't lazy-load the LCP image; add fetchpriority=\"high\" or a preload."
+                ],
+                "legacy": ["Render the LCP image in the server HTML, outside loadable() components; preload it."]
+            },
+            "verify": "Re-measure; LCP < 2500 ms and load delay < 300 ms."
+        },
+        {
+            "id": "lcp-load-time",
+            "when": { "all": [{ "metric": "lcp", "gt": 2500 }, { "metric": "lcp_phases.load_time", "gt": 800 }] },
+            "metric": "lcp",
+            "likely_cause": "The LCP resource is heavy (large image or font).",
+            "evidence_needed": { "or": "The LCP resource size from largest_assets." },
+            "catalyst_fix": {
+                "current": ["Serve a smaller, modern-format image (AVIF/WebP) sized for the viewport."],
+                "legacy": ["Serve a smaller, modern-format image sized for the viewport."]
+            },
+            "verify": "Re-measure; LCP < 2500 ms."
+        },
+        {
+            "id": "lcp-render-delay",
+            "when": { "all": [{ "metric": "lcp", "gt": 2500 }, { "metric": "lcp_phases.render_delay", "gt": 800 }] },
+            "metric": "lcp",
+            "likely_cause": "The LCP element is rendered on the client (after hydration or a client fetch) instead of in the server HTML.",
+            "evidence_needed": { "playbook": "SLOW_PAGE" },
+            "catalyst_fix": {
+                "current": ["Fetch the data for the LCP element in serverFetcher so it is in the SSR HTML."],
+                "legacy": ["Fetch the data for the LCP element in serverFetcher so it is in the SSR HTML."]
+            },
+            "verify": "Re-measure; LCP < 2500 ms."
+        },
+        {
+            "id": "high-cls",
+            "when": { "all": [{ "metric": "cls", "gt": 0.1 }] },
+            "metric": "cls",
+            "likely_cause": "Images or widgets render without reserved size, or content is inserted above existing content.",
+            "evidence_needed": { "playbook": "LAYOUT_BUG", "or": "layout-shift sources from a trace." },
+            "catalyst_fix": {
+                "current": ["Set width/height (or aspect-ratio) on images; reserve min-height for widgets filled by clientFetcher."],
+                "legacy": ["Set width/height on images; reserve space for late widgets."]
+            },
+            "verify": "Re-measure; CLS < 0.1."
+        },
+        {
+            "id": "high-tbt",
+            "when": { "all": [{ "metric": "tbt", "gt": 200 }, { "not_build": "dev" }] },
+            "metric": "tbt",
+            "likely_cause": "Heavy hydration or a third-party script blocks the main thread.",
+            "evidence_needed": { "or": "Long tasks from a trace, with their scripts." },
+            "catalyst_fix": {
+                "current": ["Split heavy below-the-fold components with split().", "Defer third-party scripts."],
+                "legacy": ["Split heavy components with loadable().", "Defer third-party scripts."]
+            },
+            "verify": "Re-measure; TBT < 200 ms."
+        },
+        {
+            "id": "too-many-requests",
+            "when": { "all": [{ "metric": "requests", "gt": 120 }] },
+            "metric": "requests",
+            "likely_cause": "Many small assets or API calls on load.",
+            "evidence_needed": { "or": "The request list grouped by type." },
+            "catalyst_fix": {
+                "current": ["Combine API calls in serverFetcher; lazy-load below-the-fold images."],
+                "legacy": ["Combine API calls; lazy-load below-the-fold images."]
+            },
+            "verify": "Re-measure; requests < 60."
+        },
+        {
+            "id": "heavy-transfer",
+            "when": { "all": [{ "metric": "transfer_kb", "gt": 3000 }] },
+            "metric": "transfer_kb",
+            "likely_cause": "Large images, fonts or uncompressed assets.",
+            "evidence_needed": { "or": "largest_assets." },
+            "catalyst_fix": {
+                "current": ["Compress images, subset fonts, check gzip/brotli on the server."],
+                "legacy": ["Compress images, subset fonts, check gzip/brotli on the server."]
+            },
+            "verify": "Re-measure; transfer_kb < 1600 KB."
+        },
+        {
+            "id": "poor-field-inp",
+            "when": { "all": [{ "kind": "field" }, { "metric": "inp", "gt": 200 }] },
+            "metric": "inp",
+            "likely_cause": "Interactions run heavy handlers or re-render large trees on real devices.",
+            "evidence_needed": { "playbook": "INTERACTION_BROKEN", "or": "Which interaction is slow." },
+            "catalyst_fix": {
+                "current": ["Keep event handlers light; move heavy work off the click path; memoise large lists."],
+                "legacy": ["Keep event handlers light; memoise large lists."]
+            },
+            "verify": "Field INP < 200 ms after the next CrUX window (28 days)."
+        },
+        {
+            "id": "field-vs-lab-gap",
+            "when": { "all": [{ "kind": "field" }, { "metric": "lcp", "gt": 4000 }, { "fact": "lab_lcp_good", "eq": true }] },
+            "metric": "lcp",
+            "likely_cause": "Real users are on slower devices or networks than the lab run.",
+            "evidence_needed": { "or": "A lab run with the mobile profile." },
+            "catalyst_fix": {
+                "current": ["Measure with the mobile profile (Slow 4G, 4x CPU) and fix what it shows."],
+                "legacy": ["Measure with the mobile profile and fix what it shows."]
+            },
+            "verify": "Lab mobile LCP < 2500 ms, then field LCP over the next CrUX window."
+        }
+    ]
+}

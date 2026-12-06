@@ -1,5 +1,8 @@
 "use strict"
 
+// RFC(devtools-mcp): reuse the `browser` intent pattern to spot runtime symptoms.
+const { INTENT_PATTERNS } = require("../lib/intent")
+
 let _db
 
 function init(db) {
@@ -105,6 +108,18 @@ function handle_debug_issue({ symptom, layer } = {}) {
         result.fallback_errors = fallback.map(({ ...r }) => r)
         result.relevant_knowledge = knowledge
         result.note = `No strong keyword matches for "${symptom}". Showing top known_errors entries as fallback. Try rephrasing with more specific terms (e.g. "android build sdkPath", "localhost blocked", "clearWebData cache").`
+    }
+
+    // RFC(devtools-mcp): on a weak match (nothing matched, or the best match shares a
+    // single keyword) for a symptom that sounds like a runtime/browser problem, point
+    // the agent at plan_browser_debug, which collects evidence from the running page.
+    const weak = matched.length === 0 || matched[0]._score <= 1
+    if (weak && INTENT_PATTERNS.browser.test(symptom)) {
+        result.next_step = {
+            tool: "plan_browser_debug",
+            reason: "Weak match against known errors for a runtime symptom; collect browser evidence from the running page.",
+            args_hint: { query: symptom },
+        }
     }
 
     return result

@@ -7,7 +7,11 @@ import React, { useEffect, useMemo, useRef } from "react"
 // of routing state through a shared React context (see the file-level
 // comment below). A relative path from this file straight to the main
 // entry's compiled output guarantees the SAME module record both places.
-import { useRouterState } from "../index.jsx"
+// RFC(devtools-mcp): useRouterData added — get_runtime_snapshot reads the live route
+// data through the same import path, for the same module-identity reason.
+import { useRouterState, useRouterData } from "../index.jsx"
+// RFC(devtools-mcp): pure function (no context), so a direct relative import is safe.
+import { generateRouteKey } from "../web-router/components/RouterDataProvider.jsx"
 import { RouteContext } from "./routeContext.js"
 import { hasBackend, reapUnmatched, registerTool, unregisterTool, inspect, newOwnerKey } from "./registry.js"
 import { declarativeToolFor, frameworkTools } from "./declarative.js"
@@ -99,8 +103,15 @@ export function WebMcpProvider({ children, routes, filterNavigable }) {
     // Keep live route facts + the matched-route chain in a ref so the framework
     // tools (registered once, below) always report the *current* page without
     // re-registering.
-    const routeFactsRef = useRef({ pathname: location.pathname, pattern: currentRoutePath, params, matches })
-    routeFactsRef.current = { pathname: location.pathname, pattern: currentRoutePath, params, matches }
+    // RFC(devtools-mcp): `search` added — route keys include the query string.
+    const routeFactsRef = useRef({ pathname: location.pathname, search: location.search, pattern: currentRoutePath, params, matches })
+    routeFactsRef.current = { pathname: location.pathname, search: location.search, pattern: currentRoutePath, params, matches }
+
+    // RFC(devtools-mcp): live route data (RouterContext) in a ref, so get_runtime_snapshot
+    // (registered once, below) always reads the current entries.
+    const routeData = useRouterData()
+    const routeDataRef = useRef(routeData)
+    routeDataRef.current = routeData
 
     const flatRoutes = useMemo(() => flattenRoutes(routes), [routes])
 
@@ -152,7 +163,38 @@ export function WebMcpProvider({ children, routes, filterNavigable }) {
                 )
         }
 
-        return () => owners.forEach(unregisterTool)
+        // RFC(devtools-mcp): dev-only get_runtime_snapshot. Loaded with a dynamic import
+        // inside the NODE_ENV check so it isn't in production bundles. Registered as an
+        // app-lifetime tool like the framework tools above, and unregistered on unmount.
+        let disposed = false
+        if (process.env.NODE_ENV === "development") {
+            import("./runtimeSnapshot.js")
+                .then(({ runtimeSnapshotTool, startVitals }) => {
+                    if (disposed) return
+                    const spec = runtimeSnapshotTool(
+                        () => routeFactsRef.current,
+                        () => routeDataRef.current,
+                        startVitals(),
+                        generateRouteKey
+                    )
+                    const key = newOwnerKey()
+                    const res = registerTool(key, "", spec)
+                    if (res.ok) owners.push(key)
+                    else
+                        // eslint-disable-next-line no-console
+                        console.warn('[webmcp] dev tool "get_runtime_snapshot" failed to register:', res.error)
+                })
+                .catch((err) => {
+                    // eslint-disable-next-line no-console
+                    console.warn("[webmcp] could not load get_runtime_snapshot:", err)
+                })
+        }
+
+        return () => {
+            // RFC(devtools-mcp): stop a pending dynamic import from registering after unmount.
+            disposed = true
+            owners.forEach(unregisterTool)
+        }
         // navigate identity is stable for the life of the router; flatRoutes
         // is memoised on the routes prop, which an app should pass a stable
         // reference for (the same module-level array every render).

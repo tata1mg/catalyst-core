@@ -1,0 +1,155 @@
+"use strict"
+
+/**
+ * RFC(devtools-mcp): plan_browser_debug.
+ *
+ * Catalyst MCP gives direction; the agent acts. This handler never touches the
+ * browser. It picks a playbook from browser-playbooks.json, fills in project facts
+ * (URL, route, component file, route key hint, dev-server state) and static findings
+ * from source, and returns directions + code steps + verify checks.
+ *
+ * New file.
+ */
+
+const fs = require("fs")
+const path = require("path")
+const { findCatalystRoot } = require("../lib/helpers")
+const {
+    buildProjectContext,
+    resolveTarget,
+    staticFindings,
+    probeDevServer,
+    fillTemplate,
+} = require("../lib/browser-context")
+
+const PLAYBOOKS_PATH = path.join(__dirname, "..", "browser-playbooks.json")
+
+let _projectInfo = null
+let _data = null
+
+// RFC(devtools-mcp): load the playbooks once at startup (mcp.js → browser.init).
+function init(projectInfo, data) {
+    _projectInfo = projectInfo || null
+    _data = data || JSON.parse(fs.readFileSync(PLAYBOOKS_PATH, "utf8"))
+}
+
+/**
+ * RFC(devtools-mcp): playbook choice, in order:
+ * `playbook` argument → error_text_rules → keyword score of `query` → TRIAGE.
+ */
+function choosePlaybook({ playbook, error_text, query }, data) {
+    const byId = Object.fromEntries(data.playbooks.map((p) => [p.id, p]))
+    const hints = []
+
+    if (playbook && byId[playbook]) return { pb: byId[playbook], confidence: "given", hints }
+
+    if (error_text) {
+        for (const rule of data.error_text_rules) {
+            const m = String(error_text).match(new RegExp(rule.pattern))
+            if (m && byId[rule.playbook]) {
+                hints.push({
+                    hint: rule.hint.replace(/\$(\d)/g, (all, i) => (m[i] != null ? m[i] : all)),
+                    then_call: rule.then_call,
+                    match: m[0],
+                })
+                return { pb: byId[rule.playbook], confidence: "error_text", hints }
+            }
+        }
+    }
+
+    const text = `${query || ""} ${error_text || ""}`.toLowerCase()
+    let best = null
+    let bestScore = 0
+    for (const p of data.playbooks) {
+        if (p.id === "TRIAGE") continue
+        const score = (p.match || []).filter((k) => text.includes(k.toLowerCase())).length
+        if (score > bestScore) {
+            best = p
+            bestScore = score
+        }
+    }
+    if (best) return { pb: best, confidence: "keyword", hints }
+    return { pb: byId.TRIAGE, confidence: "fallback", hints }
+}
+
+// RFC(devtools-mcp): expand {{note:<key>}} to the shared Catalyst notes.
+function expandNotes(notes, shared) {
+    return (notes || []).map((n) => n.replace(/\{\{note:(\w+)\}\}/g, (all, k) => shared[k] || all))
+}
+
+async function handle_plan_browser_debug(args = {}) {
+    if (!_data) init(_projectInfo)
+    const { query, url, route, error_text, element_hint, project_path } = args
+    if (!query) return { error: "query is required: the developer's words describing the problem." }
+
+    // 1. Project context
+    const info = project_path ? { dir: path.resolve(project_path) } : _projectInfo || findCatalystRoot()
+    if (!info || !info.dir) return { error: "Not a Catalyst project." }
+    const ctx = buildProjectContext(info.dir, info)
+
+    // 2. Target (url preferred over route; route_key is a hint only)
+    const target = resolveTarget({ url, route }, ctx)
+    if (target.error) return { error: target.error }
+
+    // 3. Playbook choice
+    const { pb, confidence, hints } = choosePlaybook(args, _data)
+    const alternatives = [...(pb.alternatives || [])]
+    if (target.route_match === "none" && !alternatives.includes("BLANK_PAGE")) alternatives.push("BLANK_PAGE")
+
+    // 4. Static findings (no browser)
+    const findings = staticFindings(ctx, target, element_hint)
+
+    // 5. Dev server probe (local only)
+    const preconditions = []
+    let devServer = { probed: false }
+    if (!target.read_only) {
+        const probe = await probeDevServer(target.url)
+        devServer = { probed: true, ...probe }
+        if (!probe.up) preconditions.push("The dev server is not reachable. Ask the developer to run `npm run start`.")
+        if (probe.mode === "production") preconditions.push("Production build: React component names in the fiber tree will be minified.")
+    }
+
+    // 6. Fill in placeholders
+    const vars = {
+        url: target.url,
+        base_url: ctx.baseUrl,
+        route: target.route || target.pathname,
+        route_key: target.route_key_hint,
+        api_host: ctx.apiHost || "(API_URL not set)",
+        element_hint: element_hint || "the affected element",
+    }
+    const filled = fillTemplate(
+        {
+            directions: pb.directions,
+            code_steps: pb.code_steps,
+            decide: pb.decide,
+            verify: pb.verify && pb.verify.length ? pb.verify : _data.verify_default,
+        },
+        vars
+    )
+
+    // 7. Return
+    return {
+        playbook: pb.id,
+        title: pb.title,
+        goal: pb.goal,
+        confidence,
+        alternatives,
+        hints,
+        target: { ...target, generation: ctx.generation, dev_server: devServer },
+        requires: _data.requires,
+        preconditions,
+        page_handling: _data.page_handling,
+        observer: _data.observer,
+        inspect_rules: _data.inspect_rules,
+        static_findings: findings,
+        directions: filled.directions,
+        code_steps: filled.code_steps,
+        decide: filled.decide,
+        catalyst_notes: expandNotes(pb.catalyst_notes, _data.shared_catalyst_notes || {}),
+        verify: filled.verify,
+        then_call: pb.then_call || null,
+    }
+}
+
+module.exports = { init, handle_plan_browser_debug, choosePlaybook }

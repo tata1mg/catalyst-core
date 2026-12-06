@@ -1769,5 +1769,68 @@
             "packages/catalyst-core/changelog.md",
             "docs/content/12-Migration/02-Version-Upgrades.md"
         ]
+    },
+    {
+        "section": "data_fetching",
+        "title": "serverFetcher calls are not in the browser Network panel",
+        "content": "serverFetcher runs on the server during SSR, so its API calls never appear in the browser Network panel or in Chrome DevTools MCP network requests. Its result is serialised into window.__ROUTER_INITIAL_DATA__, keyed by `${pathname}${search}` (or `index${pathname}${search}` for routes with children); each entry is { data, error, isFetching, isFetched, fetcherNotAvailable }. A thrown Error serialises to {}, so check `error` for non-null; the real message is only in the server terminal. clientFetcher runs on client navigation and does appear in the Network panel.",
+        "layer": "Runtime",
+        "source": "static",
+        "tags": [
+            "serverFetcher",
+            "clientFetcher",
+            "network",
+            "ssr",
+            "route data",
+            "__ROUTER_INITIAL_DATA__",
+            "devtools-mcp"
+        ]
+    },
+    {
+        "section": "observability",
+        "title": "Measure performance on a production build",
+        "content": "Numbers from `catalyst start` (dev build: unminified, React refresh, `/@react-refresh` in the HTML) are not representative. Run `npm run build && npm run serve` and measure that. performance_check flags dev builds and downgrades findings measured on them to 're-measure on a production build'.",
+        "layer": "Observability",
+        "source": "static",
+        "tags": [
+            "performance",
+            "benchmark",
+            "lighthouse",
+            "web vitals",
+            "production build",
+            "devtools-mcp"
+        ]
+    },
+    {
+        "section": "observability",
+        "title": "Using Chrome DevTools MCP with Catalyst MCP",
+        "content": "MCP servers cannot call each other; the agent combines them. For a runtime problem call plan_browser_debug: it returns Catalyst-specific directions (what to check, where Catalyst keeps it), project facts and verify checks, and the agent collects the evidence with Chrome DevTools MCP (preferred) or by hand. In dev builds the app's WebMCP tool get_runtime_snapshot returns route keys, route data shapes, errors and Web Vitals in one call. Setup: add { \"chrome-devtools\": { \"command\": \"npx\", \"args\": [\"-y\", \"chrome-devtools-mcp@latest\"] } } to the MCP client config.",
+        "layer": "Observability",
+        "source": "static",
+        "tags": [
+            "chrome devtools mcp",
+            "browser",
+            "debugging",
+            "plan_browser_debug",
+            "webmcp",
+            "get_runtime_snapshot",
+            "devtools-mcp"
+        ]
+    },
+    {
+        "section": "observability",
+        "title": "Analysing Lighthouse / PageSpeed Insights / WebPageTest reports",
+        "content": "performance_check analyses existing reports: pass report_path (a Lighthouse JSON or PageSpeed Insights API JSON) and it returns ranked Catalyst-specific findings (likely cause, fix for this Catalyst generation, files), next evidence and a re-measure step. PSI responses give both lab and field (real users, p75) data. WebPageTest support needs a real exported sample first. Pass compare_with (a path or an earlier report) for a before/after delta.",
+        "layer": "Observability",
+        "source": "static",
+        "tags": [
+            "lighthouse",
+            "pagespeed",
+            "psi",
+            "webpagetest",
+            "report",
+            "performance_check",
+            "devtools-mcp"
+        ]
     }
 ]
