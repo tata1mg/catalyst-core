@@ -1,0 +1,29 @@
+packages/catalyst-core/src/doctor/checks/index.js
+  s_4cb72d4aa3c1da::t_da634d618c2c96 21-24,58-62,93-94,96-100
+  s_4cb72d4aa3c1da::t_0df64c63e94190 1-20,25-57,63-92,95,101-103
+packages/catalyst-core/src/doctor/finding.js
+  s_4cb72d4aa3c1da::t_eb25f2c4c7118c 1-34,37-70,73,75-91,93-98
+  s_4cb72d4aa3c1da::t_68738f41ab108d 99
+  s_4cb72d4aa3c1da::t_55eb9af8d6c384 71-72
+  s_4cb72d4aa3c1da::t_a02781dbacf876 35-36,74,92,100
+packages/catalyst-core/src/doctor/index.js
+  s_4cb72d4aa3c1da::t_19281994e527a6 1-31
+packages/catalyst-core/src/scripts/preflight.js
+  s_4cb72d4aa3c1da::t_0c9bab68f7eea8 5-6,58-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4e5045af3e23d4c9391abed88475cc8644f9949e",
+  "prompts": {},
+  "sessions": {
+    "s_4cb72d4aa3c1da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b733a506-f7d4-4e26-b60f-15a6f80f303e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}

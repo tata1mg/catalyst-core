@@ -1,0 +1,62 @@
+packages/catalyst-core/test/doctor/doctor.test.ts
+  s_4cb72d4aa3c1da::t_8ab4abe64df7c6 522-523,525,599
+  s_4cb72d4aa3c1da::t_e5dceb138ea4f9 596-598
+  s_4cb72d4aa3c1da::t_525decf5cb197d 600-602
+  s_762d51f2c7d65b::t_5a9dfd74d427c5 2-11,17-18,22,30-33,81-198,423-435,438,449-464,472,475-476,572-595,603-610
+errors/PREFLIGHT/PREFLIGHT-023.md
+  s_4cb72d4aa3c1da::t_28ca589eb0440b 1-15
+errors/PREFLIGHT/PREFLIGHT-024.md
+  s_4cb72d4aa3c1da::t_6d852fb2d184d3 1-15
+errors/PREFLIGHT/PREFLIGHT-025.md
+  s_4cb72d4aa3c1da::t_f3acf117ca5a37 1-15
+errors/PREFLIGHT/PREFLIGHT-026.md
+  s_4cb72d4aa3c1da::t_9f2619c723a552 1-15
+errors/index.json
+  s_4cb72d4aa3c1da::t_a36a3b14816f23 156-183
+packages/catalyst-core/src/cli/diagnostic.js
+  s_4cb72d4aa3c1da::t_036687e71be230 32,36,43-44,243,245,255
+packages/catalyst-core/src/doctor/checks/deps.js
+  s_4cb72d4aa3c1da::t_07f4da2a99ecbf 1-222
+packages/catalyst-core/src/doctor/checks/index.js
+  s_4cb72d4aa3c1da::t_1bc7b0ce472783 1,8,34-60,135
+packages/catalyst-core/src/doctor/finding.js
+  s_4cb72d4aa3c1da::t_cf50c6a981ad2e 34-40,44-45
+packages/catalyst-core/src/doctor/render.js
+  s_4cb72d4aa3c1da::t_013e5941fe59f5 25
+packages/catalyst-core/src/doctor/versionRange.js
+  s_4cb72d4aa3c1da::t_0b7bf18d4ef4b4 1-112
+packages/catalyst-core/src/errors/registry.js
+  s_4cb72d4aa3c1da::t_7b7a66f0c42ddc 26-29,253-282
+packages/catalyst-core/src/scripts/preServerInit.js
+  s_4cb72d4aa3c1da::t_e078fb15238afe 11,42-43,54
+packages/catalyst-core/src/scripts/preflight.js
+  s_4cb72d4aa3c1da::t_186c83ffcd9a6e 18,20-21
+packages/catalyst-core/test/doctor/versionRange.test.ts
+  s_4cb72d4aa3c1da::t_6dfb0f9316c2f8 1-103
+packages/catalyst-core/test/scripts/preServerInit.test.ts
+  s_4cb72d4aa3c1da::t_1a90a5cff03918 5,19,25,86-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c3b3ceb7a0204d10c1ad0a10828b57b7d3e73391",
+  "prompts": {},
+  "sessions": {
+    "s_4cb72d4aa3c1da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b733a506-f7d4-4e26-b60f-15a6f80f303e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    },
+    "s_762d51f2c7d65b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a784a7fe62c67741e",
+        "model": "unknown"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}

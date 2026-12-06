@@ -1,0 +1,19 @@
+.npmrc
+  s_7a6c76935e852b::t_28f6aec240b376 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7bdf98da207ebf0596274fd07a7982d4b45b643d",
+  "prompts": {},
+  "sessions": {
+    "s_7a6c76935e852b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "93298854-a4f3-4d88-95dd-ccccde37fe6a",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

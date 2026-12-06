@@ -1,0 +1,19 @@
+packages/create-catalyst-app/scripts/cli.cjs
+  s_3a28c197439268::t_388fcb832da1e4 158
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0b53aa13147ba08e359f66b7f949c447b94d51b0",
+  "prompts": {},
+  "sessions": {
+    "s_3a28c197439268": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "229eb7dd-9103-47ed-a974-b8263a5aab18",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

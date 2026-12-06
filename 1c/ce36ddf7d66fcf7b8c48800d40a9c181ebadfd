@@ -1,0 +1,23 @@
+docs/server/server.js
+  s_3a28c197439268::t_f7e52d9ac7dd9e 144
+packages/create-catalyst-app/package.json
+  s_3a28c197439268::t_6dd61ad756c00a 26
+package-lock.json
+  s_3a28c197439268::t_0459e02cb3af8c 12271-12279,14063
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1cce36ddf7d66fcf7b8c48800d40a9c181ebadfd",
+  "prompts": {},
+  "sessions": {
+    "s_3a28c197439268": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "229eb7dd-9103-47ed-a974-b8263a5aab18",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

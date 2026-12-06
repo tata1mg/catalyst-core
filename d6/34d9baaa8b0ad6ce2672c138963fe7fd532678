@@ -1,0 +1,38 @@
+.claude/skills/verify-docs/SKILL.md
+  s_9c30995dfd391d::t_2f46c44a9d4413 1-82
+.claude/skills/verify-docs/features/theme.md
+  s_9c30995dfd391d::t_6a3726ced71f4e 1-31
+.claude/skills/verify-docs/features/README.md
+  s_9c30995dfd391d::t_f07c31d7e009b1 1-33
+.claude/skills/verify-docs/scripts/verify-docs
+  s_9c30995dfd391d::t_2daa434da05556 1-142
+  s_9c30995dfd391d::t_0df1859dfa49ee 143-145
+.claude/skills/verify-docs/features/security-headers.md
+  s_9c30995dfd391d::t_fbce76880fadfa 1-36
+.claude/skills/verify-docs/features/redirects-and-sitemaps.md
+  s_9c30995dfd391d::t_6ef49abc93c29a 30
+  s_9c30995dfd391d::t_32777a65b558ec 1-29
+.claude/skills/verify-docs/features/search.md
+  s_9c30995dfd391d::t_821e9172166912 1-35
+.claude/skills/verify-docs/scripts/driver.mjs
+  s_9c30995dfd391d::t_9296b5d1a10521 1-189
+  s_9c30995dfd391d::t_e8b45ee026a1b4 190-207
+.gitignore
+  s_9c30995dfd391d::t_8d598908120561 146-148
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d634d9baaa8b0ad6ce2672c138963fe7fd532678",
+  "prompts": {},
+  "sessions": {
+    "s_9c30995dfd391d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "de50b158-ca2f-4df2-8cc1-8074770a2762",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}

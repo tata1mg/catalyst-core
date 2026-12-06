@@ -1,0 +1,32 @@
+packages/catalyst-core/mcp_v2/tools/doctor.d.ts
+  s_4cb72d4aa3c1da::t_7822cc7f847f4d 1-25
+  s_4cb72d4aa3c1da::t_d0759e645679c7 26-28
+packages/catalyst-core/mcp_v2/mcp.js
+  s_4cb72d4aa3c1da::t_abe286d2f6b35c 127
+  s_4cb72d4aa3c1da::t_8d3a0a8ef6871d 256-275
+  s_4cb72d4aa3c1da::t_1854808ade61bb 30
+  s_4cb72d4aa3c1da::t_69c55ac7be2e91 770
+packages/catalyst-core/mcp_v2/test/doctor.test.ts
+  s_4cb72d4aa3c1da::t_189bd66599aa44 1-23,32-75,78,81,93-105
+  s_4cb72d4aa3c1da::t_8076fc676ea756 24-31
+  s_4cb72d4aa3c1da::t_68cbdf12e5c5b8 76-77,79-80,82-92
+  s_4cb72d4aa3c1da::t_3dd89482540156 106-112
+packages/catalyst-core/mcp_v2/tools/doctor.js
+  s_4cb72d4aa3c1da::t_2668c7bd7dabe8 1-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0bbc7a04ae3831c6f349f816a6ecf2c5250f7f6a",
+  "prompts": {},
+  "sessions": {
+    "s_4cb72d4aa3c1da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b733a506-f7d4-4e26-b60f-15a6f80f303e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+packages/catalyst-core/src/doctor/audit/walk.js
+  s_4cb72d4aa3c1da::t_b006bbad8b6253 1-129,135,142,145,148
+  s_4cb72d4aa3c1da::t_4a4da4da7b4269 130-134,136-141,143-144,146-147,149-152
+packages/catalyst-core/test/doctor/audit.test.ts
+  s_4cb72d4aa3c1da::t_6c262cd8458dbc 1-193,204,206,215-216
+  s_4cb72d4aa3c1da::t_e06827f625e950 194-203,205,207-214,217-223
+packages/catalyst-core/src/doctor/audit/rules/serverSearchParams.js
+  s_4cb72d4aa3c1da::t_b8299d371723e8 1-85
+  s_4cb72d4aa3c1da::t_8945a5f9c3f893 86-89
+errors/AUDIT/AUDIT-003.md
+  s_4cb72d4aa3c1da::t_3ba301767853a5 1-15
+errors/index.json
+  s_4cb72d4aa3c1da::t_08f1d9a786ab44 702-708
+examples/error-catalog/scenarios/audit.js
+  s_4cb72d4aa3c1da::t_5fb18cac10056f 1-39
+examples/error-catalog/scenarios/index.js
+  s_4cb72d4aa3c1da::t_24a7e24d69e913 10,22
+packages/catalyst-core/src/doctor/audit/ast.js
+  s_4cb72d4aa3c1da::t_f2c2b77fc75359 1-57
+packages/catalyst-core/src/doctor/audit/rules/index.js
+  s_4cb72d4aa3c1da::t_6325757318e440 1-4
+packages/catalyst-core/src/doctor/checks/audit.js
+  s_4cb72d4aa3c1da::t_9dd64ab93a1681 1-27
+packages/catalyst-core/src/doctor/checks/index.js
+  s_4cb72d4aa3c1da::t_f5110429040e08 10,141
+packages/catalyst-core/src/errors/registry.js
+  s_4cb72d4aa3c1da::t_83597c30b689b1 115-116,841-850
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6a2910756a3dc491e7607073a6e62c6e734d0c4a",
+  "prompts": {},
+  "sessions": {
+    "s_4cb72d4aa3c1da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b733a506-f7d4-4e26-b60f-15a6f80f303e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}

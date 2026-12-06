@@ -1,0 +1,90 @@
+packages/catalyst-core/src/doctor/checks/index.js
+  s_4cb72d4aa3c1da::t_da634d618c2c96 24-27,88-92,123-124,126-130
+  s_4cb72d4aa3c1da::t_0df64c63e94190 2-5,9-23,28-33,61-87,93-122,125,131-132,136
+  s_4cb72d4aa3c1da::t_f1f97ba3c81063 1,8,34-60,135
+packages/catalyst-core/src/doctor/finding.js
+  s_4cb72d4aa3c1da::t_eb25f2c4c7118c 1-33,41,46-50,52-80,83,96-112,114-119
+  s_4cb72d4aa3c1da::t_68738f41ab108d 120
+  s_4cb72d4aa3c1da::t_55eb9af8d6c384 81-82
+  s_4cb72d4aa3c1da::t_a02781dbacf876 42-43,95,113,121
+  s_4cb72d4aa3c1da::t_b98e30d8818037 34-38,40,44-45
+  s_4cb72d4aa3c1da::t_e1941754d22322 39
+packages/catalyst-core/src/doctor/index.js
+  s_4cb72d4aa3c1da::t_19281994e527a6 1-12,17-33
+packages/catalyst-core/src/scripts/preflight.js
+  s_4cb72d4aa3c1da::t_0c9bab68f7eea8 5-6,58-62
+  s_4cb72d4aa3c1da::t_ccda32ca48ce89 18,20-21
+packages/catalyst-core/src/doctor/render.js
+  s_4cb72d4aa3c1da::t_bf14636c0846b4 1-24,26-31,33-42
+  s_4cb72d4aa3c1da::t_bcd32a4918e298 32
+  s_4cb72d4aa3c1da::t_01cee4e4a330e3 25
+packages/catalyst-core/package.json
+  s_4cb72d4aa3c1da::t_1fdf89322b33ff 38
+packages/catalyst-core/src/scripts/doctor.js
+  s_4cb72d4aa3c1da::t_2bd661d1cfd717 1-3,8-9
+packages/catalyst-core/bin/catalyst.js
+  s_4cb72d4aa3c1da::t_95217b3334cd32 14,45,85
+packages/catalyst-core/test/doctor/fixtures/clean-app/config/config.json
+  s_4cb72d4aa3c1da::t_f62d3acd7a28a3 1-30
+packages/catalyst-core/test/doctor/doctor.test.ts
+  s_4cb72d4aa3c1da::t_acf464e9f2cd62 1,12-16,19-20,23-29,34-48,199-205,249-250,256-257,539-545,559-560,562-571,588-594,596-597,600-616,618-623,685-686,688-695,735-747
+  s_4cb72d4aa3c1da::t_c846bb50132e8c 748
+  s_4cb72d4aa3c1da::t_9a1fd7cc44b9f0 749-753
+  s_4cb72d4aa3c1da::t_fb1c43f076ebc4 17-18,717,724-734
+  s_4cb72d4aa3c1da::t_c203a4242b5922 2-11,22,30-33,81-125,139-169,172-180,546-558,561,572-587,595,598-599,718-723
+  s_4cb72d4aa3c1da::t_77c06590e0a58e 696-707
+  s_4cb72d4aa3c1da::t_cd74be684cf416 126-138,170-171,181-198,708-716
+packages/catalyst-core/test/doctor/fixtures/clean-app/package.json
+  s_4cb72d4aa3c1da::t_b05bb3e05cf341 1-19
+packages/catalyst-core/test/doctor/versionRange.test.ts
+  s_4cb72d4aa3c1da::t_4ba06d80aff8c2 1-58,62-66,70-73,84-102
+  s_4cb72d4aa3c1da::t_e39d5b8f00325c 103
+  s_4cb72d4aa3c1da::t_94689689e52981 59-61,67-69,74-83
+packages/catalyst-core/src/doctor/versionRange.js
+  s_4cb72d4aa3c1da::t_1792400c3365e8 1-13,17-82,87,89-104,109-112
+  s_4cb72d4aa3c1da::t_dcb3ce0253474c 14-16,83-86,88,105-108
+packages/catalyst-core/src/scripts/preServerInit.js
+  s_4cb72d4aa3c1da::t_a423153edbd745 11,54
+  s_4cb72d4aa3c1da::t_48e5a7bf77c021 42-43
+packages/catalyst-core/test/scripts/preServerInit.test.ts
+  s_4cb72d4aa3c1da::t_de0a0103ecaf5e 5,19,25,86-93
+packages/catalyst-core/src/cli/diagnostic.js
+  s_4cb72d4aa3c1da::t_01822ea25bd465 32,36,43-44,243,245,255
+packages/catalyst-core/src/doctor/checks/deps.js
+  s_4cb72d4aa3c1da::t_e11312fcf4434c 2-15,29,42-50,53,55-59,61,63-80,82-115,117-139,141-168,170-171,175-188,190-191,194-212
+  s_4cb72d4aa3c1da::t_ace39e038bde0b 213-222
+  s_4cb72d4aa3c1da::t_2ed759903ddd37 1,30,34-36,41,81,169,189,192-193
+  s_4cb72d4aa3c1da::t_79d6c25897fbe2 16-28,31-33,37-40,51-52,54,60,62,116,140,172-174
+errors/PREFLIGHT/PREFLIGHT-023.md
+  s_4cb72d4aa3c1da::t_ba0d353328cc18 1-15
+errors/PREFLIGHT/PREFLIGHT-024.md
+  s_4cb72d4aa3c1da::t_8dadf4bbe6ba4f 1-15
+errors/PREFLIGHT/PREFLIGHT-025.md
+  s_4cb72d4aa3c1da::t_dde4d4f260f8fc 1-15
+errors/PREFLIGHT/PREFLIGHT-026.md
+  s_4cb72d4aa3c1da::t_df36b13c7ad62e 1-15
+errors/index.json
+  s_4cb72d4aa3c1da::t_de954c3fe167ff 156-183
+packages/catalyst-core/src/errors/registry.js
+  s_4cb72d4aa3c1da::t_cfd0bbced8059d 26-29,253-282
+examples/error-catalog/scenarios/index.js
+  s_4cb72d4aa3c1da::t_b5c30851a7f07b 35-38
+examples/error-catalog/scenarios/preflight.js
+  s_4cb72d4aa3c1da::t_0d80ddf7d530b6 307-358
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "19d77b5bc74f1b0794d56d7b6710726c10540dc0",
+  "prompts": {},
+  "sessions": {
+    "s_4cb72d4aa3c1da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b733a506-f7d4-4e26-b60f-15a6f80f303e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}
