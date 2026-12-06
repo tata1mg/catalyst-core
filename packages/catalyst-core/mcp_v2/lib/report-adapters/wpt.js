@@ -1,16 +1,13 @@
 "use strict"
 
 /**
- * RFC(devtools-mcp): WebPageTest JSON → normalized report.
+ * WebPageTest JSON → normalized report.
  *
- * SCAFFOLD: intentionally not implemented. WebPageTest field names are unverified;
- * the RFC (3.13) says this adapter is built only after the team shares a real
- * exported WebPageTest JSON. Until then it returns a clear "not supported yet"
- * error instead of guessing field names.
+ * Not implemented yet: WebPageTest field names are unverified, so this adapter is
+ * built only once the team shares a real exported WebPageTest JSON. Until then it
+ * returns a clear "not supported yet" error instead of guessing field names.
  *
- * TODO(devtools-mcp): implement against a real export (median first view, kind: lab).
- *
- * New file.
+ * TODO: implement against a real export (median first view, kind: lab).
  */
 
 function fromWpt() {

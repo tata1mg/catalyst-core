@@ -2,8 +2,6 @@
 
 ## [Unreleased]
 
-<!-- RFC(devtools-mcp): Chrome DevTools MCP integration. -->
-
 ### Added
 
 - Catalyst MCP: `plan_browser_debug` returns a Catalyst-specific playbook for a problem in the running app (directions, route component, static findings, verify checks). The agent collects the evidence with Chrome DevTools MCP, or the developer does it by hand.

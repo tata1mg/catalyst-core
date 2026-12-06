@@ -1,16 +1,14 @@
 "use strict"
 
 /**
- * RFC(devtools-mcp): PageSpeed Insights API response → up to TWO normalized reports:
+ * PageSpeed Insights API response → up to TWO normalized reports:
  *   - lab:   lighthouseResult, through the Lighthouse adapter
  *   - field: loadingExperience.metrics (75th percentile of real users, CrUX)
- *
- * New file.
  */
 
 const { fromLighthouse } = require("./lighthouse")
 
-// RFC(devtools-mcp): CrUX metric keys in loadingExperience.metrics.
+// CrUX metric keys in loadingExperience.metrics.
 const FIELD_KEYS = {
     lcp: "LARGEST_CONTENTFUL_PAINT_MS",
     fcp: "FIRST_CONTENTFUL_PAINT_MS",
@@ -38,7 +36,7 @@ function fromPsi(json, opts = {}) {
         reports.push({
             source: "psi",
             kind: "field",
-            // RFC(devtools-mcp): field data is real users on the deployed site.
+            // field data is real users on the deployed site.
             build: "prod",
             url: le.id || (json.lighthouseResult && json.lighthouseResult.finalDisplayedUrl) || null,
             profile: null,

@@ -1,7 +1,7 @@
 "use strict"
 
 /**
- * RFC(devtools-mcp): recipe engine for performance_check's analyze stage.
+ * Recipe engine for performance_check's analyze stage.
  *
  *   normalized report + facts ─▶ match runtime-recipes.json ─▶ rank ─▶ findings
  *
@@ -10,8 +10,6 @@
  *   { metric: "lcp" | "lcp_phases.load_delay", gt | gte | lt | lte: n }
  *   { build: "dev" } | { not_build: "dev" } | { kind: "field" }
  *   { fact: "route_uses_split", eq | ne: value }
- *
- * New file.
  */
 
 const SEVERITY_ORDER = { poor: 3, "needs-improvement": 2, low: 1, info: 0 }
@@ -48,7 +46,7 @@ function evalCondition(cond, report, facts) {
     return false
 }
 
-/** RFC(devtools-mcp): good / needs-improvement / poor against benchmark-protocol.json. */
+/** good / needs-improvement / poor against benchmark-protocol.json. */
 function rate(metric, value, thresholds) {
     const t = thresholds && thresholds[metric]
     if (!t || typeof value !== "number") return null
@@ -65,7 +63,7 @@ function runRecipes(report, recipes, thresholds, facts = {}, generation = "curre
         const t = r.metric ? thresholds[r.metric] : null
         let severity = r.severity || rate(r.metric, value, thresholds) || "needs-improvement"
         let note
-        // RFC(devtools-mcp): dev-build guard — timing/size findings on a dev build are
+        // dev-build guard — timing/size findings on a dev build are
         // downgraded to "re-measure on a production build".
         if (report.build === "dev" && r.id !== "dev-build-numbers") {
             severity = "low"
@@ -88,7 +86,7 @@ function runRecipes(report, recipes, thresholds, facts = {}, generation = "curre
     return rank(findings)
 }
 
-/** RFC(devtools-mcp): poor before needs-improvement; then by how far past the threshold. */
+/** poor before needs-improvement; then by how far past the threshold. */
 function rank(findings) {
     return [...findings].sort(
         (a, b) =>
@@ -105,7 +103,7 @@ function missingMetrics(report) {
     return missing
 }
 
-/** RFC(devtools-mcp): before/after delta. Lower is better for every metric. */
+/** before/after delta. Lower is better for every metric. */
 function delta(before, after, thresholds) {
     const out = {}
     for (const k of [...CORE_METRICS, "inp"]) {

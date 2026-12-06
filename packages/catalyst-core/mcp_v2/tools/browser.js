@@ -1,14 +1,12 @@
 "use strict"
 
 /**
- * RFC(devtools-mcp): plan_browser_debug.
+ * plan_browser_debug.
  *
  * Catalyst MCP gives direction; the agent acts. This handler never touches the
  * browser. It picks a playbook from browser-playbooks.json, fills in project facts
  * (URL, route, component file, route key hint, dev-server state) and static findings
  * from source, and returns directions + code steps + verify checks.
- *
- * New file.
  */
 
 const fs = require("fs")
@@ -27,14 +25,14 @@ const PLAYBOOKS_PATH = path.join(__dirname, "..", "browser-playbooks.json")
 let _projectInfo = null
 let _data = null
 
-// RFC(devtools-mcp): load the playbooks once at startup (mcp.js → browser.init).
+// load the playbooks once at startup (mcp.js → browser.init).
 function init(projectInfo, data) {
     _projectInfo = projectInfo || null
     _data = data || JSON.parse(fs.readFileSync(PLAYBOOKS_PATH, "utf8"))
 }
 
 /**
- * RFC(devtools-mcp): playbook choice, in order:
+ * playbook choice, in order:
  * `playbook` argument → error_text_rules → keyword score of `query` → TRIAGE.
  */
 function choosePlaybook({ playbook, error_text, query }, data) {
@@ -72,14 +70,14 @@ function choosePlaybook({ playbook, error_text, query }, data) {
     return { pb: byId.TRIAGE, confidence: "fallback", hints }
 }
 
-// RFC(devtools-mcp): expand {{note:<key>}} to the shared Catalyst notes.
+// expand {{note:<key>}} to the shared Catalyst notes.
 function expandNotes(notes, shared) {
     return (notes || []).map((n) => n.replace(/\{\{note:(\w+)\}\}/g, (all, k) => shared[k] || all))
 }
 
 async function handle_plan_browser_debug(args = {}) {
     if (!_data) init(_projectInfo)
-    const { query, url, route, error_text, element_hint, project_path } = args
+    const { query, url, route, element_hint, project_path } = args
     if (!query) return { error: "query is required: the developer's words describing the problem." }
 
     // 1. Project context

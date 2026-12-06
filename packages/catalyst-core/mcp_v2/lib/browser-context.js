@@ -1,22 +1,20 @@
 "use strict"
 
 /**
- * RFC(devtools-mcp): project facts for plan_browser_debug and performance_check.
+ * Project facts for plan_browser_debug and performance_check.
  *
  * Everything here is what only Catalyst MCP knows and Chrome DevTools MCP doesn't:
  * the dev URL and port, which component file renders a route, the route key hint,
  * misuse of useCurrentRouteData, and whether the dev server is up (and in which mode).
- *
- * New file — no existing behaviour depends on it.
  */
 
 const path = require("path")
 const { makeProjectHelpers, catalystGeneration } = require("./helpers")
 
-// RFC(devtools-mcp): route names the developer may use instead of a path.
+// route names the developer may use instead of a path.
 const ROUTE_ALIASES = { home: "/", homepage: "/", landing: "/", root: "/", index: "/" }
 
-// RFC(devtools-mcp): the fields useCurrentRouteData() really returns
+// the fields useCurrentRouteData() really returns
 // (src/web-router/components/RouterDataProvider.tsx). Anything else destructured
 // from it is always undefined.
 const ROUTE_DATA_FIELDS = new Set(["data", "error", "isFetching", "isFetched", "refetch", "clear"])
@@ -24,7 +22,7 @@ const ROUTE_DATA_FIELDS = new Set(["data", "error", "isFetching", "isFetched", "
 const SOURCE_EXTENSIONS = ["", ".js", ".jsx", ".ts", ".tsx", "/index.js", "/index.jsx", "/index.ts", "/index.tsx"]
 
 /**
- * RFC(devtools-mcp): build the project context once per call.
+ * build the project context once per call.
  * Reads config/config.json, package.json `_moduleAliases` and src/js/routes/index.js.
  */
 function buildProjectContext(root, projectInfo) {
@@ -73,7 +71,7 @@ function buildProjectContext(root, projectInfo) {
 }
 
 /**
- * RFC(devtools-mcp): best-effort parse of src/js/routes/index.js.
+ * best-effort parse of src/js/routes/index.js.
  * Handles the template's shapes:
  *   import Home from "@containers/Home/Home"
  *   const Home = split(() => import("@containers/Home/Home"))
@@ -117,7 +115,7 @@ function parseRoutes(text, aliases, helpers) {
     return routes
 }
 
-/** RFC(devtools-mcp): resolve an import specifier through `_moduleAliases` to a file. */
+/** resolve an import specifier through `_moduleAliases` to a file. */
 function resolveModuleFile(spec, aliases, helpers) {
     let rel = null
     for (const [alias, target] of Object.entries(aliases || {})) {
@@ -134,7 +132,7 @@ function resolveModuleFile(spec, aliases, helpers) {
     return rel
 }
 
-/** RFC(devtools-mcp): mirror sanitize-html's text escaping used by generateRouteKey. */
+/** mirror sanitize-html's text escaping used by generateRouteKey. */
 function escapeKey(s) {
     return String(s || "")
         .replace(/&/g, "&amp;")
@@ -143,7 +141,7 @@ function escapeKey(s) {
         .replace(/"/g, "&quot;")
 }
 
-/** RFC(devtools-mcp): exact → :param → prefix match. */
+/** exact → :param → prefix match. */
 function matchRoute(pathname, routes) {
     const exact = routes.find((r) => r.path === pathname)
     if (exact) return { route: exact, how: "exact" }
@@ -158,7 +156,7 @@ function matchRoute(pathname, routes) {
 }
 
 /**
- * RFC(devtools-mcp): resolve the debugging target from `url` (preferred) or `route`.
+ * resolve the debugging target from `url` (preferred) or `route`.
  * `route_key` is a HINT only: routes with children use an `index` prefix, so the
  * agent must read the real keys in the page (or get_runtime_snapshot).
  */
@@ -223,7 +221,7 @@ function resolveTarget({ url, route } = {}, ctx) {
 }
 
 /**
- * RFC(devtools-mcp): static findings — no browser needed.
+ * static findings — no browser needed.
  *   route_component  the component file for the route
  *   route_data_usage keys destructured from useCurrentRouteData() that it never returns,
  *                    plus whether serverFetcher / clientFetcher exist
@@ -260,7 +258,7 @@ function staticFindings(ctx, target, elementHint) {
 }
 
 /**
- * RFC(devtools-mcp): probe the local dev server (1.5 s timeout).
+ * probe the local dev server (1.5 s timeout).
  * `/@react-refresh` in the HTML only exists in dev builds (FastRefresh.tsx).
  */
 async function probeDevServer(url, timeoutMs = 1500) {
@@ -281,7 +279,7 @@ async function probeDevServer(url, timeoutMs = 1500) {
     }
 }
 
-/** RFC(devtools-mcp): replace {{var}} placeholders anywhere in a JSON-like value. */
+/** replace {{var}} placeholders anywhere in a JSON-like value. */
 function fillTemplate(value, vars) {
     if (typeof value === "string") {
         return value.replace(/\{\{(\w+)\}\}/g, (all, k) => (vars[k] != null ? String(vars[k]) : all))
@@ -295,7 +293,7 @@ function fillTemplate(value, vars) {
     return value
 }
 
-/** RFC(devtools-mcp): does this route's component use split()? (for recipes) */
+/** does this route's component use split()? (for recipes) */
 function routeUsesSplit(ctx, routePath) {
     const routesText = ctx.helpers.readText("src/js/routes/index.js") || ""
     const r = ctx.routes.find((x) => x.path === routePath)

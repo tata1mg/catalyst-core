@@ -1,10 +1,8 @@
 "use strict"
 
 /**
- * RFC(devtools-mcp): detect a report's format from its shape and turn it into
+ * Detect a report's format from its shape and turn it into
  * normalized reports. Entry point for performance_check's analyze stage.
- *
- * New file.
  */
 
 const fs = require("fs")
@@ -13,7 +11,7 @@ const { fromLighthouse } = require("./lighthouse")
 const { fromPsi } = require("./psi")
 const { fromWpt } = require("./wpt")
 
-// RFC(devtools-mcp): report files are read-only, JSON only, size-capped.
+// report files are read-only, JSON only, size-capped.
 const MAX_REPORT_BYTES = 20 * 1024 * 1024
 
 function detectFormat(json) {
@@ -52,7 +50,7 @@ function toNormalized(json, opts = {}) {
 }
 
 /**
- * RFC(devtools-mcp): read a report file. Relative paths resolve against the project
+ * read a report file. Relative paths resolve against the project
  * root. Read-only; rejects non-.json files and files over 20 MB.
  */
 function readReportFile(reportPath, root, opts = {}) {

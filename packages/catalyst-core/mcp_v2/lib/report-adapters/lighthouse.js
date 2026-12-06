@@ -1,12 +1,10 @@
 "use strict"
 
 /**
- * RFC(devtools-mcp): Lighthouse JSON (LHR) → normalized report.
+ * Lighthouse JSON (LHR) → normalized report.
  *
  * Reads `audits[...]`. Any field that isn't found is null (with a note), never a
  * guessed value — audit ids change between Lighthouse versions.
- *
- * New file.
  */
 
 const AUDITS = {
@@ -18,11 +16,11 @@ const AUDITS = {
     transfer_bytes: "total-byte-weight",
     network: "network-requests",
     lcp_element: "largest-contentful-paint-element",
-    // RFC(devtools-mcp): Lighthouse 13+ moved the LCP phases here.
+    // Lighthouse 13+ moved the LCP phases here.
     lcp_breakdown: "lcp-breakdown-insight",
 }
 
-// RFC(devtools-mcp): phase labels used by Lighthouse's LCP breakdown table.
+// phase labels used by Lighthouse's LCP breakdown table.
 const PHASE_KEYS = {
     ttfb: "ttfb",
     "time to first byte": "ttfb",
@@ -32,7 +30,7 @@ const PHASE_KEYS = {
     "resource load duration": "load_time",
     "render delay": "render_delay",
     "element render delay": "render_delay",
-    // RFC(devtools-mcp): Lighthouse 13+ `subpart` ids (lcp-breakdown-insight).
+    // Lighthouse 13+ `subpart` ids (lcp-breakdown-insight).
     timetofirstbyte: "ttfb",
     resourceloaddelay: "load_delay",
     resourceloadduration: "load_time",
@@ -45,7 +43,7 @@ function num(audit) {
 
 function lcpPhases(audits, notes) {
     const out = { ttfb: null, load_delay: null, load_time: null, render_delay: null }
-    // RFC(devtools-mcp): older reports use largest-contentful-paint-element (phase/timing);
+    // older reports use largest-contentful-paint-element (phase/timing);
     // Lighthouse 13+ uses lcp-breakdown-insight (subpart/duration).
     for (const id of [AUDITS.lcp_element, AUDITS.lcp_breakdown]) {
         const audit = audits[id]
@@ -96,7 +94,7 @@ function fromLighthouse(lhr, opts = {}) {
         if (!audits[id]) notes.push(`audit '${id}' missing: ${k} is null.`)
     }
 
-    // RFC(devtools-mcp): build is NOT inferred from a localhost URL — `npm run serve`
+    // build is NOT inferred from a localhost URL — `npm run serve`
     // is a production build on localhost too. It comes from opts.build, else unknown.
     let build = opts.build || "unknown"
     if (!opts.build && url && /\/\/(localhost|127\.0\.0\.1)/.test(url)) {

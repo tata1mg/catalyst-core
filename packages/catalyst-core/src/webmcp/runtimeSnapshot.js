@@ -2,7 +2,7 @@
  * get_runtime_snapshot — a DEV-ONLY framework WebMCP tool that lets the app report
  * its own runtime state to an agent.
  *
- * RFC(devtools-mcp): new file. Without it, an agent debugging a Catalyst page has to
+ * Without it, an agent debugging a Catalyst page has to
  * dig through window.__ROUTER_INITIAL_DATA__ (guessing the `index` key prefix for
  * routes with children), misread `error: {}` (a serialised Error), walk React fibers,
  * and hand-write Web Vitals code — fragile and different every run. The framework

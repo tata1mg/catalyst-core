@@ -100,8 +100,6 @@ For Deputy Dev integration, create or update `.deputydev/mcp_settings.json` in y
   }
 }
 ```
-
-<!-- RFC(devtools-mcp): new section for plan_browser_debug, performance_check and get_runtime_snapshot. -->
 ## Browser debugging, benchmarking and report analysis
 
 Catalyst MCP only reads your source. To debug the **running** app it works with [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp): Catalyst MCP says what to check and where Catalyst keeps it, and the agent collects the evidence in the browser. Add both servers to your MCP client:

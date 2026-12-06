@@ -27,7 +27,7 @@ const sync = require("./tools/sync")
 const knowledge = require("./tools/knowledge")
 const github = require("./tools/github")
 const errors = require("./tools/errors")
-// RFC(devtools-mcp): the two new MCP tools — plan_browser_debug (browser debugging
+// the two new MCP tools — plan_browser_debug (browser debugging
 // directions) and performance_check (plan + analyze stages).
 const browser = require("./tools/browser")
 const performance = require("./tools/performance")
@@ -126,7 +126,7 @@ tasks.init(db)
 sync.init(db)
 knowledge.init(db)
 github.init(projectInfo)
-// RFC(devtools-mcp): both tools load their own JSON data files (browser-playbooks.json,
+// both tools load their own JSON data files (browser-playbooks.json,
 // benchmark-protocol.json, runtime-recipes.json) and need the project root for
 // project facts (config, routes, component files).
 browser.init(projectInfo)
@@ -135,10 +135,78 @@ errors.init()
 
 // ── Intent classification (internal, not exposed as tool) ─────────────────────
 
-// RFC(devtools-mcp): INTENT_PATTERNS, INTENT_NEXT_ACTION and classifyIntent moved to
-// lib/intent.js. isGateExempt lets the two new
-// tools skip the out-of-scope gate; OUT_OF_SCOPE_MESSAGE lists the new capabilities.
-const { classifyIntent, isGateExempt, OUT_OF_SCOPE_MESSAGE } = require("./lib/intent")
+const INTENT_PATTERNS = {
+    // performance = measure the app or read a Lighthouse / PSI / WebPageTest report.
+    // First, so "compare performance after the refactor" isn't classified as execute.
+    performance:
+        /\b(benchmark\w*|lighthouse|web\s*vitals|lcp|cls|ttfb|fcp|inp|tbt|page\s*speed|pagespeed|psi|webpagetest|wpt|performance\s+(report|audit|numbers|score|metrics))\b|\bcompare\b.*\bperformance\b|\bmeasure\b.*\b(load|speed|performance)\b|\b(lh|lighthouse|psi|wpt|report|results?|trace)[\w.-]*\.json\b|\banaly[sz]e\b.*\b(report|results?|trace)\b|\b(this|attached|our)\s+(lighthouse\s+|psi\s+|pagespeed\s+|wpt\s+|webpagetest\s+|performance\s+)?(report|results?)\b/i,
+    // execute = wants to DO something — only intent that should chain create_task_plan
+    execute: /\b(convert|migrat|implement|set\s*up|add\s+support|upgrade|rewrite|refactor|integrate)\b/i,
+    // guidance = wants to UNDERSTAND something — answer only, no task planning
+    guidance:
+        /\b(what\s+is|what\s+are|how\s+does|how\s+do|explain|show\s+me|tell\s+me|hook|api|usage|example)\b/i,
+    status: /status|done|complet|finish|check.*config|config.*check|what.*(left|remain|todo|next|pending)|how far|progress/i,
+    // feedback = wants to raise an issue, PR, or discussion on GitHub
+    feedback:
+        /\b(issue|bug\s+report|report\s+(a\s+)?bug|open\s+(an?\s+)?issue|create\s+(an?\s+)?issue|raise\s+(an?\s+)?issue|pull\s*request|open\s+(a\s+)?pr|raise\s+(a\s+)?pr|create\s+(a\s+)?pr|discussion|discuss|feature\s+request|proposal|suggest)\b/i,
+    // browser = something is visibly wrong in the running page. Before debug, so
+    // runtime symptoms get the plan_browser_debug hint.
+    browser:
+        /\b(console|hydrat\w*|blank\s+(page|screen)|white\s+screen|slow|laggy|layout|overlap\w*|widget|populat\w*|click\w*|button|tap|after\s+navigat\w*|on\s+refresh|localhost|undefined|is\s+not\s+a\s+function|not\s+rendering|not\s+showing|spinner)\b|https?:\/\//i,
+    debug: /error|fail|broken|not work|crash|issue|bug|why|wrong/i,
+    build: /build|compile|webpack|vite|bundle|android|ios|platform/i,
+    sync: /sync|update.*doc|fetch.*doc|latest.*doc/i,
+}
+
+// next_action tells the LLM exactly what to do after getting this response
+const INTENT_NEXT_ACTION = {
+    performance:
+        "performance_check — with report_path if the developer gave a Lighthouse/PSI/WebPageTest file; otherwise call it for the plan, collect the metrics, then call it again with `report`. Present the ranked findings. Do NOT call create_task_plan.",
+    browser:
+        "plan_browser_debug — follow its directions (Chrome DevTools MCP preferred; the app's get_runtime_snapshot first if exposed), compare with the code, fix, then run its verify checks. Do NOT call create_task_plan.",
+    execute: "create_task_plan — user wants to implement something. Plan and execute.",
+    guidance: "answer_only — user asked a question. Return the answer. Do NOT call create_task_plan.",
+    status: "answer_only — show status or config check result. Do NOT call create_task_plan.",
+    debug: "answer_only — provide debug guidance. Do NOT call create_task_plan.",
+    build: "answer_only — explain build flow. Do NOT call create_task_plan.",
+    sync: "answer_only — sync complete. Do NOT call create_task_plan.",
+    feedback:
+        "answer_only — run the GitHub issue or PR workflow and show the created URL or markdown fallback. Do NOT call create_task_plan.",
+    unknown: "answer_only — unclear intent. Return what you found. Do NOT call create_task_plan.",
+}
+
+// "how do I add a button" stays guidance; "show me the console errors" becomes browser.
+const CONCEPTUAL_QUERY = /\b(what\s+is|what\s+are|how\s+does|how\s+do|explain)\b/i
+
+// Runtime-looking queries stay in scope even when no intent matched: a URL, an
+// `…Error` name, a Catalyst error code, or a page / screen / widget / component / UI.
+const RUNTIME_SCOPE_SIGNALS =
+    /https?:\/\/|\b\w*Error\b|\b[A-Z][A-Z0-9]{1,11}-\d{3}\b|\b(page|screen|widget|component|ui)\b/i
+
+// The model already chose these tools, so the out-of-scope gate never rejects them.
+const GATE_EXEMPT_TOOLS = new Set(["plan_browser_debug", "performance_check"])
+
+function classifyIntent(query) {
+    const intents = []
+    for (const [intent, pattern] of Object.entries(INTENT_PATTERNS)) {
+        if (pattern.test(query)) intents.push(intent)
+    }
+    // guidance matches "show me", so it would win over browser for runtime queries.
+    if (intents[0] === "guidance" && intents.includes("browser") && !CONCEPTUAL_QUERY.test(query)) {
+        intents.splice(intents.indexOf("browser"), 1)
+        intents.unshift("browser")
+    }
+    const primary = intents[0] || "unknown"
+    return {
+        intents,
+        primary,
+        out_of_scope:
+            intents.length === 0 &&
+            !/catalyst|config|router|bridge|native|build|convert/i.test(query) &&
+            !RUNTIME_SCOPE_SIGNALS.test(query),
+        next_action: INTENT_NEXT_ACTION[primary],
+    }
+}
 
 // ── Tool definitions ──────────────────────────────────────────────────────────
 
@@ -696,7 +764,7 @@ const TOOLS = [
             },
         },
     },
-    // RFC(devtools-mcp): plan_browser_debug — returns DIRECTIONS (what to check, where
+    // plan_browser_debug — returns DIRECTIONS (what to check, where
     // Catalyst keeps it), never Chrome DevTools tool calls. The agent picks the tools.
     {
         name: "plan_browser_debug",
@@ -741,7 +809,7 @@ const TOOLS = [
             required: ["query"],
         },
     },
-    // RFC(devtools-mcp): performance_check — one tool, two stages chosen by its inputs:
+    // performance_check — one tool, two stages chosen by its inputs:
     // plan (no report) or analyze (report / report_path). Mixed inputs are rejected.
     {
         name: "performance_check",
@@ -810,7 +878,6 @@ const TOOL_HANDLERS = {
     create_github_issue: github.handle_create_github_issue,
     create_github_pr: github.handle_create_github_pr,
     explain_error: errors.handle_explain_error,
-    // RFC(devtools-mcp): new tool handlers.
     plan_browser_debug: browser.handle_plan_browser_debug,
     performance_check: performance.handle_performance_check,
 }
@@ -869,9 +936,9 @@ rl.on("line", (line) => {
         let detectedIntent = null
         if (args && args._query) {
             detectedIntent = classifyIntent(args._query)
-            // RFC(devtools-mcp): skip the gate for plan_browser_debug / performance_check —
+            // skip the gate for plan_browser_debug / performance_check —
             // the model already chose them, so the query is in scope by definition.
-            if (detectedIntent.out_of_scope && !isGateExempt(name)) {
+            if (detectedIntent.out_of_scope && !GATE_EXEMPT_TOOLS.has(name)) {
                 send({
                     jsonrpc: "2.0",
                     id,
@@ -881,9 +948,8 @@ rl.on("line", (line) => {
                                 type: "text",
                                 text: JSON.stringify({
                                     error: "out_of_scope",
-                                    // RFC(devtools-mcp): message now lists browser debugging,
-                                    // benchmarking and report analysis (lib/intent.js).
-                                    message: OUT_OF_SCOPE_MESSAGE,
+                                    message:
+                                        "This query is outside Catalyst MCP scope. MCP handles: conversion tracking, debugging, browser debugging of the running app, performance benchmarking and report analysis (Lighthouse / PageSpeed Insights / WebPageTest), config validation, build flow, architecture, task planning, doc sync, and GitHub issue creation.",
                                 }),
                             },
                         ],

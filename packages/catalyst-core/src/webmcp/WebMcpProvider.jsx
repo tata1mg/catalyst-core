@@ -7,10 +7,10 @@ import React, { useEffect, useMemo, useRef } from "react"
 // of routing state through a shared React context (see the file-level
 // comment below). A relative path from this file straight to the main
 // entry's compiled output guarantees the SAME module record both places.
-// RFC(devtools-mcp): useRouterData added — get_runtime_snapshot reads the live route
+// useRouterData added — get_runtime_snapshot reads the live route
 // data through the same import path, for the same module-identity reason.
 import { useRouterState, useRouterData } from "../index.jsx"
-// RFC(devtools-mcp): pure function (no context), so a direct relative import is safe.
+// pure function (no context), so a direct relative import is safe.
 import { generateRouteKey } from "../web-router/components/RouterDataProvider.jsx"
 import { RouteContext } from "./routeContext.js"
 import { hasBackend, reapUnmatched, registerTool, unregisterTool, inspect, newOwnerKey } from "./registry.js"
@@ -103,11 +103,11 @@ export function WebMcpProvider({ children, routes, filterNavigable }) {
     // Keep live route facts + the matched-route chain in a ref so the framework
     // tools (registered once, below) always report the *current* page without
     // re-registering.
-    // RFC(devtools-mcp): `search` added — route keys include the query string.
+    // `search` added — route keys include the query string.
     const routeFactsRef = useRef({ pathname: location.pathname, search: location.search, pattern: currentRoutePath, params, matches })
     routeFactsRef.current = { pathname: location.pathname, search: location.search, pattern: currentRoutePath, params, matches }
 
-    // RFC(devtools-mcp): live route data (RouterContext) in a ref, so get_runtime_snapshot
+    // live route data (RouterContext) in a ref, so get_runtime_snapshot
     // (registered once, below) always reads the current entries.
     const routeData = useRouterData()
     const routeDataRef = useRef(routeData)
@@ -163,7 +163,7 @@ export function WebMcpProvider({ children, routes, filterNavigable }) {
                 )
         }
 
-        // RFC(devtools-mcp): dev-only get_runtime_snapshot. Loaded with a dynamic import
+        // dev-only get_runtime_snapshot. Loaded with a dynamic import
         // inside the NODE_ENV check so it isn't in production bundles. Registered as an
         // app-lifetime tool like the framework tools above, and unregistered on unmount.
         let disposed = false
@@ -191,7 +191,7 @@ export function WebMcpProvider({ children, routes, filterNavigable }) {
         }
 
         return () => {
-            // RFC(devtools-mcp): stop a pending dynamic import from registering after unmount.
+            // stop a pending dynamic import from registering after unmount.
             disposed = true
             owners.forEach(unregisterTool)
         }

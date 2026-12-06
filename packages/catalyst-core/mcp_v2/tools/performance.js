@@ -1,15 +1,13 @@
 "use strict"
 
 /**
- * RFC(devtools-mcp): performance_check — one tool, two stages chosen by its inputs.
+ * performance_check — one tool, two stages chosen by its inputs.
  *
  *   no report, no report_path ─▶ PLAN    how to measure (benchmark-protocol.json)
  *   report                    ─▶ ANALYZE ranked findings (runtime-recipes.json)
  *   report_path               ─▶ ANALYZE same, from a Lighthouse / PSI / WPT file
  *
  * Mixed inputs are rejected; every response has `stage`.
- *
- * New file.
  */
 
 const fs = require("fs")
@@ -21,7 +19,7 @@ const { runRecipes, missingMetrics, delta, rate, CORE_METRICS } = require("../li
 
 const PROTOCOL_PATH = path.join(__dirname, "..", "benchmark-protocol.json")
 const RECIPES_PATH = path.join(__dirname, "..", "runtime-recipes.json")
-// RFC(devtools-mcp): browser setup and troubleshooting are shared with plan_browser_debug.
+// browser setup and troubleshooting are shared with plan_browser_debug.
 const PLAYBOOKS_PATH = path.join(__dirname, "..", "browser-playbooks.json")
 
 const PLAN_KEYS = ["routes", "profiles", "runs", "route_params", "label"]
@@ -31,12 +29,12 @@ let _protocol = null
 let _recipes = null
 let _requires = null
 
-// RFC(devtools-mcp): load the protocol and recipes once at startup (mcp.js).
+// load the protocol and recipes once at startup (mcp.js).
 function init(projectInfo, { protocol, recipes } = {}) {
     _projectInfo = projectInfo || null
     _protocol = protocol || JSON.parse(fs.readFileSync(PROTOCOL_PATH, "utf8"))
     _recipes = recipes || JSON.parse(fs.readFileSync(RECIPES_PATH, "utf8")).recipes
-    // RFC(devtools-mcp): same setup + troubleshooting as plan_browser_debug, with a
+    // same setup + troubleshooting as plan_browser_debug, with a
     // performance-specific fallback (a Lighthouse file) when there are no browser tools.
     const shared = JSON.parse(fs.readFileSync(PLAYBOOKS_PATH, "utf8")).requires || {}
     _requires = { ...shared, if_missing: _protocol.if_no_browser || shared.if_missing }
@@ -48,7 +46,7 @@ function projectContext(project_path) {
     return buildProjectContext(info.dir, info)
 }
 
-/** RFC(devtools-mcp): reject calls that mix plan inputs with report inputs. */
+/** reject calls that mix plan inputs with report inputs. */
 function validateStage(args) {
     const hasReport = args.report != null
     const hasPath = args.report_path != null
@@ -163,7 +161,7 @@ function pathnameOf(u) {
     }
 }
 
-/** RFC(devtools-mcp): project facts that recipes can use (`fact` conditions). */
+/** project facts that recipes can use (`fact` conditions). */
 function factsFor(report, ctx, siblings) {
     const pathname = pathnameOf(report.url)
     const match = pathname ? matchRoute(pathname, ctx.routes) : null

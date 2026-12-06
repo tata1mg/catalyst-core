@@ -1,5 +1,5 @@
 {
-    "_comment": "RFC(devtools-mcp): hand-written performance recipes for performance_check (analyze stage). signal (when) -> likely cause -> Catalyst fix (by generation: 'current' = 0.3.x+, 'legacy' = 0.2.x) -> verify. Conditions are plain data, no scripts.",
+    "_comment": "hand-written performance recipes for performance_check (analyze stage). signal (when) -> likely cause -> Catalyst fix (by generation: 'current' = 0.3.x+, 'legacy' = 0.2.x) -> verify. Conditions are plain data, no scripts.",
     "version": 1,
     "recipes": [
         {

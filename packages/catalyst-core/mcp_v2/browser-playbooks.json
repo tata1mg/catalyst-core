@@ -1,8 +1,8 @@
 {
-    "_comment": "RFC(devtools-mcp): playbooks for plan_browser_debug. Directions say WHAT to check and WHERE Catalyst keeps it; they never name Chrome DevTools MCP tools or arguments. Data in JSON, logic in tools/browser.js (same pattern as conversion-tasks.json).",
+    "_comment": "playbooks for plan_browser_debug. Directions say WHAT to check and WHERE Catalyst keeps it; they never name Chrome DevTools MCP tools or arguments. Data in JSON, logic in tools/browser.js (same pattern as conversion-tasks.json).",
     "version": 1,
 
-    "_comment_requires": "RFC(devtools-mcp): browser setup, manual fallback and troubleshooting (failures seen while testing). Shared with performance_check, which swaps in its own if_missing.",
+    "_comment_requires": "browser setup, manual fallback and troubleshooting (failures seen while testing). Shared with performance_check, which swaps in its own if_missing.",
     "requires": {
         "server": "chrome-devtools",
         "preferred": true,
