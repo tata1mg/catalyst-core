@@ -1773,7 +1773,7 @@
     {
         "section": "data_fetching",
         "title": "serverFetcher calls are not in the browser Network panel",
-        "content": "serverFetcher runs on the server during SSR, so its API calls never appear in the browser Network panel or in Chrome DevTools MCP network requests. Its result is serialised into window.__ROUTER_INITIAL_DATA__, keyed by `${pathname}${search}` (or `index${pathname}${search}` for routes with children); each entry is { data, error, isFetching, isFetched, fetcherNotAvailable }. A thrown Error serialises to {}, so check `error` for non-null; the real message is only in the server terminal. clientFetcher runs on client navigation and does appear in the Network panel.",
+        "content": "serverFetcher runs on the server during SSR, so its API calls never appear in the browser Network panel or in Chrome DevTools MCP network requests. Its result is serialised into window.__ROUTER_INITIAL_DATA__, keyed by `${pathname}${search}` (or `index${pathname}${search}` for routes with children); each entry is { data, error, isFetching, isFetched }. A thrown Error serialises to {}, so check `error` for non-null; the real message is only in the server terminal. clientFetcher runs on client navigation and does appear in the Network panel.",
         "layer": "Runtime",
         "source": "static",
         "tags": [

@@ -136,7 +136,7 @@ errors.init()
 // ── Intent classification (internal, not exposed as tool) ─────────────────────
 
 // RFC(devtools-mcp): INTENT_PATTERNS, INTENT_NEXT_ACTION and classifyIntent moved to
-// lib/intent.js (unit-tested in test/intent.test.ts). isGateExempt lets the two new
+// lib/intent.js. isGateExempt lets the two new
 // tools skip the out-of-scope gate; OUT_OF_SCOPE_MESSAGE lists the new capabilities.
 const { classifyIntent, isGateExempt, OUT_OF_SCOPE_MESSAGE } = require("./lib/intent")
 

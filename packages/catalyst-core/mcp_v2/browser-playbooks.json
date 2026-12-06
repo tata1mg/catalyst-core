@@ -2,13 +2,36 @@
     "_comment": "RFC(devtools-mcp): playbooks for plan_browser_debug. Directions say WHAT to check and WHERE Catalyst keeps it; they never name Chrome DevTools MCP tools or arguments. Data in JSON, logic in tools/browser.js (same pattern as conversion-tasks.json).",
     "version": 1,
 
+    "_comment_requires": "RFC(devtools-mcp): browser setup, manual fallback and troubleshooting (failures seen while testing). Shared with performance_check, which swaps in its own if_missing.",
     "requires": {
         "server": "chrome-devtools",
         "preferred": true,
         "if_missing": "No browser tools are available. Give the developer the directions to follow by hand in Chrome DevTools and ask for the result. To enable automatic collection, add this to the MCP client config and restart it.",
         "setup": {
             "chrome-devtools": { "command": "npx", "args": ["-y", "chrome-devtools-mcp@latest"] }
-        }
+        },
+        "troubleshooting": [
+            {
+                "symptom": "A browser tool fails with 'Protocol error … Invalid parameters' or 'mandatory field missing'.",
+                "cause": "Chrome is older than chrome-devtools-mcp expects.",
+                "fix": "Ask the developer to update Chrome, then close the Chrome window that chrome-devtools-mcp opened (its own profile) so it relaunches on the new version."
+            },
+            {
+                "symptom": "Browser tools are listed but every call fails or hangs.",
+                "cause": "The MCP server's Chrome was closed or crashed.",
+                "fix": "Ask the developer to restart the MCP client (or reconnect chrome-devtools in it)."
+            },
+            {
+                "symptom": "Running a script from a file fails with 'not within any of the configured workspace roots'.",
+                "cause": "chrome-devtools-mcp only reads files inside the project.",
+                "fix": "Pass the script inline instead of as a file path."
+            },
+            {
+                "symptom": "get_runtime_snapshot is not in the browser tools list.",
+                "cause": "Chrome DevTools MCP's WebMCP support is experimental: it needs Chrome 150+ started with --enable-features=WebMCP and the server started with --categoryExperimentalWebmcp. It is also only registered in dev builds.",
+                "fix": "Call it from a read-only page script instead: document.modelContext.executeTool('get_runtime_snapshot', {}). If that is missing too, the page is a production build or doesn't use WebMcpProvider; follow the normal directions."
+            }
+        ]
     },
 
     "page_handling": "Prefer a tab already showing the target URL (keeps login and cart state). Ask the developer before any click that submits, pays, deletes or sends data. If target.read_only is true, only read.",
@@ -53,7 +76,7 @@
     ],
 
     "shared_catalyst_notes": {
-        "route_data": "Route data is keyed by pathname plus query (HTML-escaped, so & becomes &amp;), with an `index` prefix for routes with children. Each entry is { data, error, isFetching, isFetched, fetcherNotAvailable }.",
+        "route_data": "Route data is keyed by pathname plus query (HTML-escaped, so & becomes &amp;), with an `index` prefix for routes with children. Each entry is { data, error, isFetching, isFetched }.",
         "error_serialisation": "serverFetcher errors are captured, not thrown. A thrown Error serialises to {}, so check `error` for non-null; the message is only in the server terminal.",
         "server_fetch_network": "serverFetcher runs on the server, so its API call never appears in the browser Network panel."
     },
@@ -102,7 +125,7 @@
                 },
                 {
                     "check": "What the route's fetcher returned during SSR.",
-                    "where": "get_runtime_snapshot → route_data, if exposed. Otherwise window.__ROUTER_INITIAL_DATA__; read its keys: `${pathname}${search}` (HTML-escaped: & becomes &amp;), or `index${pathname}${search}` for routes with children. Each entry has data, error, isFetching, isFetched, fetcherNotAvailable.",
+                    "where": "get_runtime_snapshot → route_data, if exposed. Otherwise window.__ROUTER_INITIAL_DATA__; read its keys: `${pathname}${search}` (HTML-escaped: & becomes &amp;), or `index${pathname}${search}` for routes with children. Each entry has data, error, isFetching, isFetched.",
                     "look_for": "The exact nesting (data.items vs data.result.items). A non-null `error` means the fetch failed, even if it looks like {}."
                 },
                 {
@@ -141,9 +164,9 @@
             "goal": "Find whether the server fetch, the client fetch or the API itself fails.",
             "directions": [
                 {
-                    "check": "Route data entries for the current page and their `error`, `isFetched` and `fetcherNotAvailable`.",
+                    "check": "Route data entries for the current page and their `error` and `isFetched`.",
                     "where": "get_runtime_snapshot → route_data, if exposed. Otherwise window.__ROUTER_INITIAL_DATA__.",
-                    "look_for": "Non-null `error` (even {}) means the server fetch failed; `fetcherNotAvailable: true` means the route has no serverFetcher."
+                    "look_for": "Non-null `error` (even {}) means the server fetch failed. Whether the route has a serverFetcher / clientFetcher is in static_findings.route_data_usage."
                 },
                 { "check": "Client requests to {{api_host}} and their status, CORS errors and timing." },
                 { "check": "Console errors around the fetch." }

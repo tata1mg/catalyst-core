@@ -3,8 +3,8 @@
 /**
  * Intent classification for Catalyst MCP.
  *
- * RFC(devtools-mcp): moved here from mcp.js unchanged so it can be unit-tested
- * (test/intent.test.ts). The only behaviour changes are marked with
+ * RFC(devtools-mcp): moved here from mcp.js unchanged, to keep mcp.js small.
+ * The only behaviour changes are marked with
  * "RFC(devtools-mcp)" below:
  *   - new `performance` intent (placed first) and `browser` intent (placed
  *     right before `debug`)

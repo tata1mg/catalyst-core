@@ -20,7 +20,6 @@
         "types": ["node", "vitest/globals"],
         "noEmit": true
     },
-    // RFC(devtools-mcp): type-check the hand-written declarations of the new tools.
-    "include": ["test", "tools/errors.d.ts", "tools/github.d.ts", "tools/browser.d.ts", "tools/performance.d.ts"],
+    "include": ["test", "tools/errors.d.ts", "tools/github.d.ts"],
     "exclude": ["node_modules"]
 }

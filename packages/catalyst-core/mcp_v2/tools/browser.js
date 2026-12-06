@@ -152,4 +152,4 @@ async function handle_plan_browser_debug(args = {}) {
     }
 }
 
-module.exports = { init, handle_plan_browser_debug, choosePlaybook }
+module.exports = { init, handle_plan_browser_debug }

@@ -21,18 +21,25 @@ const { runRecipes, missingMetrics, delta, rate, CORE_METRICS } = require("../li
 
 const PROTOCOL_PATH = path.join(__dirname, "..", "benchmark-protocol.json")
 const RECIPES_PATH = path.join(__dirname, "..", "runtime-recipes.json")
+// RFC(devtools-mcp): browser setup and troubleshooting are shared with plan_browser_debug.
+const PLAYBOOKS_PATH = path.join(__dirname, "..", "browser-playbooks.json")
 
 const PLAN_KEYS = ["routes", "profiles", "runs", "route_params", "label"]
 
 let _projectInfo = null
 let _protocol = null
 let _recipes = null
+let _requires = null
 
 // RFC(devtools-mcp): load the protocol and recipes once at startup (mcp.js).
 function init(projectInfo, { protocol, recipes } = {}) {
     _projectInfo = projectInfo || null
     _protocol = protocol || JSON.parse(fs.readFileSync(PROTOCOL_PATH, "utf8"))
     _recipes = recipes || JSON.parse(fs.readFileSync(RECIPES_PATH, "utf8")).recipes
+    // RFC(devtools-mcp): same setup + troubleshooting as plan_browser_debug, with a
+    // performance-specific fallback (a Lighthouse file) when there are no browser tools.
+    const shared = JSON.parse(fs.readFileSync(PLAYBOOKS_PATH, "utf8")).requires || {}
+    _requires = { ...shared, if_missing: _protocol.if_no_browser || shared.if_missing }
 }
 
 function projectContext(project_path) {
@@ -119,6 +126,7 @@ async function planStage(args, ctx) {
         stage: "plan",
         label: args.label || null,
         checks,
+        requires: _requires,
         protocol: { collect_rules: _protocol.collect_rules, observer_note: _protocol.observer_note, budgets_note: _protocol.budgets_note },
         metrics: _protocol.metrics,
         plan,
@@ -249,4 +257,4 @@ function analyzeStage(args, ctx) {
     }
 }
 
-module.exports = { init, handle_performance_check, validateStage }
+module.exports = { init, handle_performance_check }

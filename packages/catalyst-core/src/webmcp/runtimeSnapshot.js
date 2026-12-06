@@ -9,7 +9,10 @@
  * already knows all of this, so it reports it directly:
  *
  *   { route, build, route_data: [{ key, current, matched, has_error, error_message,
- *     isFetching, isFetched, fetcherNotAvailable, data_shape }], vitals, _notes }
+ *     isFetching, isFetched, data_shape }], vitals, _notes }
+ *
+ * fetcherNotAvailable is left out on purpose: useCurrentRouteData() deletes it once
+ * it has read it, so it is missing for any page that has rendered.
  *
  * Built like pageInfoTool: a factory taking getter functions, returning
  * { name, description, inputSchema, annotations, execute }. Registered by
@@ -176,8 +179,6 @@ export function runtimeSnapshotTool(getFacts, getRouteData, getVitals, routeKeyO
                     error_message: message,
                     isFetching: Boolean(entry.isFetching),
                     isFetched: Boolean(entry.isFetched),
-                    // useCurrentRouteData() deletes this field once it has read it.
-                    fetcherNotAvailable: entry.fetcherNotAvailable == null ? null : Boolean(entry.fetcherNotAvailable),
                     data_shape: describeShape(entry.data),
                 })
             }

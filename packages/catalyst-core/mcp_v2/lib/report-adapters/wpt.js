@@ -8,8 +8,7 @@
  * exported WebPageTest JSON. Until then it returns a clear "not supported yet"
  * error instead of guessing field names.
  *
- * TODO(devtools-mcp): implement against a real export (median first view, kind: lab)
- * and add test/fixtures/wpt.json.
+ * TODO(devtools-mcp): implement against a real export (median first view, kind: lab).
  *
  * New file.
  */

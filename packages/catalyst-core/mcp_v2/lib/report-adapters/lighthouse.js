@@ -4,8 +4,7 @@
  * RFC(devtools-mcp): Lighthouse JSON (LHR) → normalized report.
  *
  * Reads `audits[...]`. Any field that isn't found is null (with a note), never a
- * guessed value — audit ids change between Lighthouse versions, so this is tested
- * against fixtures in test/fixtures/.
+ * guessed value — audit ids change between Lighthouse versions.
  *
  * New file.
  */
@@ -19,6 +18,8 @@ const AUDITS = {
     transfer_bytes: "total-byte-weight",
     network: "network-requests",
     lcp_element: "largest-contentful-paint-element",
+    // RFC(devtools-mcp): Lighthouse 13+ moved the LCP phases here.
+    lcp_breakdown: "lcp-breakdown-insight",
 }
 
 // RFC(devtools-mcp): phase labels used by Lighthouse's LCP breakdown table.
@@ -31,6 +32,11 @@ const PHASE_KEYS = {
     "resource load duration": "load_time",
     "render delay": "render_delay",
     "element render delay": "render_delay",
+    // RFC(devtools-mcp): Lighthouse 13+ `subpart` ids (lcp-breakdown-insight).
+    timetofirstbyte: "ttfb",
+    resourceloaddelay: "load_delay",
+    resourceloadduration: "load_time",
+    elementrenderdelay: "render_delay",
 }
 
 function num(audit) {
@@ -39,12 +45,17 @@ function num(audit) {
 
 function lcpPhases(audits, notes) {
     const out = { ttfb: null, load_delay: null, load_time: null, render_delay: null }
-    const el = audits[AUDITS.lcp_element]
-    const tables = (el && el.details && el.details.items) || []
-    for (const t of tables) {
-        for (const row of (t && t.items) || []) {
-            const key = PHASE_KEYS[String(row.phase || row.label || "").toLowerCase()]
-            if (key && typeof row.timing === "number") out[key] = Math.round(row.timing)
+    // RFC(devtools-mcp): older reports use largest-contentful-paint-element (phase/timing);
+    // Lighthouse 13+ uses lcp-breakdown-insight (subpart/duration).
+    for (const id of [AUDITS.lcp_element, AUDITS.lcp_breakdown]) {
+        const audit = audits[id]
+        const tables = (audit && audit.details && audit.details.items) || []
+        for (const t of tables) {
+            for (const row of (t && t.items) || []) {
+                const key = PHASE_KEYS[String(row.subpart || row.phase || row.label || "").toLowerCase()]
+                const ms = typeof row.timing === "number" ? row.timing : row.duration
+                if (key && typeof ms === "number" && out[key] == null) out[key] = Math.round(ms)
+            }
         }
     }
     if (Object.values(out).every((v) => v == null)) notes.push("LCP phases not present in this Lighthouse report.")

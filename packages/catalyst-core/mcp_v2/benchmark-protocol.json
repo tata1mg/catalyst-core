@@ -2,6 +2,9 @@
     "_comment": "RFC(devtools-mcp): measuring protocol for performance_check (plan stage) and the single source of thresholds for the analyze stage. Metric definitions use web APIs, never Chrome DevTools MCP tool names.",
     "version": 1,
 
+    "_comment_if_no_browser": "RFC(devtools-mcp): returned in requires.if_missing; setup and troubleshooting come from browser-playbooks.json.",
+    "if_no_browser": "No browser tools are available. Ask the developer to run Lighthouse on a production build (`npm run build && npm run serve`, then `npx lighthouse <url> --output=json --output-path=./lh.json`) and call performance_check({ report_path: './lh.json' }). To measure automatically, add chrome-devtools to the MCP client config and restart it.",
+
     "build_check": {
         "dev_marker": "/@react-refresh",
         "dev_warning": "This is a dev build (/@react-refresh found in the HTML). Dev numbers are not representative. Run `npm run build && npm run serve` and measure again.",
