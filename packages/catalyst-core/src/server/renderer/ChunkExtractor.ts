@@ -105,10 +105,11 @@ export class ChunkExtractor {
 
         bucket.js.add(jsUrl)
 
-        // Collect direct + transitive CSS as relative file paths (not URLs)
+        // Collect transitive + direct CSS as relative file paths (not URLs). allCss is dependencies-first
+        // and already ends with the chunk's own CSS, so it goes first to keep that order.
         const cssPart = Array.isArray(manifestEntry.css) ? manifestEntry.css : []
         const allCssPart = Array.isArray(manifestEntry.allCss) ? manifestEntry.allCss : []
-        const cssFiles = [...cssPart, ...allCssPart]
+        const cssFiles = [...allCssPart, ...cssPart]
         for (const cssFile of cssFiles) {
             if (!this._allCssPaths.has(cssFile)) {
                 this._allCssPaths.add(cssFile)
@@ -123,6 +124,11 @@ export class ChunkExtractor {
     }
 
     _toCssUrl(filePath: string) {
+        return this.toCssUrl(filePath)
+    }
+
+    /** Public URL of a CSS file given its relative build path (as the manifest lists it). */
+    toCssUrl(filePath: string) {
         const cleaned = filePath.replace(/^\/+/, "")
         return `${this.publicPath}${cleaned}`
     }
@@ -147,6 +153,41 @@ export class ChunkExtractor {
     getRenderedComponentKeys() {
         return Array.from(this.components)
     }
+
+    /**
+     * JS URLs of non-essential chunks that essential chunks import statically, directly or
+     * through other such chunks (e.g. a shared chunk that also holds split() targets). They load
+     * on every page, so they get a modulepreload instead of a request waterfall, but stay out of
+     * `critical`: they must keep executing through their importer, and their CSS already comes
+     * with the chunks that use it. Depends only on the manifests, so it is computed once.
+     */
+    getStaticImportPreloadUrls() {
+        let files = staticImportFilesCache.get(this.assetManifest)
+        if (!files) {
+            files = collectStaticImportFiles(this.assetManifest.essential || {}, this.manifest)
+            staticImportFilesCache.set(this.assetManifest, files)
+        }
+        return files.map((file) => this._toUrl(file)).filter((url) => !this.critical.js.has(url))
+    }
+}
+
+const staticImportFilesCache = new WeakMap<object, string[]>()
+
+function collectStaticImportFiles(essential: Record<string, any>, manifest: Record<string, any>): string[] {
+    const files = new Set<string>()
+    const visited = new Set<string>()
+    const stack: string[] = []
+    for (const entry of Object.values(essential)) stack.push(...(entry?.imports || []))
+    while (stack.length) {
+        const key = stack.pop() as string
+        if (visited.has(key) || essential[key]) continue
+        visited.add(key)
+        const chunk = manifest[key]
+        if (!chunk?.file) continue
+        files.add(chunk.file)
+        stack.push(...(chunk.imports || []))
+    }
+    return [...files]
 }
 
 export default ChunkExtractor

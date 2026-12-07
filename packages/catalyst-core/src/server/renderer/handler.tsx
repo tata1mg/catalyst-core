@@ -29,6 +29,8 @@ import {
     registerDeferredAssetsForRoute,
     getDeferredPreloadScriptUrls,
     generateModulePreloadLinkElements,
+    generateInlinedCssMarkerElements,
+    generateInlinedCssMarkerStrings,
 } from "./extract.js"
 import path from "path"
 import { Transform } from "node:stream"
@@ -308,13 +310,18 @@ const _renderMarkUp = async (
 
     // Inline critical CSS from disk (small thanks to natural code-splitting)
     const buildDir = path.join(process.env.src_path!, process.env.BUILD_OUTPUT_PATH || "build")
-    const inlineCss = readCssFromDisk(criticalAssets.css, buildDir)
+    const inlinedCssPaths: string[] = []
+    const inlineCss = readCssFromDisk(criticalAssets.css, buildDir, inlinedCssPaths)
 
     const deferredRouteKey = getDeferredRouteKey(req, allMatches)
     const deferredRouteInlineCss = readCssFromDisk(
         getCachedDeferredCssPathsForRoute(deferredRouteKey),
-        buildDir
+        buildDir,
+        inlinedCssPaths
     )
+    const inlinedCssMarkers = chunkExtractor
+        ? generateInlinedCssMarkerElements(inlinedCssPaths.map((p) => chunkExtractor.toCssUrl(p)))
+        : []
 
     const integrityManifest = getIntegrityManifest()
     const jsScripts = generateScriptElements(criticalAssets.js, nonce, integrityManifest)
@@ -324,7 +331,10 @@ const _renderMarkUp = async (
         nonce,
         integrityManifest
     )
-    const deferredPreloadUrls = getDeferredPreloadScriptUrls(deferredRouteKey, criticalAssets.js)
+    const deferredPreloadUrls = [
+        ...(chunkExtractor ? chunkExtractor.getStaticImportPreloadUrls() : []),
+        ...getDeferredPreloadScriptUrls(deferredRouteKey, criticalAssets.js),
+    ]
     const deferredPreloadLinks = generateModulePreloadLinkElements(
         deferredPreloadUrls,
         "deferred-js",
@@ -336,6 +346,7 @@ const _renderMarkUp = async (
     const shellStart = renderStart({
         inlineCss,
         deferredRouteInlineCss,
+        inlinedCssMarkers,
         jsScripts,
         criticalPreloadLinks,
         deferredPreloadLinks,
@@ -369,6 +380,7 @@ const _renderMarkUp = async (
                     isBot={finalProps.isBot}
                     inlineCss={finalProps.inlineCss}
                     deferredRouteInlineCss={finalProps.deferredRouteInlineCss}
+                    inlinedCssMarkers={finalProps.inlinedCssMarkers}
                     jsScripts={finalProps.jsScripts}
                     criticalPreloadLinks={finalProps.criticalPreloadLinks}
                     deferredPreloadLinks={finalProps.deferredPreloadLinks}
@@ -431,7 +443,17 @@ const _renderMarkUp = async (
                         isBot
                     )
                     if (newCssPaths.length) {
-                        this.push(`<style>${readCssFromDisk(newCssPaths, buildDir)}</style>`)
+                        const inlinedNewCssPaths: string[] = []
+                        this.push(
+                            `<style>${readCssFromDisk(newCssPaths, buildDir, inlinedNewCssPaths)}</style>`
+                        )
+                        if (!isBot && chunkExtractor) {
+                            this.push(
+                                generateInlinedCssMarkerStrings(
+                                    inlinedNewCssPaths.map((p) => chunkExtractor.toCssUrl(p))
+                                )
+                            )
+                        }
                     }
                     if (!isBot) {
                         this.push(generateScriptStrings(deferredAssets.js, nonce, integrityManifest))

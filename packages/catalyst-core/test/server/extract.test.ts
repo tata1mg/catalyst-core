@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import {
     generateCssLinkStrings,
+    generateInlinedCssMarkerElements,
+    generateInlinedCssMarkerStrings,
     generateModulePreloadLinkElements,
     generateScriptElements,
     generateScriptStrings,
@@ -10,6 +12,9 @@ import {
     readCssFromDisk,
     registerDeferredAssetsForRoute,
 } from "../../src/server/renderer/extract.js"
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
 
 
 // Pure asset-string / deferred-route-registry helpers pulled in by
@@ -167,5 +172,61 @@ describe("readCssFromDisk", () => {
             "/tmp/nonexistent-build-dir",
         )
         expect(out).toBe("")
+    })
+})
+
+describe("inlined CSS markers", () => {
+    let dir: string
+    beforeEach(() => {
+        dir = fs.mkdtempSync(path.join(os.tmpdir(), "catalyst-css-"))
+        fs.writeFileSync(path.join(dir, "a.css"), ".a{}")
+        fs.writeFileSync(path.join(dir, "b.css"), ".b{}")
+        fs.writeFileSync(path.join(dir, "empty.css"), "")
+        ;(process as any).cssFileCache = {}
+    })
+    afterEach(() => {
+        fs.rmSync(dir, { recursive: true, force: true })
+        ;(process as any).cssFileCache = {}
+    })
+
+    it("readCssFromDisk records each path it inlined once, and skips missing, empty, remote and duplicate ones", () => {
+        const inlined: string[] = []
+        const out = readCssFromDisk(
+            ["a.css", "missing.css", "a.css", "empty.css", "https://cdn.example.com/x.css", "b.css"],
+            dir,
+            inlined
+        )
+        expect(out).toBe(".a{}\n.b{}")
+        expect(inlined).toEqual(["a.css", "b.css"])
+    })
+
+    it("readCssFromDisk records cached paths on later calls too", () => {
+        readCssFromDisk(["a.css"], dir)
+        const inlined: string[] = []
+        readCssFromDisk(["a.css"], dir, inlined)
+        expect(inlined).toEqual(["a.css"])
+    })
+
+    it("element and string markers are disabled stylesheet links with an unsupported type, deduped", () => {
+        const urls = ["https://cdn/x.css", "https://cdn/x.css", "https://cdn/y.css"]
+        const elements = generateInlinedCssMarkerElements(urls)
+        expect(elements).toHaveLength(2)
+        expect(elements[0].props).toMatchObject({
+            rel: "stylesheet",
+            type: "text/x-inlined",
+            href: "https://cdn/x.css",
+            disabled: true,
+            "data-inlined": "",
+        })
+        expect(generateInlinedCssMarkerStrings(urls)).toBe(
+            '<link rel="stylesheet" type="text/x-inlined" href="https://cdn/x.css" disabled data-inlined>' +
+                '<link rel="stylesheet" type="text/x-inlined" href="https://cdn/y.css" disabled data-inlined>'
+        )
+    })
+
+    it("string markers escape the href", () => {
+        expect(generateInlinedCssMarkerStrings(['a"><script>&.css'])).toContain(
+            'href="a&quot;&gt;&lt;script&gt;&amp;.css"'
+        )
     })
 })

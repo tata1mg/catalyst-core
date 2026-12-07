@@ -94,4 +94,57 @@ describe("ChunkExtractor", () => {
         expect(ce.getDeferredAssets().js).toEqual([])
         expect(ce.getCriticalAssets().js).toEqual(["https://cdn.example.com/static/assets/shared.js"])
     })
+
+    it("orders a chunk's CSS dependencies first, then its own CSS", () => {
+        const ce = new ChunkExtractor({
+            manifest: {
+                "pages/Home": {
+                    file: "assets/home.js",
+                    css: ["assets/home.css"],
+                    allCss: ["assets/base.css", "assets/button.css", "assets/home.css"],
+                },
+            },
+        })
+        ce.preloadRouteCss([{ route: { component: { __cacheKey: "pages/Home" } } }])
+        expect(ce.getCriticalAssets().css).toEqual(["assets/base.css", "assets/button.css", "assets/home.css"])
+    })
+
+    it("toCssUrl turns a relative CSS path into its public URL", () => {
+        const ce = new ChunkExtractor()
+        expect(ce.toCssUrl("/assets/a.css")).toBe("https://cdn.example.com/static/assets/a.css")
+        expect(ce._toCssUrl("assets/a.css")).toBe("https://cdn.example.com/static/assets/a.css")
+    })
+
+    it("getStaticImportPreloadUrls walks static imports of essential chunks transitively", () => {
+        const manifest = {
+            "src/entry.js": { file: "assets/entry.js", imports: ["_shared.js", "_vendor.js"] },
+            "_vendor.js": { file: "assets/vendor.js", imports: [] },
+            "_shared.js": { file: "assets/shared.js", imports: ["_deep.js", "_vendor.js"] },
+            "_deep.js": { file: "assets/deep.js", imports: ["_shared.js"] },
+        }
+        const assetManifest = {
+            essential: {
+                "src/entry.js": manifest["src/entry.js"],
+                "_vendor.js": manifest["_vendor.js"],
+            },
+        }
+        const ce = new ChunkExtractor({ manifest, assetManifest })
+        // vendor is essential (already critical), shared + deep are not; cycle shared<->deep is safe
+        expect(ce.getStaticImportPreloadUrls().sort()).toEqual([
+            "https://cdn.example.com/static/assets/deep.js",
+            "https://cdn.example.com/static/assets/shared.js",
+        ])
+    })
+
+    it("getStaticImportPreloadUrls leaves out chunks already in the critical bucket", () => {
+        const manifest = {
+            "src/entry.js": { file: "assets/entry.js", imports: ["_shared.js"] },
+            "_shared.js": { file: "assets/shared.js" },
+            "pages/Home": { file: "assets/shared.js" },
+        }
+        const ce = new ChunkExtractor({ manifest, assetManifest: { essential: { "src/entry.js": manifest["src/entry.js"] } } })
+        expect(ce.getStaticImportPreloadUrls()).toEqual(["https://cdn.example.com/static/assets/shared.js"])
+        ce.preloadRouteCss([{ route: { component: { __cacheKey: "pages/Home" } } }])
+        expect(ce.getStaticImportPreloadUrls()).toEqual([])
+    })
 })

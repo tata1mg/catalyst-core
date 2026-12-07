@@ -6,6 +6,7 @@ import type { ReactElement } from "react"
 export const renderStart = ({
     inlineCss,
     deferredRouteInlineCss,
+    inlinedCssMarkers,
     jsScripts,
     criticalPreloadLinks,
     deferredPreloadLinks,
@@ -15,6 +16,7 @@ export const renderStart = ({
 }: {
     inlineCss: string
     deferredRouteInlineCss: string
+    inlinedCssMarkers?: ReactElement[]
     jsScripts: ReactElement[]
     criticalPreloadLinks: ReactElement[]
     deferredPreloadLinks: ReactElement[]
@@ -27,6 +29,7 @@ export const renderStart = ({
     return {
         inlineCss,
         deferredRouteInlineCss,
+        inlinedCssMarkers,
         jsScripts,
         criticalPreloadLinks,
         deferredPreloadLinks,
