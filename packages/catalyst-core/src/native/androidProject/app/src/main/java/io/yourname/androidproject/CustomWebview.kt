@@ -52,7 +52,7 @@ class CustomWebView(
     override val coroutineContext = Dispatchers.Main + job
 
     // Runtime permission prompt for web content (geolocation, camera, microphone).
-    // One at a time: the answer for the request still waiting runs when a new one starts.
+    // One at a time: a request made while a prompt is up is answered from current state.
     private var pendingPermissionAnswer: (() -> Unit)? = null
     private var permissionLauncher: ActivityResultLauncher<Array<String>>? = null
 
@@ -388,11 +388,10 @@ class CustomWebView(
     }
 
     // Asks for the permissions, then runs onResult, which reads the outcome with
-    // hasPermission. Returns false when it can't ask: no launcher, or a prompt is up.
+    // hasPermission. Returns false when it can't ask: no launcher, or Android is
+    // already showing a prompt (it can't show two).
     private fun requestPermissions(permissions: Array<String>, onResult: () -> Unit): Boolean {
         val launcher = permissionLauncher ?: return false
-        // Android can't show a second prompt while one is up; the caller answers
-        // this request from the current state and the first keeps its prompt
         if (pendingPermissionAnswer != null) return false
         pendingPermissionAnswer = onResult
         launcher.launch(permissions)
@@ -1364,16 +1363,11 @@ class CustomWebView(
                 val answer = { callback.invoke(origin, hasLocationPermission(), false) }
                 // Without the permission in the manifest (location disabled), Android
                 // returns denied immediately and no dialog is shown.
-                if (hasLocationPermission() || !requestPermissions(
-                        arrayOf(
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        ),
-                        answer
-                    )
-                ) {
-                    answer()
-                }
+                val location = arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+                if (hasLocationPermission() || !requestPermissions(location, answer)) answer()
             }
 
             override fun onShowFileChooser(
@@ -1387,9 +1381,9 @@ class CustomWebView(
                 pendingFileChooser = filePathCallback
                 // accept="image/*,application/pdf" maps to MIME types; extensions like
                 // ".pdf" can't be filtered on with the system picker, so they allow any file.
-                val mimeTypes = fileChooserParams?.acceptTypes.orEmpty().filter { it.contains("/") }
+                val accept = fileChooserParams?.acceptTypes.orEmpty()
                 val intent = IntentUtils.createFilePickerIntent(
-                    mimeTypes.joinToString(",").ifEmpty { "*/*" },
+                    if (accept.isEmpty() || accept.any { "/" !in it }) "*/*" else accept.joinToString(","),
                     fileChooserParams?.mode == FileChooserParams.MODE_OPEN_MULTIPLE
                 )
                 try {
