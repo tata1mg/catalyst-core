@@ -1,8 +1,6 @@
-// engines allows Node >=20.12, but require() of an ES module is only on by
-// default from 20.19 / 22.12. On older runtimes a top-level require() of an
-// ESM-only dependency (e.g. @clack/prompts) kills `npx create-catalyst-app`
-// with ERR_REQUIRE_ESM before it prints anything. Simulate those runtimes by
-// turning require(esm) off and check the CLI still starts.
+// The CLI requires Node.js 22 or later. require(esm) is enabled by default
+// starting with Node.js 22.12. Disable it to verify that the CLI starts and
+// can lazily import the ESM-only @clack/prompts package.
 const { spawnSync }: typeof import("child_process") = require("child_process")
 const path: typeof import("path") = require("path")
 
