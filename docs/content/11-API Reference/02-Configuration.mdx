@@ -175,7 +175,7 @@ When a page calls `navigator.geolocation`, Android asks for the runtime permissi
 
 ## Camera and microphone
 
-Web content can record with `navigator.mediaDevices.getUserMedia` inside the universal app. Every app declares the camera and microphone permissions, so there is nothing to configure. Android asks for the runtime permission the first time a page requests it and grants the page only what the user allowed. iOS shows its own prompt. The permissions appear in the store listing of every app, even one that never records.
+Web content can record with `navigator.mediaDevices.getUserMedia` inside the universal app. Every app declares the camera and microphone permissions, so there is nothing to configure. Android asks for the runtime permissions the first time a page requests them and grants the request once the user allows every permission it needs. iOS shows its own prompt. The permissions appear in the store listing of every app, even one that never records.
 
 ## File inputs
 

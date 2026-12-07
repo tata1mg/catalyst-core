@@ -388,11 +388,12 @@ class CustomWebView(
     }
 
     // Asks for the permissions, then runs onResult, which reads the outcome with
-    // hasPermission. Returns false when there is no launcher to ask with.
+    // hasPermission. Returns false when it can't ask: no launcher, or a prompt is up.
     private fun requestPermissions(permissions: Array<String>, onResult: () -> Unit): Boolean {
         val launcher = permissionLauncher ?: return false
-        // Answer any request still waiting so its page doesn't hang
-        pendingPermissionAnswer?.invoke()
+        // Android can't show a second prompt while one is up; the caller answers
+        // this request from the current state and the first keeps its prompt
+        if (pendingPermissionAnswer != null) return false
         pendingPermissionAnswer = onResult
         launcher.launch(permissions)
         return true
