@@ -1,0 +1,85 @@
+"docs/content/02-Guides and Tutorials/02-First Universal App/02-Running-Universal-Apps.md"
+  50537c318fe0c7bb 13,186
+"docs/content/02-Guides and Tutorials/07-Sentry.md"
+  50537c318fe0c7bb 67
+docs/content/08-Deployment/02-Universal-App-Deployment.md
+  50537c318fe0c7bb 82,185
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/05-Environment-Variables.md"
+  50537c318fe0c7bb 40,61,64
+docs/content/08-Deployment/03-iOS-Production-Release.md
+  50537c318fe0c7bb 28
+"docs/content/02-Guides and Tutorials/08-Logging.md"
+  50537c318fe0c7bb 71,74-76
+"docs/content/02-Guides and Tutorials/06-Observability.md"
+  50537c318fe0c7bb 134
+"docs/content/02-Guides and Tutorials/02-First Universal App/05-Cache-Management.md"
+  50537c318fe0c7bb 21-24,31-36,63-68,93,115-118,121,123-127
+"docs/content/14-Best Practices/04-CSRF.md"
+  50537c318fe0c7bb 115,126-128
+docs/content/17-FAQs.md
+  50537c318fe0c7bb 17,63-65
+"docs/content/02-Guides and Tutorials/04-Android-Emulator-Setup.md"
+  50537c318fe0c7bb 30
+docs/content/12-Migration/02-Version-Upgrades.md
+  50537c318fe0c7bb 444-445
+docs/content/08-Deployment/04-Releasing-a-Full-App.md
+  50537c318fe0c7bb 17-20
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/01-Installation.md"
+  50537c318fe0c7bb 23,27,30-32,54
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/06-styling.md"
+  50537c318fe0c7bb 104,107,111
+docs/content/12-Migration/01-NextJS-to-Catalyst.md
+  50537c318fe0c7bb 609
+docs/content/08-Deployment/01-Deployment.md
+  50537c318fe0c7bb 44
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/04-Configuration.mdx"
+  50537c318fe0c7bb 44,67,70,119,124,128-129,149,158,174,176-181,183
+"docs/content/02-Guides and Tutorials/02-First Universal App/04-Offline-Support.md"
+  50537c318fe0c7bb 26
+"docs/content/02-Guides and Tutorials/02-First Universal App/03-Configuration.mdx"
+  50537c318fe0c7bb 56,158,163,165,169,171-172,178,372,381,396,398-409,414-415,420,422,427-428,433,435,440-441,446,457,473,475,488,491,499-503,523,542,544
+"docs/content/14-Best Practices/07-Universal-App.md"
+  50537c318fe0c7bb 18,31
+docs/content/03-Routing/01-Defining-Routes.md
+  50537c318fe0c7bb 19,110-125
+docs/src/js/components/docs/site/data/configExamples.js
+  50537c318fe0c7bb 19,55
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/02-Quick-Start.md"
+  50537c318fe0c7bb 33,37,40,43,346,349,351,358,360,362,365-368,370-371,373
+"docs/content/14-Best Practices/08-Android-Build-Optimization.md"
+  50537c318fe0c7bb 11,20,26-35,38,55,61-62,68,74,80-81
+"docs/content/11-API Reference/01-Hooks.md"
+  50537c318fe0c7bb 242-245
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/04-navigation.md"
+  50537c318fe0c7bb 155
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/10-code-splitting.md"
+  50537c318fe0c7bb 59
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/05-client-fetcher.md"
+  50537c318fe0c7bb 21,96,109-110
+"docs/content/02-Guides and Tutorials/02-First Universal App/01-Introduction.md"
+  50537c318fe0c7bb 15,82-93
+"docs/content/14-Best Practices/05-Assets.md"
+  50537c318fe0c7bb 65-67
+"docs/content/02-Guides and Tutorials/14-Module-Aliases.md"
+  50537c318fe0c7bb 26,35,43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.7",
+  "base_commit_sha": "223699132a1fa5f4dc5986335a01e3d946397568",
+  "prompts": {
+    "50537c318fe0c7bb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e44a3342-29d6-4e57-a1eb-aa96258b42d2",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "mayan.sharma@1mg.com",
+      "messages": [],
+      "total_additions": 639,
+      "total_deletions": 195,
+      "accepted_lines": 627,
+      "overriden_lines": 12
+    }
+  }
+}
