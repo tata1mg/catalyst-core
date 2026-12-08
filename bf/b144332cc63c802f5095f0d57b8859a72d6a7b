@@ -1,0 +1,60 @@
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.7",
+  "base_commit_sha": "bfb144332cc63c802f5095f0d57b8859a72d6a7b",
+  "prompts": {
+    "055953f1d2c51a25": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "5fa112ce-bfad-483b-8b09-3ee201b88f8f",
+        "model": "grok-4.7-medium"
+      },
+      "human_author": "mayan.sharma@1mg.com",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 0,
+      "accepted_lines": 149,
+      "overriden_lines": 0
+    },
+    "27878f34e2c43cf8": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "060e1725-3859-4c54-b4d7-1794bd118afa",
+        "model": "grok-4.7-medium"
+      },
+      "human_author": "mayan.sharma@1mg.com",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 0,
+      "accepted_lines": 184,
+      "overriden_lines": 0
+    },
+    "2cfa41df29464413": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "c54ee3db-ed21-4a16-840b-66c862f7c440",
+        "model": "grok-4.7-medium"
+      },
+      "human_author": "mayan.sharma@1mg.com",
+      "messages": [],
+      "total_additions": 237,
+      "total_deletions": 0,
+      "accepted_lines": 237,
+      "overriden_lines": 0
+    },
+    "865df98219b41e9a": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "94a5348c-4699-4ea5-8eaf-0b3f9c456acd",
+        "model": "grok-4.7-medium"
+      },
+      "human_author": "mayan.sharma@1mg.com",
+      "messages": [],
+      "total_additions": 250,
+      "total_deletions": 0,
+      "accepted_lines": 250,
+      "overriden_lines": 0
+    }
+  }
+}
