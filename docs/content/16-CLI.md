@@ -30,16 +30,16 @@ Run `catalyst --help` for the full list, or `catalyst --version` to print the in
 
 ## create-catalyst-app
 
-`npx create-catalyst-app@latest [folderName]` asks for the project name, a description, JavaScript or TypeScript, Tailwind CSS, and whether to set up the MCP server. It accepts these options and subcommands:
+`npx create-catalyst-app@latest [folderName]` asks for the project name, a description, JavaScript or TypeScript, Tailwind CSS, state management (None, Redux or Redux Toolkit), and whether to set up the MCP server. It accepts these options and subcommands:
 
 | Option or subcommand | Effect |
 |----------------------|--------|
-| `-y`, `--yes` | Skip the prompts: JavaScript, no Tailwind, no state management, MCP server on. The folder name defaults to `my-app` |
-| `-s`, `--state-management <rtk\|redux\|none>` | Pick the state management template. Defaults to `none`; the prompt for it is not shown, so pass this option to get a Redux or RTK app |
+| `-y`, `--yes` | Skip the prompts: JavaScript, no Tailwind, no state management unless `-s` gives one, MCP server on. The folder name defaults to `my-app` |
+| `-s`, `--state-management <rtk\|redux\|none>` | Pick the state management template and skip its prompt. Without it the prompt asks, or `-y` picks `none`. Any other value stops with CCA-004 |
 | `catalyst-mcp` | Run from an existing app's root to set up the [Catalyst MCP server](/content/mcp-integration) |
-| `new-route` | Run from an app's root to add a page in `src/js/containers/<Name>/` and a route for it. Accepts `-p <path>` and `-c <ComponentName>` |
+| `new-route` | Run from an app's root to add a page in `src/js/containers/<Name>/` and a route for it. It asks for the app's state management, the route path, and the component name |
 
-`new-route` imports the new page directly in `src/js/routes/index.js`. Change that import to `split(() => import("@containers/<Name>/<Name>"))` before you add a `serverFetcher` or `clientFetcher`, because fetchers run only for routes loaded with `split()`.
+`new-route` registers the page in `src/js/routes/index.js` as `split(() => import("@containers/<Name>/<Name>"))`, and imports `split` from `catalyst-core` if the file does not already. Fetchers run only for routes loaded with `split()`, so a `serverFetcher` or `clientFetcher` you add to the page runs without further changes. In a Redux or RTK app it also writes the page's `reducer.js` (and `actions.js` for Redux) and adds the reducer to `src/js/store/index.js`.
 
 ## Terminal Output
 

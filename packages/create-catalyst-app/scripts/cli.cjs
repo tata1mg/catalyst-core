@@ -22,6 +22,7 @@ const {
     getDebugEnvInfo,
 } = require("./errors.cjs")
 const { applyAppIdentity } = require("./appIdentity.cjs")
+const { resolveStateManagement } = require("./options.cjs")
 const outputMode = resolveOutputMode(process.argv)
 // Colored (red) prefix only applies in default mode — verbose/debug boxes
 // own their coloring internally (see errors.cjs#box).
@@ -50,12 +51,11 @@ const program = new Commander.Command()
     .usage(`${green("[folderName]")} [options]`)
     .action((name) => (projectName = name))
     .addOption(new Option("-y, --yes [yes]", "Use default configuration"))
+    // No default here: without -s (and without -y) the prompt asks for it.
     .addOption(
         new Option(
             "-s, --state-management [stateManagement]",
-            "Specify state management (rtk, redux, or none)",
-            /^(rtk|redux|none)$/i,
-            "none"
+            "Specify state management (rtk, redux, or none). Asked if left out"
         )
     )
     .action(async (folderName = null, cmd) => {
@@ -65,7 +65,7 @@ const program = new Commander.Command()
                 language: null,
                 tailWindSupport: null,
                 description: null,
-                stateManagement: cmd.stateManagement,
+                stateManagement: null,
                 mcpSupport: null,
             }
 
@@ -83,6 +83,8 @@ const program = new Commander.Command()
 
             // Use options provided through commander or prompt the user
             validateOptions(cmd)
+            // -s wins, -y means "none", otherwise null and the prompt asks.
+            config.stateManagement = resolveStateManagement(cmd)
 
             if (cmd.yes) {
                 clack.log.info("Using default configuration")
@@ -92,7 +94,8 @@ const program = new Commander.Command()
                     language: "js",
                     tailWindSupport: false,
                     description: "Default catalyst app",
-                    stateManagement: "none",
+                    // An explicit -s still wins over the default.
+                    stateManagement: config.stateManagement,
                     mcpSupport: true,
                 }
             }
@@ -578,11 +581,6 @@ function validateOptions(cmd) {
     // Validate language option
     if (cmd.lang && !["js", "ts"].includes(cmd.lang.toLowerCase())) {
         throw createError("CCA-003")
-    }
-
-    // Validate state management option
-    if (cmd.stateManagement && !["rtk", "redux", "none"].includes(cmd.stateManagement.toLowerCase())) {
-        throw createError("CCA-004")
     }
 
     if (cmd.yes && typeof cmd.yes !== "boolean") {
