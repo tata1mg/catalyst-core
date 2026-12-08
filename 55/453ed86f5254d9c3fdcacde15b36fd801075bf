@@ -1,0 +1,21 @@
+packages/catalyst-core/src/server/utils/validator.ts
+  s_ae38afeaca6c8c::t_5053bb7816a667 174
+"docs/content/11-API Reference/03-File-Conventions.md"
+  s_ae38afeaca6c8c::t_5053bb7816a667 156
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "55453ed86f5254d9c3fdcacde15b36fd801075bf",
+  "prompts": {},
+  "sessions": {
+    "s_ae38afeaca6c8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "360b2155-ef34-429e-8b75-6de296ea0cc0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}

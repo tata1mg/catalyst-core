@@ -1,0 +1,22 @@
+packages/catalyst-core/src/server/renderer/handler.tsx
+  s_a18019a43b997b::t_4b3559946b0802 964-967
+  s_a18019a43b997b::t_d677d07f0990ed 1116-1117,1129,1171,1184-1185,1187-1228
+packages/catalyst-core/test/server/handler.ppr.test.ts
+  s_a18019a43b997b::t_23f6c46772ccc8 739-803
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "23e09129ed0f548e4c675a3fc773ce212a95f4a7",
+  "prompts": {},
+  "sessions": {
+    "s_a18019a43b997b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2a645ba2-415d-46bb-adff-888b33d3ae1b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}

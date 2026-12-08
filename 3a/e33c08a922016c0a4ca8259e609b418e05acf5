@@ -1,0 +1,19 @@
+packages/catalyst-core/src/cli/diagnostic.js
+  s_4cb72d4aa3c1da::t_67b5f2952b4785 291-302,327-328,400
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3ae33c08a922016c0a4ca8259e609b418e05acf5",
+  "prompts": {},
+  "sessions": {
+    "s_4cb72d4aa3c1da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b733a506-f7d4-4e26-b60f-15a6f80f303e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}

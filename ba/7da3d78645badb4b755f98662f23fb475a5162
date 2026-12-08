@@ -1,0 +1,35 @@
+packages/catalyst-core/src/cli/diagnosticsChannel.js
+  s_4cb72d4aa3c1da::t_122fec5c30dd2f 1-451,454-457
+  s_4cb72d4aa3c1da::t_6aa465239d8ada 452-453,458-471
+packages/catalyst-core/test/cli/diagnosticsChannel.test.ts
+  s_4cb72d4aa3c1da::t_81ecab2592f069 1-303
+  s_4cb72d4aa3c1da::t_69764dd7522ad2 304-316
+packages/catalyst-core/bin/catalyst.js
+  s_4cb72d4aa3c1da::t_8f02ae0e85c440 89-91,161-164
+packages/catalyst-core/src/doctor/finding.js
+  s_4cb72d4aa3c1da::t_e1f66f2c0fc652 18-19,21-25,27,30,33-35
+packages/catalyst-core/src/scripts/preServerInit.js
+  s_4cb72d4aa3c1da::t_444969184aed21 33-34
+packages/catalyst-core/src/server/expressServer.ts
+  s_4cb72d4aa3c1da::t_b064dc810f3bd8 16,53,427
+packages/catalyst-core/src/server/utils/validator.ts
+  s_4cb72d4aa3c1da::t_29030f5779fd85 31-35,38-39,140,159
+packages/catalyst-core/test/cli/nativeFlags.test.ts
+  s_4cb72d4aa3c1da::t_fd6402e4c07abf 33-39,105-112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ba7da3d78645badb4b755f98662f23fb475a5162",
+  "prompts": {},
+  "sessions": {
+    "s_4cb72d4aa3c1da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b733a506-f7d4-4e26-b60f-15a6f80f303e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}

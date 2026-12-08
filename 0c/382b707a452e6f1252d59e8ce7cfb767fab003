@@ -1,0 +1,26 @@
+packages/catalyst-core/test/doctor/watch.test.ts
+  s_4cb72d4aa3c1da::t_24cc5f83a82c67 1-137
+  s_4cb72d4aa3c1da::t_e148f77f18d9d8 138-143
+packages/catalyst-core/bin/catalyst.js
+  s_4cb72d4aa3c1da::t_f3a9d9da5705a1 45,89-91
+packages/catalyst-core/src/doctor/watch.js
+  s_4cb72d4aa3c1da::t_14e8364db87d8e 1-147
+packages/catalyst-core/src/scripts/doctor.js
+  s_4cb72d4aa3c1da::t_4aacf17b242636 3-4,6-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0c382b707a452e6f1252d59e8ce7cfb767fab003",
+  "prompts": {},
+  "sessions": {
+    "s_4cb72d4aa3c1da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b733a506-f7d4-4e26-b60f-15a6f80f303e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}

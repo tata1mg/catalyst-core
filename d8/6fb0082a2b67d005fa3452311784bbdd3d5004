@@ -1,0 +1,27 @@
+errors/RUNTIME-WEB/RUNTIME-WEB-005.md
+  s_4cb72d4aa3c1da::t_c1f026b9a457ea 1-15
+errors/RUNTIME-WEB/RUNTIME-WEB-006.md
+  s_4cb72d4aa3c1da::t_9d4cea4a2fdf42 1-15
+errors/index.json
+  s_4cb72d4aa3c1da::t_d00cecefadbdf8 751-764
+packages/catalyst-core/src/errors/registry.js
+  s_4cb72d4aa3c1da::t_c9b9be82dade5a 104-105,899-913
+packages/catalyst-core/src/server/expressServer.ts
+  s_4cb72d4aa3c1da::t_2f2182680ae8a7 16,194-203,209-214,395-400
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d86fb0082a2b67d005fa3452311784bbdd3d5004",
+  "prompts": {},
+  "sessions": {
+    "s_4cb72d4aa3c1da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b733a506-f7d4-4e26-b60f-15a6f80f303e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}

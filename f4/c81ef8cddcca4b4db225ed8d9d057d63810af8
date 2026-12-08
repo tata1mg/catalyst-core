@@ -1,0 +1,44 @@
+packages/catalyst-core/test/server/handler.test.ts
+  50537c318fe0c7bb 141-151
+packages/catalyst-core/src/web-router/components/RouterDataProvider.tsx
+  50537c318fe0c7bb 110-115,310,347-349,351-354
+docs/content/04-Data-Fetching.md
+  50537c318fe0c7bb 21-22
+packages/catalyst-core/src/server/renderer/handler.tsx
+  50537c318fe0c7bb 35,609-610
+packages/catalyst-core/src/web-router/components/RouterDataProvider.test.jsx
+  50537c318fe0c7bb 5,318-380,382-452,454-465
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.7",
+  "base_commit_sha": "f4c81ef8cddcca4b4db225ed8d9d057d63810af8",
+  "prompts": {
+    "10734c3cd10eae8f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e0db01f4-50ae-4403-9b3a-766a6c098778",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "mayan.sharma@1mg.com",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 0,
+      "accepted_lines": 2484,
+      "overriden_lines": 0
+    },
+    "50537c318fe0c7bb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e44a3342-29d6-4e57-a1eb-aa96258b42d2",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "mayan.sharma@1mg.com",
+      "messages": [],
+      "total_additions": 188,
+      "total_deletions": 14,
+      "accepted_lines": 177,
+      "overriden_lines": 1
+    }
+  }
+}

@@ -1,0 +1,19 @@
+.github/workflows/node.js.yml
+  s_9c30995dfd391d::t_6f6f65da12d22e 1608
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c3a579991b5565c98e3bf44d050fc7b2d0566373",
+  "prompts": {},
+  "sessions": {
+    "s_9c30995dfd391d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "de50b158-ca2f-4df2-8cc1-8074770a2762",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}
