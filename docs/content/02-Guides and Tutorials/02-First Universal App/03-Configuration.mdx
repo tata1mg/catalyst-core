@@ -53,7 +53,7 @@ Without a top-level `appName`, each platform reads its own:
 
 ## App Icon
 
-The simplest icon is one file: `public/icon.png`, a square PNG of at least 1024x1024 pixels with no transparency. Catalyst turns it into the Android launcher icons and a single 1024 iOS AppIcon. New apps start with a placeholder there. To control each size yourself, use the folders below; they take precedence over `public/icon.png`.
+The simplest icon is one file: `public/icon.png`, a square PNG of at least 1024x1024 pixels with no transparency. Catalyst turns it into the Android launcher icons and a single 1024 iOS AppIcon. New apps start with a placeholder there. A file that is not a PNG, not square or smaller than 1024 pixels stops the build with [ANDROID-010](https://github.com/tata1mg/catalyst-core/blob/main/errors/ANDROID/ANDROID-010.md) or [IOS-005](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-005.md). Transparency only prints a warning, except in an iOS release, which fails with [IOS-006](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-006.md). To control each size yourself, use the folders below; they take precedence over `public/icon.png`.
 
 ### Android Icons
 
@@ -155,23 +155,27 @@ Configure a custom splashscreen displayed during app startup.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `duration` | number | none | Display time in milliseconds. When omitted, iOS dismisses the splash once the page loads. Ignored when an HTML splash is used |
+| `duration` | number | none | Display time in milliseconds. When omitted, iOS dismisses the splash once the page loads and Android shows it for 1000 ms. Ignored when an HTML splash is used |
 | `minDuration` | number | `0` | Minimum time in milliseconds the HTML splash stays on screen |
 | `backgroundColor` | string | `"#ffffff"` | Background color (hex) |
 | `imageWidth` | number | `120` | Image width in dp/px |
 | `imageHeight` | number | `120` | Image height in dp/px |
-| `cornerRadius` | number | `20` | Corner radius (0 for square) |
+| `cornerRadius` | number | `20` | Corner radius. See the note below for square corners |
+
+`cornerRadius: 0` gives square corners on Android, but iOS currently reads `0` as the default `20`, so the image comes out rounded there. New apps ship with `0`. For square corners on both platforms, use a value just above zero, such as `0.1`.
 
 ### Custom Images
 
-**Android:** Place image at `public/android/splashscreen.{png|jpg|webp}`
-- Supported: PNG, JPG, WebP
+Splash images are only copied into the build when `splashScreen` is set in the config.
+
+**Android:** Place image at `public/android/splashscreen.{png|jpg|jpeg|gif|bmp|webp}`
+- Supported: PNG, JPG, JPEG, GIF, BMP, WebP
 - Fallback: App launcher icon
 
 **iOS:** Place image at `public/ios/splashscreen.{png|jpg|jpeg}`
 - Recommended: PNG, 512x512px
 - File size: Under 1MB
-- Fallback: Progress bar with loader
+- Fallback: a generic app symbol from the system
 
 ### HTML Splash
 
@@ -365,14 +369,16 @@ Control network access and navigation through URL whitelisting.
     "accessControl": {
       "enabled": true,
       "allowedUrls": [
+        "https://www.myapp.com/*",
         "https://api.example.com/*",
-        "*.example.com",
         "https://cdn.example.com/assets/*"
       ]
     }
   }
 }
 ```
+
+The first entry is the app's own `url`. A release build does not add it for you, so list it whenever access control is on. Without it, the Android app shows an empty page and the iOS app opens your site in Safari. Debug builds add the dev server's address to the list themselves.
 
 ### Options
 
@@ -387,7 +393,33 @@ Control network access and navigation through URL whitelisting.
 
 ### URL Patterns
 
-#### Exact Match
+Each entry is compared with the whole URL, after the app decodes `%xx` escapes, removes the query string and the `#` fragment, and lowercases it. A `*` only has a meaning at the start or the end of an entry:
+
+| Entry | Allows a URL that |
+|-------|-------------------|
+| `https://api.example.com/*` | starts with `https://api.example.com/` |
+| `*.pdf` | ends with `.pdf` |
+| `*.example.com/*` | contains `.example.com/` |
+| `https://api.example.com/users` (no `*`) | contains `https://api.example.com/users` |
+
+A `*` anywhere else is a literal character, so an entry such as `https://*.example.com/api/*` never matches anything. Case is ignored. A URL with an explicit port only matches an entry that includes the port.
+
+#### Prefix Match
+
+Use a prefix entry per host. This is the most precise form:
+
+```json
+{
+  "allowedUrls": [
+    "https://api.example.com/*",
+    "https://cdn.example.com/assets/*"
+  ]
+}
+```
+
+#### Entries Without a Wildcard
+
+There is no exact match. An entry without `*` allows every URL that contains it, so `https://api.example.com/users` also allows `https://api.example.com/users/42`:
 
 ```json
 {
@@ -398,27 +430,20 @@ Control network access and navigation through URL whitelisting.
 }
 ```
 
-#### Wildcard Match
+#### Subdomains
+
+A leading `*` means "ends with", checked against the whole URL. `*.example.com` therefore only allows a URL that ends in `.example.com`, and blocks `https://api.example.com/v1/users`. To allow every subdomain, put `*` at both ends so the entry is a "contains" match on the host and the slash after it, and list the bare domain separately:
 
 ```json
 {
   "allowedUrls": [
-    "https://api.example.com/*",
-    "https://*.example.com/api/*"
+    "*.example.com/*",
+    "https://example.com/*"
   ]
 }
 ```
 
-#### Subdomain Match
-
-```json
-{
-  "allowedUrls": [
-    "*.example.com",
-    "*.cdn.example.com"
-  ]
-}
-```
+`*.example.com/*` also allows any URL whose path contains `.example.com/`. Prefer one prefix entry per host when you know the hosts.
 
 ### Examples
 
@@ -429,6 +454,7 @@ Control network access and navigation through URL whitelisting.
   "accessControl": {
     "enabled": true,
     "allowedUrls": [
+      "https://www.myapp.com/*",
       "https://api.myapp.com/auth/*",
       "https://api.myapp.com/users/*",
       "https://api.myapp.com/data/*"
@@ -444,8 +470,9 @@ Control network access and navigation through URL whitelisting.
   "accessControl": {
     "enabled": true,
     "allowedUrls": [
+      "https://www.myapp.com/*",
       "https://cdn.jsdelivr.net/*",
-      "*.cloudfront.net"
+      "*.cloudfront.net/*"
     ]
   }
 }
@@ -458,9 +485,10 @@ Control network access and navigation through URL whitelisting.
   "accessControl": {
     "enabled": true,
     "allowedUrls": [
+      "https://www.myapp.com/*",
       "https://maps.googleapis.com/*",
       "https://api.stripe.com/*",
-      "*.analytics.google.com"
+      "*.analytics.google.com/*"
     ]
   }
 }
@@ -468,11 +496,11 @@ Control network access and navigation through URL whitelisting.
 
 ### How It Works
 
-1. All network requests blocked by default when enabled
-2. External links open in system browser
-3. URLs matched against patterns in order
-4. First matching pattern allows the request
-5. No match = request blocked
+1. On Android, every request the WebView makes is checked: pages, scripts, styles, images, and `fetch` and XHR calls. A request that matches no entry gets an empty response.
+2. On iOS, page navigations and files opened through `useIntent` are checked. Other requests from the page are not filtered.
+3. A page navigation to a URL that matches no entry opens in the system browser instead of the app, on both platforms.
+4. Entries are not checked in any order. A URL is allowed as soon as one entry matches it.
+5. In a release with `enabled: true` and an empty `allowedUrls`, everything is blocked, including the app's own pages.
 
 ### Security Benefits
 
@@ -492,7 +520,7 @@ A release build loads `WEBVIEW_CONFIG.url`, and its scheme decides the protocol.
     "url": "https://www.myapp.com",
     "accessControl": {
       "enabled": true,
-      "allowedUrls": ["https://api.myapp.com/*"]
+      "allowedUrls": ["https://www.myapp.com/*", "https://api.myapp.com/*"]
     }
   }
 }
@@ -511,9 +539,9 @@ Apps without `url` still use `useHttps` (default `false`) with `LOCAL_IP` and `p
 ## Configuration Tips
 
 1. **App Names** - Keep under 30 characters for best display
-2. **Icons** - Provide all required sizes for professional appearance
+2. **Icons** - Replace `public/icon.png` with your own square, opaque PNG of at least 1024x1024 pixels
 3. **Splashscreen** - Match duration to actual load time
-4. **Whitelisting** - Start with minimal URLs, add as needed
+4. **Whitelisting** - Start with the app's own `url` and add other hosts as needed
 5. **Protocol** - Always use HTTPS in production
 6. **Testing** - Test configuration on both platforms before release
 7. **Release Builds** - Use `npm run android:release` and `npm run ios:release`; `buildType: "release"` is deprecated

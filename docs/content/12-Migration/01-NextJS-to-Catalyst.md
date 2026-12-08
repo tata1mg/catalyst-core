@@ -29,34 +29,46 @@ npx create-catalyst-app@latest
 
    **Catalyst:**
    ```text
-   config/      # Configuration keys
-   src/         # Application source code
-     components/
-     routes/
-     services/
-     utils/
-   client/      # Client app entry point
-   server/      # API and middleware
-   build/       # Bundled code
+   config/          # config.json (configuration keys)
+   src/
+     js/
+       containers/  # Page components, one folder per page (alias @containers)
+       routes/      # Route definitions (alias @routes)
+     static/css/    # Global styles (alias @css)
+   client/          # Client app entry point (client/index.js)
+   server/          # index.js (lifecycle hooks), server.js (middlewares), document.js (HTML shell)
+   api.js           # Fetch helper (alias @api)
+   public/          # Static files
+   build/           # Bundled code
    ```
+
+   The starter defines only the `@api`, `@containers`, `@server`, `@config`, `@css` and `@routes` aliases (and `@store` in the Redux templates). Import shared components from other folders, such as `src/js/components/`, by relative path, or add your own alias to `_moduleAliases` in `package.json`.
 
    > For detailed information about Catalyst's folder structure, see: [Folder Structure Guide](/content/Guides%20and%20Tutorials/First%20Catalyst%20App/folder-structure)
 
-2. Move your existing components from various locations to `src/components/`.
+2. Move your page components to `src/js/containers/` and shared components to a folder such as `src/js/components/`.
 
-3. Relocate any utility functions to `src/utils/`.
+3. Relocate any utility functions to a folder such as `src/js/utils/`.
 
 ## Step 3: [Routing](/content/03-Routing/01-Defining-Routes.md)
 1. Replace Next.js file-based routing with Catalyst's route configuration.
 
-2. Open src/routes/index.ts.
+2. Open `src/js/routes/index.js`.
 
-3. Define your routes using the ```react-router-v6 ``` style:
-    ```javascript
+3. Define your routes using the `react-router` path style. Load each page with `split()`: Catalyst runs a page's `serverFetcher` and `clientFetcher` only when the route component comes from `split()`, so a page imported directly renders without its data.
+    ```javascript title="src/js/routes/index.js"
+    import { split } from "catalyst-core"
+
+    const HomePage = split(() => import("@containers/Home/Home"))
+    const CartComponent = split(() => import("@containers/Cart/Cart"))
+    const CartChild = split(() => import("@containers/Cart/CartChild"))
+    const Prescription = split(() => import("@containers/Cart/Prescription"))
+    const HealthProducts = split(() => import("@containers/HealthProducts/HealthProducts"))
+
     const routes = [
     {
         path: "/",
-        index: true,
+        end: true,
         component: HomePage,
     },
     {
@@ -78,8 +90,10 @@ npx create-catalyst-app@latest
         component: HealthProducts,
     },
     ]
+
+    export default routes
     ```
-4. Update dynamic routes to use react-router-v6 syntax:
+4. Update dynamic routes to use react-router syntax:
    - `[id].js` → `path: "/products/:id"`
    - `[...slug].js` → `path: "/products/*"`
 
@@ -88,7 +102,7 @@ npx create-catalyst-app@latest
 
 2. Ensure all other components are in `src/components/`.
 
-3. Move your API routes from `pages/api/` to the `server/` directory in Catalyst.
+3. Move your API routes from `pages/api/` to Express handlers registered in `addMiddlewares` in `server/server.js` (see Step 7).
 
 ## Step 5: Next.js App Router to Catalyst Migration
 
@@ -130,7 +144,8 @@ export default ProductsPage;
 
 **Catalyst Implementation:**
 ```javascript
-// pages/Products.jsx
+// src/js/containers/Products/Products.js
+// Route it with split(() => import("@containers/Products/Products")) so the fetchers run.
 import { useCurrentRouteData } from "catalyst-core";
 
 const ProductsPage = () => {
@@ -206,7 +221,8 @@ export const getServerSideProps = async (context) => {
 
 **Catalyst Implementation:**
 ```javascript
-// src/components/UserProfile.js
+// src/js/containers/UserProfile/UserProfile.js
+// Route: { path: "/user/:id", component: split(() => import("@containers/UserProfile/UserProfile")) }
 import { useCurrentRouteData } from 'catalyst-core'
 
 const UserProfile = () => {
@@ -233,12 +249,21 @@ export default UserProfile
 1. In Next.js, you used middleware.ts (or .js) in the project root.
 2. Catalyst offers a flexible approach to defining server-side code, granting you greater control and customization over server operations.
 
-```javascript
-// server/index.js
+Register Express middleware in `addMiddlewares`, exported from `server/server.js`. Catalyst reads it only from that file.
+
+```javascript title="server/server.js"
 export function addMiddlewares(app) {
-    app.use()
+    app.use("/account", (req, res, next) => {
+        if (!req.cookies.session) return res.redirect("/login")
+        next()
+    })
+
+    // A former pages/api route
+    app.get("/api/hello", (req, res) => res.json({ message: "hello" }))
 }
 ```
+
+Keep the starter's existing static-file code in `addMiddlewares` when you add your own. Cookies are already parsed by Catalyst, so `req.cookies` is available.
 
 
 ## Step 8: [State Management](/content/09-Core%20Concepts/02-State-Management.md)
@@ -276,16 +301,22 @@ When you create a new Catalyst application using `create-catalyst-app`, the foll
 - **Server-side store integration** with access to the store during SSR via fetchers
 - **Initial state hydration** from server to client automatically managed
 ```javascript
-// src/js/store/index.js
-import { createStore } from 'redux'
-import homeReducer from '@reducers/homeReducer.js'
+// src/js/store/index.js (shape of the starter's file)
+import { configureStore as createStore } from "@reduxjs/toolkit"
+import { combineReducers } from "redux"
+import { shellReducer } from "@containers/App/reducer.js"
 
-export default function configureStore(initialState, request) {
-  // request object available when store is initialized on server
-  const store = createStore(homeReducer, initialState)
-  return store
+const configureStore = (initialState) => {
+  return createStore({
+    reducer: combineReducers({ shellReducer }),
+    preloadedState: initialState,
+  })
 }
+
+export default configureStore
 ```
+
+There is no `@reducers` alias. Import reducers by relative path or through `@containers`, as the starter does.
 
 ### Key Migration Steps:
 
@@ -297,6 +328,7 @@ export default function configureStore(initialState, request) {
      return store.dispatch(getHomePageData())
    }
    ```
+   Only `serverFetcher` receives the store. In the browser, `catalyst-core/router/ClientRouter` does not pass the store on, so `clientFetcher` gets `{ store: undefined }`. In a client component, use `useDispatch()` from `react-redux` instead.
 
 4. **If using other state management solutions**: Implement at the root of your Catalyst application and update components accordingly.
 ## Step 9: [Styling](/content/05-Styling.md)
@@ -527,7 +559,13 @@ const App = () => {
         </div>
     )
 }
+
+App.serverSideFunction = () => new Promise((resolve) => resolve())
+
+export default App
 ```
+
+Keep `App.serverSideFunction`: the server calls it on every request before it runs the page's `serverFetcher`. Pages render through `<Outlet />`; the App component receives no `children`.
 
 > For layout examples, see: [Pet Adoption App Layout Guide](/content/Guides%20and%20Tutorials/Building%20Pet%20Adoption%20App/layout-setup)
 
@@ -554,7 +592,7 @@ export default function UserProfile({ user }) {
 
 **Catalyst Implementation:**
 ```javascript
-// src/components/UserProfile/UserProfile.js
+// src/js/containers/UserProfile/UserProfile.js
 const UserProfile = () => {
   return <div>User Profile</div>
 }
@@ -564,7 +602,11 @@ UserProfile.setMetaData = () => {
     <title key="title">Profile</title>,
   ]
 }
+
+export default UserProfile
 ```
+
+The argument `setMetaData` receives is the route-data map for the request, keyed by path and query, not the page's fetched value; see the metadata page linked below before reading data in it.
 
 > For detailed metadata management, see: [Dynamic Metadata Documentation](/content/14-Best%20Practices/01-Dynamic-Metadata.md)
 

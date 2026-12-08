@@ -18,7 +18,7 @@ Add `clientFetcher` to enable smooth client-side navigation.
 - `serverFetcher` runs during SSR (first page load, hard refresh)
 - `clientFetcher` runs during client-side navigation (clicking links)
 
-Without `clientFetcher`, navigation triggers a full page reload to run `serverFetcher`.
+Without `clientFetcher`, client-side navigation does not reload the page, so `serverFetcher` never runs and the page gets no data.
 
 ---
 
@@ -93,7 +93,7 @@ Home.clientFetcher = async () => {
 
 ## Test Navigation
 
-Click on breed cards and use the back link. Navigation is now smooth without full page reloads.
+Click on breed cards and use the back link. The detail page now loads its images during client-side navigation, still without a page reload.
 
 ---
 
@@ -105,5 +105,7 @@ Click on breed cards and use the back link. Navigation is now smooth without ful
 | Page refresh | `serverFetcher` |
 | Click `<Link>` | `clientFetcher` |
 | `useNavigate()` | `clientFetcher` |
+
+Fetched data is cached in the browser per URL (path plus query string). `clientFetcher` runs the first time navigation reaches a URL whose data is not loaded yet. Going back to a page you already visited, or to the page the server rendered, reuses its data instead of fetching again. Call `refetch()` from `useCurrentRouteData()` when you need fresh data.
 
 Next, we'll add styling to make the app look better.

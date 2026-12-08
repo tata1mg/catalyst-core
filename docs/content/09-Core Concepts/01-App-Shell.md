@@ -11,7 +11,7 @@ id: ssr-flow
 Catalyst follows a predictable server-rendered flow: match the route, resolve route data, stream HTML, and then hydrate the same tree on the client. Understanding this lifecycle makes routing, data loading, and metadata behavior much easier to reason about.
 
 ```text
-Request -> Route Match -> serverFetcher -> HTML Render -> Response
+Request -> Route Match -> App.serverSideFunction -> serverFetcher -> HTML Render -> Response
                                                |
                                                v
                                      Client Hydration -> Navigation -> clientFetcher
@@ -21,11 +21,11 @@ Request -> Route Match -> serverFetcher -> HTML Render -> Response
 
 1. The Node server receives the request.
 2. Catalyst matches the URL against the route definitions.
-3. Route-level data is prepared for SSR.
+3. `App.serverSideFunction` runs, then the `serverFetcher` of each matched route prepares route data for SSR.
 4. React renders the app shell and matched route on the server.
 5. HTML is streamed to the browser.
 6. The client hydrates the same tree and takes over navigation.
-7. Later route transitions fetch route data client-side without a full reload.
+7. Later route transitions run `clientFetcher` without a full reload, for each path and query string that has no stored data yet.
 
 ## Role Of The App Shell
 
@@ -42,7 +42,7 @@ Because the shell stays mounted across route transitions, only the route content
 
 - `serverFetcher` prepares the initial route payload during SSR.
 - `RouterDataProvider` carries that route data into hydration.
-- `clientFetcher` runs on later client-side transitions and manual refresh flows.
+- `clientFetcher` runs on later client-side transitions to a path and query string that has not been fetched yet, and when the page calls `refetch()`. Data already fetched for a URL is reused when the user returns to it.
 - `useCurrentRouteData` reads the current route state from that provider context.
 
 ## What This Means For Teams

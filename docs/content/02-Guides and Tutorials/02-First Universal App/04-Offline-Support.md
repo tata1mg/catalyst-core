@@ -23,6 +23,7 @@ description: "Show an offline fallback page in your Catalyst universal app, retr
 
 ## Hook for live status: `useNetworkStatus()`
 - Purpose: simple React hook that reports connectivity from the native bridge: `{ online: boolean, type: 'wifi'|'cellular'|...|null, error }`.
+- Setup: none. The hook connects to the native bridge itself; calling `WebBridge.init()` is optional. In a browser it falls back to `navigator.onLine` and the `online` and `offline` events, and `type` is `null`.
 - Why use it: drive in-app banners, pause/resume live data, or disable actions while offline—while native still owns the full-screen offline fallback.
 - Example:
   ```jsx

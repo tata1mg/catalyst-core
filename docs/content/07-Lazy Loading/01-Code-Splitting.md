@@ -52,8 +52,10 @@ window.addEventListener("load", () => {
 | --- | --- | --- |
 | `options.ssr` | boolean | Render on the server. Defaults to `true`. Always rendered on the server for known search-engine bots. |
 | `options.fallback` | ReactNode | Content rendered while the split module loads. |
-| `rootOptions` (3rd argument) | object | `IntersectionObserver` options for visibility-based loading of client-only (`ssr: false`) components. |
+| `rootOptions` (3rd argument) | object | `IntersectionObserver` options for visibility-based loading of client-only (`ssr: false`) components. Without it, a component starts loading when it comes within 75% of the viewport height below the fold. |
 | `cacheKey` (4th argument) | string | Optional key used for SSR asset tracking. |
+
+With `ssr: false`, the fallback is wrapped in a `<div>` on the server and in the browser until the component loads, so style the fallback with that wrapper in mind.
 
 `onVisible` is not an option. It is a prop you pass to the rendered split component, and it is called when the component becomes visible:
 

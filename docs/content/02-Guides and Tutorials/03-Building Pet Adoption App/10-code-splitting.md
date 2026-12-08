@@ -56,7 +56,7 @@ export default routes;
 | Option | Description |
 |--------|-------------|
 | `ssr: true` | Component renders on server and client |
-| `ssr: false` | Component renders only on client |
+| `ssr: false` | Component renders only on client, once it is near the viewport. Search engine crawlers still get it server-rendered |
 | `fallback` | Loading placeholder while component loads |
 
 ---

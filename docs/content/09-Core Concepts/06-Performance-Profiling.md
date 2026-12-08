@@ -22,20 +22,14 @@ Add `profiler.enabled` under `WEBVIEW_CONFIG`:
   "WEBVIEW_CONFIG": {
     "profiler": {
       "enabled": true
-    },
-    "android": {
-      "buildType": "debug"
-    },
-    "ios": {
-      "buildType": "Debug"
     }
   }
 }
 ```
 
-Rebuild the native app after changing this value. The profiler is hard-disabled in Android release builds and iOS non-debug builds, even if the config value is `true`.
+Rebuild the native app after changing this value. `buildApp:android` and `buildApp:ios` make debug builds unless you pass `--release`. The profiler is hard-disabled in release builds, even if the config value is `true`.
 
-Initialize the native bridge in the Catalyst app before using the profiler API:
+The profiler starts when the web half of the native bridge attaches. Importing any hook from `catalyst-core/hooks` attaches it. An app that uses no hooks can attach it from `client/index.js`:
 
 ```js
 import WebBridge from "catalyst-core/WebBridge"
@@ -43,7 +37,7 @@ import WebBridge from "catalyst-core/WebBridge"
 WebBridge.init()
 ```
 
-The profiler is exposed as `window.CatalystPerf` after the bridge initializes.
+The profiler is exposed as `window.CatalystPerf` after the bridge attaches.
 
 ## Android: Chrome DevTools
 

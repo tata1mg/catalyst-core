@@ -13,7 +13,7 @@ Catalyst data fetching is route-driven. Treat `serverFetcher`, `clientFetcher`, 
 ## Default Pattern
 
 - Use `serverFetcher` for the first render and SSR response.
-- Use `clientFetcher` for client-side transitions and manual re-fetch flows.
+- Use `clientFetcher` for client-side transitions and manual re-fetch flows. It runs the first time the browser reaches a path and query string, including when only the query string changes. After that the result is cached for that path and query, unless the route or `RouterDataProvider` sets `disableCaching`.
 - Read the result through `useCurrentRouteData`.
 
 ```javascript
@@ -26,10 +26,15 @@ ProductPage.serverFetcher = async ({ params }, { store }) => {
   return fetchProduct(params.id);
 };
 
-ProductPage.clientFetcher = async ({ params }, { store }, customArgs) => {
+// customArgs is set only when the page calls refetch(customArgs)
+ProductPage.clientFetcher = async ({ params }, fetcherArgs, customArgs = {}) => {
   return fetchProduct(params.id, customArgs);
 };
+
+export default ProductPage;
 ```
+
+Register the page with `split()` in `src/js/routes/index.js`, for example `component: split(() => import("@containers/Product/Product"))`. Catalyst runs the fetchers only for a route component loaded that way. A page imported directly renders with no data and no error.
 
 ## Why This Pattern Wins
 
@@ -48,13 +53,14 @@ ProductPage.clientFetcher = async ({ params }, { store }, customArgs) => {
 ## Practical Guidance
 
 - Keep the initial route payload in `serverFetcher` whenever SEO, first paint, or route completeness matters.
-- Use `refetch(customArgs)` for user-driven updates such as paging or filters when the route stays mounted.
+- Keep filters and paging that should be shareable in the URL query string. Navigating to the new query (with `Link` or `setSearchParams`) runs `clientFetcher` for it.
+- Use `refetch(customArgs)` to reload the current route's data, for example after a mutation, or to pass extra arguments as the third fetcher argument.
 - Clear route data only when the lifecycle really requires it.
-- Pass shared dependencies like a Redux store through `fetcherArgs` instead of importing global mutable state directly.
+- Pass shared dependencies like a Redux store through `fetcherArgs` instead of importing global mutable state directly. Today only `serverFetcher` receives the store: in the browser, `catalyst-core/router/ClientRouter` does not pass it on, so `clientFetcher` gets `{ store: undefined }` even in the Redux templates. Guard for it, or dispatch from the component with `useDispatch()`.
 
 ## Universal App Consideration
 
-On native builds, request transport can vary between localhost server, native bridge, and fallback routing. Keep your API hosts aligned with `WEBVIEW_CONFIG.accessControl.allowedUrls` so route data can take the fast path when available.
+On native builds, request transport can vary between localhost server, native bridge, and fallback routing. When `WEBVIEW_CONFIG.accessControl.enabled` is `true`, the Android app blocks every request whose URL does not match `allowedUrls`, so list your API hosts there, or `clientFetcher` calls fail inside the app.
 
 ## Related Docs
 

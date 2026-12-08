@@ -10,7 +10,7 @@ id: RunUniversalApp
 
 ## Prerequisites
 
-- Node.js and npm
+- Node.js 22.12 or later, and npm
 - For iOS: macOS with Xcode installed (it never needs to be opened)
 - For Android: nothing else; Android Studio is optional
 
@@ -183,7 +183,7 @@ xcrun devicectl list devices
 ## Important notes
 
 - Some corporate networks block the ports an iPhone needs to reach the dev server; use the simulator or a USB Android phone there
-- Ensure `WEBVIEW_CONFIG.accessControl.allowedUrls` includes every required API or asset domain when access control is enabled
+- Ensure `WEBVIEW_CONFIG.accessControl.allowedUrls` includes every required API or asset domain when access control is enabled. For a release it must also include the app's own `url`, for example `https://shop.acme.com/*`; only debug builds add the dev server for you. See [Whitelisting](/content/Guides%20and%20Tutorials/First%20Universal%20App/universal-app-configuration#whitelisting) for the pattern rules
 - The debug Android app id ends in `.debug`, so a debug and a store build can be installed side by side
 
 For more answers, see the [FAQs](/content/faqs).

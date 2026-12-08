@@ -39,9 +39,9 @@ All variables in `config.json` are available on the server through `process.env.
 | `PUBLIC_STATIC_ASSET_URL` | `"http://localhost:3005"` | Base URL for assets (use CDN URL in production) |
 | `NODE_ENV` | set by the CLI | `development` for `catalyst start`, `production` for `catalyst serve`. Not set in `config.json` |
 | `API_URL` | `""` | Base URL for API requests |
-| `ENABLE_DEBUG_LOGS` | `true` | Enable debug-level logging |
-| `ENABLE_CONSOLE_LOGGING` | `true` | Enable console output |
 | `CLIENT_ENV_VARIABLES` | `[]` | Variables to expose to client |
+
+`NODE_SERVER_HOSTNAME`, `NODE_SERVER_PORT`, `BUILD_OUTPUT_PATH`, `PUBLIC_STATIC_ASSET_PATH`, `PUBLIC_STATIC_ASSET_URL` and `CLIENT_ENV_VARIABLES` are required; `npm run start`, `build` and `serve` stop with an error if one is missing. Logging is not set in `config.json`: configure it with `configureLogger()` from `catalyst-core/logger` (see [Logging](/content/Guides%20and%20Tutorials/logging)).
 
 ---
 
@@ -64,8 +64,10 @@ By default, variables are server-only. To expose a variable to client-side code,
 // Client-side usage
 const apiUrl = process.env.API_URL;       // "https://api.example.com"
 const analyticsId = process.env.ANALYTICS_ID; // "UA-123456"
-const secret = process.env.SECRET_KEY;    // undefined (not exposed)
+const secret = process.env.SECRET_KEY;    // not exposed: never inlined into the browser bundle
 ```
+
+Client values are inlined at build time by replacing the literal text `process.env.KEY`. Destructuring `process.env` or reading `process.env[key]` does not work in the browser, and a changed value needs a rebuild or a dev server restart.
 
 > **Security Warning:** Variables in `CLIENT_ENV_VARIABLES` are visible in the browser. Never expose secrets, API keys with write access, or database credentials.
 
@@ -114,17 +116,17 @@ Configure a custom splashscreen for your universal app.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `duration` | number | none | Display time in milliseconds. When omitted, iOS dismisses the splash once the page loads |
+| `duration` | number | none (`1000` on Android) | Display time in milliseconds. When omitted, iOS dismisses the splash once the page loads |
 | `minDuration` | number | `0` | Minimum time in milliseconds the HTML splash stays on screen |
 | `backgroundColor` | string | `"#ffffff"` | Background color (hex) |
 | `imageWidth` | number | `120` | Image width in dp/px |
 | `imageHeight` | number | `120` | Image height in dp/px |
-| `cornerRadius` | number | `20` | Corner radius (0 for square) |
+| `cornerRadius` | number | `20` | Corner radius. `0` gives square corners on Android; iOS currently treats `0` as `20` |
 
 #### Custom Splash Screen Images
 
-**Android**: Place image at `public/android/splashscreen.{png|jpg|webp}`
-- Supported formats: PNG, JPG, WebP
+**Android**: Place image at `public/android/splashscreen.{png|jpg|jpeg|gif|bmp|webp}`
+- Supported formats: PNG, JPG/JPEG, GIF, BMP, WebP
 - Fallback: App launcher icon
 
 **iOS**: Place image at `public/ios/splashscreen.{png|jpg|jpeg}`
@@ -144,14 +146,16 @@ Control network access and navigation in universal apps through URL whitelisting
     "accessControl": {
       "enabled": true,
       "allowedUrls": [
+        "https://www.myapp.com",
         "https://api.example.com/*",
-        "*.example.com",
         "https://cdn.example.com/assets/*"
       ]
     }
   }
 }
 ```
+
+A debug build that loads the dev server adds the dev server's address to `allowedUrls` for you. A release build adds nothing, so list the app's own `WEBVIEW_CONFIG.url` (here `https://www.myapp.com`); otherwise the app cannot load its own pages.
 
 #### Access Control Options
 
@@ -167,35 +171,16 @@ Control network access and navigation in universal apps through URL whitelisting
 
 #### URL Patterns
 
-**Exact Match:**
-```json
-{
-  "allowedUrls": [
-    "https://api.example.com/users",
-    "https://cdn.example.com/logo.png"
-  ]
-}
-```
+Before matching, the query string and hash are removed from the URL and case is ignored. A URL is allowed if it matches any pattern; order does not matter. A `*` only has a meaning at the start or end of a pattern:
 
-**Wildcard Match:**
-```json
-{
-  "allowedUrls": [
-    "https://api.example.com/*",
-    "https://*.example.com/api/*"
-  ]
-}
-```
+| Pattern | Matches when the URL | Example |
+|---------|----------------------|---------|
+| `text` (no `*`) | contains `text` | `"https://api.example.com/users"` |
+| `text*` | starts with `text` | `"https://api.example.com/*"` |
+| `*text` | ends with `text` | `"*.png"` |
+| `*text*` | contains `text` | `"*example.com*"` |
 
-**Subdomain Match:**
-```json
-{
-  "allowedUrls": [
-    "*.example.com",
-    "*.cdn.example.com"
-  ]
-}
-```
+A `*` in the middle of a pattern is a literal character, so `"https://*.example.com/api/*"` matches nothing. A leading `*` is checked against the end of the full URL, path included: `"*.example.com"` blocks `https://api.example.com/v1/users`. To allow every subdomain, use a contains pattern such as `".example.com/"`.
 
 ---
 

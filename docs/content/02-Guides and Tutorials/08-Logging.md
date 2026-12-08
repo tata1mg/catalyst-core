@@ -68,10 +68,12 @@ Configure logging in `config/config.json`:
 | Key | Default | Description |
 |-----|---------|-------------|
 | `ENABLE_DEBUG_LOGS` | `true` | Enable debug-level logging |
-| `ENABLE_CONSOLE_LOGGING` | `true` | Output logs to console |
+| `ENABLE_CONSOLE_LOGGING` | `true` | Also write each log as a JSON line to the console |
 | `ENABLE_FILE_LOGGING` | `true` | Write logs to files |
 
-The defaults are what `configureLogger()` uses when an option is not set, so set a key to `false` to turn it off.
+The defaults are what `configureLogger()` uses when an option is not set, so set a key to `false` to turn it off. Catalyst does not read these keys itself; they take effect only because the example above passes them to `configureLogger()`.
+
+`ENABLE_CONSOLE_LOGGING` does not silence the console. Every `info` and `error` call (and `debug`, when debug logs are on) always prints a coloured `INFO:`, `ERROR:` or `DEBUG:` line. With `ENABLE_CONSOLE_LOGGING` on, the same entry is printed a second time as a JSON line, so set it to `false` if you only want the coloured line.
 
 ```json title="config/config.json"
 {

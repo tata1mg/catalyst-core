@@ -15,9 +15,18 @@ Catalyst renders pages through SSR, so metadata should be treated as part of the
 Define metadata on the route component with `setMetaData` so search engines receive the correct tags in the initial HTML.
 > **Warning:** `setMetaData` must return an array, not an object. If you return an object, it breaks silently in the background without throwing any error, but your titles and meta tags won't show up.
 
-`setMetaData` does not receive the fetcher result directly. It receives the same keyed map that `useRouterData()` returns: one entry per matched route, keyed by pathname plus query string (for example `"/product/42"` or `"/search?q=shoes"`; a route with `children` is keyed `"index/..."`). Each entry has `data`, `error`, `isFetching` and `isFetched`. Pick the entry you need and read `data` from it:
+`setMetaData` does not receive the fetcher result directly, and it is not told the current path. It receives the same keyed map that `useRouterData()` returns: one entry per route, keyed by pathname plus query string (for example `"/product/42"` or `"/search?q=shoes"`). The query part is HTML-escaped, so `&` appears as `&amp;`, and a route with `children` is keyed `"index/..."`. Each entry has `data`, `error`, `isFetching` and `isFetched`. On the server the map holds only the routes matched by the current request. In the browser it also keeps the pages visited earlier in the session, plus a `refetch` function, so look up the current URL's key there:
 
 ```jsx title="src/js/containers/Home/Home.js"
+// The entry for the URL being rendered.
+const currentEntry = (routeData) => {
+  if (typeof window !== "undefined") {
+    const key = window.location.pathname + window.location.search.replace(/&/g, "&amp;");
+    return routeData?.[key];
+  }
+  return Object.values(routeData || {}).find((entry) => entry?.data);
+};
+
 function HomePage() {
   return <div>Homepage</div>;
 }
@@ -27,9 +36,10 @@ HomePage.serverFetcher = async () => {
   return response.json(); // { title, description }
 };
 
+HomePage.clientFetcher = HomePage.serverFetcher;
+
 HomePage.setMetaData = (routeData) => {
-  // routeData is keyed by route, so look the entry up instead of reading routeData.title
-  const page = Object.values(routeData || {}).find((entry) => entry?.data)?.data;
+  const page = currentEntry(routeData)?.data;
   return [
     <title key="title">{page?.title || "Home"}</title>,
     <meta
@@ -43,7 +53,7 @@ HomePage.setMetaData = (routeData) => {
 export default HomePage;
 ```
 
-For a route with a known path you can read the entry directly, for example `routeData?.["/"]?.data`. The route must be registered with `split()` for `setMetaData` to be picked up.
+For a page whose route has `children`, prefix the browser key with `"index"`. For a route with a fixed path and no query you can read the entry directly, for example `routeData?.["/"]?.data`. Register the page with `split()` in `src/js/routes/index.js`, or its fetchers never run and the map has no data for it.
 
 `<MetaTag />` renders the returned tags, and it must be placed inside `RouterDataProvider` (the scaffold already does this in `src/js/routes/utils.js`):
 
@@ -77,7 +87,6 @@ For a route with a known path you can read the entry directly, for example `rout
 - omitting social tags on pages that are frequently shared externally
 - returning an object instead of an array
 - returning a single JSX element without wrapping it in an array
-- forgetting the key prop on elements
 
 ## Related Docs
 
