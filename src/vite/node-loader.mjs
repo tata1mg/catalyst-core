@@ -4,11 +4,12 @@ import { readFileSync, existsSync, statSync } from "fs"
 import { createRequire } from "module"
 import { transformSync } from "esbuild"
 import { getModuleAliases } from "./moduleAliases.js"
-import { isVite8 } from "./toolchain.js"
 
-// Vite 8 is opt-in (see toolchain.js). In that mode the loader transforms with
-// Oxc from the Vite 8 toolchain; otherwise with esbuild, as it always has.
-const useOxc = isVite8()
+// The loader transforms with esbuild on both toolchains. esbuild is always
+// installed (catalyst-core's own vite@6 dependency brings it), and Oxc's
+// parse gave no scope information: `const module = {}` read as CommonJS and
+// the shim then redeclared `module`, and very deep expressions crashed the
+// process (#654, #665).
 
 // The folder the CLI pinned `vite` to for this process, if any. Every import
 // of `vite` or `@vitejs/plugin-react` resolves from there -- including the
@@ -18,18 +19,6 @@ const toolchainParentURL = process.env.CATALYST_VITE_FROM
     ? pathToFileURL(join(process.env.CATALYST_VITE_FROM, "noop.js")).href
     : null
 const TOOLCHAIN_SPECIFIER = /^(?:vite|@vitejs\/plugin-react)(?:\/|$)/
-
-// Vite 8's own parseSync/transformWithOxc, loaded on first use. The loader's
-// own imports do not pass through its resolve hook, so this resolves from
-// the pinned folder explicitly.
-let vite8Api = null
-async function loadVite8Api() {
-    if (!vite8Api) {
-        const entry = createRequire(join(process.env.CATALYST_VITE_FROM, "noop.js")).resolve("vite")
-        vite8Api = await import(pathToFileURL(entry).href)
-    }
-    return vite8Api
-}
 
 // Cache for loaded aliases
 let aliasCache = null
@@ -326,67 +315,23 @@ const REQUIRE_CALL_PATTERN = /\brequire\s*\(/
  *
  * esbuild parses properly and lowers CJS itself, so a file it wraps in its
  * __commonJS helper had no ESM syntax of its own — that is the CJS signal.
- *
- * Vite 8 (opt-in, `oxc` passed): the same rule read from Oxc's parse -- the
- * file has no ESM syntax of its own, and its code (not its comments or
- * strings) reads `module` or `exports` as a free identifier.
  */
-function isCjsSource(source, filePath, oxc) {
-    if (!oxc) {
-        try {
-            const { code } = transformSync(source, {
-                loader: "jsx",
-                format: "esm",
-                sourcefile: filePath,
-                target: "node20",
-            })
-            return /\bvar __commonJS =/.test(code)
-        } catch {
-            return false
-        }
-    }
+function isCjsSource(source, filePath) {
     try {
-        const { program, module, errors } = oxc.parseSync(filePath, source, { lang: "jsx" })
-        if (errors.length || module.hasModuleSyntax) return false
-        return readsCjsGlobal(program, null, null)
+        const { code } = transformSync(source, {
+            loader: "jsx",
+            format: "esm",
+            sourcefile: filePath,
+            target: "node20",
+        })
+        return /\bvar __commonJS =/.test(code)
     } catch {
         return false
     }
 }
 
-const CJS_GLOBALS = new Set(["module", "exports"])
-
-// `foo.module` and `{ exports: 1 }` name a property, not the CJS global.
-function readsCjsGlobal(node, parent, key) {
-    if (!node || typeof node !== "object") return false
-    if (Array.isArray(node)) return node.some((child) => readsCjsGlobal(child, parent, key))
-    if (node.type === "Identifier" && CJS_GLOBALS.has(node.name)) {
-        const isPropertyName =
-            parent &&
-            !parent.computed &&
-            ((parent.type === "MemberExpression" && key === "property") ||
-                (parent.type === "Property" && key === "key"))
-        if (!isPropertyName) return true
-    }
-    for (const childKey in node) {
-        if (childKey === "type") continue
-        const child = node[childKey]
-        if (child && typeof child === "object" && readsCjsGlobal(child, node, childKey)) return true
-    }
-    return false
-}
-
-// JSX (classic React.createElement calls) to ESM Node can run: esbuild by
-// default, Oxc with the same output shape under Vite 8.
-async function toNodeEsm(code, filePath) {
-    if (useOxc) {
-        const { transformWithOxc } = await loadVite8Api()
-        return transformWithOxc(code, filePath, {
-            lang: "jsx",
-            jsx: { runtime: "classic" },
-            target: "node20",
-        })
-    }
+// JSX (classic React.createElement calls) to ESM Node can run.
+function toNodeEsm(code, filePath) {
     return transformSync(code, {
         loader: "jsx",
         format: "esm",
@@ -395,26 +340,56 @@ async function toNodeEsm(code, filePath) {
     })
 }
 
-// Shim __dirname and __filename for ESM app files (these globals only exist in CJS)
-const createDirnameShim = (source) => {
-    const hasFilename = /\b(?:const|let|var)\s+__filename\b/.test(source)
-    const hasDirname = /\b(?:const|let|var)\s+__dirname\b/.test(source)
+// The shim names a file declares itself at its top level, by any kind of
+// declaration: var/let/const (also later in a list or destructured), function,
+// class or import. esbuild reports each one as a clash with a trial `let`. A
+// name used only in a nested scope, a parameter, a string or a comment does
+// not clash, so that file still gets the shim. Source regexes got both wrong:
+// they missed `function __dirname` or `const { __dirname }` (the shim then
+// redeclared it and the module failed) and matched `f(a, __dirname = 1)`.
+function ownTopLevelNames(source, filePath, names) {
+    const candidates = names.filter((name) => source.includes(name))
+    if (!candidates.length) return new Set()
+    try {
+        transformSync(`${candidates.map((name) => `let ${name};`).join("\n")}\n${source}`, {
+            loader: "jsx",
+            format: "esm",
+            sourcefile: filePath,
+            target: "node20",
+        })
+        return new Set()
+    } catch (error) {
+        const texts = (error.errors || []).map((message) => message.text)
+        return new Set(
+            candidates.filter((name) => texts.includes(`The symbol "${name}" has already been declared`))
+        )
+    }
+}
+
+// Shim __dirname and __filename for ESM app files (these globals only exist in CJS).
+// The shim uses `var`, so if esbuild cannot parse the file at all (the loader
+// then hands Node the untransformed source) a `var` of the file's own still
+// redeclares it instead of failing the module.
+const createDirnameShim = (own) => {
+    const hasFilename = own.has("__filename")
+    const hasDirname = own.has("__dirname")
     if (hasFilename && hasDirname) return ""
 
+    // __dirname reads import.meta.url, not __filename: that may be the file's own.
     return [
-        !hasFilename && `import { fileURLToPath as __node_loader_fileURLToPath } from "url";`,
+        `import { fileURLToPath as __node_loader_fileURLToPath } from "url";`,
         !hasDirname && `import { dirname as __node_loader_dirname } from "path";`,
-        !hasFilename && `const __filename = __node_loader_fileURLToPath(import.meta.url);`,
-        !hasDirname && `const __dirname = __node_loader_dirname(__filename);`,
+        !hasFilename && `var __filename = __node_loader_fileURLToPath(import.meta.url);`,
+        !hasDirname && `var __dirname = __node_loader_dirname(__node_loader_fileURLToPath(import.meta.url));`,
     ]
         .filter(Boolean)
         .join("\n")
 }
 
 // Shim require for ESM app files that still import legacy CJS dependencies.
-const createRequireShim = (source) => {
+const createRequireShim = (source, own) => {
     if (!REQUIRE_CALL_PATTERN.test(source)) return ""
-    if (/\b(?:const|let|var)\s+require\b/.test(source) || /\bfunction\s+require\b/.test(source)) return ""
+    if (own.has("require")) return ""
 
     return [
         `import { createRequire as __node_loader_createRequire } from "module";`,
@@ -475,15 +450,16 @@ export async function load(url, context, defaultLoad) {
     // For non-node_modules .js/.js files, read source to detect CJS or JSX
     if (!isNodeModule) {
         const source = readFileSync(filePath, "utf8")
+        const own = ownTopLevelNames(source, filePath, ["__filename", "__dirname", "require"])
 
         // If source uses CJS module.exports/exports, wrap it in an ESM shim.
         // We can't use createRequire here because the file lives in a "type":"module"
         // package — Node's CJS require refuses to load it. Instead, we wrap the
         // source inline so that `module.exports` becomes the default export.
-        if (isCjsSource(source, filePath, useOxc ? await loadVite8Api() : null)) {
+        if (isCjsSource(source, filePath)) {
             const shimmed = [
-                createRequireShim(source),
-                createDirnameShim(source),
+                createRequireShim(source, own),
+                createDirnameShim(own),
                 `var module = { exports: {} };`,
                 `var exports = module.exports;`,
                 source,
@@ -502,7 +478,7 @@ export async function load(url, context, defaultLoad) {
 
         // ESM app files: prepend __dirname/__filename shim + JSX transform
         {
-            const transformed = `${createRequireShim(source)}\n${createDirnameShim(source)}\n${source}`
+            const transformed = `${createRequireShim(source, own)}\n${createDirnameShim(own)}\n${source}`
             try {
                 const result = await toNodeEsm(transformed, filePath)
                 return {

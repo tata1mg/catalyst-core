@@ -519,6 +519,10 @@ export const sharedViteConfig = {
     ],
     resolve: {
         alias: alias(),
+        // Vite 8 can resolve tsconfig `paths` itself, in build, dev
+        // and the offline-manifest server alike. `alias` above still wins
+        // when both map the same specifier. Vite 6 has no such option.
+        ...(isVite8() ? { tsconfigPaths: true } : {}),
         // Ensure only one copy of React-related packages is used (prevents
         // duplicate instances from hoisted/linked packages in monorepos).
         // NOTE: react-router deliberately excluded from dedupe. Consumer apps

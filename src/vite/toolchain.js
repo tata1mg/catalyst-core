@@ -26,12 +26,15 @@ export const TOOLCHAIN_ENV_KEYS = ["CATALYST_VITE", "CATALYST_VITE_FROM"]
 const catalystRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 
 /**
- * `--vite8` (or the CLI argument CATALYST_VITE=8) wins, then an inherited
- * CATALYST_VITE environment variable.
+ * `--vite8` wins, then a CATALYST_VITE=<n> CLI argument (the last one, so
+ * `CATALYST_VITE=6` on the command line overrides an exported CATALYST_VITE=8),
+ * then an inherited CATALYST_VITE environment variable.
  */
 export function resolveViteMajor(argv = process.argv, env = process.env) {
-    if (argv.includes("--vite8") || argv.includes("CATALYST_VITE=8")) return 8
-    return String(env.CATALYST_VITE) === "8" ? 8 : 6
+    if (argv.includes("--vite8")) return 8
+    const fromArgv = argv.findLast((arg) => String(arg).startsWith("CATALYST_VITE="))
+    const value = fromArgv === undefined ? env.CATALYST_VITE : fromArgv.slice("CATALYST_VITE=".length)
+    return String(value) === "8" ? 8 : 6
 }
 
 /** True inside a process the CLI started in Vite 8 mode (Vite configs, loader). */
@@ -62,11 +65,13 @@ function vite8Error(message) {
  * Environment for the child processes of a catalyst command.
  *
  * Vite 8: CATALYST_VITE=8 and CATALYST_VITE_FROM=<catalyst-core-vite8 folder>.
- * Vite 6: nothing, unless catalyst-core-vite8 is installed too -- then npm may
- * have hoisted its Vite 8 to where shared plugins (vite-plugin-svgr) resolve
- * `vite` from, so CATALYST_VITE_FROM pins them to catalyst-core's own Vite 6.
- * Without the opt-in package installed this returns {} and the children run
- * exactly as before.
+ * Vite 6: CATALYST_VITE and CATALYST_VITE_FROM set to "", so a value exported
+ * in the shell or passed as a CLI argument cannot leak into the children (a
+ * stale CATALYST_VITE_FROM would point the node loader at a missing or foreign
+ * Vite). The children treat "" exactly like an unset variable. If
+ * catalyst-core-vite8 is installed too, npm may have hoisted its Vite 8 to
+ * where shared plugins (vite-plugin-svgr) resolve `vite` from, so
+ * CATALYST_VITE_FROM pins them to catalyst-core's own Vite 6 instead.
  *
  * Throws (with code CATALYST_VITE8_MISSING) when Vite 8 is asked for but the
  * package is not installed, or does not resolve Vite 8.
@@ -86,13 +91,13 @@ export function viteToolchainEnv(major, appRoot, vite8Package = findVite8Package
         }
         return { CATALYST_VITE: "8", CATALYST_VITE_FROM: vite8Package }
     }
-    return vite8Package ? { CATALYST_VITE_FROM: catalystRoot } : {}
+    return { CATALYST_VITE: "", CATALYST_VITE_FROM: vite8Package ? catalystRoot : "" }
 }
 
 /**
  * The Vite toolchain for this command: Vite 6 by default, Vite 8 with
  * `--vite8`. Returns the major version and the env the command's children
- * need ({} for a default run without the opt-in package). Exits with a
+ * need (both keys blank for a default run without the opt-in package). Exits with a
  * diagnostic when Vite 8 is asked for but cannot run.
  *
  * Lives here, not in scripts/scriptUtils.js: server code imports scriptUtils,

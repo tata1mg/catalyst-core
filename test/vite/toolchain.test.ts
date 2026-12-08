@@ -34,6 +34,17 @@ describe("resolveViteMajor", () => {
     it("ignores any other value", () => {
         expect(resolveViteMajor(["node", "build.js", "--vite"], { CATALYST_VITE: "7" })).toBe(6)
     })
+
+    it("lets a CATALYST_VITE argument override an exported CATALYST_VITE, last one winning", () => {
+        expect(resolveViteMajor(["node", "build.js", "CATALYST_VITE=6"], { CATALYST_VITE: "8" })).toBe(6)
+        expect(resolveViteMajor(["node", "build.js", "CATALYST_VITE="], { CATALYST_VITE: "8" })).toBe(6)
+        expect(resolveViteMajor(["node", "build.js", "CATALYST_VITE=8", "CATALYST_VITE=6"], {})).toBe(6)
+        expect(resolveViteMajor(["node", "build.js", "CATALYST_VITE=6", "CATALYST_VITE=8"], {})).toBe(8)
+    })
+
+    it("keeps --vite8 ahead of any CATALYST_VITE argument", () => {
+        expect(resolveViteMajor(["node", "build.js", "--vite8", "CATALYST_VITE=6"], {})).toBe(8)
+    })
 })
 
 describe("isVite8", () => {
@@ -45,12 +56,21 @@ describe("isVite8", () => {
 })
 
 describe("viteToolchainEnv", () => {
-    it("adds nothing for a default run without the opt-in package", () => {
-        expect(viteToolchainEnv(6, "/app", null)).toEqual({})
+    it("blanks both keys for a default run without the opt-in package", () => {
+        // Overrides a stale CATALYST_VITE / CATALYST_VITE_FROM from the shell.
+        expect(viteToolchainEnv(6, "/app", null)).toEqual({ CATALYST_VITE: "", CATALYST_VITE_FROM: "" })
+    })
+
+    it("treats the blanked keys like unset ones in the children", () => {
+        const env = viteToolchainEnv(6, "/app", null)
+        expect(isVite8(env)).toBe(false)
+        expect(viteConfigLoaderOptions(env)).toEqual({})
+        expect(viteBinPath(env)).toBe(viteBinPath({}))
     })
 
     it("pins Vite 6 runs to catalyst-core's own Vite when the opt-in package is installed", () => {
         expect(viteToolchainEnv(6, "/app", "/app/node_modules/catalyst-core-vite8")).toEqual({
+            CATALYST_VITE: "",
             CATALYST_VITE_FROM: catalystRoot,
         })
     })
@@ -94,8 +114,15 @@ describe("resolveViteToolchainOrExit", () => {
         // In this monorepo catalyst-core-vite8 is installed next to catalyst-core.
         expect(resolveViteToolchainOrExit(["node", "build.js"], { PWD: catalystRoot })).toEqual({
             major: 6,
-            env: { CATALYST_VITE_FROM: catalystRoot },
+            env: { CATALYST_VITE: "", CATALYST_VITE_FROM: catalystRoot },
         })
+        // An argument overrides an exported CATALYST_VITE=8, and the children get Vite 6.
+        expect(
+            resolveViteToolchainOrExit(["node", "build.js", "CATALYST_VITE=6"], {
+                PWD: catalystRoot,
+                CATALYST_VITE: "8",
+            })
+        ).toEqual({ major: 6, env: { CATALYST_VITE: "", CATALYST_VITE_FROM: catalystRoot } })
         expect(resolveViteToolchainOrExit(["node", "build.js", "--vite8"], { PWD: catalystRoot })).toEqual({
             major: 8,
             env: { CATALYST_VITE: "8", CATALYST_VITE_FROM: vite8Dir },

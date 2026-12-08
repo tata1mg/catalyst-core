@@ -106,6 +106,13 @@ const createClientConfig = async () => {
 
         build: {
             target: "esnext",
+            // Vite 8 minifies CSS with Lightning CSS, using browser targets
+            // converted from cssTarget (which defaults to `target`). "esnext"
+            // converts to no targets, and with none Lightning CSS strips vendor
+            // prefixes, e.g. `-webkit-backdrop-filter` that Safari before 18
+            // needs. Vite's own Baseline Widely Available list keeps them.
+            // Vite 6's esbuild minifier leaves prefixes alone.
+            ...(vite8 ? { cssTarget: ["chrome111", "edge111", "firefox114", "safari16.4", "ios16.4"] } : {}),
             minify: vite8 ? "oxc" : "esbuild",
             sourcemap: false,
             manifest: true,
