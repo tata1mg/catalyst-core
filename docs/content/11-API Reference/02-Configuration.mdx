@@ -173,6 +173,14 @@ Set `WEBVIEW_CONFIG.location.enabled` to let web content use `navigator.geolocat
 
 When a page calls `navigator.geolocation`, Android asks for the runtime permission the first time and passes the result to the page. iOS shows its own prompt using `usageDescription`. With `enabled` off, location requests are denied.
 
+## Camera and microphone
+
+From 1.3.3, web content can record with `navigator.mediaDevices.getUserMedia` inside the universal app. Every app declares the camera and microphone permissions, so there is nothing to configure. Android asks for the runtime permissions the first time a page requests them and grants the request once the user allows every permission it needs. iOS shows its own prompt. The permissions appear in the store listing of every app, even one that never records. Recording needs a secure page (HTTPS or localhost). A debug build on a physical iPhone loads the dev server over plain http, where `navigator.mediaDevices` is undefined, so test recording on the simulator or in a build that loads an HTTPS URL.
+
+## File inputs
+
+From 1.3.3, `<input type="file">` works in web content with no setup and no permission. iOS shows its own menu of Photos, Camera and Files. Android opens the system file picker, filtered by the MIME types in `accept` (extensions such as `.pdf` are not filtered on), and honours `multiple`. The `capture` attribute is ignored on Android; use `useCamera` to take a photo.
+
 ## Validation Notes
 
 - Missing required top-level config keys cause startup failures.

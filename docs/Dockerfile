@@ -9,7 +9,7 @@ FROM --platform=$BUILDPLATFORM node:22.23.4-alpine AS build
 # libcrypto3/libssl3 (3.5.8-r0). This upgrade is here so a cached base layer
 # cannot pin us to the vulnerable 3.5.7-r0 — build with --pull as well. zlib
 # is upgraded for the same reason (a Medium fixed in the current alpine repo).
-RUN apk upgrade --no-cache libcrypto3 libssl3 zlib
+RUN apk upgrade --no-cache libcrypto3 libssl3 zlib busybox busybox-binsh ssl_client
 
 RUN apk add --no-cache \
     make \
@@ -35,17 +35,17 @@ RUN npm install -g npm@12.0.2
 # CVE that is not in docs/package-lock.json. Still unfixable upstream:
 # http-cache-semantics 4.2.0 (no patched release; not gated).
 # glob and minimatch cross a major here (npm 12.x pins ^13 / ^10; the fixes for
-# CVE-2026-118773 and CVE-2026-118764 are only in 14.0.2 / 11.0.1). npm ci,
+# CVE-2026-118773 and CVE-2026-118764 are only in 14.0.2 / 11.0.1, and
+# CVE-2026-140008 needs minimatch 11.0.7). npm ci,
 # help-search and the docs build were checked against the swapped tree.
 RUN npm install -g --prefix /tmp/npmpatch \
-        tar@7.5.22 \
         undici@6.29.1 \
         ip-address@10.7.4 \
         brace-expansion@5.0.12 \
         postcss-selector-parser@7.1.6 \
         glob@14.0.2 \
-        minimatch@11.0.1 && \
-    for pkg in tar undici ip-address brace-expansion postcss-selector-parser glob minimatch; do \
+        minimatch@11.0.7 && \
+    for pkg in undici ip-address brace-expansion postcss-selector-parser glob minimatch; do \
         rm -rf "/usr/local/lib/node_modules/npm/node_modules/$pkg" && \
         cp -R "/tmp/npmpatch/lib/node_modules/$pkg" \
               "/usr/local/lib/node_modules/npm/node_modules/$pkg"; \
@@ -82,6 +82,14 @@ RUN npm run build
 
 ENV NODE_ENV=production
 EXPOSE 3005
+
+# Build is done: swap npm's bundled (vulnerable) tar 7 for tar 8.0.2. npm only
+# needs `require("tar")` to load for `npm run` / `npm exec`; unpacking packages
+# (npm install / ci / pack) would break, and nothing does that at runtime.
+RUN npm install -g --prefix /tmp/tar8 tar@8.0.2 && \
+    rm -rf /usr/local/lib/node_modules/npm/node_modules/tar && \
+    cp -R /tmp/tar8/lib/node_modules/tar /usr/local/lib/node_modules/npm/node_modules/tar && \
+    rm -rf /tmp/tar8 /root/.npm
 
 RUN chown -R ${APP_USER}:${APP_GROUP} /opt/1mg/web
 USER ${APP_USER}:${APP_GROUP}

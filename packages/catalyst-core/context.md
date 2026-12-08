@@ -1,7 +1,7 @@
 # Catalyst Core — Claude Context Reference
 
 > Machine-first. Dense. No prose filler. Read this when MCP is unavailable.
-> Source: https://github.com/tata1mg/catalyst-core | Version: 1.3.2
+> Source: https://github.com/tata1mg/catalyst-core | Version: 1.3.3
 
 ---
 
@@ -129,6 +129,8 @@ Key exports from `catalyst-core` package:
 - `SCRIPT_INTEGRITY_ENABLE: true` (1.3.1+): `catalyst build` writes sha384 hashes to `build/.vite/integrity.json`; the production server adds `integrity` + `crossorigin="anonymous"` to the script and modulepreload tags in the document. Read at build time: rebuild after turning it on (flag on + no file → startup warning, scripts served without integrity). Not covered: scripts loaded by static `import` or `import()`, CSS, scripts added in `server/document.js`. No effect in `catalyst start`. Assets on another origin need CORS headers
 - `OFFLINE_SNAPSHOTS_ENABLE: false` (1.3.0+): the build skips `catalyst-sw.js` and `catalyst-offline-manifest.json` and the client never registers the worker; route `offline` flags are ignored. For apps that ship their own service worker
 - `location.enabled: true` (1.3.0+): adds the Android location permissions and the WebView geolocation prompt, and `NSLocationWhenInUseUsageDescription` on iOS (`location.usageDescription` sets the text). Off → `navigator.geolocation` requests in the app are denied
+- Camera and microphone (1.3.3+, no config): every app declares both; `getUserMedia` in the app prompts for the runtime permission on Android and shows the iOS prompt. Needs a secure page (HTTPS or localhost), so it fails in a debug build on a physical iPhone, which loads the dev server over http
+- `<input type="file">` (1.3.3+, no config): opens the system file picker on Android, filtered by MIME types in `accept` (any extension in `accept` → all files); `capture` is ignored on Android
 
 ---
 
@@ -354,7 +356,7 @@ const info = await getDeviceInfo()
 
 | ID                    | Task                               | Trigger                                     | Correct pattern |
 | --------------------- | ---------------------------------- | ------------------------------------------- | --------------- |
-| T17a_USE_FILEPICKER   | `<input type="file">` found        | useFilePicker from catalyst-core/hooks      |
+| T17a_USE_FILEPICKER   | `<input type="file">` found (<1.3.3) | useFilePicker from catalyst-core/hooks      |
 | T17b_USE_CAMERA       | `<input capture>` found            | useCamera from catalyst-core/hooks          |
 | T18_USE_HAPTIC        | navigator.vibrate() found          | useHapticFeedback from catalyst-core/hooks  |
 | T19_USE_NOTIFICATIONS | push notification code found       | notifications.enabled=true + Firebase files |
@@ -488,8 +490,8 @@ Use MCP `debug_issue` with symptom text. Matches via keyword scoring against kno
 
 **File picker / camera silently does nothing on Android**
 
-- `<input type="file">` / `<input capture>` unreliable in WebView
-- Replace with `useFilePicker().execute()` / `useCamera().execute()`
+- Before 1.3.3, `<input type="file">` does nothing in the Android app: upgrade, or use `useFilePicker().execute()`
+- `<input capture>` is ignored on Android in every version: use `useCamera().execute()`
 
 **`window.WebBridge is not defined`**
 
