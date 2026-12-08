@@ -18,3 +18,7 @@ Before you finish, run `npm run build` and `npm run lint`, and fix what they rep
 - Device features are hooks from `catalyst-core/hooks` (camera, file picker, notifications, video stream, safe area and others). Use them in place of browser APIs. Most fall back to a web API in a browser, so a page that works in the browser has not been shown to work in the native app.
 - A page offers an action to AI agents with `useTool` from `catalyst-core/webmcp`, not with a function on `window`.
 - Check a page in the server-rendered HTML and again after navigating to it inside the app. The two use different fetchers.
+
+## When you need more
+
+For more detail on how to use something in Catalyst, or to learn more about the framework, set up and use the Catalyst MCP server. Run `npx create-catalyst-app catalyst-mcp` in this folder, then add the entry it prints to your MCP client. Its tools answer questions about Catalyst (`query_knowledge`), help with a failing build or app (`debug_issue`) and check `config/config.json` (`check_config`).
