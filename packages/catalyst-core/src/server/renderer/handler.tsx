@@ -32,6 +32,8 @@ import {
     registerDeferredAssetsForRoute,
     getDeferredPreloadScriptUrls,
     generateModulePreloadLinkElements,
+    generateLinkHeader,
+    generateCustomLinkHeader,
 } from "./extract.js"
 import {
     isPPREnabled,
@@ -218,7 +220,8 @@ let _onRouteMatch: any,
     _onRequestError: any,
     getPPRShellKey: any,
     getPPRPreloadKey: any,
-    beforePPRFlush: any
+    beforePPRFlush: any,
+    _getEarlyHintLinks: any
 try {
     const hooks = await import("@catalyst/template/server/index.js")
     _onRouteMatch = hooks.onRouteMatch
@@ -241,6 +244,10 @@ try {
     // point where headers and cookies can be set (e.g. create a CSRF token whose cookie
     // has to go out with the headers).
     beforePPRFlush = pprHooks.beforePPRFlush
+    // ({ req, res, matches }) => EarlyHintLink[]: preconnect/preload entries for the early-hints Link
+    // header that change per release or per route (see EARLY_HINTS_LINKS). The CDN replays the header
+    // to later visitors of the URL, so nothing derived from the user or session belongs here.
+    _getEarlyHintLinks = (hooks as any).getEarlyHintLinks
 } catch {
     // No hooks file — all hooks remain undefined, safeCall will skip them
 }
@@ -263,6 +270,66 @@ if ((process.env.OTEL_ENABLE as any) === true) {
 }
 
 const SSR_SERVICE = process.env.SERVICE_NAME || `pwa-${process.env.APPLICATION}-node-server`
+
+// ── Early Hints config (config.json) ───────────────────────────────────
+// CLOUDFLARE_EARLY_HINTS_ENABLE: when on, the early-hint links are sent as a `Link` header on rendered
+// responses so a fronting CDN (e.g. Cloudflare Early Hints) can learn them and replay them as a 103 on
+// later requests to the same URL. Off by default. (Cast: config.json booleans survive the env swap.)
+const CLOUDFLARE_EARLY_HINTS_ENABLE = (process.env.CLOUDFLARE_EARLY_HINTS_ENABLE as any) === true
+
+// PRELOAD_STATIC_IMPORTS_ENABLE: render a <link rel="modulepreload"> in the head for each static import
+// of the route's chunks, so they download alongside the route chunk instead of after it is parsed. Off by
+// default: on a slow link, dozens of extra preloads at the LCP image's priority can delay it.
+const PRELOAD_STATIC_IMPORTS_ENABLE = (process.env.PRELOAD_STATIC_IMPORTS_ENABLE as any) === true
+
+// EARLY_HINTS_LINKS: static app-supplied preconnect/preload entries, a JSON array of
+// { url, rel: "preconnect"|"preload", as?, type?, crossorigin?, fetchPriority? }. URLs that change per
+// release or route belong in the getEarlyHintLinks hook instead.
+const readEarlyHintsLinks = () => {
+    const raw: any = process.env.EARLY_HINTS_LINKS
+    if (Array.isArray(raw)) return raw
+    try {
+        const parsed = JSON.parse(raw || "[]")
+        return Array.isArray(parsed) ? parsed : []
+    } catch {
+        return []
+    }
+}
+const staticHintLinks = generateCustomLinkHeader(readEarlyHintsLinks())
+
+const readNumber = (value: any, fallback: number) => {
+    if (value === undefined || value === null || value === "") return fallback
+    const parsed = Number(value)
+    return Number.isFinite(parsed) ? parsed : fallback
+}
+
+// EARLY_HINTS_MAX_DEFERRED_LINKS: how many split() chunks learned from earlier renders of the route are
+// hinted at fetchpriority=low. Keeps the header (which a CDN may drop whole when oversized) small.
+// Default 10; 0 disables; negative means no cap.
+const EARLY_HINTS_MAX_DEFERRED_LINKS = readNumber(process.env.EARLY_HINTS_MAX_DEFERRED_LINKS, 10)
+const capDeferredHints = (urls: string[]) =>
+    EARLY_HINTS_MAX_DEFERRED_LINKS < 0 ? urls : urls.slice(0, EARLY_HINTS_MAX_DEFERRED_LINKS)
+
+// EARLY_HINTS_MAX_LINK_BYTES: byte budget for the hint list sent as the 200's `Link` header. A route's
+// static-import closure can run to dozens of chunks, and proxies/CDNs reject or drop oversized response
+// headers. Entries are kept in priority order (route scripts, static links, app links, static deps,
+// learned deferred). An entry that doesn't fit is skipped and later, smaller ones may still fit, so a
+// large high-priority entry can be left out while lower-priority ones go in (more hints in the same
+// bytes). Default 4096; negative means no budget.
+const EARLY_HINTS_MAX_LINK_BYTES = readNumber(process.env.EARLY_HINTS_MAX_LINK_BYTES, 4096)
+const fitLinkBudget = (links: string[]) => {
+    if (EARLY_HINTS_MAX_LINK_BYTES < 0) return links
+    const kept: string[] = []
+    let bytes = 0
+    for (const link of links) {
+        // Header bytes, not UTF-16 code units: a non-ASCII URL or attribute is longer on the wire.
+        const size = Buffer.byteLength(link, "utf8") + (kept.length ? 2 : 0)
+        if (bytes + size > EARLY_HINTS_MAX_LINK_BYTES) continue
+        kept.push(link)
+        bytes += size
+    }
+    return kept
+}
 
 const CSP_NONCE_ENABLE = isCspNonceEnabled()
 
@@ -354,6 +421,7 @@ const _collectAssets = (req: any, allMatches: any) => {
     const chunkExtractor = new ChunkExtractor({
         manifest: getManifest() || {},
         assetManifest: getAssetManifest() || {},
+        includeStaticImports: PRELOAD_STATIC_IMPORTS_ENABLE,
     })
 
     // Add route-matched CSS/JS to critical bucket (loaded in <head>)
@@ -363,6 +431,66 @@ const _collectAssets = (req: any, allMatches: any) => {
 }
 
 const collectAssets = withSyncObservability(SSR_SERVICE, _collectAssets, "collectAssets")
+
+// ── Early Hints ────────────────────────────────────────────────────────
+// Critical JS depends only on the matched route and the build manifests, so it is computed once per
+// leaf route and reused.
+const criticalHintCache = new Map<any, { js: string[]; rootLinks: string[]; depLinks: string[] }>()
+const getCriticalHintLinks = (allMatches: any) => {
+    const key = allMatches[allMatches.length - 1]?.route ?? null
+    let hint = criticalHintCache.get(key)
+    if (!hint) {
+        const extractor = new ChunkExtractor({
+            manifest: getManifest() || {},
+            assetManifest: getAssetManifest() || {},
+            registerGlobal: false,
+            // the Link header carries the static-import closure whatever PRELOAD_STATIC_IMPORTS_ENABLE says
+            includeStaticImports: true,
+        })
+        extractor.preloadRouteCss(allMatches)
+        const { js, scripts } = extractor.getCriticalAssets()
+        const roots = new Set(scripts)
+        hint = {
+            js,
+            rootLinks: generateLinkHeader(scripts, "high"),
+            depLinks: generateLinkHeader(
+                js.filter((url: string) => !roots.has(url)),
+                "high"
+            ),
+        }
+        criticalHintCache.set(key, hint)
+    }
+    return hint
+}
+
+// Adds the early-hint links collected in _handler as the response's `Link` header, on every
+// path that renders a page (classic, static, PPR). The header is only a hint, so a value Node
+// rejects (ERR_INVALID_CHAR) must not fail the page.
+const appendEarlyHintHeader = (res: any) => {
+    if (!res.locals?.earlyHintLinks || res.headersSent) return
+    try {
+        res.append("link", res.locals.earlyHintLinks.join(", "))
+    } catch (error: any) {
+        console.warn(`[catalyst] Early Hints: Link header skipped: ${error?.message || error}`)
+    }
+}
+
+const getEarlyHintLinks = async (req: any, res: any, allMatches: any) => {
+    const critical = getCriticalHintLinks(allMatches)
+    const deferredJs = getDeferredPreloadScriptUrls(getDeferredRouteKey(req, allMatches), critical.js)
+    // safeCall is async (it awaits the hook to catch rejections), so its result must be awaited; the
+    // hook itself may be sync or async.
+    const appLinks = await safeCall(_getEarlyHintLinks, { req, res, matches: allMatches })
+    return fitLinkBudget([
+        ...new Set([
+            ...critical.rootLinks,
+            ...staticHintLinks,
+            ...generateCustomLinkHeader(Array.isArray(appLinks) ? appLinks : []),
+            ...critical.depLinks,
+            ...generateLinkHeader(capDeferredHints(deferredJs), "low"),
+        ]),
+    ])
+}
 
 // ── JSX tree ───────────────────────────────────────────────────────────
 // Three type-only escape hatches in the tree below. They are declared here as
@@ -426,7 +554,9 @@ const buildShellStart = (
     nonce?: string
 ) => {
     // Critical assets → <head>
-    const criticalAssets = chunkExtractor ? chunkExtractor.getCriticalAssets() : { js: [], css: [] }
+    const criticalAssets = chunkExtractor
+        ? chunkExtractor.getCriticalAssets()
+        : { js: [], scripts: [], css: [] }
 
     // Inline critical CSS from disk (small thanks to natural code-splitting)
     const buildDir = path.join(process.env.src_path!, process.env.BUILD_OUTPUT_PATH || "build")
@@ -437,7 +567,7 @@ const buildShellStart = (
     const deferredRouteInlineCss = readCssFromDisk(deferredCssPaths, buildDir)
 
     const integrityManifest = getIntegrityManifest()
-    const jsScripts = generateScriptElements(criticalAssets.js, nonce, integrityManifest)
+    const jsScripts = generateScriptElements(criticalAssets.scripts, nonce, integrityManifest)
     const criticalPreloadLinks = generateModulePreloadLinkElements(
         criticalAssets.js,
         "critical-js",
@@ -558,6 +688,7 @@ const _renderMarkUp = async (
     try {
         res.set({ "content-type": "text/html; charset=utf-8" })
         res.status(status)
+        appendEarlyHintHeader(res)
 
         return new Promise<void>((resolve, reject) => {
             // Single completion path: React's pipe() auto-ends `tail`, and
@@ -574,7 +705,7 @@ const _renderMarkUp = async (
                     // Deferred assets — injected after body (non-blocking)
                     const deferredAssets = chunkExtractor
                         ? chunkExtractor.getDeferredAssets()
-                        : { js: [], css: [] }
+                        : { js: [], scripts: [], css: [] }
 
                     const nonceAttr = nonce ? ` nonce="${nonce}"` : ""
 
@@ -601,7 +732,7 @@ const _renderMarkUp = async (
                         this.push(`<style>${readCssFromDisk(newCssPaths, buildDir)}</style>`)
                     }
                     if (!isBot) {
-                        this.push(generateScriptStrings(deferredAssets.js, nonce, integrityManifest))
+                        this.push(generateScriptStrings(deferredAssets.scripts, nonce, integrityManifest))
                     }
 
                     cb()
@@ -746,6 +877,7 @@ const _renderMarkUpStatic = async (
 
         res.setHeader("x-rendering-mode", "static-cache-miss")
         res.status(status)
+        appendEarlyHintHeader(res)
         res.set({ "content-type": "text/html; charset=utf-8" })
         res.end(buffer)
     } catch (error: any) {
@@ -1025,6 +1157,7 @@ const _renderMarkUpPPR = async ({ req, res, store, allMatches, cachedRoutes, wai
     res.status(statusCode)
     res.setHeader("content-type", "text/html; charset=utf-8")
     res.setHeader("x-rendering-mode", hit ? "ppr-hit" : "ppr-miss")
+    appendEarlyHintHeader(res)
 
     // Route data runs while the shell is on the wire. Same hooks as the classic path; the
     // status line is already sent, so a fetcher error is rendered by the app with the
@@ -1294,6 +1427,13 @@ async function _handler(req: any, res: any) {
 
         if (res.headersSent) return
 
+        if (CLOUDFLARE_EARLY_HINTS_ENABLE) {
+            const earlyHintLinks = await getEarlyHintLinks(req, res, allMatches)
+            if (earlyHintLinks.length && res.locals) res.locals.earlyHintLinks = earlyHintLinks
+            // A hook that redirected or responded skips the rest of the request, like onRouteMatch.
+            if (res.headersSent) return
+        }
+
         const parallelWork: Promise<{ error: any } | null>[] = []
 
         // Handle each promise immediately so a rejection is never unhandled. A reason that isn't an
@@ -1355,6 +1495,7 @@ async function _handler(req: any, res: any) {
                     if (failed) throw failed.error
                     res.setHeader("x-rendering-mode", "static-cache-hit")
                     res.status(cached.statusCode)
+                    appendEarlyHintHeader(res)
                     res.set({ "content-type": "text/html; charset=utf-8" })
                     res.end(cached.buffer)
                     return

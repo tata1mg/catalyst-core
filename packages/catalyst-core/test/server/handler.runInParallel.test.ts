@@ -63,6 +63,7 @@ const hooks = {
     getPPRShellKey: undefined,
     getPPRPreloadKey: undefined,
     beforePPRFlush: undefined,
+    getEarlyHintLinks: undefined,
 }
 
 // Same contract as withObservability in src/otel.js: a throw marks the span

@@ -171,6 +171,7 @@ const SERVER_HOOK_NAMES = [
     "onAppServerSideError",
     "onRenderError",
     "onRequestError",
+    "getEarlyHintLinks",
 ]
 
 /**
