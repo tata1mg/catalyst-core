@@ -60,6 +60,9 @@ const HOOK_NAMES = [
     "onRenderError",
     "onRequestError",
     "getEarlyHintLinks",
+    "getPPRShellKey",
+    "getPPRPreloadKey",
+    "beforePPRFlush",
 ]
 function mockHooks(overrides: Record<string, unknown>) {
     const none = Object.fromEntries(HOOK_NAMES.map((name) => [name, undefined]))

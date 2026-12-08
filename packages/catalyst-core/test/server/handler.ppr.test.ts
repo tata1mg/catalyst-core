@@ -129,6 +129,11 @@ function makeReqRes(url: string, { cookies = {}, userAgent = "Mozilla/5.0 test" 
         res.end(body)
         return res
     })
+    res.append = vi.fn((k: string, v: string) => {
+        const key = k.toLowerCase()
+        res.headers[key] = res.headers[key] ? `${res.headers[key]}, ${v}` : v
+        return res
+    })
     res.cookie = vi.fn(() => res)
     res.clearCookie = vi.fn(() => res)
     res.redirect = vi.fn(() => res)
@@ -258,6 +263,52 @@ describe("SSR handler — static full-page cache", () => {
         expect(second.html).toBe(first.html)
         expect(first.html).toContain("static page")
         expect(routes.getStaticRenders() - before).toBe(1)
+    })
+})
+
+describe("SSR handler — Early Hints Link header on PPR and static responses", () => {
+    const HINT = { rel: "preconnect", url: "https://cdn.example.com" }
+    const hasHint = (res: any) => String(res.headers.link || "").includes("<https://cdn.example.com>; rel=preconnect")
+
+    it("sends the Link header on a PPR miss and a PPR hit", async () => {
+        ;(process.env as any).PPR_ENABLE = true
+        ;(process.env as any).CLOUDFLARE_EARLY_HINTS_ENABLE = true
+        mockHooks({ getEarlyHintLinks: () => [HINT] })
+        const get = await load()
+
+        const miss = await get("/ppr", { cookies: USER_A })
+        const hit = await get("/ppr", { cookies: USER_B })
+        expect(miss.mode).toBe("ppr-miss")
+        expect(hit.mode).toBe("ppr-hit")
+        expect(hasHint(miss.res)).toBe(true)
+        expect(hasHint(hit.res)).toBe(true)
+        // One header per response, not one per path it passed through.
+        expect(miss.res.append).toHaveBeenCalledTimes(1)
+        expect(hit.res.append).toHaveBeenCalledTimes(1)
+    })
+
+    it("sends the Link header on a static cache miss and a static cache hit", async () => {
+        ;(process.env as any).CLOUDFLARE_EARLY_HINTS_ENABLE = true
+        mockHooks({ getEarlyHintLinks: () => [HINT] })
+        const get = await load()
+
+        const miss = await get("/static")
+        const hit = await get("/static")
+        expect(miss.mode).toBe("static-cache-miss")
+        expect(hit.mode).toBe("static-cache-hit")
+        expect(hasHint(miss.res)).toBe(true)
+        expect(hasHint(hit.res)).toBe(true)
+        // The header is not part of the cached bytes.
+        expect(hit.html).not.toContain("cdn.example.com")
+    })
+
+    it("sends no Link header on PPR responses when CLOUDFLARE_EARLY_HINTS_ENABLE is off", async () => {
+        ;(process.env as any).PPR_ENABLE = true
+        mockHooks({ getEarlyHintLinks: () => [HINT] })
+        const get = await load()
+        const page = await get("/ppr", { cookies: USER_A })
+        expect(page.mode).toBe("ppr-miss")
+        expect(page.res.headers.link).toBeUndefined()
     })
 })
 
