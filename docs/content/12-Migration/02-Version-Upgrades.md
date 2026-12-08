@@ -1,7 +1,7 @@
 ---
 title: "Catalyst Version Upgrade Guides"
 sidebar_label: "Catalyst Version Upgrades"
-description: "Upgrade notes for each Catalyst release, from 0.2.x and 0.3.x through 1.0 to 1.3.2, covering required changes, new flags and breaking behavior."
+description: "Upgrade notes for each Catalyst release, from 0.2.x and 0.3.x through 1.0 to 1.3.3, covering required changes, new flags and breaking behavior."
 slug: 0.0.1-beta.4
 id: 0.0.1-beta.4
 ---
@@ -27,6 +27,22 @@ hydrateRoot(container, <PPRHydrationBoundary>{Application}</PPRHydrationBoundary
 ```
 
 With `PPR_ENABLE` on and React older than 19.2, PPR routes render on the streaming path and the server logs one error that says so.
+
+## Upgrading From 1.3.2 To 1.3.3
+
+`1.3.3` lets web content in the universal app record audio, and makes `<input type="file">` work on Android. A web-only app has nothing to change.
+
+```bash
+npm install catalyst-core@1.3.3
+```
+
+Rebuild the native apps after upgrading. Three things change for every universal app:
+
+- The app declares microphone access, the same way it already declares the camera. The iOS app carries `NSMicrophoneUsageDescription`, the Android manifest adds `RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS`, and both store listings show the permission, even for an app that never records. Google Play still lists the app on devices without a microphone.
+- On Android, a page that asks for the camera with `getUserMedia` now gets the runtime permission prompt. Before 1.3.3 the request was denied unless the app already held the permission. A request is granted only when the user allows every permission it needs.
+- On Android, `<input type="file">` opens the system file picker, where it used to do nothing. Code that replaced file inputs with `useFilePicker` only for Android can keep it or go back to the plain input; `useFilePicker` still gives native file data such as `getFileObject` and `maxFileSize`.
+
+Recording needs a secure page (HTTPS or localhost). A debug build on a physical iPhone loads the dev server over plain http, so test recording on the simulator or in a build that loads an HTTPS URL. See [Camera and microphone](/content/API%20Reference/configuration-api#camera-and-microphone).
 
 ## Upgrading From 1.3.1 To 1.3.2
 
