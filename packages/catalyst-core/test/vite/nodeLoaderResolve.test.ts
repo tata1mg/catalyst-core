@@ -196,7 +196,7 @@ describe("load", () => {
         write("src/esm.js", 'export const p = __dirname + require("./x")\n')
         const { source } = await load(url("src/esm.js"), {}, defaultLoad)
         expect(source).toContain("__node_loader_fileURLToPath(import.meta.url)")
-        expect(source).toContain("__node_loader_dirname(__filename)")
+        expect(source).toContain("__node_loader_dirname(__node_loader_fileURLToPath(import.meta.url))")
         expect(source).toContain("__node_loader_createRequire(import.meta.url)")
     })
 
@@ -223,7 +223,7 @@ describe("load", () => {
         const { source } = await load(url("src/cjs.js"), {}, defaultLoad)
         expect(source).toContain("var module = { exports: {} }")
         expect(source).toContain("__node_loader_createRequire(import.meta.url)")
-        expect(source).toContain("__node_loader_dirname(__filename)")
+        expect(source).toContain("__node_loader_dirname(__node_loader_fileURLToPath(import.meta.url))")
     })
 
     it("returns the shimmed source as-is when a CommonJS app file does not compile after shimming", async () => {

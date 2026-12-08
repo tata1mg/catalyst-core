@@ -212,11 +212,33 @@ describe("catalyst build toolchain", () => {
         expect(bundles()).toHaveLength(2)
         for (const { args, env } of bundles()) {
             expect(args).not.toContain("--configLoader")
-            expect(env.CATALYST_VITE).toBeUndefined()
+            // Blank, not absent: it overrides a CATALYST_VITE exported in the shell.
+            expect(env.CATALYST_VITE).toBe("")
             // A CATALYST_VITE key in config.json must not reach the bundles.
             expect(filterKeys(env)).toEqual(expect.arrayContaining(["CATALYST_VITE", "CATALYST_VITE_FROM"]))
         }
         expect(plain(stdout)).not.toMatch(/vite 8/)
+    })
+
+    it("keeps a default build off a stale CATALYST_VITE_FROM and an overridden CATALYST_VITE from the shell", async () => {
+        // An exported CATALYST_VITE_FROM=/nonexistent used to reach the node
+        // loader and fail with "Cannot find package 'vite'".
+        vi.stubEnv("CATALYST_VITE_FROM", "/nonexistent")
+        vi.stubEnv("CATALYST_VITE", "8")
+        try {
+            steps.server = { output: esbuildParseError, code: 1 }
+
+            expect(await runBuild(["CATALYST_VITE=6"])).toBe(1)
+            expect(bundles()).toHaveLength(2)
+            for (const { args, env } of bundles()) {
+                expect(args).not.toContain("--configLoader")
+                expect(env.CATALYST_VITE).toBe("")
+                expect(env.CATALYST_VITE_FROM).not.toBe("/nonexistent")
+            }
+            expect(plain(stdout)).not.toMatch(/vite 8/)
+        } finally {
+            vi.unstubAllEnvs()
+        }
     })
 
     it("runs both bundles on the opt-in package's Vite 8 with the native config loader under --vite8", async () => {

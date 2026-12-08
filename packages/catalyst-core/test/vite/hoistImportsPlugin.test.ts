@@ -70,6 +70,21 @@ describe("hoistImportsPlugin", () => {
         )
     })
 
+    it("never hoists external ids, which are not chunks of the bundle", () => {
+        const bundle = run([
+            chunk("client/assets/main-a.js", ["client/assets/app-b.js"], { isEntry: true }),
+            chunk("client/assets/app-b.js", ["react", "client/assets/vendor-c.js"]),
+            chunk("client/assets/vendor-c.js", []),
+        ])
+        expect(bundle["client/assets/main-a.js"].imports).toEqual([
+            "client/assets/app-b.js",
+            "client/assets/vendor-c.js",
+        ])
+        expect(bundle["client/assets/main-a.js"].code).toBe(
+            '/* client/assets/main-a.js */\n\nimport"./vendor-c.js";'
+        )
+    })
+
     it("leaves shared chunks, already-flat entries and chunk cycles untouched", () => {
         const bundle = run([
             chunk("client/assets/flat-e.js", ["client/assets/leaf-f.js"], { isEntry: true }),
@@ -82,5 +97,21 @@ describe("hoistImportsPlugin", () => {
             const fileName = Object.keys(bundle).find((key) => key.includes(name)) as string
             expect(bundle[fileName].code).toBe(`/* ${fileName} */\n`)
         }
+    })
+
+    // The plugin rewrites entries after hashing, so its own source must feed
+    // their hashes: otherwise a plugin change keeps the old file name with new
+    // bytes and cached copies fail the integrity check.
+    it("adds a stable hash of its own source to entry and dynamic-entry chunks only", () => {
+        const plugin = hoistImportsPlugin() as unknown as {
+            augmentChunkHash: (c: Partial<Chunk>) => string | undefined
+        }
+        const entry = plugin.augmentChunkHash({ isEntry: true, isDynamicEntry: false })
+        expect(entry).toMatch(/^[0-9a-f]{8}$/)
+        expect(plugin.augmentChunkHash({ isEntry: false, isDynamicEntry: true })).toBe(entry)
+        expect(plugin.augmentChunkHash({ isEntry: false, isDynamicEntry: false })).toBeUndefined()
+
+        const again = hoistImportsPlugin() as unknown as typeof plugin
+        expect(again.augmentChunkHash({ isEntry: true, isDynamicEntry: false })).toBe(entry)
     })
 })
