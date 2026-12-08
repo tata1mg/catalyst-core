@@ -264,14 +264,14 @@
         "title": "File inputs replaced with useFilePicker (native file picking)",
         "detect_pattern": "signal_collection + llm_review",
         "review_question": "Do files with <input type='file'> have a native branch using useFilePicker, or is the hook used somewhere in the component tree (parent passes execute/isNative as props)?",
-        "what_correct_looks_like": "Component uses useFilePicker from catalyst-core/hooks. Checks isNative and calls execute() on native. May keep <input type='file'> as web fallback only. Hook may live in a parent and be passed down as props.",
-        "what_gap_looks_like": "<input type='file'> used directly with no useFilePicker import anywhere in the component tree. No isNative check. No native branch.",
+        "what_correct_looks_like": "On catalyst-core 1.3.3+, a plain <input type='file'> is correct: it opens the system picker on Android too. Before 1.3.3: component uses useFilePicker from catalyst-core/hooks, checks isNative and calls execute() on native, and may keep <input type='file'> as web fallback only. Hook may live in a parent and be passed down as props.",
+        "what_gap_looks_like": "Before 1.3.3 only: <input type='file'> used directly with no useFilePicker import anywhere in the component tree. No isNative check. No native branch.",
         "how_to_check": [
             "signal old_pattern: files with <input[^>]+type=['\"]file['\"]",
             "signal hook_usage: files importing useFilePicker from catalyst-core/hooks",
             "llm judges: for each file with input type=file, does useFilePicker exist in it or a parent component?"
         ],
-        "fix_guide": "Replace <input type='file'> with useFilePicker. import { useFilePicker } from 'catalyst-core/hooks'. const { isNative, execute, data, error } = useFilePicker(); On native: <button onClick={execute}>Pick File</button>. Keep <input type='file'> as web-only fallback: if (!isNative) return <input type='file' onChange={...} />.",
+        "fix_guide": "Upgrade catalyst-core to 1.3.3+, where <input type='file'> works on Android with no change. On older versions, replace <input type='file'> with useFilePicker. import { useFilePicker } from 'catalyst-core/hooks'. const { isNative, execute, data, error } = useFilePicker(); On native: <button onClick={execute}>Pick File</button>. Keep <input type='file'> as web-only fallback: if (!isNative) return <input type='file' onChange={...} />.",
         "verify_hint": "On device/emulator, tap the file pick button. Native file picker sheet should open (system file browser on Android, Files app on iOS). If nothing happens, check that the hook is imported from catalyst-core/hooks and that execute() is called (on catalyst-core 1.3.2 and earlier, also that client/index.js calls WebBridge.init()). On web, the regular file input should still work.",
         "depends_on": ["T8_CLIENT_ENTRY"]
     },

@@ -39,7 +39,9 @@ const text = (results: Result[]) => results.map((r) => `${r.title}\n${r.content}
 describe("query_knowledge: answers carry the API and its setup", () => {
     it("how do I use the camera", async () => {
         const results = await ask("how do I use the camera")
-        expect(results[0].title).toMatch(/useCamera/)
+        // Two entries answer this: the useCamera hook, and camera access from
+        // web content (1.3.3+). The hook must be one of the first two.
+        expect(results.slice(0, 2).some((r) => /useCamera/.test(r.title))).toBe(true)
         const answer = text(results)
         expect(answer).toContain("catalyst-core/hooks")
         expect(answer).toContain("no WebBridge.init() call is needed")

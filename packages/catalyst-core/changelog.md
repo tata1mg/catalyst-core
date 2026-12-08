@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.3.3] - 2026-12-08
+
+### Added
+
+- Native: microphone access for web content. Pages in the universal app can record audio with `getUserMedia({ audio: true })`, and `MediaRecorder` works on the stream. iOS apps carry `NSMicrophoneUsageDescription` and the Android manifest declares `RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS`, the same way the camera is declared for every app. On Android, a page's camera or microphone request asks for the runtime permission the first time and is granted once the user allows every permission it needs. The microphone is an optional Android feature, like the camera, so Google Play still lists the app on devices without one.
+- Native: `<input type="file">` works on Android. The app opens the system file picker for the page, filtered by the MIME types in `accept`, with `multiple` supported. An `accept` list that includes an extension such as `.pdf` shows all files, because the system picker filters only by MIME type. Before, tapping a file input on Android did nothing. iOS already showed its own picker.
+
+### Changed
+
+- Native: on Android, a page that asks for the camera with `getUserMedia` now gets the runtime permission prompt. Before, the request was denied unless the app already held the permission.
+- The npm package no longer includes tests and test config.
+
 ## [1.3.2] - 2026-12-01
 
 ### Added
