@@ -11,6 +11,8 @@ Catalyst is a React framework for building performant web apps and universal app
 
 ## Quick Start
 
+`create-catalyst-app` requires Node.js 22 or later. Node.js 20 support has been dropped.
+
 Create a new Catalyst app with:
 
 ```sh
@@ -43,7 +45,7 @@ Useful starting points:
 
 ## Requirements
 
-- Node.js `20.4.0` or later for generated Catalyst apps.
+- Node.js 22 or later for `create-catalyst-app`.
 - macOS or Linux for local development.
 
 ## Repository
