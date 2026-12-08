@@ -5,6 +5,28 @@
 ### Added
 
 - Vite 8 as an opt-in toolchain. `catalyst build`, `start` and `serve` still run on Vite 6 by default, unchanged. Install `catalyst-core-vite8` and pass `--vite8` (or set `CATALYST_VITE=8`) to run a command on Vite 8 with Rolldown and Oxc. `serve` runs a Vite 8 build without the flag. A `CATALYST_VITE` key in `config/config.json` is ignored. See the CLI reference.
+## [1.3.3] - 2026-12-08
+
+### Added
+
+- Native: microphone access for web content. Pages in the universal app can record audio with `getUserMedia({ audio: true })`, and `MediaRecorder` works on the stream. iOS apps carry `NSMicrophoneUsageDescription` and the Android manifest declares `RECORD_AUDIO` and `MODIFY_AUDIO_SETTINGS`, the same way the camera is declared for every app. On Android, a page's camera or microphone request asks for the runtime permission the first time and is granted once the user allows every permission it needs. The microphone is an optional Android feature, like the camera, so Google Play still lists the app on devices without one.
+- Native: `<input type="file">` works on Android. The app opens the system file picker for the page, filtered by the MIME types in `accept`, with `multiple` supported. An `accept` list that includes an extension such as `.pdf` shows all files, because the system picker filters only by MIME type. Before, tapping a file input on Android did nothing. iOS already showed its own picker.
+
+### Changed
+
+- Native: on Android, a page that asks for the camera with `getUserMedia` now gets the runtime permission prompt. Before, the request was denied unless the app already held the permission.
+- The npm package no longer includes tests and test config.
+
+## [1.3.2] - 2026-12-01
+
+### Added
+
+- iOS device family. `WEBVIEW_CONFIG.ios.deviceFamily` sets the devices the iOS app runs on: `iphone`, `ipad` or `universal`. A config without the key stays universal, as every build was before, and new apps from `create-catalyst-app` start as `iphone`. Any other value stops the build with IOS-016. Apple does not let a published app drop iPad support, so decide before the first store release.
+- iPad icon check. The sized icons in `public/ios/appIcons` cover iPhone sizes only, and App Store Connect rejects an upload that targets iPad without iPad icons. An App Store release (`ios.exportMethod` `app-store-connect`, the default) that targets iPad with sized icons now stops before the archive with IOS-017. Set `ios.deviceFamily` to `iphone`, or replace the sized icons with the single `public/icon.png`. Other export methods get a warning, and debug builds are not checked.
+
+### Fixes
+
+- CSP nonce. With `CSP_NONCE_ENABLE: true`, `res.locals.cspNonce` is set before the app's middlewares run, so a middleware from `addMiddlewares` can read it and put it in the `Content-Security-Policy` header. In 1.3.0 and 1.3.1 the value was set after those middlewares, so the header carried `'nonce-undefined'` and the browser blocked Catalyst's inline scripts. A middleware that sets its own nonce must assign `res.locals.cspNonce` every time, because the value is no longer empty when the middleware runs.
 
 ## [1.3.1] - 2026-11-27
 
