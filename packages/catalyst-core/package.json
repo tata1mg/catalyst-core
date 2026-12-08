@@ -78,6 +78,7 @@
         "cookie-parser": "^1.4.6",
         "express": "^4.22.3",
         "express-static-gzip": "^2.1.7",
+        "magic-string": "^0.30.21",
         "react-redux": "^9.2.0",
         "react-refresh": "^0.14.0",
         "redux": "^4.2.1",
