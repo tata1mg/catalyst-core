@@ -192,7 +192,7 @@ const getMatchedRoutes = ({ matches, outlet }: any): any[] => {
  * @param searchParamsString Query params string
  * @returns routerKey
  */
-const generateRouteKey = (match: RouteMatch, searchParamsString = ""): string => {
+export const generateRouteKey = (match: RouteMatch, searchParamsString = ""): string => {
     const { pathname, route } = match
     // The key ends up JSON-serialized into an inline SSR <script> (fetcherData),
     // so strip markup from the request-controlled pathname and query string.
@@ -233,6 +233,8 @@ export const RouterDataProvider = ({
     const [searchParams] = useSearchParams()
 
     const isHydrated = useRef(false)
+    // URL of the first fetch-effect pass (the hydration pass).
+    const firstPassUrl = useRef<string | null>(null)
     const routeContext = useContext(UNSAFE_RouteContext)
     const matchedRoutes = useMemo(() => getMatchedRoutes(routeContext), [routeContext])
 
@@ -293,6 +295,11 @@ export const RouterDataProvider = ({
     }
 
     useEffect(() => {
+        // The first pass keeps the server data. Hydration ends with the first pass for another
+        // URL; a second pass for the same URL is React StrictMode replaying the mount in development.
+        const url = `${location.pathname}${location.search}`
+        if (firstPassUrl.current === null) firstPassUrl.current = url
+        else if (firstPassUrl.current !== url) isHydrated.current = true
         matchedRoutes.forEach(async (match: RouteMatch) => {
             const route = match.route
             const routeKey = generateRouteKey(match, location.search)

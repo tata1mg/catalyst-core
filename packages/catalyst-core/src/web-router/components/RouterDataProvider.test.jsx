@@ -320,7 +320,13 @@ describe("query-string changes", () => {
     // layout route, with split() pages as its children. useRoutes keeps the
     // route objects as given, so `component` (the loadable fetchRouteData
     // reads) survives onto the matched route.
-    function setup({ path = "/list?page=1", initialState = {}, config = {} } = {}) {
+    function setup({
+        path = "/list?page=1",
+        initialState = {},
+        config = {},
+        route = {},
+        strict = false,
+    } = {}) {
         const clientFetcher = vi.fn(async ({ searchParams }) => ({ page: searchParams.get("page") }))
         const renders = []
         function ListPage() {
@@ -351,6 +357,7 @@ describe("query-string changes", () => {
                         path: "/list",
                         element: <ListPage />,
                         component: { load: () => Promise.resolve({ default: ListPage }) },
+                        ...route,
                     },
                 ],
             },
@@ -358,11 +365,12 @@ describe("query-string changes", () => {
         function App() {
             return useRoutes(routes)
         }
-        render(
+        const tree = (
             <MemoryRouter initialEntries={[path]}>
                 <App />
             </MemoryRouter>
         )
+        render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree)
         return { clientFetcher, renders }
     }
 
@@ -412,6 +420,48 @@ describe("query-string changes", () => {
             expect(shownPage()).toBe("server")
         }
     )
+
+    describe("caching after hydration", () => {
+        const serverState = { "/list?page=1": { data: { page: "server" }, error: null, isFetched: true } }
+
+        // Hydrate at ?page=1 with server data, go to ?page=2, then come back to ?page=1.
+        async function revisit(options) {
+            const { clientFetcher } = setup({ initialState: serverState, ...options })
+            await waitFor(() => expect(shownPage()).toBe("server"))
+            await act(async () => {})
+            expect(clientFetcher).not.toHaveBeenCalled()
+
+            await click("go2")
+            await waitFor(() => expect(shownPage()).toBe("2"))
+            expect(clientFetcher).toHaveBeenCalledTimes(1)
+
+            await click("go1")
+            await act(async () => {})
+            return { clientFetcher }
+        }
+
+        it.each([
+            ["config.disableCaching", { config: { disableCaching: true } }],
+            ["route.disableCaching", { route: { disableCaching: true } }],
+            ["config.disableCaching under StrictMode", { config: { disableCaching: true }, strict: true }],
+        ])("%s refetches a revisited URL but not on the hydration render", async (_, options) => {
+            const { clientFetcher } = await revisit(options)
+            await waitFor(() => expect(shownPage()).toBe("1"))
+            expect(clientFetcher).toHaveBeenCalledTimes(2)
+        })
+
+        it.each([
+            ["default caching", {}],
+            [
+                "route.disableCaching false over config true",
+                { config: { disableCaching: true }, route: { disableCaching: false } },
+            ],
+        ])("%s keeps the cached data on a revisit", async (_, options) => {
+            const { clientFetcher } = await revisit(options)
+            expect(shownPage()).toBe("server")
+            expect(clientFetcher).toHaveBeenCalledTimes(1)
+        })
+    })
 
     it("refetch() after a query change runs clientFetcher for the new query", async () => {
         const { clientFetcher } = setup()

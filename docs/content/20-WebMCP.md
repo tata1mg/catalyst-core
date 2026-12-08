@@ -45,7 +45,7 @@ export default App
 
 `catalyst build` and `catalyst start` warn when this setup is incomplete: PREFLIGHT-023 when a file calls `useTool` but nothing mounts `WebMcpProvider`, and PREFLIGHT-024 when the provider is mounted but nothing calls `installShim()`. Both are warnings; the build continues.
 
-The provider registers three built-in tools for you: `navigate`, `get_current_route` and `get_page_info`. `get_page_info` calls the page's `setMetaData`, but it currently passes an empty object instead of the route data, so it reports only tags that do not depend on fetched data, such as fixed titles and fallbacks.
+The provider registers three built-in tools for you: `navigate`, `get_current_route` and `get_page_info`. `get_page_info` calls the page's `setMetaData`, but it currently passes an empty map instead of the route data, so `data` in the second argument is `undefined` and it reports only tags that do not depend on fetched data, such as fixed titles and fallbacks.
 
 ## Three ways to author tools
 

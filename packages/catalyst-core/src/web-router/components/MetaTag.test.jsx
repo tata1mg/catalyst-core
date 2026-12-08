@@ -1,10 +1,10 @@
 import React from "react"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { render, waitFor, act, cleanup } from "@testing-library/react"
-import { MemoryRouter, Routes, Route, useLocation, useNavigate } from "react-router"
+import { MemoryRouter, Outlet, Routes, Route, useLocation, useNavigate, useRoutes } from "react-router"
 import { MetaTag } from "./MetaTag.jsx"
 import { OneMgRouterContext } from "../context.jsx"
-import { RouterContext } from "./RouterDataProvider.jsx"
+import { RouterContext, RouterDataProvider, serverDataFetcher } from "./RouterDataProvider.jsx"
 import { split } from "./Split.jsx"
 
 function renderMetaTag({ matchedRoutes = [], routerData = {} } = {}) {
@@ -296,6 +296,110 @@ describe("MetaTag", () => {
             await waitFor(() => expect(document.title).toBe("Page b"))
             expect(document.querySelectorAll("title")).toHaveLength(1)
             expect(document.head.querySelector('meta[name="description"]').content).toBe("about b")
+        })
+    })
+
+    // setMetaData(routeData, route): the second argument is the entry of the route that defines
+    // it, found with the same keys RouterDataProvider writes (parents prefixed "index", query
+    // HTML-escaped). Server data comes from serverDataFetcher, as in a real hydration.
+    describe("setMetaData second argument", () => {
+        afterEach(() => {
+            cleanup()
+            document.head.innerHTML = ""
+            document.title = ""
+        })
+
+        const url = "/shop/42?a=1&b=2"
+        const location = { pathname: "/shop/42", search: "?a=1&b=2" }
+
+        function makeRoutes() {
+            const Shop = () => <Outlet />
+            Shop.load = () => Promise.resolve({ default: Shop })
+            Shop.clientFetcher = vi.fn(async () => ({ name: "Shop" }))
+            Shop.setMetaData = vi.fn((_, { data }) => [
+                <meta key="s" name="section" content={data ? data.name : "none"} />,
+            ])
+            const Item = () => {
+                const navigate = useNavigate()
+                return (
+                    <button type="button" onClick={() => navigate("/shop/7?a=1")}>
+                        go
+                    </button>
+                )
+            }
+            Item.load = () => Promise.resolve({ default: Item })
+            Item.clientFetcher = vi.fn(async ({ params }) => ({ name: `Item ${params.id}` }))
+            Item.setMetaData = vi.fn((_, { data }) => [<title key="t">{data ? data.name : "Loading"}</title>])
+            const pageRoutes = [
+                {
+                    path: "/shop",
+                    component: Shop,
+                    element: <Shop />,
+                    children: [{ path: ":id", component: Item, element: <Item /> }],
+                },
+            ]
+            return { Shop, Item, pageRoutes }
+        }
+
+        it("hands the leaf and the parent route their own server entry, params and location", async () => {
+            const { Shop, Item, pageRoutes } = makeRoutes()
+            const initialState = await serverDataFetcher({ routes: pageRoutes, url, req: { query: {} } }, {})
+            Shop.clientFetcher.mockClear()
+            Item.clientFetcher.mockClear()
+
+            const routes = [
+                {
+                    element: (
+                        <RouterDataProvider initialState={initialState} config={{}}>
+                            <MetaTag />
+                            <Outlet />
+                        </RouterDataProvider>
+                    ),
+                    children: pageRoutes,
+                },
+            ]
+            function App() {
+                return useRoutes(routes)
+            }
+            const { container } = render(
+                <MemoryRouter initialEntries={[url]}>
+                    <App />
+                </MemoryRouter>
+            )
+
+            await waitFor(() => expect(document.title).toBe("Item 42"))
+            expect(document.head.querySelector('meta[name="section"]').content).toBe("Shop")
+            const settled = {
+                error: null,
+                isFetching: false,
+                isFetched: true,
+                params: { id: "42" },
+                location,
+            }
+            expect(Item.setMetaData.mock.lastCall[1]).toEqual({ ...settled, data: { name: "Item 42" } })
+            expect(Shop.setMetaData.mock.lastCall[1]).toEqual({ ...settled, data: { name: "Shop" } })
+            // the first argument is still the whole map
+            expect(Item.setMetaData.mock.lastCall[0]).toHaveProperty(["/shop/42?a=1&amp;b=2"])
+            expect(Item.clientFetcher).not.toHaveBeenCalled()
+
+            // A client navigation: no entry yet, then the fetched one.
+            await act(async () => {
+                container.querySelector("button").click()
+            })
+            await waitFor(() => expect(document.title).toBe("Item 7"))
+            const itemArgs = Item.setMetaData.mock.calls.map(([, route]) => route)
+            expect(itemArgs).toContainEqual(
+                expect.objectContaining({ data: undefined, isFetched: false, params: { id: "7" } })
+            )
+            expect(itemArgs.at(-1)).toEqual({
+                data: { name: "Item 7" },
+                error: null,
+                isFetching: false,
+                isFetched: true,
+                params: { id: "7" },
+                location: { pathname: "/shop/7", search: "?a=1" },
+            })
+            expect(Shop.setMetaData.mock.lastCall[1].data).toEqual({ name: "Shop" })
         })
     })
 })

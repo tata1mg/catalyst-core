@@ -328,7 +328,7 @@ There is no `@reducers` alias. Import reducers by relative path or through `@con
      return store.dispatch(getHomePageData())
    }
    ```
-   Only `serverFetcher` receives the store. In the browser, `catalyst-core/router/ClientRouter` does not pass the store on, so `clientFetcher` gets `{ store: undefined }`. In a client component, use `useDispatch()` from `react-redux` instead.
+   `clientFetcher` receives it the same way in the browser, because `client/index.js` passes the store to `clientRouter()`. In a client component, use `useDispatch()` from `react-redux`.
 
 4. **If using other state management solutions**: Implement at the root of your Catalyst application and update components accordingly.
 ## Step 9: [Styling](/content/05-Styling.md)
@@ -606,7 +606,7 @@ UserProfile.setMetaData = () => {
 export default UserProfile
 ```
 
-The argument `setMetaData` receives is the route-data map for the request, keyed by path and query, not the page's fetched value; see the metadata page linked below before reading data in it.
+To use the page's fetched data, read `data` from the second argument: `UserProfile.setMetaData = (routeData, { data }) => [...]`. The first argument is the route-data map for every matched route.
 
 > For detailed metadata management, see: [Dynamic Metadata Documentation](/content/14-Best%20Practices/01-Dynamic-Metadata.md)
 

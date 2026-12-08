@@ -149,6 +149,50 @@ describe("SSR handler", () => {
         expect(res.status).toHaveBeenCalledWith(503)
     })
 
+    it("passes setMetaData its own route's server entry, params and location, for the leaf and the parent", async () => {
+        // A layout route with a child, both with a serverFetcher, requested with a query string.
+        const page = (name: string, serverFetcher: any) => {
+            const Page: any = () => null
+            Page.serverFetcher = serverFetcher
+            Page.setMetaData = vi.fn(() => [])
+            Page.load = () => Promise.resolve({ default: Page })
+            Page.displayName = name
+            return Page
+        }
+        const Shop = page("Shop", async () => ({ name: "Shop" }))
+        const Item = page("Item", async ({ params }: any) => ({ name: `Item ${params.id}` }))
+        vi.doMock("./fixtures/template/src/js/routes/index.jsx", () => ({
+            default: [{ path: "/shop", component: Shop, children: [{ path: ":id", component: Item }] }],
+        }))
+        try {
+            const { default: handler } = await import("../../src/server/renderer/handler.jsx")
+            const { req, res } = makeReqRes("/shop/42?a=1&b=2")
+            req.query = { a: "1", b: "2" }
+
+            await handler(req, res)
+            await res.waitForEnd()
+
+            const location = { pathname: "/shop/42", search: "?a=1&b=2" }
+            const settled = {
+                error: null,
+                isFetching: false,
+                isFetched: true,
+                params: { id: "42" },
+                location,
+            }
+            expect(Item.setMetaData).toHaveBeenCalledTimes(1)
+            expect(Item.setMetaData.mock.calls[0][1]).toEqual({ ...settled, data: { name: "Item 42" } })
+            expect(Shop.setMetaData.mock.calls[0][1]).toEqual({ ...settled, data: { name: "Shop" } })
+            // the first argument is still the whole route-data map
+            expect(Object.keys(Item.setMetaData.mock.calls[0][0]).sort()).toEqual([
+                "/shop/42?a=1&amp;b=2",
+                "index/shop?a=1&amp;b=2",
+            ])
+        } finally {
+            vi.doUnmock("./fixtures/template/src/js/routes/index.jsx")
+        }
+    })
+
     it("propagates a throwing App.serverSideFunction: logs SERVER_SIDE_FUNCTION, still responds", async () => {
         const AppModule = await import("../server/fixtures/template/src/js/containers/App/index.jsx")
         vi.spyOn(AppModule.default, "serverSideFunction").mockRejectedValueOnce(new Error("server-side boom"))

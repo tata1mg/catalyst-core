@@ -15,18 +15,19 @@ Catalyst renders pages through SSR, so metadata should be treated as part of the
 Define metadata on the route component with `setMetaData` so search engines receive the correct tags in the initial HTML.
 > **Warning:** `setMetaData` must return an array, not an object. If you return an object, it breaks silently in the background without throwing any error, but your titles and meta tags won't show up.
 
-`setMetaData` does not receive the fetcher result directly, and it is not told the current path. It receives the same keyed map that `useRouterData()` returns: one entry per route, keyed by pathname plus query string (for example `"/product/42"` or `"/search?q=shoes"`). The query part is HTML-escaped, so `&` appears as `&amp;`, and a route with `children` is keyed `"index/..."`. Each entry has `data`, `error`, `isFetching` and `isFetched`. On the server the map holds only the routes matched by the current request. In the browser it also keeps the pages visited earlier in the session, plus a `refetch` function, so look up the current URL's key there:
+`setMetaData(routeData, route)` takes two arguments. The first is the same keyed map that `useRouterData()` returns: one entry per route, keyed by pathname plus query string, with the query HTML-escaped (`&` becomes `&amp;`) and routes that have `children` keyed `"index/..."`. In the browser the map also keeps the pages visited earlier in the session, plus a `refetch` function. The second is the route the function belongs to:
+
+| Field | Description |
+|-------|-------------|
+| `data` | The route's fetched data |
+| `error` | The route's fetcher error |
+| `isFetching`, `isFetched` | The route's fetch state |
+| `params` | The matched URL params |
+| `location` | `{ pathname, search }` of the URL being rendered |
+
+`data`, `error` and the two flags come from the route's own entry in the map, so a parent route with `children` gets its own entry and the page gets the page's. The second argument has the same shape on the server and in the browser.
 
 ```jsx title="src/js/containers/Home/Home.js"
-// The entry for the URL being rendered.
-const currentEntry = (routeData) => {
-  if (typeof window !== "undefined") {
-    const key = window.location.pathname + window.location.search.replace(/&/g, "&amp;");
-    return routeData?.[key];
-  }
-  return Object.values(routeData || {}).find((entry) => entry?.data);
-};
-
 function HomePage() {
   return <div>Homepage</div>;
 }
@@ -38,22 +39,19 @@ HomePage.serverFetcher = async () => {
 
 HomePage.clientFetcher = HomePage.serverFetcher;
 
-HomePage.setMetaData = (routeData) => {
-  const page = currentEntry(routeData)?.data;
-  return [
-    <title key="title">{page?.title || "Home"}</title>,
-    <meta
-      key="description"
-      name="description"
-      content={page?.description || "Default description"}
-    />,
-  ];
-};
+HomePage.setMetaData = (routeData, { data: page }) => [
+  <title key="title">{page?.title || "Home"}</title>,
+  <meta
+    key="description"
+    name="description"
+    content={page?.description || "Default description"}
+  />,
+];
 
 export default HomePage;
 ```
 
-For a page whose route has `children`, prefix the browser key with `"index"`. For a route with a fixed path and no query you can read the entry directly, for example `routeData?.["/"]?.data`. Register the page with `split()` in `src/js/routes/index.js`, or its fetchers never run and the map has no data for it.
+After a client navigation `setMetaData` runs before the route's data has arrived. Until the route has an entry, `data` and `error` are `undefined` and both flags are `false`, so always provide a fallback. Register the page with `split()` in `src/js/routes/index.js`, or its fetchers never run and `data` stays empty.
 
 `<MetaTag />` renders the returned tags, and it must be placed inside `RouterDataProvider` (the scaffold already does this in `src/js/routes/utils.js`):
 

@@ -56,7 +56,7 @@ Register the page with `split()` in `src/js/routes/index.js`, for example `compo
 - Keep filters and paging that should be shareable in the URL query string. Navigating to the new query (with `Link` or `setSearchParams`) runs `clientFetcher` for it.
 - Use `refetch(customArgs)` to reload the current route's data, for example after a mutation, or to pass extra arguments as the third fetcher argument.
 - Clear route data only when the lifecycle really requires it.
-- Pass shared dependencies like a Redux store through `fetcherArgs` instead of importing global mutable state directly. Today only `serverFetcher` receives the store: in the browser, `catalyst-core/router/ClientRouter` does not pass it on, so `clientFetcher` gets `{ store: undefined }` even in the Redux templates. Guard for it, or dispatch from the component with `useDispatch()`.
+- Pass shared dependencies like a Redux store through `fetcherArgs` instead of importing global mutable state directly. In the Redux templates both `serverFetcher` and `clientFetcher` receive `{ store }`.
 
 ## Universal App Consideration
 

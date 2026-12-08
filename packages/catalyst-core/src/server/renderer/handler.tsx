@@ -608,7 +608,14 @@ async function _handler(req: any, res: any) {
 
                 // Route keys are HTML-escaped ("&" -> "&amp;"), so look up the same form.
                 const err = fetcherData?.[sanitizeHtml(req.originalUrl)]?.error
-                allTags = tracedGetMetaData(allMatches, fetcherData)
+                // The query string as serverDataFetcher keys it (a bare "?" is no query), so
+                // setMetaData finds each route's own entry.
+                const url: string = req.originalUrl
+                const queryStart = url.indexOf("?")
+                allTags = tracedGetMetaData(allMatches, fetcherData, {
+                    pathname: queryStart === -1 ? url : url.slice(0, queryStart),
+                    search: queryStart === -1 || queryStart === url.length - 1 ? "" : url.slice(queryStart),
+                })
                 const chunkExtractor = collectAssets(req, allMatches)
 
                 if (err) {

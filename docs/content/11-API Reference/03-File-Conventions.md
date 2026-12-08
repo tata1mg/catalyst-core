@@ -108,7 +108,7 @@ Common route properties:
 | `index` | Marks an index route |
 | `children` | Nested routes |
 | `offline` | Set `true` to snapshot the route's SSR HTML for offline use |
-| `disableCaching` | Run `clientFetcher` on every visit instead of reusing stored data |
+| `disableCaching` | Run `clientFetcher` on every visit instead of reusing stored data. The first render after a server render still uses the server's data |
 | `tool` | Declares a WebMCP tool for the route |
 
 Data loading is not a route property. Define `serverFetcher` and `clientFetcher` on the page component itself. A top-level route with `path: "*"` makes the server answer 404; a nested `*` route answers 200.

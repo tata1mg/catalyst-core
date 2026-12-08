@@ -69,6 +69,30 @@ describe("pageInfoTool", () => {
         expect(res._note).toBeUndefined()
     })
 
+    it("passes the route's own entry and params as the second argument", async () => {
+        let seen
+        const tool = pageInfoTool(
+            () => [
+                {
+                    pathname: "/items/1",
+                    params: { id: "1" },
+                    route: {
+                        component: {
+                            setMetaData: (_, route) => (
+                                (seen = route),
+                                [el("title", { children: route.data.name })]
+                            ),
+                        },
+                    },
+                },
+            ],
+            () => ({ "/items/1": { data: { name: "One" }, error: null, isFetching: false, isFetched: true } })
+        )
+        const res = await tool.execute()
+        expect(res.title).toBe("One")
+        expect(seen).toMatchObject({ data: { name: "One" }, isFetched: true, params: { id: "1" } })
+    })
+
     it("survives a throwing setMetaData and notes that nothing was reported", async () => {
         const tool = pageInfoTool(() =>
             matchWith(() => {

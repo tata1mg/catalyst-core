@@ -106,7 +106,7 @@ HomePage.clientFetcher = async ({ params, searchParams }, fetcherArgs, refetchAr
 };
 ```
 
-In the redux templates, `fetcherArgs` is meant to carry `{ store }` in the browser too, but `clientRouter()` currently does not pass the store through, so `store` is `undefined` in `clientFetcher`. See [RouterDataProvider](/content/Routing/routing/router-data-provider#with-redux-store).
+In the redux and rtk templates, `fetcherArgs` carries `{ store }` in the browser too: `client/index.js` passes the store to `clientRouter()`, which hands it to `preparedRoutes`. See [RouterDataProvider](/content/Routing/routing/router-data-provider#with-redux-store).
 
 ### Errors and redirects
 
@@ -211,39 +211,22 @@ useEffect(() => {
 
 ### Caching
 
-`clientFetcher` runs once per path and query string. Coming back to a URL that already has data shows the stored result without running the fetcher. To run it on every visit, set `disableCaching: true` on the route, or pass `config={{ disableCaching: true }}` to `RouterDataProvider` for all routes; the route key wins over the provider config.
-
-`disableCaching` currently has no effect in an app that renders on the server: once `RouterDataProvider` has received server data, it keeps reusing stored data. Until that is fixed, call `refetch()` from the page, or `clear()` when it unmounts, when the data must be fresh.
+`clientFetcher` runs once per path and query string. Coming back to a URL that already has data shows the stored result without running the fetcher. To run it on every visit, set `disableCaching: true` on the route, or pass `config={{ disableCaching: true }}` to `RouterDataProvider` for all routes; the route key wins over the provider config. The first render in the browser still uses the server's data without running `clientFetcher`; `disableCaching` applies from the next navigation on.
 
 ---
 
 ## Metadata from Fetched Data
 
-`setMetaData` is a static on the page component, next to the fetchers. It does not receive the fetched value. It receives the same route-data map that `useRouterData()` returns, and nothing else: no path, params or location. Pick the current page's entry from the map:
+`setMetaData` is a static on the page component, next to the fetchers. Its first argument is the same route-data map that `useRouterData()` returns. Its second argument is the route the function belongs to: `{ data, error, isFetching, isFetched, params, location }`, where `data`, `error` and the two flags come from that route's own entry in the map, `params` are the matched URL params and `location` is `{ pathname, search }`. A parent route's `setMetaData` gets the parent's entry.
 
 ```javascript title="src/js/containers/Product/Product.js"
-// The current page's entry in the route-data map.
-const currentEntry = (routeData) => {
-  if (typeof window !== "undefined") {
-    const { pathname, search } = window.location;
-    return routeData[(pathname + search).replace(/&/g, "&amp;")];
-  }
-  // On the server the map holds only this request's routes. Parent routes
-  // have an "index" prefix, so the page's own key is the one without it.
-  const key = Object.keys(routeData).find((k) => !k.startsWith("index"));
-  return key ? routeData[key] : undefined;
-};
-
-Product.setMetaData = (routeData) => {
-  const product = currentEntry(routeData)?.data;
-  return [
-    <title key="title">{product ? `${product.name} | Shop` : "Shop"}</title>,
-    <meta key="description" name="description" content={product?.summary || ""} />,
-  ];
-};
+Product.setMetaData = (routeData, { data: product }) => [
+  <title key="title">{product ? `${product.name} | Shop` : "Shop"}</title>,
+  <meta key="description" name="description" content={product?.summary || ""} />,
+];
 ```
 
-`setMetaData` runs on the server for the first HTML, and again in the browser after each navigation, while the data may still be loading, so handle a missing entry. See [SEO](/content/Best%20Practices/seo).
+`setMetaData` runs on the server for the first HTML, and again in the browser after each navigation, while the data may still be loading. Until the route has an entry, `data` and `error` are `undefined` and both flags are `false`, so handle a missing `data`. See [SEO](/content/Best%20Practices/seo).
 
 ---
 

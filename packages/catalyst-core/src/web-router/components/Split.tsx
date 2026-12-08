@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useContext, useEffect, useReducer } from "react"
 import { SsrRequestContext } from "./SsrRequestContext.jsx"
 import SplitInview from "./SplitInview.jsx"
+import type { SetMetaData } from "../utils/metaDataUtils.jsx"
 
 /**
  * A dynamic import of a module whose default export is the component to split.
@@ -35,7 +36,7 @@ export interface SplitComponent {
     __cacheKey?: string
     clientFetcher?: any
     serverFetcher?: any
-    setMetaData?: any
+    setMetaData?: SetMetaData
 }
 
 // Synchronous module cache: importFn → resolved module.

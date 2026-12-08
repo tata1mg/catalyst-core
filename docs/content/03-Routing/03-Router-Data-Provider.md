@@ -22,7 +22,7 @@ The `RouterDataProvider` component wraps your application and manages data fetch
 |------|------|-------------|
 | `initialState` | `object` | Initial data state, used to hydrate client with server data |
 | `fetcherArgs` | `object` | Second argument of every `clientFetcher` call in the browser |
-| `config` | `object` | Global options. `config.disableCaching: true` asks for `clientFetcher` to run again on every visit instead of reusing stored data; a route's own `disableCaching` key wins over it. See [Caching](/content/data-fetching#caching) for a current limitation |
+| `config` | `object` | Global options. `config.disableCaching: true` asks for `clientFetcher` to run again on every visit instead of reusing stored data; a route's own `disableCaching` key wins over it. The first render after a server render still uses the server's data. See [Caching](/content/data-fetching#caching) |
 
 On the server the `fetcherArgs` prop is not used: every `serverFetcher` gets `{ store }`, the request's store, as its second argument.
 
@@ -98,12 +98,21 @@ export const preparedRoutes = ({ store, routerInitialState }) => {
 };
 ```
 
-Access in fetchers:
+In the browser, `client/index.js` passes the store to `clientRouter()` from `catalyst-core/router/ClientRouter`, which hands every property it receives to `preparedRoutes`:
+
+```javascript title="client/index.js"
+const store = configureStore(window.__INITIAL_STATE__ || {});
+const router = clientRouter({ store, routerInitialState: window.__ROUTER_INITIAL_DATA__ });
+```
+
+Access in fetchers. Both get `{ store }` as their second argument:
 
 ```javascript
 HomePage.serverFetcher = async ({ params }, { store }) => {
   return store.dispatch(fetchPageData());
 };
-```
 
-In the browser, `clientRouter()` from `catalyst-core/router/ClientRouter` currently passes only `routerInitialState` to `preparedRoutes`, so `store` is `undefined` here and `store.dispatch` throws inside `clientFetcher`. Until that is fixed, return the data from `clientFetcher` and dispatch it from the page with `useDispatch()`, or check `store` before using it.
+HomePage.clientFetcher = async ({ params }, { store }) => {
+  return store.dispatch(fetchPageData());
+};
+```
