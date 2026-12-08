@@ -1,0 +1,45 @@
+packages/catalyst-core/changelog.md
+  s_ae38afeaca6c8c::t_0baaf93e1f9e85 8-9
+packages/catalyst-core/src/server/renderer/handler.tsx
+  s_ae38afeaca6c8c::t_0baaf93e1f9e85 35-36,223-224,247-250,274-333,424,435-465,478-494,557-559,570,708,735,1430-1435
+  s_ae38afeaca6c8c::t_2a5ba134c0d2eb 466-477,691,880,1160,1498
+  s_ae38afeaca6c8c::t_9bac7071b723c6 1436
+packages/catalyst-core/test/server/handler.runInParallel.test.ts
+  s_ae38afeaca6c8c::t_000c6d4dc40bb5 66
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_ae38afeaca6c8c::t_d475fb4273dbeb 59-75
+"docs/content/11-API Reference/03-File-Conventions.md"
+  s_ae38afeaca6c8c::t_332072fb8c1bb0 156
+"docs/content/11-API Reference/04-SSR-Lifecycle.md"
+  s_ae38afeaca6c8c::t_d5255bebb23e8e 24,77-89
+packages/catalyst-core/src/server/renderer/ChunkExtractor.ts
+  s_ae38afeaca6c8c::t_e2555526151a77 19-36,49-52,55,123-126,128,130-134,146-164,178-185,187,189-190,195,197,199-200
+packages/catalyst-core/src/server/renderer/extract.ts
+  s_ae38afeaca6c8c::t_f73a5d6e52a298 126-185
+packages/catalyst-core/src/server/utils/validator.ts
+  s_ae38afeaca6c8c::t_ae54866654ff84 174
+packages/catalyst-core/test/server/ChunkExtractor.test.ts
+  s_ae38afeaca6c8c::t_02f55e39a12a99 25-26,76,83,95-174
+packages/catalyst-core/test/server/extract.test.ts
+  s_ae38afeaca6c8c::t_a574fcfc0df329 1,4-5,22,25,100,105,166,171-217
+packages/catalyst-core/test/server/handler.assets.test.ts
+  s_ae38afeaca6c8c::t_08286545ea6d91 1,33,52-68,107-113,155,480-737
+packages/catalyst-core/test/server/handler.test.ts
+  s_ae38afeaca6c8c::t_ea6fbc824b6062 141-207
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c67a3e6f890d28239fa8a6f7c7bb33a6da9ef2b0",
+  "prompts": {},
+  "sessions": {
+    "s_ae38afeaca6c8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "360b2155-ef34-429e-8b75-6de296ea0cc0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}
