@@ -1,0 +1,33 @@
+packages/catalyst-core/mcp_v2/test/knowledge.test.ts
+  50537c318fe0c7bb 1-64,66-97,99-176,178-185,187-205
+packages/catalyst-core/mcp_v2/tools/debug.js
+  50537c318fe0c7bb 3-4,85-86,90,94-95,100,102-105
+packages/catalyst-core/mcp_v2/lib/db.js
+  50537c318fe0c7bb 1-3,7-9,13-24,26-28,30-70,72-77
+packages/create-catalyst-app/scripts/cli.cjs
+  50537c318fe0c7bb 318-345
+packages/catalyst-core/mcp_v2/lib/seed.js
+  50537c318fe0c7bb 4,19-20,76-77,95-118
+packages/catalyst-core/mcp_v2/tools/knowledge.js
+  50537c318fe0c7bb 29-33,38,107-133,136-144,173-174,177,179-180,184-187,191
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.7",
+  "base_commit_sha": "08969083c39dc948ac4e180aa667ec1d806f46c3",
+  "prompts": {
+    "50537c318fe0c7bb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e44a3342-29d6-4e57-a1eb-aa96258b42d2",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "mayan.sharma@1mg.com",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 0,
+      "accepted_lines": 390,
+      "overriden_lines": 0
+    }
+  }
+}
