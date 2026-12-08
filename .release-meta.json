@@ -1,7 +1,7 @@
 {
-  "branch": "release/1.3.2",
+  "branch": "feat/webview-microphone",
   "packages": {
-    "catalyst-core": "1.3.2",
-    "create-catalyst-app": "1.3.2"
+    "catalyst-core": "1.3.3",
+    "create-catalyst-app": "1.3.3"
   }
 }
