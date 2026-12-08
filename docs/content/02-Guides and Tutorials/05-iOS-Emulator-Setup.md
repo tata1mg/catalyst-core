@@ -1,5 +1,7 @@
 ---
-title: iOS Simulator Setup
+title: "iOS Simulator Setup on Mac for Catalyst"
+sidebar_label: "iOS Simulator Setup"
+description: "Set up the iOS simulator on a Mac to run a Catalyst app: Xcode requirements, simulator runtime install, configuration and troubleshooting."
 slug: ios-emulator-setup
 id: ios-emulator-setup
 ---

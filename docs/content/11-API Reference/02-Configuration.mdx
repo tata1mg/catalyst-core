@@ -1,5 +1,7 @@
 ---
-title: Configuration API
+title: "Catalyst Configuration API (config.json)"
+sidebar_label: "Configuration API"
+description: "Reference for config/config.json in Catalyst: server, build and asset settings, client environment variables and WEBVIEW_CONFIG for universal apps."
 slug: configuration-api
 id: configuration-api
 ---
@@ -102,6 +104,7 @@ The app version comes from `package.json`, and the build number from the clock o
 | `WEBVIEW_CONFIG.ios.developmentTeam` | Yes for iPhone builds and CI releases | Apple team ID. Debug builds on a physical iPhone need it. With no `.p12` in `credentials/ios/` and no `provisioningProfile`, Xcode signs automatically for this team. A release on a Mac signed in to Xcode reads it from Xcode or an installed profile, and saves it here when it came from Xcode |
 | `WEBVIEW_CONFIG.ios.provisioningProfile` | No | Name (or UUID) of an installed profile for manual signing. A release run in a terminal saves the installed App Store profile it picked here, which pins later releases to it. Remove the key to let the build pick again |
 | `WEBVIEW_CONFIG.ios.exportMethod` | No | How the release archive is exported: `app-store-connect` (default), `release-testing`, `enterprise` or `debugging` |
+| `WEBVIEW_CONFIG.ios.deviceFamily` | No | The devices the app runs on: `iphone`, `ipad` or `universal` (both). Without the key the app is `universal`; new apps from `create-catalyst-app` start as `iphone`. An app that targets iPad needs the single `public/icon.png`, because the sized icons in `public/ios/appIcons` cover iPhone only: an App Store release with both stops with IOS-017. Apple does not let a published app drop iPad support later |
 | `WEBVIEW_CONFIG.ios.cachePattern` | No | Array of glob-style URL patterns (e.g. `["*.css", "*.js"]`) the native WebView cache should match — a single string is treated as one literal pattern, not comma-split; when unset, no pattern-based caching is enabled (offline-route caching can still apply) |
 
 Signing keys and passwords never go in `config.json`. They live in `credentials/android/` and `credentials/ios/`, or in CI in the `CATALYST_ANDROID_CREDENTIALS` and `CATALYST_IOS_CREDENTIALS` secrets.
@@ -169,6 +172,14 @@ Set `WEBVIEW_CONFIG.location.enabled` to let web content use `navigator.geolocat
 | `usageDescription` | `string` | iOS permission prompt text. Defaults to a generic message |
 
 When a page calls `navigator.geolocation`, Android asks for the runtime permission the first time and passes the result to the page. iOS shows its own prompt using `usageDescription`. With `enabled` off, location requests are denied.
+
+## Camera and microphone
+
+From 1.3.3, web content can record with `navigator.mediaDevices.getUserMedia` inside the universal app. Every app declares the camera and microphone permissions, so there is nothing to configure. Android asks for the runtime permissions the first time a page requests them and grants the request once the user allows every permission it needs. iOS shows its own prompt. The permissions appear in the store listing of every app, even one that never records. Recording needs a secure page (HTTPS or localhost). A debug build on a physical iPhone loads the dev server over plain http, where `navigator.mediaDevices` is undefined, so test recording on the simulator or in a build that loads an HTTPS URL.
+
+## File inputs
+
+From 1.3.3, `<input type="file">` works in web content with no setup and no permission. iOS shows its own menu of Photos, Camera and Files. Android opens the system file picker, filtered by the MIME types in `accept` (extensions such as `.pdf` are not filtered on), and honours `multiple`. The `capture` attribute is ignored on Android; use `useCamera` to take a photo.
 
 ## Validation Notes
 

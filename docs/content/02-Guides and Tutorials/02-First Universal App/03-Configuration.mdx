@@ -1,5 +1,7 @@
 ---
-title: Universal App Configuration
+title: "Universal App Configuration (config.json)"
+sidebar_label: "Universal App Configuration"
+description: "Configure a Catalyst universal app in config/config.json: app name, icons, splash screen, security settings and platform-specific options."
 slug: universal-app-configuration
 id: universal-app-configuration
 sidebar_position: 11
@@ -90,6 +92,20 @@ Place icons in `public/ios/appIcons/` following the pattern: `icon-{size}-{scale
 
 **Supported formats:** PNG, JPG, JPEG
 
+These are iPhone sizes only. Use them for an iPhone-only app, and say so in the config:
+
+```json
+{
+  "WEBVIEW_CONFIG": {
+    "ios": {
+      "deviceFamily": "iphone"
+    }
+  }
+}
+```
+
+`deviceFamily` is `iphone`, `ipad` or `universal` (both); without it the app is universal. An app that targets iPad needs `public/icon.png`, which covers every device. An App Store release that targets iPad with the sized icons stops with [IOS-017](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-017.md), because App Store Connect would reject the upload for missing iPad icons.
+
 ### File Structure
 
 ```
@@ -139,7 +155,7 @@ Configure a custom splashscreen displayed during app startup.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `duration` | number | `1000` | Display time in milliseconds. Ignored when an HTML splash is used |
+| `duration` | number | none | Display time in milliseconds. When omitted, iOS dismisses the splash once the page loads. Ignored when an HTML splash is used |
 | `minDuration` | number | `0` | Minimum time in milliseconds the HTML splash stays on screen |
 | `backgroundColor` | string | `"#ffffff"` | Background color (hex) |
 | `imageWidth` | number | `120` | Image width in dp/px |
