@@ -117,19 +117,18 @@
     {
         "id": "T8_CLIENT_ENTRY",
         "tier": 1,
-        "title": "client/index.js bootstraps app with WebBridge.init() and hydrateRoot",
+        "title": "client/index.js hydrates the app with hydrateRoot",
         "detect_pattern": "file_exists + code_pattern",
         "how_to_check": [
             "file: client/index.js must exist",
             "file: client/styles.js must exist",
-            "pattern: client/index.js must import WebBridge from 'catalyst-core/WebBridge'",
-            "pattern: client/index.js must call WebBridge.init()",
+            "pattern: WebBridge.init() is optional; hooks from catalyst-core/hooks attach the native bridge themselves (catalyst-core 1.3.2 and earlier needed WebBridge.init() here before hydration)",
             "pattern: client/index.js must use hydrateRoot from 'react-dom/client' (not ReactDOM.render or hydrate)",
             "pattern: client/index.js must import clientRouter from 'catalyst-core/router/ClientRouter'",
             "pattern: RouterProvider comes from @tata1mg/router on 0.2.x, catalyst-core on 0.3.x, or react-router/dom on 1.0.0+",
             "pattern: 0.2.x waits for loadableReady; 0.3.x+ waits for hydrationReady"
         ],
-        "fix_guide": "Use hydrateRoot and initialize WebBridge before hydration. On 0.2.x, import RouterProvider from @tata1mg/router and wait for loadableReady from @loadable/component. On 0.3.x, import RouterProvider and hydrationReady from catalyst-core. On 1.0.0+, import hydrationReady from catalyst-core and RouterProvider from react-router/dom (not react-router: only the /dom export passes flushSync to the router). Then call hydrationReady().then(() => hydrateRoot(...)). Do not retain @loadable/component in the Vite runtime.",
+        "fix_guide": "Use hydrateRoot. On 0.2.x, import RouterProvider from @tata1mg/router and wait for loadableReady from @loadable/component. On 0.3.x, import RouterProvider and hydrationReady from catalyst-core. On 1.0.0+, import hydrationReady from catalyst-core and RouterProvider from react-router/dom (not react-router: only the /dom export passes flushSync to the router). Then call hydrationReady().then(() => hydrateRoot(...)). Do not retain @loadable/component in the Vite runtime.",
         "verify_hint": "Open the app in browser. Open DevTools Console — there should be no 'hydrateRoot' mismatch warnings (if there are, server HTML and client render differ). Open DevTools Elements — the #app or #root div should have React content inside it (not empty). Click an interactive element — if nothing responds, hydration failed. Also confirm global styles are applied (CSS loads).",
         "depends_on": ["T6_APP_SHELL"]
     },
@@ -273,7 +272,7 @@
             "llm judges: for each file with input type=file, does useFilePicker exist in it or a parent component?"
         ],
         "fix_guide": "Replace <input type='file'> with useFilePicker. import { useFilePicker } from 'catalyst-core/hooks'. const { isNative, execute, data, error } = useFilePicker(); On native: <button onClick={execute}>Pick File</button>. Keep <input type='file'> as web-only fallback: if (!isNative) return <input type='file' onChange={...} />.",
-        "verify_hint": "On device/emulator, tap the file pick button. Native file picker sheet should open (system file browser on Android, Files app on iOS). If nothing happens, WebBridge is not initialized (check T8_CLIENT_ENTRY) or the hook execute() is not being called. On web, the regular file input should still work.",
+        "verify_hint": "On device/emulator, tap the file pick button. Native file picker sheet should open (system file browser on Android, Files app on iOS). If nothing happens, check that the hook is imported from catalyst-core/hooks and that execute() is called (on catalyst-core 1.3.2 and earlier, also that client/index.js calls WebBridge.init()). On web, the regular file input should still work.",
         "depends_on": ["T8_CLIENT_ENTRY"]
     },
     {
@@ -307,7 +306,7 @@
             "llm judges: is navigator.vibrate in active component code (gap) or in test/polyfill/comment (ignore)?"
         ],
         "fix_guide": "Replace navigator.vibrate() with useHapticFeedback. import { useHapticFeedback } from 'catalyst-core/hooks'. const { trigger } = useHapticFeedback(); trigger('medium'). Types: 'light' | 'medium' | 'heavy' | 'success' | 'warning' | 'error'. No isNative guard needed — hook is a no-op on web.",
-        "verify_hint": "On a physical device (not emulator — emulators do not have haptic motors), trigger the action that previously called navigator.vibrate(). You should feel a vibration. No vibration on device means WebBridge is not initialized or the trigger type string is wrong. Emulator testing: check native logs for the haptic command being sent instead.",
+        "verify_hint": "On a physical device (not emulator — emulators do not have haptic motors), trigger the action that previously called navigator.vibrate(). You should feel a vibration. No vibration on device means the trigger type string is wrong, or (on catalyst-core 1.3.2 and earlier) client/index.js does not call WebBridge.init(). Emulator testing: check native logs for the haptic command being sent instead.",
         "depends_on": ["T8_CLIENT_ENTRY"]
     },
     {

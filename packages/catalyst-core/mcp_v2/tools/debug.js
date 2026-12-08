@@ -1,5 +1,7 @@
 "use strict"
 
+const { isUpgradeQuestion } = require("./knowledge")
+
 let _db
 
 function init(db) {
@@ -80,19 +82,27 @@ function handle_debug_issue({ symptom, layer } = {}) {
     const matchedLayers = [...new Set(matched.map((r) => r.layer))]
     const knowledgeLayers = layer ? [layer] : matchedLayers.length ? matchedLayers : null
 
+    // Entries from the same layers that share words with the symptom, best
+    // first. Known errors are already above; upgrade notes only for upgrades.
     let knowledge = []
     if (knowledgeLayers && knowledgeLayers.length) {
         const placeholders = knowledgeLayers.map(() => "?").join(",")
+        const skipUpgradeNotes = !isUpgradeQuestion(symptom)
         knowledge = _db
             .prepare(
                 `
-      SELECT title, content, layer FROM framework_knowledge
-      WHERE source = 'static' AND layer IN (${placeholders})
-      ORDER BY layer, id
-      LIMIT 8
+      SELECT title, content, layer, section, tags FROM framework_knowledge
+      WHERE source = 'static' AND section != 'known_errors' AND layer IN (${placeholders})
+      ORDER BY id
     `
             )
             .all(...knowledgeLayers)
+            .filter((r) => !(skipUpgradeNotes && r.section === "version_migration"))
+            .map((r) => ({ r, score: scoreRow(`${r.title} ${r.tags} ${r.content}`) }))
+            .filter(({ score }) => score > 0)
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 5)
+            .map(({ r }) => ({ title: r.title, content: r.content, layer: r.layer }))
     }
 
     const result = { symptom, tokens_used: tokens, layer: layer || "auto" }
