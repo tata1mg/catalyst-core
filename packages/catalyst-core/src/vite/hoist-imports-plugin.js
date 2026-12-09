@@ -1,4 +1,5 @@
 import path from "path"
+import { createHash } from "crypto"
 
 /**
  * Rollup hoisted each entry's transitive static imports into the entry itself,
@@ -18,18 +19,25 @@ import path from "path"
  * Vite manifest and asset-categories.json see them. Without that, a vendor
  * reached only through `app` (e.g. vendor-network) drops out of the head.
  *
- * It runs in generateBundle, after file names are hashed. A change to this
- * plugin therefore changes file contents without changing their names: ship
- * any such change together with something that rehashes the output, or cached
- * copies will fail the page's `integrity` checks.
+ * It runs in generateBundle, after file names are hashed, so a change to this
+ * plugin would change file contents without changing their names and cached
+ * copies would fail the page's `integrity` checks. augmentChunkHash folds this
+ * plugin's own source into every entry and dynamic-entry hash, so changing the
+ * plugin renames the chunks it rewrites. Changes to the imported chunks already
+ * reach the entry's hash through its import chain.
  *
  * Remove once Rolldown implements hoistTransitiveImports.
  */
 export function hoistImportsPlugin() {
+    const pluginHash = createHash("sha256").update(hoistImportsPlugin.toString()).digest("hex").slice(0, 8)
+
     return {
         name: "catalyst:hoist-transitive-imports",
         enforce: "post",
         apply: "build",
+        augmentChunkHash(chunk) {
+            if (chunk.isEntry || chunk.isDynamicEntry) return pluginHash
+        },
         generateBundle(_options, bundle) {
             const chunks = Object.values(bundle).filter((output) => output.type === "chunk")
             const byFileName = new Map(chunks.map((chunk) => [chunk.fileName, chunk]))
@@ -47,8 +55,12 @@ export function hoistImportsPlugin() {
                 }
                 if (closure.has(chunk.fileName)) continue
 
+                // External ids (e.g. a bare `react`) are not chunks of this
+                // bundle; a relative import to them would point at nothing.
                 const direct = new Set(chunk.imports)
-                const missing = [...closure].filter((fileName) => !direct.has(fileName))
+                const missing = [...closure].filter(
+                    (fileName) => byFileName.has(fileName) && !direct.has(fileName)
+                )
                 if (!missing.length) continue
 
                 chunk.imports.push(...missing)

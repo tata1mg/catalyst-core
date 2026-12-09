@@ -50,7 +50,8 @@ const VITE_ERROR_PATTERNS = [
     /\[(?:vite|plugin)[^\]]*\]\s*(?<message>Could not (?:load|resolve)[^:]*)(?::.*)?$/i,
     // Failed to resolve import "x" from "y"
     /^(?<message>Failed to resolve (?:import|entry)[^.]*)\.?$/i,
-    // Bare "error during build:" is a header, not a message -- see NOISE.
+    // Bare "error during build:" is a header, not a message: VITE_MARKER and
+    // viteErrorBlock below use it to find Vite's failure report.
 ]
 
 // Rolldown (Vite 8) diagnostics: "[CODE] message", with the location on a
@@ -88,6 +89,16 @@ function extractBuildErrors(output, { toolchain = "native" } = {}) {
     const viteFailed = block !== null
     // The Rolldown diagnostic still waiting for its code frame.
     let awaitingFrame = null
+    // A Rolldown diagnostic is deduplicated only once its frame has placed it:
+    // the same "[PARSE_ERROR] Unexpected token" in two files is two causes.
+    const settle = (pending) => {
+        if (!pending) return null
+        const { code, error } = pending
+        const key = `rolldown:${code}:${error.message}:${error.file || ""}:${error.line || ""}:${error.column || ""}`
+        if (seen.has(key)) found.splice(found.indexOf(error), 1)
+        else seen.add(key)
+        return null
+    }
 
     for (const raw of block || String(output).split("\n")) {
         const line = raw.replace(ANSI, "").trimEnd()
@@ -106,26 +117,23 @@ function extractBuildErrors(output, { toolchain = "native" } = {}) {
                         awaitingFrame.error.line = Number(frame.groups.line)
                         awaitingFrame.error.column = Number(frame.groups.column)
                     }
-                    awaitingFrame = null
+                    awaitingFrame = settle(awaitingFrame)
                 }
                 continue
             }
             const diagnostic = viteFailed && ROLLDOWN_DIAGNOSTIC.exec(line.trim())
             if (diagnostic) {
                 const { code, message } = diagnostic.groups
-                awaitingFrame = null
-                if (!seen.has(message)) {
-                    if (found.length >= MAX_ERRORS) break
-                    seen.add(message)
-                    const error = {
-                        file: undefined,
-                        line: undefined,
-                        column: undefined,
-                        message: message.trim(),
-                    }
-                    found.push(error)
-                    awaitingFrame = { code, error }
+                awaitingFrame = settle(awaitingFrame)
+                if (found.length >= MAX_ERRORS) break
+                const error = {
+                    file: undefined,
+                    line: undefined,
+                    column: undefined,
+                    message: message.trim(),
                 }
+                found.push(error)
+                awaitingFrame = { code, error }
                 continue
             }
         }
@@ -153,6 +161,8 @@ function extractBuildErrors(output, { toolchain = "native" } = {}) {
 
         if (found.length >= MAX_ERRORS) break
     }
+    // A diagnostic whose frame never came (or the last one before the cap).
+    settle(awaitingFrame)
 
     if (found.length === 0) {
         const wrong = toolchain === "vite" ? viteErrorDuringBuild(block) : gradleWhatWentWrong(output)

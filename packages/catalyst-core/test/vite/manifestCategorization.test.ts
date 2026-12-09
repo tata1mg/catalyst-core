@@ -30,7 +30,7 @@ afterEach(() => {
 
 // Vite runs the transform with `this.parse` (Rollup's ESTree parser).
 function transform(plugin: Plugin, code: string, id: string) {
-    return plugin.transform.call({ parse: parseAst }, code, id)
+    return plugin.transform.handler.call({ parse: parseAst }, code, id)
 }
 
 function buildEnd(plugin: Plugin, resolveFn: (importPath: string, importer: string) => unknown) {
@@ -97,6 +97,13 @@ describe("transform: collecting split() calls", () => {
         const resolveFn = vi.fn()
         await buildEnd(plugin, resolveFn)
         expect(resolveFn).not.toHaveBeenCalled()
+    })
+
+    it("keeps its hook filter in step with the handler's own checks", () => {
+        expect(manifestCategorizationPlugin().transform.filter).toEqual({
+            id: { exclude: /node_modules/ },
+            code: "split",
+        })
     })
 })
 

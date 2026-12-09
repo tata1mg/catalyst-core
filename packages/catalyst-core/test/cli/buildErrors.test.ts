@@ -158,6 +158,30 @@ describe("extractBuildErrors (vite)", () => {
         ])
     })
 
+    it("keeps the same Rolldown message in two places as two causes, and a true repeat as one", () => {
+        const output = [
+            "error during build:",
+            "[PARSE_ERROR] Unexpected token",
+            "    ╭─[ src/A.js:3:14 ]",
+            "[PARSE_ERROR] Unexpected token",
+            "    ╭─[ src/B.js:9:2 ]",
+            "[PARSE_ERROR] Unexpected token",
+            "    ╭─[ src/A.js:3:14 ]",
+            "[UNRESOLVED_IMPORT] Could not resolve './gone' in src/C.js",
+        ].join("\n")
+        expect(extractBuildErrors(output, { toolchain: "vite" })).toEqual([
+            { file: "src/A.js", line: 3, column: 14, message: "Unexpected token" },
+            { file: "src/B.js", line: 9, column: 2, message: "Unexpected token" },
+            // No frame came for it; it is still reported.
+            {
+                file: undefined,
+                line: undefined,
+                column: undefined,
+                message: "Could not resolve './gone' in src/C.js",
+            },
+        ])
+    })
+
     it("reads Vite's error during build block when no pattern matches", () => {
         const vite = (output: string) => extractBuildErrors(output, { toolchain: "vite" })
         const rollup = [

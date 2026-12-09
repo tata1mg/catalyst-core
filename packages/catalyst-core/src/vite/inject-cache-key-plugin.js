@@ -167,93 +167,98 @@ export function injectCacheKeyPlugin() {
     return {
         name: "split-cache-key",
 
-        async transform(code, id) {
-            if (!/\.(js|jsx|ts|tsx)$/.test(id)) return null
-            if (id.includes("node_modules")) return null
-            if (!code.includes("split")) return null
+        // The hook filter (Vite 6.3+, Rolldown) skips the call for other modules.
+        transform: {
+            filter: { id: { include: /\.(js|jsx|ts|tsx)$/, exclude: /node_modules/ }, code: "split" },
+            async handler(code, id) {
+                if (!/\.(js|jsx|ts|tsx)$/.test(id)) return null
+                if (id.includes("node_modules")) return null
+                if (!code.includes("split")) return null
 
-            let ast
-            try {
-                ast = this.parse(code)
-            } catch {
-                return null
-            }
-
-            // Collect split() call sites that need a cacheKey injected.
-            // Process in reverse source order so earlier indices stay valid after splicing.
-            const sites = []
-
-            walk(ast, (node) => {
-                // Match: split(<arrow>, <options?>, <cacheKey?>)
-                // Also supports: split(<arrow>, <options?>, <rootOptions>, <cacheKey?>)
-                if (node.type !== "CallExpression") return
-                if (node.callee.type !== "Identifier" || node.callee.name !== "split") return
-
-                const args = node.arguments
-                if (args.length === 0) return
-
-                // First arg must be a function that returns import("...")
-                // Supports both: () => import("...") and function() { return import("...") }
-                const loader = args[0]
-                let importExpr
-
-                if (loader.type === "ArrowFunctionExpression") {
-                    // () => import("...")
-                    importExpr = loader.body
-                } else if (loader.type === "FunctionExpression") {
-                    // function() { return import("...") }
-                    const stmts = loader.body.body
-                    if (stmts.length !== 1 || stmts[0].type !== "ReturnStatement") return
-                    importExpr = stmts[0].argument
-                } else {
-                    return
+                let ast
+                try {
+                    ast = this.parse(code)
+                } catch {
+                    return null
                 }
 
-                if (!importExpr || importExpr.type !== "ImportExpression") return
-                if (importExpr.source.type !== "Literal" || typeof importExpr.source.value !== "string")
-                    return
+                // Collect split() call sites that need a cacheKey injected.
+                // Process in reverse source order so earlier indices stay valid after splicing.
+                const sites = []
 
-                const importPath = importExpr.source.value
+                walk(ast, (node) => {
+                    // Match: split(<arrow>, <options?>, <cacheKey?>)
+                    // Also supports: split(<arrow>, <options?>, <rootOptions>, <cacheKey?>)
+                    if (node.type !== "CallExpression") return
+                    if (node.callee.type !== "Identifier" || node.callee.name !== "split") return
 
-                // Already has a cacheKey (3rd or 4th arg) -> skip
-                if (args.length >= 4) {
-                    const fourth = args[3]
-                    if (fourth?.type === "Literal" && typeof fourth.value === "string") return
-                }
-                if (args.length >= 3) {
-                    const third = args[2]
-                    if (third?.type === "Literal" && typeof third.value === "string") return
-                }
+                    const args = node.arguments
+                    if (args.length === 0) return
 
-                sites.push({
-                    importPath,
-                    callEnd: node.end, // position of the closing )
-                    argCount: args.length,
+                    // First arg must be a function that returns import("...")
+                    // Supports both: () => import("...") and function() { return import("...") }
+                    const loader = args[0]
+                    let importExpr
+
+                    if (loader.type === "ArrowFunctionExpression") {
+                        // () => import("...")
+                        importExpr = loader.body
+                    } else if (loader.type === "FunctionExpression") {
+                        // function() { return import("...") }
+                        const stmts = loader.body.body
+                        if (stmts.length !== 1 || stmts[0].type !== "ReturnStatement") return
+                        importExpr = stmts[0].argument
+                    } else {
+                        return
+                    }
+
+                    if (!importExpr || importExpr.type !== "ImportExpression") return
+                    if (importExpr.source.type !== "Literal" || typeof importExpr.source.value !== "string")
+                        return
+
+                    const importPath = importExpr.source.value
+
+                    // Already has a cacheKey (3rd or 4th arg) -> skip
+                    if (args.length >= 4) {
+                        const fourth = args[3]
+                        if (fourth?.type === "Literal" && typeof fourth.value === "string") return
+                    }
+                    if (args.length >= 3) {
+                        const third = args[2]
+                        if (third?.type === "Literal" && typeof third.value === "string") return
+                    }
+
+                    sites.push({
+                        importPath,
+                        callEnd: node.end, // position of the closing )
+                        argCount: args.length,
+                    })
                 })
-            })
 
-            if (sites.length === 0) return null
+                if (sites.length === 0) return null
 
-            // Sort descending by position so splicing doesn't shift earlier indices
-            sites.sort((a, b) => b.callEnd - a.callEnd)
+                // Sort descending by position so splicing doesn't shift earlier indices
+                sites.sort((a, b) => b.callEnd - a.callEnd)
 
-            let transformed = code
-            for (const { importPath, callEnd, argCount } of sites) {
-                let manifestKey = resolveImportPath(importPath, id)
-                if (manifestKey && !manifestKey.endsWith(".js")) {
-                    manifestKey = manifestKey + ".js"
+                let transformed = code
+                for (const { importPath, callEnd, argCount } of sites) {
+                    let manifestKey = resolveImportPath(importPath, id)
+                    if (manifestKey && !manifestKey.endsWith(".js")) {
+                        manifestKey = manifestKey + ".js"
+                    }
+
+                    // Insert just before the closing ) of the split() call
+                    let insertion = `, "${manifestKey}"`
+                    if (argCount === 1) {
+                        insertion = `, {}, "${manifestKey}"`
+                    }
+
+                    transformed =
+                        transformed.slice(0, callEnd - 1) + insertion + transformed.slice(callEnd - 1)
                 }
 
-                // Insert just before the closing ) of the split() call
-                let insertion = `, "${manifestKey}"`
-                if (argCount === 1) {
-                    insertion = `, {}, "${manifestKey}"`
-                }
-
-                transformed = transformed.slice(0, callEnd - 1) + insertion + transformed.slice(callEnd - 1)
-            }
-
-            return { code: transformed, map: null }
+                return { code: transformed, map: null }
+            },
         },
     }
 }
