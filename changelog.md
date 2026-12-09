@@ -5,6 +5,12 @@
 ### Added
 
 - Vite 8 as an opt-in toolchain. `catalyst build`, `start` and `serve` still run on Vite 6 by default, unchanged. Pass `--vite8` to run a command on Vite 8 with Rolldown and Oxc. The flag is the only switch, so taking it out brings Vite 6 back: a `CATALYST_VITE` in the environment, as an argument or in `config/config.json` is ignored. There is nothing extra to install: `catalyst-core` installs Vite 8 and `@vitejs/plugin-react` 5.2 as optional dependencies, under the names `catalyst-vite8` and `catalyst-vite8-plugin-react`, which adds about 30 to 40 MB to `node_modules`. A run uses one Vite: every `import`, `require`, `require.resolve` and `createRequire` of `vite` or `@vitejs/plugin-react`, from your plugins too and in ESM or CommonJS, goes to the Vite 8 copy, in the Node processes the command starts. The CLI reference lists what this does not cover. `serve` runs a finished build, so it needs no flag. See the CLI reference.
+- Partial prerendering (`Component.renderMode = "ppr"`, behind `PPR_ENABLE`) and a static full-page cache (`renderMode = "static"`, bounded by `STATIC_PAGE_CACHE_MAX` / `STATIC_PAGE_CACHE_MAX_BYTES`, optional expiry with `STATIC_PAGE_CACHE_TTL_MS`). See Rendering Modes.
+
+### Changed
+
+- `react` and `react-dom` are now peer dependencies (`^19.0.0`) instead of exact dependencies, so an app's own React is the only copy. PPR needs React 19.2 or newer: on an older React, PPR routes render on the streaming path and the server logs one error saying so. New apps are created with React 19.2.9.
+- New apps wrap the hydrated root in `<PPRHydrationBoundary>`. On a PPR response without it, the browser console shows an error naming the fix.
 
 ## [1.3.3] - 2026-12-08
 
