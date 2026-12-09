@@ -114,3 +114,40 @@ it("registers the module loader before preServerInit imports server/index.js", a
     expect(loader).toBeGreaterThan(-1)
     expect(preInit).toBeGreaterThan(loader)
 })
+
+// Vite 6 unless the command line carries --vite8. CATALYST_VITE is the CLI's
+// message to the server it starts, not a setting, so nothing but the flag sets it.
+const serveWith = async (args: string[]) => {
+    const argv = process.argv
+    process.argv = [argv[0], "serve.js", ...args]
+    try {
+        await serve()
+        await vi.waitFor(() => expect(spawned).toHaveLength(1))
+    } finally {
+        process.argv = argv
+    }
+    return spawned[0].options.env
+}
+
+it("serves on Vite 6 by default and keeps config.json from changing that", async () => {
+    const env = await serveWith([])
+
+    expect(env.CATALYST_VITE).toBeUndefined()
+    expect(JSON.parse(env.filterKeys)).toContain("CATALYST_VITE")
+})
+
+it("starts the server on Vite 8 only under --vite8", async () => {
+    const env = await serveWith(["--vite8"])
+
+    expect(env.CATALYST_VITE).toBe("8")
+    expect(JSON.parse(env.filterKeys)).toContain("CATALYST_VITE")
+})
+
+it("starts the server on Vite 6 when only a CATALYST_VITE the shell exported or an argument asks for Vite 8", async () => {
+    vi.stubEnv("CATALYST_VITE", "8")
+    expect((await serveWith([])).CATALYST_VITE).toBeUndefined()
+
+    spawned.length = 0
+    expect((await serveWith(["CATALYST_VITE=8"])).CATALYST_VITE).toBeUndefined()
+    vi.unstubAllEnvs()
+})

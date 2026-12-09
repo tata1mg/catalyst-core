@@ -173,6 +173,57 @@ describe("startDevServerProcess", () => {
         })
         expect(path.basename(second.logFile)).toBe("dev-server-default.log")
     })
+
+    describe("toolchain", () => {
+        // The dev server is its own catalyst command, so it only runs on Vite 8 when it is told so.
+        const startedArgs = (options: Record<string, unknown> = {}) => {
+            let args: string[] = []
+            startDevServerProcess({
+                cwd: tempDir(),
+                port: 3005,
+                overrides: { PORT: 3005 },
+                spawnProcess: ((_command: string, spawnedArgs: string[]) => {
+                    args = spawnedArgs
+                    return Object.assign(new EventEmitter(), { unref() {} })
+                }) as any,
+                ...options,
+            })
+            return args.slice(1)
+        }
+        const withArgv = (extra: string[], run: () => void) => {
+            const saved = process.argv
+            process.argv = [...saved, ...extra]
+            try {
+                run()
+            } finally {
+                process.argv = saved
+            }
+        }
+
+        it("passes --vite8 to the dev server when asked to", () => {
+            expect(startedArgs({ vite8: true })).toEqual(["start", "--vite8", "PORT=3005"])
+        })
+
+        it("starts it on Vite 6 otherwise", () => {
+            expect(startedArgs({ vite8: false })).toEqual(["start", "PORT=3005"])
+        })
+
+        it("follows the flag of the running command", () => {
+            withArgv(["--vite8"], () => expect(startedArgs()).toEqual(["start", "--vite8", "PORT=3005"]))
+            expect(startedArgs()).toEqual(["start", "PORT=3005"])
+        })
+
+        it("does not follow a CATALYST_VITE the environment carries", () => {
+            const saved = process.env.CATALYST_VITE
+            process.env.CATALYST_VITE = "8"
+            try {
+                expect(startedArgs()).toEqual(["start", "PORT=3005"])
+            } finally {
+                if (saved === undefined) delete process.env.CATALYST_VITE
+                else process.env.CATALYST_VITE = saved
+            }
+        })
+    })
 })
 
 describe("isProcessAlive", () => {

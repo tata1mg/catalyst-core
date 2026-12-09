@@ -16,6 +16,13 @@ beforeAll(() => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), "catalyst-bin-flags-"))
     fs.mkdirSync(path.join(root, "bin"))
     fs.mkdirSync(path.join(root, "dist", "native"), { recursive: true })
+    fs.mkdirSync(path.join(root, "dist", "scripts"), { recursive: true })
+    for (const name of ["build", "start", "serve"]) {
+        fs.writeFileSync(
+            path.join(root, "dist", "scripts", `${name}.js`),
+            `console.log(JSON.stringify({ script: ${JSON.stringify(name)}, args: process.argv.slice(2), vite: process.env.CATALYST_VITE }))\n`
+        )
+    }
     fs.copyFileSync(binSource, path.join(root, "bin", "catalyst.js"))
     fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ type: "module", version: "0.0.0" }))
     for (const name of [
@@ -36,9 +43,10 @@ afterAll(() => {
     fs.rmSync(root, { recursive: true, force: true })
 })
 
-function run(args: string[]) {
+function run(args: string[], env: Record<string, string> = {}) {
     const out = execFileSync(process.execPath, [path.join(root, "bin", "catalyst.js"), ...args], {
         encoding: "utf8",
+        env: { ...process.env, ...env },
     })
     return out
         .trim()
@@ -77,6 +85,16 @@ describe("native build flags", () => {
         ])
     })
 
+    it("drops a CATALYST_VITE exported in the shell, so taking out --vite8 brings Vite 6 back", () => {
+        expect(run(["buildApp:android"], { CATALYST_VITE: "8" })).toEqual([
+            { script: "buildAppAndroid", args: [] },
+        ])
+        // The flag decides, whatever the shell exported.
+        expect(run(["buildApp:android", "--vite8"], { CATALYST_VITE: "6" })).toEqual([
+            { script: "buildAppAndroid", args: ["--vite8"], vite: "8" },
+        ])
+    })
+
     it("forwards --device wherever it appears", () => {
         expect(run(["--device", "buildApp:ios"])).toEqual([{ script: "buildAppIos", args: ["--device"] }])
     })
@@ -103,4 +121,33 @@ describe("native build flags", () => {
             { script: "exportCredentials", args: ["android"] },
         ])
     })
+})
+
+describe("web command toolchain flag", () => {
+    it.each(["build", "start", "serve"])(
+        "catalyst %s forwards --vite8 and sets CATALYST_VITE=8",
+        (command) => {
+            const expected = [{ script: command, args: ["--vite8"], vite: "8" }]
+            expect(run([command, "--vite8"])).toEqual(expected)
+            expect(run(["--vite8", command])).toEqual(expected)
+        }
+    )
+
+    it.each(["build", "start", "serve"])(
+        "catalyst %s without the flag drops an exported CATALYST_VITE, so Vite 6 is back",
+        (command) => {
+            expect(run([command], { CATALYST_VITE: "8" })).toEqual([{ script: command, args: [] }])
+        }
+    )
+
+    it.each(["build", "start", "serve"])(
+        "catalyst %s: a CATALYST_VITE=8 argument is only an argument",
+        (command) => {
+            // It reaches the script, which treats it as an environment override and nothing more
+            // (see the script tests); the CLI sets no CATALYST_VITE for it.
+            expect(run([command, "CATALYST_VITE=8"])).toEqual([
+                { script: command, args: ["CATALYST_VITE=8"] },
+            ])
+        }
+    )
 })

@@ -10,9 +10,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 // both toolchains. These cases pin the same behaviour for both: which files
 // count as CommonJS, the __dirname shim, and classic-runtime JSX.
 
-// The opt-in Vite 8 toolchain package in this monorepo.
-const vite8Dir = path.resolve(__dirname, "../../../catalyst-core-vite8")
-
 let dir: string
 let load: (url: string, context: object, next: unknown) => Promise<{ source: unknown }>
 
@@ -39,10 +36,12 @@ const CJS_SHIM = "var module = { exports: {} }"
 
 describe.each([
     ["esbuild (default)", {}],
-    ["--vite8", { CATALYST_VITE: "8", CATALYST_VITE_FROM: vite8Dir }],
+    ["--vite8", { CATALYST_VITE: "8" }],
 ])("node-loader with %s", (_label, env: Record<string, string>) => {
     beforeEach(async () => {
         vi.resetModules()
+        // Hermetic: a CATALYST_VITE exported in the developer's shell is not part of the run.
+        vi.stubEnv("CATALYST_VITE", undefined)
         for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value)
         ;({ load } = await import("../../src/vite/node-loader.mjs"))
     })
@@ -52,14 +51,14 @@ describe.each([
     })
 
     describe("toolchain env", () => {
-        it("transforms normally when the CLI blanks a stale CATALYST_VITE_FROM", async () => {
-            // A shell-exported CATALYST_VITE_FROM=/nonexistent made the loader
-            // resolve vite from there. The CLI now hands default runs "", which
-            // the loader must treat as unset.
+        // A default run's children get no CATALYST_VITE; a blank one reads the same.
+        it.each([
+            ["no CATALYST_VITE", undefined],
+            ["a blank CATALYST_VITE", ""],
+        ])("transforms normally with %s", async (_label, value) => {
             if (env.CATALYST_VITE === "8") return
             vi.resetModules()
-            vi.stubEnv("CATALYST_VITE", "")
-            vi.stubEnv("CATALYST_VITE_FROM", "")
+            vi.stubEnv("CATALYST_VITE", value)
             ;({ load } = await import("../../src/vite/node-loader.mjs"))
             expect(await loadFile("blank.js", "export default <div />\n")).toContain("React.createElement")
         })

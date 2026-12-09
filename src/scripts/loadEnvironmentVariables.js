@@ -25,9 +25,17 @@ const loadEnvironmentVariables = async () => {
         }
         for (let i = 0; i < filterKeys.length; i++) {
             const key = filterKeys[i]
+            const value = process.env[key]
+            // A key the command lists but did not set (CATALYST_VITE on a default
+            // run) stays out of the environment, and config.json cannot fill it in.
+            // Copying it would bring it back as an own key whose value is
+            // undefined, which code that walks process.env trips over.
+            if (value === undefined) {
+                delete newConfig[key]
+                continue
+            }
             // Handle both primitive values and objects
-            newConfig[key] =
-                typeof process.env[key] === "object" ? JSON.stringify(process.env[key]) : process.env[key]
+            newConfig[key] = typeof value === "object" ? JSON.stringify(value) : value
         }
         // Merge config.json + filterKeys into the existing process.env instead of
         // replacing it outright. start.js/serve.js forward the full parent

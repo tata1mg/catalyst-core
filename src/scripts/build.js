@@ -312,6 +312,21 @@ async function build() {
         ]),
     }
 
+    // A KEY=value argument replaces the environment's value, NODE_OPTIONS
+    // included, and with it the loader registration above. Without the loader a
+    // Vite 8 run hands its plugins catalyst-core's Vite 6, so under --vite8 the
+    // options they gave are kept, after the registration: an --import preload of
+    // theirs then runs through the loader too. The value is read from the
+    // argument as typed, because arrayToObject stops at a second "=" and the
+    // usual value, --max-old-space-size=4096, has one.
+    const nodeOptionsArgument = commandLineArguments.findLast((argument) =>
+        argument.startsWith("NODE_OPTIONS=")
+    )
+    if (vite.major === 8 && nodeOptionsArgument !== undefined) {
+        baseEnv.NODE_OPTIONS =
+            `--import ${loaderImportArg(loaderPath)} ${nodeOptionsArgument.slice("NODE_OPTIONS=".length)}`.trimEnd()
+    }
+
     const viteBin = vite.major === 8 ? toolchainViteBinPath(vite.env) : viteBinPath
     // Vite 8 imports the config files natively (see viteConfigLoaderOptions in toolchain.js).
     const configLoaderArgs = vite.major === 8 ? ["--configLoader", "native"] : []
