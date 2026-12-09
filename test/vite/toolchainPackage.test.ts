@@ -7,7 +7,9 @@ import { findVite8Toolchain, VITE8_ALIASES } from "../../src/vite/toolchain.js"
 // What the Vite 8 opt-in must leave alone in catalyst-core's own package.json,
 // so an app that never passes --vite8 installs and runs exactly what it did
 // before. The baseline values are what catalyst-core published before the
-// opt-in existed (origin/main when it was added).
+// opt-in existed (origin/main when it was added), plus the one change that
+// landed ahead of it: partial prerendering (#606) made react and react-dom
+// peer dependencies, so an app's own React is the only copy.
 
 const catalystRoot = path.resolve(__dirname, "../..")
 const readManifest = (folder: string) =>
@@ -45,7 +47,15 @@ describe("catalyst-core's package.json", () => {
     })
 
     it("adds no peer dependency, so an app has nothing new to install or satisfy", () => {
-        expect(pkg.peerDependencies).toEqual({ "@types/react": "^19.0.0", "react-router": "^7.18.2" })
+        // The peers are the ones partial prerendering already declared; none of
+        // them is Vite, a Vite 8 alias or a React plugin.
+        expect(pkg.peerDependencies).toEqual({
+            "@types/react": "^19.0.0",
+            react: "^19.0.0",
+            "react-dom": "^19.0.0",
+            "react-router": "^7.18.2",
+        })
+        expect(Object.keys(pkg.peerDependencies).filter((name) => /vite/i.test(name))).toEqual([])
         expect(pkg.peerDependenciesMeta).toEqual({ "@types/react": { optional: true } })
     })
 
