@@ -30,6 +30,7 @@ const {
 } = require("./errors.cjs")
 const { applyAppIdentity } = require("./appIdentity.cjs")
 const { resolveStateManagement } = require("./options.cjs")
+const { writeAgentFiles } = require("./agentFiles.cjs")
 const outputMode = resolveOutputMode(process.argv)
 // Colored (red) prefix only applies in default mode — verbose/debug boxes
 // own their coloring internally (see errors.cjs#box).
@@ -356,6 +357,33 @@ program
             }
 
             runMcpSetup(mcpDir)
+
+            // New apps get these from the template; give existing apps the same.
+            try {
+                const { agents, claude } = writeAgentFiles(
+                    process.cwd(),
+                    path.join(__dirname, "../templates/common")
+                )
+                console.log(
+                    cyan(
+                        {
+                            written: "Wrote AGENTS.md",
+                            appended: "Added the Catalyst section to AGENTS.md",
+                            present: "AGENTS.md already has the Catalyst section",
+                        }[agents]
+                    )
+                )
+                if (claude === "written") console.log(cyan("Wrote CLAUDE.md"))
+                if (claude === "no-reference") {
+                    console.log(
+                        cyan(
+                            "CLAUDE.md does not mention AGENTS.md. Claude Code reads CLAUDE.md, so add a line `@AGENTS.md` to it."
+                        )
+                    )
+                }
+            } catch (error) {
+                console.warn(`Could not write AGENTS.md or CLAUDE.md: ${error.message}`)
+            }
         } catch (error) {
             const catalystError = error instanceof CCAError ? error : createError("CCA-008", { cause: error })
             printError(catalystError)

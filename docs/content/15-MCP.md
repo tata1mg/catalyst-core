@@ -27,6 +27,8 @@ Accepting installs the MCP server's dependencies and prints the entry to add to 
 
 For an existing project, run `npx create-catalyst-app@latest catalyst-mcp` from the project root, after `npm install`, to set up the server there. It runs `node_modules/catalyst-core/mcp_v2/setup.js`; if the installed `catalyst-core` has no `mcp_v2` folder, it downloads one from the `main` branch on GitHub first.
 
+New apps come with an `AGENTS.md`, which tells AI coding agents to use the Catalyst MCP server, and a `CLAUDE.md` that points Claude Code to it. `catalyst-mcp` adds both to an existing app. If the app already has an `AGENTS.md`, it appends the Catalyst section at the end and keeps the rest, or changes nothing when the section is already there. It never changes an existing `CLAUDE.md`; it tells you to add a line `@AGENTS.md` to it if it does not mention `AGENTS.md`.
+
 The tools default `project_path` to the server's working directory. Some MCP clients, Claude Desktop for example, start servers from their own directory and not your project, so pass `project_path` explicitly in the tool call or set the client's working directory (`cwd`) to the project if it supports that.
 
 ## What The Generated Server Does
