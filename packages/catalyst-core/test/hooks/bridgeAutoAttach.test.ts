@@ -40,6 +40,36 @@ describe("bridge attached by the hooks", () => {
         expect(typeof window.WebBridge.callback).toBe("function")
     })
 
+    it("logs nothing about the WebBridge when the hooks load in a plain browser", async () => {
+        const log = vi.spyOn(console, "log").mockImplementation(() => {})
+
+        await import(HOOKS)
+
+        expect(window.WebBridge).toBeDefined()
+        const bridgeLogs = log.mock.calls.filter((args) => String(args[0]).includes("WebBridge"))
+        expect(bridgeLogs).toEqual([])
+        expect(warn).not.toHaveBeenCalled()
+    })
+
+    it("logs the initialization when the hooks load inside the native shell", async () => {
+        const log = vi.spyOn(console, "log").mockImplementation(() => {})
+        ;(window as any).NativeBridge = {}
+
+        await import(HOOKS)
+
+        expect(log).toHaveBeenCalledWith("🌉 WebBridge initialized")
+    })
+
+    it("logs the initialization when the app calls init() after the hooks attached the bridge", async () => {
+        await import(HOOKS)
+        const log = vi.spyOn(console, "log").mockImplementation(() => {})
+        const { default: WebBridge } = await import(WEB_BRIDGE)
+
+        WebBridge.init()
+
+        expect(log).toHaveBeenCalledWith("🌉 WebBridge initialized")
+    })
+
     it("leaves an existing bridge alone", async () => {
         const { default: WebBridge } = await import(WEB_BRIDGE)
         const { bridge } = WebBridge.init() as any

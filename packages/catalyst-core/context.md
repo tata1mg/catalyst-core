@@ -354,13 +354,13 @@ const info = await getDeviceInfo()
 
 ### Tier 3 — Enhancements (feature-gated, only if feature is used)
 
-| ID                    | Task                               | Trigger                                     | Correct pattern |
-| --------------------- | ---------------------------------- | ------------------------------------------- | --------------- |
+| ID                    | Task                                 | Trigger                                     | Correct pattern |
+| --------------------- | ------------------------------------ | ------------------------------------------- | --------------- |
 | T17a_USE_FILEPICKER   | `<input type="file">` found (<1.3.3) | useFilePicker from catalyst-core/hooks      |
-| T17b_USE_CAMERA       | `<input capture>` found            | useCamera from catalyst-core/hooks          |
-| T18_USE_HAPTIC        | navigator.vibrate() found          | useHapticFeedback from catalyst-core/hooks  |
-| T19_USE_NOTIFICATIONS | push notification code found       | notifications.enabled=true + Firebase files |
-| T20_USE_DEVICE_INFO   | navigator.userAgent sniffing found | window.**PLATFORM**                         |
+| T17b_USE_CAMERA       | `<input capture>` found              | useCamera from catalyst-core/hooks          |
+| T18_USE_HAPTIC        | navigator.vibrate() found            | useHapticFeedback from catalyst-core/hooks  |
+| T19_USE_NOTIFICATIONS | push notification code found         | notifications.enabled=true + Firebase files |
+| T20_USE_DEVICE_INFO   | navigator.userAgent sniffing found   | window.**PLATFORM**                         |
 
 **depends_on graph:**
 

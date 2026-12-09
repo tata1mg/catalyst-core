@@ -16,7 +16,7 @@ Catalyst provides two fetcher functions for loading data:
 | Fetcher | When it runs |
 |---------|--------------|
 | `serverFetcher` | On initial page load (SSR) |
-| `clientFetcher` | On client-side navigation to a path and query string that has no stored data yet |
+| `clientFetcher` | On client-side navigation to a path and query string that has no stored data yet, and on the first load of a page that has no `serverFetcher` |
 
 A navigation that changes only the query string, such as `/list?page=1` to `/list?page=2`, runs `clientFetcher` for the new URL. Results are cached per path and query string, so going back to a URL that was already fetched shows the stored data without running the fetcher again (see [Caching](#caching)).
 

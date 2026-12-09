@@ -149,6 +149,30 @@ describe("SSR handler", () => {
         expect(res.status).toHaveBeenCalledWith(503)
     })
 
+    it("keeps the fetcher error's status_code for an encoded path param and several query params", async () => {
+        // The route-data key uses the decoded match pathname ("/product/a b"), not the raw URL.
+        const Product: any = () => null
+        Product.serverFetcher = async () => {
+            throw Object.assign(new Error("upstream down"), { status_code: 503 })
+        }
+        Product.load = () => Promise.resolve({ default: Product })
+        vi.doMock("./fixtures/template/src/js/routes/index.jsx", () => ({
+            default: [{ path: "/product/:slug", component: Product }],
+        }))
+        try {
+            const { default: handler } = await import("../../src/server/renderer/handler.jsx")
+            const { req, res } = makeReqRes("/product/a%20b?a=1&b=2")
+            req.query = { a: "1", b: "2" }
+
+            await handler(req, res)
+            await res.waitForEnd()
+
+            expect(res.status).toHaveBeenCalledWith(503)
+        } finally {
+            vi.doUnmock("./fixtures/template/src/js/routes/index.jsx")
+        }
+    })
+
     it("passes setMetaData its own route's server entry, params and location, for the leaf and the parent", async () => {
         // A layout route with a child, both with a serverFetcher, requested with a query string.
         const page = (name: string, serverFetcher: any) => {

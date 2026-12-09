@@ -10,7 +10,7 @@ import ServerRouter from "../../router/ServerRouter.js"
 import { renderToPipeableStream } from "react-dom/server"
 import { getUserAgentDetails } from "../utils/userAgentUtil.js"
 import { generateNonce, isCspNonceEnabled, isValidNonce } from "../utils/cspNonce.js"
-import { serverDataFetcher } from "../../web-router/components/RouterDataProvider.jsx"
+import { generateRouteKey, serverDataFetcher } from "../../web-router/components/RouterDataProvider.jsx"
 import { getMetaData } from "../../web-router/utils/metaDataUtils.jsx"
 import {
     validateConfigureStore,
@@ -32,7 +32,6 @@ import {
 } from "./extract.js"
 import path from "path"
 import { Transform } from "node:stream"
-import sanitizeHtml from "sanitize-html"
 
 import CustomDocument from "@catalyst/template/server/document"
 
@@ -606,15 +605,17 @@ async function _handler(req: any, res: any) {
 
                 if (res.headersSent) return
 
-                // Route keys are HTML-escaped ("&" -> "&amp;"), so look up the same form.
-                const err = fetcherData?.[sanitizeHtml(req.originalUrl)]?.error
                 // The query string as serverDataFetcher keys it (a bare "?" is no query), so
-                // setMetaData finds each route's own entry.
+                // the error lookup and setMetaData find each route's own entry.
                 const url: string = req.originalUrl
                 const queryStart = url.indexOf("?")
+                const search = queryStart === -1 || queryStart === url.length - 1 ? "" : url.slice(queryStart)
+                // Look the page's entry up under the key it was stored with (decoded pathname).
+                const leafMatch = allMatches[allMatches.length - 1]
+                const err = leafMatch ? fetcherData?.[generateRouteKey(leafMatch, search)]?.error : undefined
                 allTags = tracedGetMetaData(allMatches, fetcherData, {
                     pathname: queryStart === -1 ? url : url.slice(0, queryStart),
-                    search: queryStart === -1 || queryStart === url.length - 1 ? "" : url.slice(queryStart),
+                    search,
                 })
                 const chunkExtractor = collectAssets(req, allMatches)
 

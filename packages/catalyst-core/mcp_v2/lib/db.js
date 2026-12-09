@@ -61,7 +61,9 @@ function wrap(db) {
  */
 function openDatabase(file) {
     const sqlite = loadNodeSqlite()
-    if (sqlite) return wrap(new sqlite.DatabaseSync(file))
+    // Wait up to 5 s for another MCP process's write lock, as better-sqlite3
+    // does by default, instead of failing at once with "database is locked".
+    if (sqlite) return wrap(new sqlite.DatabaseSync(file, { timeout: 5000 }))
 
     let BetterSqlite
     try {

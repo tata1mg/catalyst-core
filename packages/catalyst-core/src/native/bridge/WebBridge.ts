@@ -88,11 +88,11 @@ class WebBridge {
         this.handlers = new Map()
         this.initialized = false
         this.attachedWithoutInit = false
-        this._logInitialization()
     }
 
     /**
-     * Log initialization info
+     * Log initialization info. Called by init(), and by ensureAttached() only
+     * inside the native shell, so plain browsers stay quiet.
      */
     _logInitialization() {
         console.log("🌉 WebBridge initialized")
@@ -135,6 +135,7 @@ class WebBridge {
 
         const bridge = WebBridge._attach()
         bridge.attachedWithoutInit = true
+        if (nativeBridge.getEnvironmentInfo().isNativeEnvironment) bridge._logInitialization()
         return bridge
     }
 
@@ -162,7 +163,9 @@ class WebBridge {
             // That is the app's first init(), so it gets the usual result.
             if (window.WebBridge.attachedWithoutInit) {
                 window.WebBridge.attachedWithoutInit = false
-                const { platform } = nativeBridge.getEnvironmentInfo()
+                const { platform, isNativeEnvironment } = nativeBridge.getEnvironmentInfo()
+                // ensureAttached() already logged inside the native shell.
+                if (!isNativeEnvironment) window.WebBridge._logInitialization()
                 return { bridge: window.WebBridge, platform, getDeviceInfo: window.WebBridge.getDeviceInfo }
             }
 
@@ -174,6 +177,7 @@ class WebBridge {
         }
 
         const bridge = WebBridge._attach()
+        bridge._logInitialization()
 
         const { platform } = nativeBridge.getEnvironmentInfo()
 
