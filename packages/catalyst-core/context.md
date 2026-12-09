@@ -1,7 +1,7 @@
 # Catalyst Core — Claude Context Reference
 
 > Machine-first. Dense. No prose filler. Read this when MCP is unavailable.
-> Source: https://github.com/tata1mg/catalyst-core | Version: 1.2.0
+> Source: https://github.com/tata1mg/catalyst-core | Version: 1.3.3
 
 ---
 
@@ -73,6 +73,10 @@ Key exports from `catalyst-core` package:
     "API_URL": "https://api.example.com",
     "CLIENT_ENV_VARIABLES": ["API_URL"],
 
+    "CSP_NONCE_ENABLE": false,
+    "SCRIPT_INTEGRITY_ENABLE": false,
+    "OFFLINE_SNAPSHOTS_ENABLE": true,
+
     "WEBVIEW_CONFIG": {
         "appId": "com.yourcompany.myapp",
         "appName": "MyApp",
@@ -101,6 +105,11 @@ Key exports from `catalyst-core` package:
 
         "notifications": {
             "enabled": false
+        },
+
+        "location": {
+            "enabled": false,
+            "usageDescription": "Shown in the iOS location prompt"
         }
     }
 }
@@ -116,6 +125,12 @@ Key exports from `catalyst-core` package:
 - `android.buildType` / `ios.buildType`: leave `"debug"` or omit; `"release"` is deprecated, use `--release`
 - `CLIENT_ENV_VARIABLES`: only listed keys are sent to browser bundle — security boundary
 - `accessControl.enabled: false` → all URLs allowed; `true` → only allowedUrls pass
+- `CSP_NONCE_ENABLE: true` (1.3.0+): every script and modulepreload tag Catalyst renders carries a per-request nonce, not styles. The `Content-Security-Policy` header is the app's to set. From 1.3.2 Catalyst sets `res.locals.cspNonce` before the app's middlewares run, so a middleware from `addMiddlewares` can read it and send it in the header. To use your own nonce, assign `res.locals.cspNonce` in the middleware on every request; Catalyst uses that value for the tags (a value outside the base64 alphabet is replaced). In 1.3.0 and 1.3.1 the value is set after the app's middlewares, so a middleware that only reads it gets `undefined` (header `'nonce-undefined'`): upgrade, or generate the nonce in the middleware
+- `SCRIPT_INTEGRITY_ENABLE: true` (1.3.1+): `catalyst build` writes sha384 hashes to `build/.vite/integrity.json`; the production server adds `integrity` + `crossorigin="anonymous"` to the script and modulepreload tags in the document. Read at build time: rebuild after turning it on (flag on + no file → startup warning, scripts served without integrity). Not covered: scripts loaded by static `import` or `import()`, CSS, scripts added in `server/document.js`. No effect in `catalyst start`. Assets on another origin need CORS headers
+- `OFFLINE_SNAPSHOTS_ENABLE: false` (1.3.0+): the build skips `catalyst-sw.js` and `catalyst-offline-manifest.json` and the client never registers the worker; route `offline` flags are ignored. For apps that ship their own service worker
+- `location.enabled: true` (1.3.0+): adds the Android location permissions and the WebView geolocation prompt, and `NSLocationWhenInUseUsageDescription` on iOS (`location.usageDescription` sets the text). Off → `navigator.geolocation` requests in the app are denied
+- Camera and microphone (1.3.3+, no config): every app declares both; `getUserMedia` in the app prompts for the runtime permission on Android and shows the iOS prompt. Needs a secure page (HTTPS or localhost), so it fails in a debug build on a physical iPhone, which loads the dev server over http
+- `<input type="file">` (1.3.3+, no config): opens the system file picker on Android, filtered by MIME types in `accept` (any extension in `accept` → all files); `capture` is ignored on Android
 
 ---
 
@@ -179,6 +194,9 @@ export const onRequestError = ({ req, res, error }) => {} // anything else in th
 - Request hooks are not awaited: keep them synchronous. Use `req.originalUrl` (`req.path` is `/` inside hooks). Sending a response ends the request
 - `onServerError` is read but never called in practice (Express 4 never passes an error to `listen`)
 - A throwing hook is logged and skipped: PROCESS-001 (preServerInit), PROCESS-002 (request hooks)
+- A `server/index.js` that exists but fails to import stops startup with the import error (1.3.0+); before 1.3.0 it was skipped. From 1.1.0 to 1.2.1 an import of a `_moduleAliases` alias in it failed this way, so `preServerInit` never ran
+- `Otel.init({ errorSampling: { ENABLED: true } })` (1.3.0+): unsampled traces wait in memory until the request ends and the failed ones are exported; the server logs a memory heartbeat while it is on
+- `setMetaData` tags are rendered by `MetaTag` only, apart from the title (1.3.0+). `<script type="application/ld+json">` renders in the page body, not `<head>`
 
 ---
 
@@ -324,21 +342,21 @@ const info = await getDeviceInfo()
 
 ### Tier 2 — Native Build (first native build won't run without these)
 
-| ID                 | Task                                                                                                                                                  | Key check      |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| T9_WEBVIEW_ANDROID | WEBVIEW_CONFIG.appId (not com.example.*), appName, url (https origin)                                                                                 | all 3 fields   |
-| T10_WEBVIEW_IOS    | T9 fields + WEBVIEW_CONFIG.ios.developmentTeam (iPhone and release builds)                                                                            | team ID set    |
-| T11_ACCESS_CONTROL | WEBVIEW_CONFIG.accessControl.enabled=true + allowedUrls non-empty                                                                                     | both set       |
-| T12_SPLASH_SCREEN  | WEBVIEW_CONFIG.splashScreen set (images optional; HTML splash in public/splashscreen.html)                                                            | config present |
-| T13_ANDROID_ICONS  | 1.2.0+: public/icon.png (square PNG >= 1024px, else ANDROID-010) or public/android/appIcons/icon-{density}.png; before 1.2.0 all 5 icon-{density}.png | icon present   |
-| T14_IOS_ICONS      | 1.2.0+: public/icon.png (else IOS-005; alpha fails a release with IOS-006) or public/ios/appIcons/icon-{WxH}-{scale}.png; before 1.2.0 all 9 sizes    | icon present   |
-| T15_OFFLINE_HTML   | public/offline.html                                                                                                                                   | file exists    |
+| ID                 | Task                                                                                                                                                                                                                                                          | Key check      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| T9_WEBVIEW_ANDROID | WEBVIEW_CONFIG.appId (not com.example.*), appName, url (https origin)                                                                                                                                                                                         | all 3 fields   |
+| T10_WEBVIEW_IOS    | T9 fields + WEBVIEW_CONFIG.ios.developmentTeam (iPhone and release builds)                                                                                                                                                                                    | team ID set    |
+| T11_ACCESS_CONTROL | WEBVIEW_CONFIG.accessControl.enabled=true + allowedUrls non-empty                                                                                                                                                                                             | both set       |
+| T12_SPLASH_SCREEN  | WEBVIEW_CONFIG.splashScreen set (images optional; HTML splash in public/splashscreen.html)                                                                                                                                                                    | config present |
+| T13_ANDROID_ICONS  | 1.2.0+: public/icon.png (square PNG >= 1024px, else ANDROID-010) or public/android/appIcons/icon-{density}.png; before 1.2.0 all 5 icon-{density}.png                                                                                                         | icon present   |
+| T14_IOS_ICONS      | 1.2.0+: public/icon.png (else IOS-005; alpha fails a release with IOS-006) or public/ios/appIcons/icon-{WxH}-{scale}.png (iPhone sizes only: needs ios.deviceFamily iphone on 1.3.2+, else an App Store release fails with IOS-017); before 1.2.0 all 9 sizes | icon present   |
+| T15_OFFLINE_HTML   | public/offline.html                                                                                                                                                                                                                                           | file exists    |
 
 ### Tier 3 — Enhancements (feature-gated, only if feature is used)
 
 | ID                    | Task                               | Trigger                                     | Correct pattern |
 | --------------------- | ---------------------------------- | ------------------------------------------- | --------------- |
-| T17a_USE_FILEPICKER   | `<input type="file">` found        | useFilePicker from catalyst-core/hooks      |
+| T17a_USE_FILEPICKER   | `<input type="file">` found (<1.3.3) | useFilePicker from catalyst-core/hooks      |
 | T17b_USE_CAMERA       | `<input capture>` found            | useCamera from catalyst-core/hooks          |
 | T18_USE_HAPTIC        | navigator.vibrate() found          | useHapticFeedback from catalyst-core/hooks  |
 | T19_USE_NOTIFICATIONS | push notification code found       | notifications.enabled=true + Firebase files |
@@ -446,6 +464,8 @@ Use MCP `debug_issue` with symptom text. Matches via keyword scoring against kno
 
 - ANDROID-010 / IOS-005: `public/icon.png` is not a PNG, not square or under 1024px
 - IOS-006: `public/icon.png` has an alpha channel; flatten it before an iOS release
+- IOS-016: `ios.deviceFamily` is not `iphone`, `ipad` or `universal` (1.3.2+)
+- IOS-017: an App Store release targets iPad but `public/ios/appIcons` has iPhone sizes only; set `ios.deviceFamily` to `iphone` or use `public/icon.png` (1.3.2+)
 
 **Blank page on native / hydration mismatch**
 
@@ -470,8 +490,8 @@ Use MCP `debug_issue` with symptom text. Matches via keyword scoring against kno
 
 **File picker / camera silently does nothing on Android**
 
-- `<input type="file">` / `<input capture>` unreliable in WebView
-- Replace with `useFilePicker().execute()` / `useCamera().execute()`
+- Before 1.3.3, `<input type="file">` does nothing in the Android app: upgrade, or use `useFilePicker().execute()`
+- `<input capture>` is ignored on Android in every version: use `useCamera().execute()`
 
 **`window.WebBridge is not defined`**
 

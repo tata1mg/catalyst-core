@@ -87,6 +87,9 @@ jobs:
                         - '!packages/catalyst-core/src/native/iosnativeWebView/**'
                         - 'packages/create-catalyst-app/**'
                         - 'packages/catalyst-ai/**'
+                        # READMEs are documentation, not code: a README-only
+                        # change must not start the web chain.
+                        - '!packages/**/README.md'
                         # catalyst-ai/android is a standalone com.android.library
                         # module (io.catalyst.nativeai). It is not web code and
                         # not part of androidProject's Gradle build -- the app
@@ -149,8 +152,11 @@ jobs:
                         - 'packages/catalyst-core/scripts/**'
                         - 'packages/catalyst-core/package.json'
                         - 'examples/catalyst-core-test/**'
+                      # The docs image bakes in the catalyst-core changelog
+                      # (docs/Dockerfile), so it counts as a docs change.
                       docs:
                         - 'docs/**'
+                        - 'packages/catalyst-core/changelog.md'
 
     lint:
         needs: detect-changes
@@ -1761,11 +1767,11 @@ jobs:
                   echo "Coverage OK on every platform that reported it (or not applicable to this PR)."
 
     docs:
-        # Runs in parallel with everything else, behind detect-changes
-        # only. It used to wait for coverage-summary, which put its ~3
-        # minutes after the slowest job of the run although nothing in it
-        # depends on the test or coverage jobs. It stays its own check and
-        # is not part of coverage-summary, as before.
+        # Docs depend only on detect-changes, not on the test/coverage jobs:
+        # they are independent of every platform's logic, so a docs-only PR
+        # runs just detect-changes -> docs (the platform chains are skipped by
+        # their own `if:`), and a mixed PR builds docs in parallel with the
+        # rest instead of queueing behind coverage-summary.
         needs: detect-changes
         if: needs.detect-changes.outputs.docs == 'true'
         runs-on: ubuntu-latest
@@ -1792,6 +1798,13 @@ jobs:
                   npm run docs:build
                   npm --prefix docs run docs:check-links -- --strict
 
+            # Sitemap/redirect/metadata unit tests: the sitemap must only list
+            # canonical, encoded, slash-less URLs; legacy /public_docs URLs
+            # must redirect in one hop; every page needs a usable title and
+            # description. (Search Console flagged 174 pages not indexed.)
+            - name: SEO tests (sitemap, redirects, page metadata)
+              run: npm --prefix docs test
+
             # `docs:build` alone cannot catch a server-render failure: the docs
             # app renders WebMcpProvider, and a production-only duplicate
             # router context (issue #550) built fine and then returned 500 on
@@ -1815,6 +1828,21 @@ jobs:
                           status=1
                       fi
                   done
+                  # docs/server/server.js sends these in production; each must
+                  # appear exactly once (DAST flags duplicates and a missing CSP).
+                  # X-Frame-Options and X-Content-Type-Options come from nginx
+                  # in front of the site, so they are not checked here.
+                  curl -s -o /dev/null -D /tmp/headers.txt http://localhost:3005/
+                  for header in content-security-policy access-control-allow-origin; do
+                      count=$(grep -ci "^$header:" /tmp/headers.txt || true)
+                      echo "$header: $count"
+                      if [ "$count" != "1" ]; then
+                          status=1
+                      fi
+                  done
+                  # Every sitemap URL must be a direct 200, and legacy
+                  # /public_docs URLs must resolve in a single 301.
+                  node scripts/smoke-seo.mjs http://localhost:3005 || status=1
                   if [ "$status" != "0" ]; then
                       echo "--- server log ---"
                       cat /tmp/docs-serve.log
