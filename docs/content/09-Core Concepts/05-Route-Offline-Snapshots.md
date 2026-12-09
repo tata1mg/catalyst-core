@@ -47,7 +47,12 @@ Examples:
 { path: "/", index: true, offline: true }
 // eligible: /
 // not every app route
+
+{ path: "/", end: true, offline: true }
+// eligible: every URL in the app
 ```
+
+Only `index: true` (or `path: ""`) makes a route exact for offline eligibility. A route with `path: "/"` that is not an index route covers every URL, even with `end: true`, which is how the starter's home route is written. To snapshot only the home page, add `index: true` to that route.
 
 ## Build Output
 

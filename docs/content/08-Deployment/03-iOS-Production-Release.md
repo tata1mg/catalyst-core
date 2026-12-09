@@ -25,7 +25,7 @@ The IPA and its zipped debug symbols land in `build-output/ios/<version>-<build>
 - Deploy the production web application over HTTPS and set `WEBVIEW_CONFIG.url` to it. The app loads that URL in a WebView.
 - Finish the app's identity: `appId`, `appName`, the `version` in `package.json`, and `public/icon.png` (opaque, at least 1024x1024).
 - Decide the devices before the first store release: set `WEBVIEW_CONFIG.ios.deviceFamily` to `iphone` for an iPhone-only app. Without the key the app also targets iPad, and Apple does not let a published app drop iPad later.
-- Install a full Xcode 26 or newer. The build checks it and offers to finish Xcode's first-launch setup.
+- Install a full Xcode 26 or newer. The build checks that a full Xcode is selected and offers to finish its first-launch setup; it does not check the version.
 - Sign in to Xcode with the Apple account that is in your company's developer team: Xcode > Settings > Accounts.
 
 ## 1. Configure the release

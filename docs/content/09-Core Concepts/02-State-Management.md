@@ -49,9 +49,9 @@ Use Redux or another global store only for state that genuinely crosses route bo
 
 - Prefer route data hooks for page-level data.
 - Use Redux only for truly cross-route shared state.
-- Pass shared dependencies through `fetcherArgs` when route fetchers need store access.
+- `serverFetcher` receives the request's store as `{ store }` in its second argument. In the browser, `clientFetcher` gets the `fetcherArgs` prop of `RouterDataProvider`; the redux and rtk templates pass `{ store }` there, from the store `client/index.js` gives to `clientRouter()` (see [RouterDataProvider](/content/Routing/routing/router-data-provider#with-redux-store)).
 - Keep cache invalidation explicit when mutations affect route data.
-- If `useCurrentRouteData()` returns `undefined`, check that the app is wrapped in `RouterDataProvider`.
+- If `useCurrentRouteData()` keeps returning `data: null`, check that the route's component is wrapped in `split()`, that the fetchers are statics on the page's default export, and that the component renders inside `RouterDataProvider`. Outside the provider the hook returns this empty state rather than `undefined`.
 
 ## Universal App Considerations
 

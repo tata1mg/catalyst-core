@@ -23,7 +23,7 @@ Aliases are defined in the `_moduleAliases` field of your `package.json`. A new 
 | `@routes` | `src/js/routes/` |
 | `@store` | `src/js/store/index.js` (Redux and Redux Toolkit templates only) |
 
-Add your own by adding entries to `_moduleAliases`.
+Add your own by adding entries to `_moduleAliases`. Keep the first six: `npm run start`, `build` and `serve` stop with an error (PREFLIGHT-009) if one is missing. Names starting with `@catalyst` are reserved for the framework.
 
 ## Usage
 
@@ -32,7 +32,7 @@ Instead of relative paths:
 ```javascript
 // Without aliases
 import Header from "../../../containers/Header/Header";
-import styles from "../../../static/css/base/layout.css";
+import "../../../static/css/base/layout.css";
 ```
 
 Use aliases:
@@ -40,7 +40,7 @@ Use aliases:
 ```javascript
 // With aliases
 import Header from "@containers/Header/Header";
-import styles from "@css/base/layout.css";
+import "@css/base/layout.css";
 ```
 
 ## Benefits

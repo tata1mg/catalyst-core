@@ -10,6 +10,8 @@ id: linting
 
 Projects created with `create-catalyst-app@0.0.1-beta.4` or later include ESLint configuration. For older projects, follow the manual setup below.
 
+The starter uses ESLint 8 with a `.eslintrc` file. ESLint 9 no longer reads `.eslintrc` by default, so pin ESLint 8 if you copy this setup. New apps also get two `no-restricted-syntax` rules in `.eslintrc`: one flags a plain `<a href="/...">` for a page inside the app (use `<Link>` instead), and one flags assignments to `document.title` (use `setMetaData` instead). They also turn off `react/prop-types`.
+
 ---
 
 ## Manual Setup
@@ -17,7 +19,7 @@ Projects created with `create-catalyst-app@0.0.1-beta.4` or later include ESLint
 ### 1. Install Dependencies
 
 ```bash
-npm install eslint eslint-plugin-react eslint-plugin-react-hooks --save-dev
+npm install eslint@8 eslint-plugin-react@7 eslint-plugin-react-hooks@4 --save-dev
 ```
 
 ### 2. Create Configuration

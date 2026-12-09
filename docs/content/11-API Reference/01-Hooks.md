@@ -8,7 +8,7 @@ id: hooks
 
 # Hooks
 
-Catalyst exposes two groups of hooks:
+Catalyst exposes three groups of hooks:
 
 - route data hooks (`useRouterData`, `useCurrentRouteData`) and `useRouterState` from `catalyst-core`
 - React Router hooks (`useParams`, `useNavigate`, `useLocation`, and the rest) from `react-router`,
@@ -29,14 +29,14 @@ Catalyst exposes two groups of hooks:
 | `useGoogleSignIn` | Trigger Google sign-in through the native shell | No | Yes | Yes |
 | `useCameraPermission` | Check and request camera permission | Partial | Yes | Yes |
 | `useNotificationPermission` | Check and request notification permission | No | Yes | Yes |
-| `useHapticFeedback` | Trigger haptic feedback with platform-aware behavior | No | Yes | Yes |
+| `useHapticFeedback` | Trigger haptic feedback with platform-aware behavior | Partial | Yes | Yes |
 | `useNotification` | Schedule local notifications and manage push setup | No | Yes | Yes |
 | `useNetworkStatus` | Read online status and network type | Yes | Yes | Yes |
-| `useDataProtection` | Use native data protection and encryption helpers | No | Yes | Yes |
+| `useDataProtection` | Protect the screen from capture and clear stored web data | Partial | Yes | Yes |
 | `useSafeArea` | Read native safe-area insets | Yes | Yes | Yes |
 | `useAI` | Generate text via cloud, native on-device, or in-browser models | Partial | Yes | Yes |
 
-`Partial` means behavior depends on browser support or fallback behavior in the web environment.
+`Partial` means behavior depends on browser support or fallback behavior in the web environment. Every hook renders without error in a browser; on a `No` row, the hook's actions do nothing there and `isNative` is `false`.
 
 ## Route Hooks
 
@@ -52,7 +52,7 @@ import { useRouterData } from "catalyst-core";
 
 #### Return Value
 
-Returns an object containing data for all active routes, keyed by route path.
+Returns the route-data map. Each key is the matched path plus the query string as it appears in the URL, HTML-escaped (`&` becomes `&amp;`), and routes that have `children` get an `index` prefix. In the browser the map also keeps entries for pages visited earlier, and it has a `refetch` key that holds a function rather than route data. `setMetaData` receives this same map.
 
 #### Usage
 
@@ -61,9 +61,18 @@ import { useRouterData } from "catalyst-core";
 
 const Layout = () => {
   const routerData = useRouterData();
-  // { "/dashboard": { data, error, ... }, "/dashboard/settings": { data, error, ... } }
+  // At /dashboard/settings?tab=a&sort=new:
+  // {
+  //   "index/dashboard?tab=a&amp;sort=new": { data, error, ... },
+  //   "/dashboard/settings?tab=a&amp;sort=new": { data, error, ... },
+  //   refetch: function
+  // }
+  // In the browser there is also an "index/?tab=a&amp;sort=new" entry for the
+  // layout route that wraps every page in src/js/routes/utils.js.
 };
 ```
+
+Use `useCurrentRouteData()` to read the current page's entry.
 
 ### `useCurrentRouteData`
 
@@ -88,7 +97,7 @@ import { useCurrentRouteData } from "catalyst-core";
 
 #### Requirements
 
-This hook only works inside the `RouterDataProvider` tree. If the app is not wrapped in `RouterDataProvider`, the hook returns `undefined`.
+This hook reads data from `RouterDataProvider`, and it only has data for a route whose component is wrapped in `split()`. Outside `RouterDataProvider` it does not throw and does not return `undefined`: it returns the empty state (`data: null`, `isFetching: false`, `isFetched: false`).
 
 #### Usage
 
@@ -110,7 +119,7 @@ const ProductPage = () => {
 
 #### `refetch`
 
-The `refetch` function can be used to re-run the `clientFetcher` for the current route.
+The `refetch` function can be used to re-run the `clientFetcher` for the current route, including when the current URL has no stored data yet. The argument passed to `refetch` arrives as the `clientFetcher`'s third parameter, which is `undefined` on every other call.
 
 ```javascript
 const ProductList = () => {
@@ -124,7 +133,7 @@ const ProductList = () => {
   return <div>...</div>;
 };
 
-ProductList.clientFetcher = async ({ params }, { store }, { page = 1 }) => {
+ProductList.clientFetcher = async ({ params }, fetcherArgs, { page = 1 } = {}) => {
   const response = await fetch(`/api/products?page=${page}`);
   return response.json();
 };
@@ -162,7 +171,7 @@ It throws `useRouterState must be used within a RouterDataProvider` when called 
 
 ## Universal App Hooks
 
-Import universal hooks from `catalyst-core/hooks`:
+Import universal hooks from `catalyst-core/hooks`. Loading them in the browser attaches the native bridge (`window.WebBridge`), so the app does not need to call `WebBridge.init()` first. `WebBridge.init()` from `catalyst-core/WebBridge` still works and is optional; call it when you want its return value, `{ bridge, platform, getDeviceInfo }`.
 
 ```javascript
 import {
@@ -207,7 +216,7 @@ A hook that wraps exactly one native operation exposes that operation as `execut
 | `useIntent` | `openFile` |
 | `useGoogleSignIn` | `signIn` |
 | `useHapticFeedback` | `trigger`, `triggerHaptic` |
-| `useCameraPermission` | `request` |
+| `useCameraPermission` | none (`request` is a deprecated alias) |
 
 `useHapticFeedback` also exposes one shortcut per feedback type (`light`, `medium`, `heavy`, `success`, `warning`, `errorHaptic`, `selection`, `impact`), each of which calls `execute` with that type.
 
@@ -230,9 +239,13 @@ Multi-action hooks still expose the shared state keys (`data`, `loading`, `error
 
 `useNetworkStatus`, `useDeviceInfo`, and `useSafeArea` report ambient device state. They have no action functions at all — they return state plus the runtime-context keys.
 
+### Web fallbacks
+
+`useCamera`, `useCameraPermission`, `useFilePicker`, `useHapticFeedback`, `useNetworkStatus`, `useDataProtection`, `useDeviceInfo`, `useSafeArea` and `useVideoStream` use a browser implementation when they run outside the native app. Pass `{ webFallback: false }` to turn it off. These hooks also return `webFallbackActive`, `webFallbackDisabled` and `setWebFallback(enabled)`, which reads and changes the setting at runtime.
+
 ### `getDeviceInfo`
 
-Read device, screen, and app metadata from the native bridge. `getDeviceInfo` is exposed by `WebBridge.init()` and on `window.WebBridge`; it is not a React hook exported from `catalyst-core/hooks`.
+Read device, screen, and app metadata from the native bridge. `getDeviceInfo` is a method of the bridge on `window.WebBridge` and is also returned by `WebBridge.init()`; it is not a React hook exported from `catalyst-core/hooks`.
 
 #### Import
 
@@ -258,15 +271,19 @@ Resolves to an object with normalized device metadata.
 #### Usage
 
 ```javascript
-const { getDeviceInfo } = WebBridge.init();
+import WebBridge from "catalyst-core/WebBridge";
 
+// Call this from an effect or an event handler. There is no bridge during SSR,
+// where WebBridge.init() returns null.
 async function logDeviceInfo() {
-  const deviceInfo = await getDeviceInfo();
+  // Importing any hook from catalyst-core/hooks has usually attached the bridge already.
+  const bridge = window.WebBridge || WebBridge.init().bridge;
+  const deviceInfo = await bridge.getDeviceInfo();
   console.log(deviceInfo.platform, deviceInfo.model);
 }
 ```
 
-If the bridge is already initialized, you can also call `window.WebBridge.getDeviceInfo()`. On web, `getDeviceInfo()` resolves with browser and screen information instead of throwing.
+`WebBridge.init()` returns `{ bridge, platform, getDeviceInfo }` the first time the app calls it, even when a hook attached the bridge earlier. Later calls log a warning and return the bridge itself. On web, `getDeviceInfo()` resolves with browser and screen information instead of throwing. In a component, prefer `useDeviceInfo()`.
 
 ### `useCamera`
 
@@ -283,7 +300,7 @@ Access camera capture through the native bridge. The hook exposes a standardized
 | `isWeb` | `boolean` | Running in a browser context |
 | `isNative` | `boolean` | Running inside the native shell |
 | `execute` | `function` | Primary camera action entrypoint |
-| `permission` | `object` | Camera permission state |
+| `permission` | `string \| null` | Native camera permission status, `null` on web |
 | `takePhoto` | `function` | Semantic alias for camera capture |
 | `clear` | `function` | Clear captured data and reset state |
 | `clearError` | `function` | Clear error state only |
@@ -421,13 +438,17 @@ function TermsLink() {
 
 ### `useCameraPermission`
 
-Check or request camera permission through the native bridge.
+Check camera permission through the native bridge. The hook requests the status when it mounts; `data` holds the status string. On the web, `execute()` asks the browser for camera access.
 
 ```javascript
 function CameraPermissionButton() {
-  const { permission, isLoading } = useCameraPermission();
+  const { data, loading, execute } = useCameraPermission();
 
-  return <button disabled={isLoading}>Camera permission: {permission || "checking"}</button>;
+  return (
+    <button onClick={() => execute()} disabled={loading}>
+      Camera permission: {data || "checking"}
+    </button>
+  );
 }
 ```
 
@@ -435,11 +456,13 @@ function CameraPermissionButton() {
 
 Check or request notification permission before registering for push notifications.
 
+The hook requests the permission when it mounts, and `data` holds the status string.
+
 ```javascript
 function NotificationPermissionButton() {
-  const { permission, isLoading } = useNotificationPermission();
+  const { data, loading } = useNotificationPermission();
 
-  return <button disabled={isLoading}>Notification permission: {permission || "checking"}</button>;
+  return <button disabled={loading}>Notification permission: {data || "checking"}</button>;
 }
 ```
 
@@ -484,17 +507,17 @@ function NotificationExample() {
 
 #### Requirements
 
-Push-related notification features require `WEBVIEW_CONFIG.notifications.enabled = true` and the relevant Firebase platform files in the native projects.
+Set `WEBVIEW_CONFIG.notifications.enabled = true` before using this hook in an iOS build, local notifications included. Without it, the iOS build leaves out the notification module: `scheduleLocal` is ignored and the permission status is reported as `DENIED`. Push notifications on both platforms also need the Firebase platform files in the native projects.
 
 ### `useGoogleSignIn`
 
-Trigger Google sign-in through the native shell.
+Trigger Google sign-in through the native shell. `signIn(options)` sends its argument to the native side as sign-in options, so call it with no argument (or with options) rather than passing it straight to `onClick`, which would send the click event.
 
 ```javascript
 function GoogleLoginButton() {
   const { signIn, loading, error } = useGoogleSignIn();
 
-  return <button onClick={signIn} disabled={loading}>Continue with Google</button>;
+  return <button onClick={() => signIn()} disabled={loading}>Continue with Google</button>;
 }
 ```
 
@@ -519,7 +542,7 @@ function ConnectivityBanner() {
 
 ### `useDataProtection`
 
-Use native data protection and encryption helpers exposed through the bridge.
+Protect the screen from capture and clear stored web data. On Android, `setScreenSecure(true)` sets `FLAG_SECURE`, which blocks screenshots and screen recording. The hook returns `setScreenSecure(enabled)`, `clearWebData()` and `screenSecure`, plus the shared state keys. It has no encryption helpers. On Android and iOS, `clearWebData()` also clears Catalyst's native asset cache and the route offline snapshots. On the web, `setScreenSecure(true)` covers the page with a black overlay while the tab is hidden.
 
 ```javascript
 function ProtectedAction() {
@@ -531,7 +554,7 @@ function ProtectedAction() {
 
 ### `useSafeArea`
 
-Read safe-area insets in CSS pixels. Values are `0` when `WEBVIEW_CONFIG.edgeToEdge.enabled` is off, and on web and SSR.
+Read safe-area insets in CSS pixels. Values are `0` when `WEBVIEW_CONFIG.edgeToEdge.enabled` is off. During SSR of a request from the native shell, the server reads the insets from the shell's `X-Safe-Area-Top`, `-Right`, `-Bottom` and `-Left` request headers, so the first render already has them; other server renders get `0`. On the web the hook reads the `--sat`, `--sar`, `--sab` and `--sal` CSS custom properties when they are set, and `0` otherwise.
 
 | Property | Type | Description |
 |----------|------|-------------|
@@ -610,12 +633,14 @@ Run a live camera preview through the native bridge, with QR detection and strea
 
 On native, the preview renders behind the WebView and `viewfinderRef` marks the cut-out region; `mediaStream` stays `null`. On the web fallback, `mediaStream` holds the `getUserMedia` stream to attach to a `<video>` element.
 
+`onQRDetected` is called with an object, `{ value, format }`: the decoded text and the barcode format. Only the native camera detects codes; the web fallback never calls it.
+
 #### Usage
 
 ```javascript
 function QRScanner() {
   const { start, stop, isStreaming, viewfinderRef, error } = useVideoStream({
-    onQRDetected: (value) => console.log("QR:", value),
+    onQRDetected: ({ value, format }) => console.log("QR:", value, format),
   });
 
   return (
@@ -662,10 +687,10 @@ The same options can be passed once to the hook itself as defaults for every `na
 
 ```javascript
 function ProductLink({ id }) {
-  const { navigate, transitioning } = useNativeTransition({ type: "slide" });
+  const { navigate, loading } = useNativeTransition({ type: "slide" });
 
   return (
-    <button onClick={() => navigate(`/product/${id}`)} disabled={transitioning}>
+    <button onClick={() => navigate(`/product/${id}`)} disabled={loading}>
       View Product
     </button>
   );
@@ -715,7 +740,7 @@ Several hooks carry alias keys kept from earlier releases. Both names work and r
 | Resolves with | The raw status string | The parsed result object |
 | During SSR | `Promise<null>` | Not available — `window.WebBridge` does not exist |
 | Bridge unavailable | Rejects `Native bridge not available` | Rejects on the bridge's own timeout |
-| Uninitialized bridge | Throws synchronously | N/A |
+| Uninitialized bridge | Attaches the bridge itself, then behaves as above | N/A |
 
 **`requestCameraPermission`**
 
@@ -725,18 +750,19 @@ Several hooks carry alias keys kept from earlier releases. Both names work and r
 | Resolves with | The status string, only when granted | The parsed result object, whatever the status |
 | On denial | Rejects `Camera permission denied` | Resolves with the denied status |
 | During SSR | `Promise<null>` | Not available — `window.WebBridge` does not exist |
-| Uninitialized bridge | Throws synchronously | N/A |
+| Uninitialized bridge | Attaches the bridge itself, then behaves as above | N/A |
 
 Prefer the `catalyst-core/hooks` exports in application code: they are SSR-safe and treat denial as a rejection. Use the `WebBridge` methods when you need the full result object or the `config` argument. The two surfaces are unified in 2.0.
 
 ### `useAI`
 
-Generate text through one of three providers, chosen with the `provider` option — the hook picks the underlying implementation for you:
+Generate text in the cloud, on the device or in the browser, chosen with the `provider` option. The hook picks the underlying implementation for you:
 
 | `provider` | Implementation | Where it runs |
 |------------|-----------------|----------------|
 | `"openai"` \| `"gemini"` (default) | `useCloudAI` | Node server route (`POST /ai/:provider/stream` or `/generate`) |
-| `"native"` | `useNativeAI`, falls back to `useCloudAI` if `window.NativeBridge` is unavailable | On-device LiteRT-LM engine, via an embedded Ktor server (`POST /framework-{sessionId}/ai/stream` or `/generate`) |
+| `"native"` | `useNativeAI`, falls back to `useCloudAI` if `window.NativeBridge` is unavailable | On-device engine chosen by the platform (on iOS: LiteRT-LM if its model is downloaded, otherwise Apple Foundation Models), via an embedded server (`POST /framework-{sessionId}/ai/stream` or `/generate`) |
+| `"litert"` \| `"foundation-models"` | `useNativeAI`, as `"native"` | The same on-device path, pinned to the LiteRT-LM engine or to Apple Foundation Models |
 | `"transformers"` | `useWebAI` — **experimental**: in-browser inference quality and WebGPU/WASM backend selection aren't reliable yet on larger models | In-browser, via a Web Worker running Transformers.js |
 
 Requires `catalyst-ai` to be installed in the app.
@@ -751,7 +777,7 @@ import { useAI } from "catalyst-core/hooks";
 
 | Option | Type | Description |
 |--------|------|-------------|
-| `provider` | `string` | `"openai"`, `"gemini"`, `"native"`, or `"transformers"`. Defaults to the cloud provider configured in `AI_CONFIG.browser`. |
+| `provider` | `string` | `"openai"`, `"gemini"`, `"native"`, `"litert"`, `"foundation-models"`, or `"transformers"`. Defaults to the provider configured in `AI_CONFIG.browser`. |
 | `model` | `string` | Model id. Required for `transformers`; optional override for cloud/native. |
 | `genConfig` | `object` | Default generation config, merged with any per-call `genConfig` passed to `generate()`. See below. |
 | `systemPrompt` | `string` | System prompt prepended to every generation. |

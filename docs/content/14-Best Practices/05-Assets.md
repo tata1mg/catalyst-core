@@ -62,7 +62,9 @@ A fresh app defines only the aliases `@api`, `@containers`, `@server`, `@config`
 
 Some universal app assets are discovered from the filesystem during native builds. They are not configured through config keys:
 
-- app icons in `public/android/appIcons/` and `public/ios/appIcons/` (the iOS set covers iPhone sizes only, so an app that targets iPad needs the single `public/icon.png`; see `WEBVIEW_CONFIG.ios.deviceFamily`)
+- the app icon at `public/icon.png`, a square PNG of at least 1024x1024 (anything else stops the build with ANDROID-010 or IOS-005; an alpha channel is a warning, and stops an iOS release with IOS-006)
+- sized app icons in `public/android/appIcons/` and `public/ios/appIcons/`, which win over `public/icon.png` when present (the iOS set covers iPhone sizes only, so an app that targets iPad needs the single `public/icon.png`; see `WEBVIEW_CONFIG.ios.deviceFamily`)
+- the HTML splash screen at `public/splashscreen.html`
 - splash images in `public/android/splashscreen.*` and `public/ios/splashscreen.*`
 - notification icons in `public/notification-icon.*` and `public/notification-large.*`
 - offline fallback page at `public/offline.html`

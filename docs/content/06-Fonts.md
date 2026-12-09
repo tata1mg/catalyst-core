@@ -49,6 +49,8 @@ body {
 
 If you prefer to keep fonts outside the bundle (for example to share them with non-Catalyst pages), place them in `src/static/fonts`, reference them by absolute URL, and serve them yourself from `addMiddlewares`. This is a hand-rolled setup; Catalyst does not serve `src/static/fonts` by default.
 
+Every SCSS file also gets two variables built from `config/config.json`: `$font_url` is `PUBLIC_STATIC_ASSET_URL` + `PUBLIC_STATIC_ASSET_PATH` + `fonts/`, and `$url_for` is the same with `images/`. You can use them to build absolute font and image URLs, as in `url("#{$font_url}Poppins-Regular.woff2")`, when those files are served at that address.
+
 ```scss title="src/static/css/base/index.scss"
 @font-face {
   font-family: "Poppins";

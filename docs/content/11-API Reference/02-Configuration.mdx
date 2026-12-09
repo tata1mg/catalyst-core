@@ -130,6 +130,16 @@ Use `WEBVIEW_CONFIG.accessControl` to whitelist outbound URLs used by the WebVie
 
 If you enable access control, make sure every required API, CDN, and localhost URL is included.
 
+The native apps match each entry against the full URL, with the query string and fragment removed and case ignored:
+
+- `*text*` allows any URL that contains `text`;
+- `text*` allows URLs that start with `text`;
+- `*text` allows URLs that end with `text`, so `*.example.com` allows `https://cdn.example.com` but not `https://cdn.example.com/app.js`;
+- an entry with no `*` allows any URL that contains it;
+- a `*` in the middle of an entry is matched literally.
+
+Entries are not checked in order; any match allows the URL. Debug builds add the dev server's origin to the list, but release builds do not add `WEBVIEW_CONFIG.url`, so a release must list the app's own origin (for example `"https://shop.acme.com*"`) or the app cannot load its own pages. An empty `allowedUrls` list with `enabled: true` blocks everything.
+
 ## Splash Screen
 
 The splash screen configuration belongs inside `WEBVIEW_CONFIG.splashScreen`, not at the top level of `config.json`.

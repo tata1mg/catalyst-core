@@ -15,7 +15,7 @@ Universal apps are easiest to maintain when the web app remains the source of tr
 - Keep `WEBVIEW_CONFIG` complete and explicit.
 - Keep `LOCAL_IP` as `localhost` and put the production address in `url`; debug builds reach the dev server on their own.
 - Keep web and native environment targets aligned so the app does not point to different APIs by platform.
-- Treat `accessControl.allowedUrls` as a release checklist, not a casual config detail.
+- Treat `accessControl.allowedUrls` as a release checklist, not a casual config detail. A release needs the app's own `url` in the list, and patterns follow the [whitelisting rules](/content/Guides%20and%20Tutorials/First%20Universal%20App/universal-app-configuration#whitelisting): `*.example.com` alone does not allow `https://api.example.com/v1`.
 
 ## Design For Fallbacks
 
@@ -28,7 +28,7 @@ Universal apps are easiest to maintain when the web app remains the source of tr
 
 - Validate deep links and route handling on web, Android, and iOS.
 - Keep route-level data logic shared unless a platform genuinely needs different behavior.
-- Ensure API domains used by the app are whitelisted so native request transport does not degrade unexpectedly.
+- Ensure API domains used by the app are whitelisted. On Android a request to a host that is not listed gets an empty response.
 
 ## Permission And Release Hygiene
 

@@ -38,6 +38,23 @@ client/
 server/
 ```
 
+Catalyst also needs six module aliases in `package.json`. `catalyst start` and `catalyst build` stop with PREFLIGHT-009 if one is missing, and alias names starting with `@catalyst` are reserved. These are the starter's values:
+
+```json title="package.json"
+{
+  "_moduleAliases": {
+    "@api": "api.js",
+    "@containers": "src/js/containers",
+    "@server": "server",
+    "@config": "config",
+    "@css": "src/static/css",
+    "@routes": "src/js/routes/"
+  }
+}
+```
+
+Catalyst requires Node 22.12 or later. The quickest way to get the remaining files (`client/index.js`, `server/index.js`, `server/server.js`, `server/document.js`, `src/js/routes/`, `src/js/containers/App/`) is to generate a throwaway app with `npx create-catalyst-app@latest` and copy them across.
+
 If you are migrating gradually, keep your existing React components and move them into the Catalyst project structure in phases.
 
 ## Step 2: Add The Missing Package Scripts
@@ -91,12 +108,14 @@ At minimum, define the core web server values:
   "NODE_SERVER_HOSTNAME": "0.0.0.0",
   "NODE_SERVER_PORT": 3005,
   "BUILD_OUTPUT_PATH": "build",
-  "PUBLIC_STATIC_ASSET_PATH": "/static/",
-  "PUBLIC_STATIC_ASSET_URL": "/static/",
+  "PUBLIC_STATIC_ASSET_PATH": "/assets/",
+  "PUBLIC_STATIC_ASSET_URL": "http://localhost:3005",
   "CLIENT_ENV_VARIABLES": ["API_URL"],
   "API_URL": "https://api.example.com"
 }
 ```
+
+All six keys apart from `API_URL` are required. Asset URLs are built as `PUBLIC_STATIC_ASSET_URL` followed by `PUBLIC_STATIC_ASSET_PATH`, so the URL is an origin (in production, your site or CDN origin) and must not repeat the path.
 
 When you are ready for Android and iOS builds, add `WEBVIEW_CONFIG` to the same file.
 

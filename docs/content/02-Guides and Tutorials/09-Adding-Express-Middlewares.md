@@ -92,15 +92,21 @@ export function addMiddlewares(app) {
 
 ## Middleware Order
 
-Middlewares execute in the order they are added. Place authentication and logging middlewares before route handlers:
+Middlewares execute in the order they are added. Catalyst calls `addMiddlewares` after its own body, cookie and CSP-nonce middlewares and before it serves built assets and renders pages, so everything you add here runs before the page render. `req.cookies` and `req.body` (JSON) are already parsed. Place authentication and logging middlewares first.
+
+The server process does not run from your app folder, so build file paths from `__dirname` (Catalyst defines it in `server/server.js`) rather than relative paths such as `"./public"`. `authMiddleware` and `headerMiddleware` below stand for your own functions.
 
 ```javascript title="server/server.js"
+import express from "express";
+import path from "path";
+import morgan from "morgan";
+
 export function addMiddlewares(app) {
   // 1. Logging (runs first)
   app.use(morgan("combined"));
 
   // 2. Static files
-  app.use("/assets", express.static("./public"));
+  app.use("/static", express.static(path.join(__dirname, "../public")));
 
   // 3. Authentication
   app.use(authMiddleware);

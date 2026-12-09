@@ -34,18 +34,10 @@
     {
         "section": "transport_architecture",
         "title": "Tri-Transport System",
-        "content": "Catalyst uses three transports in priority order: 1) Native Bridge (primary, hardware/system access, low-latency), 2) Localhost Server (secondary, data-heavy operations, progress tracking, streaming), 3) Web Fallback (tertiary, browser APIs). Platform detection: const isWeb = !window.nativeBridge || typeof window.nativeBridge === 'undefined'",
+        "content": "Catalyst moves data between the page and the native app in three ways, in priority order: 1) the native bridge (hardware and system access), 2) the app's built-in localhost server (large files, progress, streaming), 3) browser APIs as a web fallback. The hooks in catalyst-core/hooks pick the transport themselves. To check where the page runs, read isNative from any hook; do not test window globals or navigator.userAgent.",
         "layer": "Runtime",
         "source": "static",
         "tags": ["transport", "architecture"]
-    },
-    {
-        "section": "transport_architecture",
-        "title": "Operation Hook Pattern",
-        "content": "All async operations follow pattern: const { data, loading, error, progress } = useOperation(params). Allows consistent error handling, progress tracking, and loading states across all three transports.",
-        "layer": "Runtime",
-        "source": "static",
-        "tags": ["hooks", "api"]
     },
     {
         "section": "transport_architecture",
@@ -62,22 +54,6 @@
         "layer": "Runtime",
         "source": "static",
         "tags": ["transport", "constraints"]
-    },
-    {
-        "section": "transport_architecture",
-        "title": "Localhost Server Whitelist Requirement",
-        "content": "Localhost server transport requires accessControl.allowedUrls to include http://localhost:* pattern. If allowedUrls is empty, ALL URLs are blocked. If allowedUrls is defined, only whitelisted URLs allowed.",
-        "layer": "Config",
-        "source": "static",
-        "tags": ["transport", "security", "config"]
-    },
-    {
-        "section": "transport_architecture",
-        "title": "URL Whitelist Wildcard Support",
-        "content": "URL whitelist supports wildcard patterns: *.1mg.com* matches all 1mg subdomains. Whitelist checking is thread-safe. URL decoding bypass prevention prevents encoded URLs from bypassing whitelist checks.",
-        "layer": "Config",
-        "source": "static",
-        "tags": ["security", "url"]
     },
     {
         "section": "transport_architecture",
@@ -118,38 +94,6 @@
         "layer": "Bridge",
         "source": "static",
         "tags": ["ios", "bridge", "security"]
-    },
-    {
-        "section": "bridge_architecture",
-        "title": "Bridge File Structure",
-        "content": "Key files: WebBridge.js (client-side bridge), NativeBridge.js (utility wrapper), NativeInterfaces.js (command/event constants), hooks.js (React hooks). Located in src/native/bridge/.",
-        "layer": "Bridge",
-        "source": "static",
-        "tags": ["bridge", "files"]
-    },
-    {
-        "section": "bridge_architecture",
-        "title": "isNative() Runtime Check Bug",
-        "content": "Bug: isNative() constructed at module load (SSR), window.nativeBridge absent \u2192 nativeEnvironment=false permanently. Never recovers in browser. Fix: check window.nativeBridge and window.webkit?.messageHandlers?.NativeBridge lazily at call time, not at module init.",
-        "layer": "Bridge",
-        "source": "static",
-        "tags": ["bridge", "bug", "ssr"]
-    },
-    {
-        "section": "bridge_architecture",
-        "title": "11 Native Commands Implemented",
-        "content": "Documented commands: OPEN_CAMERA, REQUEST_CAMERA_PERMISSION, PICK_FILE, OPEN_FILE_WITH_INTENT, GET_DEVICE_INFO, REQUEST_HAPTIC_FEEDBACK (+ 5 more). Full list in catalyst-docs.",
-        "layer": "Bridge",
-        "source": "static",
-        "tags": ["bridge", "commands"]
-    },
-    {
-        "section": "bridge_architecture",
-        "title": "14 Callback Events Implemented",
-        "content": "Camera: CAMERA_PERMISSION_STATUS. File: ON_FILE_PICKED, ON_FILE_PICK_ERROR, ON_FILE_DOWNLOADED, ON_DOWNLOAD_ERROR (+ 9 more events). Full list in catalyst-docs.",
-        "layer": "Bridge",
-        "source": "static",
-        "tags": ["bridge", "events"]
     },
     {
         "section": "build_system",
@@ -227,35 +171,11 @@
     },
     {
         "section": "build_system",
-        "title": "Legacy 0.2.x Build NPM Scripts",
-        "content": "All catalyst npm scripts to add to package.json scripts block (each maps to: catalyst <scriptName>): devBuild: dev web build. devServe: dev server. buildApp: builds native apps. buildApp:android: Android native app build. buildApp:ios: iOS Debug build and run (add -- --release for the signed store IPA; build number: CATALYST_BUILD_NUMBER, default minutes since 2024-01-01 UTC). setupEmulator: sets up both emulators. setupEmulator:android: sets up Android AVD. setupEmulator:ios: sets up iOS simulator. Store builds: new apps ship android:release (catalyst buildApp:android --release) and ios:release (catalyst buildApp:ios --release); in an older app without them run npm run buildApp:<platform> -- --release. NOTE: build:android / build:android:release / build:ios do NOT exist in catalyst, a common mistake. Missing any script = that npm run command fails.",
-        "layer": "Build",
-        "source": "static",
-        "tags": ["build", "scripts", "package.json", "native"]
-    },
-    {
-        "section": "build_system",
         "title": "Cross-Platform Directory Copying",
         "content": "Custom copyDirectory() JS utility (cross-platform recursive copy with exclusions) replaced rsync. Reason: rsync caused Windows issues, required manual CI install. New approach works on macOS, Windows, Linux without dependencies.",
         "layer": "Build",
         "source": "static",
         "tags": ["build", "cross-platform"]
-    },
-    {
-        "section": "build_system",
-        "title": "Catalyst Dev Copy Workflow",
-        "content": "1) Edit source in catalyst-core/src/ 2) npm run prepare 3) Copy dist/native to node_modules/catalyst-core/ in test app 4) Copy package.json for exports map. Test app uses node_modules/catalyst-core/dist, not src directly.",
-        "layer": "Build",
-        "source": "static",
-        "tags": ["build", "workflow", "development"]
-    },
-    {
-        "section": "build_system",
-        "title": "ERR_PACKAGE_PATH_NOT_EXPORTED Fix",
-        "content": "Node 20 strict exports require ./package.json entry in exports map. Error occurs when test app imports from catalyst-core. Fix: copy catalyst-core/package.json to test app's node_modules/catalyst-core/package.json after each build.",
-        "layer": "Build",
-        "source": "static",
-        "tags": ["build", "nodejs", "exports"]
     },
     {
         "section": "security",
@@ -284,7 +204,7 @@
     {
         "section": "security",
         "title": "clearWebData Behavior",
-        "content": "clearWebData does NOT clear WebCacheManager/CacheManager by default \u2014 these are custom native disk+memory caches separate from WebView built-in cache (cookies, localStorage, etc). Both must be explicitly cleared via separate native calls.",
+        "content": "clearWebData() from useDataProtection clears the WebView's stored data (cookies, web storage and cache) and, in the native app, also the Catalyst asset caches (WebCacheManager on Android, CacheManager on iOS) and the route offline snapshots. On the web it clears localStorage, sessionStorage, cookies and IndexedDB.",
         "layer": "Runtime",
         "source": "static",
         "tags": ["security", "cache", "clearing"]
@@ -370,22 +290,6 @@
         "tags": ["android", "security", "files"]
     },
     {
-        "section": "security",
-        "title": "Play Integrity API Status",
-        "content": "Play Integrity integration deferred. All code commented with TODO markers. securityRoutes.js NOT committed. expressServer.js NOT committed. Local checks sufficient for now.",
-        "layer": "Runtime",
-        "source": "static",
-        "tags": ["android", "security", "integrity"]
-    },
-    {
-        "section": "caching",
-        "title": "Cache Pattern Bug and Fix",
-        "content": "Bug: cache pattern matching matched against full URLs instead of filenames \u2192 only 7/64 files cached (9% hit rate). Fix: extract filename from URL before matching against cachePattern (*.css, *.js, etc). After fix: 100% cache hit rate.",
-        "layer": "Runtime",
-        "source": "static",
-        "tags": ["caching", "bug", "fix"]
-    },
-    {
         "section": "caching",
         "title": "Custom Cache Implementation",
         "content": "WebCacheManager.kt (Android) and CacheManager.swift (iOS) implement custom native disk+memory caches. Separate from WebView built-in cache (cookies, localStorage). Configured via WEBVIEW_CONFIG.*.cachePattern.",
@@ -400,46 +304,6 @@
         "layer": "Runtime",
         "source": "static",
         "tags": ["android", "error", "intent"]
-    },
-    {
-        "section": "known_errors",
-        "title": "isNative() Always Returns False (SSR)",
-        "content": "Symptom: bridge hooks do nothing in browser, native features not available. Cause: NativeBridgeUtil constructed at module load during SSR \u2014 window.NativeBridge absent at that point, isNativeEnvironment=false permanently. Fix: check window.NativeBridge and window.webkit?.messageHandlers?.NativeBridge lazily at hook call time, not at module init.",
-        "layer": "Bridge",
-        "source": "static",
-        "tags": ["error", "ssr", "bridge", "bug"]
-    },
-    {
-        "section": "known_errors",
-        "title": "Cache Hit Rate Near Zero",
-        "content": "Symptom: most static assets (CSS, JS, images) load from network every time despite cachePattern being configured. Cause: cache pattern matching against full URL instead of filename \u2014 URL contains path + query params that don't match *.css etc. Fix: extract filename from URL before pattern matching.",
-        "layer": "Runtime",
-        "source": "static",
-        "tags": ["error", "caching", "android", "ios"]
-    },
-    {
-        "section": "known_errors",
-        "title": "clearWebData Doesn't Clear Native Cache",
-        "content": "Symptom: clearWebData called but cached assets still serve from disk. Cause: clearWebData only clears WebView built-in storage (cookies, localStorage) \u2014 not WebCacheManager (Android) or CacheManager (iOS) which are separate custom caches. Fix: call WebCacheManager.clearAll() on Android and CacheManager.clearCache() on iOS in addition to clearWebData.",
-        "layer": "Runtime",
-        "source": "static",
-        "tags": ["error", "caching", "security", "clearing"]
-    },
-    {
-        "section": "known_errors",
-        "title": "Localhost Server Transport Not Working",
-        "content": "Symptom: file operations, downloads, or progress-tracked operations fail silently or 404. Cause: accessControl.allowedUrls is defined but doesn't include http://localhost:* \u2014 all localhost requests blocked. Fix: add http://localhost:* and https://localhost:* to accessControl.allowedUrls.",
-        "layer": "Config",
-        "source": "static",
-        "tags": ["error", "transport", "server", "config"]
-    },
-    {
-        "section": "known_errors",
-        "title": "ERR_PACKAGE_PATH_NOT_EXPORTED",
-        "content": "Symptom: import from catalyst-core fails with ERR_PACKAGE_PATH_NOT_EXPORTED in Node 20. Cause: Node 20 strict exports require ./package.json entry in exports map. Occurs when test app's node_modules/catalyst-core/package.json is outdated. Fix: copy catalyst-core/package.json to test app's node_modules/catalyst-core/ after each npm run prepare.",
-        "layer": "Build",
-        "source": "static",
-        "tags": ["error", "build", "nodejs", "exports"]
     },
     {
         "section": "known_errors",
@@ -476,10 +340,17 @@
     {
         "section": "config_structure",
         "title": "Full config/config.json Schema",
-        "content": "config/config.json contains all runtime config. Required keys (enforced by validator.js at startup \u2014 missing any = server crash): NODE_SERVER_HOSTNAME (string), NODE_SERVER_PORT (number), BUILD_OUTPUT_PATH (string, e.g. 'build'), PUBLIC_STATIC_ASSET_PATH (string, e.g. '/assets/'), PUBLIC_STATIC_ASSET_URL (string, CDN base URL), CLIENT_ENV_VARIABLES (array of env var names to expose to client bundle). WEBPACK_DEV_SERVER_HOSTNAME, WEBPACK_DEV_SERVER_PORT, and ANALYZE_BUNDLE are no longer required or read \u2014 they are ignored if present. Optional top-level keys: API_URL (string, app convention not enforced), WEBVIEW_CONFIG (object, required for native builds \u2014 contains splashScreen, appInfo, android, ios, etc.). Common mistake: CLIENT_ENV_KEYS is WRONG \u2014 the actual key is CLIENT_ENV_VARIABLES. Common mistake: splashScreen is NOT a top-level key \u2014 it lives inside WEBVIEW_CONFIG. Example: { NODE_SERVER_HOSTNAME: 'localhost', NODE_SERVER_PORT: 3000, BUILD_OUTPUT_PATH: 'build', PUBLIC_STATIC_ASSET_PATH: '/assets/', PUBLIC_STATIC_ASSET_URL: 'https://cdn.example.com', CLIENT_ENV_VARIABLES: ['API_URL'] }",
+        "content": "config/config.json holds the app's runtime config. catalyst start, build and serve exit with PREFLIGHT-003 when one of these six keys is missing: NODE_SERVER_HOSTNAME, NODE_SERVER_PORT, BUILD_OUTPUT_PATH (e.g. \"build\"), PUBLIC_STATIC_ASSET_PATH (e.g. \"/assets/\"), PUBLIC_STATIC_ASSET_URL (an origin with no path, e.g. \"http://localhost:3005\" or \"https://cdn.example.com\"; asset URLs are URL plus PATH) and CLIENT_ENV_VARIABLES (names of keys exposed to the browser; see CLIENT_ENV_VARIABLES). Every key is also on process.env on the server, objects as JSON strings. Optional keys Catalyst reads: WEBVIEW_CONFIG (native app), OFFLINE_SNAPSHOTS_ENABLE, CSP_NONCE_ENABLE, SCRIPT_INTEGRITY_ENABLE, OTEL_ENABLE, SENTRY_CONFIG. API_URL is an app convention. ENABLE_DEBUG_LOGS, ENABLE_CONSOLE_LOGGING, WEBPACK_DEV_SERVER_HOSTNAME, WEBPACK_DEV_SERVER_PORT and ANALYZE_BUNDLE are not read. The key is CLIENT_ENV_VARIABLES, not CLIENT_ENV_KEYS, and splashScreen lives inside WEBVIEW_CONFIG.",
         "layer": "Config",
         "source": "extracted:src/server/utils/validator.ts",
-        "tags": ["config", "schema", "required-fields"]
+        "tags": [
+            "config",
+            "schema",
+            "required-fields",
+            "config.json",
+            "PREFLIGHT-003",
+            "PUBLIC_STATIC_ASSET_URL"
+        ]
     },
     {
         "section": "config_structure",
@@ -500,71 +371,84 @@
     {
         "section": "config_structure",
         "title": "accessControl Config",
-        "content": "WEBVIEW_CONFIG.accessControl: { enabled: boolean, allowedUrls: string[] }. When enabled=true and allowedUrls is non-empty, only whitelisted URLs load in WebView. When allowedUrls is empty, ALL URLs are blocked. Must include http://localhost:* for localhost server transport. Wildcard: *.domain.com* matches all subdomains.",
+        "content": "WEBVIEW_CONFIG.accessControl = { enabled: true, allowedUrls: [...] } limits which URLs the native WebView loads; anything else opens in the system browser. Off when the block is missing. With enabled true and an empty list every URL is blocked (Catalyst's own localhost framework URLs are always allowed). Matching, as built (query and hash removed, case ignored, no order): a pattern with no * matches URLs that contain it; \"x*\" matches URLs that start with x; \"*x\" matches URLs that end with x (the whole URL, so \"*.example.com\" does not allow https://api.example.com/v1); \"*x*\" matches URLs that contain x; a * in the middle is literal. To allow a domain and its subdomains use \"*example.com*\". A release build must also list the app's own url, or the app shows an empty page on Android and opens Safari on iOS. Debug builds add the dev server origin. iOS can have its own WEBVIEW_CONFIG.ios.accessControl block.",
         "layer": "Config",
         "source": "static",
-        "tags": ["config", "security", "access-control"]
+        "tags": [
+            "config",
+            "security",
+            "access-control",
+            "accessControl",
+            "allowedUrls",
+            "allowlist",
+            "whitelist",
+            "wildcard"
+        ]
     },
     {
         "section": "routing",
-        "title": "Legacy 0.2.x Catalyst Routing Stack",
-        "content": "@tata1mg/router wraps React Router v6. Routes defined in src/js/routes/index.js as flat or nested array. RouterDataProvider in src/js/routes/utils.js wraps the entire app \u2014 required for data fetching to work. Without RouterDataProvider, serverFetcher/clientFetcher hooks silently return undefined.",
+        "title": "Routes: src/js/routes/index.js",
+        "content": "Routes live in src/js/routes/index.js as a default-exported array of { path, component } objects; children nests routes under a layout that renders <Outlet /> from react-router. Do not use element: the starter's preparedRoutes (src/js/routes/utils.js) renders route.component, so a route with only element renders nothing. Pages live in src/js/containers/<Name>/<Name>.js and are imported through the @containers alias; there is no pages/ folder. Wrap every page in split() so its serverFetcher, clientFetcher and setMetaData run. Other route keys Catalyst reads: end (exact match, react-router v7; there is no exact key), index, offline (route offline snapshots), disableCaching (re-run clientFetcher on every visit) and tool (WebMCP route tool). A top-level path \"*\" route renders with HTTP 404; a nested \"*\" answers 200.\n\nimport { split } from \"catalyst-core\"\nconst Home = split(() => import(\"@containers/Home/Home\"))\nconst Product = split(() => import(\"@containers/Product/Product\"))\nexport default [\n    { path: \"/\", end: true, component: Home },\n    { path: \"/product/:id\", component: Product },\n]",
         "layer": "Runtime",
         "source": "static",
-        "tags": ["routing", "react-router", "required"]
-    },
-    {
-        "section": "routing",
-        "title": "Route Definition Format",
-        "content": "Routes defined as array of objects: [{ path: '/', component: HomePage, exact: true }, { path: '/product/:id', component: ProductPage }]. Each component must export serverFetcher and/or clientFetcher as static properties for data loading. Route file location: src/js/routes/index.js.",
-        "layer": "Runtime",
-        "source": "static",
-        "tags": ["routing", "routes", "format"]
-    },
-    {
-        "section": "routing",
-        "title": "Legacy 0.2.x RouterDataProvider Setup",
-        "content": "RouterDataProvider from @tata1mg/router wraps the app in src/js/routes/utils.js. Provides route-level data context to all child components. useCurrentRouteData() reads from this context. Missing RouterDataProvider = all useCurrentRouteData() calls return undefined, no error thrown.",
-        "layer": "Runtime",
-        "source": "static",
-        "tags": ["routing", "RouterDataProvider", "context"]
-    },
-    {
-        "section": "routing",
-        "title": "Legacy 0.2.x App Shell with Outlet",
-        "content": "src/js/containers/App/index.js must render <Outlet /> from @tata1mg/router (not react-router-dom directly). Outlet renders the matched route component. Without Outlet, routing matches but nothing renders. App shell is also where global layout (nav, footer) lives.",
-        "layer": "Component",
-        "source": "static",
-        "tags": ["routing", "outlet", "app-shell"]
+        "tags": [
+            "routing",
+            "routes",
+            "format",
+            "path",
+            "component",
+            "children",
+            "end",
+            "split",
+            "page",
+            "add-page",
+            "new-route"
+        ]
     },
     {
         "section": "data_fetching",
-        "title": "serverFetcher Pattern",
-        "content": "Static function attached to page component: HomePage.serverFetcher = async ({ params, searchParams, navigate }, { store }) => { const data = await fetchApi(); return data; }. Runs on server during SSR. Result available via useCurrentRouteData(). NEVER use useEffect for initial data load \u2014 serverFetcher is the catalyst way.",
+        "title": "serverFetcher \u2014 load page data on the server",
+        "content": "serverFetcher is a static function on the page component's default export. It runs during server rendering for every matched route (parent layouts included, all with the leaf route's params). Signature: Page.serverFetcher = async ({ req, res, route, params, searchParams }, { store }) => data. searchParams is req.query, a plain object (searchParams.page, not searchParams.get(\"page\")). There is no location or navigate on the server; redirect with res.redirect() and stop. Fetch with an absolute URL (Node fetch has no base URL), for example `${process.env.API_URL}/items`. The returned value becomes data in useCurrentRouteData(). A thrown error sets error, calls the onFetcherError hook and renders the page with error.status_code or 404.\n\nSetup: the route component must be wrapped in split() in src/js/routes/index.js; a directly imported page never runs its fetchers. A named export (export const serverFetcher) is ignored. App.serverSideFunction must exist on the App container (the starter has it); without it no server fetcher runs.",
         "layer": "Runtime",
         "source": "static",
-        "tags": ["data-fetching", "ssr", "server-fetcher"]
+        "tags": [
+            "data-fetching",
+            "ssr",
+            "server-fetcher",
+            "serverFetcher",
+            "load-data",
+            "api",
+            "fetch",
+            "req",
+            "res",
+            "redirect",
+            "split"
+        ],
+        "github_files": ["packages/catalyst-core/src/web-router/components/RouterDataProvider.tsx"]
     },
     {
         "section": "data_fetching",
-        "title": "clientFetcher Pattern",
-        "content": "Static function attached to page component: HomePage.clientFetcher = async ({ params }, { store }, customArgs) => { ... }. Runs on client-side navigation (not initial SSR load). Receives customArgs for manual trigger. Complement to serverFetcher \u2014 server handles initial load, client handles navigations.",
+        "title": "clientFetcher \u2014 load page data on client navigation",
+        "content": "clientFetcher is a static function on the page component's default export. It runs in the browser on a client-side navigation to a path and query string that has no cached entry. On the first, server-rendered load it does not run for a page whose serverFetcher ran, but it does run in the browser for a page that has no serverFetcher, since that page's entry is not fetched yet. Signature: Page.clientFetcher = async ({ route, location, params, searchParams, navigate }, fetcherArgs, refetchArgs) => data. searchParams is a URLSearchParams (searchParams.get(\"page\")). fetcherArgs is the fetcherArgs prop of RouterDataProvider; in the redux and rtk starters it is { store }, the store client/index.js passes to clientRouter(). refetchArgs is only set by refetch(args) and is undefined otherwise, so give it a default: (props, fetcherArgs, refetchArgs = {}). Results are cached per path plus query; set disableCaching: true on the route to fetch on every visit (the first render after a server render still uses the server's data).\n\nSetup: the route component must be wrapped in split(); a directly imported page never runs its fetchers. Define clientFetcher next to serverFetcher, or client navigations to the page get empty data.",
         "layer": "Runtime",
         "source": "static",
-        "tags": ["data-fetching", "csr", "client-fetcher"]
-    },
-    {
-        "section": "data_fetching",
-        "title": "Legacy 0.2.x useCurrentRouteData Hook",
-        "content": "import { useCurrentRouteData } from '@tata1mg/router'. Returns data resolved by serverFetcher/clientFetcher for the current route. Replaces all useState + useEffect data loading patterns. Available only inside RouterDataProvider tree. Returns undefined if RouterDataProvider missing.",
-        "layer": "Runtime",
-        "source": "static",
-        "tags": ["data-fetching", "hooks", "useCurrentRouteData"]
+        "tags": [
+            "data-fetching",
+            "csr",
+            "client-fetcher",
+            "clientFetcher",
+            "load-data",
+            "navigation",
+            "URLSearchParams",
+            "split",
+            "refetch"
+        ],
+        "github_files": ["packages/catalyst-core/src/web-router/components/RouterDataProvider.tsx"]
     },
     {
         "section": "data_fetching",
         "title": "Migration: useEffect \u2192 serverFetcher",
-        "content": "Before: const [data, setData] = useState(null); useEffect(() => { fetchApi().then(setData) }, []). After: attach static HomePage.serverFetcher = async (...) => fetchApi(), then const data = useCurrentRouteData() in component body. Every page's data layer must be rewritten this way \u2014 there is no incremental path.",
+        "content": "Before: const [data, setData] = useState(null); useEffect(() => { fetchApi().then(setData) }, []). After: attach Page.serverFetcher and Page.clientFetcher to the page's default export, wrap the page in split() in src/js/routes/index.js, and read const { data, error, isFetching } = useCurrentRouteData() in the component. The page is then rendered with its data on the server. Pages can move one at a time.",
         "layer": "Runtime",
         "source": "static",
         "tags": ["data-fetching", "migration", "useEffect"]
@@ -572,7 +456,7 @@
     {
         "section": "server_structure",
         "title": "Required Server Files",
-        "content": "Catalyst requires 3 specific files in server/: server/index.js (lifecycle hooks), server/server.js (Express middleware), server/document.js (HTML template). These are NOT optional. Missing any one = server startup fails. Any repo using custom Express, Next.js, CRA, or Vite must rebuild all 3 from scratch. From 1.0.0, a file that exists but lacks a required export is reported once at startup, naming the file and the export; the server still boots (log-and-continue) and the affected feature fails instead.",
+        "content": "The starter's server/ folder has three files; keep all three. server/server.js must export addMiddlewares(app) (Catalyst imports it at startup). server/index.js holds the lifecycle hooks as named exports, all optional. server/document.js default-exports a React component that renders <Head {...props} /> and <Body {...props} /> from catalyst-core inside <html>. From 1.0.0, a file that exists but lacks a required export is reported once at startup, naming the file and the export.",
         "layer": "Build",
         "source": "static",
         "tags": ["server", "required-files", "structure", "1.0.0"]
@@ -605,31 +489,23 @@
     {
         "section": "server_structure",
         "title": "server/server.js Middleware",
-        "content": "server/server.js must export addMiddlewares(app) function: export const addMiddlewares = (app) => { app.use(cors()); app.use(helmet()); }. Catalyst calls addMiddlewares(expressApp) before routes are registered. Use this for auth middleware, rate limiting, request logging, CORS, etc.",
+        "content": "server/server.js exports addMiddlewares(app). Catalyst calls it with the Express app before it registers the page renderer, so use it for auth, rate limiting, request logging, CORS, proxies and extra API routes. Hooks that belong to the page request (redirects after route matching) go in server/index.js instead (onRouteMatch).\n\nexport function addMiddlewares(app) {\n    app.use(\"/api/health\", (req, res) => res.json({ ok: true }))\n}",
         "layer": "Build",
         "source": "static",
-        "tags": ["server", "middleware", "express"]
+        "tags": ["server", "middleware", "express", "addMiddlewares", "server.js", "api-route"]
     },
     {
         "section": "server_structure",
         "title": "server/document.js HTML Template",
-        "content": "server/document.js exports HTML shell for SSR responses: export default ({ html, head, scripts }) => `<!DOCTYPE html><html><head>${head}</head><body><div id='root'>${html}</div>${scripts}</body></html>`. Catalyst injects SSR HTML, CSS links, and script tags via the template params. Custom meta tags, fonts, and analytics go here.",
+        "content": "server/document.js default-exports a React component for the HTML document. Render Head and Body from catalyst-core and pass all props through; Catalyst fills in the page HTML, styles, scripts and the setMetaData tags. Add global fonts, preconnect links and <html> attributes here. Children of Head are rendered first in <head>.\n\nimport React from \"react\"\nimport { Head, Body } from \"catalyst-core\"\n\nexport default function Document(props) {\n    return (\n        <html lang=\"en\">\n            <Head {...props}>\n                <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\" />\n            </Head>\n            <Body {...props} />\n        </html>\n    )\n}\n\nWith CSP_NONCE_ENABLE, a script added here needs the nonce prop applied by hand. For per-page titles and meta tags use setMetaData, not this file.",
         "layer": "Build",
         "source": "static",
-        "tags": ["server", "ssr", "html-template"]
-    },
-    {
-        "section": "server_structure",
-        "title": "Legacy 0.2.x Client Entry Files",
-        "content": "client/index.js hydrates SSR markup: import { hydrate } from '@tata1mg/router'; hydrate(<App />, document.getElementById('root')). client/styles.js imports global CSS: import '../src/styles/global.css'. Both files required. Missing client/index.js = blank page on web (no hydration). Missing client/styles.js = styles not bundled.",
-        "layer": "Build",
-        "source": "static",
-        "tags": ["client", "hydration", "entry-files"]
+        "tags": ["server", "ssr", "html-template", "document", "Head", "Body", "fonts", "preconnect"]
     },
     {
         "section": "native_hooks",
         "title": "Native Hooks \u2014 Overview & Common Interface",
-        "content": "catalyst-core hooks fall into TWO CATEGORIES.\n\nSINGLE-ACTION HOOKS wrap exactly one native operation and share a standardized base interface: { data, loading, progress, error, isWeb, isNative, execute, clear, clearError }. execute takes the operation's own arguments — it NEVER takes an operation-name string. Each also exposes a domain alias for execute: useCamera->takePhoto, useFilePicker->pickFile, useIntent->openFile, useGoogleSignIn->signIn, useHapticFeedback->trigger/triggerHaptic, useCameraPermission->request.\n\nMULTI-ACTION HOOKS wrap several distinct operations, so their NAMED FUNCTIONS ARE THE API and they have NO execute: useNotification (scheduleLocal, cancelLocal, registerForPush, updateBadge, subscribeToTopic, unsubscribeFromTopic, getSubscribedTopics, requestPermission), useVideoStream (start, stop, sendCommand, flip), useDataProtection (setScreenSecure, clearWebData), useNativeTransition (navigate, cancelTransition). EXCEPTION: useNotification carries execute as a frozen-but-discouraged alias of scheduleLocal — do NOT copy that pattern for other multi-action hooks.\n\nREAD-ONLY HOOKS report ambient state with no action functions: useNetworkStatus, useDeviceInfo, useSafeArea.\n\nisNative is true when running inside the native shell (Android/iOS WebView). isWeb is true on browser. All return SSR-safe stubs when window is undefined. Import from catalyst-core/hooks.\n\nWEB FALLBACK SYSTEM: Hooks that implement browser fallbacks additionally expose: { webFallbackActive: boolean, webFallbackDisabled: boolean, setWebFallback: (enabled: boolean) => void }. webFallbackActive=true means the hook is currently running its browser fallback (not native bridge). setWebFallback(false) disables the built-in fallback at runtime \u2014 React re-runs effects and cleans up side effects automatically (e.g. stops MediaStream, removes event listeners). webFallbackDisabled=true means the hook returned an inert no-op shape (all actions are no-ops, data/error/loading are null/false) \u2014 consumer must render its own UI.\n\nDYNAMIC PROP SYNC: The webFallback prop syncs dynamically after mount in all hooks (both useBaseHook consumers and thin-state hooks) via useEffect. Passing a new webFallback prop value re-evaluates webFallbackActive without remounting the component.\n\nRULES OF HOOKS: All hooks (useState, useRef, useCallback, useEffect) are always called unconditionally at top level, regardless of webFallbackActive/webFallbackDisabled. Branching only happens in return statements.\n\nHooks with web fallbacks: useCamera, useFilePicker, useHapticFeedback, useVideoStream, useDataProtection, useCameraPermission, useNetworkStatus, useSafeArea, useDeviceInfo.",
+        "content": "Setup: import it from catalyst-core/hooks. The hooks attach the native bridge when they load, so no WebBridge.init() call is needed (catalyst-core 1.3.2 and earlier needed WebBridge.init() once in client/index.js before hydrateRoot).\n\ncatalyst-core hooks fall into TWO CATEGORIES.\n\nSINGLE-ACTION HOOKS wrap exactly one native operation and share a standardized base interface: { data, loading, progress, error, isWeb, isNative, execute, clear, clearError }. execute takes the operation's own arguments \u2014 it NEVER takes an operation-name string. Each also exposes a domain alias for execute: useCamera->takePhoto, useFilePicker->pickFile, useIntent->openFile, useGoogleSignIn->signIn, useHapticFeedback->trigger/triggerHaptic, useCameraPermission->request.\n\nMULTI-ACTION HOOKS wrap several distinct operations, so their NAMED FUNCTIONS ARE THE API and they have NO execute: useNotification (scheduleLocal, cancelLocal, registerForPush, updateBadge, subscribeToTopic, unsubscribeFromTopic, getSubscribedTopics, requestPermission), useVideoStream (start, stop, sendCommand, flip), useDataProtection (setScreenSecure, clearWebData), useNativeTransition (navigate, cancelTransition). EXCEPTION: useNotification carries execute as a frozen-but-discouraged alias of scheduleLocal \u2014 do NOT copy that pattern for other multi-action hooks.\n\nREAD-ONLY HOOKS report ambient state with no action functions: useNetworkStatus, useDeviceInfo, useSafeArea.\n\nisNative is true when running inside the native shell (Android/iOS WebView). isWeb is true on browser. All return SSR-safe stubs when window is undefined. Import from catalyst-core/hooks.\n\nWEB FALLBACK SYSTEM: Hooks that implement browser fallbacks additionally expose: { webFallbackActive: boolean, webFallbackDisabled: boolean, setWebFallback: (enabled: boolean) => void }. webFallbackActive=true means the hook is currently running its browser fallback (not native bridge). setWebFallback(false) disables the built-in fallback at runtime \u2014 React re-runs effects and cleans up side effects automatically (e.g. stops MediaStream, removes event listeners). webFallbackDisabled=true means the hook returned an inert no-op shape (all actions are no-ops, data/error/loading are null/false) \u2014 consumer must render its own UI.\n\nDYNAMIC PROP SYNC: The webFallback prop syncs dynamically after mount in all hooks (both useBaseHook consumers and thin-state hooks) via useEffect. Passing a new webFallback prop value re-evaluates webFallbackActive without remounting the component.\n\nRULES OF HOOKS: All hooks (useState, useRef, useCallback, useEffect) are always called unconditionally at top level, regardless of webFallbackActive/webFallbackDisabled. Branching only happens in return statements.\n\nHooks with web fallbacks: useCamera, useFilePicker, useHapticFeedback, useVideoStream, useDataProtection, useCameraPermission, useNetworkStatus, useSafeArea, useDeviceInfo.",
         "layer": "Runtime",
         "source": "static",
         "tags": [
@@ -644,15 +520,25 @@
     {
         "section": "native_hooks",
         "title": "useCamera \u2014 return shape",
-        "content": "useCamera() returns: { data: { fileSrc, fileName, size, mimeType, transport }, loading, progress, error, isWeb, isNative, execute, clear, clearError, permission, takePhoto (=execute), photo (=data), isLoading (=loading), clearPhoto (=clear), webFallbackActive, webFallbackDisabled, setWebFallback }. Call execute()/takePhoto() to open camera. Data arrives via WebBridge callback ON_CAMERA_CAPTURE. transport: 'BRIDGE_BASE64' | 'FRAMEWORK_SERVER' | 'LEGACY'.\n\nWEB FALLBACK: Uses <input type='file' accept='image/*' capture='environment'> \u2014 opens native camera on mobile browsers without getUserMedia. setWebFallback(false) disables the fallback; when disabled, takePhoto() is a no-op and webFallbackDisabled=true.",
+        "content": "useCamera() returns: { data: { fileSrc, fileName, size, mimeType, transport }, loading, progress, error, isWeb, isNative, execute, clear, clearError, permission, takePhoto (=execute), photo (=data), isLoading (=loading), clearPhoto (=clear), webFallbackActive, webFallbackDisabled, setWebFallback }. Call takePhoto() (or execute()) to open the camera; the photo arrives in data. Call it from an arrow function, onClick={() => takePhoto()}, so the click event is not passed as options.\n\nimport { useCamera } from \"catalyst-core/hooks\"\nconst PhotoButton = () => {\n    const { takePhoto, data, error } = useCamera()\n    return (\n        <>\n            <button onClick={() => takePhoto()}>Take photo</button>\n            {data?.fileSrc && <img src={data.fileSrc} alt=\"\" />}\n            {error && <p>{error.message}</p>}\n        </>\n    )\n}\n\nWEB FALLBACK: in a browser it uses <input type=\"file\" accept=\"image/*\" capture=\"environment\">, which opens the camera on mobile browsers. setWebFallback(false) disables it; takePhoto() is then a no-op and webFallbackDisabled is true. For permission state use useCameraPermission; for a live preview use useVideoStream.\n\nSetup: import it from catalyst-core/hooks. The hooks attach the native bridge when they load, so no WebBridge.init() call is needed (catalyst-core 1.3.2 and earlier needed WebBridge.init() once in client/index.js before hydrateRoot).",
         "layer": "Runtime",
         "source": "static",
-        "tags": ["native-hooks", "useCamera", "return-shape", "web-fallback"]
+        "tags": [
+            "native-hooks",
+            "useCamera",
+            "camera",
+            "photo",
+            "take-photo",
+            "capture",
+            "image",
+            "return-shape",
+            "web-fallback"
+        ]
     },
     {
         "section": "native_hooks",
         "title": "useCameraPermission \u2014 return shape",
-        "content": "useCameraPermission() returns: { permission: string|null, isLoading: boolean, webFallbackActive, webFallbackDisabled, setWebFallback, request: () => Promise<void> }. permission values: 'granted' | 'denied' | 'not_determined'. Automatically queries permission state on mount via navigator.permissions API (does NOT prompt).\n\nrequest() (web only): calls getUserMedia({ video: true }) to trigger the browser permission dialog, immediately stops tracks, then re-reads permission state. Use a button labeled 'Request Permission' to invoke this.\n\nWEB FALLBACK: Uses navigator.permissions.query({ name: 'camera' }) on web. permission maps from PermissionState: 'granted'\u2192GRANTED, 'denied'\u2192DENIED, 'prompt'\u2192NOT_DETERMINED. Manages webFallback state locally (not via useBaseHook). webFallback prop syncs dynamically after mount. request() is a no-op on native.\n\nRules of Hooks: all hooks called unconditionally at top level \u2014 early return only happens AFTER all hook calls.",
+        "content": "useCameraPermission() returns: { data (the permission string), loading, error, execute, isNative, isWeb, webFallbackActive, webFallbackDisabled, setWebFallback } plus the deprecated aliases permission (=data), isLoading (=loading) and request (=execute). The permission value is 'granted', 'denied' or 'not_determined'. It reads the permission state on mount without prompting. execute() prompts: on the web it calls getUserMedia({ video: true }), stops the tracks and reads the state again.\n\nWEB FALLBACK: navigator.permissions.query({ name: 'camera' }); 'prompt' maps to 'not_determined'.\n\nSetup: import it from catalyst-core/hooks. The hooks attach the native bridge when they load, so no WebBridge.init() call is needed (catalyst-core 1.3.2 and earlier needed WebBridge.init() once in client/index.js before hydrateRoot).",
         "layer": "Runtime",
         "source": "static",
         "tags": ["native-hooks", "useCameraPermission", "return-shape", "web-fallback"]
@@ -660,15 +546,23 @@
     {
         "section": "native_hooks",
         "title": "useFilePicker \u2014 return shape",
-        "content": "useFilePicker() returns: { data, loading, progress, error, isWeb, isNative, execute, clear, clearError, getFileObject: async(index) => File, getAllFileObjects: async() => File[], canCreateFileObject: boolean, canCreateFileObjects: boolean[], selectedFile (=files[0]), selectedFiles, pickFile (=execute), isLoading, processingState, clearFile (=clear), webFallbackActive, webFallbackDisabled, setWebFallback }. Call execute(options)/pickFile(options) to open native file picker. options: { mimeType, multiple, maxFiles, maxFileSize }. getFileObject/getAllFileObjects convert native file data to JS File objects for FormData POST.\n\nWEB FALLBACK: Uses <input type='file'> — browser native file picker. Files land in data as an array of File objects. setWebFallback(false) disables; when disabled, pickFile() is a no-op. From catalyst-core 1.3.3 a plain <input type='file'> also opens the system picker in the Android app (before 1.3.3 it did nothing there), so useFilePicker is needed only for its native file data (getFileObject, maxFileSize, progress) or on older versions.",
+        "content": "useFilePicker() returns: { data, loading, progress, error, isWeb, isNative, execute, clear, clearError, getFileObject: async(index) => File, getAllFileObjects: async() => File[], canCreateFileObject: boolean, canCreateFileObjects: boolean[], selectedFile (=files[0]), selectedFiles, pickFile (=execute), isLoading, processingState, clearFile (=clear), webFallbackActive, webFallbackDisabled, setWebFallback }. Call execute(options)/pickFile(options) to open native file picker. options: { mimeType, multiple, maxFiles, maxFileSize }. getFileObject/getAllFileObjects convert native file data to JS File objects for FormData POST.\n\nWEB FALLBACK: Uses <input type='file'> \u2014 browser native file picker. Files land in data as an array of File objects. setWebFallback(false) disables; when disabled, pickFile() is a no-op. From catalyst-core 1.3.3 a plain <input type='file'> also opens the system picker in the Android app (before 1.3.3 it did nothing there), so useFilePicker is needed only for its native file data (getFileObject, maxFileSize, progress) or on older versions.\n\nOptions for pickFile(options): mimeType (default '*/*'), multiple, minFiles, maxFiles, minFileSize, maxFileSize; minFiles greater than maxFiles throws.\n\nSetup: import it from catalyst-core/hooks. The hooks attach the native bridge when they load, so no WebBridge.init() call is needed (catalyst-core 1.3.2 and earlier needed WebBridge.init() once in client/index.js before hydrateRoot).",
         "layer": "Runtime",
         "source": "static",
-        "tags": ["native-hooks", "useFilePicker", "return-shape", "web-fallback"]
+        "tags": [
+            "native-hooks",
+            "useFilePicker",
+            "file",
+            "upload",
+            "pick-file",
+            "return-shape",
+            "web-fallback"
+        ]
     },
     {
         "section": "native_hooks",
         "title": "useIntent \u2014 return shape",
-        "content": "useIntent() returns: { data: { result, success }, loading, progress, error, isWeb, isNative, execute, clear, clearError, openFile (=execute), openInBrowser, isLoading, processingState, success, reset (=clear) }. Call execute(fileUrl, mimeType)/openFile(fileUrl, mimeType) to open a file with an external native app. Use for opening PDFs, docs in native viewers. openInBrowser(url) (1.2.1+) opens an http or https URL outside the WebView: the system's default browser, or the app that owns the link when one is installed (Android app link, iOS universal link). Any other scheme (tel:, sms:, file:, javascript:, custom deep links) is refused natively and sets error; uppercase HTTPS:// is accepted. On the web it is a no-op, so render a plain <a href> when isNative is false.",
+        "content": "useIntent() returns: { data: { result, success }, loading, progress, error, isWeb, isNative, execute, clear, clearError, openFile (=execute), openInBrowser, isLoading, processingState, success, reset (=clear) }. Call execute(fileUrl, mimeType)/openFile(fileUrl, mimeType) to open a file with an external native app. Use for opening PDFs, docs in native viewers. openInBrowser(url) (1.2.1+) opens an http or https URL outside the WebView: the system's default browser, or the app that owns the link when one is installed (Android app link, iOS universal link). Any other scheme (tel:, sms:, file:, javascript:, custom deep links) is refused natively and sets error; uppercase HTTPS:// is accepted. On the web it is a no-op, so render a plain <a href> when isNative is false.\n\nSetup: import it from catalyst-core/hooks. The hooks attach the native bridge when they load, so no WebBridge.init() call is needed (catalyst-core 1.3.2 and earlier needed WebBridge.init() once in client/index.js before hydrateRoot).",
         "layer": "Runtime",
         "source": "static",
         "tags": ["native-hooks", "useIntent", "return-shape", "openInBrowser", "browser", "external-link"]
@@ -676,7 +570,7 @@
     {
         "section": "native_hooks",
         "title": "useGoogleSignIn \u2014 return shape",
-        "content": "useGoogleSignIn(defaultOptions?) returns: { data: { idToken, ...user }, loading, progress, error, isWeb, isNative, signIn (=execute), execute, clear, clearError }. Call signIn(options)/execute(options) to trigger Google sign-in. options merged with defaultOptions. Requires: (1) WEBVIEW_CONFIG.googleSignIn.enabled=true in config.json \u2014 without this NativeBridge returns ON_GOOGLE_SIGN_IN_ERROR: \"Google Sign-In is disabled in config\". (2) WEBVIEW_CONFIG.googleSignIn.clientId (your OAuth web client ID from Google Cloud Console) \u2014 can also be passed per-call via signIn({clientId}). (3) google-services.json (Android) / GoogleService-Info.plist (iOS). On web: isNative false.",
+        "content": "useGoogleSignIn(defaultOptions?) returns: { data: { idToken, ...user }, loading, progress, error, isWeb, isNative, signIn (=execute), execute, clear, clearError }. Call signIn(options)/execute(options) to trigger Google sign-in. options merged with defaultOptions. Requires: (1) WEBVIEW_CONFIG.googleSignIn.enabled=true in config.json \u2014 without this NativeBridge returns ON_GOOGLE_SIGN_IN_ERROR: \"Google Sign-In is disabled in config\". (2) WEBVIEW_CONFIG.googleSignIn.clientId (your OAuth web client ID from Google Cloud Console) \u2014 can also be passed per-call via signIn({clientId}). (3) google-services.json (Android) / GoogleService-Info.plist (iOS). On web: isNative false.\n\nCall signIn from an arrow function, onClick={() => signIn()}, so the click event is not sent as options.\n\nSetup: import it from catalyst-core/hooks. The hooks attach the native bridge when they load, so no WebBridge.init() call is needed (catalyst-core 1.3.2 and earlier needed WebBridge.init() once in client/index.js before hydrateRoot).",
         "layer": "Runtime",
         "source": "static",
         "tags": ["native-hooks", "useGoogleSignIn", "return-shape"]
@@ -684,7 +578,7 @@
     {
         "section": "native_hooks",
         "title": "useHapticFeedback \u2014 return shape",
-        "content": "useHapticFeedback() returns: { data, loading, progress, error, isWeb, isNative, execute, clear, clearError, trigger (=execute), triggerHaptic (=execute), light/medium/heavy/success/warning/errorHaptic/selection/impact (shortcuts), capabilities: { isSupported, availableTypes, platform }, isSupported, isAvailable (=isSupported), availableTypes, HAPTIC_TYPES, webFallbackActive, webFallbackDisabled, setWebFallback }. Call execute(type)/trigger(type). Types: 'light'|'medium'|'heavy'|'success'|'warning'|'error'|'selection'|'impact'.\n\nWEB FALLBACK: Uses navigator.vibrate() \u2014 capability detected at module level so isSupported initializes correctly on first render (avoids first-call false bug). On desktop/browsers without vibrate: isSupported=false. setWebFallback(false) disables; when disabled, trigger() is a no-op.",
+        "content": "useHapticFeedback() returns: { data, loading, progress, error, isWeb, isNative, execute, clear, clearError, trigger (=execute), triggerHaptic (=execute), light/medium/heavy/success/warning/errorHaptic/selection/impact (shortcuts), capabilities: { isSupported, availableTypes, platform }, isSupported, isAvailable (=isSupported), availableTypes, HAPTIC_TYPES, webFallbackActive, webFallbackDisabled, setWebFallback }. Call execute(type)/trigger(type). Types: 'light'|'medium'|'heavy'|'success'|'warning'|'error'|'selection'|'impact'.\n\nWEB FALLBACK: Uses navigator.vibrate() \u2014 capability detected at module level so isSupported initializes correctly on first render (avoids first-call false bug). On desktop/browsers without vibrate: isSupported=false. setWebFallback(false) disables; when disabled, trigger() is a no-op.\n\nSetup: import it from catalyst-core/hooks. The hooks attach the native bridge when they load, so no WebBridge.init() call is needed (catalyst-core 1.3.2 and earlier needed WebBridge.init() once in client/index.js before hydrateRoot).",
         "layer": "Runtime",
         "source": "static",
         "tags": ["native-hooks", "useHapticFeedback", "return-shape", "web-fallback"]
@@ -692,7 +586,7 @@
     {
         "section": "native_hooks",
         "title": "useNotification \u2014 return shape",
-        "content": "useNotification() is a MULTI-ACTION hook — its named functions are the API. Returns: { data, loading, progress, error, clear, clearError, isNative, isWeb, permissionStatus, pushToken, badges, lastNotification, subscribedTopics, scheduleLocal(config), cancelLocal(id), registerForPush(), updateBadge(count), subscribeToTopic(topic), unsubscribeFromTopic(topic), getSubscribedTopics(), requestPermission() }. requestPermission() triggers native permission prompt (wraps requestNotificationPermission(), errors routed through base.handleNativeError).\n\nFROZEN-BUT-DISCOURAGED ALIASES: execute and schedule both alias scheduleLocal, kept for backward compatibility only. They are the sole exception among multi-action hooks and must NOT be treated as the pattern to copy — other multi-action hooks have no execute. Both aliases are removed at 2.0; write new code against scheduleLocal. Requires WEBVIEW_CONFIG.notifications.enabled=true + Firebase files.",
+        "content": "useNotification() is a MULTI-ACTION hook \u2014 its named functions are the API. Returns: { data, loading, progress, error, clear, clearError, isNative, isWeb, permissionStatus, pushToken, badges, lastNotification, subscribedTopics, scheduleLocal(config), cancelLocal(id), registerForPush(), updateBadge(count), subscribeToTopic(topic), unsubscribeFromTopic(topic), getSubscribedTopics(), requestPermission() }. requestPermission() triggers native permission prompt (wraps requestNotificationPermission(), errors routed through base.handleNativeError).\n\nFROZEN-BUT-DISCOURAGED ALIASES: execute and schedule both alias scheduleLocal, kept for backward compatibility only. They are the sole exception among multi-action hooks and must NOT be treated as the pattern to copy \u2014 other multi-action hooks have no execute. Both aliases are removed at 2.0; write new code against scheduleLocal. Requires WEBVIEW_CONFIG.notifications.enabled=true + Firebase files.\n\nOn iOS too, scheduleLocal is ignored and permission reports denied unless WEBVIEW_CONFIG.notifications.enabled is true.\n\nSetup: import it from catalyst-core/hooks. The hooks attach the native bridge when they load, so no WebBridge.init() call is needed (catalyst-core 1.3.2 and earlier needed WebBridge.init() once in client/index.js before hydrateRoot).",
         "layer": "Runtime",
         "source": "static",
         "tags": ["native-hooks", "useNotification", "return-shape"]
@@ -700,7 +594,7 @@
     {
         "section": "native_hooks",
         "title": "useNotificationPermission \u2014 return shape",
-        "content": "useNotificationPermission() returns: { permission: string|null, isLoading: boolean }. permission values: 'granted' | 'denied' | 'not_determined'. Automatically requests permission on mount. Use before useNotification push registration.",
+        "content": "useNotificationPermission() returns: { data (the permission string), loading, error, isNative, isWeb } plus the deprecated aliases permission (=data) and isLoading (=loading). The permission value is 'granted', 'denied' or 'not_determined'. It requests the permission on mount in the native app. Use it before useNotification push registration. Needs WEBVIEW_CONFIG.notifications.enabled true, or the permission stays denied.\n\nSetup: import it from catalyst-core/hooks. The hooks attach the native bridge when they load, so no WebBridge.init() call is needed (catalyst-core 1.3.2 and earlier needed WebBridge.init() once in client/index.js before hydrateRoot).",
         "layer": "Runtime",
         "source": "static",
         "tags": ["native-hooks", "useNotificationPermission", "return-shape"]
@@ -708,7 +602,7 @@
     {
         "section": "native_hooks",
         "title": "useNetworkStatus \u2014 return shape",
-        "content": "useNetworkStatus() returns: { online: boolean, type: string|null, error: string|null, isNative: boolean, isWeb: boolean, webFallbackActive, webFallbackDisabled, setWebFallback }. type: 'wifi'|'cellular'|null. isNative=true when running in Android/iOS WebView. isWeb=!isNative. On native: live updates via WebBridge ON_NETWORK_STATUS_CHANGED.\n\nWEB FALLBACK: Initializes from navigator.onLine (defaults to true when navigator.onLine is not a boolean, e.g. some dev/Electron environments). Listens to window 'online'/'offline' events for live updates. type is always null on web. webFallback prop syncs dynamically after mount \u2014 setWebFallback(false) removes event listeners.\n\nManages webFallback state locally (thin-state hook, not via useBaseHook).",
+        "content": "useNetworkStatus() returns: { online: boolean, type: string|null, error: string|null, isNative: boolean, isWeb: boolean, webFallbackActive, webFallbackDisabled, setWebFallback }. type: 'wifi'|'cellular'|null. isNative=true when running in Android/iOS WebView. isWeb=!isNative. On native: live updates via WebBridge ON_NETWORK_STATUS_CHANGED.\n\nWEB FALLBACK: Initializes from navigator.onLine (defaults to true when navigator.onLine is not a boolean, e.g. some dev/Electron environments). Listens to window 'online'/'offline' events for live updates. type is always null on web. webFallback prop syncs dynamically after mount \u2014 setWebFallback(false) removes event listeners.\n\nManages webFallback state locally (thin-state hook, not via useBaseHook).\n\nSetup: import it from catalyst-core/hooks. The hooks attach the native bridge when they load, so no WebBridge.init() call is needed (catalyst-core 1.3.2 and earlier needed WebBridge.init() once in client/index.js before hydrateRoot).",
         "layer": "Runtime",
         "source": "static",
         "tags": ["native-hooks", "useNetworkStatus", "return-shape", "web-fallback"]
@@ -716,7 +610,7 @@
     {
         "section": "native_hooks",
         "title": "useSafeArea \u2014 return shape",
-        "content": "useSafeArea() returns: { top: number, right: number, bottom: number, left: number, isNative: boolean, isWeb: boolean, webFallbackActive, webFallbackDisabled, setWebFallback } \u2014 inset values in CSS pixels on both platforms; all 0 when WEBVIEW_CONFIG.edgeToEdge.enabled is false (the default). isNative=true when running in Android/iOS WebView. isWeb=!isNative. On native: live updates via WebBridge ON_SAFE_AREA_INSETS_UPDATED. No isNative guard needed \u2014 safe to use on both platforms.\n\nWEB FALLBACK: Reads CSS env() variables \u2014 env(safe-area-inset-top/right/bottom/left) \u2014 parsed via a hidden DOM element. Falls back to 0 if env() vars are not set (desktop browsers). Manages webFallback state locally (thin-state hook).",
+        "content": "useSafeArea() returns: { top: number, right: number, bottom: number, left: number, isNative: boolean, isWeb: boolean, webFallbackActive, webFallbackDisabled, setWebFallback } \u2014 inset values in CSS pixels on both platforms; all 0 when WEBVIEW_CONFIG.edgeToEdge.enabled is false (the default). isNative=true when running in Android/iOS WebView. isWeb=!isNative. On native: live updates via WebBridge ON_SAFE_AREA_INSETS_UPDATED. No isNative guard needed \u2014 safe to use on both platforms.\n\nWEB FALLBACK: Reads CSS env() variables \u2014 env(safe-area-inset-top/right/bottom/left) \u2014 parsed via a hidden DOM element. Falls back to 0 if env() vars are not set (desktop browsers). Manages webFallback state locally (thin-state hook).\n\nIn the native app the server also reads the X-Safe-Area-* request headers, so the insets are already right in the server-rendered HTML.\n\nSetup: import it from catalyst-core/hooks. The hooks attach the native bridge when they load, so no WebBridge.init() call is needed (catalyst-core 1.3.2 and earlier needed WebBridge.init() once in client/index.js before hydrateRoot).",
         "layer": "Runtime",
         "source": "static",
         "tags": ["native-hooks", "useSafeArea", "return-shape", "web-fallback"]
@@ -724,7 +618,7 @@
     {
         "section": "native_hooks",
         "title": "Platform Detection \u2014 isNative vs window.NativeBridge",
-        "content": "Three ways to detect native context. (1) Hook-level (preferred in React components): every hook exposes isNative boolean \u2014 e.g. const { isNative, execute } = useFilePicker(). (2) From WebBridge.init() return value: const result = WebBridge.init(); const isNative = result.platform !== 'web'. result.platform is 'android' | 'ios' | 'web' \u2014 set by NativeBridge environment detection. Do NOT invent result.isNative \u2014 that property does not exist on the init return. (3) Raw global check (outside hooks and WebBridge): const isAndroid = !!window.NativeBridge; const isIOS = !!window.webkit?.messageHandlers?.NativeBridge; const isNative = isAndroid || isIOS. Do NOT use navigator.userAgent \u2014 unreliable inside WebView.",
+        "content": "To check whether the page runs inside the native app: (1) In React components (preferred), read isNative from any hook, e.g. const { isNative } = useNetworkStatus(). (2) From WebBridge.init() (import WebBridge from 'catalyst-core/WebBridge'): const { platform } = WebBridge.init(); platform is 'android', 'ios' or 'web'. There is no result.isNative. (3) Outside React and the bridge: const isNative = !!window.NativeBridge || !!window.webkit?.messageHandlers?.NativeBridge. Do not use navigator.userAgent. During server rendering every check is false; read isNative in an effect or render, not at module load.",
         "layer": "Runtime",
         "source": "static",
         "tags": ["native-hooks", "platform-detection", "NativeBridge", "isNative"]
@@ -732,7 +626,7 @@
     {
         "section": "native_hooks",
         "title": "Imperative APIs (non-hook)",
-        "content": "Three promise-based imperative functions for use outside React components: requestCameraPermission() => Promise<string>, requestNotificationPermission() => Promise<string>, requestHapticFeedback(type) => Promise<string>. Both throw if window.WebBridge is not initialized.",
+        "content": "Promise-based functions for use outside React components, exported from catalyst-core/hooks: requestCameraPermission() => Promise<string> (rejects on denial), requestNotificationPermission() => Promise<string>, requestHapticFeedback(type = 'light') => Promise<string>. Importing catalyst-core/hooks attaches the native bridge, so no WebBridge.init() is needed. During server rendering they resolve to null.",
         "layer": "Runtime",
         "source": "static",
         "tags": [
@@ -746,10 +640,23 @@
     {
         "section": "config_structure",
         "title": "moduleAliases \u2014 Required Path Aliases in package.json",
-        "content": "package.json must have a _moduleAliases key (used by module-alias package) with these 6 required entries (enforced by validator.js \u2014 missing any = server crash): @api -> api/ (WARNING: common bug \u2014 @api accidentally set to src/static/css in legacy repos, causes all API imports to break silently), @containers -> src/js/containers, @server -> server, @config -> config, @css -> src/static/css, @routes -> src/js/routes/. Additional aliases (@store, @utils, @components, etc.) are optional but recommended. Dollar-prefix aliases (, , , , ) are server-side only \u2014 do not import in client code. Restriction: alias names containing catalyst are reserved. Migration check: always verify @api points to the actual API module, not a static asset path.",
+        "content": "package.json _moduleAliases must define these six aliases, or catalyst start, build and serve exit with PREFLIGHT-009: \"@api\": \"api.js\", \"@containers\": \"src/js/containers\", \"@server\": \"server\", \"@config\": \"config\", \"@css\": \"src/static/css\", \"@routes\": \"src/js/routes/\". These are the only aliases the starter defines: @pages, @components, @static, @reducers and @Fallback do not exist unless you add them (import global styles from @css, pages from @containers). You may add your own aliases; names starting with @catalyst are reserved (PREFLIGHT-008). The same aliases work in server and browser code.",
         "layer": "Config",
         "source": "extracted:src/server/utils/validator.ts",
-        "tags": ["module-aliases", "package-json", "required", "config"]
+        "tags": [
+            "module-aliases",
+            "aliases",
+            "_moduleAliases",
+            "package-json",
+            "required",
+            "config",
+            "PREFLIGHT-009",
+            "@containers",
+            "@api",
+            "@css",
+            "@routes",
+            "import"
+        ]
     },
     {
         "section": "webview_config",
@@ -782,86 +689,26 @@
     },
     {
         "section": "framework_identity",
-        "title": "Mono-Repository Support (canary.2)",
-        "content": "Added in canary.2. catalyst-core supports mono-repo project structures where the catalyst app lives as a sub-package (e.g. packages/mweb/) rather than at the repo root. setup.js and MCP findCatalystRoot() both support this: they walk up from __dirname to find the nearest package.json with catalyst-core in dependencies, not assuming project root = cwd. For mono-repos: run 'node .catalyst/mcp/setup.js' from inside the sub-package directory (e.g. cd packages/mweb && node .catalyst/mcp/setup.js), NOT from the mono-repo root. The MCP will anchor to that sub-package as its project root.",
+        "title": "Mono-repository apps and the MCP server",
+        "content": "A Catalyst app can live in a sub-package of a mono-repo (for example packages/mweb/). Set up the MCP server from that sub-package, the folder whose package.json depends on catalyst-core: cd packages/mweb && npx create-catalyst-app catalyst-mcp. The server is node_modules/catalyst-core/mcp_v2/mcp.js and anchors to the nearest package.json that depends on catalyst-core.",
         "layer": "Framework",
         "source": "extracted:changelog",
-        "tags": ["mono-repo", "monorepo", "setup", "canary.2", "project-structure"]
+        "tags": ["mono-repo", "monorepo", "setup", "project-structure", "mcp"]
     },
     {
         "section": "native_hooks",
-        "title": "WebBridge imperative methods \u2014 source reference",
-        "content": "WebBridge.init() returns { bridge, platform, getDeviceInfo } \u2014 not a WebBridge instance directly. bridge = the WebBridge instance (also stored as window.WebBridge). platform = 'android' | 'ios' | 'web'. getDeviceInfo = bound method from bridge, callable directly from the return value. Two equivalent ways to call getDeviceInfo: (a) const result = WebBridge.init(); result.getDeviceInfo().then(...) (b) WebBridge.init(); window.WebBridge.getDeviceInfo().then(...) \u2014 window.WebBridge is the bridge instance set during init. Other imperative methods (openCamera, requestHapticFeedback, register, unregister, callback) are on the bridge instance only \u2014 access via window.WebBridge.openCamera() or result.bridge.openCamera(). Full source: node_modules/catalyst-core/src/native/bridge/WebBridge.js",
+        "title": "WebBridge \u2014 imperative methods and init()",
+        "content": "import WebBridge from 'catalyst-core/WebBridge'. WebBridge.init() is optional: the hooks attach the bridge themselves. Call it when you need its result: { bridge, platform, getDeviceInfo }, where bridge is the instance (also window.WebBridge), platform is 'android', 'ios' or 'web', and getDeviceInfo is a bound method. A second init() call warns and returns window.WebBridge. Other imperative methods (openCamera, requestHapticFeedback, register, unregister, callback) are on the instance: window.WebBridge.openCamera(). In React prefer the hooks from catalyst-core/hooks (useDeviceInfo instead of getDeviceInfo).",
         "layer": "Runtime",
         "source": "extracted:WebBridge.js",
         "tags": [
             "WebBridge",
+            "init",
             "getDeviceInfo",
             "openCamera",
             "imperative",
             "native-bridge",
-            "source-reference",
-            "node_modules/catalyst-core/src/native/bridge/WebBridge.js"
-        ]
-    },
-    {
-        "section": "native_hooks",
-        "title": "Native hooks source \u2014 hooks/ directory",
-        "content": "hooks.js (node_modules/catalyst-core/src/native/bridge/hooks.js) is now a 2-line re-export shim \u2014 all hook implementations live in the hooks/ directory:\n\n- src/native/bridge/hooks/index.js \u2014 re-exports all hooks (public API)\n- src/native/bridge/hooks/utils.js \u2014 shared helpers (isWeb detection, etc.)\n- src/native/bridge/hooks/useCamera.js\n- src/native/bridge/hooks/useFilePicker.js\n- src/native/bridge/hooks/useHapticFeedback.js\n- src/native/bridge/hooks/useNotification.js\n- src/native/bridge/hooks/useVideoStream.js\n- src/native/bridge/hooks/useNetworkStatus.js\n- src/native/bridge/hooks/useDeviceInfo.js\n- src/native/bridge/hooks/useDataProtection.js\n- src/native/bridge/hooks/useSafeArea.js\n- src/native/bridge/hooks/useGoogleSignIn.js\n- src/native/bridge/hooks/useIntent.js\n\nAll existing import paths (from catalyst-core/hooks or catalyst-core/src/native/bridge/hooks.js) continue to work unchanged via the shim. useBaseHook lives at src/native/bridge/useBaseHook.js \u2014 the base for all standardized hooks with web fallback support.",
-        "layer": "Runtime",
-        "source": "extracted:hooks/index.js",
-        "tags": [
-            "useCamera",
-            "useFilePicker",
-            "useIntent",
-            "useGoogleSignIn",
-            "useHapticFeedback",
-            "useNotification",
-            "useNetworkStatus",
-            "useSafeArea",
-            "useVideoStream",
-            "useDeviceInfo",
-            "useDataProtection",
-            "native-hooks",
-            "source-reference",
-            "hooks-directory",
-            "node_modules/catalyst-core/src/native/bridge/hooks.js",
-            "node_modules/catalyst-core/src/native/bridge/hooks/"
-        ]
-    },
-    {
-        "section": "native_hooks",
-        "title": "NativeBridge utility \u2014 source reference",
-        "content": "Low-level bridge plumbing lives in node_modules/catalyst-core/src/native/bridge/utils/NativeBridge.js. Handles message passing between JS and native layer. WebBridge.js wraps this. Read this file for understanding how postMessage, register/unregister, and native event handling work under the hood.",
-        "layer": "Runtime",
-        "source": "extracted:NativeBridge.js",
-        "tags": [
-            "NativeBridge",
-            "postMessage",
-            "register",
-            "unregister",
-            "native-bridge",
-            "source-reference",
-            "node_modules/catalyst-core/src/native/bridge/utils/NativeBridge.js"
-        ]
-    },
-    {
-        "section": "server_structure",
-        "title": "SSR renderer \u2014 source reference",
-        "content": "rendertopipeable rendertopipeablestream: The full SSR render pipeline is in node_modules/catalyst-core/src/server/renderer/handler.js. This is the most important server file \u2014 read it for renderToPipeableStream usage, route matching, serverSideFunction calls, data fetching flow, and CompleteDocument assembly. Supporting files: src/server/renderer/document/ (Head.js, Body.js, index.js) for HTML document structure, src/server/renderer/extract.js for asset extraction.",
-        "layer": "Server",
-        "source": "extracted:handler.js",
-        "tags": [
-            "renderer",
-            "handler",
-            "SSR",
-            "renderToPipeableStream",
-            "serverSideFunction",
-            "source-reference",
-            "node_modules/catalyst-core/src/server/renderer/handler.js",
-            "rendertopipeable",
-            "rendertopipeablestream",
-            "pipeable"
+            "platform"
         ]
     },
     {
@@ -889,48 +736,31 @@
     {
         "section": "server_structure",
         "title": "SSR pipeline \u2014 full request flow",
-        "content": "Full SSR request lifecycle: (1) Express receives request \u2192 expressServer.js routes to renderer handler. (2) handler.js: matches routes via getMatchRoutes (uses react-router matchPath). (3) Calls serverSideFunction on matched route component for data fetching. (4) Assembles CompleteDocument (Head + Body with fetched data injected). (5) renderToPipeableStream streams HTML. onShellReady pipes shell immediately. onAllReady appends CSS/JS chunks. (6) Client receives streamed HTML, hydrateRoot attaches React. Key: serverSideFunction runs on server per-request \u2014 this is where route-level data fetching happens, result is passed as intialData (note: typo in source) to ServerRouter.",
+        "content": "Per page request: (1) Express runs the app's addMiddlewares middlewares, then the Catalyst renderer. (2) The URL is matched against the route table and onRouteMatch runs. (3) App.serverSideFunction({ store, req, res, runInParallel }) runs (app-level; it must exist). (4) Every matched route's serverFetcher runs, keyed by path plus query; onFetcherSuccess or onFetcherError runs. (5) setMetaData tags are collected from the matched routes. (6) renderToPipeableStream streams the document; the route data is embedded for hydration. (7) In the browser, client/index.js awaits hydrationReady() and calls hydrateRoot. A hook that sends a response (res.redirect) ends the request.",
         "layer": "Server",
         "source": "extracted:handler.js",
         "tags": [
             "SSR",
-            "server-side-function",
             "serverSideFunction",
             "request-flow",
             "pipeline",
             "data-fetching",
             "hydration",
-            "CompleteDocument"
+            "serverFetcher"
         ]
     },
     {
         "section": "bridge_architecture",
         "title": "getDeviceInfo \u2014 what it does and when to use it",
-        "content": "getDeviceInfo() is an imperative WebBridge method (not a React hook). Returns a Promise resolving to device metadata: model, manufacturer, platform, screenWidth, screenHeight, screenDensity, appInfo. \n\nWebBridge.init() return shape: { bridge: WebBridgeInstance, platform: 'android'|'ios'|'web', getDeviceInfo: boundFn }. bridge is also stored as window.WebBridge. \n\nCorrect usage pattern: const result = WebBridge.init(); const isNative = result.platform !== 'web'; result.getDeviceInfo().then(info => console.log(info)).catch(err => console.error(err)); \n\nDo NOT use result.isNative \u2014 that property does not exist. Do NOT check window.NativeBridge to gate the call \u2014 getDeviceInfo() handles web gracefully: on web it resolves immediately with browser info (navigator.userAgent, screen dimensions) instead of throwing. \n\nOn native: registers ON_DEVICE_INFO_SUCCESS / ON_DEVICE_INFO_ERROR callbacks, calls nativeBridge.device.getDeviceInfo(), resolves when native responds. \n\nAlternative call: window.WebBridge.getDeviceInfo() \u2014 works if init() was already called earlier (window.WebBridge is set by init).",
+        "content": "getDeviceInfo() is an imperative WebBridge method (not a hook). In React components use useDeviceInfo() instead. It returns a Promise of { model, manufacturer, platform, screenWidth, screenHeight, screenDensity, appInfo }; on the web it resolves with browser values instead of throwing.\n\nimport WebBridge from 'catalyst-core/WebBridge'\nconst { platform, getDeviceInfo } = WebBridge.init()\ngetDeviceInfo().then((info) => console.log(platform, info))\n\nWebBridge.init() returns { bridge, platform, getDeviceInfo }; there is no isNative on it. window.WebBridge.getDeviceInfo() also works once any hook or init() has attached the bridge.",
         "layer": "Runtime",
         "source": "extracted:WebBridge.js",
         "tags": ["getDeviceInfo", "WebBridge", "device-info", "imperative", "native-only", "isNative"]
     },
     {
-        "section": "config_structure",
-        "title": "APPLICATION_UID \u2014 What it is and where to get it",
-        "content": "APPLICATION_UID is a UUID string in config/config.json that uniquely identifies the app to the catalyst runtime. Required field \u2014 missing or empty = catalyst server startup error. Format: standard UUID v4 e.g. 9ba95d50-6396-42fb-956f-2d1ce98be8cb. How to generate: node -e \"const {randomUUID}=require(crypto); console.log(randomUUID())\" or use any UUID generator. Each app (mweb, dweb, pfizer etc.) must have a unique APPLICATION_UID \u2014 do not copy between projects. Also add APPLICATION_ID (integer, e.g. 1) alongside it.",
-        "layer": "Config",
-        "source": "static",
-        "tags": ["config", "required", "APPLICATION_UID", "startup"]
-    },
-    {
-        "section": "config_structure",
-        "title": "Legacy 0.2.x Migration Phase 0 \u2014 Bare Minimum to Boot App (No Bridge)",
-        "content": "Minimum steps to get a catalyst webview app running without any native bridge/hooks: (1) catalyst-core in package.json dependencies. (2) All native scripts in package.json scripts: buildApp:android, buildApp:ios, setupEmulator:android, setupEmulator:ios, devBuild, devServe. (3) config/config.json WEBVIEW_CONFIG with LOCAL_IP (not localhost), port, APPLICATION_UID, android block (appName, packageName, buildType, sdkPath, emulatorName), ios block (appName, appBundleId, simulatorName, buildType). (4) _moduleAliases correct in package.json \u2014 especially @api pointing to the right path. (5) accessControl.allowedUrls includes your API domains. App will load as a webview at this point \u2014 bridge features (camera, notifications, device info) will not work until Phase 2 (WebBridge init). This is the correct first milestone for any repo migration. On catalyst-core 1.2.0+ the minimum is different: the scripts android, ios, android:release and ios:release (catalyst buildApp:<platform>, with --release for the :release ones), and WEBVIEW_CONFIG { appId, appName, url, LOCAL_IP: 'localhost' } with no android or ios block needed. npm run android or npm run ios sets up the missing tools after asking, starts the dev server and runs the app; setupEmulator scripts are not needed.",
-        "layer": "Config",
-        "source": "static",
-        "tags": ["migration", "bare-minimum", "config", "getting-started", "phase-0"]
-    },
-    {
         "section": "bridge_architecture",
         "title": "Migrating from custom webviewkit bridge to catalyst hooks",
-        "content": "Legacy apps (e.g. mweb) use a custom webviewkit bridge: window.AppCallbacks (Android), window.webkit.messageHandlers (iOS). Catalyst replaces this entirely. Migration phases: Phase 1 (bare minimum \u2014 app boots, no bridge needed). Phase 2 (WebBridge init): add WebBridge.init() to client entry file (src/client.js or src/app.js) \u2014 this registers the NativeBridge globally, replaces window.AppCallbacks pattern. Phase 3 (hook migration, file by file): replace webviewkit.isAndroid()/isIOS() with const { isNative } = useNetworkStatus() in React components, or window.NativeBridge presence check in imperative code. Replace webviewkit.call(methodName, info) with the relevant catalyst hook (useCamera, useIntent, useFilePicker etc.). Do NOT migrate all files at once \u2014 pick one component, validate it works natively, then proceed. webviewkit alias in package.json (webviewkit: src/js/webviewkit) can be kept during migration and removed once all usages replaced.",
+        "content": "Apps with a custom WebView bridge (for example a webviewkit module using window.AppCallbacks on Android and window.webkit.messageHandlers on iOS) move to the hooks in catalyst-core/hooks. No bridge setup step is needed: importing a hook attaches the Catalyst bridge (on catalyst-core 1.3.2 and earlier, call WebBridge.init() once in client/index.js). Replace webviewkit.isAndroid()/isIOS() with isNative from a hook in components, or a window.NativeBridge check in plain code. Replace each webviewkit.call(method, info) with the matching hook (useCamera, useIntent, useFilePicker and so on). Migrate one component at a time and check it in the native app before moving on; keep the old alias until the last call is gone.",
         "layer": "Bridge",
         "source": "static",
         "tags": ["migration", "webviewkit", "bridge", "WebBridge", "hooks", "isNative"]
@@ -970,7 +800,7 @@
     {
         "section": "observability",
         "title": "Sentry Setup in Catalyst",
-        "content": "Catalyst provides built-in Sentry support via catalyst-core/sentry.\n\nSETUP: Create config/sentry.config.json in your project. Catalyst's loadEnvironmentVariables.js auto-reads it at startup and sets process.env.SENTRY_CONFIG. No manual env wiring needed.\n\nCONFIG SHAPE:\n{\n  \"dsn\": \"https://<key>@sentry.example.com/<id>\",\n  \"tracesSampleRate\": 1.0,\n  \"clientOptions\": { \"environment\": \"production\", ... },\n  \"serverOptions\": { \"environment\": \"production\", \"profilesSampleRate\": 1.0, ... }\n}\n\nUSAGE: Import and call init() yourself \u2014 Catalyst does NOT auto-initialize Sentry.\nimport { init, captureException, captureMessage, addBreadcrumb } from 'catalyst-core/sentry'\n\n// Call early in client/index.js or server/index.js\ninit()\n\nSERVER vs CLIENT: init() auto-detects environment. Server-side loads @sentry/node, client-side loads @sentry/react. Same call works in both.\n\nPEER DEPS: Install @sentry/node and @sentry/react in your project \u2014 not bundled by catalyst-core.\n\nKILL SWITCH PATTERN (common in projects): Guard init() with an env flag like ENABLE_SENTRY=true so Sentry can be disabled without config changes.",
+        "content": "catalyst-core/sentry wraps @sentry/node (server) and @sentry/react (browser). Install both in the app.\n\nCONFIG: add a SENTRY_CONFIG object to config/config.json: { \"SENTRY_CONFIG\": { \"dsn\": \"https://<key>@sentry.example.com/<id>\", \"tracesSampleRate\": 1.0, \"clientOptions\": { \"environment\": \"production\" }, \"serverOptions\": { \"environment\": \"production\" } } }. Catalyst puts it on process.env.SENTRY_CONFIG; nothing reads a sentry.config.json file. Options such as release must go inside clientOptions or serverOptions; other top-level keys are ignored. To use it in the browser, list SENTRY_CONFIG in CLIENT_ENV_VARIABLES.\n\nUSAGE: Catalyst does not start Sentry; call init() yourself, once, in preServerInit (server/index.js) and in client/index.js:\nimport { init, captureException, captureMessage, addBreadcrumb } from \"catalyst-core/sentry\"\ninit()\nWithout SENTRY_CONFIG or a dsn, init() warns and does nothing.",
         "layer": "Observability",
         "source": "static",
         "tags": [
@@ -988,7 +818,7 @@
     {
         "section": "observability",
         "title": "OpenTelemetry Setup in Catalyst",
-        "content": "Catalyst provides built-in OpenTelemetry support via catalyst-core/otel. Server-side only.\n\nUSAGE: Call Otel.init() inside preServerInit() in server/index.js. Guard with an ENABLE flag and skip in development.\n\nimport Otel from 'catalyst-core/otel'\n\nexport const preServerInit = () => {\n  const otelConfig = JSON.parse(process.env.OTEL)\n  if (otelConfig.ENABLE && process.env.NODE_ENV !== 'development') {\n    Otel.init({\n      serviceName: 'my-catalyst-app',\n      serviceVersion: process.env.RELEASE_TAG,\n      environment: process.env.ENV_NAME,\n      traceUrl: otelConfig.ENDPOINT,\n      instrumentations: [ new HttpInstrumentation({ ... }) ],\n    })\n  }\n}\n\nCONFIG SHAPE (all optional, defaults shown):\n- serviceName: 'catalyst-server'\n- serviceVersion: '1.0.0'\n- environment: 'development'\n- traceUrl: 'http://localhost:4318/v1/traces'\n- metricUrl: 'http://localhost:4318/v1/metrics'\n- traceHeaders: {}\n- metricHeaders: {}\n- exportIntervalMillis: 10000\n- exportTimeoutMillis: 10000\n- instrumentations: [getNodeAutoInstrumentations()] by default\n\nAUTO METRICS: init() automatically collects process_cpu_usage_percent, process_memory_usage_bytes, process_memory_heap_used_bytes, process_memory_heap_total_bytes \u2014 no extra config needed.\n\nGRACEFUL SHUTDOWN: SIGTERM and SIGINT handlers registered automatically \u2014 sdk.shutdown() is called on process exit.\n\nRETURN VALUE: { sdk, meter } \u2014 use meter (OTel Meter instance) to create your own custom metrics via meter.createObservableGauge(), createCounter(), etc.\n\nPEER DEPS: Install @opentelemetry/* packages yourself \u2014 not bundled by catalyst-core.\n\nLOGGING: init() logs through the app-wide logger that configureLogger() from catalyst-core/logger installs. Before 1.0.2, calling Otel.init() in an app that never called configureLogger() threw ReferenceError: logger is not defined. From 1.0.2 it falls back to console until a global logger is set, and picks up a logger configured later. On older versions, call configureLogger() before Otel.init().",
+        "content": "catalyst-core/otel sets up OpenTelemetry tracing on the server. It is off unless config/config.json has \"OTEL_ENABLE\": true; otherwise Otel.init() returns { sdk: null, meter: null } and does nothing.\n\nUSAGE: call Otel.init() in preServerInit in server/index.js:\nimport Otel from \"catalyst-core/otel\"\nexport const preServerInit = () => {\n    Otel.init({ serviceName: \"my-app\", traceUrl: \"http://collector:4317\" })\n}\n\nOPTIONS (defaults): serviceName \"catalyst-server\", serviceVersion \"1.0.0\", environment \"development\", traceUrl and metricUrl \"http://localhost:4317\", traceProtocol \"grpc\" (or \"http\"), metricProtocol unset (metrics stay off until it is set to \"grpc\" or \"http\"), traceHeaders, metricHeaders, exportIntervalMillis 10000, samplingRate 1.0, instrumentations, errorSampling. There is no exportTimeoutMillis option.\n\nRETURN: { sdk, meter }; meter is set only when metricProtocol is set. SIGTERM and SIGINT shut the SDK down. Install the @opentelemetry/* packages you use. From 1.0.2 it logs through the logger from configureLogger() and falls back to console.",
         "layer": "Observability",
         "source": "static",
         "tags": [
@@ -1014,98 +844,15 @@
         "tags": ["sentry", "error-boundary", "ErrorBoundary", "react", "error-handling", "observability"]
     },
     {
-        "section": "build_system",
-        "title": "Legacy 0.2.x Webpack Customization via webpackConfig.js",
-        "content": "Every catalyst project has a webpackConfig.js at the project root. This is the ONLY supported way to customize webpack \u2014 do not modify catalyst-core internals.\n\nEXPORTED KEYS:\n- developmentPlugins[]: merged into dev client webpack (webpack-dev-server run)\n- ssrPlugins[]: merged into both dev SSR watcher and production SSR build\n- clientPlugins[]: merged into production client build\n- splitChunksConfig: object \u2014 replaces the default commonVendor+utilityVendor split chunk strategy entirely\n- transpileModules[]: array of package names to whitelist from nodeExternals in SSR builds (use for ESM-only deps that need transpilation)\n\nDEFAULT (from template): all arrays empty, no splitChunksConfig \u2014 uses catalyst-core defaults.\n\nREAL USAGE PATTERNS:\nmweb clientPlugins: HTMLWebpackPlugin (offline.html), InjectManifest/Workbox (service worker), RoutesManifestPlugin (routes manifest from src/js/routes/index.js), UploadAssetsPlugin (S3 upload of assets + build output post-build).\nmweb splitChunksConfig: custom commonVendor test regex, minChunks:2 on utilityVendor, minRemainingSize:20KB.\npsp-pfizer clientPlugins: dual CompressionPlugin (gzip + brotli for JS/CSS/HTML/SVG). splitChunksConfig only applied when NODE_ENV=production (conditional spread pattern).\n\nCSS MODULE RULES (base.babel.js, not overridable):\n- .scss under src/static/css/base and node_modules \u2192 global (no css-loader modules)\n- all other .scss \u2192 CSS Modules, localIdentName from catalystConfig.cssModulesIdentifierDev/Prod\n- SCSS globals injected via sass-loader additionalData: $font_url, $url_for (from scssParams.js)\n\nBASE CONFIG (src/webpack/base.babel.js) handles: JS/TS via babel-loader, SCSS, CSS, images (url-loader+img-loader), SVG (@svgr/webpack), fonts (url-loader+file-loader), HTML (html-loader).\nDefinePlugin exposes CLIENT_ENV_VARIABLES from config/config.json plus BUILD_OUTPUT_PATH, PUBLIC_STATIC_ASSET_PATH, PUBLIC_STATIC_ASSET_URL, SENTRY_CONFIG to client bundle.",
-        "layer": "Build",
-        "source": "static",
-        "tags": [
-            "webpack",
-            "webpackConfig",
-            "build",
-            "customization",
-            "plugins",
-            "splitChunks",
-            "clientPlugins",
-            "ssrPlugins",
-            "developmentPlugins",
-            "transpileModules",
-            "css-modules",
-            "scss",
-            "service-worker",
-            "S3",
-            "compression"
-        ]
-    },
-    {
-        "section": "build_system",
-        "title": "Legacy 0.2.x React Compiler (opt-in via webpackConfig.js)",
-        "content": "React Compiler is opt-in. Disabled by default \u2014 no babel-plugin-react-compiler is added unless explicitly enabled.\n\nENABLE: Add reactCompiler key to webpackConfig.js:\n  reactCompiler: true              // uses default options: { target: '19' }\n  reactCompiler: { target: '19' } // custom options object\n\nHOW IT WORKS: babel.config.client.js and babel.config.ssr.js both read customWebpackConfig.reactCompiler. If truthy, babel-plugin-react-compiler is added as a babel plugin to BOTH client and SSR builds. If the value is an object, it's passed as plugin options directly; otherwise defaults to { target: '19' }.\n\nPEER DEPS (already in catalyst-core, no install needed in app):\n- babel-plugin-react-compiler@^19.0.0-beta\n- react-compiler-runtime@^19.0.0-beta\n- eslint-plugin-react-compiler@^19.0.0-beta\n\nCURRENT USAGE: Neither mweb nor psp-pfizer enable React Compiler \u2014 both ship without the reactCompiler key.",
-        "layer": "Build",
-        "source": "static",
-        "tags": [
-            "react-compiler",
-            "babel",
-            "webpackConfig",
-            "opt-in",
-            "build",
-            "babel-plugin-react-compiler",
-            "performance",
-            "react"
-        ]
-    },
-    {
-        "section": "build_system",
-        "title": "Legacy 0.2.x CLI Commands and Package Scripts",
-        "content": "The catalyst binary (bin/catalyst.js) is the sole entrypoint for all framework commands. Projects call it via npm scripts.\n\nWEB COMMANDS:\n- catalyst start      -> dev mode: webpack-dev-server (HMR) + node server\n- catalyst build      -> production webpack build (client + SSR)\n- catalyst serve      -> start node server (after build)\n- catalyst devBuild   -> production webpack build but assets served from local node server (IS_DEV_COMMAND=true)\n- catalyst devServe   -> same as devBuild but with webpack watch mode\n\nNATIVE COMMANDS:\n- catalyst buildApp              -> builds iOS + Android sequentially\n- catalyst buildApp:ios          -> iOS app build only\n- catalyst buildApp:android      -> Android app build only\n- catalyst setupEmulator         -> sets up iOS + Android emulators sequentially\n- catalyst setupEmulator:ios     -> iOS emulator setup only\n- catalyst setupEmulator:android -> Android emulator setup only\n\nINTERNALS:\n- Web commands resolve to dist/scripts/<command>.js (build.js, start.js, serve.js, devBuild.js, devServe.js)\n- Native commands resolve to dist/native/ (buildAppIos.js, buildAppAndroid.js, setupEmulatorIos.js, androidSetup.js)\n\nTYPICAL PROJECT package.json PATTERN:\n  \"start\": \"catalyst start\"\n  \"build\": \"export NODE_OPTIONS=\\\"--max-old-space-size=6020\\\" && catalyst build\"\n  \"serve\": \"catalyst serve\"\n  \"buildApp\": \"catalyst buildApp\"\n\nNOTE: serve:prod / serve:stag in project scripts are pm2-runtime commands \u2014 not catalyst CLI commands. These are project-level and not part of the framework.\n\nCURRENT (catalyst-core 1.2.0+): new apps run npm run android / npm run ios (set up missing tools after asking, start the dev server, run the app) and npm run android:release / npm run ios:release for store builds. Apps created before 1.2.0 keep buildApp:<platform> and build a release with npm run buildApp:<platform> -- --release. setupEmulator:<platform> still exists but is install-only and optional. See 'Catalyst 0.3.x CLI Commands'.",
-        "layer": "Build",
-        "source": "static",
-        "tags": [
-            "cli",
-            "catalyst",
-            "scripts",
-            "build",
-            "start",
-            "serve",
-            "devBuild",
-            "devServe",
-            "buildApp",
-            "setupEmulator",
-            "native",
-            "commands",
-            "bin"
-        ]
-    },
-    {
-        "section": "framework_identity",
-        "title": "Legacy 0.2.x Project File Conventions and Structure",
-        "content": "Standard catalyst project layout:\n\nproject-root/\n\u251c\u2500\u2500 client/\n\u2502   \u251c\u2500\u2500 index.js        <- webpack entry: hydrates React app (hydrateRoot + loadableReady)\n\u2502   \u2514\u2500\u2500 styles.js       <- global CSS imports\n\u251c\u2500\u2500 server/\n\u2502   \u251c\u2500\u2500 index.js        <- exports preServerInit() \u2014 runs before express starts (use for OTel, DB init, Sentry)\n\u2502   \u251c\u2500\u2500 server.js       <- express server setup\n\u2502   \u2514\u2500\u2500 document.js     <- HTML document shell (Head, Body)\n\u251c\u2500\u2500 src/\n\u2502   \u2514\u2500\u2500 js/\n\u2502       \u251c\u2500\u2500 pages/      <- route-level components, one folder per page\n\u2502       \u251c\u2500\u2500 containers/ <- data-connected components (mweb uses these as page-level too)\n\u2502       \u251c\u2500\u2500 components/ <- presentational/shared components\n\u2502       \u251c\u2500\u2500 layouts/    <- layout wrappers used as nested route parents\n\u2502       \u2514\u2500\u2500 routes/     <- index.js exports routes array; utils.js for route helpers\n\u2502   \u2514\u2500\u2500 static/\n\u2502       \u251c\u2500\u2500 css/base/        <- global SCSS \u2014 NOT CSS-moduled (applied globally)\n\u2502       \u2514\u2500\u2500 css/resources/   <- SCSS variables/mixins auto-injected into all CSS modules via sass-resources-loader\n\u251c\u2500\u2500 config/\n\u2502   \u2514\u2500\u2500 config.json     <- app config: CLIENT_ENV_VARIABLES, WEBVIEW_CONFIG, ANALYZE_BUNDLE, etc.\n\u251c\u2500\u2500 api.js              <- API layer (aliased as @api)\n\u251c\u2500\u2500 webpackConfig.js    <- webpack customization hook\n\u2514\u2500\u2500 package.json        <- _moduleAliases defines path aliases for webpack + node\n\nMODULE ALIASES (defined in package.json._moduleAliases, resolved by webpack and registerAliases.js):\n  @api        -> api.js\n  @containers -> src/js/containers\n  @server     -> server\n  @config     -> config\n  @css        -> src/static/css\n  @routes     -> src/js/routes/\n\nKEY CONVENTIONS:\n- Pages use @loadable/component for code splitting. ssr:true enables SSR for that page; ssr:false serves fallback only.\n- client/index.js always uses hydrateRoot (not ReactDOM.render) wrapped in loadableReady.\n- server/index.js exports preServerInit() \u2014 the correct place for server-side init (OTel, Sentry, DB connections).\n- Routes in src/js/routes/index.js use nested structure: layout component as parent, pages as children.\n- Build output: build/public/ (client JS/CSS chunks), build/renderer/ (SSR handler.js + loadable-stats.json).\n- CSS co-located with components as .scss files (CSS Modules). Global styles go in src/static/css/base/.",
-        "layer": "Framework",
-        "source": "static",
-        "tags": [
-            "project-structure",
-            "file-conventions",
-            "layout",
-            "routes",
-            "pages",
-            "containers",
-            "components",
-            "client",
-            "server",
-            "preServerInit",
-            "moduleAliases",
-            "loadable",
-            "css-modules",
-            "config"
-        ]
-    },
-    {
         "section": "native_hooks",
         "title": "Native Hooks \u2014 Full List and Standard Interface",
-        "content": "All hooks live in src/native/bridge/hooks/ (one file per domain). hooks.js is a 2-line re-export shim for backwards compat.\n\nTWO CATEGORIES:\n- SINGLE-ACTION hooks wrap one operation and expose it as execute (plus a domain alias). execute takes the operation's arguments, never an operation-name string. These are: useCamera (takePhoto), useFilePicker (pickFile), useIntent (openFile), useGoogleSignIn (signIn), useHapticFeedback (trigger/triggerHaptic), useCameraPermission (request).\n- MULTI-ACTION hooks wrap several operations, so the named functions ARE the API and there is NO execute: useNotification, useVideoStream, useDataProtection, useNativeTransition. useNotification is the sole exception carrying execute as a frozen-but-discouraged alias of scheduleLocal — never copy that pattern.\n- READ-ONLY hooks have no action functions: useNetworkStatus, useDeviceInfo, useSafeArea.\n\nSTANDARD BASE INTERFACE (single-action useBaseHook consumers):\n{ data, loading, progress, error, isWeb, isNative, execute, clear, clearError,\n  webFallbackActive, webFallbackDisabled, setWebFallback }\n\nMulti-action hooks share the same state keys (data, loading, error, isWeb, isNative, clear, clearError) but replace execute with their named functions.\n\nERROR SHAPE: error is a standard error object everywhere EXCEPT useDeviceInfo and useNetworkStatus, where it remains a plain string until 2.0. useNativeTransition and useSafeArea are error-exempt — they have no error key at all (transition failures self-heal into a plain navigate; safe-area insets always resolve to numeric defaults). useAI's shape is owned by the catalyst-ai package and is outside this contract.\n\nprogress shape: { state, percentage, message, phase, transport, bytesLoaded, bytesTotal }\n\nENVIRONMENT DETECTION (useBaseHook):\nisNative = window.WebBridge && (window.NativeBridge || window.webkit?.messageHandlers?.NativeBridge)\nisWeb = !isNative\n\nWEB FALLBACK SYSTEM:\n- Hooks that support a browser fallback declare hasWebFallback: true in useBaseHook options.\n- webFallbackActive defaults to true on web when a fallback exists (unless webFallback prop === false).\n- webFallback prop syncs dynamically after mount \u2014 all hooks (useBaseHook consumers and thin-state hooks) update webFallbackActive via a useEffect that watches the prop.\n- setWebFallback(false) disables fallback at runtime \u2014 React re-runs effects + cleanups (e.g. stops MediaStream, removes event listeners).\n- When disabled: webFallbackDisabled=true, all action methods are no-ops, data/error/loading are null/false.\n- Thin-state hooks (useNetworkStatus, useSafeArea, useDeviceInfo, useCameraPermission) manage webFallback locally and expose isNative, isWeb, webFallbackActive, webFallbackDisabled, setWebFallback \u2014 same surface as useBaseHook consumers.\n- Rules of Hooks: all hooks are always called unconditionally at top level \u2014 early returns and conditional branches only in return statements, never around hook calls.\n\nFULL HOOK LIST:\nWith web fallback:\n- useCamera \u2014 capture photo. Web: <input type=file capture=environment>.\n- useFilePicker \u2014 pick file. Web: <input type=file>.\n- useHapticFeedback \u2014 haptic/vibration. Web: navigator.vibrate.\n- useVideoStream \u2014 live camera stream + sendCommand (zoom/torch/fps). Web: getUserMedia (requires secure context) with track.applyConstraints. Stream auto-stopped on mode change or unmount.\n- useDataProtection \u2014 setScreenSecure + clearWebData. Web: overlay div on visibilitychange + localStorage/sessionStorage/cookie/IndexedDB clear.\n- useCameraPermission \u2014 camera permission state + request(). Web: navigator.permissions API (query) + getUserMedia side-effect for request().\n- useNetworkStatus \u2014 online/type. Web: navigator.onLine (defaults true if not boolean) + online/offline events (live updates).\n- useSafeArea \u2014 inset pixels. Web: CSS env() vars.\n- useDeviceInfo \u2014 device metadata. Web: navigator/screen APIs.\n\nNo web fallback (native-only or scoped out):\n- useNotification \u2014 push notifications. Web: scoped out (Service Worker required, unreliable in WebView).\n- useNotificationPermission \u2014 notification permission.\n- useGoogleSignIn \u2014 Google sign-in via native.\n- useIntent \u2014 open file with external app.\n- useNativeTransition \u2014 navigate with native slide/fade transitions. Web: CSS overlay on document.body driven by the same state machine (not a webFallback-prop hook).",
+        "content": "Import every hook from catalyst-core/hooks, e.g. import { useCamera, useFilePicker } from \"catalyst-core/hooks\". The hooks attach the native bridge when they load, so no WebBridge.init() call is needed (catalyst-core 1.3.2 and earlier needed WebBridge.init() once in client/index.js). useAI comes from the same entry when catalyst-ai is installed.\n\nTWO CATEGORIES:\n- SINGLE-ACTION hooks wrap one operation and expose it as execute (plus a domain alias). execute takes the operation's arguments, never an operation-name string. These are: useCamera (takePhoto), useFilePicker (pickFile), useIntent (openFile), useGoogleSignIn (signIn), useHapticFeedback (trigger/triggerHaptic), useCameraPermission (request).\n- MULTI-ACTION hooks wrap several operations, so the named functions ARE the API and there is NO execute: useNotification, useVideoStream, useDataProtection, useNativeTransition. useNotification is the sole exception carrying execute as a frozen-but-discouraged alias of scheduleLocal \u2014 never copy that pattern.\n- READ-ONLY hooks have no action functions: useNetworkStatus, useDeviceInfo, useSafeArea.\n\nSTANDARD BASE INTERFACE (single-action useBaseHook consumers):\n{ data, loading, progress, error, isWeb, isNative, execute, clear, clearError,\n  webFallbackActive, webFallbackDisabled, setWebFallback }\n\nMulti-action hooks share the same state keys (data, loading, error, isWeb, isNative, clear, clearError) but replace execute with their named functions.\n\nERROR SHAPE: error is a standard error object everywhere EXCEPT useDeviceInfo and useNetworkStatus, where it remains a plain string until 2.0. useNativeTransition and useSafeArea are error-exempt \u2014 they have no error key at all (transition failures self-heal into a plain navigate; safe-area insets always resolve to numeric defaults). useAI's shape is owned by the catalyst-ai package and is outside this contract.\n\nprogress shape: { state, percentage, message, phase, transport, bytesLoaded, bytesTotal }\n\nENVIRONMENT DETECTION (useBaseHook):\nisNative = window.WebBridge && (window.NativeBridge || window.webkit?.messageHandlers?.NativeBridge), checked at call time\nisWeb = !isNative\n\nWEB FALLBACK SYSTEM:\n- Hooks that support a browser fallback declare hasWebFallback: true in useBaseHook options.\n- webFallbackActive defaults to true on web when a fallback exists (unless webFallback prop === false).\n- webFallback prop syncs dynamically after mount \u2014 all hooks (useBaseHook consumers and thin-state hooks) update webFallbackActive via a useEffect that watches the prop.\n- setWebFallback(false) disables fallback at runtime \u2014 React re-runs effects + cleanups (e.g. stops MediaStream, removes event listeners).\n- When disabled: webFallbackDisabled=true, all action methods are no-ops, data/error/loading are null/false.\n- Thin-state hooks (useNetworkStatus, useSafeArea, useDeviceInfo, useCameraPermission) manage webFallback locally and expose isNative, isWeb, webFallbackActive, webFallbackDisabled, setWebFallback \u2014 same surface as useBaseHook consumers.\n- Rules of Hooks: all hooks are always called unconditionally at top level \u2014 early returns and conditional branches only in return statements, never around hook calls.\n\nFULL HOOK LIST:\nWith web fallback:\n- useCamera \u2014 capture photo. Web: <input type=file capture=environment>.\n- useFilePicker \u2014 pick file. Web: <input type=file>.\n- useHapticFeedback \u2014 haptic/vibration. Web: navigator.vibrate.\n- useVideoStream \u2014 live camera stream + sendCommand (zoom/torch/fps). Web: getUserMedia (requires secure context) with track.applyConstraints. Stream auto-stopped on mode change or unmount.\n- useDataProtection \u2014 setScreenSecure + clearWebData. Web: overlay div on visibilitychange + localStorage/sessionStorage/cookie/IndexedDB clear.\n- useCameraPermission \u2014 camera permission state + request(). Web: navigator.permissions API (query) + getUserMedia side-effect for request().\n- useNetworkStatus \u2014 online/type. Web: navigator.onLine (defaults true if not boolean) + online/offline events (live updates).\n- useSafeArea \u2014 inset pixels. Web: CSS env() vars.\n- useDeviceInfo \u2014 device metadata. Web: navigator/screen APIs.\n\nNo web fallback (native-only or scoped out):\n- useNotification \u2014 push notifications. Web: scoped out (Service Worker required, unreliable in WebView).\n- useNotificationPermission \u2014 notification permission.\n- useGoogleSignIn \u2014 Google sign-in via native.\n- useIntent \u2014 open file with external app.\n- useNativeTransition \u2014 navigate with native slide/fade transitions. Web: CSS overlay on document.body driven by the same state machine (not a webFallback-prop hook).",
         "layer": "Bridge",
         "source": "static",
         "tags": [
+            "available",
+            "list",
+            "all-hooks",
             "native-hooks",
             "hooks",
             "useCamera",
@@ -1129,16 +876,16 @@
             "bridge"
         ],
         "github_files": [
-            "src/native/bridge/hooks/index.js",
-            "src/native/bridge/hooks/useCamera.js",
-            "src/native/bridge/hooks/useVideoStream.js",
-            "src/native/bridge/useBaseHook.js"
+            "packages/catalyst-core/src/native/bridge/hooks/index.ts",
+            "packages/catalyst-core/src/native/bridge/hooks/useCamera.ts",
+            "packages/catalyst-core/src/native/bridge/hooks/useVideoStream.ts",
+            "packages/catalyst-core/src/native/bridge/useBaseHook.ts"
         ]
     },
     {
         "section": "native_hooks",
         "title": "useVideoStream \u2014 return shape",
-        "content": "useVideoStream(options?) is a MULTI-ACTION hook — start/stop/sendCommand/flip are the API and there is NO execute key. Returns: { isStreaming: boolean, streamState: { zoom, minZoom, maxZoom, torchOn, fpsMin, fpsMax }, loading, error, isNative, isWeb, webFallbackActive, webFallbackDisabled, setWebFallback, mediaStream: MediaStream|null (web only), viewfinderRef, start, stop, sendCommand, flip, clearError }.\n\nstart(options?) / stop() / flip() \u2014 stream lifecycle. sendCommand(type, value) controls live stream: 'zoom' (number \u2265 1.0), 'torch' (boolean), 'fps' ({ min, max }).\n\nOn native: sendCommand routes to WebBridge native commands. streamState updates only on native confirmation events (ON_TORCH_CHANGED, ON_ZOOM_CHANGED). On web fallback: sendCommand maps to track.applyConstraints().\n\nWEB FALLBACK (getUserMedia):\n- Requires secure context (HTTPS or localhost) \u2014 hook returns error if window.isSecureContext is false.\n- Requires navigator.mediaDevices.getUserMedia \u2014 hook returns error if unavailable.\n- mediaStream is returned directly (attach to <video> srcObject).\n- All tracks stopped automatically when setWebFallback(false) is called or component unmounts.\n- start()/stop()/flip() are async on web.\n- Rules of Hooks: all hooks (useState, useRef, useCallback, useEffect) declared unconditionally at top level \u2014 branching only in return statements.",
+        "content": "useVideoStream(options?) is a MULTI-ACTION hook \u2014 start/stop/sendCommand/flip are the API and there is NO execute key. Returns: { isStreaming: boolean, streamState: { zoom, minZoom, maxZoom, torchOn, fpsMin, fpsMax }, loading, error, isNative, isWeb, webFallbackActive, webFallbackDisabled, setWebFallback, mediaStream: MediaStream|null (web only), viewfinderRef, start, stop, sendCommand, flip, clearError }.\n\nstart(options?) / stop() / flip() \u2014 stream lifecycle. sendCommand(type, value) controls live stream: 'zoom' (number \u2265 1.0), 'torch' (boolean), 'fps' ({ min, max }).\n\nOn native: sendCommand routes to WebBridge native commands. streamState updates only on native confirmation events (ON_TORCH_CHANGED, ON_ZOOM_CHANGED). On web fallback: sendCommand maps to track.applyConstraints().\n\nWEB FALLBACK (getUserMedia):\n- Requires secure context (HTTPS or localhost) \u2014 hook returns error if window.isSecureContext is false.\n- Requires navigator.mediaDevices.getUserMedia \u2014 hook returns error if unavailable.\n- mediaStream is returned directly (attach to <video> srcObject).\n- All tracks stopped automatically when setWebFallback(false) is called or component unmounts.\n- start()/stop()/flip() are async on web.\n- Rules of Hooks: all hooks (useState, useRef, useCallback, useEffect) declared unconditionally at top level \u2014 branching only in return statements.",
         "layer": "Runtime",
         "source": "static",
         "tags": [
@@ -1156,7 +903,7 @@
     {
         "section": "native_hooks",
         "title": "useDeviceInfo \u2014 return shape",
-        "content": "useDeviceInfo() is a READ-ONLY hook (no action functions, no execute). Returns: { data: { model, manufacturer, platform, screenWidth, screenHeight, screenDensity, appInfo }, deviceInfo (=data, deprecated alias removed at 2.0), loading, error, isWeb, isNative, webFallbackActive, webFallbackDisabled, setWebFallback }. NOTE: error is a plain STRING here, not a standard error object — this stays a string until 2.0.\n\nThis is a NEW React hook (did not exist before \u2014 only WebBridge.getDeviceInfo() imperative method existed). Use useDeviceInfo() in React components instead of calling WebBridge.getDeviceInfo() imperatively.\n\nOn native: wraps WebBridge.getDeviceInfo() promise, resolves on ON_DEVICE_INFO_SUCCESS callback.\n\nWEB FALLBACK: Populates device info from browser APIs:\n- platform: navigator.platform or 'web'\n- model/manufacturer: derived from navigator.userAgent (best-effort)\n- screenWidth/Height: screen.width/height\n- screenDensity: window.devicePixelRatio\n- appVersion/appInfo: null on web (no native app context)\n\nManages webFallback state locally (thin-state hook, not via useBaseHook).",
+        "content": "useDeviceInfo() is a READ-ONLY hook (no action functions, no execute). Returns: { data: { model, manufacturer, platform, screenWidth, screenHeight, screenDensity, appInfo }, deviceInfo (=data, deprecated alias removed at 2.0), loading, error, isWeb, isNative, webFallbackActive, webFallbackDisabled, setWebFallback }. NOTE: error is a plain STRING here, not a standard error object \u2014 this stays a string until 2.0.\n\nThis is a NEW React hook (did not exist before \u2014 only WebBridge.getDeviceInfo() imperative method existed). Use useDeviceInfo() in React components instead of calling WebBridge.getDeviceInfo() imperatively.\n\nOn native: wraps WebBridge.getDeviceInfo() promise, resolves on ON_DEVICE_INFO_SUCCESS callback.\n\nWEB FALLBACK: Populates device info from browser APIs:\n- platform: navigator.platform or 'web'\n- model/manufacturer: derived from navigator.userAgent (best-effort)\n- screenWidth/Height: screen.width/height\n- screenDensity: window.devicePixelRatio\n- appVersion/appInfo: null on web (no native app context)\n\nManages webFallback state locally (thin-state hook, not via useBaseHook).",
         "layer": "Runtime",
         "source": "static",
         "tags": [
@@ -1172,7 +919,7 @@
     {
         "section": "native_hooks",
         "title": "useDataProtection \u2014 return shape",
-        "content": "useDataProtection() is a MULTI-ACTION hook — its named functions are the API and there is NO execute key. Returns: { data, loading, progress, error, isWeb, isNative, clear, clearError, screenSecure: boolean, setScreenSecure: (enabled: boolean) => void, clearWebData: () => void, webFallbackActive, webFallbackDisabled, setWebFallback }. Note the state key is screenSecure, not isScreenSecure.\n\nsetScreenSecure(true/false) \u2014 enables/disables screen security (prevents screenshots/recents).\nclearWebData() \u2014 clears all web storage.\n\nOn native (Android): setScreenSecure sets FLAG_SECURE on WebView. clearWebData clears cookies, localStorage, WebView cache.\nOn native (iOS): setScreenSecure applies blur overlay. clearWebData uses WKWebsiteDataStore.\n\nWEB FALLBACK:\n- setScreenSecure(true): injects a fixed black overlay div (position:fixed, z-index:9999, 100vw/100vh) that shows/hides on document.visibilitychange \u2014 best-effort screenshot prevention (cannot block OS-level screenshots on web).\n- setScreenSecure(false): removes the overlay div and visibilitychange listener.\n- clearWebData(): clears localStorage, sessionStorage, all cookies (document.cookie), and all IndexedDB databases (indexedDB.databases() + deleteDatabase()).\n- setWebFallback(false): removes overlay + listener, returns inert no-op shape.",
+        "content": "useDataProtection() is a MULTI-ACTION hook \u2014 its named functions are the API and there is NO execute key. Returns: { data, loading, progress, error, isWeb, isNative, clear, clearError, screenSecure: boolean, setScreenSecure: (enabled: boolean) => void, clearWebData: () => void, webFallbackActive, webFallbackDisabled, setWebFallback }. Note the state key is screenSecure, not isScreenSecure.\n\nsetScreenSecure(true/false) \u2014 enables/disables screen security (prevents screenshots/recents).\nclearWebData() \u2014 clears all web storage.\n\nOn native (Android): setScreenSecure sets FLAG_SECURE on WebView. clearWebData clears cookies, localStorage, WebView cache.\nOn native (iOS): setScreenSecure applies blur overlay. clearWebData uses WKWebsiteDataStore.\n\nWEB FALLBACK:\n- setScreenSecure(true): injects a fixed black overlay div (position:fixed, z-index:9999, 100vw/100vh) that shows/hides on document.visibilitychange \u2014 best-effort screenshot prevention (cannot block OS-level screenshots on web).\n- setScreenSecure(false): removes the overlay div and visibilitychange listener.\n- clearWebData(): clears localStorage, sessionStorage, all cookies (document.cookie), and all IndexedDB databases (indexedDB.databases() + deleteDatabase()).\n- setWebFallback(false): removes overlay + listener, returns inert no-op shape.",
         "layer": "Runtime",
         "source": "static",
         "tags": [
@@ -1223,44 +970,6 @@
         ]
     },
     {
-        "section": "seo_metadata",
-        "title": "Legacy 0.2.x Server-Side Meta Tags \u2014 setMetaData()",
-        "content": "Each page component can define a static `setMetaData` function that returns an array of JSX meta elements. These are collected server-side and injected into the HTML <head> before the page is streamed to the client.\n\nHOW IT WORKS:\n1. Route components define `Component.setMetaData = (fetcherData) => [...]`\n2. handler.js calls `getMetaData(allMatches, fetcherData)` from @tata1mg/router \u2014 collects setMetaData from all matched route components, passes fetcherData so tags can be dynamic.\n3. The resulting `allTags` array is passed to `renderMarkUp()` \u2192 `<Head metaTags={allTags} />`.\n4. `Head` renders them inside `<head>` before pageCss and preloadJSLinks.\n\nEXAMPLE (static title):\n```js\nHome.setMetaData = () => {\n  return [<title key=\"title\">Home</title>]\n}\n```\n\nEXAMPLE (dynamic OG tags using fetcherData):\n```js\nBreedDetails.setMetaData = ({ params, data }) => [\n  <title key=\"title\">{params.breed} \u2014 Dog Breeds</title>,\n  <meta key=\"og:title\" property=\"og:title\" content={params.breed} />,\n  <meta key=\"og:description\" property=\"og:description\" content={data?.message} />,\n]\n```\n\nNOTES:\n- Always add `key` prop to each tag (React list reconciliation).\n- fetcherData shape matches what `serverFetcher` returned for that route.\n- Tags from parent + child routes are merged \u2014 order follows route nesting.\n- `isBot` flag is passed to Head; use for bot-specific meta if needed.",
-        "layer": "Component",
-        "source": "static",
-        "tags": [
-            "seo",
-            "meta",
-            "metadata",
-            "setMetaData",
-            "title",
-            "og",
-            "open-graph",
-            "head",
-            "ssr",
-            "server-side"
-        ]
-    },
-    {
-        "section": "seo_metadata",
-        "title": "Legacy 0.2.x Client-Side Meta Updates \u2014 MetaTag + custom document",
-        "content": "On the client side, meta tags are kept in sync across navigations via `<MetaTag />` from @tata1mg/router. For global head additions (fonts, preconnect, etc.), use the custom `server/document.js`.\n\nMETATAG COMPONENT (client SPA navigation):\n- Placed inside `RouterDataProvider` in `preparedRoutes` (src/js/routes/utils.js).\n- Automatically reads `setMetaData` from the newly matched route component and updates the DOM <head> on every client-side navigation.\n- No manual setup needed beyond adding `<MetaTag />` once in the route tree.\n\nCUSTOM DOCUMENT (server/document.js):\n- Optional file at `server/document.js` in the project root.\n- Receives all Head/Body props and lets you wrap or extend the default HTML shell.\n- Use for: global fonts, preconnect links, custom <html> attributes.\n\nEXAMPLE (server/document.js):\n```js\nimport React from 'react'\nimport { Head, Body } from 'catalyst-core'\n\nexport default function Document(props) {\n  return (\n    <html lang=\"en\">\n      <Head {...props}>\n        <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\" />\n        <link href=\"https://fonts.googleapis.com/css2?family=Poppins\" rel=\"stylesheet\" />\n      </Head>\n      <Body {...props} />\n    </html>\n  )\n}\n```\n\nWhen `Head` receives `children`, it renders them first, then `metaTags`, then pageCss, then preloadJSLinks \u2014 giving you full control over ordering.\n\nNOTES:\n- `MetaTag` is client-only; SSR uses `setMetaData` \u2192 `getMetaData` pipeline.\n- If no `server/document.js` is present, handler.js uses the default Head+Body layout.",
-        "layer": "Component",
-        "source": "static",
-        "tags": [
-            "seo",
-            "meta",
-            "metadata",
-            "MetaTag",
-            "document",
-            "custom-document",
-            "head",
-            "client-side",
-            "fonts",
-            "preconnect"
-        ]
-    },
-    {
         "section": "config_structure",
         "title": "notifications Config \u2014 Required to Enable Android Permission",
         "content": "WEBVIEW_CONFIG.notifications.enabled is the gate for POST_NOTIFICATIONS in AndroidManifest.xml. When omitted or set to false, buildAppAndroid.js skips injecting POST_NOTIFICATIONS, WAKE_LOCK, RECEIVE_BOOT_COMPLETED permissions into the manifest. Effect: (1) Permission never appears in App Info \u2192 Notifications on device. (2) requestPermission() always returns DENIED \u2014 the OS never prompts the user. (3) Push notifications silently fail. Fix: set WEBVIEW_CONFIG.notifications.enabled = true in config/config.json and rebuild the app. Optional field: color (hex string, default \"#007AFF\") sets the notification accent color. Full shape: { enabled: true, color: \"#007AFF\" }. NOTE: local (scheduled) notifications may still deliver on some Android versions without this permission, but push and the permission prompt will not work.",
@@ -1306,7 +1015,7 @@
     },
     {
         "section": "build_system",
-        "title": "Catalyst 0.3.x Vite Build Runtime",
+        "title": "Vite build runtime (0.3.x and later)",
         "content": "Catalyst 0.3.x uses Vite for development, client production output, and SSR output. catalyst start runs Vite in middleware mode with SSR and Fast Refresh. catalyst build runs client and server builds in parallel. Client assets are emitted under build/client, the production renderer under build/server, and Vite manifests under build/.vite. catalyst serve loads the built server renderer. This replaces the Catalyst 0.2.x webpack, Babel-register, loadable-stats, and build/public assumptions.",
         "layer": "Build",
         "source": "static",
@@ -1321,8 +1030,8 @@
     },
     {
         "section": "build_system",
-        "title": "Catalyst 0.3.x CLI Commands",
-        "content": "Current web commands are catalyst start, catalyst build, catalyst serve, and catalyst serve:inspect. devBuild and devServe are legacy 0.2.x commands and are not accepted by the 0.3.x CLI. Native commands are buildApp:android and buildApp:ios (template scripts from 1.2.0: android, ios, android:release, ios:release; npm run android / npm run ios install what is missing after asking, start the dev server and run the app; apps created before 1.2.0 run npm run buildApp:<platform>, and npm run buildApp:<platform> -- --release for a store build; flags --release, --device, --url, --yes, --accept-licenses; nothing is prompted without a TTY or with CI set, NATIVE-005 names the missing flag), credentials:export <android|ios>, and the install-only setupEmulator:android and setupEmulator:ios. catalyst-core 1.0.2 OUTPUT: every command prints a short header, one line per step with timing, and one diagnostic block on failure. Flags: --verbose shows every step and, on failure, the full tool output (bundler, Gradle); --debug also prints stacks and the environment. Child processes inherit the mode through CATALYST_OUTPUT_MODE=verbose|debug. Failures carry registry codes from the error catalog (for example BUNDLE-000, ANDROID-000, IOS-000, CCA-001); use the explain_error tool for any code. catalyst serve (1.0.2+) exits when there is no build in BUILD_OUTPUT_PATH and refuses a stale build with PREFLIGHT-022 when PUBLIC_STATIC_ASSET_URL, PUBLIC_STATIC_ASSET_PATH or a CLIENT_ENV_VARIABLES value in config/config.json changed after catalyst build (the build records them in <BUILD_OUTPUT_PATH>/.catalyst-build.json; a build from an older version has no record, so serve warns and skips the check until you rebuild). Fix: run catalyst build again, then catalyst serve. catalyst serve passes the app's own stdout/stderr through unchanged, so JSON log shippers keep working. Scripts that parsed the old CLI text output must be updated.",
+        "title": "CLI commands (0.3.x and later)",
+        "content": "Web commands are catalyst start, catalyst build, catalyst serve, and catalyst serve:inspect. devBuild and devServe are legacy 0.2.x commands and are not accepted by the 0.3.x CLI. Native commands are buildApp:android and buildApp:ios (template scripts from 1.2.0: android, ios, android:release, ios:release; npm run android / npm run ios install what is missing after asking, start the dev server and run the app; apps created before 1.2.0 run npm run buildApp:<platform>, and npm run buildApp:<platform> -- --release for a store build; flags --release, --device, --url, --yes, --accept-licenses; nothing is prompted without a TTY or with CI set, NATIVE-005 names the missing flag), credentials:export <android|ios>, and the install-only setupEmulator:android and setupEmulator:ios. catalyst-core 1.0.2 OUTPUT: every command prints a short header, one line per step with timing, and one diagnostic block on failure. Flags: --verbose shows every step and, on failure, the full tool output (bundler, Gradle); --debug also prints stacks and the environment. Child processes inherit the mode through CATALYST_OUTPUT_MODE=verbose|debug. Failures carry registry codes from the error catalog (for example BUNDLE-000, ANDROID-000, IOS-000, CCA-001); use the explain_error tool for any code. catalyst serve (1.0.2+) exits when there is no build in BUILD_OUTPUT_PATH and refuses a stale build with PREFLIGHT-022 when PUBLIC_STATIC_ASSET_URL, PUBLIC_STATIC_ASSET_PATH or a CLIENT_ENV_VARIABLES value in config/config.json changed after catalyst build (the build records them in <BUILD_OUTPUT_PATH>/.catalyst-build.json; a build from an older version has no record, so serve warns and skips the check until you rebuild). Fix: run catalyst build again, then catalyst serve. catalyst serve passes the app's own stdout/stderr through unchanged, so JSON log shippers keep working. Scripts that parsed the old CLI text output must be updated.",
         "layer": "Build",
         "source": "static",
         "tags": [
@@ -1342,8 +1051,8 @@
     },
     {
         "section": "build_system",
-        "title": "Catalyst 0.3.x Custom Vite Plugins",
-        "content": "Applications can provide buildConfig.js exporting { clientPlugins: [], ssrPlugins: [] }. clientPlugins are appended to the production client Vite configuration and ssrPlugins to the SSR configuration. The legacy filename webpackConfig.js is temporarily recognized as a compatibility filename, but in a 0.3.x project its exported value follows the Vite plugin contract; webpack configure/merge callbacks are not supported by the Vite runtime.",
+        "title": "Custom Vite plugins \u2014 buildConfig.js",
+        "content": "buildConfig.js at the app root exports { clientPlugins: [], ssrPlugins: [] }. clientPlugins are appended to the client Vite build and ssrPlugins to the server build. The legacy file name webpackConfig.js is still recognised, but its value follows the same Vite plugin contract; webpack loaders and configure callbacks are not supported.",
         "layer": "Config",
         "source": "static",
         "tags": ["0.3.x", "vite", "plugins", "buildConfig", "webpackConfig", "compatibility"],
@@ -1355,7 +1064,7 @@
     },
     {
         "section": "routing",
-        "title": "Catalyst 0.3.x Integrated Router",
+        "title": "Router imports \u2014 catalyst-core and react-router",
         "content": "Catalyst 0.3.x removes the @tata1mg/router package dependency. As of 1.0.0 (the API freeze), catalyst-core does NOT re-export React Router. Its root entry exported exactly eight names in 1.0.0: RouterDataProvider, useCurrentRouteData, useRouterData, MetaTag, split, hydrationReady, Head, Body. 1.0.2 adds a ninth, useRouterState (returns { location, params, navigate, matchedRoutes } through Catalyst's router context; used by catalyst-core/webmcp; throws outside RouterDataProvider). App components should still use react-router's useLocation/useParams/useNavigate. There is no default export (split was previously also the default). React Router is a peerDependency (^7.18.2): install react-router in the application and import Outlet, Link, useParams, useNavigate, useLocation, Navigate and every other router name from 'react-router' directly. Import RouterProvider in client/index.js from 'react-router/dom', which passes React DOM's flushSync to the router. Metadata utilities (getMetaData, mergeHeadElements, deleteHeadTagsByDataAttribute), RouterContext, serverDataFetcher and useNavigateWithTransition are no longer public. Existing route arrays and preparedRoutes structure remain unchanged. Keeping both router packages can create duplicate runtime contracts and invalid React element errors.",
         "layer": "Runtime",
         "source": "static",
@@ -1371,25 +1080,35 @@
         ],
         "github_files": [
             "packages/catalyst-core/src/index.tsx",
-            "packages/catalyst-core/src/web-router/components/RouterDataProvider.jsx"
+            "packages/catalyst-core/src/web-router/components/RouterDataProvider.tsx"
         ]
     },
     {
         "section": "code_splitting",
-        "title": "Catalyst 0.3.x split and hydrationReady",
-        "content": "Use split(() => import('./Page'), options) from catalyst-core instead of @loadable/component. split supports SSR-aware lazy rendering, fallback, cache-key asset extraction, visibility loading, rootOptions, onVisible, and route component statics. Client hydration must await hydrationReady() before hydrateRoot so SSR-rendered split modules are synchronously available on the first client render. The Vite cache-key plugin injects source-based cache keys used by SSR asset extraction.",
+        "title": "split() and hydrationReady \u2014 code splitting and route pages",
+        "content": "split(() => import(\"./Page\"), { ssr, fallback }) from catalyst-core is the code-splitting API; use it instead of React.lazy or @loadable/component. Options are ssr (default true) and fallback; an optional third argument is IntersectionObserver options, and onVisible is a prop. Wrap every route page in split(): RouterDataProvider runs a page's serverFetcher and clientFetcher only when the route component has load(), which split() adds, and split() copies the page's serverFetcher, clientFetcher and setMetaData statics onto the route component. With ssr: false the component loads when it nears the viewport; bots always get it server-rendered. client/index.js awaits hydrationReady() before hydrateRoot so server-rendered split modules are ready on the first render.\n\nimport { split } from \"catalyst-core\"\nconst Product = split(() => import(\"@containers/Product/Product\"))",
         "layer": "Runtime",
         "source": "static",
-        "tags": ["0.3.x", "split", "hydrationReady", "suspense", "vite", "ssr"],
+        "tags": [
+            "split",
+            "hydrationReady",
+            "code-splitting",
+            "lazy",
+            "suspense",
+            "vite",
+            "ssr",
+            "route",
+            "fetcher"
+        ],
         "github_files": [
-            "packages/catalyst-core/src/web-router/components/Split.jsx",
+            "packages/catalyst-core/src/web-router/components/Split.tsx",
             "packages/catalyst-core/src/vite/inject-cache-key-plugin.js"
         ]
     },
     {
         "section": "dependencies",
-        "title": "Catalyst 0.3.x React Runtime Contract",
-        "content": "Catalyst 0.3.x requires application dependencies react and react-dom to be pinned exactly to 19.0.0. Do not use caret or tilde ranges. Remove @tata1mg/router and @loadable/component. After upgrading, npm ls react react-dom should show one compatible React runtime; duplicate React 18/19 trees can cause invalid React child, invalid hook call, or hydration errors.",
+        "title": "React and react-router versions",
+        "content": "Apps pin react and react-dom exactly to 19.0.0 (no caret or tilde) and depend on react-router ^7.18.2 (a peer dependency of catalyst-core; the server exits at startup when it is missing or out of range). Do not install @tata1mg/router, @loadable/component or react-router-dom. npm ls react react-dom should show one React; duplicate trees cause invalid hook call or hydration errors.",
         "layer": "Build",
         "source": "static",
         "tags": ["0.3.x", "react", "react-dom", "19.0.0", "dependencies"],
@@ -1400,11 +1119,20 @@
     },
     {
         "section": "build_system",
-        "title": "Catalyst 0.3.x Offline Route Build Contract",
-        "content": "Route offline snapshots are a production feature. Mark routes with offline: true, then run catalyst build and catalyst serve. The build generates catalyst-offline-manifest.json and catalyst-sw.js at the build root and copies public/offline.html there when present. The browser service worker is not registered by catalyst start because development mode must not retain production caches. Native clients fetch the same root manifest URL but use native snapshot caches instead of the browser service worker.",
+        "title": "Route offline snapshots \u2014 offline: true",
+        "content": "Mark a route with offline: true to keep a snapshot of its page for offline use, then run catalyst build and catalyst serve; it is a production feature. The build writes catalyst-offline-manifest.json and catalyst-sw.js at the build root and copies public/offline.html there. catalyst start does not register the service worker. Children inherit offline. Only an index route (index: true or path \"\") matches its path exactly: { path: \"/\", offline: true } without index makes every URL offline, so make the home page an index route: { index: true, component: Home, offline: true }. OFFLINE_SNAPSHOTS_ENABLE: false turns the feature off. Native apps use the same manifest with native caches.",
         "layer": "Runtime",
         "source": "static",
-        "tags": ["0.3.x", "offline", "service-worker", "manifest", "build", "serve"],
+        "tags": [
+            "offline",
+            "service-worker",
+            "manifest",
+            "build",
+            "serve",
+            "offline-route",
+            "snapshots",
+            "index"
+        ],
         "github_files": [
             "packages/catalyst-core/src/scripts/generateOfflineManifest.js",
             "packages/catalyst-core/src/offline/registerServiceWorker.js",
@@ -1430,7 +1158,7 @@
     {
         "section": "version_migration",
         "title": "Upgrading catalyst-core 0.3.x to 1.0.0",
-        "content": "Upgrade path for an application on catalyst-core 0.3.x to 1.0.0, the stable release. Read the installed catalyst-core version from package.json first. 0.3.0-beta.5 upgrades directly. 0.3.0-beta.1 to 0.3.0-beta.4 used react-router-dom 6, so those also cross React Router 6 to 7 (step 1). Older applications first move to 0.3.x (see 'Legacy 0.2.x Migration Phase 0' and 'Catalyst 0.3.x React Runtime Contract'). 1.0.0 is the API freeze; there is no 0.4.0 release. Do the steps in order.\n\n1. DEPENDENCIES: set catalyst-core to 1.0.0. Add react-router ^7.18.2 as an application dependency: it is now a peer dependency and the server exits at startup if it is missing or outside that range. Keep react and react-dom pinned to 19.0.0. TypeScript applications also need @types/react ^19.0.0. catalyst-core no longer installs react-router-dom, so change any import from 'react-router-dom' to 'react-router', except RouterProvider, which comes from 'react-router/dom' (step 3).\n\n2. NODE: run node -v. catalyst-core 1.0.0 requires >=22.12; on Node 20, importing catalyst-core/hooks or catalyst-core/WebBridge fails with ERR_REQUIRE_ESM. If the runtime is older, stop and tell the user; do not change the project's Node pin yourself.\n\n3. IMPORTS: in 1.0.0 the root entry exports exactly RouterDataProvider, useCurrentRouteData, useRouterData, MetaTag, split, hydrationReady, Head, Body (1.0.2 adds useRouterState). Move every React Router name (Link, Outlet, useParams, useNavigate, useLocation, Navigate, ...) from 'catalyst-core' to 'react-router'. In client/index.js import RouterProvider from 'react-router/dom', not 'react-router': only the /dom export passes React DOM's flushSync to the router, and the wrong one renders without any error. Replace `import split from 'catalyst-core'` with `import { split } from 'catalyst-core'`; there is no default export. Replace imports from 'catalyst-core/document' with Head and Body from 'catalyst-core'. 'catalyst-core/caching' is removed with no replacement. RouterContext, serverDataFetcher, mergeHeadElements, deleteHeadTagsByDataAttribute, getMetaData, useNavigateWithTransition and sanitizeFilePickerOptions (catalyst-core/hooks) are internal with no replacement: if the application uses one, stop and tell the user instead of inventing a substitute.\n\n4. CONFIG: catalyst start, build and serve now run a preflight and exit before starting when config/config.json lacks NODE_SERVER_HOSTNAME, NODE_SERVER_PORT, BUILD_OUTPUT_PATH, PUBLIC_STATIC_ASSET_PATH, PUBLIC_STATIC_ASSET_URL or CLIENT_ENV_VARIABLES, or when package.json _moduleAliases lacks @api, @containers, @server, @config, @css or @routes. Apps created from the templates already have all of them. WEBPACK_DEV_SERVER_HOSTNAME, WEBPACK_DEV_SERVER_PORT and ANALYZE_BUNDLE are no longer read and can be removed.\n\n5. BUILD AND START: run the build, then start the server once. The build catches removed imports (they fail instead of resolving to undefined); startup catches the react-router range and the preflight. Nothing checks the Node version at startup; an old Node fails only when hooks or WebBridge is imported (step 2).\n\n6. HOOK ERROR FIELDS (not caught by the build): hook errors are now CatalystError instances. Rename reads of error.action to error.suggestedAction and error.nativeError to error.cause; error.recoverable and error.timestamp no longer exist. error.code values are registry codes (RUNTIME-NATIVE-xxx) instead of names like PERMISSION_DENIED, so replace string-literal comparisons with ERROR_CODES from catalyst-core/errors (for example ERROR_CODES.RUNTIME_NATIVE_PERMISSION_DENIED). error.category is now 'RUNTIME-NATIVE' instead of PERMISSION, NETWORK, FILE_SYSTEM and the other old values. JSON.stringify(error) no longer includes the message; log error.message. See 'CatalystError shape (1.0.0)'.\n\n7. OPTIONAL, NON-BREAKING: rename deprecated hook alias keys to the canonical ones (see 'Native hooks \u2014 aliases and deprecations'); aliases keep working until 2.0.\n\nUnchanged: route arrays, preparedRoutes, server/index.js, server/server.js and server/document.js contracts, server hooks, and WEBVIEW_CONFIG. Full guide: docs/content/12-Migration/02-Version-Upgrades.md.",
+        "content": "Upgrade path for an application on catalyst-core 0.3.x to 1.0.0, the stable release. Read the installed catalyst-core version from package.json first. 0.3.0-beta.5 upgrades directly. 0.3.0-beta.1 to 0.3.0-beta.4 used react-router-dom 6, so those also cross React Router 6 to 7 (step 1). Older applications first move off 0.2.x (see 'Upgrading from catalyst-core 0.2.x (webpack) to the current runtime' and 'React and react-router versions'). 1.0.0 is the API freeze; there is no 0.4.0 release. Do the steps in order.\n\n1. DEPENDENCIES: set catalyst-core to 1.0.0. Add react-router ^7.18.2 as an application dependency: it is now a peer dependency and the server exits at startup if it is missing or outside that range. Keep react and react-dom pinned to 19.0.0. TypeScript applications also need @types/react ^19.0.0. catalyst-core no longer installs react-router-dom, so change any import from 'react-router-dom' to 'react-router', except RouterProvider, which comes from 'react-router/dom' (step 3).\n\n2. NODE: run node -v. catalyst-core 1.0.0 requires >=22.12; on Node 20, importing catalyst-core/hooks or catalyst-core/WebBridge fails with ERR_REQUIRE_ESM. If the runtime is older, stop and tell the user; do not change the project's Node pin yourself.\n\n3. IMPORTS: in 1.0.0 the root entry exports exactly RouterDataProvider, useCurrentRouteData, useRouterData, MetaTag, split, hydrationReady, Head, Body (1.0.2 adds useRouterState). Move every React Router name (Link, Outlet, useParams, useNavigate, useLocation, Navigate, ...) from 'catalyst-core' to 'react-router'. In client/index.js import RouterProvider from 'react-router/dom', not 'react-router': only the /dom export passes React DOM's flushSync to the router, and the wrong one renders without any error. Replace `import split from 'catalyst-core'` with `import { split } from 'catalyst-core'`; there is no default export. Replace imports from 'catalyst-core/document' with Head and Body from 'catalyst-core'. 'catalyst-core/caching' is removed with no replacement. RouterContext, serverDataFetcher, mergeHeadElements, deleteHeadTagsByDataAttribute, getMetaData, useNavigateWithTransition and sanitizeFilePickerOptions (catalyst-core/hooks) are internal with no replacement: if the application uses one, stop and tell the user instead of inventing a substitute.\n\n4. CONFIG: catalyst start, build and serve now run a preflight and exit before starting when config/config.json lacks NODE_SERVER_HOSTNAME, NODE_SERVER_PORT, BUILD_OUTPUT_PATH, PUBLIC_STATIC_ASSET_PATH, PUBLIC_STATIC_ASSET_URL or CLIENT_ENV_VARIABLES, or when package.json _moduleAliases lacks @api, @containers, @server, @config, @css or @routes. Apps created from the templates already have all of them. WEBPACK_DEV_SERVER_HOSTNAME, WEBPACK_DEV_SERVER_PORT and ANALYZE_BUNDLE are no longer read and can be removed.\n\n5. BUILD AND START: run the build, then start the server once. The build catches removed imports (they fail instead of resolving to undefined); startup catches the react-router range and the preflight. Nothing checks the Node version at startup; an old Node fails only when hooks or WebBridge is imported (step 2).\n\n6. HOOK ERROR FIELDS (not caught by the build): hook errors are now CatalystError instances. Rename reads of error.action to error.suggestedAction and error.nativeError to error.cause; error.recoverable and error.timestamp no longer exist. error.code values are registry codes (RUNTIME-NATIVE-xxx) instead of names like PERMISSION_DENIED, so replace string-literal comparisons with ERROR_CODES from catalyst-core/errors (for example ERROR_CODES.RUNTIME_NATIVE_PERMISSION_DENIED). error.category is now 'RUNTIME-NATIVE' instead of PERMISSION, NETWORK, FILE_SYSTEM and the other old values. JSON.stringify(error) no longer includes the message; log error.message. See 'CatalystError shape (1.0.0)'.\n\n7. OPTIONAL, NON-BREAKING: rename deprecated hook alias keys to the canonical ones (see 'Native hooks \u2014 aliases and deprecations'); aliases keep working until 2.0.\n\nUnchanged: route arrays, preparedRoutes, server/index.js, server/server.js and server/document.js contracts, server hooks, and WEBVIEW_CONFIG. Full guide: docs/content/12-Migration/02-Version-Upgrades.md.",
         "layer": "Framework",
         "source": "static",
         "tags": [
@@ -1588,15 +1316,15 @@
     },
     {
         "section": "native_hooks",
-        "title": "On-Device AI (catalyst-ai) — Setup & Engines",
-        "content": "catalyst-ai runs LLMs ON THE DEVICE inside the native app (no API key, works offline after model download) alongside its cloud providers (openai, gemini). Two on-device engines: (1) LiteRT-LM running Gemma 4 E2B (default model 'gemma-4-E2B', ~2.6 GB downloaded once on first use; Android and iOS; iOS needs iPhone 13 Pro or newer / 6 GB RAM). (2) Apple Foundation Models (iOS 26+ on Apple Intelligence devices only; no download; ~4,000 tokens of context shared by system prompt, history and reply). SETUP: npm install catalyst-ai; in config/config.json set WEBVIEW_CONFIG.ai = { \"enabled\": true } (native plugin is composed ONLY when ai.enabled is true — installing the package alone adds nothing to the build; if ai.enabled but catalyst-ai is missing from node_modules the build warns and skips the plugin); rebuild the native app (catalyst build / run android|ios). iOS adds the LiteRT-LM Swift package (~120 MB, vendored wrapper, no Git LFS) and the com.apple.developer.kernel.increased-memory-limit entitlement — that capability must be allowed for the App ID on a physical device or signing fails. iOS simulator needs an Apple Silicon Mac (no Intel slice); Foundation Models does not work in a simulator older than the host macOS.",
+        "title": "On-Device AI (catalyst-ai) \u2014 Setup & Engines",
+        "content": "catalyst-ai runs LLMs ON THE DEVICE inside the native app (no API key, works offline after model download) alongside its cloud providers (openai, gemini). Two on-device engines: (1) LiteRT-LM running Gemma 4 E2B (default model 'gemma-4-E2B', ~2.6 GB downloaded once on first use; Android and iOS; iOS needs iPhone 13 Pro or newer / 6 GB RAM). (2) Apple Foundation Models (iOS 26+ on Apple Intelligence devices only; no download; ~4,000 tokens of context shared by system prompt, history and reply). SETUP: npm install catalyst-ai; in config/config.json set WEBVIEW_CONFIG.ai = { \"enabled\": true } (native plugin is composed ONLY when ai.enabled is true \u2014 installing the package alone adds nothing to the build; if ai.enabled but catalyst-ai is missing from node_modules the build warns and skips the plugin); rebuild the native app (catalyst build / run android|ios). iOS adds the LiteRT-LM Swift package (~120 MB, vendored wrapper, no Git LFS) and the com.apple.developer.kernel.increased-memory-limit entitlement \u2014 that capability must be allowed for the App ID on a physical device or signing fails. iOS simulator needs an Apple Silicon Mac (no Intel slice); Foundation Models does not work in a simulator older than the host macOS.",
         "layer": "Runtime",
         "source": "static",
         "tags": "ai,catalyst-ai,native ai,on-device,gemma,gemma 4,e2b,litert,litert-lm,foundation models,apple intelligence,useAI,useNativeAI"
     },
     {
         "section": "native_hooks",
-        "title": "On-Device AI — Choosing Gemma 4 E2B or Apple Foundation Models",
+        "title": "On-Device AI \u2014 Choosing Gemma 4 E2B or Apple Foundation Models",
         "content": "Pick the engine per hook or app-wide. PER HOOK: useAI({ provider: 'litert', model: 'gemma-4-E2B' }) pins Gemma 4 E2B via LiteRT-LM; useAI({ provider: 'foundation-models' }) pins Apple Foundation Models (iOS only); useAI({ provider: 'native' }) = auto. useNativeAI accepts { engine: 'auto'|'litert'|'foundation-models', model, modelPath }. APP-WIDE in config/config.json: \"AI_CONFIG\": { \"enabled\": true, \"browser\": { \"provider\": \"foundation-models\" } } (provider 'native' + engine 'litert' is equivalent to provider 'litert'). AUTO POLICY (default): LiteRT-LM if its model is already downloaded -> Apple Foundation Models if available -> LiteRT-LM (downloads the model first). 'auto' never starts the 2.6 GB download on its own just because Foundation Models is available; to force Gemma on such a device pass engine/provider 'litert'. modelPath loads a custom LiteRT-LM model file. The ON_AI_READY payload includes 'engine' so UI can show which is active; download progress arrives as nativeDownloadProgress. Streaming: LiteRT-LM emits deltas; Foundation Models snapshots are converted to deltas by the framework.",
         "layer": "Runtime",
         "source": "static",
@@ -1604,8 +1332,8 @@
     },
     {
         "section": "bridge_architecture",
-        "title": "On-Device AI — Architecture & Security",
-        "content": "iOS: the framework server exposes POST /ai/stream (SSE), /ai/generate and a preflight route that the JS nativeTransport (catalyst-ai/src/nativeTransport.js) calls; the Swift side is the CatalystAI plugin (plugins/ai: AIBridge, CatalystAIBridge, NativeBridgeAI, FoundationModelsAI) discovered through the CatalystPlugin composer (pluginComposerIos.js) from node_modules/catalyst-ai/plugins; events return via WebBridge ON_AI_* and window.CatalystPlugins is injected for synchronous detection. Android: NativeBridgeAI.kt in the catalyst-ai android module, synced when ai.enabled. The AI routes reject non-loopback peers. Cloud routes (/ai/:provider/generate|stream) have NO built-in auth or rate limiting — add them via addMiddlewares in server/server.js before exposing beyond a trusted network. Known deferred hardening: plugin-bridge origin check, loopback-only listener bind, resumable model downloads.",
+        "title": "On-Device AI \u2014 Architecture & Security",
+        "content": "iOS: the framework server exposes POST /ai/stream (SSE), /ai/generate and a preflight route that the JS nativeTransport (catalyst-ai/src/nativeTransport.js) calls; the Swift side is the CatalystAI plugin (plugins/ai: AIBridge, CatalystAIBridge, NativeBridgeAI, FoundationModelsAI) discovered through the CatalystPlugin composer (pluginComposerIos.js) from node_modules/catalyst-ai/plugins; events return via WebBridge ON_AI_* and window.CatalystPlugins is injected for synchronous detection. Android: NativeBridgeAI.kt in the catalyst-ai android module, synced when ai.enabled. The AI routes reject non-loopback peers. Cloud routes (/ai/:provider/generate|stream) have NO built-in auth or rate limiting \u2014 add them via addMiddlewares in server/server.js before exposing beyond a trusted network. Known deferred hardening: plugin-bridge origin check, loopback-only listener bind, resumable model downloads.",
         "layer": "Bridge",
         "source": "static",
         "tags": "ai,catalyst-ai,native ai,on-device,gemma,gemma 4,e2b,litert,litert-lm,foundation models,apple intelligence,useAI,useNativeAI"
@@ -1637,7 +1365,7 @@
     {
         "section": "webmcp",
         "title": "WebMCP (experimental, 1.0.2) \u2014 Setup",
-        "content": "WebMCP lets a page expose tools (named actions with a JSON-schema input) to an AI agent running in the browser. Catalyst ships it from catalyst-core 1.0.2 as catalyst-core/webmcp. EXPERIMENTAL: useTool, WebMcpProvider, the route `tool` field, the webmcp:* document events and inspect/invokeTool may change in a minor release. NOT the same as this MCP server: this server helps AI coding tools understand a Catalyst project (Node, build time); WebMCP runs in the app's browser tab and exposes the app's own actions to agents.\n\nSETUP: call installShim() from catalyst-core/webmcp/shim once, before the provider mounts. Catalyst targets this opt-in DOM shim; native browser document.modelContext is intentionally unsupported for now. Then wrap the app in WebMcpProvider inside RouterDataProvider, passing the app's own route table:\n\nimport { WebMcpProvider } from 'catalyst-core/webmcp'\nimport { installShim } from 'catalyst-core/webmcp/shim'\nimport routes from './routes'\ninstallShim()\nexport const App = ({ children }) => (\n  <WebMcpProvider routes={routes} filterNavigable={(route) => !route.path.startsWith('/docs/')}>{children}</WebMcpProvider>\n)\n\nfilterNavigable is optional and keeps large page sets out of the navigate tool's enum.\n\nBUILT-IN TOOLS (registered by the provider): navigate, get_current_route, get_page_info (built from the page's setMetaData). Agent side (shim): document.modelContext.getTools() and document.modelContext.executeTool(name, args).\n\nEXPORTS of catalyst-core/webmcp: WebMcpProvider, useTool, WebMcpError, WEBMCP_ERROR_CODES, inspect, invokeTool, isNative, plus helpers (flattenRoutes, declarativeToolFor, frameworkTools, toolNameFromPath, paramNames, fillPath, buildInputSchema, pageInfoTool, flattenHeadElements). catalyst-core/webmcp/shim exports installShim. A dev panel is app-level: listen for webmcp:register, webmcp:unregister, webmcp:execute:start and webmcp:execute:end on document and call inspect()/invokeTool(). Full guide: docs/content/20-WebMCP.md; example app: examples/webmcp-poc.",
+        "content": "WebMCP lets a page expose tools (named actions with a JSON-schema input) to an AI agent running in the browser. It ships as catalyst-core/webmcp from 1.0.2 and is EXPERIMENTAL. It is not this MCP server: this server helps coding tools; WebMCP exposes the app's own actions to agents in the browser tab.\n\nSETUP, once, in the app shell src/js/containers/App/index.js (rendered inside RouterDataProvider by src/js/routes/utils.js). Call installShim() before the provider mounts; it uses the browser's built-in WebMCP when there is one and installs the shim otherwise, and is a no-op on the server. Wrap <Outlet /> in WebMcpProvider and pass the app's route table:\n\nimport React from \"react\"\nimport { Outlet } from \"react-router\"\nimport { WebMcpProvider } from \"catalyst-core/webmcp\"\nimport { installShim } from \"catalyst-core/webmcp/shim\"\nimport routes from \"@routes/index.js\"\n\nif (typeof document !== \"undefined\") installShim()\n\nconst App = () => (\n    <WebMcpProvider routes={routes}>\n        <Outlet />\n    </WebMcpProvider>\n)\nApp.serverSideFunction = () => Promise.resolve()\nexport default App\n\nDo not write App as ({ children }) => ...{children}: the server renders <App /> with no children and pages arrive through <Outlet />. filterNavigable (optional prop) keeps large page sets out of the navigate tool. catalyst start and catalyst build warn PREFLIGHT-023 when useTool is used and no file imports WebMcpProvider, and PREFLIGHT-024 when installShim is never imported.\n\nBUILT-IN TOOLS: navigate, get_current_route, get_page_info. Agent side: document.modelContext.getTools() and executeTool(name, args). Exports: WebMcpProvider, useTool, WebMcpError, WEBMCP_ERROR_CODES, inspect, invokeTool, isNative and route helpers; catalyst-core/webmcp/shim exports installShim.",
         "layer": "Runtime",
         "source": "static",
         "tags": [
@@ -1651,7 +1379,10 @@
             "installShim",
             "shim",
             "experimental",
-            "tools"
+            "tools",
+            "expose",
+            "PREFLIGHT-023",
+            "PREFLIGHT-024"
         ],
         "github_files": [
             "docs/content/20-WebMCP.md",
@@ -1662,7 +1393,7 @@
     {
         "section": "webmcp",
         "title": "WebMCP \u2014 Authoring Tools (route tool, useTool, errors)",
-        "content": "Three ways to author WebMCP tools (catalyst-core 1.0.2+, experimental):\n\n1. DECLARATIVE, on the route: add `tool` to a route and Catalyst derives the name from the path (static segments joined by '_', '/' is 'home'), the input schema (path params required, `searchParams` optional) and an execute that navigates. Route tools default to annotations { readOnlyHint: true } and are available app-wide.\n{ path: '/products', component: ProductList, tool: { description: 'Browse the catalogue, optionally filtered.', searchParams: { category: { type: 'string', enum: ['footwear', 'apparel'] } } } }\n\n2. IMPERATIVE, in a component: useTool(spec) registers an action tool for the component's lifetime and removes it on unmount or when the user leaves the route. spec = { name, description, inputSchema, annotations?, execute }. Returns { status, receipt, error }; the receipt is a registration handle, not an execution result.\nuseTool({ name: 'add_to_cart', description: 'Add the current product to the cart.', inputSchema: { type: 'object', properties: { quantity: { type: 'number', minimum: 1 } } }, execute: async ({ quantity = 1 }) => { dispatch(addItem({ id, quantity })); return { added: true } } })\n\n3. STATEFUL, with deps: useTool(spec, deps) refreshes description, inputSchema, annotations and execute in place when a dep changes (for example an enum of cart item ids), so a call already in flight still completes.\n\nERRORS: throw new WebMcpError with a code from WEBMCP_ERROR_CODES (TOOL_NOT_FOUND, INVALID_ARGS, EXECUTE_FAILED, ABORTED, DUPLICATE_TOOL; values are prefixed WEBMCP_, e.g. 'WEBMCP_INVALID_ARGS'). Arguments in the schema's `required` array are checked before execute runs.\n\nRULES: do side effects inside the tool (agents ignore 'now call X' hints in results). Mark intent with annotations: { readOnlyHint: true } for reads, { consequentialHint: true } for irreversible actions such as checkout. Keep names unique: route tool names must not collide with navigate, get_current_route or get_page_info; a collision logs a warning and the later tool is dropped.",
+        "content": "SETUP (once, required for useTool): in src/js/containers/App/index.js call installShim() from catalyst-core/webmcp/shim (if (typeof document !== \"undefined\") installShim()) and wrap <Outlet /> in <WebMcpProvider routes={routes}> from catalyst-core/webmcp. Without the provider the tools are not tied to a route and catalyst build warns PREFLIGHT-023; without the shim, browsers with no built-in WebMCP do not see them (PREFLIGHT-024). See 'WebMCP (experimental, 1.0.2) \u2014 Setup'.\n\nThree ways to author WebMCP tools (catalyst-core 1.0.2+, experimental):\n\n1. DECLARATIVE, on the route: add `tool` to a route and Catalyst derives the name from the path (static segments joined by '_', '/' is 'home'), the input schema (path params required, `searchParams` optional) and an execute that navigates. Route tools default to annotations { readOnlyHint: true } and are available app-wide.\n{ path: '/products', component: ProductList, tool: { description: 'Browse the catalogue, optionally filtered.', searchParams: { category: { type: 'string', enum: ['footwear', 'apparel'] } } } }\n\n2. IMPERATIVE, in a component: useTool(spec) registers an action tool for the component's lifetime and removes it on unmount or when the user leaves the route. spec = { name, description, inputSchema, annotations?, execute }. Returns { status, receipt, error }; the receipt is a registration handle, not an execution result.\nuseTool({ name: 'add_to_cart', description: 'Add the current product to the cart.', inputSchema: { type: 'object', properties: { quantity: { type: 'number', minimum: 1 } } }, execute: async ({ quantity = 1 }) => { dispatch(addItem({ id, quantity })); return { added: true } } })\n\n3. STATEFUL, with deps: useTool(spec, deps) refreshes description, inputSchema, annotations and execute in place when a dep changes (for example an enum of cart item ids), so a call already in flight still completes.\n\nERRORS: throw new WebMcpError with a code from WEBMCP_ERROR_CODES (TOOL_NOT_FOUND, INVALID_ARGS, EXECUTE_FAILED, ABORTED, DUPLICATE_TOOL; values are prefixed WEBMCP_, e.g. 'WEBMCP_INVALID_ARGS'). Arguments in the schema's `required` array are checked before execute runs.\n\nRULES: do side effects inside the tool (agents ignore 'now call X' hints in results). Mark intent with annotations: { readOnlyHint: true } for reads, { consequentialHint: true } for irreversible actions such as checkout. Keep names unique: route tool names must not collide with navigate, get_current_route or get_page_info; a collision logs a warning and the later tool is dropped.",
         "layer": "Runtime",
         "source": "static",
         "tags": [
@@ -1676,7 +1407,12 @@
             "readOnlyHint",
             "consequentialHint",
             "experimental",
-            "tools"
+            "tools",
+            "expose",
+            "agent",
+            "ai-agent",
+            "WebMcpProvider",
+            "installShim"
         ],
         "github_files": [
             "docs/content/20-WebMCP.md",
@@ -1688,7 +1424,7 @@
     {
         "section": "version_migration",
         "title": "Upgrading catalyst-core 1.0.x to 1.0.2",
-        "content": "1.0.2 is a patch release on the frozen 1.0 API; most applications need no code change. Read the installed catalyst-core version from package.json first; apps on 0.3.x follow 'Upgrading catalyst-core 0.3.x to 1.0.0' first.\n\n1. DEPENDENCIES: set catalyst-core to 1.0.2. Node stays >=22.12; react and react-dom stay 19.0.0; react-router stays ^7.18.2.\n\n2. react-helmet-async REMOVED: catalyst-core no longer depends on it. MetaTag and setMetaData work unchanged; the tags are now rendered through React 19 document metadata, and the server-rendered copies are removed once the client copies are in, so stale head tags no longer survive navigation. If the application imports react-helmet-async itself (it used to arrive transitively), add it to the application's own dependencies.\n\n3. CLI OUTPUT: start, build, serve and the native builds print a short header, one line per step and one diagnostic block on failure; --verbose and --debug show more (see 'Catalyst 0.3.x CLI Commands'). Update any script that parsed the old text output. catalyst serve now refuses a stale build (PREFLIGHT-022): after changing PUBLIC_STATIC_ASSET_URL, PUBLIC_STATIC_ASSET_PATH or CLIENT_ENV_VARIABLES values, rebuild before serving. Run catalyst build once after upgrading so serve can run that check.\n\n4. FIXES, nothing to do: Fast Refresh works for JSX in .js files; Otel.init() no longer throws without configureLogger() (falls back to console); Head and Body no longer import prop-types at runtime, so apps that do not install prop-types no longer crash in SSR.\n\n5. NEW, OPT-IN: an animated HTML splash via public/splashscreen.html plus WEBVIEW_CONFIG.splashScreen.minDuration ('HTML Splash Screen (1.0.2)'); WebMCP via catalyst-core/webmcp, experimental ('WebMCP (experimental, 1.0.2) \u2014 Setup').\n\n6. NEW APPS ONLY: apps created by the create-catalyst-app released with catalyst-core 1.0.2 declare \"type\": \"module\" in package.json, and the Tailwind template ships postcss.config.cjs. catalyst-core reads postcss.config.cjs or postcss.config.js, so existing apps need no change. create-catalyst-app runs on Node >=20.12. NEW ROOT EXPORT: useRouterState is added to the root entry (now nine names); existing imports are unaffected.",
+        "content": "1.0.2 is a patch release on the frozen 1.0 API; most applications need no code change. Read the installed catalyst-core version from package.json first; apps on 0.3.x follow 'Upgrading catalyst-core 0.3.x to 1.0.0' first.\n\n1. DEPENDENCIES: set catalyst-core to 1.0.2. Node stays >=22.12; react and react-dom stay 19.0.0; react-router stays ^7.18.2.\n\n2. react-helmet-async REMOVED: catalyst-core no longer depends on it. MetaTag and setMetaData work unchanged; the tags are now rendered through React 19 document metadata, and the server-rendered copies are removed once the client copies are in, so stale head tags no longer survive navigation. If the application imports react-helmet-async itself (it used to arrive transitively), add it to the application's own dependencies.\n\n3. CLI OUTPUT: start, build, serve and the native builds print a short header, one line per step and one diagnostic block on failure; --verbose and --debug show more (see 'CLI commands (0.3.x and later)'). Update any script that parsed the old text output. catalyst serve now refuses a stale build (PREFLIGHT-022): after changing PUBLIC_STATIC_ASSET_URL, PUBLIC_STATIC_ASSET_PATH or CLIENT_ENV_VARIABLES values, rebuild before serving. Run catalyst build once after upgrading so serve can run that check.\n\n4. FIXES, nothing to do: Fast Refresh works for JSX in .js files; Otel.init() no longer throws without configureLogger() (falls back to console); Head and Body no longer import prop-types at runtime, so apps that do not install prop-types no longer crash in SSR.\n\n5. NEW, OPT-IN: an animated HTML splash via public/splashscreen.html plus WEBVIEW_CONFIG.splashScreen.minDuration ('HTML Splash Screen (1.0.2)'); WebMCP via catalyst-core/webmcp, experimental ('WebMCP (experimental, 1.0.2) \u2014 Setup').\n\n6. NEW APPS ONLY: apps created by the create-catalyst-app released with catalyst-core 1.0.2 declare \"type\": \"module\" in package.json, and the Tailwind template ships postcss.config.cjs. catalyst-core reads postcss.config.cjs or postcss.config.js, so existing apps need no change. create-catalyst-app runs on Node >=20.12. NEW ROOT EXPORT: useRouterState is added to the root entry (now nine names); existing imports are unaffected.",
         "layer": "Framework",
         "source": "static",
         "tags": [
@@ -1746,7 +1482,7 @@
     {
         "section": "version_migration",
         "title": "Upgrading catalyst-core 1.2.0 to 1.2.1",
-        "content": "1.2.1 is a patch release on top of 1.2.0. Read the installed catalyst-core version from package.json first.\n\n1. DEPENDENCIES: set catalyst-core to 1.2.1 and reinstall. Web-only apps need nothing else.\n\n2. iOS EDGE-TO-EDGE (behaviour change): with WEBVIEW_CONFIG.edgeToEdge.enabled, the iOS WebView no longer adds the safe-area padding itself (scrollView.contentInsetAdjustmentBehavior = .never), matching Android. Pages that do not pad with useSafeArea() now draw under the status bar and home indicator on iOS; pad them with the insets from useSafeArea(). Pages that already pad with useSafeArea() lay out the same as on Android.\n\n3. NEW, NON-BREAKING: useIntent() adds openInBrowser(url) for http/https links (see 'useIntent — return shape'). The native apps send WEBVIEW_CONFIG.appInfo in an X-App-Info request header when it is non-empty (see 'appInfo Key — Build Identifier String').\n\nFull guide: docs/content/12-Migration/02-Version-Upgrades.md.",
+        "content": "1.2.1 is a patch release on top of 1.2.0. Read the installed catalyst-core version from package.json first.\n\n1. DEPENDENCIES: set catalyst-core to 1.2.1 and reinstall. Web-only apps need nothing else.\n\n2. iOS EDGE-TO-EDGE (behaviour change): with WEBVIEW_CONFIG.edgeToEdge.enabled, the iOS WebView no longer adds the safe-area padding itself (scrollView.contentInsetAdjustmentBehavior = .never), matching Android. Pages that do not pad with useSafeArea() now draw under the status bar and home indicator on iOS; pad them with the insets from useSafeArea(). Pages that already pad with useSafeArea() lay out the same as on Android.\n\n3. NEW, NON-BREAKING: useIntent() adds openInBrowser(url) for http/https links (see 'useIntent \u2014 return shape'). The native apps send WEBVIEW_CONFIG.appInfo in an X-App-Info request header when it is non-empty (see 'appInfo Key \u2014 Build Identifier String').\n\nFull guide: docs/content/12-Migration/02-Version-Upgrades.md.",
         "layer": "Framework",
         "source": "static",
         "tags": [
@@ -1771,7 +1507,7 @@
     },
     {
         "section": "security",
-        "title": "CSP Nonce — CSP_NONCE_ENABLE (1.3.0+)",
+        "title": "CSP Nonce \u2014 CSP_NONCE_ENABLE (1.3.0+)",
         "content": "CSP_NONCE_ENABLE: true in config/config.json (default false) puts a per-request nonce on every script and modulepreload tag Catalyst renders. Styles are not nonced. Catalyst does not send the Content-Security-Policy header; the app sets it.\n\nSETTING THE HEADER: in a middleware registered in addMiddlewares (server/server.js), read res.locals.cspNonce and send it, e.g. res.setHeader('Content-Security-Policy', `script-src 'self' 'nonce-${res.locals.cspNonce}'`). From 1.3.2 Catalyst sets the value before the app's middlewares run. To use your own nonce (one produced by helmet works too), assign it to res.locals.cspNonce in that middleware on every request; Catalyst uses that value for the tags. A value outside the base64 alphabet is replaced with a generated one.\n\n1.3.0 AND 1.3.1: Catalyst generates its nonce in the render handler, after the app's middlewares, so a middleware that only reads res.locals.cspNonce gets undefined, sends 'nonce-undefined' and the browser blocks Catalyst's inline scripts. Upgrade to 1.3.2, or generate a base64 nonce in the middleware and assign it to res.locals.cspNonce.\n\nCUSTOM SCRIPTS: a script added by hand in server/document.js needs the nonce applied by hand (the document receives a nonce prop).\n\nDocs: docs/content/14-Best Practices/04-CSRF.md.",
         "layer": "Server",
         "source": "static",
@@ -1798,7 +1534,7 @@
     },
     {
         "section": "security",
-        "title": "Script Integrity (SRI) — SCRIPT_INTEGRITY_ENABLE (1.3.1+)",
+        "title": "Script Integrity (SRI) \u2014 SCRIPT_INTEGRITY_ENABLE (1.3.1+)",
         "content": "SCRIPT_INTEGRITY_ENABLE: true in config/config.json (default false; true or \"true\" accepted) adds Subresource Integrity to the script tags Catalyst renders.\n\nBUILD: catalyst build hashes every built JS file with sha384 and writes build/.vite/integrity.json as { \"<file>\": \"sha384-...\" }. With the flag off the build removes a leftover file. A JS file listed in the Vite manifest but missing on disk gets no hash, and the build prints a warning naming it.\n\nSERVER: in production (catalyst serve) the server reads integrity.json at startup and adds integrity and crossorigin=\"anonymous\" to the <script type=\"module\"> tags and modulepreload links in the document, and to the scripts it streams after it.\n\nMUST REBUILD: the flag is read at build time. A server started with the flag on and no integrity.json logs 'SCRIPT_INTEGRITY_ENABLE is on but the integrity file could not be loaded' and serves the scripts without integrity. If the tags have no integrity attribute, check that the flag was in config.json when the build ran (in a Docker or CI build, at image build time), then rebuild.\n\nNOT COVERED: scripts that a tagged file loads with a static import, chunks loaded later with import() (client-side navigation), CSS, and scripts added by hand in server/document.js. On a page split into many chunks most JS files are loaded through imports, so the feature checks the tagged scripts only.\n\nREQUIREMENTS: the files must reach the browser exactly as built, so turn off anything that rewrites JS after the build (CDN auto-minification, a post-build step), or the browser blocks the scripts. Assets on another origin need Access-Control-Allow-Origin. No effect in catalyst start.\n\nDocs: docs/content/14-Best Practices/04-CSRF.md.",
         "layer": "Build",
         "source": "static",
@@ -1827,7 +1563,7 @@
     },
     {
         "section": "observability",
-        "title": "OpenTelemetry Error Sampling — errorSampling (1.3.0+)",
+        "title": "OpenTelemetry Error Sampling \u2014 errorSampling (1.3.0+)",
         "content": "Otel.init({ samplingRate, errorSampling: { ENABLED: true } }) keeps the traces of failed requests when samplingRate is low. Unsampled traces are buffered in memory and re-evaluated when the request ends; traces that ended in an error get a second chance to be exported. Off unless ENABLED is set.\n\nOPTIONS (all optional): RATE_5XX (default 1.0; 5xx roots and roots with an OTel ERROR status), RATE_4XX (default samplingRate), EXPORT_FULL_TRACE_ON_ERROR (default false; export every buffered span instead of the root and error spans), PROMOTE_HANDLED_ERRORS (default false; also promote 2xx roots whose child spans errored), REPORT_ACTUAL_PROMOTION_RATE (default false; put the promotion rate, not samplingRate, in the exported sample_rate), SKIP_PROMOTION_CODES (default [408, 504, 524, 598, 599]), PROMOTE_BOT_TRAFFIC (default false).\n\nMEMORY: while error sampling is on, the server logs a memory heartbeat every diagnosticsIntervalMillis with RSS, heap and trace buffer size, and warns when memory gets close to the container limit (enableMemoryDiagnostics, default true).\n\nCall Otel.init in preServerInit (see 'OpenTelemetry Setup in Catalyst'). Docs: docs/content/02-Guides and Tutorials/06-Observability.md.",
         "layer": "Observability",
         "source": "static",
@@ -1944,7 +1680,7 @@
     {
         "section": "version_migration",
         "title": "Upgrading catalyst-core 1.2.x to 1.3.0 through 1.3.3",
-        "content": "1.3.0 to 1.3.3 have no breaking changes to the public API. The 1.3.0 to 1.3.2 features are off until their flag or option is set; the 1.3.3 camera, microphone and file input support has no flag. Read the installed catalyst-core version from package.json first. Prefer 1.3.3 over the earlier ones.\n\n1. DEPENDENCIES: set catalyst-core to 1.3.3 and reinstall.\n\n2. BEHAVIOUR CHANGES IN 1.3.0:\n- A server/index.js that exists but fails to import stops startup with the import error. It used to be skipped. If catalyst start or catalyst serve now exits at startup, fix the import the error names.\n- <script type=\"application/ld+json\"> passed to setMetaData renders in the page body, where MetaTag sits, instead of in <head>. Update code or tests that select it under head.\n- Route-data cache keys are HTML-escaped (& becomes &amp;). Server and client agree; only code that builds a key by hand is affected.\n\n3. FIXES THAT CHANGE WHAT RUNS (1.3.0): preServerInit runs again for apps whose server/index.js imports a _moduleAliases alias (skipped without a message since 1.1.0), so work in it such as Otel.init starts running. MetaTag is the only owner of setMetaData tags apart from the title; the server no longer renders them twice.\n\n4. NEW IN 1.3.0, ALL OPT-IN: CSP_NONCE_ENABLE (see 'CSP Nonce — CSP_NONCE_ENABLE (1.3.0+)'), runInParallel in App.serverSideFunction, Otel errorSampling (see 'OpenTelemetry Error Sampling — errorSampling (1.3.0+)'), OFFLINE_SNAPSHOTS_ENABLE and WEBVIEW_CONFIG.location (see 'OFFLINE_SNAPSHOTS_ENABLE and WEBVIEW_CONFIG.location (1.3.0+)').\n\n5. 1.3.1: adds SCRIPT_INTEGRITY_ENABLE (see 'Script Integrity (SRI) — SCRIPT_INTEGRITY_ENABLE (1.3.1+)'), which needs a rebuild after it is turned on.\n\n6. 1.3.2: with CSP_NONCE_ENABLE on, res.locals.cspNonce is set before the app's middlewares run, so a middleware that reads it no longer sends 'nonce-undefined'. A middleware that sets its own nonce must assign res.locals.cspNonce on every request, not only when it is empty. 1.3.2 also adds WEBVIEW_CONFIG.ios.deviceFamily (see 'iOS Device Family — WEBVIEW_CONFIG.ios.deviceFamily (1.3.2+)'): existing configs have no key and stay universal. One build can now stop where it passed: an App Store release that targets iPad with the sized icons in public/ios/appIcons fails with IOS-017, because App Store Connect rejects that upload anyway.\n\n7. 1.3.3: universal apps get microphone access and Android file inputs (see 'Camera, Microphone and File Inputs in Web Content (1.3.3+)'). Rebuild the native apps. Every app now declares the microphone, so both store listings show it; Google Play still lists the app on devices without one. On Android a page's camera request now prompts for the runtime permission where it used to be denied, and <input type='file'> opens the system picker where it used to do nothing. Nothing in the app needs to change.\n\nFull guide: docs/content/12-Migration/02-Version-Upgrades.md.",
+        "content": "1.3.0 to 1.3.3 have no breaking changes to the public API. The 1.3.0 to 1.3.2 features are off until their flag or option is set; the 1.3.3 camera, microphone and file input support has no flag. Read the installed catalyst-core version from package.json first. Prefer 1.3.3 over the earlier ones.\n\n1. DEPENDENCIES: set catalyst-core to 1.3.3 and reinstall.\n\n2. BEHAVIOUR CHANGES IN 1.3.0:\n- A server/index.js that exists but fails to import stops startup with the import error. It used to be skipped. If catalyst start or catalyst serve now exits at startup, fix the import the error names.\n- <script type=\"application/ld+json\"> passed to setMetaData renders in the page body, where MetaTag sits, instead of in <head>. Update code or tests that select it under head.\n- Route-data cache keys are HTML-escaped (& becomes &amp;). Server and client agree; only code that builds a key by hand is affected.\n\n3. FIXES THAT CHANGE WHAT RUNS (1.3.0): preServerInit runs again for apps whose server/index.js imports a _moduleAliases alias (skipped without a message since 1.1.0), so work in it such as Otel.init starts running. MetaTag is the only owner of setMetaData tags apart from the title; the server no longer renders them twice.\n\n4. NEW IN 1.3.0, ALL OPT-IN: CSP_NONCE_ENABLE (see 'CSP Nonce \u2014 CSP_NONCE_ENABLE (1.3.0+)'), runInParallel in App.serverSideFunction, Otel errorSampling (see 'OpenTelemetry Error Sampling \u2014 errorSampling (1.3.0+)'), OFFLINE_SNAPSHOTS_ENABLE and WEBVIEW_CONFIG.location (see 'OFFLINE_SNAPSHOTS_ENABLE and WEBVIEW_CONFIG.location (1.3.0+)').\n\n5. 1.3.1: adds SCRIPT_INTEGRITY_ENABLE (see 'Script Integrity (SRI) \u2014 SCRIPT_INTEGRITY_ENABLE (1.3.1+)'), which needs a rebuild after it is turned on.\n\n6. 1.3.2: with CSP_NONCE_ENABLE on, res.locals.cspNonce is set before the app's middlewares run, so a middleware that reads it no longer sends 'nonce-undefined'. A middleware that sets its own nonce must assign res.locals.cspNonce on every request, not only when it is empty. 1.3.2 also adds WEBVIEW_CONFIG.ios.deviceFamily (see 'iOS Device Family \u2014 WEBVIEW_CONFIG.ios.deviceFamily (1.3.2+)'): existing configs have no key and stay universal. One build can now stop where it passed: an App Store release that targets iPad with the sized icons in public/ios/appIcons fails with IOS-017, because App Store Connect rejects that upload anyway.\n\n7. 1.3.3: universal apps get microphone access and Android file inputs (see 'Camera, Microphone and File Inputs in Web Content (1.3.3+)'). Rebuild the native apps. Every app now declares the microphone, so both store listings show it; Google Play still lists the app on devices without one. On Android a page's camera request now prompts for the runtime permission where it used to be denied, and <input type='file'> opens the system picker where it used to do nothing. Nothing in the app needs to change.\n\nFull guide: docs/content/12-Migration/02-Version-Upgrades.md.",
         "layer": "Framework",
         "source": "static",
         "tags": [
@@ -1975,6 +1711,206 @@
         "github_files": [
             "packages/catalyst-core/changelog.md",
             "docs/content/12-Migration/02-Version-Upgrades.md"
+        ]
+    },
+    {
+        "section": "data_fetching",
+        "title": "Loading data for a page \u2014 fetchers, split() and useCurrentRouteData",
+        "content": "A page loads its data with two static functions on its default export, serverFetcher (first load, on the server) and clientFetcher (client navigations), and reads the result with useCurrentRouteData(). Setup: wrap the page in split() in src/js/routes/index.js; fetchers on a directly imported page never run.\n\n// src/js/routes/index.js\nimport { split } from \"catalyst-core\"\nconst Product = split(() => import(\"@containers/Product/Product\"))\nexport default [{ path: \"/product/:id\", component: Product }]\n\n// src/js/containers/Product/Product.js\nimport React from \"react\"\nimport { useCurrentRouteData } from \"catalyst-core\"\n\nconst load = async (id) => (await fetch(`${process.env.API_URL}/products/${id}`)).json()\n\nconst Product = () => {\n    const { data, error, isFetching } = useCurrentRouteData()\n    if (error) return <p>Could not load the product.</p>\n    if (isFetching || !data) return <p>Loading</p>\n    return <h1>{data.name}</h1>\n}\nProduct.serverFetcher = async ({ params }) => load(params.id)\nProduct.clientFetcher = async ({ params }) => load(params.id)\nexport default Product\n\nserverFetcher gets ({ req, res, route, params, searchParams }, { store }) with searchParams a plain object. clientFetcher gets ({ route, location, params, searchParams, navigate }, fetcherArgs, refetchArgs) with searchParams a URLSearchParams. useCurrentRouteData() returns { data, error, isFetching, isFetched, refetch, clear }. Use absolute URLs on the server; API_URL reaches the browser because the starter lists it in CLIENT_ENV_VARIABLES. Pages get no data prop.",
+        "layer": "Runtime",
+        "source": "static",
+        "tags": [
+            "data-fetching",
+            "load-data",
+            "page-data",
+            "fetch",
+            "api",
+            "serverFetcher",
+            "clientFetcher",
+            "useCurrentRouteData",
+            "split",
+            "ssr"
+        ],
+        "github_files": ["packages/catalyst-core/src/web-router/components/RouterDataProvider.tsx"]
+    },
+    {
+        "section": "data_fetching",
+        "title": "useCurrentRouteData \u2014 return shape and refetch",
+        "content": "import { useCurrentRouteData } from 'catalyst-core'. Returns { data, error, isFetching, isFetched, refetch, clear } for the current route. data is what the page's fetcher returned; it is null before the first fetch. refetch(args) runs clientFetcher again and passes args as its third argument (refetchArgs); it also works when the current path and query have no entry yet. clear(wait) resets the entry after wait ms. Data is cached per path plus query string, so going back to a URL reuses its data unless the route or RouterDataProvider config sets disableCaching: true. useRouterData() returns the whole map of route data keyed by path plus query (parents with children get an index prefix). Both must be used inside RouterDataProvider, which the starter renders in src/js/routes/utils.js.",
+        "layer": "Runtime",
+        "source": "static",
+        "tags": [
+            "data-fetching",
+            "hooks",
+            "useCurrentRouteData",
+            "useRouterData",
+            "refetch",
+            "isFetching",
+            "cache",
+            "disableCaching"
+        ],
+        "github_files": ["packages/catalyst-core/src/web-router/components/RouterDataProvider.tsx"]
+    },
+    {
+        "section": "data_fetching",
+        "title": "Paging and filtering a list with query params",
+        "content": "Keep the page number or filter in the query string and read it in both fetchers. searchParams differs: a plain object on the server, a URLSearchParams in the browser. Navigating to a new query string (for example with <Link to=\"?page=2\">) runs clientFetcher for that URL; each path plus query is cached separately.\n\nimport React from \"react\"\nimport { Link } from \"react-router\"\nimport { useCurrentRouteData } from \"catalyst-core\"\n\nconst readPage = (searchParams) =>\n    Number((typeof searchParams?.get === \"function\" ? searchParams.get(\"page\") : searchParams?.page) || 1)\nconst load = async (page) => (await fetch(`${process.env.API_URL}/items?page=${page}`)).json()\n\nconst Items = () => {\n    const { data } = useCurrentRouteData()\n    if (!data) return <p>Loading</p>\n    return (\n        <>\n            <ul>{data.items.map((item) => <li key={item.id}>{item.name}</li>)}</ul>\n            <Link to={`?page=${data.page + 1}`}>Next page</Link>\n        </>\n    )\n}\nItems.serverFetcher = async ({ searchParams }) => load(readPage(searchParams))\nItems.clientFetcher = async ({ searchParams }) => load(readPage(searchParams))\nexport default Items\n\nThe route component must be wrapped in split(). Use Link from react-router for internal links, not <a href>. catalyst-core 1.3.2 and earlier did not run clientFetcher when only the query string changed; there, put the page in the path (/items/:page) instead.",
+        "layer": "Runtime",
+        "source": "static",
+        "tags": [
+            "data-fetching",
+            "pagination",
+            "paging",
+            "page",
+            "query",
+            "query-params",
+            "searchParams",
+            "filter",
+            "URLSearchParams",
+            "clientFetcher",
+            "serverFetcher",
+            "Link"
+        ],
+        "github_files": ["packages/catalyst-core/src/web-router/components/RouterDataProvider.tsx"]
+    },
+    {
+        "section": "seo_metadata",
+        "title": "Page metadata \u2014 setMetaData and MetaTag",
+        "content": "Set the page title and meta tags with a static setMetaData function on the page component's default export. It returns an array of <title>, <meta>, <link> or <script type=\"application/ld+json\"> elements. Catalyst renders them on the server and keeps them in sync on client navigations through <MetaTag />, which the starter renders inside RouterDataProvider in src/js/routes/utils.js. Do not set document.title by hand.\n\nsetMetaData(routeData, route) gets two arguments. routeData is the route-data map: an object keyed by path plus query string (parents get an index prefix; in the browser it also holds pages visited earlier and a refetch function). route is the route the function belongs to: { data, error, isFetching, isFetched, params, location }, where data, error and the flags are that route's own entry (a parent route gets the parent's), params are the matched URL params and location is { pathname, search }. Same shape on the server and in the browser. Before the route has an entry, data and error are undefined and the flags false, so give a fallback:\n\nProduct.setMetaData = (routeData, { data: product }) => [\n    <title>{product ? `${product.name} | Shop` : \"Shop\"}</title>,\n    <meta name=\"description\" content={product?.description || \"\"} />,\n]\n\nA static page can ignore both arguments: Home.setMetaData = () => [<title>Home</title>]. Tags from parent and child routes merge, the child winning per title, meta name or property. Keys are optional. Wrap the page in split() as for fetchers. ld+json scripts render in the body where MetaTag sits.",
+        "layer": "Component",
+        "source": "static",
+        "tags": [
+            "seo",
+            "meta",
+            "metadata",
+            "page-metadata",
+            "setMetaData",
+            "MetaTag",
+            "title",
+            "page-title",
+            "description",
+            "og",
+            "open-graph",
+            "head"
+        ],
+        "github_files": [
+            "packages/catalyst-core/src/web-router/utils/metaDataUtils.tsx",
+            "packages/catalyst-core/src/web-router/components/MetaTag.tsx"
+        ]
+    },
+    {
+        "section": "framework_identity",
+        "title": "Project structure \u2014 current starter",
+        "content": "An app from create-catalyst-app: client/index.js (hydration: awaits hydrationReady(), builds the router with clientRouter from catalyst-core/router/ClientRouter, renders RouterProvider from react-router/dom with hydrateRoot into #app), client/styles.js (global styles), server/index.js (lifecycle hooks as named exports), server/server.js (addMiddlewares), server/document.js (HTML document with Head and Body), src/js/routes/index.js (route array), src/js/routes/utils.js (preparedRoutes: RouterDataProvider, MetaTag and the App shell), src/js/containers/ (pages, one folder per page, e.g. src/js/containers/Home/Home.js, plus App/index.js, the shell that renders <Outlet />), src/static/css/ (global SCSS in base/, variables in resources/), config/config.json, public/ (icon.png, offline.html, splashscreen.html, native assets), api.js (@api), buildConfig.js (Vite plugins). There is no pages/ folder. Every .scss file outside src/static/css is a CSS module. Scripts: npm start (dev), npm run build, npm run serve, npm run android, npm run ios, npm run android:release, npm run ios:release.",
+        "layer": "Framework",
+        "source": "static",
+        "tags": [
+            "project-structure",
+            "file-conventions",
+            "layout",
+            "folders",
+            "containers",
+            "pages",
+            "routes",
+            "client",
+            "server",
+            "starter",
+            "create-catalyst-app"
+        ]
+    },
+    {
+        "section": "config_structure",
+        "title": "CLIENT_ENV_VARIABLES \u2014 config values in browser code",
+        "content": "Every config/config.json key is on process.env on the server. Browser code sees only the keys named in CLIENT_ENV_VARIABLES, e.g. { \"API_URL\": \"https://api.example.com\", \"CLIENT_ENV_VARIABLES\": [\"API_URL\"] }, read as process.env.API_URL. The value is inlined at build time by replacing the literal text process.env.API_URL, so destructuring (const { API_URL } = process.env) or process.env[name] does not work in the browser. Object values arrive as JSON strings; JSON.parse them. After changing a listed value, rebuild: catalyst serve refuses a stale build with PREFLIGHT-022. Server-only keys need only a restart. Never list secrets.",
+        "layer": "Config",
+        "source": "static",
+        "tags": [
+            "config",
+            "CLIENT_ENV_VARIABLES",
+            "env",
+            "environment-variables",
+            "process.env",
+            "API_URL",
+            "browser",
+            "PREFLIGHT-022"
+        ]
+    },
+    {
+        "section": "version_migration",
+        "title": "Upgrading from catalyst-core 0.2.x (webpack) to the current runtime",
+        "content": "Only for apps still on catalyst-core 0.2.x. What changed in 0.3.x and stays true now: (1) webpack, Babel register and @loadable/component are replaced by Vite: build output moves from build/public and build/renderer to build/client, build/server and build/.vite. (2) @tata1mg/router is removed: RouterDataProvider, useCurrentRouteData, useRouterData, MetaTag, split and hydrationReady come from catalyst-core; Outlet, Link, useParams, useNavigate and the other router names from react-router ^7.18.2; RouterProvider from react-router/dom. (3) loadable(() => import(...)) becomes split(() => import(...)) and loadableReady becomes hydrationReady. (4) webpackConfig.js becomes buildConfig.js exporting { clientPlugins, ssrPlugins } (Vite plugins); splitChunksConfig, transpileModules, developmentPlugins and reactCompiler have no equivalent. (5) catalyst devBuild and devServe are gone; use catalyst start, build and serve. (6) react and react-dom are pinned to 19.0.0. Route arrays, fetchers, setMetaData and the server/ files keep their contracts. Then follow 'Upgrading catalyst-core 0.3.x to 1.0.0' and the later upgrade entries. get_conversion_tasks reports what is left in the project.",
+        "layer": "Framework",
+        "source": "static",
+        "tags": [
+            "migration",
+            "upgrade",
+            "0.2.x",
+            "legacy",
+            "webpack",
+            "vite",
+            "@tata1mg/router",
+            "loadable",
+            "webpackConfig",
+            "devBuild",
+            "devServe"
+        ]
+    },
+    {
+        "section": "known_errors",
+        "title": "serverFetcher or clientFetcher never runs",
+        "content": "Symptom: a page's serverFetcher or clientFetcher never runs, and useCurrentRouteData returns data null. Cause: the route component is imported directly instead of being wrapped in split(), or the fetcher is a named export rather than a static on the default export, or the route uses element instead of component. Fix: in src/js/routes/index.js use const Page = split(() => import(\"@containers/Page/Page\")) and { path, component: Page }; attach Page.serverFetcher and Page.clientFetcher to the default export. Also keep App.serverSideFunction on the App container.",
+        "layer": "Runtime",
+        "source": "static",
+        "tags": [
+            "error",
+            "data-fetching",
+            "serverFetcher",
+            "clientFetcher",
+            "split",
+            "useCurrentRouteData",
+            "null",
+            "never-runs"
+        ]
+    },
+    {
+        "section": "known_errors",
+        "title": "searchParams get is not a function in serverFetcher",
+        "content": "Symptom: serverFetcher throws TypeError searchParams get is not a function, and the page renders with status 404. Cause: on the server searchParams is the Express req query object, a plain object; only the browser passes a URLSearchParams. Fix: read searchParams.page on the server and searchParams.get(\"page\") in clientFetcher, or use a helper that checks typeof searchParams.get === \"function\".",
+        "layer": "Runtime",
+        "source": "static",
+        "tags": [
+            "error",
+            "data-fetching",
+            "searchParams",
+            "serverFetcher",
+            "query",
+            "URLSearchParams",
+            "TypeError"
+        ]
+    },
+    {
+        "section": "known_errors",
+        "title": "setMetaData tags come out empty",
+        "content": "Symptom: the title or meta tags from setMetaData are empty or undefined although the page has data. Cause: the first argument of setMetaData is the route-data map keyed by path plus query, not the value the fetcher returned, so reading apiResponse.title from it finds nothing. Fix: read the page's own data from the second argument, Page.setMetaData = (routeData, { data }) => [<title>{data?.title || \"Fallback\"}</title>], and make sure the page is wrapped in split().",
+        "layer": "Component",
+        "source": "static",
+        "tags": ["error", "seo", "setMetaData", "metadata", "title", "empty"]
+    },
+    {
+        "section": "known_errors",
+        "title": "WebMCP tools from useTool are not visible to the agent",
+        "content": "Symptom: tools registered with useTool do not appear in document modelContext getTools, or catalyst build warns PREFLIGHT-023 or PREFLIGHT-024. Cause: WebMcpProvider is not mounted (PREFLIGHT-023) or installShim is never called (PREFLIGHT-024), so browsers without built-in WebMCP have no modelContext. Fix: in src/js/containers/App/index.js call installShim() from catalyst-core/webmcp/shim behind typeof document !== \"undefined\", and wrap <Outlet /> in <WebMcpProvider routes={routes}> from catalyst-core/webmcp.",
+        "layer": "Runtime",
+        "source": "static",
+        "tags": [
+            "error",
+            "webmcp",
+            "useTool",
+            "WebMcpProvider",
+            "installShim",
+            "PREFLIGHT-023",
+            "PREFLIGHT-024",
+            "agent"
         ]
     }
 ]

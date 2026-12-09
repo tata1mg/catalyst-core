@@ -1,4 +1,52 @@
 import React from "react"
+import type { Params } from "react-router"
+import { generateRouteKey } from "../components/RouterDataProvider.jsx"
+import type { RoutesData } from "../components/RouterDataProvider.jsx"
+
+/**
+ * Second argument of a page's `setMetaData(routeData, route)`: the route that defines the
+ * function, with its own entry from the route-data map.
+ */
+export interface SetMetaDataRoute {
+    /** This route's fetched data; undefined until it has an entry. */
+    data: any
+    /** This route's fetcher error; undefined until it has an entry. */
+    error: any
+    isFetching: boolean
+    isFetched: boolean
+    /** The matched URL params. */
+    params: Params
+    location: { pathname: string; search: string }
+}
+
+/**
+ * A page's `setMetaData` static. `routeData` is the whole route-data map, keyed by path plus query.
+ */
+export type SetMetaData = (routeData: RoutesData, route: SetMetaDataRoute) => any
+
+/**
+ * Builds the second argument of `setMetaData` for one matched route.
+ *
+ * @param match - The route match the setMetaData belongs to.
+ * @param routeData - The route-data map.
+ * @param location - The current pathname and query string.
+ */
+export function getSetMetaDataRoute(
+    match: any,
+    routeData: any,
+    location: { pathname?: string; search?: string } = {}
+): SetMetaDataRoute {
+    const { pathname = "", search = "" } = location
+    const entry = routeData?.[generateRouteKey(match, search)]
+    return {
+        data: entry?.data,
+        error: entry?.error,
+        isFetching: entry?.isFetching ?? false,
+        isFetched: entry?.isFetched ?? false,
+        params: match?.params ?? {},
+        location: { pathname, search },
+    }
+}
 /**
  * Merges multiple lists of head elements, ensuring that later lists override earlier ones in case of duplicates.
  * Handles all types of head elements, including title, meta, link, etc.
@@ -92,16 +140,21 @@ export function deleteHeadTagsByDataAttribute(attributeName: string, attributeVa
  *
  * @param matchedRoutes  - Array of all matches.
  * @param routeData  - Data returned from Router.
+ * @param location  - The current pathname and query string, used to find each route's own entry.
  * @returns List of all meta tags for the matched location.
  */
 
-export function getMetaData(matchedRoutes: any, routeData: any): any[] {
+export function getMetaData(
+    matchedRoutes: any,
+    routeData: any,
+    location?: { pathname?: string; search?: string }
+): any[] {
     let allTags: any[] = []
     try {
         matchedRoutes?.forEach?.((match: any) => {
             const setMetaData = match?.route?.component?.setMetaData
             if (setMetaData) {
-                let tags = setMetaData(routeData)
+                let tags = setMetaData(routeData, getSetMetaDataRoute(match, routeData, location))
                 allTags = [...allTags, tags]
             }
         })

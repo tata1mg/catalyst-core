@@ -1,6 +1,7 @@
 /* eslint-disable react-compiler/react-compiler, react-hooks/exhaustive-deps */
 import { useEffect, useState } from "react"
 import nativeBridge from "../utils/NativeBridge.js"
+import WebBridge from "../WebBridge.js"
 import { NATIVE_CALLBACKS, PERMISSION_STATUS } from "../constants/NativeInterfaces.js"
 import { ERROR_CODES, createStandardError } from "../errors.js"
 import { useBaseHook } from "../useBaseHook.js"
@@ -41,9 +42,7 @@ export const requestNotificationPermission = () => {
         return Promise.resolve(null)
     }
 
-    if (!window.WebBridge) {
-        throw new Error("WebBridge is not initialized. Call WebBridge.init() first.")
-    }
+    WebBridge.ensureAttached()
 
     return new Promise((resolve, reject) => {
         try {
@@ -144,9 +143,7 @@ export const useNotificationPermission = (): UseNotificationPermissionResult => 
         }
     }
 
-    if (!window.WebBridge) {
-        throw new Error("WebBridge is not initialized. Call WebBridge.init() first.")
-    }
+    WebBridge.ensureAttached()
 
     return {
         permission,
@@ -387,9 +384,7 @@ export const useNotification = (): UseNotificationResult => {
         }
     }
 
-    if (!window.WebBridge) {
-        throw new Error("WebBridge is not initialized. Call WebBridge.init() first.")
-    }
+    WebBridge.ensureAttached()
 
     const requestPermission = () => {
         requestNotificationPermission().catch((err) => base.handleNativeError(err))

@@ -30,18 +30,17 @@ Open your terminal and run:
 npx create-catalyst-app@latest my-app
 ```
 
-You'll be prompted with a few questions:
+The name comes from the command, so you'll be prompted with the remaining questions:
 
 ```bash
-? What is your project named? my-app
 ? What is your project description? My first Catalyst app
-? Would you like to use TypeScript? Yes
+? Would you like to use TypeScript? JavaScript
 ? Would you like to use Tailwind CSS? No
-? Would you like to set up an MCP server? No
 ? Choose state management: None
+? Would you like to set up an MCP server? Yes
 ```
 
-**Pro tip:** Hit Enter to accept the defaults for a minimal setup.
+**Pro tip:** Press Enter to accept each default (JavaScript, no Tailwind, no state management, MCP server on), or add `-y` to the command to skip the questions.
 
 ---
 
@@ -344,37 +343,34 @@ See all commands in [CLI Reference](/content/cli-reference).
 ## Tips for Success
 
 ### 1. Use TypeScript
-Get better autocomplete and catch errors early by answering yes to "Would you like to use TypeScript?" when `create-catalyst-app` asks.
+Get better autocomplete and catch errors early by choosing TypeScript at "Would you like to use TypeScript?" when `create-catalyst-app` asks.
 
 ### 2. Leverage Server Fetchers
-Fetch data on the server for better performance and SEO:
+Fetch data on the server for better performance and SEO. Attach the fetcher to the page's default export and read the result with `useCurrentRouteData()`:
 ```javascript
-export const serverFetcher = async () => {
+Home.serverFetcher = async () => {
   const data = await fetchData();
   return { data };
 };
 ```
 
 ### 3. Keep Components Small
-Break down large components for better code splitting:
+Break down large components for better code splitting. Use `split()` rather than `React.lazy`, so the chunk is included in the server render and hydrates correctly:
 ```javascript
-import { lazy } from 'react';
+import { split } from 'catalyst-core';
 
-const HeavyComponent = lazy(() => import('./HeavyComponent'));
+const HeavyComponent = split(() => import('./HeavyComponent'));
 ```
 
-### 4. Split Fetching Between Server and Client
-Use `serverFetcher` for data needed in the initial HTML, and `clientFetcher` for data that can load
-after hydration. This keeps the server response small without leaving the page empty:
+### 4. Pair serverFetcher With clientFetcher
+`serverFetcher` loads a page's data when the page is rendered on the server. `clientFetcher` loads it when
+the user reaches the page through client-side navigation. It does not run again after hydration on a
+server-rendered page, so return the same fields from both:
 ```javascript
-Home.serverFetcher = async () => ({ listing: await fetchListing() });
-Home.clientFetcher = async () => ({
-  // Return the same fields the page reads (Step 5 returns `{ user }`), so client-side
-  // navigation to Home still has its data.
-  user: await fetchUser(),
-  recommendations: await fetchRecommendations(),
-});
+Home.serverFetcher = async () => ({ user: await fetchUser() });
+Home.clientFetcher = async () => ({ user: await fetchUser() });
 ```
+Data is cached per URL (path plus query string), so returning to a page you already visited reuses its data. Call `refetch()` from `useCurrentRouteData()` to run `clientFetcher` again.
 
 ---
 

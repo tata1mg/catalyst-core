@@ -12,13 +12,15 @@ Catalyst builds the browser and SSR runtimes with Vite. Applications can append 
 either pipeline through a root-level `buildConfig.js` file.
 
 ```javascript title="buildConfig.js"
-import svgr from "vite-plugin-svgr"
+import { visualizer } from "rollup-plugin-visualizer"
 
 export default {
-    clientPlugins: [svgr()],
+    clientPlugins: [visualizer()],
     ssrPlugins: [],
 }
 ```
+
+Catalyst already includes `vite-plugin-svgr` and the React plugin, so do not add them again.
 
 ## Configuration Contract
 
@@ -27,6 +29,10 @@ production server-renderer build. Both values default to empty arrays.
 
 Use client-only plugins only in `clientPlugins`. Plugins that transform modules required during SSR
 must also be included in `ssrPlugins` when their server behavior is compatible.
+
+In development (`npm run start`) there is a single Vite dev server for the browser and SSR. It applies
+`ssrPlugins` and does not apply `clientPlugins`, so a plugin whose transform your code needs in
+development must be listed in `ssrPlugins` as well.
 
 Catalyst owns the rest of the Vite configuration, including aliases, React transformation, SSR
 externals, output directories, manifests, split-component cache keys, and asset categorization.

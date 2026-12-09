@@ -5,10 +5,21 @@ import { registerCatalystServiceWorker } from "../offline/registerServiceWorker.
 registerCatalystServiceWorker()
 
 /**
+ * Options for {@link clientRouter}. Every property is passed on to the app's `preparedRoutes`.
+ */
+export interface ClientRouterOptions {
+    /** Route data the server rendered with (window.__ROUTER_INITIAL_DATA__). */
+    routerInitialState?: any
+    /** The app's redux store, for the templates that put it in RouterDataProvider's fetcherArgs. */
+    store?: any
+    [key: string]: any
+}
+
+/**
  * @returns returns browsers routers (client routes)
  */
-const clientRouter = ({ routerInitialState }: { routerInitialState?: any; store?: any }) => {
-    const browserRouter = createBrowserRouter(preparedRoutes({ routerInitialState }))
+const clientRouter = (options: ClientRouterOptions) => {
+    const browserRouter = createBrowserRouter(preparedRoutes(options))
     return browserRouter
 }
 

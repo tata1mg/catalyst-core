@@ -41,7 +41,11 @@ Set production values in `config/config.json` before building:
 - `PUBLIC_STATIC_ASSET_PATH`
 - `BUILD_OUTPUT_PATH`
 
-Use a production-ready `PUBLIC_STATIC_ASSET_URL`, especially when assets are served from a CDN or a dedicated static host.
+Use a production-ready `PUBLIC_STATIC_ASSET_URL`, especially when assets are served from a CDN or a dedicated static host. Asset URLs are `PUBLIC_STATIC_ASSET_URL` followed by `PUBLIC_STATIC_ASSET_PATH`, so set the URL to an origin such as `https://cdn.example.com` and do not repeat the path in it.
+
+`PUBLIC_STATIC_ASSET_URL`, `PUBLIC_STATIC_ASSET_PATH` and every key listed in `CLIENT_ENV_VARIABLES` are inlined into the build. `catalyst serve` refuses to start if any of them differ from `config/config.json`, so rebuild after changing them.
+
+The server listens on `NODE_SERVER_HOSTNAME`. The starter sets it to `localhost`, which only accepts connections from the same machine or container. Inside Docker, or behind a load balancer on another host, set it to `0.0.0.0`.
 
 ## Process Management
 

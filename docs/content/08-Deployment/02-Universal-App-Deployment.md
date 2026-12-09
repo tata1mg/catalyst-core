@@ -79,7 +79,7 @@ A release build checks the device when it opens, and on an emulator it shows a S
 
 To upload, open the app in Play Console and go to Test and release > Testing > Internal testing. Create a release, upload the `.aab`, then review and roll it out to your tester list. On the first upload, Play App Signing keeps the app signing key and your key becomes the upload key.
 
-With `android.buildOptimisation` on, the bundled web assets come from `build/`, so run a production `catalyst build` first. Otherwise the app loads `url` and needs no web build.
+With `android.buildOptimisation` on, the release copies the whole `build/` folder into the app, so run a production `catalyst build` first. The app does not currently serve those files; see [Android Build Optimization](/content/Best%20Practices/android-build-optimization). Otherwise the app loads `url` and needs no web build.
 
 Older apps: passwords in `android.keystoreConfig` or `android.keystore` are no longer used and print a warning; move them to `credentials/android/keystore.properties`. If an earlier release left `build-output/<name>-keystore.jks`, the next release in a terminal offers to adopt it as the upload key. Catalyst 1.1.0 and earlier shipped a shared keystore inside the Android template and generated a new key on every release build. If you uploaded a build signed with either, request an upload key reset in Play Console and put the new key in `credentials/android/`.
 
@@ -182,7 +182,7 @@ The native commands never prompt when there is no terminal (stdin and stdout are
 ## What to Validate Before Release
 
 - `appId`, `appName`, `url` and the `package.json` version
-- API hosts and access-control rules for production
+- API hosts and access-control rules for production. With `accessControl.enabled`, `allowedUrls` must include the app's own `url` (for example `https://shop.acme.com/*`), or the release opens to an empty page on Android and in Safari on iOS
 - the upload key in `credentials/android/` and the files in `credentials/ios/` are backed up
 - deep links and route handling
 - offline and cache behavior

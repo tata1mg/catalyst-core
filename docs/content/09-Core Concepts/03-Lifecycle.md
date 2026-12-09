@@ -47,7 +47,7 @@ That means:
 
 ## Operational Notes
 
-- `clearWebData` does not automatically clear the custom native asset caches.
+- `clearWebData` (from `useDataProtection`) clears the custom native asset cache and the route offline snapshots along with WebView storage, on both Android and iOS.
 - Cache patterns should match the asset filenames you actually ship.
 - If you enable access control, ensure required asset and localhost URLs are still reachable.
 - Test cache behavior in release flows, not only in debug mode.

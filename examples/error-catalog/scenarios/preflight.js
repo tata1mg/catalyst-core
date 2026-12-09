@@ -304,4 +304,36 @@ export const preflightScenarios = [
         },
         expect: { inOutput: ["PREFLIGHT-022", "/errors/PREFLIGHT/PREFLIGHT-022.md"], exitNonZero: true },
     },
+    {
+        code: "PREFLIGHT-023",
+        title: "useTool is used and nothing mounts WebMcpProvider",
+        tier: "warn",
+        break: (appDir) => {
+            writeText(
+                path.join(appDir, "src/js/containers/App/AgentTool.jsx"),
+                'import { useTool } from "catalyst-core/webmcp"\n\nexport default function AgentTool() {\n    useTool({ name: "say_hello", description: "Says hello", execute: async () => ({ ok: true }) })\n    return null\n}\n'
+            )
+        },
+        run: { cmd: "catalyst", args: ["start"], kind: "cli-startup" },
+        restore: (appDir) => {
+            fs.rmSync(path.join(appDir, "src/js/containers/App/AgentTool.jsx"), { force: true })
+        },
+        expect: { inOutput: ["PREFLIGHT-023", "/errors/PREFLIGHT/PREFLIGHT-023.md"], exitNonZero: false },
+    },
+    {
+        code: "PREFLIGHT-024",
+        title: "WebMcpProvider is mounted and nothing installs the WebMCP shim",
+        tier: "warn",
+        break: (appDir) => {
+            writeText(
+                path.join(appDir, "src/js/containers/App/AgentTool.jsx"),
+                'import { useTool, WebMcpProvider } from "catalyst-core/webmcp"\n\nexport function AgentTools({ children }) {\n    return <WebMcpProvider routes={[]}>{children}</WebMcpProvider>\n}\n\nexport default function AgentTool() {\n    useTool({ name: "say_hello", description: "Says hello", execute: async () => ({ ok: true }) })\n    return null\n}\n'
+            )
+        },
+        run: { cmd: "catalyst", args: ["start"], kind: "cli-startup" },
+        restore: (appDir) => {
+            fs.rmSync(path.join(appDir, "src/js/containers/App/AgentTool.jsx"), { force: true })
+        },
+        expect: { inOutput: ["PREFLIGHT-024", "/errors/PREFLIGHT/PREFLIGHT-024.md"], exitNonZero: false },
+    },
 ]

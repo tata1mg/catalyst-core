@@ -19,25 +19,33 @@ WebMCP support is experimental. Its API, including `useTool`, `WebMcpProvider`, 
 
 ## Setup
 
-Install the shim once, before the provider mounts, and wrap your app in `WebMcpProvider` inside `RouterDataProvider`:
+Install the shim once, before the provider mounts, and wrap the `<Outlet />` in the app shell with `WebMcpProvider`. The shell (`src/js/containers/App/index.js`) already renders inside `RouterDataProvider`, and pages render through its `<Outlet />`; Catalyst renders `App` with no `children`.
 
-```jsx
+```jsx title="src/js/containers/App/index.js"
+import React from "react"
+import { Outlet } from "react-router"
 import { WebMcpProvider } from "catalyst-core/webmcp"
 import { installShim } from "catalyst-core/webmcp/shim"
-import routes from "./routes"
+import routes from "../../routes/index.js"
 
-installShim()
+if (typeof document !== "undefined") installShim()
 
-export const App = ({ children }) => (
+const App = () => (
     <WebMcpProvider routes={routes} filterNavigable={(route) => !route.path.startsWith("/docs/")}>
-        {children}
+        <Outlet />
     </WebMcpProvider>
 )
+
+App.serverSideFunction = () => new Promise((resolve) => resolve())
+
+export default App
 ```
 
-`routes` is your own route table. `filterNavigable` is optional and keeps large generated page sets out of the built-in `navigate` tool's enum.
+`routes` is your own route table from `src/js/routes/index.js`. `filterNavigable` is optional and keeps large generated page sets out of the built-in `navigate` tool's enum.
 
-The provider registers three built-in tools for you: `navigate`, `get_current_route` and `get_page_info` (built from the page's `setMetaData`).
+`catalyst build` and `catalyst start` warn when this setup is incomplete: PREFLIGHT-023 when a file calls `useTool` but nothing mounts `WebMcpProvider`, and PREFLIGHT-024 when the provider is mounted but nothing calls `installShim()`. Both are warnings; the build continues.
+
+The provider registers three built-in tools for you: `navigate`, `get_current_route` and `get_page_info`. `get_page_info` calls the page's `setMetaData`, but it currently passes an empty map instead of the route data, so `data` in the second argument is `undefined` and it reports only tags that do not depend on fetched data, such as fixed titles and fallbacks.
 
 ## Three ways to author tools
 

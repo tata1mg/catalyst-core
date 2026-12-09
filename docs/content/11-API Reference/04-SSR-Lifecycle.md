@@ -23,7 +23,7 @@ The hooks are listed in the order Catalyst calls them.
 | `onRouteMatch` | On each page request, after the URL is matched to your routes | `{ req, res, matches, store }` |
 | `onAppServerSideSuccess` | After `App.serverSideFunction` resolves | `{ req, res, store }` |
 | `onAppServerSideError` | After `App.serverSideFunction` throws | `{ req, res, store, error }` |
-| `onFetcherSuccess` | After the matched route's `serverFetcher` resolves | `{ req, res, store }` |
+| `onFetcherSuccess` | After the matched routes' `serverFetcher`s have run and the page's own route did not fail | `{ req, res, store }` |
 | `onFetcherError` | When loading the route's data or preparing the page (metadata, assets) fails | `{ req, res, store, error }` |
 | `onRenderError` | When React fails to render the page on the server | `{ req, res, store, error }` |
 | `onRequestError` | When anything else in the request throws | `{ req, res, error }` |
@@ -69,7 +69,9 @@ If a request hook sends a response, for example with `res.redirect()` or `res.st
 
 `onServerError` is also read from `server/index.js`. When the HTTP server emits an `error` while binding (for example, the port is already in use), Catalyst prints a diagnostic, calls `onServerError` with no arguments, and then exits with code 1. Use it for last-moment cleanup or alerting; it cannot keep the server running.
 
-`onFetcherError` runs when loading the route's data or preparing the page (its metadata and assets) fails during SSR. The page still renders, with the error's `status_code` when the fetcher returned one, and 404 otherwise. When `App.serverSideFunction` throws, the page also still renders, using the error's `status_code` if it has one.
+`onFetcherError` runs when loading the route's data or preparing the page (its metadata and assets) fails during SSR. The page still renders, with the error's `status_code` when the fetcher returned one, and 404 otherwise. This covers the `serverFetcher` of the route that renders the requested URL, with or without a query string; an error thrown by a parent layout's fetcher is only available to that layout as route data. When `App.serverSideFunction` throws, the page also still renders, using the error's `status_code` if it has one.
+
+`App.serverSideFunction` must exist on the default export of `src/js/containers/App/index.js`. Catalyst calls it on every request without checking for it, so when it is missing the call throws: `onAppServerSideError` runs, no `serverFetcher` runs, and the page renders without route data.
 
 When a hook itself throws, Catalyst logs it and carries on. A failing `preServerInit` is reported as `PROCESS-001`, and a failing request hook as `PROCESS-002`.
 
@@ -79,7 +81,7 @@ Catalyst uses React streaming SSR for the HTML response:
 
 1. The Node server receives the request.
 2. Catalyst matches the URL to your routes and calls `onRouteMatch`.
-3. `App.serverSideFunction` runs, then the matched route's `serverFetcher`. Promises passed to `runInParallel` keep running alongside the fetcher (see below).
+3. `App.serverSideFunction` runs, then the `serverFetcher` of every matched route, parent layouts included. Promises passed to `runInParallel` keep running alongside the fetchers (see below).
 4. React renders the document and route tree on the server.
 5. HTML is streamed to the browser.
 6. The client hydrates the tree and takes over navigation.

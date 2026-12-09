@@ -107,14 +107,12 @@ export const serverDataFetcher = async (
     if (matchedRoutes) {
         const searchParams = req.query
         const params = matchedRoutes[matchedRoutes.length - 1].params
-        let searchParamsString = ""
-        if (searchParams) {
-            for (const key in searchParams) {
-                searchParamsString += `${key}=${searchParams[key]}&`
-            }
-            searchParamsString = searchParamsString.slice(0, -1)
-            searchParamsString = searchParamsString ? `?${searchParamsString}` : searchParamsString
-        }
+        // Key on the raw query string, as the browser does with location.search.
+        // Rebuilding it from the decoded req.query gave a different key for
+        // encoded values ("%20", "+") and repeated params.
+        const queryStart = url.indexOf("?")
+        const searchParamsString =
+            queryStart === -1 || queryStart === url.length - 1 ? "" : url.slice(queryStart)
         await Promise.allSettled(
             matchedRoutes.map(async (match) => {
                 const res = await fetchRouteData(
@@ -194,7 +192,7 @@ const getMatchedRoutes = ({ matches, outlet }: any): any[] => {
  * @param searchParamsString Query params string
  * @returns routerKey
  */
-const generateRouteKey = (match: RouteMatch, searchParamsString = ""): string => {
+export const generateRouteKey = (match: RouteMatch, searchParamsString = ""): string => {
     const { pathname, route } = match
     // The key ends up JSON-serialized into an inline SSR <script> (fetcherData),
     // so strip markup from the request-controlled pathname and query string.
@@ -235,6 +233,8 @@ export const RouterDataProvider = ({
     const [searchParams] = useSearchParams()
 
     const isHydrated = useRef(false)
+    // URL of the first fetch-effect pass (the hydration pass).
+    const firstPassUrl = useRef<string | null>(null)
     const routeContext = useContext(UNSAFE_RouteContext)
     const matchedRoutes = useMemo(() => getMatchedRoutes(routeContext), [routeContext])
 
@@ -267,9 +267,12 @@ export const RouterDataProvider = ({
         (wait: any = 0) => {
             // TODO :: Need to think this use case
             // eslint-disable-next-line no-unused-vars
-            const timeout = setTimeout(() => {
-                setRouteData((prevData) => ({ ...prevData, [routeKey]: { ...INITIAL_DATA_STATE } }))
-            }, [wait] as any)
+            const timeout = setTimeout(
+                () => {
+                    setRouteData((prevData) => ({ ...prevData, [routeKey]: { ...INITIAL_DATA_STATE } }))
+                },
+                [wait] as any
+            )
         }
 
     const [routeData, setRouteData] = useState<RoutesData>(initialState)
@@ -292,6 +295,11 @@ export const RouterDataProvider = ({
     }
 
     useEffect(() => {
+        // The first pass keeps the server data. Hydration ends with the first pass for another
+        // URL; a second pass for the same URL is React StrictMode replaying the mount in development.
+        const url = `${location.pathname}${location.search}`
+        if (firstPassUrl.current === null) firstPassUrl.current = url
+        else if (firstPassUrl.current !== url) isHydrated.current = true
         matchedRoutes.forEach(async (match: RouteMatch) => {
             const route = match.route
             const routeKey = generateRouteKey(match, location.search)
@@ -306,10 +314,12 @@ export const RouterDataProvider = ({
             )
             setRouteData((prevData) => ({ ...prevData, [routeKey]: { ...routerDataRes } }))
         })
-    }, [match.pathname, match.params])
+    }, [match.pathname, match.params, location.search])
 
     return (
-        <OneMgRouterContext.Provider value={{ matchedRoutes, refetchData, clear, location, params, navigate }}>
+        <OneMgRouterContext.Provider
+            value={{ matchedRoutes, refetchData, clear, location, params, navigate }}
+        >
             <RouterContext.Provider value={{ ...routeData, refetch: refetchData } as any}>
                 {children}
             </RouterContext.Provider>
@@ -341,7 +351,15 @@ export const useCurrentRouteData = (): RouteData => {
         }
     }, [])
 
-    if (!currentPageData) return { ...INITIAL_DATA_STATE }
+    // No entry for this key yet: refetch still loads it.
+    if (!currentPageData) {
+        if (!refetchData || !clear) return { ...INITIAL_DATA_STATE }
+        return {
+            ...INITIAL_DATA_STATE,
+            refetch: refetchData(currentPageMatch.route, routeKey),
+            clear: clear(routeKey),
+        }
+    }
 
     if (currentPageData) {
         delete currentPageData.fetcherNotAvailable

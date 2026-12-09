@@ -112,7 +112,7 @@ For universal apps, lock down outbound navigation and request targets with `WEBV
       "enabled": true,
       "allowedUrls": [
         "http://localhost:*",
-        "*.yourdomain.com*",
+        "https://www.yourdomain.com/*",
         "https://api.yourdomain.com/*"
       ]
     }
@@ -123,6 +123,9 @@ For universal apps, lock down outbound navigation and request targets with `WEBV
 Important behavior:
 
 - if `enabled` is `true` and `allowedUrls` is empty, all URLs are blocked
+- list the app's own `url` (the address the WebView loads); a debug build adds the dev server for you, a release build does not
+- `x*` matches URLs that start with `x`, `*x` matches URLs that end with `x`, and a pattern with no `*` (or with `*` at both ends) matches any URL that contains it. A `*` in the middle is taken literally. Query strings and fragments are ignored and case does not matter
+- prefer full `https://host/*` prefixes; a contains pattern such as `*.yourdomain.com*` also matches a URL like `https://other.example/.yourdomain.com` on another host
 - if you rely on localhost server transport, include `http://localhost:*`
 - whitelist only the domains the app genuinely needs
 

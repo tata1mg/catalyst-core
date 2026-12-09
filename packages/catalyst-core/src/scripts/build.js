@@ -7,7 +7,7 @@ import { readFileSync, readdirSync, existsSync, rmSync } from "fs"
 import { gzipSync } from "zlib"
 import { createRequire } from "module"
 import { getDocUrl, ERROR_CODES } from "../errors/index.js"
-import { runStaticPreflightOrExit, writeBuildInfo } from "./preflight.js"
+import { runStaticPreflightOrExit, reportSetupChecks, writeBuildInfo } from "./preflight.js"
 
 // Fail fast on a misconfigured app (missing/invalid config.json, package.json,
 // or moduleAliases) with a coded, doc-linked error — must run before the raw
@@ -405,6 +405,10 @@ async function build() {
     console.log(
         `${GUTTER}  ${t.dim("Run ")}${t.accent("catalyst serve")}${t.dim(" to start the production server")}\n`
     )
+
+    // Setup that leaves a feature silently doing nothing. Printed last, so it
+    // is still there when only the end of the output is read (`| tail`).
+    reportSetupChecks(process.env.PWD)
 }
 
 build().catch((err) => {

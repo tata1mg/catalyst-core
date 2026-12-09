@@ -24,7 +24,22 @@ These commands apply to Catalyst `0.3.x` and `1.x`:
 | `catalyst serve:inspect` | Serve the production build with the Node inspector attached |
 | `catalyst plugins` | Turn native plugins on or off |
 
-Run `catalyst --help` for the full list, or `catalyst --version` to print the installed version. A mistyped command suggests the closest match.
+Run `catalyst --help` for the full list, or `catalyst --version` to print the installed version. A mistyped command suggests the closest match. Catalyst needs Node 22.12 or later.
+
+`catalyst build` and `catalyst start` also check the app before they run. Problems that would break the app, such as a missing config key or module alias, stop the command with a `PREFLIGHT-*` error. Others only print a warning, for example PREFLIGHT-023 when a page uses `useTool` but the app has no `WebMcpProvider`.
+
+## create-catalyst-app
+
+`npx create-catalyst-app@latest [folderName]` asks for the project name, a description, JavaScript or TypeScript, Tailwind CSS, state management (None, Redux or Redux Toolkit), and whether to set up the MCP server. It accepts these options and subcommands:
+
+| Option or subcommand | Effect |
+|----------------------|--------|
+| `-y`, `--yes` | Skip the prompts: JavaScript, no Tailwind, no state management unless `-s` gives one, MCP server on. The folder name defaults to `my-app` |
+| `-s`, `--state-management <rtk\|redux\|none>` | Pick the state management template and skip its prompt. Without it the prompt asks, or `-y` picks `none`. Any other value stops with CCA-004 |
+| `catalyst-mcp` | Run from an existing app's root to set up the [Catalyst MCP server](/content/mcp-integration). It also adds `AGENTS.md` and `CLAUDE.md`, appending the Catalyst section to an existing `AGENTS.md` |
+| `new-route` | Run from an app's root to add a page in `src/js/containers/<Name>/` and a route for it. It asks for the app's state management, the route path, and the component name |
+
+`new-route` registers the page in `src/js/routes/index.js` as `split(() => import("@containers/<Name>/<Name>"))`, and imports `split` from `catalyst-core` if the file does not already. Fetchers run only for routes loaded with `split()`, so a `serverFetcher` or `clientFetcher` you add to the page runs without further changes. In a Redux or RTK app it also writes the page's `reducer.js` (and `actions.js` for Redux) and adds the reducer to `src/js/store/index.js`.
 
 ## Terminal Output
 
@@ -79,7 +94,7 @@ production-style run.
 | `catalyst setupEmulator:android` | Install the Android toolchain and an emulator, then start it. Changes nothing in the app |
 | `catalyst setupEmulator:ios` | Finish Xcode setup and install a simulator runtime and a simulator. Changes nothing in the app |
 
-Apps created before 1.2.0 have `buildApp:android` and `buildApp:ios` scripts instead; they run the same commands. For a release there, run `npm run buildApp:android -- --release` or `npm run buildApp:ios -- --release`.
+Apps created before 1.2.0 have `buildApp:android` and `buildApp:ios` scripts instead; they run the same commands. `catalyst buildApp` and `catalyst setupEmulator` without a platform run the iOS command and then the Android one, and stop at the first failure. For a release there, run `npm run buildApp:android -- --release` or `npm run buildApp:ios -- --release`.
 
 | Option | Effect |
 |--------|--------|
@@ -114,7 +129,7 @@ Before it starts the server, `catalyst serve` checks the build:
 - If `PUBLIC_STATIC_ASSET_URL`, `PUBLIC_STATIC_ASSET_PATH` or a `CLIENT_ENV_VARIABLES` value in `config/config.json` changed since the build, it refuses to serve with [PREFLIGHT-022](/errors/PREFLIGHT/PREFLIGHT-022) and lists each changed value. These values are inlined into the bundles at build time, so the old build would use the old values. Run `catalyst build` again, then `catalyst serve`.
 - If the port is already taken, it names the process that holds it instead of failing inside server startup.
 
-In `0.3.x`, `catalyst build` emits separate Vite client and SSR outputs and generates the offline
+From `0.3.x`, `catalyst build` emits separate Vite client and SSR outputs and generates the offline
 manifest. Service workers and route offline snapshots are not enabled by `catalyst start`.
 
 ## Related Docs

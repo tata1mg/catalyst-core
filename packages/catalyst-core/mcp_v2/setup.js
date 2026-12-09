@@ -9,13 +9,15 @@
  * 3. Seed framework_knowledge from knowledge-base.json (static rows)
  * 4. Seed known_errors from knowledge-base.json known_errors section
  * 5. Build FTS index over static rows
- * 6. Sync knowledge-base.json from tata1mg/catalyst-core@main (best-effort; warns but does not fail)
+ *
+ * It does not pull knowledge-base.json from GitHub: the file shipped with the
+ * installed catalyst-core describes that version. The sync_knowledge_base
+ * tool still fetches main's copy on request.
  */
 
 const fs = require("fs")
 const path = require("path")
-const Database = require("better-sqlite3")
-const sync = require("./tools/sync")
+const { openDatabase } = require("./lib/db")
 const knowledge = require("./tools/knowledge")
 const { seedKnowledgeBase } = require("./lib/seed")
 const { findCatalystRoot } = require("./lib/helpers")
@@ -25,11 +27,15 @@ const DB_PATH = path.join(MCP_DIR, "context.db")
 const SCHEMA_PATH = path.join(MCP_DIR, "schema.sql")
 const KB_PATH = path.join(MCP_DIR, "knowledge-base.json")
 
+// mcp.js requires this file to set up a missing DB; stdout is its JSON-RPC
+// channel then, so progress goes to stderr.
+const log = require.main === module ? console.log : console.error
+
 // ── 2. DB init ────────────────────────────────────────────────────────────────
 
 function initDb() {
     const schema = fs.readFileSync(SCHEMA_PATH, "utf8")
-    const db = new Database(DB_PATH)
+    const db = openDatabase(DB_PATH)
     db.exec(schema)
     return db
 }
@@ -38,17 +44,17 @@ function initDb() {
 
 function seedFromLocalKb(db, projectInfo) {
     const { knowledgeCount, errorCount } = seedKnowledgeBase(db, KB_PATH, projectInfo)
-    console.log(`  ✓ Seeded ${knowledgeCount} knowledge entries`)
-    console.log(`  ✓ Seeded ${errorCount} known_errors entries`)
-    console.log(
+    log(`  ✓ Seeded ${knowledgeCount} knowledge entries`)
+    log(`  ✓ Seeded ${errorCount} known_errors entries`)
+    log(
         `  ✓ Project context stored (${projectInfo.pkg.name}, ${projectInfo.catalystPackageName}@${projectInfo.version})`
     )
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 
-async function main() {
-    console.log("Catalyst MCP v2 — Setup\n")
+function main() {
+    log("Catalyst MCP v2 — Setup\n")
 
     // 1. Validate catalyst project
     const projectInfo = findCatalystRoot()
@@ -57,16 +63,16 @@ async function main() {
         console.error("  Run setup from inside your catalyst project.")
         process.exit(1)
     }
-    console.log(`✓ Catalyst project: ${projectInfo.pkg.name || projectInfo.dir}`)
-    console.log(`  ${projectInfo.catalystPackageName}@${projectInfo.version}`)
+    log(`✓ Catalyst project: ${projectInfo.pkg.name || projectInfo.dir}`)
+    log(`  ${projectInfo.catalystPackageName}@${projectInfo.version}`)
 
     // 2. Init DB
-    console.log("\nInitializing context.db...")
+    log("\nInitializing context.db...")
     const db = initDb()
-    console.log(`  ✓ DB created at ${DB_PATH}`)
+    log(`  ✓ DB created at ${DB_PATH}`)
 
     // 3 & 4. Seed static knowledge
-    console.log("\nSeeding knowledge-base.json...")
+    log("\nSeeding knowledge-base.json...")
     seedFromLocalKb(db, projectInfo)
 
     // 5. Build FTS index from the just-seeded static rows.
@@ -74,25 +80,8 @@ async function main() {
     db.exec(`DROP TABLE IF EXISTS fk_fts`)
     knowledge.init(db)
 
-    // 6. Initial sync — pulls knowledge-base.json from tata1mg/catalyst-core@main.
-    //    Failures are warnings, not setup-blockers (network may be unavailable at install time).
-    console.log("\nSyncing knowledge-base.json from tata1mg/catalyst-core@main...")
-    sync.init(db)
-    try {
-        const result = await sync.handle_sync_knowledge_base({})
-        if (result.error) {
-            console.warn(`  ⚠ ${result.error}`)
-            console.warn("    Run sync_knowledge_base later via your MCP client to retry.")
-        } else {
-            console.log(`  ✓ ${result.message}`)
-        }
-    } catch (e) {
-        console.warn(`  ⚠ Sync threw: ${e.message}`)
-        console.warn("    Run sync_knowledge_base later via your MCP client to retry.")
-    }
-
     db.close()
-    console.log("\n✓ Setup complete. MCP is ready.\n")
+    log("\n✓ Setup complete. MCP is ready.\n")
     const mcpConfig = JSON.stringify(
         {
             "catalyst-mcp": {
@@ -105,11 +94,17 @@ async function main() {
         null,
         2
     )
-    console.log("Add to your MCP config (Claude, Cursor, Windsurf, or any MCP-compatible client):")
-    console.log(mcpConfig)
+    log("Add to your MCP config (Claude, Cursor, Windsurf, or any MCP-compatible client):")
+    log(mcpConfig)
 }
 
-main().catch((e) => {
-    console.error("Setup failed:", e.message)
-    process.exit(1)
-})
+if (require.main === module) {
+    try {
+        main()
+    } catch (e) {
+        console.error("Setup failed:", e.message)
+        process.exit(1)
+    }
+} else {
+    main() // mcp.js reports a failure
+}

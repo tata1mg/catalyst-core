@@ -16,7 +16,7 @@ Catalyst declares as a peer dependency; `catalyst-core` itself exports `RouterDa
 
 Routes are defined in `src/js/routes/index.js`. Catalyst builds on [React Router v7](https://reactrouter.com) for routing.
 
-> **Important:** Wrap each route component with `split()` and pass it as `component` (not `element`). Catalyst runs `serverFetcher`, `clientFetcher` and reads `setMetaData` only for components created with `split()`. A plain `element: <Home />` renders, but its fetchers and metadata are ignored. `preparedRoutes` in `src/js/routes/utils.js` turns `component` into an `element` for React Router.
+> **Important:** Wrap each route component with `split()` and pass it as `component` (not `element`). Catalyst runs `serverFetcher` and `clientFetcher` only for components created with `split()`; a page imported directly renders, but its fetchers never run. `preparedRoutes` in `src/js/routes/utils.js` turns `component` into an `element` for React Router, so a route with only `element` and no `component` fails to render.
 
 > **Note:** Do not prefix child routes with a slash. Use `"settings"` not `"/settings"`.
 
@@ -104,6 +104,22 @@ const routes = [
   },
 ];
 ```
+
+---
+
+## Other Route Keys
+
+Besides `path`, `component` and `children`, Catalyst and React Router read these keys on a route:
+
+| Key | Effect |
+|-----|--------|
+| `end` | Match the path exactly |
+| `index` | Mark an index route |
+| `offline` | Snapshot the route's SSR HTML for offline use. See [Route Offline Snapshots](/content/Core%20Concepts/route-offline-snapshots) |
+| `disableCaching` | Run `clientFetcher` again on every visit instead of reusing stored data. See [Data Fetching](/content/data-fetching) |
+| `tool` | Declare a WebMCP tool for the route. See [WebMCP](/content/webmcp) |
+
+A top-level `{ path: "*", component: NotFound }` route makes the server answer with status 404. A `*` route nested under another route renders the same way but answers 200.
 
 ---
 
