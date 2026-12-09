@@ -2,8 +2,15 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
 import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from "fs"
 import { tmpdir } from "os"
 import path from "path"
-import { runStaticPreflight, writeBuildInfo, checkBuildMatchesConfig } from "../../src/scripts/preflight.js"
+import {
+    runStaticPreflight,
+    runStaticPreflightOrExit,
+    renderRegistryError,
+    writeBuildInfo,
+    checkBuildMatchesConfig,
+} from "../../src/scripts/preflight.js"
 import { ERROR_CODES } from "../../src/errors/registry.js"
+import { createError } from "../../src/errors/index.js"
 
 // runStaticPreflight(appDir) reads config/config.json + package.json from a
 // real directory and returns an array of CatalystError for every failure it
@@ -86,6 +93,11 @@ describe("runStaticPreflight", () => {
 
     it("PREFLIGHT-005 when package.json is malformed JSON", () => {
         writeApp({ config: VALID_CONFIG, pkg: "{ nope" })
+        expect(codes(appDir)).toContain(ERROR_CODES.PREFLIGHT_PACKAGE_JSON_INVALID)
+    })
+
+    it("PREFLIGHT-005 when package.json parses to something that is not an object", () => {
+        writeApp({ config: VALID_CONFIG, pkg: "123" })
         expect(codes(appDir)).toContain(ERROR_CODES.PREFLIGHT_PACKAGE_JSON_INVALID)
     })
 
@@ -212,5 +224,62 @@ describe("checkBuildMatchesConfig", () => {
         buildWith(CONFIG)
         expect(checkBuildMatchesConfig(appDir, { CLIENT_ENV_VARIABLES: "not-json" })).toBeNull()
         expect(console.warn).toHaveBeenCalledWith(SKIPPED)
+    })
+})
+
+describe("renderRegistryError", () => {
+    const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "g")
+    const err = createError(ERROR_CODES.PREFLIGHT_CONFIG_MISSING, { details: "config/config.json not found" })
+
+    it("shows the diagnostic block by default", () => {
+        const out = renderRegistryError(err, "default", { scope: "preflight" }).replace(ANSI, "")
+        expect(out).toContain(err.message)
+        expect(out).toContain("config/config.json not found")
+    })
+
+    it("shows the registry box under verbose and debug", () => {
+        for (const mode of ["verbose", "debug"]) {
+            const out = renderRegistryError(err, mode).replace(ANSI, "")
+            expect(out).toContain(ERROR_CODES.PREFLIGHT_CONFIG_MISSING)
+            expect(out).toContain(err.message)
+        }
+    })
+})
+
+describe("runStaticPreflightOrExit", () => {
+    beforeEach(() => {
+        vi.spyOn(console, "error").mockImplementation(() => {})
+        vi.spyOn(process, "exit").mockImplementation((() => undefined) as never)
+    })
+    afterEach(() => {
+        vi.restoreAllMocks()
+    })
+
+    const printed = () =>
+        vi
+            .mocked(console.error)
+            .mock.calls.map((call) => String(call[0]))
+            .join("\n")
+
+    it("returns without printing or exiting when the app passes", () => {
+        writeApp({ config: VALID_CONFIG, pkg: VALID_PKG })
+        runStaticPreflightOrExit(appDir)
+        expect(console.error).not.toHaveBeenCalled()
+        expect(process.exit).not.toHaveBeenCalled()
+    })
+
+    it("prints a single failure without a count and exits 1", () => {
+        writeApp({ pkg: VALID_PKG })
+        runStaticPreflightOrExit(appDir)
+        expect(console.error).toHaveBeenCalledTimes(1)
+        expect(printed()).not.toContain("problems found")
+        expect(process.exit).toHaveBeenCalledWith(1)
+    })
+
+    it("prints every failure plus a count when there are several, then exits 1", () => {
+        writeApp({})
+        runStaticPreflightOrExit(appDir)
+        expect(printed()).toMatch(/\d+ problems found\. Fix them and re-run\./)
+        expect(process.exit).toHaveBeenCalledWith(1)
     })
 })

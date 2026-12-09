@@ -331,64 +331,68 @@ export function manifestCategorizationPlugin(options = {}) {
     return {
         name: "manifest-categorization",
 
-        // Scan source files to identify split calls, collect for async resolution in buildEnd
-        transform(code, id) {
-            if (id.includes("node_modules")) return null
-            if (!code.includes("split")) return null
+        // Scan source files to identify split calls, collect for async resolution in buildEnd.
+        // The hook filter (Vite 6.3+, Rolldown) skips the call for other modules.
+        transform: {
+            filter: { id: { exclude: /node_modules/ }, code: "split" },
+            handler(code, id) {
+                if (id.includes("node_modules")) return null
+                if (!code.includes("split")) return null
 
-            let ast
-            try {
-                ast = this.parse(code)
-            } catch {
-                return null
-            }
-
-            walk(ast, (node) => {
-                if (node.type !== "CallExpression") return
-                if (node.callee.type !== "Identifier" || node.callee.name !== "split") return
-
-                const args = node.arguments
-                if (args.length === 0) return
-
-                // First arg must be a function that returns import("...")
-                const loader = args[0]
-                let importExpr
-
-                if (loader.type === "ArrowFunctionExpression") {
-                    importExpr = loader.body
-                } else if (loader.type === "FunctionExpression") {
-                    const stmts = loader.body.body
-                    if (stmts.length !== 1 || stmts[0].type !== "ReturnStatement") return
-                    importExpr = stmts[0].argument
-                } else {
-                    return
+                let ast
+                try {
+                    ast = this.parse(code)
+                } catch {
+                    return null
                 }
 
-                if (!importExpr || importExpr.type !== "ImportExpression") return
-                if (importExpr.source.type !== "Literal" || typeof importExpr.source.value !== "string")
-                    return
+                walk(ast, (node) => {
+                    if (node.type !== "CallExpression") return
+                    if (node.callee.type !== "Identifier" || node.callee.name !== "split") return
 
-                const importPath = importExpr.source.value
+                    const args = node.arguments
+                    if (args.length === 0) return
 
-                // Extract ssr value from options object (second arg) if present
-                let ssrValue = true // default
-                if (args.length >= 2 && args[1].type === "ObjectExpression") {
-                    const ssrProp = args[1].properties.find(
-                        (p) =>
-                            p.type === "Property" &&
-                            p.key.type === "Identifier" &&
-                            p.key.name === "ssr" &&
-                            p.value.type === "Literal"
-                    )
-                    if (ssrProp) {
-                        ssrValue = ssrProp.value.value === true
+                    // First arg must be a function that returns import("...")
+                    const loader = args[0]
+                    let importExpr
+
+                    if (loader.type === "ArrowFunctionExpression") {
+                        importExpr = loader.body
+                    } else if (loader.type === "FunctionExpression") {
+                        const stmts = loader.body.body
+                        if (stmts.length !== 1 || stmts[0].type !== "ReturnStatement") return
+                        importExpr = stmts[0].argument
+                    } else {
+                        return
                     }
-                }
 
-                pendingSplitPaths.push({ importPath, importer: id, ssrValue })
-            })
+                    if (!importExpr || importExpr.type !== "ImportExpression") return
+                    if (importExpr.source.type !== "Literal" || typeof importExpr.source.value !== "string")
+                        return
 
-            return null
+                    const importPath = importExpr.source.value
+
+                    // Extract ssr value from options object (second arg) if present
+                    let ssrValue = true // default
+                    if (args.length >= 2 && args[1].type === "ObjectExpression") {
+                        const ssrProp = args[1].properties.find(
+                            (p) =>
+                                p.type === "Property" &&
+                                p.key.type === "Identifier" &&
+                                p.key.name === "ssr" &&
+                                p.value.type === "Literal"
+                        )
+                        if (ssrProp) {
+                            ssrValue = ssrProp.value.value === true
+                        }
+                    }
+
+                    pendingSplitPaths.push({ importPath, importer: id, ssrValue })
+                })
+
+                return null
+            },
         },
 
         // Resolve all split paths here — buildEnd is async-safe, unlike transform
@@ -411,8 +415,13 @@ export function manifestCategorizationPlugin(options = {}) {
             )
         },
 
-        generateBundle(options, bundle) {
-            processedManifest = processBundle(bundle)
+        // Runs after every other generateBundle hook, so it sees the imports the
+        // hoist-imports plugin adds (that plugin is enforce: "post").
+        generateBundle: {
+            order: "post",
+            handler(options, bundle) {
+                processedManifest = processBundle(bundle)
+            },
         },
 
         // Write the file after all files are written (manifest.json is available)

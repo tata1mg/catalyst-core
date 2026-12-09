@@ -1,10 +1,14 @@
-import { defineConfig, transformWithEsbuild, defaultServerConditions } from "vite"
+import { defineConfig, transformWithOxc, defaultServerConditions } from "vite"
 import react from "@vitejs/plugin-react"
 import svgr from "vite-plugin-svgr"
 import { builtinModules, createRequire } from "node:module"
 import { loadCustomViteConfig } from "./loadCustomViteConfig.js"
 import { resolveDevBase, buildDevServer } from "./resolveDevServerConfig.js"
 import { getModuleAliases } from "./moduleAliases.js"
+
+// Loads one of Vite's own dependencies (e.g. `lightningcss`) from the Vite copy
+// catalyst-core runs, so options built from it match what Vite itself uses.
+const requireFromVite = createRequire(createRequire(import.meta.url).resolve("vite/package.json"))
 
 /**
  * Treat all .scss imports as CSS modules (webpack compat).
@@ -16,27 +20,39 @@ function scssModulesPlugin() {
     return {
         name: "vite-plugin-scss-as-modules",
         enforce: "pre",
-        async resolveId(source, importer, options) {
-            if (!importer) return null
+        // Hook filters (Rolldown) skip the call for every other module; the
+        // checks inside each handler stay as the fallback.
+        resolveId: {
+            filter: { id: /\.scss$/ },
+            async handler(source, importer, options) {
+                if (!importer) return null
 
-            if (!source.endsWith(".scss") || source.includes(".module.")) return null
+                if (!source.endsWith(".scss") || source.includes(".module.")) return null
 
-            const resolved = await this.resolve(source, importer, { ...options, skipSelf: true })
-            if (!resolved || resolved.id.includes("node_modules") || resolved.id.includes("src/static/css"))
-                return null
+                const resolved = await this.resolve(source, importer, { ...options, skipSelf: true })
+                if (
+                    !resolved ||
+                    resolved.id.includes("node_modules") ||
+                    resolved.id.includes("src/static/css")
+                )
+                    return null
 
-            return resolved.id.replace(/\.scss$/, ".module.scss")
+                return resolved.id.replace(/\.scss$/, ".module.scss")
+            },
         },
-        load(id) {
-            const cleanId = id.split("?")[0]
-            if (cleanId.endsWith(".module.scss") && !fs.existsSync(cleanId)) {
-                const originalPath = cleanId.replace(/\.module\.scss$/, ".scss")
-                if (fs.existsSync(originalPath)) {
-                    this.addWatchFile(originalPath)
-                    return fs.readFileSync(originalPath, "utf-8")
+        load: {
+            filter: { id: /\.module\.scss(\?|$)/ },
+            handler(id) {
+                const cleanId = id.split("?")[0]
+                if (cleanId.endsWith(".module.scss") && !fs.existsSync(cleanId)) {
+                    const originalPath = cleanId.replace(/\.module\.scss$/, ".scss")
+                    if (fs.existsSync(originalPath)) {
+                        this.addWatchFile(originalPath)
+                        return fs.readFileSync(originalPath, "utf-8")
+                    }
                 }
-            }
-            return null
+                return null
+            },
         },
         handleHotUpdate({ file, server }) {
             if (file.endsWith(".scss") && !file.endsWith(".module.scss")) {
@@ -63,15 +79,19 @@ function jsxInJsPlugin() {
         configResolved(config) {
             isProduction = config.isProduction
         },
-        async transform(code, id) {
-            if (!id.endsWith(".js")) return null
-            if (id.includes("node_modules")) return null
-            if (!/</.test(code)) return null
-            return transformWithEsbuild(code, id, {
-                loader: "jsx",
-                jsx: "automatic",
-                jsxDev: !isProduction,
-            })
+        // Vite 8's `oxc` option cannot replace this plugin: it picks the parser
+        // from the file extension (OxcOptions omits `lang`), so JSX in .js fails.
+        transform: {
+            filter: { id: { include: /\.js$/, exclude: /node_modules/ }, code: "<" },
+            async handler(code, id) {
+                if (!id.endsWith(".js")) return null
+                if (id.includes("node_modules")) return null
+                if (!/</.test(code)) return null
+                return transformWithOxc(code, id, {
+                    lang: "jsx",
+                    jsx: { runtime: "automatic", development: !isProduction },
+                })
+            },
         },
     }
 }
@@ -83,18 +103,24 @@ function optionalTemplateStorePlugin() {
     return {
         name: "vite-plugin-optional-template-store",
         enforce: "pre",
-        resolveId(source) {
-            const storePath = path.join(process.env.src_path, "src/js/store/index.js")
-            const isTemplateStoreImport = source === templateStoreImport || path.resolve(source) === storePath
-            if (!isTemplateStoreImport) return null
-            if (fs.existsSync(storePath)) return null
+        resolveId: {
+            filter: { id: /store[\\/]index\.js$/ },
+            handler(source) {
+                const storePath = path.join(process.env.src_path, "src/js/store/index.js")
+                const isTemplateStoreImport =
+                    source === templateStoreImport || path.resolve(source) === storePath
+                if (!isTemplateStoreImport) return null
+                if (fs.existsSync(storePath)) return null
 
-            return emptyStoreModuleId
+                return emptyStoreModuleId
+            },
         },
-        load(id) {
-            if (id !== emptyStoreModuleId) return null
+        load: {
+            filter: { id: /^\0catalyst-empty-store$/ },
+            handler(id) {
+                if (id !== emptyStoreModuleId) return null
 
-            return `
+                return `
                 export default function configureStore(initialState = {}) {
                     return {
                         getState: () => initialState,
@@ -104,6 +130,7 @@ function optionalTemplateStorePlugin() {
                     }
                 }
             `
+            },
         },
     }
 }
@@ -324,7 +351,7 @@ const candidateBrowserDeps = [
     "react-google-recaptcha",
     "history",
     "lottie-web",
-    // Pre-bundle alongside React so esbuild marks react/react-router as external
+    // Pre-bundle alongside React so the dep optimizer marks react/react-router as external
     // and avoids a duplicate React instance (which causes useContext null errors)
     "@tata1mg/slowboi-react",
     "invariant",
@@ -344,7 +371,7 @@ const candidateBrowserDeps = [
     "fast-average-color",
     "react-dfp",
     "web-vitals",
-    // Referenced by manualChunks in vite.config.client.js — pre-bundle so the
+    // Referenced by the chunk groups in vite.config.client.js — pre-bundle so the
     // first navigation that pulls them in doesn't trigger a full-page reload.
     "react-loadable-visibility",
     "react-detect-offline",
@@ -443,10 +470,8 @@ export const sharedViteConfig = {
                 // "@tata1mg/slowoi-react",
                 "catalyst-core/router/ClientRouter",
             ],
-            esbuildOptions: {
-                format: "esm",
-                target: "node2022",
-                loader: {
+            rolldownOptions: {
+                moduleTypes: {
                     ".js": "jsx",
                 },
             },
@@ -468,6 +493,10 @@ export const sharedViteConfig = {
     ],
     resolve: {
         alias: alias(),
+        // Vite 8 resolves tsconfig `paths` itself, in build, dev and the
+        // offline-manifest server alike. `alias` above still wins when both
+        // map the same specifier.
+        tsconfigPaths: true,
         // Ensure only one copy of React-related packages is used (prevents
         // duplicate instances from hoisted/linked packages in monorepos).
         // NOTE: react-router deliberately excluded from dedupe. Consumer apps
@@ -501,17 +530,15 @@ export const sharedViteConfig = {
         // pre-bundled module instance as catalyst-core's main entry:
         // WebMcpProvider reads router state through a React context
         // (OneMgRouterContext, via useRouterState()) that RouterDataProvider
-        // populates. If esbuild's dep scanner pre-bundles the subpath as its
+        // populates. If the dep optimizer pre-bundles the subpath as its
         // own separate optimized chunk, that chunk gets its own
         // `createContext()` call — a second, unlinked context instance that
         // WebMcpProvider reads from empty, throwing "must be used within a
         // RouterDataProvider" even though one genuinely is an ancestor.
         // Same rationale as the existing ClientRouter exclusion below.
         exclude: ["catalyst-core/router/ClientRouter", "catalyst-core/webmcp", "catalyst-core/webmcp/shim"],
-        esbuildOptions: {
-            format: "esm",
-            target: "node2022",
-            loader: {
+        rolldownOptions: {
+            moduleTypes: {
                 ".js": "jsx",
             },
         },
@@ -523,6 +550,13 @@ export const sharedViteConfig = {
             generateScopedName: "[name]__[local]___[hash:base64:5]",
         },
         ...(postcssPlugins ? { postcss: { plugins: postcssPlugins } } : {}),
+        // Vite 8 minifies CSS with Lightning CSS, which rewrites
+        // `(max-width: 375px)` as the range form `(width <= 375px)`. Browsers
+        // without range syntax (UC, QQ, KaiOS, Opera Mini) then skip the whole
+        // rule. Lightning CSS cannot target those browsers (its browserslist
+        // mapping drops them), so no build target prevents the rewrite;
+        // `include` keeps the min-/max- form for every browser.
+        lightningcss: { include: requireFromVite("lightningcss").Features.MediaQueries },
         preprocessorOptions: {
             scss: {
                 additionalData: (content) =>
