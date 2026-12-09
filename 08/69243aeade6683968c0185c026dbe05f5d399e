@@ -1,0 +1,31 @@
+packages/create-catalyst-app/scripts/cli.cjs
+  50537c318fe0c7bb 33,360-386
+packages/create-catalyst-app/scripts/agentFiles.cjs
+  50537c318fe0c7bb 1-50
+packages/create-catalyst-app/test/agentFiles.test.ts
+  50537c318fe0c7bb 1-83
+docs/content/15-MCP.md
+  50537c318fe0c7bb 30-31
+docs/content/16-CLI.md
+  50537c318fe0c7bb 39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.7",
+  "base_commit_sha": "0869243aeade6683968c0185c026dbe05f5d399e",
+  "prompts": {
+    "50537c318fe0c7bb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e44a3342-29d6-4e57-a1eb-aa96258b42d2",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "mayan.sharma@1mg.com",
+      "messages": [],
+      "total_additions": 164,
+      "total_deletions": 1,
+      "accepted_lines": 164,
+      "overriden_lines": 0
+    }
+  }
+}
