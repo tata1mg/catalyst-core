@@ -457,7 +457,7 @@ HomePage.setMetaData = setMetaData
 export default HomePage
 ```
 
-In current versions the first argument to `setMetaData` is not the page's API response. It is the route-data map for the request, keyed by path and query. The page's own response is `data` in the second argument, `setMetaData(routeData, { data })`; see [Dynamic Metadata](/content/Best%20Practices/dynamic-metadata).
+In current versions the first argument to `setMetaData` is not the page's API response. It is the route-data map for the request, keyed by path and query. The page's own response is `data` in the second argument, `setMetaData(routeData, { data })`; see [Dynamic Metadata](/content/Best%20Practices/seo).
 
 2. The Dev build and Dev serve configurations enhance the development experience. The devBuild and devServe commands function similarly to build and serve, respectively, with the distinction that they locally serve your assets during development when they are not stored on a CDN. To be able to use devBuild and devServe, add this command to your package.json file.
 
