@@ -13,7 +13,6 @@ const workspaces = {
     core: { dir: "packages/catalyst-core", name: "catalyst-core" },
     cca: { dir: "packages/create-catalyst-app", name: "create-catalyst-app" },
     ai: { dir: "packages/catalyst-ai", name: "catalyst-ai" },
-    vite8: { dir: "packages/catalyst-core-vite8", name: "catalyst-core-vite8" },
 }
 
 const channelPatterns = {
@@ -85,13 +84,10 @@ function setVersion(workspace, version) {
     run("npm", ["pkg", "set", `version=${version}`, "--workspace", workspace.dir])
 }
 
-function selectedWorkspaces(includeAi, includeVite8) {
+function selectedWorkspaces(includeAi) {
     const selected = [workspaces.core, workspaces.cca]
     if (includeAi) {
         selected.push(workspaces.ai)
-    }
-    if (includeVite8) {
-        selected.push(workspaces.vite8)
     }
     return selected
 }
@@ -114,7 +110,7 @@ function parseArgs(argv) {
         if (!arg.startsWith("--")) {
             fail(`unexpected argument '${arg}'`)
         }
-        if (arg === "--include-ai" || arg === "--include-vite8" || arg === "--dry-run") {
+        if (arg === "--include-ai" || arg === "--dry-run") {
             args.flags.add(arg)
             continue
         }
@@ -128,14 +124,9 @@ function parseArgs(argv) {
     return args
 }
 
-/** --version (core, cca), --ai-version (ai) or --vite8-version (vite8): the X.Y.Z base, always explicit. */
+/** --version (core, cca) or --ai-version (ai): the X.Y.Z base, always explicit. */
 function requiredBase(args, workspace) {
-    const flag =
-        workspace === workspaces.ai
-            ? "--ai-version"
-            : workspace === workspaces.vite8
-              ? "--vite8-version"
-              : "--version"
+    const flag = workspace === workspaces.ai ? "--ai-version" : "--version"
     const base = args.values[flag]
     if (!base) fail(`${flag} is required (X.Y.Z)`)
     if (!channelPatterns.latest.test(base)) fail(`${flag} must be X.Y.Z (got '${base}')`)
@@ -148,13 +139,12 @@ function syncTemplates(coreVersion) {
 
 function commandVersion(args) {
     const includeAi = args.flags.has("--include-ai")
-    const includeVite8 = args.flags.has("--include-vite8")
     const branch = args.values["--branch"]
     const versions = {}
 
     if (!branch) fail("--branch is required")
 
-    for (const workspace of selectedWorkspaces(includeAi, includeVite8)) {
+    for (const workspace of selectedWorkspaces(includeAi)) {
         const current = readManifest(workspace).version
         const next = requiredBase(args, workspace)
 
@@ -179,7 +169,6 @@ function commandVersion(args) {
         core_version: versions[workspaces.core.name],
         cca_version: versions[workspaces.cca.name],
         ai_version: versions[workspaces.ai.name],
-        vite8_version: versions[workspaces.vite8.name],
     })
 }
 
@@ -395,7 +384,6 @@ function commandPublish(args) {
     }
 
     const includeAi = args.flags.has("--include-ai")
-    const includeVite8 = args.flags.has("--include-vite8")
     const dryRun = args.flags.has("--dry-run")
     const head = run("git", ["rev-parse", "HEAD"]).trim()
     const targets = []
@@ -403,12 +391,12 @@ function commandPublish(args) {
 
     appendSummary(`### Release: ${channel}${dryRun ? " (dry run)" : ""}\n\n`)
 
-    // on latest .release-meta.json decides what ships; --include-ai and --include-vite8
-    // only widen the prerelease channels
+    // on latest .release-meta.json decides what ships; --include-ai only widens the
+    // prerelease channels
     if (channel === "latest") {
         targets.push(...readReleaseMeta(head))
     } else {
-        for (const workspace of selectedWorkspaces(includeAi, includeVite8)) {
+        for (const workspace of selectedWorkspaces(includeAi)) {
             const base = requiredBase(args, workspace)
             if (versionExists(workspace.name, base)) {
                 fail(`${workspace.name}@${base} is already a published stable release, pick a new version`)

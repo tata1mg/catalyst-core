@@ -69,15 +69,23 @@ export const printBundleInformation = () => {
  * to both bundles and the manifest step. register() is the supported form and
  * is silent.
  *
- * @param {string} loaderPath - absolute path to the loader module
+ * In a Vite 8 process (CATALYST_VITE=8) it first installs the CommonJS half of
+ * the `vite` redirect, which the loader's own hooks cannot do for this thread:
+ * they see `import`, not `require`. It goes before register() so the module is
+ * not loaded through the loader itself. A default run imports nothing extra.
+ *
+ * @param {string} loaderPath - absolute path to the loader module, next to toolchain.js
  */
 export function loaderImportArg(loaderPath) {
     const url = pathToFileURL(loaderPath).href
+    const toolchainUrl = pathToFileURL(path.join(path.dirname(loaderPath), "toolchain.js")).href
     return (
         `data:text/javascript,` +
         encodeURIComponent(
             `import { register } from "node:module";` +
                 `import { pathToFileURL } from "node:url";` +
+                `if (process.env.CATALYST_VITE === "8") ` +
+                `(await import(${JSON.stringify(toolchainUrl)})).installCjsViteRedirect();` +
                 `register(${JSON.stringify(url)}, pathToFileURL("./"));`
         )
     )

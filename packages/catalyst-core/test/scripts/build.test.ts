@@ -212,28 +212,26 @@ describe("catalyst build toolchain", () => {
         expect(bundles()).toHaveLength(2)
         for (const { args, env } of bundles()) {
             expect(args).not.toContain("--configLoader")
-            // Blank, not absent: it overrides a CATALYST_VITE exported in the shell.
-            expect(env.CATALYST_VITE).toBe("")
+            // Absent, as in a run before the opt-in existed, even when a CATALYST_VITE=8 argument asked for it.
+            expect(env.CATALYST_VITE).toBeUndefined()
             // A CATALYST_VITE key in config.json must not reach the bundles.
-            expect(filterKeys(env)).toEqual(expect.arrayContaining(["CATALYST_VITE", "CATALYST_VITE_FROM"]))
+            expect(filterKeys(env)).toEqual(expect.arrayContaining(["CATALYST_VITE"]))
         }
         expect(plain(stdout)).not.toMatch(/vite 8/)
     })
 
-    it("keeps a default build off a stale CATALYST_VITE_FROM and an overridden CATALYST_VITE from the shell", async () => {
-        // An exported CATALYST_VITE_FROM=/nonexistent used to reach the node
-        // loader and fail with "Cannot find package 'vite'".
-        vi.stubEnv("CATALYST_VITE_FROM", "/nonexistent")
+    it("keeps a build without --vite8 off a CATALYST_VITE=8 exported in the shell", async () => {
+        // The flag is the only switch. The children get a blank CATALYST_VITE, so
+        // the node loader sends none of their imports to the Vite 8 aliases.
         vi.stubEnv("CATALYST_VITE", "8")
         try {
             steps.server = { output: esbuildParseError, code: 1 }
 
-            expect(await runBuild(["CATALYST_VITE=6"])).toBe(1)
+            expect(await runBuild()).toBe(1)
             expect(bundles()).toHaveLength(2)
             for (const { args, env } of bundles()) {
                 expect(args).not.toContain("--configLoader")
-                expect(env.CATALYST_VITE).toBe("")
-                expect(env.CATALYST_VITE_FROM).not.toBe("/nonexistent")
+                expect(env.CATALYST_VITE).toBeUndefined()
             }
             expect(plain(stdout)).not.toMatch(/vite 8/)
         } finally {
@@ -241,18 +239,92 @@ describe("catalyst build toolchain", () => {
         }
     })
 
-    it("runs both bundles on the opt-in package's Vite 8 with the native config loader under --vite8", async () => {
+    it("keeps a build without --vite8 off a CATALYST_VITE=8 argument", async () => {
+        // The commands read KEY=value arguments as environment overrides; this one cannot pick the toolchain.
+        steps.server = { output: esbuildParseError, code: 1 }
+
+        expect(await runBuild(["CATALYST_VITE=8"])).toBe(1)
+        expect(bundles()).toHaveLength(2)
+        for (const { args, env } of bundles()) {
+            expect(args).not.toContain("--configLoader")
+            expect(env.CATALYST_VITE).toBeUndefined()
+        }
+        expect(plain(stdout)).not.toMatch(/vite 8/)
+    })
+
+    it("registers the module loader through NODE_OPTIONS, and nothing else, in a default build", async () => {
+        steps.server = { output: esbuildParseError, code: 1 }
+
+        expect(await runBuild()).toBe(1)
+        for (const { env } of bundles())
+            expect(env.NODE_OPTIONS).toMatch(/^--import data:text\/javascript,\S+$/)
+    })
+
+    // Every KEY=value argument replaces the environment's value. With the
+    // loader gone, a Vite 8 run would hand its plugins catalyst-core's Vite 6.
+    // The registration goes first, so a --import preload the user adds runs through it.
+    it("keeps the module loader first under --vite8 when a NODE_OPTIONS argument is given", async () => {
+        steps.server = { output: rolldownParseError, code: 1 }
+
+        expect(await runBuild(["--vite8", "NODE_OPTIONS=--no-warnings"])).toBe(1)
+        expect(bundles()).toHaveLength(2)
+        for (const { env } of bundles()) {
+            expect(env.NODE_OPTIONS).toMatch(/^--import data:text\/javascript,\S+ --no-warnings$/)
+        }
+    })
+
+    // arrayToObject stops at a second "=", and the usual value has one.
+    it("keeps the whole of a NODE_OPTIONS argument under --vite8, whatever it contains", async () => {
+        steps.server = { output: rolldownParseError, code: 1 }
+
+        expect(await runBuild(["--vite8", "NODE_OPTIONS=--max-old-space-size=4096"])).toBe(1)
+        for (const { env } of bundles()) {
+            expect(env.NODE_OPTIONS).toMatch(/^--import data:text\/javascript,\S+ --max-old-space-size=4096$/)
+        }
+    })
+
+    // Recorded, not endorsed: this is what 1.3.3 does and a default build keeps
+    // it, because only a Vite 8 run cannot do without the loader.
+    it("leaves a default build's NODE_OPTIONS argument as 1.3.3 treats it: it replaces the loader registration", async () => {
+        steps.server = { output: esbuildParseError, code: 1 }
+
+        expect(await runBuild(["NODE_OPTIONS=--no-warnings"])).toBe(1)
+        for (const { env } of bundles()) expect(env.NODE_OPTIONS).toBe("--no-warnings")
+    })
+
+    it("adds nothing after the loader registration for an empty NODE_OPTIONS argument under --vite8", async () => {
+        steps.server = { output: rolldownParseError, code: 1 }
+
+        expect(await runBuild(["--vite8", "NODE_OPTIONS="])).toBe(1)
+        for (const { env } of bundles())
+            expect(env.NODE_OPTIONS).toMatch(/^--import data:text\/javascript,\S+$/)
+    })
+
+    it("gives the last NODE_OPTIONS argument, as the other KEY=value arguments do", async () => {
+        steps.server = { output: rolldownParseError, code: 1 }
+
+        expect(
+            await runBuild(["--vite8", "NODE_OPTIONS=--no-deprecation", "NODE_OPTIONS=--no-warnings"])
+        ).toBe(1)
+        for (const { env } of bundles()) {
+            expect(env.NODE_OPTIONS).toMatch(/^--import data:text\/javascript,\S+ --no-warnings$/)
+        }
+    })
+
+    it("runs both bundles on the Vite 8 alias with the native config loader under --vite8", async () => {
         steps.server = { output: rolldownParseError, code: 1 }
 
         expect(await runBuild(["--vite8"])).toBe(1)
         expect(bundles()).toHaveLength(2)
         for (const { args, env } of bundles()) {
-            const vitePackage = path.join(path.dirname(args[0]), "..", "package.json")
-            expect(JSON.parse(readFileSync(vitePackage, "utf8")).version).toMatch(/^8\./)
+            const viteFolder = path.join(path.dirname(args[0]), "..")
+            expect(path.basename(viteFolder)).toBe("catalyst-vite8")
+            expect(JSON.parse(readFileSync(path.join(viteFolder, "package.json"), "utf8")).version).toMatch(
+                /^8\./
+            )
             expect(args.slice(-2)).toEqual(["--configLoader", "native"])
             expect(env.CATALYST_VITE).toBe("8")
-            expect(env.CATALYST_VITE_FROM).toMatch(/catalyst-core-vite8$/)
-            expect(filterKeys(env)).toEqual(expect.arrayContaining(["CATALYST_VITE", "CATALYST_VITE_FROM"]))
+            expect(filterKeys(env)).toEqual(expect.arrayContaining(["CATALYST_VITE"]))
         }
         expect(plain(stdout)).toMatch(/production, vite 8/)
     })

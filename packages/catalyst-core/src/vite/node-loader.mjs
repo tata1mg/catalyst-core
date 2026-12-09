@@ -4,6 +4,7 @@ import { readFileSync, existsSync, statSync } from "fs"
 import { createRequire } from "module"
 import { transformSync } from "esbuild"
 import { getModuleAliases } from "./moduleAliases.js"
+import { installCjsViteRedirect, viteAliasRequest } from "./toolchain.js"
 
 // The loader transforms with esbuild on both toolchains. esbuild is always
 // installed (catalyst-core's own vite@6 dependency brings it), and Oxc's
@@ -11,14 +12,26 @@ import { getModuleAliases } from "./moduleAliases.js"
 // the shim then redeclared `module`, and very deep expressions crashed the
 // process (#654, #665).
 
-// The folder the CLI pinned `vite` to for this process, if any. Every import
-// of `vite` or `@vitejs/plugin-react` resolves from there -- including the
-// ones inside shared plugins such as vite-plugin-svgr, which runs
-// `import("vite")` from its own folder -- so one Vite copy runs per process.
-const toolchainParentURL = process.env.CATALYST_VITE_FROM
-    ? pathToFileURL(join(process.env.CATALYST_VITE_FROM, "noop.js")).href
-    : null
-const TOOLCHAIN_SPECIFIER = /^(?:vite|@vitejs\/plugin-react)(?:\/|$)/
+// In a Vite 8 process (the CLI sets CATALYST_VITE=8) every import of `vite` or
+// `@vitejs/plugin-react` goes to the aliases catalyst-core installs for Vite 8
+// -- including the ones inside shared plugins such as vite-plugin-svgr, which
+// runs `import("vite")` from its own folder -- so one Vite copy runs per
+// process. The aliases are catalyst-core's own dependencies, so they resolve
+// from this file. `require` does not pass through resolve(): the same redirect
+// for it is installed by installCjsViteRedirect (toolchain.js), in the process
+// by the registration module (loaderImportArg) and on this thread by
+// initialize().
+const vite8Active = process.env.CATALYST_VITE === "8"
+
+/**
+ * Runs once on the loader's own thread, when it is registered. That thread
+ * loads each CommonJS package once to read its named exports (see
+ * generateCjsWrapper), so a plugin's `require("vite")` runs here too and must
+ * get the same Vite as in the process.
+ */
+export function initialize() {
+    installCjsViteRedirect()
+}
 
 // Cache for loaded aliases
 let aliasCache = null
@@ -160,8 +173,9 @@ function resolveBareSpecifier(specifier, parentURL) {
  * Node.js loader hook for resolving modules
  */
 export async function resolve(specifier, context, defaultResolve) {
-    if (toolchainParentURL && TOOLCHAIN_SPECIFIER.test(specifier)) {
-        return defaultResolve(specifier, { ...context, parentURL: toolchainParentURL })
+    const alias = vite8Active ? viteAliasRequest(specifier) : null
+    if (alias) {
+        return defaultResolve(alias, { ...context, parentURL: import.meta.url })
     }
     try {
         // 1. Try alias resolution first

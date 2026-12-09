@@ -85,15 +85,6 @@ test("listedPackages returns the listed packages in publish order", () => {
     assert.deepEqual(listed, ["catalyst-core@1.0.1", "create-catalyst-app@1.0.1"])
 })
 
-test("listedPackages accepts the opt-in catalyst-core-vite8 package", () => {
-    const meta = { branch: "feat/x", packages: { "catalyst-core-vite8": "1.0.0", "catalyst-core": "1.0.1" } }
-    const listed = listedPackages(meta, { ...manifests, "catalyst-core-vite8": "1.0.0" }).map(
-        ({ workspace, version }) => `${workspace.name}@${version}`
-    )
-
-    assert.deepEqual(listed, ["catalyst-core@1.0.1", "catalyst-core-vite8@1.0.0"])
-})
-
 test("listedPackages rejects an unknown package", () => {
     const meta = { packages: { "catalyst-core": "1.0.1", "left-pad": "1.0.0" } }
 

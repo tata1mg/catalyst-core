@@ -32,8 +32,7 @@ beforeEach(async () => {
     )
     vi.resetModules()
     vi.stubEnv("src_path", dir)
-    vi.stubEnv("CATALYST_VITE", "")
-    vi.stubEnv("CATALYST_VITE_FROM", "")
+    vi.stubEnv("CATALYST_VITE", undefined)
     ;({ resolve, load } = await import("../../src/vite/node-loader.mjs"))
 })
 

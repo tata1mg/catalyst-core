@@ -35,19 +35,8 @@ npm install --no-save --package-lock=false "$CORE_TARBALL"
 npm run build
 npm run test
 
-# Opt-in Vite 8: the same fixture built with --vite8 and served without the
-# flag, the way an app rolls out. Both tarballs go in one install so the first
-# stays in the tree.
-cd "$ROOT_DIR"
-npm pack --workspace packages/catalyst-core-vite8 --pack-destination "$PACK_DIR" --ignore-scripts --silent >/dev/null
-VITE8_TARBALL=$(find "$PACK_DIR" -name "catalyst-core-vite8-*.tgz" -print -quit)
-
-if [ -z "$VITE8_TARBALL" ] || [ ! -f "$VITE8_TARBALL" ]; then
-    echo "::error::npm pack did not produce a catalyst-core-vite8 tarball in $PACK_DIR" >&2
-    exit 1
-fi
-
-cd "$FIXTURE_DIR"
-npm install --no-save --package-lock=false "$CORE_TARBALL" "$VITE8_TARBALL"
+# Opt-in Vite 8: the same install, built with --vite8 and served without the
+# flag, the way an app rolls out. catalyst-core installs the Vite 8 toolchain
+# itself, as optional dependencies.
 npm run build -- --vite8
 npm run test
