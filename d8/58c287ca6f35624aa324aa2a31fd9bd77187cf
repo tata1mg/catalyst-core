@@ -1,0 +1,35 @@
+errors/AUDIT/AUDIT-001.md
+  s_4cb72d4aa3c1da::t_183cd80f831845 1-15
+packages/catalyst-core/src/doctor/audit/rules/index.js
+  s_4cb72d4aa3c1da::t_f611701e002132 2,6
+packages/catalyst-core/src/errors/registry.js
+  s_4cb72d4aa3c1da::t_f79a231a2329a9 116,843-850
+examples/error-catalog/scenarios/audit.js
+  s_4cb72d4aa3c1da::t_61e2df6066ca82 19-33
+errors/index.json
+  s_4cb72d4aa3c1da::t_db7beb6960d1b9 702-708
+packages/catalyst-core/src/doctor/audit/rules/routeFetchersUnreachable.js
+  s_4cb72d4aa3c1da::t_69a803ca8284d5 150-160
+  s_4cb72d4aa3c1da::t_3bbdc03e9d0789 1-149
+packages/catalyst-core/test/doctor/audit.test.ts
+  s_4cb72d4aa3c1da::t_6c262cd8458dbc 102-103,248,250,259-260,271,276,286
+  s_4cb72d4aa3c1da::t_e06827f625e950 243-247,249,251-258,261-267,287
+  s_4cb72d4aa3c1da::t_d81ec822f311f0 203-242
+  s_4cb72d4aa3c1da::t_dabb130fea3502 268-270,272-275,277-285,288-300
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d858c287ca6f35624aa324aa2a31fd9bd77187cf",
+  "prompts": {},
+  "sessions": {
+    "s_4cb72d4aa3c1da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b733a506-f7d4-4e26-b60f-15a6f80f303e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}

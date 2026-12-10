@@ -1,0 +1,19 @@
+"docs/content/09-Core Concepts/07-Rendering-Modes.md"
+  s_a18019a43b997b::t_700dcd7d25880e 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5b3e80b22ebe951865d3fdde007bdfef2c55de63",
+  "prompts": {},
+  "sessions": {
+    "s_a18019a43b997b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2a645ba2-415d-46bb-adff-888b33d3ae1b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}

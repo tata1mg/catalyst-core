@@ -1,0 +1,57 @@
+packages/create-catalyst-app/test/new-route/template.test.ts
+  50537c318fe0c7bb 1-46
+packages/create-catalyst-app/scripts/options.cjs
+  50537c318fe0c7bb 1-27
+packages/create-catalyst-app/test/new-route/createRoute.test.ts
+  50537c318fe0c7bb 1-92
+packages/create-catalyst-app/codemod/new-route/transformers/createRoute.js
+  50537c318fe0c7bb 18-52
+packages/create-catalyst-app/test/options.test.ts
+  50537c318fe0c7bb 1-33,35-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.7",
+  "base_commit_sha": "1ccdf25cd11049f855507aca2b860c12b463a470",
+  "prompts": {
+    "055953f1d2c51a25": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "5fa112ce-bfad-483b-8b09-3ee201b88f8f",
+        "model": "grok-4.7-medium"
+      },
+      "human_author": "mayan.sharma@1mg.com",
+      "messages": [],
+      "total_additions": 149,
+      "total_deletions": 0,
+      "accepted_lines": 149,
+      "overriden_lines": 0
+    },
+    "27878f34e2c43cf8": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "060e1725-3859-4c54-b4d7-1794bd118afa",
+        "model": "grok-4.7-medium"
+      },
+      "human_author": "mayan.sharma@1mg.com",
+      "messages": [],
+      "total_additions": 184,
+      "total_deletions": 0,
+      "accepted_lines": 184,
+      "overriden_lines": 0
+    },
+    "50537c318fe0c7bb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e44a3342-29d6-4e57-a1eb-aa96258b42d2",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "mayan.sharma@1mg.com",
+      "messages": [],
+      "total_additions": 309,
+      "total_deletions": 17,
+      "accepted_lines": 309,
+      "overriden_lines": 1
+    }
+  }
+}

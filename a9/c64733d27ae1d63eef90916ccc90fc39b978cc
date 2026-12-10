@@ -1,0 +1,31 @@
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_ae38afeaca6c8c::t_0fe485d66a2aaa 36-37
+packages/catalyst-core/test/vite/stableChunkNamesBuild.test.ts
+  s_ae38afeaca6c8c::t_0fe485d66a2aaa 1-392
+packages/catalyst-core/package.json
+  s_ae38afeaca6c8c::t_0fe485d66a2aaa 81
+packages/catalyst-core/src/vite/vite.config.client.js
+  s_ae38afeaca6c8c::t_0fe485d66a2aaa 9,27-30
+packages/catalyst-core/src/vite/stable-chunk-names-plugin.js
+  s_ae38afeaca6c8c::t_0fe485d66a2aaa 1-489
+packages/catalyst-core/test/vite/stableChunkNamesPlugin.test.ts
+  s_ae38afeaca6c8c::t_0fe485d66a2aaa 1-395
+package-lock.json
+  s_ae38afeaca6c8c::t_92bae45b8e1089 13464
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a9c64733d27ae1d63eef90916ccc90fc39b978cc",
+  "prompts": {},
+  "sessions": {
+    "s_ae38afeaca6c8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "360b2155-ef34-429e-8b75-6de296ea0cc0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,338 @@
+.github/ISSUE_TEMPLATE/documentation.yml
+  h_0113b381db1609 25
+.github/workflows/node.js.yml
+  h_0113b381db1609 76-78,139-140,143,1526-1532,1557-1563,1587-1601
+.npmrc
+  h_0113b381db1609 2
+.release-meta.json
+  h_0113b381db1609 2,4-5
+README.md
+  h_0113b381db1609 14-15,37-39,48
+docs/.gitignore
+  h_0113b381db1609 17-18
+docs/Dockerfile
+  h_0113b381db1609 12,37-40,45-48,86-93
+docs/README.md
+  h_0113b381db1609 36-41
+docs/config/config_template.json
+  h_0113b381db1609 8-9
+docs/content/01-Introduction/01-What-is-Catalyst.md
+  h_0113b381db1609 2-4,17
+docs/content/01-Introduction/02-Features.md
+  h_0113b381db1609 2-4,48,58
+docs/content/01-Introduction/03-What-is-Universal-App.md
+  h_0113b381db1609 2-4,43
+docs/content/01-Introduction/04-Getting-Started.md
+  h_0113b381db1609 2-4
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/01-Installation.md"
+  h_0113b381db1609 2-4,10,25-30
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/02-Quick-Start.md"
+  h_0113b381db1609 2-4,19,36-41,57,75,88,94,97,99-108,112-114,118-127,136,158-161,166,178-179,186,204-208,214,220-223,226-227,281,300,321,323,347,371-376
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/03-Project-Structure.md"
+  h_0113b381db1609 2-4,31
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/04-Configuration.mdx"
+  h_0113b381db1609 2-4,39-40,42,85-86,91-92,117-118,204,209,214,230
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/05-Environment-Variables.md"
+  h_0113b381db1609 2-4,35-36,38
+"docs/content/02-Guides and Tutorials/02-First Universal App/01-Introduction.md"
+  h_0113b381db1609 2-4
+"docs/content/02-Guides and Tutorials/02-First Universal App/02-Running-Universal-Apps.md"
+  h_0113b381db1609 2-4
+"docs/content/02-Guides and Tutorials/02-First Universal App/03-Configuration.mdx"
+  h_0113b381db1609 2-4,95-108,158
+"docs/content/02-Guides and Tutorials/02-First Universal App/04-Offline-Support.md"
+  h_0113b381db1609 1-6
+"docs/content/02-Guides and Tutorials/02-First Universal App/05-Cache-Management.md"
+  h_0113b381db1609 1-5
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/00-introduction.md"
+  h_0113b381db1609 2-4
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/01-installation.md"
+  h_0113b381db1609 2-4,14,38,52,59
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/02-route-with-mock-data.md"
+  h_0113b381db1609 2-4,18,20,64-67
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/03-server-fetcher.md"
+  h_0113b381db1609 2-4,24,26
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/04-navigation.md"
+  h_0113b381db1609 2-4,18,20,69-72,93,95,155,157
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/05-client-fetcher.md"
+  h_0113b381db1609 2-4,27,29,82
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/06-styling.md"
+  h_0113b381db1609 2-4,114,116,163,165
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/07-layout-setup.md"
+  h_0113b381db1609 2-4,18,20,24,27,53,55,81,83,104,106,128-133
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/08-asset-loading.md"
+  h_0113b381db1609 2-4,33-34,37
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/09-font-loading.md"
+  h_0113b381db1609 2-4,18
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/10-code-splitting.md"
+  h_0113b381db1609 2-4,18,22,24,28,32
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/11-conclusion.md"
+  h_0113b381db1609 2-4
+"docs/content/02-Guides and Tutorials/04-Android-Emulator-Setup.md"
+  h_0113b381db1609 2-4
+"docs/content/02-Guides and Tutorials/05-iOS-Emulator-Setup.md"
+  h_0113b381db1609 2-4
+"docs/content/02-Guides and Tutorials/06-Observability.md"
+  h_0113b381db1609 2-4,31-32,66,68,76,85,88-91,95,141
+"docs/content/02-Guides and Tutorials/07-Sentry.md"
+  h_0113b381db1609 2-4,33,35,37,39-40,42-52,54,58,64
+"docs/content/02-Guides and Tutorials/08-Logging.md"
+  h_0113b381db1609 2-4,33-34,53,60-61
+"docs/content/02-Guides and Tutorials/09-Adding-Express-Middlewares.md"
+  h_0113b381db1609 2-4,13
+"docs/content/02-Guides and Tutorials/10-Customising-Shell.md"
+  h_0113b381db1609 2-4,124-128
+"docs/content/02-Guides and Tutorials/11-Linting.md"
+  h_0113b381db1609 2-4
+"docs/content/02-Guides and Tutorials/12-Vite-Customization.md"
+  h_0113b381db1609 2-4,9,11,33,36-51,54,67
+"docs/content/02-Guides and Tutorials/12-Webpack-Customization.md"
+  h_0113b381db1609 2-4,12
+"docs/content/02-Guides and Tutorials/13-React-Compiler.md"
+  h_0113b381db1609 2-4,12-13
+"docs/content/02-Guides and Tutorials/14-Module-Aliases.md"
+  h_0113b381db1609 2-4,14-15,18,20-26,34,42-43
+docs/content/03-Routing/01-Defining-Routes.md
+  h_0113b381db1609 2-3,7,12,19-20,28-32,37-38,42,46,58-62,67,71,75,91,95,99,103,112,114-115,123,126-127
+docs/content/03-Routing/02-Navigation.md
+  h_0113b381db1609 2-3,7,12,82,101,104,108
+docs/content/03-Routing/03-Router-Data-Provider.md
+  h_0113b381db1609 2-3,7,12-13,27-28,34,46,50-51,65,77,81-82
+docs/content/04-Data-Fetching.md
+  h_0113b381db1609 2-3,6,11,25,54-66,76,80-85,178,180-182,186,188
+docs/content/05-Styling.md
+  h_0113b381db1609 2-3,6,27-30,38,44,60,63,106,108,136-150
+docs/content/06-Fonts.md
+  h_0113b381db1609 2-3,6,17,19,22-26,31,33-35,38-48,50-52,56,58
+"docs/content/07-Lazy Loading/01-Code-Splitting.md"
+  h_0113b381db1609 2-3,6,11,18,20,25,37,41,47,49-51,53-62,71,77
+"docs/content/07-Lazy Loading/02-Suspense.md"
+  h_0113b381db1609 2-3,6,9,16,93,105,165,167
+docs/content/08-Deployment/01-Deployment.md
+  h_0113b381db1609 2-3,6,21,26,32,48,72
+docs/content/08-Deployment/02-Universal-App-Deployment.md
+  h_0113b381db1609 2,5
+docs/content/08-Deployment/03-iOS-Production-Release.md
+  h_0113b381db1609 2-3,6,27,157
+docs/content/08-Deployment/04-Releasing-a-Full-App.md
+  h_0113b381db1609 2-3,6
+"docs/content/09-Core Concepts/01-App-Shell.md"
+  h_0113b381db1609 2-4
+"docs/content/09-Core Concepts/02-State-Management.md"
+  h_0113b381db1609 2-4
+"docs/content/09-Core Concepts/03-Lifecycle.md"
+  h_0113b381db1609 2-4
+"docs/content/09-Core Concepts/04-Asset-Caching-in-Catalyst.md"
+  h_0113b381db1609 2-4,15,17
+"docs/content/09-Core Concepts/05-Route-Offline-Snapshots.md"
+  h_0113b381db1609 2-4,54,59-61,159-160,163,185
+"docs/content/09-Core Concepts/06-Performance-Profiling.md"
+  h_0113b381db1609 2-4
+"docs/content/11-API Reference/00-Overview.md"
+  h_0113b381db1609 2-4
+"docs/content/11-API Reference/01-Hooks.md"
+  h_0113b381db1609 2-4,643-644
+"docs/content/11-API Reference/02-Configuration.mdx"
+  h_0113b381db1609 2-4,107,176-183
+"docs/content/11-API Reference/03-File-Conventions.md"
+  h_0113b381db1609 2-4,78-82,87-88,92,104-106,108-110,150
+"docs/content/11-API Reference/04-SSR-Lifecycle.md"
+  h_0113b381db1609 2-4,22,70
+docs/content/12-Migration/01-NextJS-to-Catalyst.md
+  h_0113b381db1609 1-6
+docs/content/12-Migration/02-Version-Upgrades.md
+  h_0113b381db1609 2-4,11-54,67,84
+docs/content/12-Migration/03-React-App-to-Catalyst.md
+  h_0113b381db1609 2-4
+"docs/content/14-Best Practices/01-Dynamic-Metadata.md"
+  h_0113b381db1609 2-4,18-19,25-32,34,38,46-56
+"docs/content/14-Best Practices/04-CSRF.md"
+  h_0113b381db1609 2-4,46,60-64
+"docs/content/14-Best Practices/05-Assets.md"
+  h_0113b381db1609 2-4,34-40,49,51-52,59-60,65
+"docs/content/14-Best Practices/06-Data-Fetching.md"
+  h_0113b381db1609 2-4
+"docs/content/14-Best Practices/07-Universal-App.md"
+  h_0113b381db1609 2-4
+"docs/content/14-Best Practices/08-Android-Build-Optimization.md"
+  h_0113b381db1609 2-4
+docs/content/15-MCP.md
+  h_0113b381db1609 2-4,23,26-30,34,40,53,64,89,104
+docs/content/16-CLI.md
+  h_0113b381db1609 2-4
+docs/content/17-FAQs.md
+  h_0113b381db1609 2-4,72-73
+docs/content/18-Contribute.md
+  h_0113b381db1609 2-4
+docs/content/19-Community.mdx
+  h_0113b381db1609 2-4,13-14,17-18,31-37
+docs/content/20-WebMCP.md
+  h_0113b381db1609 2-4,79,84
+docs/package-lock.json
+  h_0113b381db1609 12,2535-2537,2542,2917-2919,7554-7556,7567,7572-7574
+docs/package.json
+  h_0113b381db1609 8,28
+docs/release-pages.json
+  h_0113b381db1609 2-28
+docs/release-stories/1.3.2.mdx
+  h_0113b381db1609 1-108
+docs/scripts/check-docs-vs-code.test.mjs
+  h_0113b381db1609 1-177
+docs/scripts/check-page-metadata.test.mjs
+  h_0113b381db1609 1-81
+docs/scripts/check-sitemap.test.mjs
+  h_0113b381db1609 1-87
+docs/scripts/generate-docs-manifest.mjs
+  h_0113b381db1609 36,300,304,363-373,376-381,384,388,558-593,601-605,637-639,648-676,688-704,706-707
+docs/scripts/smoke-seo.mjs
+  h_0113b381db1609 1-97
+docs/server/document.js
+  h_0113b381db1609 65
+docs/server/legacyRedirects.js
+  h_0113b381db1609 1-63
+docs/server/legacyRedirects.test.js
+  h_0113b381db1609 1-83
+docs/server/sectionSlug.mjs
+  h_0113b381db1609 1-8
+docs/server/server.js
+  h_0113b381db1609 1,3,6-9,13-62,83-86,93-98,106-111,146-167,169-171
+docs/server/sitemaps.js
+  h_0113b381db1609 1-145
+docs/server/sitemaps.test.js
+  h_0113b381db1609 1-148
+docs/src/js/components/DocumentBootstrap.js
+  h_0113b381db1609 52-57
+docs/src/js/components/docs/DocPage.js
+  h_0113b381db1609 153
+docs/src/js/components/docs/ErrorPage.js
+  h_0113b381db1609 7,39,45-49,91,94,96,145-149,154-161,164-187,193-199,201-206
+docs/src/js/components/docs/site/VideoLinkGrid.js
+  h_0113b381db1609 22,38-45
+docs/src/js/containers/Landing/Landing.js
+  h_0113b381db1609 274-278,281-283,285-288,368-382
+docs/src/js/containers/Landing/Landing.scss
+  h_0113b381db1609 638-640,644-649,754
+docs/src/js/data/errorsCatalog.js
+  h_0113b381db1609 13-23,26-27,33-34,36-37,39-40,46-51,53,89-134
+docs/src/js/data/errorsCatalog.test.js
+  h_0113b381db1609 1-111
+docs/src/js/data/errorsRoute.js
+  h_0113b381db1609 1-100
+docs/src/js/data/errorsRoute.test.js
+  h_0113b381db1609 1-97
+docs/src/js/routes/index.js
+  h_0113b381db1609 93
+errors/IOS/IOS-016.md
+  h_0113b381db1609 1-15
+errors/IOS/IOS-017.md
+  h_0113b381db1609 1-15
+errors/index.json
+  h_0113b381db1609 268-281,744
+examples/error-catalog/README.md
+  h_0113b381db1609 105-106
+examples/error-catalog/scenarios/build-native.js
+  h_0113b381db1609 138,215-239
+examples/error-catalog/scenarios/index.js
+  h_0113b381db1609 111-114
+package-lock.json
+  h_0113b381db1609 12356-12358,12361,13537,14577,14585,14599
+packages/catalyst-core/.npmignore
+  h_0113b381db1609 35-45
+packages/catalyst-core/README.md
+  h_0113b381db1609 17
+packages/catalyst-core/changelog.md
+  h_0113b381db1609 8-29
+packages/catalyst-core/context.md
+  h_0113b381db1609 4,128,132-133,345-353,359,467-468,493-494
+packages/catalyst-core/mcp_v2/conversion-tasks.json
+  h_0113b381db1609 244-245,248,268-269,275
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  h_0113b381db1609 157,487,663,940,1775,1789,1795,1879-1943,1946-1947,1951,1956,1969-1973
+packages/catalyst-core/mcp_v2/lib/helpers.js
+  h_0113b381db1609 307-334,337
+packages/catalyst-core/mcp_v2/test/app-icon.test.ts
+  h_0113b381db1609 67-71,160-231
+packages/catalyst-core/mcp_v2/tools/build.js
+  h_0113b381db1609 193,423
+packages/catalyst-core/mcp_v2/tools/config.js
+  h_0113b381db1609 15-17,530-564
+packages/catalyst-core/mcp_v2/tools/conversion.js
+  h_0113b381db1609 43-44,602-606,611
+packages/catalyst-core/package.json
+  h_0113b381db1609 3
+packages/catalyst-core/src/errors/registry.js
+  h_0113b381db1609 44-45,379-393
+packages/catalyst-core/src/native/androidProject/app/src/main/AndroidManifest.xml
+  h_0113b381db1609 7-9,16
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/CustomWebview.kt
+  h_0113b381db1609 5-6,33,54-61,106,362-363,366-367,369-371,373-398,401-403,405-406,1359,1363,1366-1387,1389-1396,1403-1416,1420-1423
+packages/catalyst-core/src/native/buildIos/assets.js
+  h_0113b381db1609 594-595,667,669-671
+packages/catalyst-core/src/native/buildIos/config.js
+  h_0113b381db1609 91,398-399,424,445
+packages/catalyst-core/src/native/buildIos/deviceFamily.js
+  h_0113b381db1609 1-80
+packages/catalyst-core/src/native/buildIos/index.js
+  h_0113b381db1609 40,127-128,130-132,370
+packages/catalyst-core/src/native/iosnativeWebView/Configurations/Shared.xcconfig
+  h_0113b381db1609 46
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebView.xcodeproj/project.pbxproj
+  h_0113b381db1609 470,488
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebView/Info-Release.plist
+  h_0113b381db1609 20-21
+packages/catalyst-core/src/native/utils.js
+  h_0113b381db1609 507-514
+packages/catalyst-core/src/server/expressServer.ts
+  h_0113b381db1609 15,254-258
+packages/catalyst-core/src/server/renderer/handler.tsx
+  h_0113b381db1609 12,220,528-531
+packages/catalyst-core/src/server/utils/cspNonce.ts
+  h_0113b381db1609 1-27
+packages/catalyst-core/test/native/iosConfigPhase.test.ts
+  h_0113b381db1609 144-150,156,348-349,353-375
+packages/catalyst-core/test/native/iosDeviceFamily.test.ts
+  h_0113b381db1609 1-161
+packages/catalyst-core/test/server/cspNonce.test.ts
+  h_0113b381db1609 1-93
+packages/catalyst-core/vitest.config.ts
+  h_0113b381db1609 76-84
+packages/create-catalyst-app/.npmrc
+  h_0113b381db1609 2
+packages/create-catalyst-app/Readme.md
+  h_0113b381db1609 3-4
+packages/create-catalyst-app/package.json
+  h_0113b381db1609 4,6,26
+packages/create-catalyst-app/scripts/cli.cjs
+  h_0113b381db1609 2-8,13,18,158,289-294,324
+packages/create-catalyst-app/scripts/extractArchives.cjs
+  h_0113b381db1609 1-43
+packages/create-catalyst-app/templates/common/config/config.json
+  h_0113b381db1609 19-20
+packages/create-catalyst-app/templates/none-js/package.json
+  h_0113b381db1609 30
+packages/create-catalyst-app/templates/none-ts/package.json
+  h_0113b381db1609 31
+packages/create-catalyst-app/templates/redux-js/package.json
+  h_0113b381db1609 33
+packages/create-catalyst-app/templates/redux-ts/package.json
+  h_0113b381db1609 34
+packages/create-catalyst-app/templates/rtk-js/package.json
+  h_0113b381db1609 33
+packages/create-catalyst-app/templates/rtk-ts/package.json
+  h_0113b381db1609 34
+packages/create-catalyst-app/test/cli-require-esm.test.ts
+  h_0113b381db1609 1-3
+packages/create-catalyst-app/test/extractArchives.test.ts
+  h_0113b381db1609 1-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "01ca89ffea86d96e2f01bf7257687740c0e663c0",
+  "prompts": {},
+  "humans": {
+    "h_0113b381db1609": {
+      "author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,69 @@
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebView/Info-Release.plist
+  s_ae38afeaca6c8c::t_4dc483a9230c36 20-21
+packages/catalyst-core/src/native/androidProject/app/src/main/AndroidManifest.xml
+  s_ae38afeaca6c8c::t_4dc483a9230c36 7-9,16
+packages/catalyst-core/package.json
+  s_ae38afeaca6c8c::t_4dc483a9230c36 3
+packages/catalyst-core/mcp_v2/conversion-tasks.json
+  s_ae38afeaca6c8c::t_4dc483a9230c36 268-269,275
+packages/create-catalyst-app/templates/redux-ts/package.json
+  s_ae38afeaca6c8c::t_4dc483a9230c36 34
+docs/content/12-Migration/02-Version-Upgrades.md
+  s_ae38afeaca6c8c::t_4dc483a9230c36 4,11-25
+  s_ae38afeaca6c8c::t_03317e8f5af562 26
+.release-meta.json
+  s_ae38afeaca6c8c::t_4dc483a9230c36 2,4-5
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_ae38afeaca6c8c::t_4dc483a9230c36 193-200
+packages/create-catalyst-app/templates/rtk-ts/package.json
+  s_ae38afeaca6c8c::t_4dc483a9230c36 34
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/CustomWebview.kt
+  s_ae38afeaca6c8c::t_4dc483a9230c36 5-6,33,54-61,106,362-363,366-367,369-371,373-398,401-403,405-406,1359,1363,1366-1387,1389-1396,1403-1416,1420-1423
+packages/create-catalyst-app/package.json
+  s_ae38afeaca6c8c::t_4dc483a9230c36 4
+packages/create-catalyst-app/templates/redux-js/package.json
+  s_ae38afeaca6c8c::t_4dc483a9230c36 33
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebView.xcodeproj/project.pbxproj
+  s_ae38afeaca6c8c::t_4dc483a9230c36 470,488
+packages/catalyst-core/changelog.md
+  s_ae38afeaca6c8c::t_4dc483a9230c36 8-18
+  s_ae38afeaca6c8c::t_a566d99e902239 19
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_ae38afeaca6c8c::t_4dc483a9230c36 663,1879-1913,1946-1947,1951,1971-1973
+packages/catalyst-core/src/native/iosnativeWebView/Configurations/Shared.xcconfig
+  s_ae38afeaca6c8c::t_4dc483a9230c36 46
+"docs/content/07-Lazy Loading/02-Suspense.md"
+  s_ae38afeaca6c8c::t_4dc483a9230c36 16
+packages/create-catalyst-app/templates/none-js/package.json
+  s_ae38afeaca6c8c::t_4dc483a9230c36 30
+packages/catalyst-core/src/native/buildIos/config.js
+  s_ae38afeaca6c8c::t_4dc483a9230c36 445
+packages/create-catalyst-app/templates/none-ts/package.json
+  s_ae38afeaca6c8c::t_4dc483a9230c36 31
+packages/catalyst-core/context.md
+  s_ae38afeaca6c8c::t_4dc483a9230c36 4,132-133,359,493-494
+docs/content/03-Routing/01-Defining-Routes.md
+  s_ae38afeaca6c8c::t_4dc483a9230c36 12
+packages/catalyst-core/mcp_v2/tools/conversion.js
+  s_ae38afeaca6c8c::t_4dc483a9230c36 43-44,602-606,611
+packages/create-catalyst-app/templates/rtk-js/package.json
+  s_ae38afeaca6c8c::t_4dc483a9230c36 33
+package-lock.json
+  s_ae38afeaca6c8c::t_52f8c0c56ff116 13453,14055
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b49e7632f7d4aa743d0954e6496392b1f58fb228",
+  "prompts": {},
+  "sessions": {
+    "s_ae38afeaca6c8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "360b2155-ef34-429e-8b75-6de296ea0cc0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}
