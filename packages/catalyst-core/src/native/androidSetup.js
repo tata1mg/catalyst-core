@@ -115,6 +115,9 @@ async function startEmulator(EMULATOR_PATH, androidConfig) {
     const child = spawn(EMULATOR_PATH, ["-avd", androidConfig.emulatorName, "-read-only"], {
         detached: true,
         stdio: "ignore",
+        // The emulator outlives this command. Started from the app folder it keeps that
+        // folder open, and Windows then refuses to rename or delete it.
+        cwd: path.dirname(EMULATOR_PATH),
         // Otherwise detached opens an empty console window next to the emulator.
         windowsHide: true,
     })

@@ -111,8 +111,9 @@ function runBuildStep(args, options, label = "Build step") {
  * the bundles they broke become a dim suffix rather than a second block.
  */
 function shortenPaths(text, cwd) {
-    // Both spellings: on Windows the bundler reports C:/app/ as often as C:\app\.
-    return [`${cwd}${path.sep}`, `${cwd.split(path.sep).join("/")}/`].reduce(
+    // Every spelling: on Windows the bundler reports C:\app\, C:/app/ and the mixed
+    // C:\app/src (a native root joined to a forward-slash module path).
+    return [`${cwd}${path.sep}`, `${cwd}/`, `${cwd.split(path.sep).join("/")}/`].reduce(
         (shortened, prefix) => shortened.split(prefix).join(""),
         String(text)
     )
