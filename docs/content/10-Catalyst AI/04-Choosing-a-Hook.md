@@ -1,6 +1,6 @@
 ---
 title: Choosing a Hook
-description: Pick the right Catalyst AI hook for text, pictures, speech and live transcription, and see where each model runs on web, Android and iOS.
+description: "Pick the right Catalyst AI hook for text, pictures, speech and live transcription, and see where each model runs on web, Android and iOS."
 slug: choosing-a-hook
 id: choosing-a-hook
 ---

@@ -1,6 +1,6 @@
 ---
 title: Errors
-description: What the Catalyst AI hooks do when a model, permission or feature is missing, the rules they follow, and where to find each error code.
+description: "What the Catalyst AI hooks do when a model, permission or feature is missing, the rules they follow, and where to find each error code."
 slug: errors
 id: errors
 ---
