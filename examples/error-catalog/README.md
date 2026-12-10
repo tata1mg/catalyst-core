@@ -165,6 +165,8 @@ terminalProgress.js import casing` — the ANDROID-000 / IOS-000 scenarios here
 | `RUNTIME-WEB-002`    | —                                                                            | —              | serverFetcher failed                                                    | **LEDGER: not-example-reproducible** |
 | `RUNTIME-WEB-003`    | App.serverSideFunction throws                                                | http           | App.serverSideFunction failed                                           | scenario                             |
 | `RUNTIME-WEB-004`    | configureStore throws while handling a document request                      | http           | Failed to handle document request                                       | scenario                             |
+| `RUNTIME-WEB-005`    | A timer started by serverSideFunction throws                                 | http           | Uncaught exception in the server                                        | scenario                             |
+| `RUNTIME-WEB-006`    | serverSideFunction starts a promise that rejects with no catch               | http           | Unhandled promise rejection in the server                               | scenario                             |
 
 ## Running
 

@@ -74,6 +74,50 @@ export const runtimeWebScenarios = [
         },
         expect: { inOutput: ["RUNTIME-WEB-004", "RUNTIME-WEB/RUNTIME-WEB-004"] },
     },
+    {
+        code: "RUNTIME-WEB-005",
+        // The throw happens after the request returns, outside every catch
+        // Catalyst wraps around it, so the process-level handler reports it.
+        title: "A timer started by serverSideFunction throws",
+        tier: "http",
+        kind: "http",
+        break: (appDir) => {
+            const appIndexPath = path.join(appDir, "src", "js", "containers", "App", "index.jsx")
+            fs.writeFileSync(
+                appIndexPath,
+                `import React from "react"\nimport Home from "./Home.jsx"\nexport default function App() { return <Home /> }\nApp.serverSideFunction = () => { setTimeout(() => { throw new Error("timer boom") }, 0); return Promise.resolve() }\n`,
+                "utf8"
+            )
+        },
+        run: { kind: "http", path: "/", method: "GET" },
+        restore: (appDir) => {
+            const appIndexPath = path.join(appDir, "src", "js", "containers", "App", "index.jsx")
+            fs.writeFileSync(appIndexPath, BASELINE_APP_INDEX, "utf8")
+        },
+        expect: { inOutput: ["RUNTIME-WEB-005", "RUNTIME-WEB/RUNTIME-WEB-005"] },
+    },
+    {
+        code: "RUNTIME-WEB-006",
+        // The rejected promise is not the one serverSideFunction returns, so
+        // only the process-level unhandledRejection handler sees it.
+        title: "serverSideFunction starts a promise that rejects with no catch",
+        tier: "http",
+        kind: "http",
+        break: (appDir) => {
+            const appIndexPath = path.join(appDir, "src", "js", "containers", "App", "index.jsx")
+            fs.writeFileSync(
+                appIndexPath,
+                `import React from "react"\nimport Home from "./Home.jsx"\nexport default function App() { return <Home /> }\nApp.serverSideFunction = () => { Promise.reject(new Error("rejection boom")); return Promise.resolve() }\n`,
+                "utf8"
+            )
+        },
+        run: { kind: "http", path: "/", method: "GET" },
+        restore: (appDir) => {
+            const appIndexPath = path.join(appDir, "src", "js", "containers", "App", "index.jsx")
+            fs.writeFileSync(appIndexPath, BASELINE_APP_INDEX, "utf8")
+        },
+        expect: { inOutput: ["RUNTIME-WEB-006", "RUNTIME-WEB/RUNTIME-WEB-006"] },
+    },
 ]
 
 export default runtimeWebScenarios
