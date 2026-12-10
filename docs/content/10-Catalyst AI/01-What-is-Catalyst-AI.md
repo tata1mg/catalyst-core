@@ -1,5 +1,6 @@
 ---
 title: What is Catalyst AI
+description: Catalyst AI runs one piece of code on the phone, in the browser tab or in the cloud, choosing the best place for each device and request.
 slug: what-is-catalyst-ai
 id: what-is-catalyst-ai
 ---
