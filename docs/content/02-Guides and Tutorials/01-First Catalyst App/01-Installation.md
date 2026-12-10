@@ -1,11 +1,13 @@
 ---
-title: Installation
+title: "Install Catalyst: System Requirements"
+sidebar_label: "Installation"
+description: "Check Catalyst system requirements (Node 22.12 or later on macOS and Linux, WSL on Windows) and install it to create a new React SSR app."
 slug: installation
 id: installation
 ---
 ### System Requirements
 
-* Node version [20.4.0](https://nodejs.org/docs/latest-v20.x/api/index.html) or later
+* Node version [22.12](https://nodejs.org/docs/latest-v22.x/api/index.html) or later
 * Supported platforms: macOS, Linux.
 
 For windows users, we recommend using Windows Subsystem for Linux (WSL) for the best development experience.
@@ -20,12 +22,12 @@ npx create-catalyst-app@latest
 
 Upon successful installation, you will see the following prompts in your terminal:
 
-* Enter the name of your Catalyst application
-* Enter a description for your application
-* Enable TypeScript support? (Y/n)
-* Include Tailwind CSS? (Y/n)
-* Add MCP (Model Context Protocol) support? (Y/n)
-* Choose a state management option
+* What is your project named?
+* What is your project description?
+* Would you like to use TypeScript?
+* Would you like to use Tailwind CSS?
+* Would you like to set up an MCP server?
+* Choose state management (None, Redux or Redux Toolkit)
 
 Once the packages are installed, move into the new project folder and start the development server with the following command:
 

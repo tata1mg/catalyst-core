@@ -154,7 +154,7 @@
     {
         "section": "build_system",
         "title": "WEBVIEW_CONFIG Location and Schema",
-        "content": "Location: config/config.json. Schema (catalyst-core 1.2.0+): { appId, appName, url, allowPrivateHost, LOCAL_IP: 'localhost', port, android: { emulatorName, sdkPath, cachePattern, buildOptimisation }, ios: { developmentTeam, simulatorName, deviceUDID, exportMethod, cachePattern } }. appId is the Android application id and iOS bundle id; android.packageName (Android) and ios.bundleIdentifier, then ios.appBundleId (iOS) win over it when set. appName wins over the per-platform appName. url is the https origin a release build loads. Every android/ios key is optional; buildType 'release' is deprecated in favour of --release. android.cachePattern is a comma-separated string of globs, e.g. '*.css,*.js,*.png'; ios.cachePattern is an array, e.g. ['*.css', '*.js'] (a string on iOS is one pattern, not split on commas)",
+        "content": "Location: config/config.json. Schema (catalyst-core 1.2.0+): { appId, appName, url, allowPrivateHost, LOCAL_IP: 'localhost', port, android: { emulatorName, sdkPath, cachePattern, buildOptimisation }, ios: { developmentTeam, simulatorName, deviceUDID, exportMethod, deviceFamily, cachePattern } }. appId is the Android application id and iOS bundle id; android.packageName (Android) and ios.bundleIdentifier, then ios.appBundleId (iOS) win over it when set. appName wins over the per-platform appName. url is the https origin a release build loads. Every android/ios key is optional; buildType 'release' is deprecated in favour of --release. android.cachePattern is a comma-separated string of globs, e.g. '*.css,*.js,*.png'; ios.cachePattern is an array, e.g. ['*.css', '*.js'] (a string on iOS is one pattern, not split on commas)",
         "layer": "Config",
         "source": "static",
         "tags": ["config", "build"]
@@ -484,7 +484,7 @@
     {
         "section": "config_structure",
         "title": "WEBVIEW_CONFIG Required Fields",
-        "content": "WEBVIEW_CONFIG field reference (catalyst-core 1.2.0+, from nativeConfig.js):\n\nTOP-LEVEL (both platforms):\n- appId (string, required for release): Android application id and iOS bundle id, e.g. com.company.app. android.packageName / ios.bundleIdentifier / ios.appBundleId win over it when set. Release refuses com.example.* (NATIVE-003); a release in a terminal asks for it once and saves it. An iOS bundle id allows only letters, digits, - and ., so an appId with an underscore fails every iOS build (NATIVE-010): set ios.bundleIdentifier\n- appName (string, optional): name under the icon; wins over android.appName / ios.appName\n- url (string, required for release): https origin the release app loads, no path. --url overrides. Debug builds ignore it\n- allowPrivateHost (boolean, optional): lets a release load a private host\n- LOCAL_IP (string, optional): 'localhost' makes debug builds use the dev server (they work out its address). A real host (public, or a private VPN/LAN staging server, not this machine's own address) is loaded by debug builds instead; apps without url still use LOCAL_IP/port/useHttps as the release host\n- port (string, optional): dev server port when NODE_SERVER_PORT is not set\n- appInfo (string, optional): free-form text useDeviceInfo() reports, e.g. \"android-5Feb2026-v2.1.0\". The iOS build writes \"\" when it is missing\n- cachePattern (optional): set it per platform instead. A top-level cachePattern wins over android.cachePattern and ios.cachePattern\n- accessControl.enabled / allowedUrls (optional): URL allowlist, off when the block is missing; debug builds add the dev server origin\n\nANDROID (WEBVIEW_CONFIG.android, all optional):\n- sdkPath: else ANDROID_HOME, ANDROID_SDK_ROOT, default location; installed when missing\n- emulatorName: else the last used or catalyst-api36, created when missing\n- buildType: deprecated; 'release' builds a release with a warning\n- outputPath: release folder instead of build-output/android\n- buildOptimisation\n- cachePattern: comma-separated string of globs, e.g. \"*.css,*.js,*.png\"\n\nIOS (WEBVIEW_CONFIG.ios, all optional):\n- developmentTeam: Apple team ID, needed for an iPhone and for cloud or Xcode-account signing (IOS-010); an iPhone debug build reads it from here only, a release in a terminal reads it from Xcode and saves it here when unset\n- simulatorName: simulator to use when it exists; else the last pick, a booted iPhone simulator or the newest one. 'Catalyst iPhone' is created only when there is no iPhone simulator\n- deviceUDID: which iPhone --device uses without a terminal\n- provisioningProfile: installed profile name (or UUID) for manual signing; an iPhone debug build signs with the development profile named here, which must include the iPhone; a terminal release saves the installed App Store profile it picked here, pinning later releases to it (remove the key to let the build pick again)\n- exportMethod: app-store-connect (default), release-testing, enterprise or debugging\n- buildType: deprecated; 'release' builds the store IPA with a warning\n- cachePattern: array of globs, e.g. [\"*.css\", \"*.js\"]; a string is read as one pattern, not split on commas\n\nVersion comes from package.json; signing files live in credentials/android/ and credentials/ios/, never in config.json.",
+        "content": "WEBVIEW_CONFIG field reference (catalyst-core 1.2.0+, from nativeConfig.js):\n\nTOP-LEVEL (both platforms):\n- appId (string, required for release): Android application id and iOS bundle id, e.g. com.company.app. android.packageName / ios.bundleIdentifier / ios.appBundleId win over it when set. Release refuses com.example.* (NATIVE-003); a release in a terminal asks for it once and saves it. An iOS bundle id allows only letters, digits, - and ., so an appId with an underscore fails every iOS build (NATIVE-010): set ios.bundleIdentifier\n- appName (string, optional): name under the icon; wins over android.appName / ios.appName\n- url (string, required for release): https origin the release app loads, no path. --url overrides. Debug builds ignore it\n- allowPrivateHost (boolean, optional): lets a release load a private host\n- LOCAL_IP (string, optional): 'localhost' makes debug builds use the dev server (they work out its address). A real host (public, or a private VPN/LAN staging server, not this machine's own address) is loaded by debug builds instead; apps without url still use LOCAL_IP/port/useHttps as the release host\n- port (string, optional): dev server port when NODE_SERVER_PORT is not set\n- appInfo (string, optional): free-form text useDeviceInfo() reports, e.g. \"android-5Feb2026-v2.1.0\". The iOS build writes \"\" when it is missing\n- cachePattern (optional): set it per platform instead. A top-level cachePattern wins over android.cachePattern and ios.cachePattern\n- accessControl.enabled / allowedUrls (optional): URL allowlist, off when the block is missing; debug builds add the dev server origin\n\nANDROID (WEBVIEW_CONFIG.android, all optional):\n- sdkPath: else ANDROID_HOME, ANDROID_SDK_ROOT, default location; installed when missing\n- emulatorName: else the last used or catalyst-api36, created when missing\n- buildType: deprecated; 'release' builds a release with a warning\n- outputPath: release folder instead of build-output/android\n- buildOptimisation\n- cachePattern: comma-separated string of globs, e.g. \"*.css,*.js,*.png\"\n\nIOS (WEBVIEW_CONFIG.ios, all optional):\n- developmentTeam: Apple team ID, needed for an iPhone and for cloud or Xcode-account signing (IOS-010); an iPhone debug build reads it from here only, a release in a terminal reads it from Xcode and saves it here when unset\n- simulatorName: simulator to use when it exists; else the last pick, a booted iPhone simulator or the newest one. 'Catalyst iPhone' is created only when there is no iPhone simulator\n- deviceUDID: which iPhone --device uses without a terminal\n- provisioningProfile: installed profile name (or UUID) for manual signing; an iPhone debug build signs with the development profile named here, which must include the iPhone; a terminal release saves the installed App Store profile it picked here, pinning later releases to it (remove the key to let the build pick again)\n- exportMethod: app-store-connect (default), release-testing, enterprise or debugging\n- deviceFamily (1.3.2+): iphone, ipad or universal; universal when unset, and new apps from create-catalyst-app start as iphone. Any other value fails with IOS-016. Apple does not let a published app drop iPad later\n- buildType: deprecated; 'release' builds the store IPA with a warning\n- cachePattern: array of globs, e.g. [\"*.css\", \"*.js\"]; a string is read as one pattern, not split on commas\n\nVersion comes from package.json; signing files live in credentials/android/ and credentials/ios/, never in config.json.",
         "layer": "Config",
         "source": "static",
         "tags": ["config", "WEBVIEW_CONFIG", "android", "ios", "required", "fields"]
@@ -660,7 +660,7 @@
     {
         "section": "native_hooks",
         "title": "useFilePicker \u2014 return shape",
-        "content": "useFilePicker() returns: { data, loading, progress, error, isWeb, isNative, execute, clear, clearError, getFileObject: async(index) => File, getAllFileObjects: async() => File[], canCreateFileObject: boolean, canCreateFileObjects: boolean[], selectedFile (=files[0]), selectedFiles, pickFile (=execute), isLoading, processingState, clearFile (=clear), webFallbackActive, webFallbackDisabled, setWebFallback }. Call execute(options)/pickFile(options) to open native file picker. options: { mimeType, multiple, maxFiles, maxFileSize }. getFileObject/getAllFileObjects convert native file data to JS File objects for FormData POST.\n\nWEB FALLBACK: Uses <input type='file'> \u2014 browser native file picker. Files land in data as an array of File objects. setWebFallback(false) disables; when disabled, pickFile() is a no-op.",
+        "content": "useFilePicker() returns: { data, loading, progress, error, isWeb, isNative, execute, clear, clearError, getFileObject: async(index) => File, getAllFileObjects: async() => File[], canCreateFileObject: boolean, canCreateFileObjects: boolean[], selectedFile (=files[0]), selectedFiles, pickFile (=execute), isLoading, processingState, clearFile (=clear), webFallbackActive, webFallbackDisabled, setWebFallback }. Call execute(options)/pickFile(options) to open native file picker. options: { mimeType, multiple, maxFiles, maxFileSize }. getFileObject/getAllFileObjects convert native file data to JS File objects for FormData POST.\n\nWEB FALLBACK: Uses <input type='file'> — browser native file picker. Files land in data as an array of File objects. setWebFallback(false) disables; when disabled, pickFile() is a no-op. From catalyst-core 1.3.3 a plain <input type='file'> also opens the system picker in the Android app (before 1.3.3 it did nothing there), so useFilePicker is needed only for its native file data (getFileObject, maxFileSize, progress) or on older versions.",
         "layer": "Runtime",
         "source": "static",
         "tags": ["native-hooks", "useFilePicker", "return-shape", "web-fallback"]
@@ -937,7 +937,7 @@
     },
     {
         "title": "App Icon File Placement (No Config Required)",
-        "content": "App icons are FILESYSTEM ONLY: do NOT add any appIcons key to config.json or WEBVIEW_CONFIG. The build finds icons by fixed path and file name. \n\nPRIMARY ICON (catalyst-core 1.2.0+): public/icon.png, one square PNG of at least 1024x1024 pixels, used by both platforms. New apps from create-catalyst-app ship a placeholder there; replace it. Android puts it in mipmap-xxxhdpi and logs 'Applied the Android launcher icon from public/icon.png.'; iOS turns it into a single 1024 universal AppIcon. A file that is not a PNG, not square or under 1024px fails the build with ANDROID-010 or IOS-005. An alpha channel is a warning on debug builds and fails an iOS release with IOS-006 (the App Store rejects transparent icons, ITMS-90717), so flatten it onto a solid background. Before 1.2.0 public/icon.png is ignored. \n\nORDER, first match wins. Android: public/android/appIcons/icon-{density}.{png|jpg|jpeg}, then public/icon.png, then the bundled Catalyst placeholder (xxxhdpi only). iOS: the public/ios/appIcons folder, then public/icon.png, then the template's icon. \n\nANDROID SIZED SET (optional override): public/android/appIcons/ with icon-mdpi, icon-hdpi, icon-xhdpi, icon-xxhdpi, icon-xxxhdpi (png, jpg or jpeg). Each is copied to androidProject/app/src/main/res/mipmap-{density}/icon.{ext} and android:icon is set to @mipmap/icon. \n\nIOS SIZED SET (optional override): public/ios/appIcons/ with icon-{WxH}-{scale}.png: icon-20x20-2x.png, icon-20x20-3x.png, icon-29x29-2x.png, icon-29x29-3x.png, icon-40x40-2x.png, icon-40x40-3x.png, icon-60x60-2x.png, icon-60x60-3x.png, icon-1024x1024-1x.png. Partial sets are fine: only the sizes provided are updated in Assets.xcassets/AppIcon.appiconset/Contents.json. \n\nSPLASH SCREEN ASSETS (also filesystem, no config path field): Android public/android/splashscreen.{png|jpg|jpeg|gif|bmp|webp}, iOS public/ios/splashscreen.{png|jpg|jpeg}, and the optional HTML splash public/splashscreen.html for both. WEBVIEW_CONFIG.splashScreen controls appearance only (backgroundColor, duration, minDuration, imageWidth, imageHeight, cornerRadius), not the asset path. \n\nNOTIFICATION ICONS (both platforms, filesystem only): public/notification-icon.{ext} (small), public/notification-large.{ext} (large). Android: drawable/ic_notification. iOS: Assets.xcassets/NotificationIcon.imageset.",
+        "content": "App icons are FILESYSTEM ONLY: do NOT add any appIcons key to config.json or WEBVIEW_CONFIG. The build finds icons by fixed path and file name. \n\nPRIMARY ICON (catalyst-core 1.2.0+): public/icon.png, one square PNG of at least 1024x1024 pixels, used by both platforms. New apps from create-catalyst-app ship a placeholder there; replace it. Android puts it in mipmap-xxxhdpi and logs 'Applied the Android launcher icon from public/icon.png.'; iOS turns it into a single 1024 universal AppIcon. A file that is not a PNG, not square or under 1024px fails the build with ANDROID-010 or IOS-005. An alpha channel is a warning on debug builds and fails an iOS release with IOS-006 (the App Store rejects transparent icons, ITMS-90717), so flatten it onto a solid background. Before 1.2.0 public/icon.png is ignored. \n\nORDER, first match wins. Android: public/android/appIcons/icon-{density}.{png|jpg|jpeg}, then public/icon.png, then the bundled Catalyst placeholder (xxxhdpi only). iOS: the public/ios/appIcons folder, then public/icon.png, then the template's icon. \n\nANDROID SIZED SET (optional override): public/android/appIcons/ with icon-mdpi, icon-hdpi, icon-xhdpi, icon-xxhdpi, icon-xxxhdpi (png, jpg or jpeg). Each is copied to androidProject/app/src/main/res/mipmap-{density}/icon.{ext} and android:icon is set to @mipmap/icon. \n\nIOS SIZED SET (optional override): public/ios/appIcons/ with icon-{WxH}-{scale}.png: icon-20x20-2x.png, icon-20x20-3x.png, icon-29x29-2x.png, icon-29x29-3x.png, icon-40x40-2x.png, icon-40x40-3x.png, icon-60x60-2x.png, icon-60x60-3x.png, icon-1024x1024-1x.png. Partial sets are fine: only the sizes provided are updated in Assets.xcassets/AppIcon.appiconset/Contents.json. The set is iPhone sizes only, and App Store Connect rejects an app that targets iPad without iPad icons: from 1.3.2 an App Store release that targets iPad with sized icons fails with IOS-017 (other export methods warn). Set WEBVIEW_CONFIG.ios.deviceFamily to iphone for an iPhone-only app, or use the single public/icon.png, which covers every device. \n\nSPLASH SCREEN ASSETS (also filesystem, no config path field): Android public/android/splashscreen.{png|jpg|jpeg|gif|bmp|webp}, iOS public/ios/splashscreen.{png|jpg|jpeg}, and the optional HTML splash public/splashscreen.html for both. WEBVIEW_CONFIG.splashScreen controls appearance only (backgroundColor, duration, minDuration, imageWidth, imageHeight, cornerRadius), not the asset path. \n\nNOTIFICATION ICONS (both platforms, filesystem only): public/notification-icon.{ext} (small), public/notification-large.{ext} (large). Android: drawable/ic_notification. iOS: Assets.xcassets/NotificationIcon.imageset.",
         "tags": [
             "app-icon",
             "icon",
@@ -1613,15 +1613,15 @@
     {
         "section": "native_hooks",
         "title": "On-Device AI — Auto Routing (provider: auto) & AI_CONFIG.routing",
-        "content": "useAI({ provider: 'auto' }) (or AI_CONFIG.browser.provider = 'auto') picks a model PER CALL from the candidates in config/config.json AI_CONFIG.routing. Order of decision: (1) availability - native bridge, WebGPU, network, configured provider, and the modalities (text/image/audio) the model lists; (2) privacy - policy.cloud (text) and policy.cloudMedia (image/audio) are allow|ask|deny, defaults ask and deny, so a photo never goes to the cloud silently; the in-browser model download needs consent unless policy.autoDownload; (3) preference - a score over estimated cost, latency and tokens/sec. SHAPE: \"routing\": { \"policy\": { \"objective\": \"balanced|cost|latency|speed|order\", \"order\": [\"onDevice\", \"cloud\"], \"weights\": {cost,latency,tps}, \"constraints\": { \"maxLatencyMs\", \"minTps\", \"maxCostUsd\" }, \"cloud\": \"ask\", \"cloudMedia\": \"deny\", \"autoDownload\": false }, \"onDevice\": { \"ios\": [ { \"id\", \"engine\": \"litert|foundation-models\", \"model\", \"modelPath\", \"modalities\": [\"text\",\"image\",\"audio\"], \"ttftMs\", \"tps\", \"loadMs\" } ], \"android\": [...], \"web-desktop\": [...], \"web-mobile\": [...], \"web\": [ { \"id\", \"model\", ... } ] }, \"cloud\": [ { \"id\", \"provider\": \"gemini\", \"model\", \"modalities\", \"ttftMs\", \"tps\", \"price\": {input, output} } ] }. Several on-device models per platform are allowed. ONE on-device list is read per page, chosen from the native shell (NativeBridge detection, not the user agent): inside a native app (WebView build) only onDevice.ios / onDevice.android are used and onDevice.web is never consulted, because the native module owns the on-device model and no in-browser (Transformers.js) model is loaded there; in any browser, including iOS Safari and Android Chrome, onDevice[\"web-desktop\"] or onDevice[\"web-mobile\"] is used (a phone or tablet browser is mobile, detected from userAgentData.mobile, then the user agent), falling back to onDevice.web (shared by both) when that list is absent. PRICES: cost metrics and cost-based routing use per-model prices. catalyst-ai has a best-effort built-in table; AI_CONFIG.pricing ({ \"<model>\": { \"input\", \"output\", \"cachedInput\" } }, USD per 1M tokens) overrides it and is shipped to the browser (not secret). Do not hand-write it: run `npx catalyst-ai pricing` in the app (asks for every cloud model with no price; --check exits 1 if one is missing; --set model=in,out[,cached] is non-interactive). A cloud model with no price anywhere is costed as free, which skews cost-weighted routing; check_config warns. CHROME BUILT-IN MODEL: a browser entry may set \"engine\": \"prompt-api\" to use Chrome's Prompt API (LanguageModel): desktop Chrome only (dropped from web-mobile; check_config warns), text only, no WebGPU needed, Chrome manages the download (the router asks for download consent while availability is downloadable/downloading, and the first download needs a user click). It runs on the main thread (not available in Workers). Also useAI({ provider: \"prompt-api\" }). Browser engines are prompt-api or transformers (default). TASKS: every model (on-device or cloud) may list \"tasks\" from text.generate, vision.read, speech.transcribe, speech.synthesize, image.generate, embed; the call asks for one (generate({ task }) or useAI({ task }), default text.generate) and models that do not list it are skipped, before the modality check. Left out, tasks follow modalities (text -> text.generate, image adds vision.read, audio adds speech.transcribe), so older configs behave as before. check_config rejects unknown or empty tasks. If the app is a native build without the AI module (WEBVIEW_CONFIG.ai.enabled false), there is no on-device fallback at all and only cloud can run (with consent). check_config warns when only web models are listed in a native build. DEFAULT ORDER: policy.order is a list of sort keys applied left to right (default [\"onDevice\",\"cloud\"]). Entries are model ids, the groups onDevice/cloud (put those first), or the METRICS cost (cheapest first), latency (quickest first) and tps (most tokens/sec first). Example [\"onDevice\",\"cost\",\"latency\"] = on-device first, then cheapest, then quickest; a later key only applies where earlier ones tie. Metric values are the router's estimates (config priors, replaced by observed metrics). It breaks score ties, and with objective 'order' the first available model wins and the weighted score is skipped. Do not name a model id cost, latency or tps. Users change it by editing that array. ttftMs/tps/loadMs are starting estimates; the metrics useAI reports per call are averaged per model on the device and replace them after a few calls. A model that is not loaded pays its loadMs, so the router does not flip between on-device models for small gains. The result has route = { action: run|ask|deny, candidate, reason, estimate, scores, skipped }; when action is ask, call generateWithConsent(args, { cloud: true } | { download: true }). Cloud providers named in routing.cloud must exist in AI_CONFIG.providers. check_config validates all of this. Only the browser and routing blocks reach the client; API keys never do.",
+        "content": "useAI({ provider: 'auto' }) (or AI_CONFIG.browser.provider = 'auto') picks a model PER CALL from the candidates in config/config.json AI_CONFIG.routing. Order of decision: (1) availability - native bridge, WebGPU, network, configured provider, and the modalities (text/image/audio) the model lists; (2) privacy - policy.cloud (text) and policy.cloudMedia (image/audio) are allow|ask|deny, defaults ask and deny, so a photo never goes to the cloud silently; the in-browser model download needs consent unless policy.autoDownload; (3) preference - a score over estimated cost, latency and tokens/sec. SHAPE: \"routing\": { \"policy\": { \"objective\": \"balanced|cost|latency|speed|order\", \"order\": [\"onDevice\", \"cloud\"], \"weights\": {cost,latency,tps}, \"constraints\": { \"maxLatencyMs\", \"minTps\", \"maxCostUsd\" }, \"cloud\": \"ask\", \"cloudMedia\": \"deny\", \"autoDownload\": false }, \"onDevice\": { \"ios\": [ { \"id\", \"engine\": \"litert|foundation-models|platform-speech\", \"model\", \"modelPath\", \"modalities\": [\"text\",\"image\",\"audio\"], \"tasks\": [\"text.generate\",\"vision.read\"], \"ttftMs\", \"tps\", \"loadMs\" } ], \"android\": [...], \"web-desktop\": [...], \"web-mobile\": [...], \"web\": [ { \"id\", \"model\", ... } ] }, \"cloud\": [ { \"id\", \"provider\": \"gemini\", \"model\", \"modalities\", \"tasks\": [\"text.generate\"], \"ttftMs\", \"tps\", \"price\": {input, output} } ] }. (\"tasks\" is optional on every on-device and cloud model; see TASKS below. In a browser list, \"engine\" is \"transformers\" (default) or \"prompt-api\".) Several on-device models per platform are allowed. ONE on-device list is read per page, chosen from the native shell (NativeBridge detection, not the user agent): inside a native app (WebView build) only onDevice.ios / onDevice.android are used and onDevice.web is never consulted, because the native module owns the on-device model and no in-browser (Transformers.js) model is loaded there; in any browser, including iOS Safari and Android Chrome, onDevice[\"web-desktop\"] or onDevice[\"web-mobile\"] is used (a phone or tablet browser is mobile, detected from userAgentData.mobile, then the user agent), falling back to onDevice.web (shared by both) when that list is absent. PRICES: cost metrics and cost-based routing use per-model prices. catalyst-ai has a best-effort built-in table; AI_CONFIG.pricing ({ \"<model>\": { \"input\", \"output\", \"cachedInput\" } }, USD per 1M tokens) overrides it and is shipped to the browser (not secret). Do not hand-write it: run `npx catalyst-ai pricing` in the app (asks for every cloud model with no price; --check exits 1 if one is missing; --set model=in,out[,cached] is non-interactive). A cloud model with no price anywhere is costed as free, which skews cost-weighted routing; check_config warns. CHROME BUILT-IN MODEL: a browser entry may set \"engine\": \"prompt-api\" to use Chrome's Prompt API (LanguageModel): desktop Chrome only (dropped from web-mobile; check_config warns), text by default and image/audio when the entry lists them in modalities and Chrome supports that input (the engine asks Chrome for exactly the inputs of the call), no WebGPU needed, Chrome manages the download. Under auto routing the router answers ask while availability is downloadable/downloading and the download starts from generateWithConsent(args, { download: true }), which must run from a click; with useAI({ provider: \"prompt-api\" }) directly there is no routing and no ask, so the first generate() starts the download and must also run from a user gesture. genConfig temperature and topK are applied together, responseConstraint is passed through, other settings are ignored. It runs on the main thread (not available in Workers). Also useAI({ provider: \"prompt-api\" }). Browser engines are prompt-api or transformers (default). TASKS: every model (on-device or cloud) may list \"tasks\" from text.generate, vision.read, speech.transcribe, speech.synthesize, image.generate, embed; the call asks for one (generate({ task }) or useAI({ task }), default text.generate) and models that do not list it are skipped, before the modality check. Left out, tasks follow modalities (text -> text.generate, image adds vision.read, audio adds speech.transcribe), so older configs behave as before. check_config rejects unknown or empty tasks. If the app is a native build without the AI module (WEBVIEW_CONFIG.ai.enabled false), there is no on-device fallback at all and only cloud can run (with consent). check_config warns when only web models are listed in a native build. DEFAULT ORDER: policy.order is a list of sort keys applied left to right (default [\"onDevice\",\"cloud\"]). Entries are model ids, the groups onDevice/cloud (put those first), or the METRICS cost (cheapest first), latency (quickest first) and tps (most tokens/sec first). Example [\"onDevice\",\"cost\",\"latency\"] = on-device first, then cheapest, then quickest; a later key only applies where earlier ones tie. Metric values are the router's estimates (config priors, replaced by observed metrics). It breaks score ties, and with objective 'order' the first available model wins and the weighted score is skipped. Do not name a model id cost, latency or tps. Users change it by editing that array. ttftMs/tps/loadMs are starting estimates; the metrics useAI reports per call are averaged per model on the device and replace them after a few calls. A model that is not loaded pays its loadMs, so the router does not flip between on-device models for small gains. The result has route = { action: run|ask|deny, candidate, reason, estimate, scores, skipped }; when action is ask, call generateWithConsent(args, { cloud: true } | { download: true }). Cloud providers named in routing.cloud must exist in AI_CONFIG.providers. check_config validates the structure it can: platform keys, engine names, modalities, tasks, objective and order, policy values, weights and constraints (non-negative numbers), cloud price ({ input, output }), that cloud providers exist, and the prompt-api placement. It does NOT validate autoDownload, model or modelPath, so a typo there is not caught. For a native build the on-device models also need WEBVIEW_CONFIG.ai.enabled: true (without the AI module only cloud can run). Only the browser and routing blocks reach the client; API keys never do. VOICE INPUT: on iOS and Android the phone's own speech recogniser is an on-device candidate for the speech.transcribe task. It is added automatically (first) for useTranscribe().listen() when provider is 'auto' and the shell reports on-device support; list { \"id\": \"...\", \"engine\": \"platform-speech\" } under onDevice.ios/android to place it yourself, or set \"routing\": { \"platformSpeech\": false } to turn it off. It listens to the live microphone, so it is never a choice for generate() (a recorded clip), only for listen(); audio in and speech.transcribe only, whatever the entry lists. It loads no model. If it cannot start (no on-device model for the language, e.g. the iOS Simulator) the call is decided again without it, so voice only goes where the policy allows.",
         "layer": "Runtime",
         "source": "static",
-        "tags": "ai,catalyst-ai,auto routing,routing,provider auto,AI_CONFIG.routing,policy,order,cost,latency,tps,on-device,cloud,useAI,fallback,privacy,cloudMedia"
+        "tags": "ai,catalyst-ai,auto routing,routing,provider auto,AI_CONFIG.routing,policy,order,cost,latency,tps,on-device,cloud,useAI,fallback,privacy,cloudMedia,platform-speech,platformSpeech,speech.transcribe,listen,voice"
     },
     {
         "section": "native_hooks",
         "title": "Image generation — imageModel, POST /ai/:provider/image, useImageGen/requestImage & perImage pricing",
-        "content": "Image generation (image.generate) is a cloud-only task served by the catalyst-ai server route. SETUP: in config/config.json set AI_CONFIG.providers.<name>.imageModel to the image model id, for example \"openai\": { \"apiKey\": \"...\", \"defaultModel\": \"gpt-5\", \"imageModel\": \"gpt-image-1\" }. It is separate from defaultModel (the chat model) and is never inferred from it; ids may contain only letters, digits and . _ : - . Providers that can draw: openai and gemini. anthropic cannot generate images, so check_config warns when it sets imageModel and the route answers 400 unsupported. SERVER: POST /ai/:provider/image with body { prompt, n?, size?, model? } (model defaults to the provider's imageModel; 400 when neither is set) returns { images: [{ mimeType, data (base64) }], usage: { model, images, promptTokens, completionTokens }, model }. The API key stays on the server. CLIENT: import { useImageGen, requestImage } from 'catalyst-ai'. requestImage({ basePath = '/ai', provider = 'openai', prompt, n, size, model, signal }) is the plain async function (no React); it resolves { images: [{ mimeType, data, url }], usage, model } where url is a data: URL ready for <img src>, and rejects with an Error carrying the server's message. useImageGen is the hook form (state, abort, request defaults). ROUTING: list \"image.generate\" in a routing.cloud model's tasks so useAI({ task: 'image.generate' }) can pick it. PRICING: image models are billed per image and/or per token. AI_CONFIG.pricing[\"<image model>\"] may carry perImage (USD per generated image) next to input/output (USD per 1M tokens); a perImage-only entry such as { \"perImage\": 0.04 } is valid and leaves token cost unknown. There is NO built-in image price: set it yourself, otherwise the image cost is reported as unknown (cost null), never $0 and never guessed. check_config warns for an imageModel with no price and rejects a negative or non-numeric perImage. Cost of a result: imageCost(usage) from catalyst-ai's metrics returns { cost, partial }; partial is true when the images or the tokens had no rate. `npx catalyst-ai pricing` does not ask for perImage, so edit AI_CONFIG.pricing by hand.",
+        "content": "Image generation (image.generate) is a cloud-only task served by the catalyst-ai server route. SETUP: in config/config.json set AI_CONFIG.providers.<name>.imageModel to the image model id, for example \"openai\": { \"apiKey\": \"...\", \"defaultModel\": \"gpt-5\", \"imageModel\": \"gpt-image-1\" }. It is separate from defaultModel (the chat model) and is never inferred from it; ids may contain only letters, digits and . _ : - . Providers that can draw: openai and gemini. anthropic cannot generate images, so check_config warns when it sets imageModel and the route answers 400 unsupported. SERVER: POST /ai/:provider/image with body { prompt, n?, size?, model? } (model defaults to the provider's imageModel; 400 when neither is set) returns { images: [{ mimeType, data (base64) }], usage: { model, images, promptTokens, completionTokens }, model }. The API key stays on the server. CLIENT: import { useImageGen, requestImage } from 'catalyst-ai'. requestImage({ basePath = '/ai', provider = 'openai', prompt, n, size, model, signal }) is the plain async function (no React); it resolves { images: [{ mimeType, data, url }], usage, model } where url is a data: URL ready for <img src>, and rejects with an Error carrying the server's message. useImageGen is the hook form: it returns { generate(prompt, overrides), cancel(), reset(), images, loading, error, usage } (cancel, not abort). ROUTING: list \"image.generate\" in a routing.cloud model's tasks so useAI({ task: 'image.generate' }) can pick it. PRICING: image models are billed per image and/or per token. AI_CONFIG.pricing[\"<image model>\"] may carry perImage (USD per generated image) next to input/output (USD per 1M tokens); a perImage-only entry such as { \"perImage\": 0.04 } is valid and leaves token cost unknown. There is NO built-in image price: set it yourself, otherwise the image cost is reported as unknown, never $0 and never guessed. cost is null only when neither the image component nor complete token rates can be priced: with token rates set but no perImage, imageCost returns the priced token amount with partial: true. check_config warns for an imageModel with no price and rejects a negative or non-numeric perImage. Cost of a result: imageCost(usage) from catalyst-ai's metrics returns { cost, partial }; partial is true when the images or the tokens had no rate. `npx catalyst-ai pricing` manages the token rates only and does not ask for perImage, so perImage is the one price you add to AI_CONFIG.pricing by hand (the catalyst-ai README documents this).",
         "layer": "Runtime",
         "source": "static",
         "tags": "ai,catalyst-ai,image generation,image.generate,imageModel,useImageGen,requestImage,perImage,pricing,AI_CONFIG.pricing,gpt-image-1,gemini,openai,cost,/ai/:provider/image"
@@ -1629,7 +1629,7 @@
     {
         "section": "native_hooks",
         "title": "Runtime Agents — useAgent (tools, limits, confirmation)",
-        "content": "useAgent({ tools, instructions, limits, ...useAIOptions }) runs a tool-using agent: the model picks a tool, the app runs it, the result goes back, until the model answers or a limit stops it. It wraps useAI with provider 'auto', so nothing leaves the device unless the routing policy allows it (status 'needs-consent' -> run(goal, { cloud: true }) again). TOOLS: { name, description, parameters (JSON Schema subset, same as useVision; every call is validated BEFORE run), sideEffect (true = needs a yes), run(args, { signal }) }. API: run(goal, consent?) -> { status, output, steps, spentUsd }; state: status (idle|running|awaiting-confirmation|done|max-steps|max-spend|needs-consent|denied|cancelled|error), steps (streamed live: tool {outcome ok|error|declined}, invalid, final), pendingConfirmation, approve(), deny(), cancel(), output, error, spentUsd, route. ENFORCED IN CODE: limits.maxSteps (default 8 model turns), limits.maxSpendUsd (sum of the router's per-call cost estimates; only as good as the prices, see npx catalyst-ai pricing), limits.maxInvalid (default 2 unusable replies in a row), limits.maxResultChars (tool results cut, default 4000); a sideEffect tool NEVER runs without approve() (no answer, cancel, unmount or a throwing UI all mean no); tool results are labelled untrusted data and never become instructions; an unknown tool or arguments failing the schema never reach run. Tool use is a JSON protocol ({\"tool\",\"args\"} or {\"final\"}) with corrective retries, not a provider feature, because small on-device models do not call native tools reliably: expect more invalid steps with small models. The protocol and goal are sent as one user message (not every engine carries a system role).",
+        "content": "useAgent({ tools, instructions, limits, ...useAIOptions }) runs a tool-using agent: the model picks a tool, the app runs it, the result goes back, until the model answers or a limit stops it. It wraps useAI with provider 'auto', so nothing leaves the device unless the routing policy allows it (status 'needs-consent' -> run(goal, { cloud: true }) again). TOOLS: { name, description, parameters (JSON Schema subset, same as useVision; every call is validated BEFORE run), sideEffect (true = needs a yes), run(args, { signal }) }. API: run(goal, consent?) -> { status, output, steps, spentUsd }; state: status (idle|running|awaiting-confirmation|done|max-steps|max-spend|needs-consent|denied|cancelled|error), steps (streamed live: tool {outcome ok|error|declined}, invalid, final), pendingConfirmation, approve(), deny(), cancel(), output, error, spentUsd, route. ENFORCED IN CODE: limits.maxSteps (default 8 model turns), limits.maxSpendUsd (a SOFT estimated budget checked between turns: the sum of the router's per-call cost estimates, only as good as the prices, see npx catalyst-ai pricing; a turn's estimate is added after its call, so the last call can take spentUsd past the limit), limits.maxInvalid (default 2 unusable replies in a row are corrected before the run stops), limits.maxResultChars (the result text shown to the model is cut, default 4000; steps[].result keeps the full value); a limit that is not a real number (Infinity, NaN, a negative or fractional count) or two tools with the same name end the run as status 'error' before any model call; a sideEffect tool NEVER runs without approve() (no answer, cancel, unmount or a throwing UI all mean no; a confirmation carries an id and approve(id)/deny(id) answer only that request; a cancelled run never starts an approved tool); tool results are labelled untrusted data and fenced by a random per-result boundary, so a result cannot close its own fence; whether the model ignores directive text inside a result is the model's behaviour and cannot be enforced in code, which is why side effects need approval; cancel() is cooperative: a tool that ignores its AbortSignal keeps running in the background but the run no longer waits for it; an unknown tool or arguments failing the schema never reach run. Tool use is a JSON protocol ({\"tool\",\"args\"} or {\"final\"}) with corrective retries, not a provider feature, because small on-device models do not call native tools reliably: expect more invalid steps with small models. The protocol and goal are sent as one user message (not every engine carries a system role).",
         "layer": "Runtime",
         "source": "static",
         "tags": "ai,useAgent,agent,tools,tool calling,runtime agent,sideEffect,confirmation,limits,maxSteps,maxSpendUsd,prompt injection,catalyst-ai"
@@ -1637,7 +1637,7 @@
     {
         "section": "native_hooks",
         "title": "WebBridge.init() in the client entry — required for native hooks (isNative false)",
-        "content": "Every native hook imported from catalyst-core/hooks (useCamera, useFilePicker, useNetworkStatus, useSafeArea, useHapticFeedback, ...) needs WebBridge.init() to have run in the client entry (client/index.js). It sets window.WebBridge and makes isNative true. SYMPTOM when missing: no error at all; hooks silently return isNative=false inside the Android/iOS WebView and native features do nothing. ALWAYS verify this whenever native features or hooks are added, configured or debugged. PLACEMENT: call it INSIDE hydrationReady().then(...) just before hydrateRoot, not at module scope: window.addEventListener('load', () => { hydrationReady().then(() => { const { __ROUTER_INITIAL_DATA__: routerInitialData, __INITIAL_STATE__ } = window; const store = configureStore(__INITIAL_STATE__ || {}); const router = clientRouter({ store, routerInitialState: routerInitialData }); const Application = (<Provider store={store} serverState={__INITIAL_STATE__}><React.StrictMode><RouterProvider router={router} /></React.StrictMode></Provider>); WebBridge.init(); const container = document.getElementById('app'); hydrateRoot(container, Application) }) }). Calling WebBridge.init() at module scope or before hydrationReady can throw \"TypeError: Cannot read properties of null (reading 'useContext')\" in RouterDataProvider because of router/context timing during hydration. Import: import WebBridge from 'catalyst-core/WebBridge'. check_config warns when native hooks are imported under src/ and the client entry has no WebBridge.init(), no WebBridge import, or calls it before hydrationReady; get_conversion_status flags the same as a T8_CLIENT_ENTRY gap. useAI on its own does not require it.",
+        "content": "Every native hook imported from catalyst-core/hooks (useCamera, useFilePicker, useNetworkStatus, useSafeArea, useHapticFeedback, ...) needs WebBridge.init() to have run in the client entry (client/index.js). It sets window.WebBridge and makes isNative true. SYMPTOM when missing: hooks usually show no error at all and silently return isNative=false inside the Android/iOS WebView, so native features do nothing. Calls that use the bridge directly are different: for example requestHapticFeedback throws \"WebBridge is not initialized\" when window.WebBridge is absent, so check the console for that too. ALWAYS verify this whenever native features or hooks are added, configured or debugged. PLACEMENT (catalyst-core 0.3.x and later; on 0.2.x the same rule applies inside the loadableReady callback from @loadable/component): call it INSIDE hydrationReady().then(...) just before hydrateRoot, not at module scope: window.addEventListener('load', () => { hydrationReady().then(() => { const { __ROUTER_INITIAL_DATA__: routerInitialData, __INITIAL_STATE__ } = window; const store = configureStore(__INITIAL_STATE__ || {}); const router = clientRouter({ store, routerInitialState: routerInitialData }); const Application = (<Provider store={store} serverState={__INITIAL_STATE__}><React.StrictMode><RouterProvider router={router} /></React.StrictMode></Provider>); WebBridge.init(); const container = document.getElementById('app'); hydrateRoot(container, Application) }) }). Calling WebBridge.init() at module scope or before hydrationReady can throw \"TypeError: Cannot read properties of null (reading 'useContext')\" in RouterDataProvider because of router/context timing during hydration. Import: import WebBridge from 'catalyst-core/WebBridge'. check_config warns when native hooks are imported under src/ and the client entry has no WebBridge.init(), no WebBridge import, or calls it before hydrationReady; get_conversion_status flags the same as a T8_CLIENT_ENTRY gap. useAI on its own does not require it.",
         "layer": "Runtime",
         "source": "static",
         "tags": "webbridge,webbridge.init,client entry,client/index.js,isnative,isnative false,native hooks,hydrationready,hydrateroot,useContext,useCamera,useFilePicker,silent failure,native not working"
@@ -1645,7 +1645,7 @@
     {
         "section": "native_hooks",
         "title": "useVision — read an image into typed data (schema, scan, consent)",
-        "content": "useVision({ schema, instructions }) from catalyst-core/hooks reads an image into a typed object: const { scan, approve, data, status, route, error } = useVision({ schema, instructions: 'Read this lab report.' }); await scan(photo). It does NOT open the camera: capture with useCamera (pass the CapturedPhoto) or a file input (pass the File/Blob), or pass a data:, blob: or https URL. The photo is sent as an image content part with a prompt built from the schema; the reply is parsed (bare JSON, a fenced block, or the first JSON value inside prose) and validated against the schema (a JSON-Schema subset: type, properties, required, items, enum, nullable). An unusable reply is retried once with the specific problems (maxAttempts, default 2); a second failure gives status 'error' with a VisionError (code VISION_INVALID_OUTPUT, problems[], and the raw reply in raw). provider defaults to 'auto' (AI_CONFIG.routing); any useAI option, including routing, passes through. PRIVACY: under auto routing a photo never reaches a cloud model unless policy.cloudMedia allows it (default deny). status values: idle, running, done, error, needs-consent (only a cloud model or the ~3.4 GB in-browser download could serve it: show route.reason and call approve({ cloud: true }) or approve({ download: true }) to run the same scan again), denied (nothing may run: route.skipped lists why each model was ruled out, nothing was sent). Needs catalyst-ai and, for auto, an AI_CONFIG.routing block with at least one model that lists 'image' in modalities. generate() on useAI now resolves with { output, error } (and route under auto), which is what useVision awaits. No WebBridge.init() requirement of its own, so check_config does not flag a file that imports only useVision/useAI.",
+        "content": "useVision({ schema, instructions }) from catalyst-core/hooks reads an image into a typed object: const { scan, approve, data, status, route, error } = useVision({ schema, instructions: 'Read this lab report.' }); await scan(photo). It does NOT open the camera: capture with useCamera (pass the CapturedPhoto) or a file input (pass the File/Blob), or pass a data:, blob: or https URL. The photo is sent as an image content part with a prompt built from the schema; the reply is parsed (bare JSON, a fenced block, or the first JSON value inside prose) and validated against the schema (a JSON-Schema subset: type, properties, required, items, enum, nullable). An unusable reply is retried with the specific problems, up to maxAttempts tries in all (default 2; a whole number of at least 1, Infinity or NaN fall back to 2); when the last try is also unusable the status is 'error' with a VisionError (code VISION_INVALID_OUTPUT, problems[], and the raw reply in raw). useVision, its result type and VisionError are defined and exported by catalyst-core/hooks, not by catalyst-ai. A scan replaced or cleared while its photo is being converted never reaches the model. provider defaults to 'auto' (AI_CONFIG.routing); any useAI option, including routing, passes through. PRIVACY: under auto routing a photo never reaches a cloud model unless policy.cloudMedia allows it (default deny). status values: idle, running, done, error, needs-consent (only a cloud model or the ~3.4 GB in-browser download could serve it: show route.reason and call approve({ cloud: true }) or approve({ download: true }) to run the same scan again), denied (nothing may run: route.skipped lists why each model was ruled out, nothing was sent). Needs catalyst-ai and, for auto, an AI_CONFIG.routing block with at least one model that lists 'image' in modalities. generate() on useAI now resolves with { output, error } (and route under auto), which is what useVision awaits. No WebBridge.init() requirement of its own, so check_config does not flag a file that imports only useVision/useAI.",
         "layer": "Runtime",
         "source": "static",
         "tags": "usevision,vision,image,photo,scan,document scanner,lab report,schema,structured output,json,typed,ocr,extract,camera,useCamera,consent,needs-consent,cloudMedia,privacy,auto routing,catalyst-ai"
@@ -1818,12 +1818,373 @@
             "ios",
             "safe-area",
             "openInBrowser",
-            "X-App-Info",
-            "latest"
+            "X-App-Info"
         ],
         "github_files": [
             "packages/catalyst-core/changelog.md",
             "docs/content/12-Migration/02-Version-Upgrades.md"
+        ]
+    },
+    {
+        "section": "security",
+        "title": "CSP Nonce — CSP_NONCE_ENABLE (1.3.0+)",
+        "content": "CSP_NONCE_ENABLE: true in config/config.json (default false) puts a per-request nonce on every script and modulepreload tag Catalyst renders. Styles are not nonced. Catalyst does not send the Content-Security-Policy header; the app sets it.\n\nSETTING THE HEADER: in a middleware registered in addMiddlewares (server/server.js), read res.locals.cspNonce and send it, e.g. res.setHeader('Content-Security-Policy', `script-src 'self' 'nonce-${res.locals.cspNonce}'`). From 1.3.2 Catalyst sets the value before the app's middlewares run. To use your own nonce (one produced by helmet works too), assign it to res.locals.cspNonce in that middleware on every request; Catalyst uses that value for the tags. A value outside the base64 alphabet is replaced with a generated one.\n\n1.3.0 AND 1.3.1: Catalyst generates its nonce in the render handler, after the app's middlewares, so a middleware that only reads res.locals.cspNonce gets undefined, sends 'nonce-undefined' and the browser blocks Catalyst's inline scripts. Upgrade to 1.3.2, or generate a base64 nonce in the middleware and assign it to res.locals.cspNonce.\n\nCUSTOM SCRIPTS: a script added by hand in server/document.js needs the nonce applied by hand (the document receives a nonce prop).\n\nDocs: docs/content/14-Best Practices/04-CSRF.md.",
+        "layer": "Server",
+        "source": "static",
+        "tags": [
+            "security",
+            "csp",
+            "nonce",
+            "CSP_NONCE_ENABLE",
+            "cspNonce",
+            "res.locals",
+            "content-security-policy",
+            "nonce-undefined",
+            "helmet",
+            "1.3.0",
+            "1.3.2",
+            "config"
+        ],
+        "github_files": [
+            "packages/catalyst-core/changelog.md",
+            "docs/content/14-Best Practices/04-CSRF.md",
+            "packages/catalyst-core/src/server/utils/cspNonce.ts",
+            "packages/catalyst-core/src/server/renderer/handler.tsx"
+        ]
+    },
+    {
+        "section": "security",
+        "title": "Script Integrity (SRI) — SCRIPT_INTEGRITY_ENABLE (1.3.1+)",
+        "content": "SCRIPT_INTEGRITY_ENABLE: true in config/config.json (default false; true or \"true\" accepted) adds Subresource Integrity to the script tags Catalyst renders.\n\nBUILD: catalyst build hashes every built JS file with sha384 and writes build/.vite/integrity.json as { \"<file>\": \"sha384-...\" }. With the flag off the build removes a leftover file. A JS file listed in the Vite manifest but missing on disk gets no hash, and the build prints a warning naming it.\n\nSERVER: in production (catalyst serve) the server reads integrity.json at startup and adds integrity and crossorigin=\"anonymous\" to the <script type=\"module\"> tags and modulepreload links in the document, and to the scripts it streams after it.\n\nMUST REBUILD: the flag is read at build time. A server started with the flag on and no integrity.json logs 'SCRIPT_INTEGRITY_ENABLE is on but the integrity file could not be loaded' and serves the scripts without integrity. If the tags have no integrity attribute, check that the flag was in config.json when the build ran (in a Docker or CI build, at image build time), then rebuild.\n\nNOT COVERED: scripts that a tagged file loads with a static import, chunks loaded later with import() (client-side navigation), CSS, and scripts added by hand in server/document.js. On a page split into many chunks most JS files are loaded through imports, so the feature checks the tagged scripts only.\n\nREQUIREMENTS: the files must reach the browser exactly as built, so turn off anything that rewrites JS after the build (CDN auto-minification, a post-build step), or the browser blocks the scripts. Assets on another origin need Access-Control-Allow-Origin. No effect in catalyst start.\n\nDocs: docs/content/14-Best Practices/04-CSRF.md.",
+        "layer": "Build",
+        "source": "static",
+        "tags": [
+            "security",
+            "sri",
+            "subresource-integrity",
+            "integrity",
+            "SCRIPT_INTEGRITY_ENABLE",
+            "integrity.json",
+            "crossorigin",
+            "sha384",
+            "cdn",
+            "1.3.1",
+            "config",
+            "build",
+            "serve"
+        ],
+        "github_files": [
+            "packages/catalyst-core/changelog.md",
+            "docs/content/14-Best Practices/04-CSRF.md",
+            "packages/catalyst-core/src/vite/script-integrity-plugin.js",
+            "packages/catalyst-core/src/server/manifestCache.ts",
+            "packages/catalyst-core/src/server/renderer/extract.ts"
+        ]
+    },
+    {
+        "section": "observability",
+        "title": "OpenTelemetry Error Sampling — errorSampling (1.3.0+)",
+        "content": "Otel.init({ samplingRate, errorSampling: { ENABLED: true } }) keeps the traces of failed requests when samplingRate is low. Unsampled traces are buffered in memory and re-evaluated when the request ends; traces that ended in an error get a second chance to be exported. Off unless ENABLED is set.\n\nOPTIONS (all optional): RATE_5XX (default 1.0; 5xx roots and roots with an OTel ERROR status), RATE_4XX (default samplingRate), EXPORT_FULL_TRACE_ON_ERROR (default false; export every buffered span instead of the root and error spans), PROMOTE_HANDLED_ERRORS (default false; also promote 2xx roots whose child spans errored), REPORT_ACTUAL_PROMOTION_RATE (default false; put the promotion rate, not samplingRate, in the exported sample_rate), SKIP_PROMOTION_CODES (default [408, 504, 524, 598, 599]), PROMOTE_BOT_TRAFFIC (default false).\n\nMEMORY: while error sampling is on, the server logs a memory heartbeat every diagnosticsIntervalMillis with RSS, heap and trace buffer size, and warns when memory gets close to the container limit (enableMemoryDiagnostics, default true).\n\nCall Otel.init in preServerInit (see 'OpenTelemetry Setup in Catalyst'). Docs: docs/content/02-Guides and Tutorials/06-Observability.md.",
+        "layer": "Observability",
+        "source": "static",
+        "tags": [
+            "otel",
+            "opentelemetry",
+            "observability",
+            "tracing",
+            "sampling",
+            "errorSampling",
+            "error-sampling",
+            "samplingRate",
+            "EXPORT_FULL_TRACE_ON_ERROR",
+            "memory",
+            "1.3.0"
+        ],
+        "github_files": [
+            "packages/catalyst-core/changelog.md",
+            "docs/content/02-Guides and Tutorials/06-Observability.md"
+        ]
+    },
+    {
+        "section": "config_structure",
+        "title": "OFFLINE_SNAPSHOTS_ENABLE and WEBVIEW_CONFIG.location (1.3.0+)",
+        "content": "Two optional config.json keys added in 1.3.0.\n\nOFFLINE_SNAPSHOTS_ENABLE (top-level boolean, default true): set to false when the app ships its own service worker. The build then skips catalyst-offline-manifest.json and catalyst-sw.js, the browser client never registers the worker, and offline flags on routes are ignored.\n\nWEBVIEW_CONFIG.location (universal apps): { enabled: true, usageDescription: \"...\" }. With enabled true the Android build declares the location permissions and the WebView asks for the runtime permission the first time a page calls navigator.geolocation; the iOS build adds NSLocationWhenInUseUsageDescription with usageDescription as its text. Off by default, and location requests in the app are then denied.\n\nDocs: docs/content/11-API Reference/02-Configuration.mdx, docs/content/09-Core Concepts/05-Route-Offline-Snapshots.md.",
+        "layer": "Config",
+        "source": "static",
+        "tags": [
+            "config",
+            "OFFLINE_SNAPSHOTS_ENABLE",
+            "service-worker",
+            "offline",
+            "location",
+            "geolocation",
+            "navigator.geolocation",
+            "permission",
+            "usageDescription",
+            "android",
+            "ios",
+            "webview_config",
+            "1.3.0"
+        ],
+        "github_files": [
+            "packages/catalyst-core/changelog.md",
+            "docs/content/11-API Reference/02-Configuration.mdx",
+            "docs/content/09-Core Concepts/05-Route-Offline-Snapshots.md"
+        ]
+    },
+    {
+        "section": "webview_config",
+        "title": "Camera, Microphone and File Inputs in Web Content (1.3.3+)",
+        "content": "From catalyst-core 1.3.3, pages in the universal app can use navigator.mediaDevices.getUserMedia for the camera and the microphone, and <input type='file'> works on Android. There is no config key: every app declares the camera and the microphone.\n\nDECLARED: iOS carries NSCameraUsageDescription and NSMicrophoneUsageDescription (generated Shared.xcconfig and Info-Release.plist). Android declares CAMERA, RECORD_AUDIO and MODIFY_AUDIO_SETTINGS (WebView audio capture needs both), with android.hardware.camera and android.hardware.microphone marked not required so Google Play still lists the app on devices without them. Both store listings show the permissions, even for an app that never records.\n\nANDROID PERMISSIONS: the WebView maps video capture to CAMERA and audio capture to RECORD_AUDIO, asks for any it does not hold, and grants the request only when the user allows every permission it needs (camera+mic with only the camera allowed gives the page NotAllowedError). Any other resource (protected media, MIDI) is denied. Android shows one prompt at a time: a request made while another prompt is up is answered from the permissions already held. Before 1.3.3 a camera request was denied unless the app already held CAMERA, and audio was never granted.\n\niOS: WKWebView shows the system microphone or camera prompt the first time a page asks, and the app gets Microphone and Camera toggles in Settings. Turning one off makes getUserMedia reject with NotAllowedError.\n\nSECURE PAGE: getUserMedia needs HTTPS or localhost. Simulators and emulators load the dev server on localhost, so recording works there; a debug build on a physical iPhone loads the dev server over plain http (<mac>.local), where navigator.mediaDevices is undefined. Test recording on a simulator, or in a build that loads an HTTPS URL.\n\nFILE INPUTS: Android opens the system picker (the same intent as useFilePicker), filtered by the MIME types in accept, with multiple supported. An accept list that includes any extension (e.g. '.pdf' or 'image/*,.pdf') shows all files, since the picker filters only by MIME type. capture is ignored on Android: use useCamera. No permission is needed. iOS already showed its own menu (Photo Library, Take Photo or Video, Choose File). Before 1.3.3 a file input did nothing on Android.\n\nDocs: docs/content/11-API Reference/02-Configuration.mdx (Camera and microphone, File inputs).",
+        "layer": "Config",
+        "source": "static",
+        "tags": [
+            "camera",
+            "microphone",
+            "getUserMedia",
+            "MediaRecorder",
+            "audio",
+            "permission",
+            "RECORD_AUDIO",
+            "MODIFY_AUDIO_SETTINGS",
+            "NSMicrophoneUsageDescription",
+            "NSCameraUsageDescription",
+            "NotAllowedError",
+            "secure-context",
+            "file-input",
+            "input-type-file",
+            "onShowFileChooser",
+            "accept",
+            "android",
+            "ios",
+            "1.3.3"
+        ],
+        "github_files": [
+            "packages/catalyst-core/changelog.md",
+            "docs/content/11-API Reference/02-Configuration.mdx",
+            "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/CustomWebview.kt",
+            "packages/catalyst-core/src/native/androidProject/app/src/main/AndroidManifest.xml",
+            "packages/catalyst-core/src/native/buildIos/config.js"
+        ]
+    },
+    {
+        "section": "config_structure",
+        "title": "iOS Device Family \u2014 WEBVIEW_CONFIG.ios.deviceFamily (1.3.2+)",
+        "content": "WEBVIEW_CONFIG.ios.deviceFamily in config/config.json sets the devices the iOS app runs on: \"iphone\", \"ipad\" or \"universal\" (both). It is written to TARGETED_DEVICE_FAMILY in the generated Shared.xcconfig (1, 2 or 1,2). A config without the key is universal, which is what every build was before 1.3.2; new apps from create-catalyst-app start with \"iphone\". Before 1.3.2 the key is ignored and the app is always universal.\n\nERRORS: any other value, or a value that is not a string, stops the build with IOS-016 before Xcode runs. IOS-017 stops an App Store release (ios.exportMethod app-store-connect, the default) when the app targets iPad and its icons are the sized files in public/ios/appIcons: those cover iPhone sizes only, and App Store Connect rejects an iPad-capable upload without iPad icons. Other export methods get a warning and debug builds are not checked.\n\nFIX FOR IOS-017 OR A TESTFLIGHT REJECTION FOR MISSING IPAD ICONS: for an iPhone-only app set ios.deviceFamily to \"iphone\". To keep iPad, remove the sized icons and use a single 1024x1024 public/icon.png with no transparency, which covers every device. There are no iPad sized-icon file names.\n\nCAUTION: Apple does not let a published app drop iPad support in a later version. Do not set \"iphone\" on an app that already shipped as universal.\n\nNOT AVAILABLE: there is no config key for other Xcode build settings, and editing Shared.xcconfig by hand does not stick because the build regenerates it.\n\nDocs: docs/content/11-API Reference/02-Configuration.mdx, docs/content/08-Deployment/03-iOS-Production-Release.md.",
+        "layer": "Config",
+        "source": "static",
+        "tags": [
+            "config",
+            "ios",
+            "deviceFamily",
+            "device-family",
+            "iphone",
+            "ipad",
+            "universal",
+            "TARGETED_DEVICE_FAMILY",
+            "app-icon",
+            "appIcons",
+            "testflight",
+            "app-store-connect",
+            "IOS-016",
+            "IOS-017",
+            "webview_config",
+            "1.3.2"
+        ],
+        "github_files": [
+            "packages/catalyst-core/changelog.md",
+            "docs/content/11-API Reference/02-Configuration.mdx",
+            "packages/catalyst-core/src/native/buildIos/deviceFamily.js"
+        ]
+    },
+    {
+        "section": "version_migration",
+        "title": "Upgrading catalyst-core 1.2.x to 1.3.0 through 1.3.3",
+        "content": "1.3.0 to 1.3.3 have no breaking changes to the public API. The 1.3.0 to 1.3.2 features are off until their flag or option is set; the 1.3.3 camera, microphone and file input support has no flag. Read the installed catalyst-core version from package.json first. Prefer 1.3.3 over the earlier ones.\n\n1. DEPENDENCIES: set catalyst-core to 1.3.3 and reinstall.\n\n2. BEHAVIOUR CHANGES IN 1.3.0:\n- A server/index.js that exists but fails to import stops startup with the import error. It used to be skipped. If catalyst start or catalyst serve now exits at startup, fix the import the error names.\n- <script type=\"application/ld+json\"> passed to setMetaData renders in the page body, where MetaTag sits, instead of in <head>. Update code or tests that select it under head.\n- Route-data cache keys are HTML-escaped (& becomes &amp;). Server and client agree; only code that builds a key by hand is affected.\n\n3. FIXES THAT CHANGE WHAT RUNS (1.3.0): preServerInit runs again for apps whose server/index.js imports a _moduleAliases alias (skipped without a message since 1.1.0), so work in it such as Otel.init starts running. MetaTag is the only owner of setMetaData tags apart from the title; the server no longer renders them twice.\n\n4. NEW IN 1.3.0, ALL OPT-IN: CSP_NONCE_ENABLE (see 'CSP Nonce — CSP_NONCE_ENABLE (1.3.0+)'), runInParallel in App.serverSideFunction, Otel errorSampling (see 'OpenTelemetry Error Sampling — errorSampling (1.3.0+)'), OFFLINE_SNAPSHOTS_ENABLE and WEBVIEW_CONFIG.location (see 'OFFLINE_SNAPSHOTS_ENABLE and WEBVIEW_CONFIG.location (1.3.0+)').\n\n5. 1.3.1: adds SCRIPT_INTEGRITY_ENABLE (see 'Script Integrity (SRI) — SCRIPT_INTEGRITY_ENABLE (1.3.1+)'), which needs a rebuild after it is turned on.\n\n6. 1.3.2: with CSP_NONCE_ENABLE on, res.locals.cspNonce is set before the app's middlewares run, so a middleware that reads it no longer sends 'nonce-undefined'. A middleware that sets its own nonce must assign res.locals.cspNonce on every request, not only when it is empty. 1.3.2 also adds WEBVIEW_CONFIG.ios.deviceFamily (see 'iOS Device Family — WEBVIEW_CONFIG.ios.deviceFamily (1.3.2+)'): existing configs have no key and stay universal. One build can now stop where it passed: an App Store release that targets iPad with the sized icons in public/ios/appIcons fails with IOS-017, because App Store Connect rejects that upload anyway.\n\n7. 1.3.3: universal apps get microphone access and Android file inputs (see 'Camera, Microphone and File Inputs in Web Content (1.3.3+)'). Rebuild the native apps. Every app now declares the microphone, so both store listings show it; Google Play still lists the app on devices without one. On Android a page's camera request now prompts for the runtime permission where it used to be denied, and <input type='file'> opens the system picker where it used to do nothing. Nothing in the app needs to change.\n\nFull guide: docs/content/12-Migration/02-Version-Upgrades.md.",
+        "layer": "Framework",
+        "source": "static",
+        "tags": [
+            "1.3.3",
+            "migration",
+            "upgrade",
+            "update",
+            "bump",
+            "1.3.2",
+            "1.3.1",
+            "1.3.0",
+            "1.2.1",
+            "1.2.0",
+            "behaviour-change",
+            "preServerInit",
+            "server/index.js",
+            "ld+json",
+            "setMetaData",
+            "cache-key",
+            "csp",
+            "sri",
+            "deviceFamily",
+            "IOS-017",
+            "latest",
+            "microphone",
+            "file-input"
+        ],
+        "github_files": [
+            "packages/catalyst-core/changelog.md",
+            "docs/content/12-Migration/02-Version-Upgrades.md"
+        ]
+    },
+    {
+        "section": "native_hooks",
+        "title": "Voice input \u2014 useTranscribe (listen, transcribe), useMicrophone, useSpeechRecognition",
+        "content": "useTranscribe() from catalyst-core/hooks turns speech into text. const { listen, stopListening, listening, partial, text, status, engine, error } = useTranscribe(); const result = await listen(); (result.text, result.engine). listen() takes the microphone with the engine the router picks (provider 'auto', AI_CONFIG.routing, task speech.transcribe): inside the iOS and Android apps the phone's own recogniser (engine 'platform-speech': on-device, streams partial text as you talk, ends after a pause, no model to download or load); otherwise it records with the microphone and sends the clip to the routed model (engine 'recorder', e.g. Gemma on the phone or Whisper in a browser, loaded for the call and unloaded once at the end). If the phone's recogniser cannot start because on-device recognition is not available for the language (the iOS Simulator has no model files), listen() decides again without it, so nothing reaches the cloud unless policy.cloud/cloudMedia allows it. transcribe(clip) takes a recorded clip (a data URL, File or Blob): a clip longer than 30 s is decoded once, cut at quiet moments into 28 s pieces, transcribed on the same engine and joined, up to 120 s (truncated: true beyond); chunkSeconds: null sends it whole and undecoded (a cloud model that takes long audio), so maxSeconds does not apply and durationSec stays 0 in that mode; skipSilence drops pieces with no speech. Both stop at status 'needs-consent' when only the cloud could serve the call: show route.reason and call approve({ cloud: true }), which replays the same listen or clip. An explicit provider (provider: 'transformers') skips routing: listen() records and sends the clip to that provider. useMicrophone({ onRecorded, maxSeconds, autoStop, silenceMs }) records a clip (data URL) with MediaRecorder: start(), stop(), cancel(), level, seconds, supported; in the apps it first asks the shell for the microphone (requestMicrophonePermission; Android RECORD_AUDIO, iOS NSMicrophoneUsageDescription). useSpeechRecognition({ language, onFinal }) is the phone's recogniser by itself: start(), stop(), cancel(), partial, text, supported, errorCode; English (en-US) by default; any number of components may use it at once (one shared subscription to the shell, session events go to the one that started it). The recogniser is on-device only: a language without an on-device model is refused with ON_DEVICE_UNAVAILABLE, never sent to a server. Bridge commands: getSpeechRecognitionSupport, startSpeechRecognition, stopSpeechRecognition; events SPEECH_RECOGNITION_SUPPORT, _STATE, _PARTIAL, _FINAL, _ERROR. Error codes: ON_DEVICE_UNAVAILABLE, LANGUAGE_UNAVAILABLE, PERMISSION_DENIED, NO_SPEECH, AUDIO, BUSY, CANCELLED, UNKNOWN. Android needs Android 13+ for on-device recognition. LIMITS: the iOS Simulator cannot run it (no on-device model files; use a device); the audio level is not reported by the phone's recogniser (level is 0).",
+        "layer": "Runtime",
+        "source": "static",
+        "tags": "usetranscribe,usemicrophone,usespeechrecognition,voice,speech,speech to text,transcribe,listen,microphone,platform-speech,on-device,partial,streaming,chunking,whisper,gemma,consent,needs-consent,privacy,auto routing,catalyst-ai,ON_DEVICE_UNAVAILABLE"
+    },
+    {
+        "section": "version_migration",
+        "title": "Upgrading catalyst-core 1.2.x to 1.3.0",
+        "layer": "Framework",
+        "source": "extracted:changelog",
+        "content": "1.3.0 adds server features and fixes preServerInit being skipped since 1.1.0. There are no breaking changes to the public API, but three behaviours change. Read the installed catalyst-core version from package.json first.\n\n1. DEPENDENCIES: set catalyst-core to 1.3.0 and reinstall (catalyst-ai, if the app uses it, is 1.3.0 too). Web-only apps need nothing else.\n\n2. BEHAVIOUR CHANGES to check in the app: (a) a server/index.js that exists but fails to import now STOPS startup with the import error; it used to be skipped silently, so an app that was running without its server hooks will now fail loudly until the import is fixed. (b) <script type=\"application/ld+json\"> from setMetaData now renders in the page body, where MetaTag sits, not in <head>. (c) Route-data cache keys are HTML-escaped ('&' becomes '&amp;'); server and client compute them the same way, so this matters only to code that builds a key by hand.\n\n3. FIXES you get without changes: preServerInit runs again for apps whose server/index.js imports an alias from _moduleAliases (since 1.1.0 the module loader was registered after server/index.js was imported, so the import failed and the hook was skipped without a message); MetaTag is the only owner of the setMetaData tags apart from the title, so they are no longer rendered twice and the previous page's description and canonical no longer stay after a client navigation; a failed catalyst build prints the bundler's own error (missing package, missing export, Sass error) instead of only BUNDLE-000; SSR builds resolve the module-sync condition, which fixes two copies of react-router being loaded on Node 22.\n\n4. NEW, OPT-IN (each has its own entry): CSP nonce (CSP_NONCE_ENABLE, see 'CSP nonce'); OpenTelemetry error sampling (see 'OpenTelemetry error sampling'); OFFLINE_SNAPSHOTS_ENABLE: false (see 'OFFLINE_SNAPSHOTS_ENABLE'); runInParallel in App.serverSideFunction (see 'runInParallel'); native WEBVIEW_CONFIG.location (see 'WEBVIEW_CONFIG.location').\n\nFull list: packages/catalyst-core/changelog.md.",
+        "tags": [
+            "migration",
+            "upgrade",
+            "update",
+            "bump",
+            "1.3.0",
+            "1.2.1",
+            "1.2.0",
+            "minor",
+            "csp",
+            "nonce",
+            "opentelemetry",
+            "errorSampling",
+            "offline",
+            "runInParallel",
+            "location",
+            "geolocation",
+            "preServerInit",
+            "ld+json",
+            "latest"
+        ],
+        "github_files": [
+            "packages/catalyst-core/changelog.md"
+        ]
+    },
+    {
+        "section": "security",
+        "title": "CSP nonce \u2014 CSP_NONCE_ENABLE and res.locals.cspNonce",
+        "layer": "Server",
+        "source": "extracted:changelog",
+        "content": "Set \"CSP_NONCE_ENABLE\": true in config/config.json (default false) and every <script> Catalyst renders, plus every modulepreload link, carries a per-request nonce: critical and deferred JS, the SSR bot/component markers, FastRefresh and the serialized initial state. Styles are NOT nonced. Catalyst generates one nonce per request and stores it on res.locals.cspNonce, so a middleware registered in addMiddlewares can send a matching header, for example script-src 'self' 'nonce-${res.locals.cspNonce}'. To use your own nonce (one already produced by helmet or another library), set res.locals.cspNonce in a middleware BEFORE the document renders; a value outside the base64 alphabet is replaced with a generated one. A custom <script> added in server/document.js needs the nonce applied by hand with the nonce prop. Docs: docs/content/14-Best Practices/04-CSRF.md (section 'Content-Security-Policy Nonce'), docs/content/11-API Reference/02-Configuration.mdx. Added in catalyst-core 1.3.0.",
+        "tags": [
+            "csp",
+            "nonce",
+            "content-security-policy",
+            "CSP_NONCE_ENABLE",
+            "cspNonce",
+            "res.locals",
+            "script-src",
+            "security",
+            "1.3.0"
+        ],
+        "github_files": [
+            "packages/catalyst-core/changelog.md",
+            "docs/content/14-Best Practices/04-CSRF.md",
+            "docs/content/11-API Reference/02-Configuration.mdx"
+        ]
+    },
+    {
+        "section": "observability",
+        "title": "OpenTelemetry error sampling \u2014 Otel.init({ errorSampling })",
+        "layer": "Observability",
+        "source": "extracted:changelog",
+        "content": "Head sampling decides whether to keep a trace when the request starts, before anyone knows it will fail, so with a low samplingRate most error traces are dropped with everything else. Otel.init({ samplingRate: 0.05, errorSampling: { ENABLED: true } }) keeps unsampled traces in memory until the request ends and exports the ones that failed. Every errorSampling key is optional; defaults: RATE_5XX 1.0 (promote 5xx roots and roots with an OTel ERROR status), RATE_4XX = samplingRate (a share of 4xx roots), EXPORT_FULL_TRACE_ON_ERROR false (on promotion export every buffered span, not just the root and error spans), PROMOTE_HANDLED_ERRORS false (also promote 2xx roots whose child spans errored), REPORT_ACTUAL_PROMOTION_RATE false (put the promotion rate, not samplingRate, in the exported sample_rate), SKIP_PROMOTION_CODES [408, 504, 524, 598, 599] (never promoted), PROMOTE_BOT_TRAFFIC false (bot traffic, http.response.is_bot, is not promoted). While it is on the server also logs a memory heartbeat every diagnosticsIntervalMillis (default 60000) with RSS, heap and trace buffer size, and warns when memory is close to the container limit; enableMemoryDiagnostics (default true) controls that and needs errorSampling.ENABLED. Buffered traces cost memory, so size the container for it. Docs: docs/content/02-Guides and Tutorials/06-Observability.md. Added in catalyst-core 1.3.0.",
+        "tags": [
+            "opentelemetry",
+            "otel",
+            "errorSampling",
+            "error sampling",
+            "tracing",
+            "samplingRate",
+            "RATE_5XX",
+            "RATE_4XX",
+            "memory heartbeat",
+            "enableMemoryDiagnostics",
+            "observability",
+            "1.3.0"
+        ],
+        "github_files": [
+            "packages/catalyst-core/changelog.md",
+            "docs/content/02-Guides and Tutorials/06-Observability.md"
+        ]
+    },
+    {
+        "section": "native_offline",
+        "title": "OFFLINE_SNAPSHOTS_ENABLE: false \u2014 turn off Catalyst's service worker and offline manifest",
+        "layer": "Build",
+        "source": "extracted:changelog",
+        "content": "Route offline snapshots are on by default. Set \"OFFLINE_SNAPSHOTS_ENABLE\": false in config/config.json (default true) for an app that ships its own service worker at the same scope. With it false the build skips catalyst-offline-manifest.json and catalyst-sw.js, the browser client never registers the worker, and the 'offline' flags on routes are ignored. The value is exposed to the client as a real boolean (process.env.OFFLINE_SNAPSHOTS_ENABLE), so the string \"false\" is also treated as off. Docs: docs/content/09-Core Concepts/05-Route-Offline-Snapshots.md, docs/content/11-API Reference/02-Configuration.mdx. Added in catalyst-core 1.3.0.",
+        "tags": [
+            "offline",
+            "offline snapshots",
+            "service worker",
+            "catalyst-sw.js",
+            "catalyst-offline-manifest.json",
+            "OFFLINE_SNAPSHOTS_ENABLE",
+            "pwa",
+            "1.3.0"
+        ],
+        "github_files": [
+            "packages/catalyst-core/changelog.md",
+            "docs/content/09-Core Concepts/05-Route-Offline-Snapshots.md",
+            "docs/content/11-API Reference/02-Configuration.mdx"
+        ]
+    },
+    {
+        "section": "server_structure",
+        "title": "runInParallel \u2014 run work alongside the route serverFetcher",
+        "layer": "Server",
+        "source": "extracted:changelog",
+        "content": "App.serverSideFunction receives runInParallel(...promises) next to store, req and res: App.serverSideFunction = ({ store, req, res, runInParallel }) => { runInParallel(store.dispatch(loadUser(req))) }. Work passed to it starts right away and keeps running while the matched route's serverFetcher runs; Catalyst waits for both before the store is serialized. Order of a request: onRouteMatch, then serverSideFunction, then the route's serverFetcher (alongside the registered promises), then render. If a registered promise rejects, the request takes the same path as a rejected serverSideFunction and onAppServerSideError is called, unless a fetcher already sent a response such as a redirect. Docs: docs/content/11-API Reference/04-SSR-Lifecycle.md. Added in catalyst-core 1.3.0.",
+        "tags": [
+            "runInParallel",
+            "serverSideFunction",
+            "serverFetcher",
+            "ssr",
+            "parallel",
+            "onAppServerSideError",
+            "data fetching",
+            "1.3.0"
+        ],
+        "github_files": [
+            "packages/catalyst-core/changelog.md",
+            "docs/content/11-API Reference/04-SSR-Lifecycle.md"
+        ]
+    },
+    {
+        "section": "webview_config",
+        "title": "WEBVIEW_CONFIG.location \u2014 navigator.geolocation in the native apps",
+        "layer": "Native",
+        "source": "extracted:changelog",
+        "content": "Set \"location\": { \"enabled\": true, \"usageDescription\": \"We use your location to show delivery options near you\" } under WEBVIEW_CONFIG to let web content use navigator.geolocation inside the universal app. It is OFF by default, so apps that do not need location do not declare the permission. enabled adds ACCESS_FINE_LOCATION and ACCESS_COARSE_LOCATION to the Android manifest and NSLocationWhenInUseUsageDescription to the iOS Info.plist (usageDescription is the iOS prompt text). On Android the WebView asks for the runtime permission the first time a page calls navigator.geolocation and passes the result to the page: it allows at once when a location permission is already held, denies at once when it cannot ask, and a newer prompt denies the one still waiting so no page hangs. iOS shows its own prompt. With enabled off, location requests are denied. If location is enabled and the Android build cannot add the permissions to AndroidManifest.xml the build stops with an error. Docs: docs/content/11-API Reference/02-Configuration.mdx (section 'Location'). Added in catalyst-core 1.3.0.",
+        "tags": [
+            "location",
+            "geolocation",
+            "navigator.geolocation",
+            "ACCESS_FINE_LOCATION",
+            "ACCESS_COARSE_LOCATION",
+            "NSLocationWhenInUseUsageDescription",
+            "usageDescription",
+            "permissions",
+            "webview_config",
+            "1.3.0"
+        ],
+        "github_files": [
+            "packages/catalyst-core/changelog.md",
+            "docs/content/11-API Reference/02-Configuration.mdx",
+            "packages/catalyst-core/src/native/buildAndroid/location.js"
         ]
     }
 ]

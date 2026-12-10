@@ -1,5 +1,7 @@
 ---
-title: Universal App
+title: "What Is a Catalyst Universal App?"
+sidebar_label: "Universal App"
+description: "A Catalyst universal app is one React codebase that runs as a server-rendered web app plus Android and iOS apps hosted in a native webview."
 slug: universal-app
 id: universal-app
 ---
@@ -38,7 +40,7 @@ The result is a web-first architecture with native delivery and native capabilit
 - Universal routing model
 - Server and client fetcher model
 - Universal cache management
-- Native bridge APIs (camera, file, storage, haptics, notifications)
+- Native bridge APIs (camera, files, haptics, notifications, network status)
 - Build targets for Android and iOS
 
 ## Architecture Overview
