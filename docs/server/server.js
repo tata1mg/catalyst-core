@@ -1,3 +1,4 @@
+import crypto from 'crypto'
 import express from 'express'
 import fs from 'fs'
 import path from 'path'
@@ -5,14 +6,17 @@ import expressStaticGzip from 'express-static-gzip'
 import { legacyRedirect } from './legacyRedirects.js'
 import { createSitemapHandlers } from './sitemaps.js'
 import { loadErrorsCatalog } from '../src/js/data/errorsCatalog'
+import { BOOTSTRAP_SNIPPET } from '../src/js/components/DocumentBootstrap.js'
 
 // Server middlewares are added here.
 
-// The SSR shell ships inline bootstrap scripts and styles, so script-src and
-// style-src need 'unsafe-inline'. The policy still blocks scripts from other
-// origins, plugins, <base> hijacking, form posts and fetches to other
-// origins, and framing by other sites. Every origin below is one the site
-// loads today:
+// Inline scripts and styles run only with this request's nonce. With
+// CSP_NONCE_ENABLE, catalyst-core puts res.locals.cspNonce on every inline
+// <script> and <style> it renders. The theme bootstrap script
+// (DocumentBootstrap) renders inside the app, which has no nonce, so it is
+// allowed by its hash. Cloudflare reads the nonce from this header and puts
+// it on the bot-detection script it injects. Every origin below is one the
+// site loads today:
 //   img-src     onemg.gumlet.io                  landing and social images
 //               img.youtube.com, placehold.co    video thumbnails (VideoLinkGrid)
 //               github.com, avatars.githubusercontent.com
@@ -29,19 +33,32 @@ import { loadErrorsCatalog } from '../src/js/data/errorsCatalog'
 //                                                injected at the edge
 // Production only: the dev build loads assets and hot updates from the
 // webpack dev server on another port.
-const CONTENT_SECURITY_POLICY = [
-    "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: https://onemg.gumlet.io https://img.youtube.com https://placehold.co https://github.com https://avatars.githubusercontent.com",
-    "media-src 'self' https://github.com https://release-assets.githubusercontent.com",
-    "font-src 'self' data:",
-    "connect-src 'self' https://raw.githubusercontent.com https://cloudflareinsights.com",
-    "object-src 'none'",
-    "base-uri 'self'",
-    "form-action 'self'",
-    "frame-ancestors 'self'",
-].join('; ')
+const BOOTSTRAP_HASH = `'sha256-${crypto
+    .createHash('sha256')
+    .update(BOOTSTRAP_SNIPPET)
+    .digest('base64')}'`
+
+// Without a nonce (CSP_NONCE_ENABLE off, or a catalyst-core older than 1.3.3)
+// the inline tags carry none, so the policy falls back to 'unsafe-inline'
+// rather than blocking the page.
+const contentSecurityPolicy = (nonce) =>
+    [
+        "default-src 'self'",
+        nonce
+            ? `script-src 'self' 'nonce-${nonce}' ${BOOTSTRAP_HASH} https://static.cloudflareinsights.com`
+            : "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
+        nonce
+            ? `style-src 'self' 'nonce-${nonce}'`
+            : "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: https://onemg.gumlet.io https://img.youtube.com https://placehold.co https://github.com https://avatars.githubusercontent.com",
+        "media-src 'self' https://github.com https://release-assets.githubusercontent.com",
+        "font-src 'self' data:",
+        "connect-src 'self' https://raw.githubusercontent.com https://cloudflareinsights.com",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'self'",
+    ].join('; ')
 
 const PERMISSIONS_POLICY = [
     'accelerometer=()',
@@ -74,7 +91,10 @@ export function securityHeaders(req, res, next) {
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
     res.setHeader('Permissions-Policy', PERMISSIONS_POLICY)
     if (process.env.NODE_ENV === 'production') {
-        res.setHeader('Content-Security-Policy', CONTENT_SECURITY_POLICY)
+        res.setHeader(
+            'Content-Security-Policy',
+            contentSecurityPolicy(res.locals.cspNonce)
+        )
     }
     next()
 }
