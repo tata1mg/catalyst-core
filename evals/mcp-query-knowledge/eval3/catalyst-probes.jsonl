@@ -1,0 +1,6 @@
+{"id": "probe1", "source": "probe", "group": "entry:0", "style": "catalyst_only_probe", "query": "Catalyst", "keywords": [], "relevantIds": [0]}
+{"id": "probe2", "source": "probe", "group": "entry:0", "style": "catalyst_only_probe", "query": "catalyst?", "keywords": [], "relevantIds": [0]}
+{"id": "probe3", "source": "probe", "group": "entry:0", "style": "catalyst_only_probe", "query": "help with Catalyst", "keywords": [], "relevantIds": [0]}
+{"id": "probe4", "source": "probe", "group": "entry:0", "style": "catalyst_only_probe", "query": "tell me about Catalyst", "keywords": [], "relevantIds": [0]}
+{"id": "probe5", "source": "probe", "group": "entry:0", "style": "catalyst_only_probe", "query": "what is Catalyst", "keywords": [], "relevantIds": [0]}
+{"id": "probe6", "source": "probe", "group": "entry:0", "style": "catalyst_only_probe", "query": "Catalyst framework", "keywords": [], "relevantIds": [0]}

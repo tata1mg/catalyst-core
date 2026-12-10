@@ -1,0 +1,34 @@
+[
+  {
+    "repo": "castorini/eval",
+    "path": "topics/topics.msmarco-passage.dev-subset.txt",
+    "i": 0,
+    "from": 1,
+    "to": 1800,
+    "sha": "94dafb33f3725c65ebdd6563431844534f79c6fb"
+  },
+  {
+    "repo": "castorini/eval",
+    "path": "topics/topics.msmarco-passage.dev-subset.txt",
+    "i": 1,
+    "from": 1801,
+    "to": 3600,
+    "sha": "94dafb33f3725c65ebdd6563431844534f79c6fb"
+  },
+  {
+    "repo": "castorini/eval",
+    "path": "topics/topics.msmarco-passage.dev-subset.txt",
+    "i": 2,
+    "from": 3601,
+    "to": 5400,
+    "sha": "94dafb33f3725c65ebdd6563431844534f79c6fb"
+  },
+  {
+    "repo": "castorini/eval",
+    "path": "topics/topics.msmarco-passage.dev-subset.txt",
+    "i": 3,
+    "from": 5401,
+    "to": 6980,
+    "sha": "94dafb33f3725c65ebdd6563431844534f79c6fb"
+  }
+]

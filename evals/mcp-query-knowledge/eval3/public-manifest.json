@@ -1,0 +1,156 @@
+{
+  "sets": [
+    {
+      "key": "nq_open_train",
+      "repo": "google-research-datasets/natural-questions",
+      "file": "nq_open/NQ-open.train.jsonl",
+      "n": 27500,
+      "step": 2500,
+      "json": true
+    },
+    {
+      "key": "nq_open_dev",
+      "repo": "google-research-datasets/natural-questions",
+      "file": "nq_open/NQ-open.dev.jsonl",
+      "n": 3610,
+      "step": 1805,
+      "json": true
+    },
+    {
+      "key": "stackoverflow_stc2",
+      "repo": "jacoxu/StackOverflow",
+      "file": "rawText/title_StackOverflow.txt",
+      "n": 16000,
+      "step": 2000,
+      "json": false
+    }
+  ],
+  "shards": [
+    {
+      "source": "nq_open_train",
+      "shard": 0,
+      "rows": 2500,
+      "sha": "cfb6afd0df24a0e2dc193cd39fa6c22f495c3e2f"
+    },
+    {
+      "source": "nq_open_train",
+      "shard": 1,
+      "rows": 2500,
+      "sha": "cfb6afd0df24a0e2dc193cd39fa6c22f495c3e2f"
+    },
+    {
+      "source": "nq_open_train",
+      "shard": 2,
+      "rows": 2500,
+      "sha": "cfb6afd0df24a0e2dc193cd39fa6c22f495c3e2f"
+    },
+    {
+      "source": "nq_open_train",
+      "shard": 3,
+      "rows": 2500,
+      "sha": "cfb6afd0df24a0e2dc193cd39fa6c22f495c3e2f"
+    },
+    {
+      "source": "nq_open_train",
+      "shard": 4,
+      "rows": 2500,
+      "sha": "cfb6afd0df24a0e2dc193cd39fa6c22f495c3e2f"
+    },
+    {
+      "source": "nq_open_train",
+      "shard": 5,
+      "rows": 2500,
+      "sha": "cfb6afd0df24a0e2dc193cd39fa6c22f495c3e2f"
+    },
+    {
+      "source": "nq_open_train",
+      "shard": 6,
+      "rows": 2500,
+      "sha": "cfb6afd0df24a0e2dc193cd39fa6c22f495c3e2f"
+    },
+    {
+      "source": "nq_open_train",
+      "shard": 7,
+      "rows": 2500,
+      "sha": "cfb6afd0df24a0e2dc193cd39fa6c22f495c3e2f"
+    },
+    {
+      "source": "nq_open_train",
+      "shard": 8,
+      "rows": 2500,
+      "sha": "cfb6afd0df24a0e2dc193cd39fa6c22f495c3e2f"
+    },
+    {
+      "source": "nq_open_train",
+      "shard": 9,
+      "rows": 2500,
+      "sha": "cfb6afd0df24a0e2dc193cd39fa6c22f495c3e2f"
+    },
+    {
+      "source": "nq_open_train",
+      "shard": 10,
+      "rows": 2500,
+      "sha": "cfb6afd0df24a0e2dc193cd39fa6c22f495c3e2f"
+    },
+    {
+      "source": "nq_open_dev",
+      "shard": 0,
+      "rows": 1805,
+      "sha": "18e80da5a6cf5e0a9274bb843c18128ff9882ffd"
+    },
+    {
+      "source": "nq_open_dev",
+      "shard": 1,
+      "rows": 1805,
+      "sha": "18e80da5a6cf5e0a9274bb843c18128ff9882ffd"
+    },
+    {
+      "source": "stackoverflow_stc2",
+      "shard": 0,
+      "rows": 2000,
+      "sha": "1751b04d180f6a85ed334a9a696bddbb045e2df1"
+    },
+    {
+      "source": "stackoverflow_stc2",
+      "shard": 1,
+      "rows": 2000,
+      "sha": "1751b04d180f6a85ed334a9a696bddbb045e2df1"
+    },
+    {
+      "source": "stackoverflow_stc2",
+      "shard": 2,
+      "rows": 2000,
+      "sha": "1751b04d180f6a85ed334a9a696bddbb045e2df1"
+    },
+    {
+      "source": "stackoverflow_stc2",
+      "shard": 3,
+      "rows": 2000,
+      "sha": "1751b04d180f6a85ed334a9a696bddbb045e2df1"
+    },
+    {
+      "source": "stackoverflow_stc2",
+      "shard": 4,
+      "rows": 2000,
+      "sha": "1751b04d180f6a85ed334a9a696bddbb045e2df1"
+    },
+    {
+      "source": "stackoverflow_stc2",
+      "shard": 5,
+      "rows": 2000,
+      "sha": "1751b04d180f6a85ed334a9a696bddbb045e2df1"
+    },
+    {
+      "source": "stackoverflow_stc2",
+      "shard": 6,
+      "rows": 2000,
+      "sha": "1751b04d180f6a85ed334a9a696bddbb045e2df1"
+    },
+    {
+      "source": "stackoverflow_stc2",
+      "shard": 7,
+      "rows": 2000,
+      "sha": "1751b04d180f6a85ed334a9a696bddbb045e2df1"
+    }
+  ]
+}

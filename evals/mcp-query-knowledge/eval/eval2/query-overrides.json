@@ -1,0 +1,61 @@
+{
+  "p013-symptom": {
+    "relevantIds": [
+      13,
+      102
+    ]
+  },
+  "p014-symptom": {
+    "relevantIds": [
+      14,
+      102
+    ]
+  },
+  "p102-no_overlap": {
+    "relevantIds": [
+      102,
+      13,
+      14
+    ]
+  },
+  "p102-vague": {
+    "relevantIds": [
+      102,
+      13,
+      14
+    ]
+  },
+  "p004-symptom": {
+    "relevantIds": [
+      4,
+      5,
+      6
+    ]
+  },
+  "p004-agent": {
+    "relevantIds": [
+      4,
+      5,
+      6
+    ]
+  },
+  "p120-no_overlap": {
+    "relevantIds": [
+      120,
+      45
+    ]
+  },
+  "p006-symptom": {
+    "relevantIds": [
+      6,
+      5,
+      33
+    ]
+  },
+  "p047-no_overlap": {
+    "relevantIds": [
+      47,
+      70
+    ]
+  }
+}

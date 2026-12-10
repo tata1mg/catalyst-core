@@ -1,0 +1,1353 @@
+[
+ {
+  "v": "OLD (main)",
+  "q": "how do I fetch data on the server before the page renders",
+  "exp": [
+   43,
+   120
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I load data when the user navigates client side",
+  "exp": [
+   44,
+   120
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I use the camera",
+  "exp": [
+   51
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I take a photo in the app",
+  "exp": [
+   51
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I let users pick a file",
+  "exp": [
+   53
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I make the phone vibrate",
+  "exp": [
+   56
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I send push notifications",
+  "exp": [
+   57,
+   58,
+   83
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I sign in with Google",
+  "exp": [
+   55,
+   85
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I know if the user is offline",
+  "exp": [
+   59
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I handle the notch and safe area",
+  "exp": [
+   60
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how can I get the device model and OS version",
+  "exp": [
+   79,
+   71
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I change the page title and meta description",
+  "exp": [
+   123
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I set open graph tags for sharing",
+  "exp": [
+   123
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I add a 404 page",
+  "exp": [
+   42
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I split code per route",
+  "exp": [
+   91
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I make pages work without internet",
+  "exp": [
+   93,
+   66,
+   65
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I add an express middleware or api endpoint",
+  "exp": [
+   48
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I run code before the server starts",
+  "exp": [
+   47
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I customize the html document and head",
+  "exp": [
+   49
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I read environment variables in browser code",
+  "exp": [
+   125
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I configure the splash screen",
+  "exp": [
+   40,
+   107
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I build the android app",
+  "exp": [
+   13,
+   88
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I release the ios app",
+  "exp": [
+   14,
+   15,
+   16
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I add sentry error tracking",
+  "exp": [
+   74,
+   76
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I add opentelemetry tracing",
+  "exp": [
+   75,
+   115
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I enable a content security policy nonce",
+  "exp": [
+   113
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I stop screenshots on android",
+  "exp": [
+   19,
+   18
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I clear webview data on logout",
+  "exp": [
+   21,
+   22,
+   80
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I expose tools to AI agents in the browser",
+  "exp": [
+   108,
+   109
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I run an AI model on the device",
+  "exp": [
+   104,
+   105
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "my fetcher never runs",
+  "exp": [
+   127
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "searchParams.get is not a function",
+  "exp": [
+   128
+  ],
+  "got": [
+   128
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": "my meta tags are empty",
+  "exp": [
+   129
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "the build fails with a placeholder app id",
+  "exp": [
+   98
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I upgrade from 1.2 to 1.3",
+  "exp": [
+   119
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I use react router link and outlet",
+  "exp": [
+   90
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "what is catalyst",
+  "exp": [
+   0,
+   1
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I add a custom vite plugin",
+  "exp": [
+   89
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "what is the project folder structure",
+  "exp": [
+   124,
+   46
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I change the app icon",
+  "exp": [
+   73
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I refetch data after a change",
+  "exp": [
+   121
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I filter and paginate a list using the url",
+  "exp": [
+   122
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I open another app or share with an intent",
+  "exp": [
+   54
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I allow camera and file inputs in web content",
+  "exp": [
+   117
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I stream video from the camera",
+  "exp": [
+   78
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I set the app name and bundle id",
+  "exp": [
+   12,
+   39
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "why does my debug build not install on my phone",
+  "exp": [
+   102
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how do I stop my app from being backed up",
+  "exp": [
+   20
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "how does the bridge work on ios",
+  "exp": [
+   9
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "OLD (main)",
+  "q": "why does importing catalyst-core/hooks fail on node 20",
+  "exp": [
+   97
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I fetch data on the server before the page renders",
+  "exp": [
+   43,
+   120
+  ],
+  "got": [
+   45,
+   43,
+   44,
+   128,
+   121,
+   120
+  ],
+  "pos": 1
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I load data when the user navigates client side",
+  "exp": [
+   44,
+   120
+  ],
+  "got": [
+   44,
+   81,
+   120,
+   55,
+   52,
+   77
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I use the camera",
+  "exp": [
+   51
+  ],
+  "got": [
+   117,
+   51,
+   52,
+   77
+  ],
+  "pos": 1
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I take a photo in the app",
+  "exp": [
+   51
+  ],
+  "got": [
+   51,
+   82,
+   117,
+   85,
+   77,
+   50
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I let users pick a file",
+  "exp": [
+   53
+  ],
+  "got": [
+   39,
+   53,
+   23,
+   15,
+   102,
+   4
+  ],
+  "pos": 1
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I make the phone vibrate",
+  "exp": [
+   56
+  ],
+  "got": [
+   102,
+   56,
+   13,
+   77,
+   86,
+   15
+  ],
+  "pos": 1
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I send push notifications",
+  "exp": [
+   57,
+   58,
+   83
+  ],
+  "got": [
+   83,
+   16,
+   58,
+   84,
+   113,
+   64
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I sign in with Google",
+  "exp": [
+   55,
+   85
+  ],
+  "got": [
+   85,
+   55,
+   15,
+   16,
+   20,
+   14
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I know if the user is offline",
+  "exp": [
+   59
+  ],
+  "got": [
+   66,
+   93,
+   65,
+   95,
+   116,
+   18
+  ],
+  "pos": -1
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I handle the notch and safe area",
+  "exp": [
+   60
+  ],
+  "got": [
+   60,
+   7,
+   64,
+   76,
+   27,
+   77
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how can I get the device model and OS version",
+  "exp": [
+   79,
+   71
+  ],
+  "got": [
+   105,
+   104,
+   106,
+   83,
+   79,
+   71
+  ],
+  "pos": 4
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I change the page title and meta description",
+  "exp": [
+   123
+  ],
+  "got": [
+   123,
+   129,
+   49,
+   109,
+   84,
+   122
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I set open graph tags for sharing",
+  "exp": [
+   123
+  ],
+  "got": [
+   123,
+   33,
+   129,
+   114,
+   49,
+   54
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I add a 404 page",
+  "exp": [
+   42
+  ],
+  "got": [
+   128,
+   43,
+   42,
+   122,
+   123,
+   91
+  ],
+  "pos": 2
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I split code per route",
+  "exp": [
+   91
+  ],
+  "got": [
+   91,
+   43,
+   44,
+   42,
+   120,
+   127
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I make pages work without internet",
+  "exp": [
+   93,
+   66,
+   65
+  ],
+  "got": [
+   65,
+   122,
+   123,
+   91,
+   44,
+   43
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I add an express middleware or api endpoint",
+  "exp": [
+   48
+  ],
+  "got": [
+   48,
+   70,
+   113,
+   128,
+   87,
+   47
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I run code before the server starts",
+  "exp": [
+   47
+  ],
+  "got": [
+   88,
+   91,
+   108,
+   13,
+   63,
+   125
+  ],
+  "pos": -1
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I customize the html document and head",
+  "exp": [
+   49
+  ],
+  "got": [
+   49,
+   124,
+   46,
+   2,
+   69,
+   123
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I read environment variables in browser code",
+  "exp": [
+   125
+  ],
+  "got": [
+   125,
+   74,
+   38,
+   88,
+   60,
+   16
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I configure the splash screen",
+  "exp": [
+   40,
+   107
+  ],
+  "got": [
+   107,
+   40,
+   20,
+   79,
+   73,
+   32
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I build the android app",
+  "exp": [
+   13,
+   88
+  ],
+  "got": [
+   84,
+   13,
+   102,
+   64,
+   88,
+   12
+  ],
+  "pos": 1
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I release the ios app",
+  "exp": [
+   14,
+   15,
+   16
+  ],
+  "got": [
+   98,
+   99,
+   15,
+   16,
+   39,
+   12
+  ],
+  "pos": 2
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I add sentry error tracking",
+  "exp": [
+   74,
+   76
+  ],
+  "got": [
+   74,
+   76,
+   78,
+   52,
+   38,
+   77
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I add opentelemetry tracing",
+  "exp": [
+   75,
+   115
+  ],
+  "got": [
+   115,
+   75
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I enable a content security policy nonce",
+  "exp": [
+   113
+  ],
+  "got": [
+   113,
+   49,
+   114,
+   38,
+   116,
+   117
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I stop screenshots on android",
+  "exp": [
+   19,
+   18
+  ],
+  "got": [
+   80,
+   18,
+   19,
+   34,
+   78,
+   52
+  ],
+  "pos": 1
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I clear webview data on logout",
+  "exp": [
+   21,
+   22,
+   80
+  ],
+  "got": [
+   21,
+   35,
+   80,
+   121,
+   51,
+   53
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I expose tools to AI agents in the browser",
+  "exp": [
+   108,
+   109
+  ],
+  "got": [
+   108,
+   109,
+   130,
+   106,
+   105,
+   104
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I run an AI model on the device",
+  "exp": [
+   104,
+   105
+  ],
+  "got": [
+   104,
+   105,
+   106,
+   79,
+   71,
+   108
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "my fetcher never runs",
+  "exp": [
+   127
+  ],
+  "got": [
+   127,
+   43,
+   44,
+   120,
+   91,
+   121
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "searchParams.get is not a function",
+  "exp": [
+   128
+  ],
+  "got": [
+   128,
+   122,
+   43,
+   120,
+   44,
+   109
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "my meta tags are empty",
+  "exp": [
+   129
+  ],
+  "got": [
+   129,
+   123,
+   49,
+   114,
+   41,
+   64
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "the build fails with a placeholder app id",
+  "exp": [
+   98
+  ],
+  "got": [
+   98,
+   15,
+   100,
+   73,
+   86,
+   39
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I upgrade from 1.2 to 1.3",
+  "exp": [
+   119
+  ],
+  "got": [
+   119,
+   112,
+   111,
+   86,
+   113,
+   126
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I use react router link and outlet",
+  "exp": [
+   90
+  ],
+  "got": [
+   90,
+   122,
+   92,
+   108,
+   42,
+   124
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "what is catalyst",
+  "exp": [
+   0,
+   1
+  ],
+  "got": [],
+  "pos": -1
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I add a custom vite plugin",
+  "exp": [
+   89
+  ],
+  "got": [
+   89,
+   87,
+   124,
+   32,
+   106,
+   72
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "what is the project folder structure",
+  "exp": [
+   124,
+   46
+  ],
+  "got": [
+   124,
+   67,
+   46,
+   16,
+   85,
+   30
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I change the app icon",
+  "exp": [
+   73
+  ],
+  "got": [
+   73,
+   118,
+   124,
+   100,
+   101,
+   98
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I refetch data after a change",
+  "exp": [
+   121
+  ],
+  "got": [
+   121,
+   44,
+   120,
+   123,
+   98,
+   45
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I filter and paginate a list using the url",
+  "exp": [
+   122
+  ],
+  "got": [
+   122,
+   117,
+   125,
+   41,
+   120,
+   77
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I open another app or share with an intent",
+  "exp": [
+   54
+  ],
+  "got": [
+   33,
+   7,
+   117,
+   6,
+   5,
+   54
+  ],
+  "pos": 5
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I allow camera and file inputs in web content",
+  "exp": [
+   117
+  ],
+  "got": [
+   117,
+   51,
+   77,
+   53,
+   52,
+   114
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I stream video from the camera",
+  "exp": [
+   78
+  ],
+  "got": [
+   117,
+   52,
+   78,
+   51,
+   69,
+   77
+  ],
+  "pos": 2
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I set the app name and bundle id",
+  "exp": [
+   12,
+   39
+  ],
+  "got": [
+   100,
+   12,
+   15,
+   39,
+   120,
+   98
+  ],
+  "pos": 1
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "why does my debug build not install on my phone",
+  "exp": [
+   102
+  ],
+  "got": [
+   102,
+   13,
+   86,
+   14,
+   88,
+   39
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I stop my app from being backed up",
+  "exp": [
+   20
+  ],
+  "got": [
+   20,
+   95,
+   75,
+   78,
+   15,
+   50
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how does the bridge work on ios",
+  "exp": [
+   9
+  ],
+  "got": [
+   11,
+   9,
+   72,
+   68,
+   23,
+   10
+  ],
+  "pos": 1
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "why does importing catalyst-core/hooks fail on node 20",
+  "exp": [
+   97
+  ],
+  "got": [
+   97,
+   104,
+   101,
+   43,
+   40,
+   36
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "write me a poem about dogs",
+  "neg": "offtopic",
+  "got": [
+   "renderToPipeableStream in catalyst — how and why",
+   "Route offline snapshots — offline: true",
+   "useNotification — return shape"
+  ]
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I use pandas to merge dataframes in python",
+  "neg": "offtopic",
+  "got": [
+   "useGoogleSignIn — return shape",
+   "Page metadata — setMetaData and MetaTag"
+  ]
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I deploy a kubernetes helm chart",
+  "neg": "offtopic",
+  "got": [
+   "NATIVE-001 release points at a local or private host (1.2.0)",
+   "Catalyst Native Release Flow (1.2.0+)"
+  ]
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I take a payment with stripe",
+  "neg": "offtopic",
+  "got": [
+   "useCamera — return shape",
+   "Native hooks — aliases and deprecations (removed at 2.0)",
+   "googleSignIn Config — Required to Enable Google Sign-In"
+  ]
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I use bluetooth to connect to a device",
+  "neg": "adjacent",
+  "got": [
+   "Debug build no longer installs on the connected phone (1.2.0)",
+   "iOS Device Family — WEBVIEW_CONFIG.ios.deviceFamily (1.3.2+)",
+   "Offline Fallback — public/offline.html"
+  ]
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I train a machine learning model from scratch",
+  "neg": "adjacent",
+  "got": [
+   "On-Device AI — Choosing Gemma 4 E2B or Apple Foundation Models",
+   "On-Device AI (catalyst-ai) — Setup & Engines",
+   "On-Device AI — Architecture & Security"
+  ]
+ },
+ {
+  "v": "NEW (#688)",
+  "q": "how do I add in-app purchases",
+  "neg": "adjacent",
+  "got": [
+   "Mono-repository apps and the MCP server",
+   "iOS Device Family — WEBVIEW_CONFIG.ios.deviceFamily (1.3.2+)",
+   "NATIVE-003 release refuses a placeholder app id (1.2.0)"
+  ]
+ }
+]

@@ -1,0 +1,48 @@
+{"trace_id": "codex-01", "rank": 1, "entryId": 56, "relevant": true, "evidence": "The hook lists light and success, trigger(type), and capabilities.isSupported.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-01", "rank": 2, "entryId": 77, "relevant": false, "evidence": "Related context, but it omits a requested detail.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-01", "rank": 3, "entryId": 19, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-01", "rank": 4, "entryId": 94, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-01", "rank": 5, "entryId": 59, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-01", "rank": 6, "entryId": 101, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-02", "rank": 1, "entryId": 56, "relevant": true, "evidence": "The hook lists light and success, trigger(type), and capabilities.isSupported.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-02", "rank": 2, "entryId": 77, "relevant": false, "evidence": "Related context, but it omits a requested detail.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-02", "rank": 3, "entryId": 26, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-02", "rank": 4, "entryId": 36, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-02", "rank": 5, "entryId": 118, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-02", "rank": 6, "entryId": 50, "relevant": false, "evidence": "Related context, but it omits a requested detail.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-03", "rank": 1, "entryId": 51, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-03", "rank": 2, "entryId": 72, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-03", "rank": 3, "entryId": 88, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-03", "rank": 4, "entryId": 15, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-03", "rank": 5, "entryId": 16, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-03", "rank": 6, "entryId": 65, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-04", "rank": 1, "entryId": 51, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-04", "rank": 2, "entryId": 109, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-04", "rank": 3, "entryId": 108, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-04", "rank": 4, "entryId": 106, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-04", "rank": 5, "entryId": 59, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-04", "rank": 6, "entryId": 50, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-05", "rank": 1, "entryId": 43, "relevant": true, "evidence": "Attach a static serverFetcher to the default page component, call res.redirect(), and stop. The route must use split().", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-05", "rank": 2, "entryId": 70, "relevant": false, "evidence": "Related context, but it omits a requested detail.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-05", "rank": 3, "entryId": 91, "relevant": false, "evidence": "Related context, but it omits a requested detail.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-05", "rank": 4, "entryId": 120, "relevant": false, "evidence": "Related context, but it omits a requested detail.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-05", "rank": 5, "entryId": 59, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-05", "rank": 6, "entryId": 47, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-06", "rank": 1, "entryId": 43, "relevant": true, "evidence": "Attach a static serverFetcher to the default page component, call res.redirect(), and stop. The route must use split().", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-06", "rank": 2, "entryId": 70, "relevant": false, "evidence": "Related context, but it omits a requested detail.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-06", "rank": 3, "entryId": 120, "relevant": false, "evidence": "Related context, but it omits a requested detail.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-06", "rank": 4, "entryId": 91, "relevant": false, "evidence": "Related context, but it omits a requested detail.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-06", "rank": 5, "entryId": 127, "relevant": false, "evidence": "Related context, but it omits a requested detail.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-06", "rank": 6, "entryId": 44, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-07", "rank": 1, "entryId": 55, "relevant": true, "evidence": "If the sign-in was the native Google hook, its result is data.idToken. The prompt does not identify its provider.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-07", "rank": 2, "entryId": 77, "relevant": false, "evidence": "Related context, but it omits a requested detail.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-07", "rank": 3, "entryId": 85, "relevant": false, "evidence": "Related context, but it omits a requested detail.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-07", "rank": 4, "entryId": 50, "relevant": false, "evidence": "Related context, but it omits a requested detail.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-07", "rank": 5, "entryId": 104, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-07", "rank": 6, "entryId": 2, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-08", "rank": 1, "entryId": 55, "relevant": true, "evidence": "If the sign-in was the native Google hook, its result is data.idToken. The prompt does not identify its provider.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-08", "rank": 2, "entryId": 85, "relevant": false, "evidence": "Related context, but it omits a requested detail.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-08", "rank": 3, "entryId": 77, "relevant": false, "evidence": "Related context, but it omits a requested detail.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-08", "rank": 4, "entryId": 50, "relevant": false, "evidence": "Related context, but it omits a requested detail.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-08", "rank": 5, "entryId": 104, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}
+{"trace_id": "codex-08", "rank": 6, "entryId": 16, "relevant": false, "evidence": "The body discusses a different operation or runtime behavior.", "reviewer": "codex-unblinded-author"}

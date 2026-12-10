@@ -1,0 +1,97 @@
+{
+  "questions": 50350,
+  "equivalence": 239,
+  "keepOnlyChanges": 0,
+  "productHash": "3bc5c0400c571e6ba6d5804c5ca40948ad312ba57a0a9ae648cf82d5653f33e4",
+  "kbHash": "cb164416a218a0b60bf3745d2e4629a6fb5212f4c2d79f6345737b2b31fb6a34",
+  "queryHash": "e354357c4d1b32d5785a1fca8bc51c62dc703e05ac9b6c57d8755b2f215c6701",
+  "node": "v22.23.2",
+  "sqlite": "3.51.3",
+  "probeResults": [
+    {
+      "id": "probe1",
+      "query": "Catalyst",
+      "default": [],
+      "retainCatalyst": [
+        0,
+        2,
+        95,
+        94,
+        97,
+        74
+      ]
+    },
+    {
+      "id": "probe2",
+      "query": "catalyst?",
+      "default": [],
+      "retainCatalyst": [
+        0,
+        2,
+        95,
+        94,
+        97,
+        74
+      ]
+    },
+    {
+      "id": "probe3",
+      "query": "help with Catalyst",
+      "default": [],
+      "retainCatalyst": [
+        0,
+        2,
+        95,
+        94,
+        97,
+        74
+      ]
+    },
+    {
+      "id": "probe4",
+      "query": "tell me about Catalyst",
+      "default": [],
+      "retainCatalyst": [
+        0,
+        2,
+        95,
+        94,
+        97,
+        74
+      ]
+    },
+    {
+      "id": "probe5",
+      "query": "what is Catalyst",
+      "default": [],
+      "retainCatalyst": [
+        0,
+        2,
+        95,
+        94,
+        97,
+        74
+      ]
+    },
+    {
+      "id": "probe6",
+      "query": "Catalyst framework",
+      "default": [
+        0,
+        3,
+        1,
+        2,
+        67,
+        106
+      ],
+      "retainCatalyst": [
+        0,
+        3,
+        1,
+        2,
+        67,
+        106
+      ]
+    }
+  ]
+}

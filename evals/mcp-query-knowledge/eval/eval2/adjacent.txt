@@ -1,0 +1,110 @@
+Which Catalyst hook scans advertisements from nearby Bluetooth Low Energy heart-rate sensors?
+How does Catalyst ask for Android's Bluetooth scan and connect permissions separately?
+Where does a Catalyst page subscribe to BLE GATT characteristic notifications?
+Can I advertise a custom BLE service from the iPhone wrapper with a Catalyst hook?
+How do I keep a paired BLE thermometer connected after the Catalyst app is suspended?
+What Catalyst configuration discovers Bluetooth Classic barcode scanners?
+How does a Catalyst app negotiate the BLE MTU before sending a large packet?
+Which native bridge API writes a byte array to a BLE characteristic with acknowledgment?
+How do I reconnect a bonded Bluetooth accessory by peripheral UUID from Catalyst?
+Is there a built-in Catalyst queue for pending Bluetooth writes during reconnect?
+Which Catalyst package verifies Google Play Billing purchase tokens?
+How do I restore StoreKit 2 in-app purchases from a Catalyst screen?
+Can a Catalyst app present the Apple Pay payment sheet using a built-in hook?
+How do I configure Google Pay merchant credentials in Catalyst?
+What Catalyst API returns a subscription's introductory offer eligibility?
+How can I reconcile a refund webhook against Catalyst's payment transaction model?
+Which Catalyst API supports deferred Play Billing purchases while a payment is pending?
+How do I start a Razorpay checkout from a Catalyst-native payment module?
+Where does Catalyst expose App Store transaction history to a page?
+Does Catalyst have a hook for contactless tap-to-pay on a supported handset?
+Which Catalyst hook prompts for Face ID using Apple's LocalAuthentication API?
+How does Catalyst choose Android BiometricPrompt strong versus weak authentication?
+Where can a Catalyst app enforce biometric authentication when reading a Keychain secret?
+What hook checks enrollment of biometric credentials before showing a login button?
+How does Catalyst request fingerprint authentication on Android with device PIN fallback?
+Can a Catalyst biometric prompt dismiss automatically when the page loses focus?
+How do I bind an account login to passkey registration through Android Credential Manager in Catalyst?
+Which Catalyst bridge API creates a hardware-backed WebAuthn passkey?
+How do I detect a changed biometric enrollment set in the Catalyst wrapper?
+How do Catalyst apps ask to share a passkey credential across related web domains?
+How do I attach Apollo Client normalized cache persistence to a Catalyst route?
+What Catalyst middleware projects a GraphQL query through a federated gateway?
+Where does Catalyst generate TypeScript types for stored GraphQL operations?
+Can a Catalyst page stream GraphQL @defer multipart payloads into individual fragments?
+How do I configure Relay's connection key policy for cursor-based pagination in Catalyst?
+Which Catalyst package implements GraphQL subscription reconnection over graphql-ws?
+How can a Catalyst service enforce persisted-query allowlisting by operation hash?
+Which Catalyst GraphQL library maps a union type to fragment discriminators?
+What Catalyst adapter batches overlapping GraphQL resolver calls into DataLoader requests?
+How does Catalyst run a supergraph schema compatibility check before federation deploys?
+In React Native, how do I configure a Metro transformer for SVG asset imports?
+What Catalyst import wraps an Expo Router screen in a stack navigator?
+How do I install an Angular standalone component into a Catalyst route as a native hook?
+Does Catalyst generate a Flutter MethodChannel for the Dart runtime?
+How can I use an Ionic Capacitor push plugin directly in Catalyst as an interchangeable module?
+Which Catalyst CLI builds a Nuxt Nitro edge preset?
+Can the Catalyst router consume a SvelteKit form action through its native adapter?
+Where does Catalyst register a Blazor WebAssembly host bootstrap?
+Does Catalyst ship a Remix route convention adapter for flat routes?
+How do I turn a Catalyst page into a Next.js React Server Component with server actions?
+Which Catalyst hook reads a transit card's NFC NDEF message?
+How do I configure Core NFC background tag reading inside Catalyst?
+Can a Catalyst app register a host card emulation service?
+What Catalyst bridge API writes a URI to an NFC tag?
+How do I get USB serial frames from a medical accessory using Catalyst?
+Which Catalyst module reads CAN bus data from a USB adapter?
+Does the Catalyst wrapper expose Android UWB ranging sessions to JavaScript?
+How can a Catalyst app query HealthKit step-count statistics?
+Can Catalyst expose Health Connect's records API to app code?
+Which Catalyst hook uses an Apple Watch app's paired connectivity session?
+How do I register a screen as a Siri App Intent from Catalyst?
+Where does Catalyst declare a Live Activity widget with ActivityKit?
+How does Catalyst make an Android home-screen widget with Jetpack Glance?
+Can I use a Catalyst hook to start a Live Text OCR session on camera preview frames?
+Which Catalyst hook requests ARKit world tracking for an augmented-reality view?
+How can I launch a 3D scene with RealityKit from a Catalyst page?
+Does the Catalyst wrapper offer a bridge API for CalDAV calendar sync?
+Where do I configure CalendarKit event recurrence editing in Catalyst?
+Can Catalyst read and write an Android user's native address book contacts?
+What native hook lets a Catalyst app pick a contact with limited access on iOS?
+How does Catalyst create an APFS filesystem snapshot for an app sandbox?
+Which Catalyst command provisions a Kubernetes horizontal pod autoscaler?
+How do I use Catalyst to manage PostgreSQL schema migrations from a Helm hook?
+Where is the Catalyst operator for Kubernetes blue-green rollout promotion?
+How do I ship a Catalyst Flutter web build through an Azure Static Web Apps adapter?
+Does Catalyst provide a CockroachDB changefeed checkpoint integration?
+How does Catalyst configure Redis Sentinel automatic failover?
+What Catalyst config sets RabbitMQ dead-letter routing and retry queues?
+Where do I provision DynamoDB global table replication for Catalyst?
+How do I rotate a MinIO bucket's KMS encryption key using Catalyst's storage CLI?
+Does Catalyst include a generic SIP client for audio calls from native apps?
+How do I expose the Android Telecom ConnectionService interface through Catalyst?
+Which Catalyst hook provisions an eSIM subscription via the platform APIs?
+Where can I set up a Catalyst integration to send an SMS with Twilio Verify?
+Can I set a per-profile WebRTC TURN credential rotation schedule in Catalyst?
+Does Catalyst provide an SFU to mix video calls between meeting participants?
+How do I bind a Catalyst notification to an Apple CarPlay audio app?
+Does Catalyst generate an Android Automotive navigation template service?
+Which Catalyst API makes offline Mapbox vector tiles available to a native map?
+Can a Catalyst app draw an AR walking route with Google Maps Live View?
+How do I pause iOS's standalone background URLSession upload from Catalyst?
+Which Catalyst bridge method controls desktop window snapping on Windows?
+How do I register Samsung Knox device-policy management from Catalyst?
+Does Catalyst expose Android Enterprise managed configuration values per work profile?
+Where does Catalyst let me configure a custom FIDO2 authenticator transport?
+Can a Catalyst iOS app enroll in Apple DeviceCheck token attestation through a hook?
+How do I configure Play Integrity's classic API verdict verification as a built-in Catalyst plugin?
+Which Catalyst config requests a certificate from Android Key Attestation?
+Does the Catalyst starter include SAML 2.0 service-provider metadata generation?
+How does the Catalyst auth plugin perform OAuth device authorization for a smart TV?
+Which Catalyst module lets me place a signature field in a PDF using PDFKit?
+How do I run batch HEIC transcoding in the device photo library with Catalyst?
+Where does Catalyst store Widevine offline license acquisition metadata?
+Does Catalyst attach an AVFoundation HLS FairPlay license callback automatically?
+How do I select an ALSA audio device from a Catalyst desktop app?
+Can a Catalyst app render a MIDI score into a digital audio workstation?
+What Catalyst feature reads GZIP stream indexes for partial decompression?
+Does Catalyst expose a hook for recording Android logcat to a device artifact?
+Where does Catalyst register an iOS Share Extension with its own bundled UI?
+How do I publish an Android Instant App feature split with the Catalyst CLI?

@@ -1,0 +1,300 @@
+{"id": "t009", "style": "howto", "section": "transport_architecture", "relevantIds": [4], "kind": "knowledge_question"}
+{"id": "t053", "style": "howto", "section": "security", "relevantIds": [26, 30], "kind": "knowledge_question"}
+{"id": "t149", "style": "howto", "section": "observability", "relevantIds": [74], "kind": "knowledge_question"}
+{"id": "t192", "style": "symptom", "section": "known_errors", "relevantIds": [95, 93], "kind": "knowledge_question"}
+{"id": "t300", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t174", "style": "symptom", "section": "framework_identity", "relevantIds": [86], "kind": "knowledge_question"}
+{"id": "t175", "style": "howto", "section": "build_system", "relevantIds": [87], "kind": "knowledge_question"}
+{"id": "t263", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t020", "style": "symptom", "section": "bridge_architecture", "relevantIds": [9], "kind": "knowledge_question"}
+{"id": "t252", "style": "symptom", "section": "config_structure", "relevantIds": [125], "kind": "knowledge_question"}
+{"id": "t172", "style": "symptom", "section": "config_structure", "relevantIds": [85, 55], "kind": "knowledge_question"}
+{"id": "t017", "style": "howto", "section": "bridge_architecture", "relevantIds": [8], "kind": "knowledge_question"}
+{"id": "t025", "style": "howto", "section": "build_system", "relevantIds": [12, 39], "kind": "knowledge_question"}
+{"id": "t028", "style": "symptom", "section": "build_system", "relevantIds": [13, 102], "kind": "knowledge_question"}
+{"id": "t277", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t296", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t199", "style": "howto", "section": "known_errors", "relevantIds": [99, 15], "kind": "knowledge_question"}
+{"id": "t062", "style": "symptom", "section": "security", "relevantIds": [30, 26], "kind": "knowledge_question"}
+{"id": "t103", "style": "howto", "section": "native_hooks", "relevantIds": [51], "kind": "knowledge_question"}
+{"id": "t272", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t115", "style": "howto", "section": "native_hooks", "relevantIds": [57], "kind": "knowledge_question"}
+{"id": "t135", "style": "howto", "section": "framework_identity", "relevantIds": [67], "kind": "build_or_fix"}
+{"id": "t170", "style": "symptom", "section": "config_structure", "relevantIds": [84], "kind": "knowledge_question"}
+{"id": "t080", "style": "symptom", "section": "config_structure", "relevantIds": [39, 12], "kind": "knowledge_question"}
+{"id": "t214", "style": "symptom", "section": "bridge_architecture", "relevantIds": [106], "kind": "knowledge_question"}
+{"id": "t249", "style": "howto", "section": "framework_identity", "relevantIds": [124], "kind": "knowledge_question"}
+{"id": "t297", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t209", "style": "howto", "section": "native_hooks", "relevantIds": [104], "kind": "build_or_fix"}
+{"id": "t014", "style": "symptom", "section": "transport_architecture", "relevantIds": [6, 5, 33], "kind": "knowledge_question"}
+{"id": "t271", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t197", "style": "howto", "section": "known_errors", "relevantIds": [98, 15, 39], "kind": "knowledge_question"}
+{"id": "t003", "style": "howto", "section": "framework_identity", "relevantIds": [1], "kind": "knowledge_question"}
+{"id": "t207", "style": "howto", "section": "native_hooks", "relevantIds": [103], "kind": "knowledge_question"}
+{"id": "t212", "style": "symptom", "section": "native_hooks", "relevantIds": [105], "kind": "knowledge_question"}
+{"id": "t120", "style": "symptom", "section": "native_hooks", "relevantIds": [59], "kind": "knowledge_question"}
+{"id": "t244", "style": "symptom", "section": "data_fetching", "relevantIds": [121], "kind": "knowledge_question"}
+{"id": "t186", "style": "symptom", "section": "dependencies", "relevantIds": [92], "kind": "knowledge_question"}
+{"id": "t285", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t134", "style": "symptom", "section": "native_offline", "relevantIds": [66], "kind": "knowledge_question"}
+{"id": "t033", "style": "howto", "section": "build_system", "relevantIds": [16], "kind": "build_or_fix"}
+{"id": "t035", "style": "howto", "section": "build_system", "relevantIds": [17], "kind": "knowledge_question"}
+{"id": "t130", "style": "symptom", "section": "webview_config", "relevantIds": [64], "kind": "knowledge_question"}
+{"id": "t095", "style": "howto", "section": "server_structure", "relevantIds": [47], "kind": "knowledge_question"}
+{"id": "t045", "style": "howto", "section": "security", "relevantIds": [22], "kind": "knowledge_question"}
+{"id": "t112", "style": "symptom", "section": "native_hooks", "relevantIds": [55], "kind": "knowledge_question"}
+{"id": "t193", "style": "howto", "section": "version_migration", "relevantIds": [96], "kind": "knowledge_question"}
+{"id": "t044", "style": "symptom", "section": "security", "relevantIds": [21, 18], "kind": "knowledge_question"}
+{"id": "t219", "style": "howto", "section": "webmcp", "relevantIds": [109], "kind": "knowledge_question"}
+{"id": "t284", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t076", "style": "symptom", "section": "webview_config", "relevantIds": [37, 12], "kind": "knowledge_question"}
+{"id": "t013", "style": "howto", "section": "transport_architecture", "relevantIds": [6, 5], "kind": "knowledge_question"}
+{"id": "t122", "style": "symptom", "section": "native_hooks", "relevantIds": [60], "kind": "knowledge_question"}
+{"id": "t182", "style": "symptom", "section": "routing", "relevantIds": [90], "kind": "knowledge_question"}
+{"id": "t124", "style": "symptom", "section": "native_hooks", "relevantIds": [61, 4], "kind": "knowledge_question"}
+{"id": "t156", "style": "symptom", "section": "native_hooks", "relevantIds": [77, 50], "kind": "knowledge_question"}
+{"id": "t282", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t057", "style": "howto", "section": "security", "relevantIds": [28], "kind": "knowledge_question"}
+{"id": "t071", "style": "howto", "section": "known_errors", "relevantIds": [35, 22], "kind": "knowledge_question"}
+{"id": "t247", "style": "howto", "section": "seo_metadata", "relevantIds": [123], "kind": "knowledge_question"}
+{"id": "t096", "style": "symptom", "section": "server_structure", "relevantIds": [47], "kind": "knowledge_question"}
+{"id": "t006", "style": "symptom", "section": "framework_identity", "relevantIds": [2], "kind": "knowledge_question"}
+{"id": "t022", "style": "symptom", "section": "bridge_architecture", "relevantIds": [10], "kind": "knowledge_question"}
+{"id": "t125", "style": "howto", "section": "native_hooks", "relevantIds": [62], "kind": "build_or_fix"}
+{"id": "t104", "style": "symptom", "section": "native_hooks", "relevantIds": [51], "kind": "knowledge_question"}
+{"id": "t190", "style": "symptom", "section": "known_errors", "relevantIds": [94], "kind": "knowledge_question"}
+{"id": "t143", "style": "howto", "section": "bridge_architecture", "relevantIds": [71], "kind": "build_or_fix"}
+{"id": "t068", "style": "symptom", "section": "known_errors", "relevantIds": [33, 6], "kind": "knowledge_question"}
+{"id": "t150", "style": "symptom", "section": "observability", "relevantIds": [74], "kind": "knowledge_question"}
+{"id": "t019", "style": "howto", "section": "bridge_architecture", "relevantIds": [9], "kind": "knowledge_question"}
+{"id": "t176", "style": "symptom", "section": "build_system", "relevantIds": [87], "kind": "knowledge_question"}
+{"id": "t010", "style": "symptom", "section": "transport_architecture", "relevantIds": [4, 5, 6], "kind": "knowledge_question"}
+{"id": "t162", "style": "symptom", "section": "native_hooks", "relevantIds": [80, 18], "kind": "knowledge_question"}
+{"id": "t215", "style": "howto", "section": "config_structure", "relevantIds": [107], "kind": "build_or_fix"}
+{"id": "t267", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t201", "style": "howto", "section": "known_errors", "relevantIds": [100, 39], "kind": "build_or_fix"}
+{"id": "t004", "style": "symptom", "section": "framework_identity", "relevantIds": [1], "kind": "knowledge_question"}
+{"id": "t213", "style": "howto", "section": "bridge_architecture", "relevantIds": [106], "kind": "knowledge_question"}
+{"id": "t121", "style": "howto", "section": "native_hooks", "relevantIds": [60], "kind": "build_or_fix"}
+{"id": "t136", "style": "symptom", "section": "framework_identity", "relevantIds": [67], "kind": "knowledge_question"}
+{"id": "t163", "style": "howto", "section": "native_hooks", "relevantIds": [81], "kind": "build_or_fix"}
+{"id": "t184", "style": "symptom", "section": "code_splitting", "relevantIds": [91, 120, 127], "kind": "knowledge_question"}
+{"id": "t298", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t164", "style": "symptom", "section": "native_hooks", "relevantIds": [81], "kind": "knowledge_question"}
+{"id": "t290", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "build_or_fix"}
+{"id": "t047", "style": "howto", "section": "security", "relevantIds": [23], "kind": "knowledge_question"}
+{"id": "t229", "style": "howto", "section": "security", "relevantIds": [114], "kind": "build_or_fix"}
+{"id": "t159", "style": "howto", "section": "native_hooks", "relevantIds": [79], "kind": "knowledge_question"}
+{"id": "t008", "style": "symptom", "section": "framework_identity", "relevantIds": [3], "kind": "knowledge_question"}
+{"id": "t050", "style": "symptom", "section": "security", "relevantIds": [24], "kind": "knowledge_question"}
+{"id": "t042", "style": "symptom", "section": "security", "relevantIds": [20], "kind": "knowledge_question"}
+{"id": "t217", "style": "howto", "section": "webmcp", "relevantIds": [108, 109], "kind": "build_or_fix"}
+{"id": "t031", "style": "howto", "section": "build_system", "relevantIds": [15, 111], "kind": "knowledge_question"}
+{"id": "t075", "style": "howto", "section": "webview_config", "relevantIds": [37, 12], "kind": "knowledge_question"}
+{"id": "t299", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t024", "style": "symptom", "section": "bridge_architecture", "relevantIds": [11], "kind": "knowledge_question"}
+{"id": "t055", "style": "howto", "section": "security", "relevantIds": [27, 36], "kind": "knowledge_question"}
+{"id": "t278", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t200", "style": "symptom", "section": "known_errors", "relevantIds": [99, 15], "kind": "knowledge_question"}
+{"id": "t040", "style": "symptom", "section": "security", "relevantIds": [19, 34], "kind": "knowledge_question"}
+{"id": "t054", "style": "symptom", "section": "security", "relevantIds": [26, 30], "kind": "knowledge_question"}
+{"id": "t183", "style": "howto", "section": "code_splitting", "relevantIds": [91, 120, 127], "kind": "build_or_fix"}
+{"id": "t234", "style": "symptom", "section": "config_structure", "relevantIds": [116], "kind": "knowledge_question"}
+{"id": "t084", "style": "symptom", "section": "config_structure", "relevantIds": [41, 7], "kind": "knowledge_question"}
+{"id": "t222", "style": "symptom", "section": "version_migration", "relevantIds": [110], "kind": "knowledge_question"}
+{"id": "t218", "style": "symptom", "section": "webmcp", "relevantIds": [108, 109], "kind": "knowledge_question"}
+{"id": "t131", "style": "howto", "section": "build_system", "relevantIds": [65], "kind": "build_or_fix"}
+{"id": "t012", "style": "symptom", "section": "transport_architecture", "relevantIds": [5], "kind": "knowledge_question"}
+{"id": "t099", "style": "howto", "section": "server_structure", "relevantIds": [49, 46], "kind": "build_or_fix"}
+{"id": "t195", "style": "howto", "section": "known_errors", "relevantIds": [97], "kind": "build_or_fix"}
+{"id": "t039", "style": "howto", "section": "security", "relevantIds": [19, 34], "kind": "knowledge_question"}
+{"id": "t160", "style": "symptom", "section": "native_hooks", "relevantIds": [79], "kind": "knowledge_question"}
+{"id": "t206", "style": "symptom", "section": "known_errors", "relevantIds": [102], "kind": "knowledge_question"}
+{"id": "t005", "style": "howto", "section": "framework_identity", "relevantIds": [2], "kind": "knowledge_question"}
+{"id": "t286", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "build_or_fix"}
+{"id": "t268", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t079", "style": "howto", "section": "config_structure", "relevantIds": [39, 12], "kind": "knowledge_question"}
+{"id": "t152", "style": "symptom", "section": "observability", "relevantIds": [75], "kind": "knowledge_question"}
+{"id": "t204", "style": "symptom", "section": "known_errors", "relevantIds": [101], "kind": "knowledge_question"}
+{"id": "t178", "style": "symptom", "section": "build_system", "relevantIds": [88], "kind": "knowledge_question"}
+{"id": "t098", "style": "symptom", "section": "server_structure", "relevantIds": [48, 46], "kind": "knowledge_question"}
+{"id": "t097", "style": "howto", "section": "server_structure", "relevantIds": [48, 46], "kind": "build_or_fix"}
+{"id": "t221", "style": "howto", "section": "version_migration", "relevantIds": [110], "kind": "knowledge_question"}
+{"id": "t191", "style": "howto", "section": "known_errors", "relevantIds": [95, 93], "kind": "knowledge_question"}
+{"id": "t275", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t224", "style": "symptom", "section": "version_migration", "relevantIds": [111], "kind": "knowledge_question"}
+{"id": "t056", "style": "symptom", "section": "security", "relevantIds": [27, 36], "kind": "knowledge_question"}
+{"id": "t023", "style": "howto", "section": "bridge_architecture", "relevantIds": [11], "kind": "knowledge_question"}
+{"id": "t107", "style": "howto", "section": "native_hooks", "relevantIds": [53], "kind": "build_or_fix"}
+{"id": "t155", "style": "howto", "section": "native_hooks", "relevantIds": [77, 50], "kind": "knowledge_question"}
+{"id": "t185", "style": "howto", "section": "dependencies", "relevantIds": [92], "kind": "knowledge_question"}
+{"id": "t144", "style": "symptom", "section": "bridge_architecture", "relevantIds": [71], "kind": "knowledge_question"}
+{"id": "t237", "style": "howto", "section": "config_structure", "relevantIds": [118], "kind": "build_or_fix"}
+{"id": "t255", "style": "howto", "section": "known_errors", "relevantIds": [127, 120, 91], "kind": "knowledge_question"}
+{"id": "t288", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t251", "style": "howto", "section": "config_structure", "relevantIds": [125], "kind": "build_or_fix"}
+{"id": "t295", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t119", "style": "howto", "section": "native_hooks", "relevantIds": [59], "kind": "build_or_fix"}
+{"id": "t101", "style": "howto", "section": "native_hooks", "relevantIds": [50, 77], "kind": "knowledge_question"}
+{"id": "t240", "style": "symptom", "section": "version_migration", "relevantIds": [119], "kind": "knowledge_question"}
+{"id": "t241", "style": "howto", "section": "data_fetching", "relevantIds": [120, 45], "kind": "knowledge_question"}
+{"id": "t137", "style": "howto", "section": "native_hooks", "relevantIds": [68], "kind": "knowledge_question"}
+{"id": "t067", "style": "howto", "section": "known_errors", "relevantIds": [33, 6], "kind": "knowledge_question"}
+{"id": "t264", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "build_or_fix"}
+{"id": "t077", "style": "howto", "section": "config_structure", "relevantIds": [38], "kind": "knowledge_question"}
+{"id": "t254", "style": "symptom", "section": "version_migration", "relevantIds": [126], "kind": "knowledge_question"}
+{"id": "t026", "style": "symptom", "section": "build_system", "relevantIds": [12, 39], "kind": "knowledge_question"}
+{"id": "t087", "style": "howto", "section": "data_fetching", "relevantIds": [43], "kind": "build_or_fix"}
+{"id": "t139", "style": "howto", "section": "server_structure", "relevantIds": [69], "kind": "knowledge_question"}
+{"id": "t171", "style": "howto", "section": "config_structure", "relevantIds": [85, 55], "kind": "knowledge_question"}
+{"id": "t051", "style": "howto", "section": "security", "relevantIds": [25], "kind": "knowledge_question"}
+{"id": "t196", "style": "symptom", "section": "known_errors", "relevantIds": [97], "kind": "knowledge_question"}
+{"id": "t129", "style": "howto", "section": "webview_config", "relevantIds": [64], "kind": "knowledge_question"}
+{"id": "t043", "style": "howto", "section": "security", "relevantIds": [21, 18], "kind": "knowledge_question"}
+{"id": "t256", "style": "symptom", "section": "known_errors", "relevantIds": [127, 120, 91], "kind": "knowledge_question"}
+{"id": "t070", "style": "symptom", "section": "known_errors", "relevantIds": [34, 19], "kind": "knowledge_question"}
+{"id": "t203", "style": "howto", "section": "known_errors", "relevantIds": [101], "kind": "knowledge_question"}
+{"id": "t108", "style": "symptom", "section": "native_hooks", "relevantIds": [53], "kind": "knowledge_question"}
+{"id": "t073", "style": "howto", "section": "known_errors", "relevantIds": [36, 27], "kind": "knowledge_question"}
+{"id": "t279", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t289", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t270", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t127", "style": "howto", "section": "config_structure", "relevantIds": [63], "kind": "knowledge_question"}
+{"id": "t090", "style": "symptom", "section": "data_fetching", "relevantIds": [44, 120], "kind": "knowledge_question"}
+{"id": "t223", "style": "howto", "section": "version_migration", "relevantIds": [111], "kind": "knowledge_question"}
+{"id": "t060", "style": "symptom", "section": "security", "relevantIds": [29], "kind": "knowledge_question"}
+{"id": "t074", "style": "symptom", "section": "known_errors", "relevantIds": [36, 27], "kind": "knowledge_question"}
+{"id": "t205", "style": "howto", "section": "known_errors", "relevantIds": [102], "kind": "build_or_fix"}
+{"id": "t046", "style": "symptom", "section": "security", "relevantIds": [22], "kind": "knowledge_question"}
+{"id": "t294", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t236", "style": "symptom", "section": "webview_config", "relevantIds": [117], "kind": "knowledge_question"}
+{"id": "t105", "style": "howto", "section": "native_hooks", "relevantIds": [52], "kind": "knowledge_question"}
+{"id": "t245", "style": "howto", "section": "data_fetching", "relevantIds": [122], "kind": "build_or_fix"}
+{"id": "t169", "style": "howto", "section": "config_structure", "relevantIds": [84], "kind": "knowledge_question"}
+{"id": "t114", "style": "symptom", "section": "native_hooks", "relevantIds": [56], "kind": "knowledge_question"}
+{"id": "t226", "style": "symptom", "section": "version_migration", "relevantIds": [112], "kind": "knowledge_question"}
+{"id": "t032", "style": "symptom", "section": "build_system", "relevantIds": [15, 111], "kind": "knowledge_question"}
+{"id": "t225", "style": "howto", "section": "version_migration", "relevantIds": [112], "kind": "knowledge_question"}
+{"id": "t109", "style": "howto", "section": "native_hooks", "relevantIds": [54], "kind": "knowledge_question"}
+{"id": "t001", "style": "howto", "section": "framework_identity", "relevantIds": [0], "kind": "knowledge_question"}
+{"id": "t180", "style": "symptom", "section": "build_system", "relevantIds": [89], "kind": "knowledge_question"}
+{"id": "t280", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t030", "style": "symptom", "section": "build_system", "relevantIds": [14, 102], "kind": "knowledge_question"}
+{"id": "t034", "style": "symptom", "section": "build_system", "relevantIds": [16], "kind": "knowledge_question"}
+{"id": "t287", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t145", "style": "howto", "section": "bridge_architecture", "relevantIds": [72], "kind": "build_or_fix"}
+{"id": "t148", "style": "symptom", "section": "native_assets", "relevantIds": [73], "kind": "knowledge_question"}
+{"id": "t283", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t147", "style": "howto", "section": "native_assets", "relevantIds": [73], "kind": "knowledge_question"}
+{"id": "t118", "style": "symptom", "section": "native_hooks", "relevantIds": [58], "kind": "knowledge_question"}
+{"id": "t216", "style": "symptom", "section": "config_structure", "relevantIds": [107], "kind": "knowledge_question"}
+{"id": "t140", "style": "symptom", "section": "server_structure", "relevantIds": [69], "kind": "knowledge_question"}
+{"id": "t092", "style": "symptom", "section": "data_fetching", "relevantIds": [45, 120], "kind": "knowledge_question"}
+{"id": "t089", "style": "howto", "section": "data_fetching", "relevantIds": [44, 120], "kind": "build_or_fix"}
+{"id": "t011", "style": "howto", "section": "transport_architecture", "relevantIds": [5], "kind": "knowledge_question"}
+{"id": "t059", "style": "howto", "section": "security", "relevantIds": [29], "kind": "knowledge_question"}
+{"id": "t093", "style": "howto", "section": "server_structure", "relevantIds": [46, 124], "kind": "knowledge_question"}
+{"id": "t153", "style": "howto", "section": "observability", "relevantIds": [76], "kind": "build_or_fix"}
+{"id": "t123", "style": "howto", "section": "native_hooks", "relevantIds": [61, 4], "kind": "knowledge_question"}
+{"id": "t242", "style": "symptom", "section": "data_fetching", "relevantIds": [120, 45], "kind": "knowledge_question"}
+{"id": "t168", "style": "symptom", "section": "config_structure", "relevantIds": [83], "kind": "knowledge_question"}
+{"id": "t228", "style": "symptom", "section": "security", "relevantIds": [113], "kind": "knowledge_question"}
+{"id": "t276", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "build_or_fix"}
+{"id": "t231", "style": "howto", "section": "observability", "relevantIds": [115], "kind": "build_or_fix"}
+{"id": "t227", "style": "howto", "section": "security", "relevantIds": [113], "kind": "build_or_fix"}
+{"id": "t165", "style": "howto", "section": "native_hooks", "relevantIds": [82], "kind": "knowledge_question"}
+{"id": "t188", "style": "symptom", "section": "build_system", "relevantIds": [93], "kind": "knowledge_question"}
+{"id": "t126", "style": "symptom", "section": "native_hooks", "relevantIds": [62], "kind": "knowledge_question"}
+{"id": "t177", "style": "howto", "section": "build_system", "relevantIds": [88], "kind": "knowledge_question"}
+{"id": "t187", "style": "howto", "section": "build_system", "relevantIds": [93], "kind": "build_or_fix"}
+{"id": "t117", "style": "howto", "section": "native_hooks", "relevantIds": [58], "kind": "knowledge_question"}
+{"id": "t018", "style": "symptom", "section": "bridge_architecture", "relevantIds": [8], "kind": "knowledge_question"}
+{"id": "t158", "style": "symptom", "section": "native_hooks", "relevantIds": [78], "kind": "knowledge_question"}
+{"id": "t111", "style": "howto", "section": "native_hooks", "relevantIds": [55], "kind": "build_or_fix"}
+{"id": "t094", "style": "symptom", "section": "server_structure", "relevantIds": [46, 124], "kind": "knowledge_question"}
+{"id": "t007", "style": "howto", "section": "framework_identity", "relevantIds": [3], "kind": "knowledge_question"}
+{"id": "t292", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "build_or_fix"}
+{"id": "t049", "style": "howto", "section": "security", "relevantIds": [24], "kind": "knowledge_question"}
+{"id": "t257", "style": "howto", "section": "known_errors", "relevantIds": [128, 43], "kind": "knowledge_question"}
+{"id": "t220", "style": "symptom", "section": "webmcp", "relevantIds": [109], "kind": "knowledge_question"}
+{"id": "t002", "style": "symptom", "section": "framework_identity", "relevantIds": [0], "kind": "knowledge_question"}
+{"id": "t027", "style": "howto", "section": "build_system", "relevantIds": [13], "kind": "knowledge_question"}
+{"id": "t141", "style": "howto", "section": "server_structure", "relevantIds": [70], "kind": "knowledge_question"}
+{"id": "t029", "style": "howto", "section": "build_system", "relevantIds": [14], "kind": "knowledge_question"}
+{"id": "t102", "style": "symptom", "section": "native_hooks", "relevantIds": [50, 77], "kind": "knowledge_question"}
+{"id": "t211", "style": "howto", "section": "native_hooks", "relevantIds": [105], "kind": "build_or_fix"}
+{"id": "t083", "style": "howto", "section": "config_structure", "relevantIds": [41, 7], "kind": "build_or_fix"}
+{"id": "t265", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t151", "style": "howto", "section": "observability", "relevantIds": [75], "kind": "build_or_fix"}
+{"id": "t281", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t086", "style": "symptom", "section": "routing", "relevantIds": [42], "kind": "knowledge_question"}
+{"id": "t232", "style": "symptom", "section": "observability", "relevantIds": [115], "kind": "knowledge_question"}
+{"id": "t273", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "build_or_fix"}
+{"id": "t248", "style": "symptom", "section": "seo_metadata", "relevantIds": [123], "kind": "knowledge_question"}
+{"id": "t048", "style": "symptom", "section": "security", "relevantIds": [23], "kind": "knowledge_question"}
+{"id": "t041", "style": "howto", "section": "security", "relevantIds": [20], "kind": "knowledge_question"}
+{"id": "t063", "style": "howto", "section": "security", "relevantIds": [31], "kind": "knowledge_question"}
+{"id": "t061", "style": "howto", "section": "security", "relevantIds": [30, 26], "kind": "knowledge_question"}
+{"id": "t154", "style": "symptom", "section": "observability", "relevantIds": [76], "kind": "knowledge_question"}
+{"id": "t081", "style": "howto", "section": "config_structure", "relevantIds": [40], "kind": "knowledge_question"}
+{"id": "t146", "style": "symptom", "section": "bridge_architecture", "relevantIds": [72], "kind": "knowledge_question"}
+{"id": "t167", "style": "howto", "section": "config_structure", "relevantIds": [83], "kind": "build_or_fix"}
+{"id": "t021", "style": "howto", "section": "bridge_architecture", "relevantIds": [10], "kind": "knowledge_question"}
+{"id": "t173", "style": "howto", "section": "framework_identity", "relevantIds": [86], "kind": "build_or_fix"}
+{"id": "t259", "style": "howto", "section": "known_errors", "relevantIds": [129], "kind": "knowledge_question"}
+{"id": "t258", "style": "symptom", "section": "known_errors", "relevantIds": [128, 43], "kind": "knowledge_question"}
+{"id": "t038", "style": "symptom", "section": "security", "relevantIds": [18, 80], "kind": "knowledge_question"}
+{"id": "t230", "style": "symptom", "section": "security", "relevantIds": [114], "kind": "knowledge_question"}
+{"id": "t091", "style": "howto", "section": "data_fetching", "relevantIds": [45, 120], "kind": "build_or_fix"}
+{"id": "t052", "style": "symptom", "section": "security", "relevantIds": [25], "kind": "knowledge_question"}
+{"id": "t116", "style": "symptom", "section": "native_hooks", "relevantIds": [57], "kind": "knowledge_question"}
+{"id": "t082", "style": "symptom", "section": "config_structure", "relevantIds": [40], "kind": "knowledge_question"}
+{"id": "t142", "style": "symptom", "section": "server_structure", "relevantIds": [70], "kind": "knowledge_question"}
+{"id": "t058", "style": "symptom", "section": "security", "relevantIds": [28], "kind": "knowledge_question"}
+{"id": "t065", "style": "howto", "section": "caching", "relevantIds": [32], "kind": "knowledge_question"}
+{"id": "t113", "style": "howto", "section": "native_hooks", "relevantIds": [56], "kind": "build_or_fix"}
+{"id": "t246", "style": "symptom", "section": "data_fetching", "relevantIds": [122], "kind": "knowledge_question"}
+{"id": "t291", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t208", "style": "symptom", "section": "native_hooks", "relevantIds": [103], "kind": "knowledge_question"}
+{"id": "t069", "style": "howto", "section": "known_errors", "relevantIds": [34, 19], "kind": "knowledge_question"}
+{"id": "t194", "style": "symptom", "section": "version_migration", "relevantIds": [96], "kind": "knowledge_question"}
+{"id": "t261", "style": "howto", "section": "known_errors", "relevantIds": [130, 109, 108], "kind": "knowledge_question"}
+{"id": "t181", "style": "howto", "section": "routing", "relevantIds": [90], "kind": "knowledge_question"}
+{"id": "t239", "style": "howto", "section": "version_migration", "relevantIds": [119], "kind": "knowledge_question"}
+{"id": "t088", "style": "symptom", "section": "data_fetching", "relevantIds": [43], "kind": "knowledge_question"}
+{"id": "t198", "style": "symptom", "section": "known_errors", "relevantIds": [98, 15, 39], "kind": "knowledge_question"}
+{"id": "t072", "style": "symptom", "section": "known_errors", "relevantIds": [35, 22], "kind": "knowledge_question"}
+{"id": "t189", "style": "howto", "section": "known_errors", "relevantIds": [94], "kind": "knowledge_question"}
+{"id": "t210", "style": "symptom", "section": "native_hooks", "relevantIds": [104], "kind": "knowledge_question"}
+{"id": "t106", "style": "symptom", "section": "native_hooks", "relevantIds": [52], "kind": "knowledge_question"}
+{"id": "t293", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t266", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t015", "style": "howto", "section": "transport_architecture", "relevantIds": [7, 41], "kind": "knowledge_question"}
+{"id": "t110", "style": "symptom", "section": "native_hooks", "relevantIds": [54], "kind": "knowledge_question"}
+{"id": "t269", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t250", "style": "symptom", "section": "framework_identity", "relevantIds": [124], "kind": "knowledge_question"}
+{"id": "t036", "style": "symptom", "section": "build_system", "relevantIds": [17], "kind": "knowledge_question"}
+{"id": "t085", "style": "howto", "section": "routing", "relevantIds": [42], "kind": "build_or_fix"}
+{"id": "t133", "style": "howto", "section": "native_offline", "relevantIds": [66], "kind": "knowledge_question"}
+{"id": "t161", "style": "howto", "section": "native_hooks", "relevantIds": [80, 18], "kind": "knowledge_question"}
+{"id": "t274", "style": "adjacent", "section": "unsupported", "relevantIds": [], "kind": "knowledge_question"}
+{"id": "t179", "style": "howto", "section": "build_system", "relevantIds": [89], "kind": "build_or_fix"}
+{"id": "t235", "style": "howto", "section": "webview_config", "relevantIds": [117], "kind": "knowledge_question"}
+{"id": "t253", "style": "howto", "section": "version_migration", "relevantIds": [126], "kind": "build_or_fix"}
+{"id": "t157", "style": "howto", "section": "native_hooks", "relevantIds": [78], "kind": "build_or_fix"}
+{"id": "t238", "style": "symptom", "section": "config_structure", "relevantIds": [118], "kind": "knowledge_question"}
+{"id": "t260", "style": "symptom", "section": "known_errors", "relevantIds": [129], "kind": "knowledge_question"}
+{"id": "t243", "style": "howto", "section": "data_fetching", "relevantIds": [121], "kind": "knowledge_question"}
+{"id": "t066", "style": "symptom", "section": "caching", "relevantIds": [32], "kind": "knowledge_question"}
+{"id": "t064", "style": "symptom", "section": "security", "relevantIds": [31], "kind": "knowledge_question"}
+{"id": "t233", "style": "howto", "section": "config_structure", "relevantIds": [116], "kind": "build_or_fix"}
+{"id": "t016", "style": "symptom", "section": "transport_architecture", "relevantIds": [7, 41], "kind": "knowledge_question"}
+{"id": "t037", "style": "howto", "section": "security", "relevantIds": [18, 80], "kind": "build_or_fix"}
+{"id": "t100", "style": "symptom", "section": "server_structure", "relevantIds": [49, 46], "kind": "knowledge_question"}
+{"id": "t132", "style": "symptom", "section": "build_system", "relevantIds": [65], "kind": "knowledge_question"}
+{"id": "t078", "style": "symptom", "section": "config_structure", "relevantIds": [38], "kind": "knowledge_question"}
+{"id": "t262", "style": "symptom", "section": "known_errors", "relevantIds": [130, 109, 108], "kind": "knowledge_question"}
+{"id": "t128", "style": "symptom", "section": "config_structure", "relevantIds": [63], "kind": "knowledge_question"}
+{"id": "t202", "style": "symptom", "section": "known_errors", "relevantIds": [100, 39], "kind": "knowledge_question"}
+{"id": "t166", "style": "symptom", "section": "native_hooks", "relevantIds": [82], "kind": "knowledge_question"}
+{"id": "t138", "style": "symptom", "section": "native_hooks", "relevantIds": [68], "kind": "knowledge_question"}

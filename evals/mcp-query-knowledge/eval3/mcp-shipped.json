@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "catalyst-mcp": {
+      "command": "/Users/mayankmahavar/.nvm/versions/node/v22.23.2/bin/node",
+      "args": [
+        "/private/tmp/claude-501/s/153960163342/scratchpad/e2e/eval3/proxy.cjs",
+        "shipped"
+      ]
+    }
+  }
+}

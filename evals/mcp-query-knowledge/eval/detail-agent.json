@@ -1,0 +1,3067 @@
+[
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I fetch data on the server before the page renders",
+   "keywords": [
+    "serverFetcher",
+    "useCurrentRouteData",
+    "serverSideFunction",
+    "SSR",
+    "data-fetching",
+    "fetch",
+    "split"
+   ]
+  },
+  "exp": [
+   43,
+   120
+  ],
+  "got": [
+   43,
+   120,
+   127,
+   70,
+   45,
+   122
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I load data when the user navigates client side",
+   "keywords": [
+    "clientFetcher",
+    "useCurrentRouteData",
+    "navigation",
+    "CSR",
+    "data-fetching",
+    "split",
+    "cache"
+   ]
+  },
+  "exp": [
+   44,
+   120
+  ],
+  "got": [
+   44,
+   120,
+   127,
+   121,
+   45,
+   122
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I use the camera",
+   "keywords": [
+    "useCamera",
+    "takePhoto",
+    "useCameraPermission",
+    "camera",
+    "photo",
+    "hooks",
+    "web-fallback"
+   ]
+  },
+  "exp": [
+   51
+  ],
+  "got": [
+   51,
+   77,
+   52,
+   50,
+   82,
+   117
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I take a photo in the app",
+   "keywords": [
+    "useCamera",
+    "takePhoto",
+    "photo",
+    "camera",
+    "capture",
+    "hooks",
+    "native"
+   ]
+  },
+  "exp": [
+   51
+  ],
+  "got": [
+   51,
+   117,
+   77,
+   82,
+   50,
+   52
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I let users pick a file",
+   "keywords": [
+    "useFilePicker",
+    "pickFile",
+    "file",
+    "upload",
+    "picker",
+    "hooks",
+    "web-fallback"
+   ]
+  },
+  "exp": [
+   53
+  ],
+  "got": [
+   53,
+   77,
+   50,
+   117,
+   51,
+   78
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I make the phone vibrate",
+   "keywords": [
+    "useHapticFeedback",
+    "trigger",
+    "haptic",
+    "vibrate",
+    "vibration",
+    "hooks",
+    "navigator.vibrate"
+   ]
+  },
+  "exp": [
+   56
+  ],
+  "got": [
+   56,
+   77,
+   50,
+   55,
+   62,
+   68
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I send push notifications",
+   "keywords": [
+    "useNotification",
+    "scheduleLocal",
+    "notifications",
+    "push",
+    "hooks",
+    "WEBVIEW_CONFIG",
+    "sound"
+   ]
+  },
+  "exp": [
+   57,
+   58,
+   83
+  ],
+  "got": [
+   57,
+   84,
+   58,
+   83,
+   77,
+   82
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I sign in with Google",
+   "keywords": [
+    "useGoogleSignIn",
+    "signIn",
+    "googleSignIn",
+    "oauth",
+    "clientId",
+    "WEBVIEW_CONFIG",
+    "hooks"
+   ]
+  },
+  "exp": [
+   55,
+   85
+  ],
+  "got": [
+   55,
+   85,
+   77,
+   50,
+   57,
+   58
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I know if the user is offline",
+   "keywords": [
+    "useNetworkStatus",
+    "online",
+    "offline",
+    "network",
+    "connectivity",
+    "hooks",
+    "navigator.onLine"
+   ]
+  },
+  "exp": [
+   59
+  ],
+  "got": [
+   59,
+   66,
+   65,
+   77,
+   95,
+   61
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I handle the notch and safe area",
+   "keywords": [
+    "useSafeArea",
+    "safe-area",
+    "insets",
+    "notch",
+    "env",
+    "hooks",
+    "viewport"
+   ]
+  },
+  "exp": [
+   60
+  ],
+  "got": [
+   60,
+   112,
+   77,
+   50,
+   125,
+   91
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how can I get the device model and OS version",
+   "keywords": [
+    "useDeviceInfo",
+    "device",
+    "model",
+    "OS",
+    "platform",
+    "metadata",
+    "hooks"
+   ]
+  },
+  "exp": [
+   79,
+   71
+  ],
+  "got": [
+   79,
+   71,
+   105,
+   68,
+   104,
+   77
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I change the page title and meta description",
+   "keywords": [
+    "setMetaData",
+    "MetaTag",
+    "title",
+    "meta",
+    "description",
+    "SEO",
+    "head"
+   ]
+  },
+  "exp": [
+   123
+  ],
+  "got": [
+   123,
+   129,
+   49,
+   119,
+   110,
+   109
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I set open graph tags for sharing",
+   "keywords": [
+    "setMetaData",
+    "MetaTag",
+    "og",
+    "open-graph",
+    "meta",
+    "property",
+    "SEO"
+   ]
+  },
+  "exp": [
+   123
+  ],
+  "got": [
+   123,
+   129,
+   49,
+   126,
+   119,
+   84
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I add a 404 page",
+   "keywords": [
+    "404",
+    "routes",
+    "not-found",
+    "wildcard",
+    "path",
+    "component",
+    "routing"
+   ]
+  },
+  "exp": [
+   42
+  ],
+  "got": [
+   42,
+   109,
+   43,
+   127,
+   120,
+   63
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I split code per route",
+   "keywords": [
+    "split",
+    "hydrationReady",
+    "code-splitting",
+    "lazy",
+    "routes",
+    "ssr",
+    "fallback"
+   ]
+  },
+  "exp": [
+   91
+  ],
+  "got": [
+   91,
+   70,
+   120,
+   42,
+   43,
+   126
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I make pages work without internet",
+   "keywords": [
+    "offline",
+    "offline.html",
+    "service-worker",
+    "snapshots",
+    "catalyst-sw",
+    "OFFLINE_SNAPSHOTS_ENABLE",
+    "manifest"
+   ]
+  },
+  "exp": [
+   93,
+   66,
+   65
+  ],
+  "got": [
+   93,
+   116,
+   95,
+   66,
+   65,
+   38
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I add an express middleware or api endpoint",
+   "keywords": [
+    "addMiddlewares",
+    "server.js",
+    "express",
+    "middleware",
+    "api-route",
+    "endpoint",
+    "server"
+   ]
+  },
+  "exp": [
+   48
+  ],
+  "got": [
+   48,
+   113,
+   46,
+   70,
+   106,
+   124
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I run code before the server starts",
+   "keywords": [
+    "preServerInit",
+    "server/index.js",
+    "lifecycle",
+    "startup",
+    "hooks",
+    "server"
+   ]
+  },
+  "exp": [
+   47
+  ],
+  "got": [
+   47,
+   46,
+   75,
+   119,
+   124,
+   74
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I customize the html document and head",
+   "keywords": [
+    "document.js",
+    "Head",
+    "Body",
+    "html-template",
+    "fonts",
+    "preconnect",
+    "SSR"
+   ]
+  },
+  "exp": [
+   49
+  ],
+  "got": [
+   49,
+   46,
+   124,
+   69,
+   110,
+   96
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I read environment variables in browser code",
+   "keywords": [
+    "CLIENT_ENV_VARIABLES",
+    "process.env",
+    "config.json",
+    "API_URL",
+    "environment",
+    "browser",
+    "env"
+   ]
+  },
+  "exp": [
+   125
+  ],
+  "got": [
+   125,
+   38,
+   74,
+   120,
+   122,
+   43
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I configure the splash screen",
+   "keywords": [
+    "splashScreen",
+    "splashscreen.html",
+    "WEBVIEW_CONFIG",
+    "minDuration",
+    "splash",
+    "public",
+    "native"
+   ]
+  },
+  "exp": [
+   40,
+   107
+  ],
+  "got": [
+   107,
+   40,
+   73,
+   110,
+   124,
+   38
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I build the android app",
+   "keywords": [
+    "buildApp:android",
+    "android",
+    "Gradle",
+    "APK",
+    "emulator",
+    "WEBVIEW_CONFIG",
+    "build"
+   ]
+  },
+  "exp": [
+   13,
+   88
+  ],
+  "got": [
+   13,
+   111,
+   15,
+   85,
+   102,
+   88
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I release the ios app",
+   "keywords": [
+    "ios:release",
+    "buildApp:ios",
+    "IPA",
+    "TestFlight",
+    "signing",
+    "archive",
+    "release"
+   ]
+  },
+  "exp": [
+   14,
+   15,
+   16
+  ],
+  "got": [
+   15,
+   14,
+   16,
+   111,
+   39,
+   86
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I add sentry error tracking",
+   "keywords": [
+    "SENTRY_CONFIG",
+    "sentry",
+    "error",
+    "tracking",
+    "monitoring",
+    "config.json"
+   ]
+  },
+  "exp": [
+   74,
+   76
+  ],
+  "got": [
+   74,
+   38,
+   76,
+   75,
+   55,
+   101
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I add opentelemetry tracing",
+   "keywords": [
+    "OTEL_ENABLE",
+    "opentelemetry",
+    "otel",
+    "tracing",
+    "telemetry",
+    "observability",
+    "config.json"
+   ]
+  },
+  "exp": [
+   75,
+   115
+  ],
+  "got": [
+   75,
+   115,
+   38,
+   74,
+   76,
+   119
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I enable a content security policy nonce",
+   "keywords": [
+    "CSP_NONCE_ENABLE",
+    "cspNonce",
+    "Content-Security-Policy",
+    "nonce",
+    "security",
+    "res.locals",
+    "config.json"
+   ]
+  },
+  "exp": [
+   113
+  ],
+  "got": [
+   113,
+   119,
+   49,
+   38,
+   114,
+   37
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I stop screenshots on android",
+   "keywords": [
+    "useDataProtection",
+    "setScreenSecure",
+    "screenshot",
+    "FLAG_SECURE",
+    "security",
+    "android",
+    "privacy"
+   ]
+  },
+  "exp": [
+   19,
+   18
+  ],
+  "got": [
+   80,
+   19,
+   34,
+   18,
+   23,
+   21
+  ],
+  "pos": 1
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I clear webview data on logout",
+   "keywords": [
+    "useDataProtection",
+    "clearWebData",
+    "logout",
+    "cookies",
+    "storage",
+    "cache",
+    "webview"
+   ]
+  },
+  "exp": [
+   21,
+   22,
+   80
+  ],
+  "got": [
+   21,
+   80,
+   18,
+   32,
+   35,
+   22
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I expose tools to AI agents in the browser",
+   "keywords": [
+    "WebMcpProvider",
+    "useTool",
+    "installShim",
+    "webmcp",
+    "tool",
+    "modelContext",
+    "agent"
+   ]
+  },
+  "exp": [
+   108,
+   109
+  ],
+  "got": [
+   130,
+   108,
+   109,
+   42,
+   110,
+   88
+  ],
+  "pos": 1
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I run an AI model on the device",
+   "keywords": [
+    "useAI",
+    "catalyst-ai",
+    "on-device",
+    "native-ai",
+    "gemma",
+    "foundation-models",
+    "litert"
+   ]
+  },
+  "exp": [
+   104,
+   105
+  ],
+  "got": [
+   105,
+   104,
+   106,
+   77,
+   82,
+   83
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "my fetcher never runs",
+   "keywords": [
+    "serverFetcher",
+    "clientFetcher",
+    "never-runs",
+    "split",
+    "serverSideFunction",
+    "useCurrentRouteData",
+    "null"
+   ]
+  },
+  "exp": [
+   127
+  ],
+  "got": [
+   127,
+   45,
+   120,
+   43,
+   44,
+   122
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "searchParams.get is not a function",
+   "keywords": [
+    "searchParams",
+    "serverFetcher",
+    "URLSearchParams",
+    "TypeError",
+    "req.query",
+    "query"
+   ]
+  },
+  "exp": [
+   128
+  ],
+  "got": [
+   128,
+   122,
+   44,
+   43,
+   120,
+   70
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "my meta tags are empty",
+   "keywords": [
+    "setMetaData",
+    "empty",
+    "undefined",
+    "title",
+    "meta",
+    "routeData",
+    "split"
+   ]
+  },
+  "exp": [
+   129
+  ],
+  "got": [
+   129,
+   123,
+   49,
+   119,
+   44,
+   91
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "the build fails with a placeholder app id",
+   "keywords": [
+    "NATIVE-003",
+    "appId",
+    "placeholder",
+    "com.example",
+    "WEBVIEW_CONFIG",
+    "release",
+    "error"
+   ]
+  },
+  "exp": [
+   98
+  ],
+  "got": [
+   98,
+   111,
+   15,
+   39,
+   12,
+   86
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I upgrade from 1.2 to 1.3",
+   "keywords": [
+    "upgrade",
+    "migration",
+    "1.2",
+    "1.3",
+    "breaking-change",
+    "changelog",
+    "version"
+   ]
+  },
+  "exp": [
+   119
+  ],
+  "got": [
+   112,
+   119,
+   101,
+   126,
+   86,
+   111
+  ],
+  "pos": 1
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I use react router link and outlet",
+   "keywords": [
+    "react-router",
+    "Link",
+    "Outlet",
+    "RouterProvider",
+    "peer-dependency",
+    "imports",
+    "routing"
+   ]
+  },
+  "exp": [
+   90
+  ],
+  "got": [
+   90,
+   96,
+   42,
+   126,
+   92,
+   108
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "what is catalyst",
+   "keywords": [
+    "Catalyst",
+    "framework",
+    "philosophy",
+    "WebView",
+    "universal",
+    "SSR",
+    "architecture"
+   ]
+  },
+  "exp": [
+   0,
+   1
+  ],
+  "got": [
+   0,
+   1,
+   106,
+   118,
+   3,
+   87
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I add a custom vite plugin",
+   "keywords": [
+    "buildConfig.js",
+    "vite",
+    "plugins",
+    "build",
+    "config",
+    "bundler"
+   ]
+  },
+  "exp": [
+   89
+  ],
+  "got": [
+   89,
+   126,
+   124,
+   87,
+   114,
+   88
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "what is the project folder structure",
+   "keywords": [
+    "project-structure",
+    "folders",
+    "containers",
+    "routes",
+    "server",
+    "client",
+    "starter"
+   ]
+  },
+  "exp": [
+   124,
+   46
+  ],
+  "got": [
+   124,
+   63,
+   42,
+   120,
+   130,
+   67
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I change the app icon",
+   "keywords": [
+    "icon.png",
+    "public",
+    "icon",
+    "android",
+    "ios",
+    "native",
+    "assets"
+   ]
+  },
+  "exp": [
+   73
+  ],
+  "got": [
+   73,
+   124,
+   118,
+   40,
+   84,
+   107
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I refetch data after a change",
+   "keywords": [
+    "refetch",
+    "useCurrentRouteData",
+    "clientFetcher",
+    "refetchArgs",
+    "clear",
+    "cache",
+    "disableCaching"
+   ]
+  },
+  "exp": [
+   121
+  ],
+  "got": [
+   121,
+   44,
+   120,
+   127,
+   122,
+   42
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I filter and paginate a list using the url",
+   "keywords": [
+    "pagination",
+    "filter",
+    "searchParams",
+    "query-params",
+    "URLSearchParams",
+    "serverFetcher",
+    "clientFetcher"
+   ]
+  },
+  "exp": [
+   122
+  ],
+  "got": [
+   122,
+   128,
+   44,
+   120,
+   43,
+   127
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I open another app or share with an intent",
+   "keywords": [
+    "useIntent",
+    "openFile",
+    "intent",
+    "share",
+    "external-app",
+    "hooks",
+    "native"
+   ]
+  },
+  "exp": [
+   54
+  ],
+  "got": [
+   54,
+   33,
+   77,
+   50,
+   82,
+   6
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I allow camera and file inputs in web content",
+   "keywords": [
+    "camera",
+    "file",
+    "input",
+    "permissions",
+    "webview",
+    "useCamera",
+    "useFilePicker"
+   ]
+  },
+  "exp": [
+   117
+  ],
+  "got": [
+   117,
+   77,
+   51,
+   53,
+   119,
+   82
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I stream video from the camera",
+   "keywords": [
+    "useVideoStream",
+    "video",
+    "stream",
+    "camera",
+    "getUserMedia",
+    "sendCommand",
+    "hooks"
+   ]
+  },
+  "exp": [
+   78
+  ],
+  "got": [
+   78,
+   77,
+   117,
+   52,
+   51,
+   50
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I set the app name and bundle id",
+   "keywords": [
+    "WEBVIEW_CONFIG",
+    "appName",
+    "appId",
+    "bundleIdentifier",
+    "package-name",
+    "config.json",
+    "NATIVE-010"
+   ]
+  },
+  "exp": [
+   12,
+   39
+  ],
+  "got": [
+   100,
+   12,
+   39,
+   98,
+   111,
+   37
+  ],
+  "pos": 1
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "why does my debug build not install on my phone",
+   "keywords": [
+    "debug",
+    "device",
+    "phone",
+    "install",
+    "android",
+    "ios",
+    "adb",
+    "signing"
+   ]
+  },
+  "exp": [
+   102
+  ],
+  "got": [
+   13,
+   102,
+   111,
+   104,
+   16,
+   86
+  ],
+  "pos": 1
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I stop my app from being backed up",
+   "keywords": [
+    "allowBackup",
+    "backup",
+    "android",
+    "security",
+    "WEBVIEW_CONFIG",
+    "AndroidManifest"
+   ]
+  },
+  "exp": [
+   20
+  ],
+  "got": [
+   20,
+   37,
+   83,
+   31,
+   41,
+   25
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how does the bridge work on ios",
+   "keywords": [
+    "WebBridge",
+    "NativeBridge",
+    "messageHandlers",
+    "webkit",
+    "ios",
+    "bridge",
+    "WebView"
+   ]
+  },
+  "exp": [
+   9
+  ],
+  "got": [
+   61,
+   9,
+   72,
+   77,
+   55,
+   8
+  ],
+  "pos": 1
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "why does importing catalyst-core/hooks fail on node 20",
+   "keywords": [
+    "catalyst-core/hooks",
+    "node",
+    "import",
+    "SSR",
+    "ESM",
+    "exports",
+    "error"
+   ]
+  },
+  "exp": [
+   97
+  ],
+  "got": [
+   97,
+   94,
+   96,
+   49,
+   82,
+   91
+  ],
+  "pos": 0
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I use pandas to merge dataframes in python",
+   "keywords": [
+    "pandas",
+    "merge",
+    "dataframes",
+    "python",
+    "data"
+   ]
+  },
+  "neg": "offtopic",
+  "got": [
+   "Page metadata — setMetaData and MetaTag",
+   "Migration: useEffect → serverFetcher",
+   "Loading data for a page — fetchers, split() and useCurrentRouteData"
+  ]
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I deploy a kubernetes helm chart",
+   "keywords": [
+    "kubernetes",
+    "helm",
+    "chart",
+    "deploy",
+    "k8s",
+    "cluster"
+   ]
+  },
+  "neg": "offtopic",
+  "got": [
+   "Catalyst Native Release Flow (1.2.0+)"
+  ]
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I take a payment with stripe",
+   "keywords": [
+    "stripe",
+    "payment",
+    "checkout",
+    "billing",
+    "sdk"
+   ]
+  },
+  "neg": "offtopic",
+  "got": [
+   "OpenTelemetry Setup in Catalyst",
+   "Android Build Pipeline",
+   "config.json LOCAL_IP rewritten to localhost on the first debug build (1.2.0)"
+  ]
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I use bluetooth to connect to a device",
+   "keywords": [
+    "bluetooth",
+    "BLE",
+    "device",
+    "connect",
+    "native",
+    "hooks"
+   ]
+  },
+  "neg": "adjacent",
+  "got": [
+   "iOS Device Family — WEBVIEW_CONFIG.ios.deviceFamily (1.3.2+)",
+   "useDeviceInfo — return shape",
+   "On-Device AI (catalyst-ai) — Setup & Engines"
+  ]
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I add fingerprint login",
+   "keywords": [
+    "fingerprint",
+    "biometric",
+    "FaceID",
+    "TouchID",
+    "auth",
+    "login",
+    "native"
+   ]
+  },
+  "neg": "adjacent",
+  "got": [
+   "server/server.js Middleware",
+   "On-Device AI — Architecture & Security",
+   "Not React Native"
+  ]
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I train a machine learning model from scratch",
+   "keywords": [
+    "train",
+    "machine-learning",
+    "model",
+    "neural-network",
+    "training"
+   ]
+  },
+  "neg": "adjacent",
+  "got": [
+   "On-Device AI — Choosing Gemma 4 E2B or Apple Foundation Models",
+   "useDeviceInfo — return shape",
+   "On-Device AI (catalyst-ai) — Setup & Engines"
+  ]
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I use graphql subscriptions",
+   "keywords": [
+    "graphql",
+    "subscriptions",
+    "websocket",
+    "realtime",
+    "api"
+   ]
+  },
+  "neg": "adjacent",
+  "got": [
+   "CLIENT_ENV_VARIABLES — config values in browser code",
+   "server/server.js Middleware",
+   "moduleAliases — Required Path Aliases in package.json"
+  ]
+ },
+ {
+  "v": "OLD (main)",
+  "q": {
+   "query": "how do I add in-app purchases",
+   "keywords": [
+    "in-app-purchases",
+    "IAP",
+    "storekit",
+    "play-billing",
+    "subscriptions",
+    "native"
+   ]
+  },
+  "neg": "adjacent",
+  "got": [
+   "Not React Native",
+   "Offline Fallback — public/offline.html",
+   "Catalyst Framework Philosophy"
+  ]
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I fetch data on the server before the page renders",
+   "keywords": [
+    "serverFetcher",
+    "useCurrentRouteData",
+    "serverSideFunction",
+    "SSR",
+    "data-fetching",
+    "fetch",
+    "split"
+   ]
+  },
+  "exp": [
+   43,
+   120
+  ],
+  "got": [
+   43,
+   120,
+   127,
+   70,
+   45,
+   122
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I load data when the user navigates client side",
+   "keywords": [
+    "clientFetcher",
+    "useCurrentRouteData",
+    "navigation",
+    "CSR",
+    "data-fetching",
+    "split",
+    "cache"
+   ]
+  },
+  "exp": [
+   44,
+   120
+  ],
+  "got": [
+   44,
+   120,
+   122,
+   127,
+   121,
+   43
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I use the camera",
+   "keywords": [
+    "useCamera",
+    "takePhoto",
+    "useCameraPermission",
+    "camera",
+    "photo",
+    "hooks",
+    "web-fallback"
+   ]
+  },
+  "exp": [
+   51
+  ],
+  "got": [
+   51,
+   77,
+   52,
+   50,
+   82,
+   117
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I take a photo in the app",
+   "keywords": [
+    "useCamera",
+    "takePhoto",
+    "photo",
+    "camera",
+    "capture",
+    "hooks",
+    "native"
+   ]
+  },
+  "exp": [
+   51
+  ],
+  "got": [
+   51,
+   117,
+   77,
+   82,
+   50,
+   52
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I let users pick a file",
+   "keywords": [
+    "useFilePicker",
+    "pickFile",
+    "file",
+    "upload",
+    "picker",
+    "hooks",
+    "web-fallback"
+   ]
+  },
+  "exp": [
+   53
+  ],
+  "got": [
+   53,
+   77,
+   50,
+   4,
+   117,
+   15
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I make the phone vibrate",
+   "keywords": [
+    "useHapticFeedback",
+    "trigger",
+    "haptic",
+    "vibrate",
+    "vibration",
+    "hooks",
+    "navigator.vibrate"
+   ]
+  },
+  "exp": [
+   56
+  ],
+  "got": [
+   56,
+   77,
+   50,
+   102,
+   55,
+   57
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I send push notifications",
+   "keywords": [
+    "useNotification",
+    "scheduleLocal",
+    "notifications",
+    "push",
+    "hooks",
+    "WEBVIEW_CONFIG",
+    "sound"
+   ]
+  },
+  "exp": [
+   57,
+   58,
+   83
+  ],
+  "got": [
+   57,
+   84,
+   58,
+   83,
+   77,
+   16
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I sign in with Google",
+   "keywords": [
+    "useGoogleSignIn",
+    "signIn",
+    "googleSignIn",
+    "oauth",
+    "clientId",
+    "WEBVIEW_CONFIG",
+    "hooks"
+   ]
+  },
+  "exp": [
+   55,
+   85
+  ],
+  "got": [
+   55,
+   85,
+   77,
+   15,
+   50,
+   20
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I know if the user is offline",
+   "keywords": [
+    "useNetworkStatus",
+    "online",
+    "offline",
+    "network",
+    "connectivity",
+    "hooks",
+    "navigator.onLine"
+   ]
+  },
+  "exp": [
+   59
+  ],
+  "got": [
+   59,
+   66,
+   77,
+   65,
+   95,
+   61
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I handle the notch and safe area",
+   "keywords": [
+    "useSafeArea",
+    "safe-area",
+    "insets",
+    "notch",
+    "env",
+    "hooks",
+    "viewport"
+   ]
+  },
+  "exp": [
+   60
+  ],
+  "got": [
+   60,
+   77,
+   64,
+   50,
+   7,
+   82
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how can I get the device model and OS version",
+   "keywords": [
+    "useDeviceInfo",
+    "device",
+    "model",
+    "OS",
+    "platform",
+    "metadata",
+    "hooks"
+   ]
+  },
+  "exp": [
+   79,
+   71
+  ],
+  "got": [
+   79,
+   71,
+   105,
+   104,
+   106,
+   68
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I change the page title and meta description",
+   "keywords": [
+    "setMetaData",
+    "MetaTag",
+    "title",
+    "meta",
+    "description",
+    "SEO",
+    "head"
+   ]
+  },
+  "exp": [
+   123
+  ],
+  "got": [
+   123,
+   129,
+   49,
+   109,
+   124,
+   90
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I set open graph tags for sharing",
+   "keywords": [
+    "setMetaData",
+    "MetaTag",
+    "og",
+    "open-graph",
+    "meta",
+    "property",
+    "SEO"
+   ]
+  },
+  "exp": [
+   123
+  ],
+  "got": [
+   123,
+   129,
+   49,
+   33,
+   70,
+   114
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I add a 404 page",
+   "keywords": [
+    "404",
+    "routes",
+    "not-found",
+    "wildcard",
+    "path",
+    "component",
+    "routing"
+   ]
+  },
+  "exp": [
+   42
+  ],
+  "got": [
+   42,
+   43,
+   109,
+   63,
+   93,
+   127
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I split code per route",
+   "keywords": [
+    "split",
+    "hydrationReady",
+    "code-splitting",
+    "lazy",
+    "routes",
+    "ssr",
+    "fallback"
+   ]
+  },
+  "exp": [
+   91
+  ],
+  "got": [
+   91,
+   70,
+   43,
+   120,
+   124,
+   123
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I make pages work without internet",
+   "keywords": [
+    "offline",
+    "offline.html",
+    "service-worker",
+    "snapshots",
+    "catalyst-sw",
+    "OFFLINE_SNAPSHOTS_ENABLE",
+    "manifest"
+   ]
+  },
+  "exp": [
+   93,
+   66,
+   65
+  ],
+  "got": [
+   93,
+   116,
+   65,
+   66,
+   95,
+   38
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I add an express middleware or api endpoint",
+   "keywords": [
+    "addMiddlewares",
+    "server.js",
+    "express",
+    "middleware",
+    "api-route",
+    "endpoint",
+    "server"
+   ]
+  },
+  "exp": [
+   48
+  ],
+  "got": [
+   48,
+   70,
+   113,
+   46,
+   124,
+   106
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I run code before the server starts",
+   "keywords": [
+    "preServerInit",
+    "server/index.js",
+    "lifecycle",
+    "startup",
+    "hooks",
+    "server"
+   ]
+  },
+  "exp": [
+   47
+  ],
+  "got": [
+   47,
+   46,
+   124,
+   75,
+   74,
+   78
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I customize the html document and head",
+   "keywords": [
+    "document.js",
+    "Head",
+    "Body",
+    "html-template",
+    "fonts",
+    "preconnect",
+    "SSR"
+   ]
+  },
+  "exp": [
+   49
+  ],
+  "got": [
+   49,
+   46,
+   124,
+   69,
+   65,
+   123
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I read environment variables in browser code",
+   "keywords": [
+    "CLIENT_ENV_VARIABLES",
+    "process.env",
+    "config.json",
+    "API_URL",
+    "environment",
+    "browser",
+    "env"
+   ]
+  },
+  "exp": [
+   125
+  ],
+  "got": [
+   125,
+   38,
+   74,
+   120,
+   88,
+   43
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I configure the splash screen",
+   "keywords": [
+    "splashScreen",
+    "splashscreen.html",
+    "WEBVIEW_CONFIG",
+    "minDuration",
+    "splash",
+    "public",
+    "native"
+   ]
+  },
+  "exp": [
+   40,
+   107
+  ],
+  "got": [
+   107,
+   40,
+   73,
+   38,
+   20,
+   124
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I build the android app",
+   "keywords": [
+    "buildApp:android",
+    "android",
+    "Gradle",
+    "APK",
+    "emulator",
+    "WEBVIEW_CONFIG",
+    "build"
+   ]
+  },
+  "exp": [
+   13,
+   88
+  ],
+  "got": [
+   13,
+   15,
+   102,
+   85,
+   88,
+   84
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I release the ios app",
+   "keywords": [
+    "ios:release",
+    "buildApp:ios",
+    "IPA",
+    "TestFlight",
+    "signing",
+    "archive",
+    "release"
+   ]
+  },
+  "exp": [
+   14,
+   15,
+   16
+  ],
+  "got": [
+   15,
+   14,
+   16,
+   118,
+   39,
+   88
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I add sentry error tracking",
+   "keywords": [
+    "SENTRY_CONFIG",
+    "sentry",
+    "error",
+    "tracking",
+    "monitoring",
+    "config.json"
+   ]
+  },
+  "exp": [
+   74,
+   76
+  ],
+  "got": [
+   74,
+   38,
+   76,
+   75,
+   78,
+   52
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I add opentelemetry tracing",
+   "keywords": [
+    "OTEL_ENABLE",
+    "opentelemetry",
+    "otel",
+    "tracing",
+    "telemetry",
+    "observability",
+    "config.json"
+   ]
+  },
+  "exp": [
+   75,
+   115
+  ],
+  "got": [
+   75,
+   115,
+   38,
+   74,
+   76,
+   101
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I enable a content security policy nonce",
+   "keywords": [
+    "CSP_NONCE_ENABLE",
+    "cspNonce",
+    "Content-Security-Policy",
+    "nonce",
+    "security",
+    "res.locals",
+    "config.json"
+   ]
+  },
+  "exp": [
+   113
+  ],
+  "got": [
+   113,
+   38,
+   49,
+   114,
+   116,
+   105
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I stop screenshots on android",
+   "keywords": [
+    "useDataProtection",
+    "setScreenSecure",
+    "screenshot",
+    "FLAG_SECURE",
+    "security",
+    "android",
+    "privacy"
+   ]
+  },
+  "exp": [
+   19,
+   18
+  ],
+  "got": [
+   80,
+   19,
+   34,
+   18,
+   23,
+   77
+  ],
+  "pos": 1
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I clear webview data on logout",
+   "keywords": [
+    "useDataProtection",
+    "clearWebData",
+    "logout",
+    "cookies",
+    "storage",
+    "cache",
+    "webview"
+   ]
+  },
+  "exp": [
+   21,
+   22,
+   80
+  ],
+  "got": [
+   21,
+   80,
+   18,
+   35,
+   22,
+   32
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I expose tools to AI agents in the browser",
+   "keywords": [
+    "WebMcpProvider",
+    "useTool",
+    "installShim",
+    "webmcp",
+    "tool",
+    "modelContext",
+    "agent"
+   ]
+  },
+  "exp": [
+   108,
+   109
+  ],
+  "got": [
+   108,
+   130,
+   109,
+   42,
+   106,
+   105
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I run an AI model on the device",
+   "keywords": [
+    "useAI",
+    "catalyst-ai",
+    "on-device",
+    "native-ai",
+    "gemma",
+    "foundation-models",
+    "litert"
+   ]
+  },
+  "exp": [
+   104,
+   105
+  ],
+  "got": [
+   105,
+   104,
+   106,
+   79,
+   77,
+   82
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "my fetcher never runs",
+   "keywords": [
+    "serverFetcher",
+    "clientFetcher",
+    "never-runs",
+    "split",
+    "serverSideFunction",
+    "useCurrentRouteData",
+    "null"
+   ]
+  },
+  "exp": [
+   127
+  ],
+  "got": [
+   127,
+   120,
+   43,
+   44,
+   45,
+   122
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "searchParams.get is not a function",
+   "keywords": [
+    "searchParams",
+    "serverFetcher",
+    "URLSearchParams",
+    "TypeError",
+    "req.query",
+    "query"
+   ]
+  },
+  "exp": [
+   128
+  ],
+  "got": [
+   128,
+   122,
+   44,
+   43,
+   120,
+   70
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "my meta tags are empty",
+   "keywords": [
+    "setMetaData",
+    "empty",
+    "undefined",
+    "title",
+    "meta",
+    "routeData",
+    "split"
+   ]
+  },
+  "exp": [
+   129
+  ],
+  "got": [
+   129,
+   123,
+   49,
+   44,
+   113,
+   91
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "the build fails with a placeholder app id",
+   "keywords": [
+    "NATIVE-003",
+    "appId",
+    "placeholder",
+    "com.example",
+    "WEBVIEW_CONFIG",
+    "release",
+    "error"
+   ]
+  },
+  "exp": [
+   98
+  ],
+  "got": [
+   98,
+   15,
+   39,
+   100,
+   12,
+   86
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I upgrade from 1.2 to 1.3",
+   "keywords": [
+    "upgrade",
+    "migration",
+    "1.2",
+    "1.3",
+    "breaking-change",
+    "changelog",
+    "version"
+   ]
+  },
+  "exp": [
+   119
+  ],
+  "got": [
+   119,
+   112,
+   86,
+   96,
+   111,
+   101
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I use react router link and outlet",
+   "keywords": [
+    "react-router",
+    "Link",
+    "Outlet",
+    "RouterProvider",
+    "peer-dependency",
+    "imports",
+    "routing"
+   ]
+  },
+  "exp": [
+   90
+  ],
+  "got": [
+   90,
+   92,
+   124,
+   122,
+   42,
+   108
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "what is catalyst",
+   "keywords": [
+    "Catalyst",
+    "framework",
+    "philosophy",
+    "WebView",
+    "universal",
+    "SSR",
+    "architecture"
+   ]
+  },
+  "exp": [
+   0,
+   1
+  ],
+  "got": [
+   0,
+   1,
+   106,
+   118,
+   70,
+   69
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I add a custom vite plugin",
+   "keywords": [
+    "buildConfig.js",
+    "vite",
+    "plugins",
+    "build",
+    "config",
+    "bundler"
+   ]
+  },
+  "exp": [
+   89
+  ],
+  "got": [
+   89,
+   124,
+   106,
+   104,
+   87,
+   14
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "what is the project folder structure",
+   "keywords": [
+    "project-structure",
+    "folders",
+    "containers",
+    "routes",
+    "server",
+    "client",
+    "starter"
+   ]
+  },
+  "exp": [
+   124,
+   46
+  ],
+  "got": [
+   124,
+   67,
+   46,
+   42,
+   63,
+   120
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I change the app icon",
+   "keywords": [
+    "icon.png",
+    "public",
+    "icon",
+    "android",
+    "ios",
+    "native",
+    "assets"
+   ]
+  },
+  "exp": [
+   73
+  ],
+  "got": [
+   73,
+   118,
+   124,
+   40,
+   84,
+   38
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I refetch data after a change",
+   "keywords": [
+    "refetch",
+    "useCurrentRouteData",
+    "clientFetcher",
+    "refetchArgs",
+    "clear",
+    "cache",
+    "disableCaching"
+   ]
+  },
+  "exp": [
+   121
+  ],
+  "got": [
+   121,
+   44,
+   120,
+   122,
+   127,
+   45
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I filter and paginate a list using the url",
+   "keywords": [
+    "pagination",
+    "filter",
+    "searchParams",
+    "query-params",
+    "URLSearchParams",
+    "serverFetcher",
+    "clientFetcher"
+   ]
+  },
+  "exp": [
+   122
+  ],
+  "got": [
+   122,
+   128,
+   120,
+   44,
+   43,
+   127
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I open another app or share with an intent",
+   "keywords": [
+    "useIntent",
+    "openFile",
+    "intent",
+    "share",
+    "external-app",
+    "hooks",
+    "native"
+   ]
+  },
+  "exp": [
+   54
+  ],
+  "got": [
+   54,
+   33,
+   77,
+   50,
+   7,
+   117
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I allow camera and file inputs in web content",
+   "keywords": [
+    "camera",
+    "file",
+    "input",
+    "permissions",
+    "webview",
+    "useCamera",
+    "useFilePicker"
+   ]
+  },
+  "exp": [
+   117
+  ],
+  "got": [
+   117,
+   51,
+   77,
+   53,
+   52,
+   82
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I stream video from the camera",
+   "keywords": [
+    "useVideoStream",
+    "video",
+    "stream",
+    "camera",
+    "getUserMedia",
+    "sendCommand",
+    "hooks"
+   ]
+  },
+  "exp": [
+   78
+  ],
+  "got": [
+   78,
+   117,
+   77,
+   52,
+   51,
+   50
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I set the app name and bundle id",
+   "keywords": [
+    "WEBVIEW_CONFIG",
+    "appName",
+    "appId",
+    "bundleIdentifier",
+    "package-name",
+    "config.json",
+    "NATIVE-010"
+   ]
+  },
+  "exp": [
+   12,
+   39
+  ],
+  "got": [
+   100,
+   12,
+   39,
+   98,
+   15,
+   37
+  ],
+  "pos": 1
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "why does my debug build not install on my phone",
+   "keywords": [
+    "debug",
+    "device",
+    "phone",
+    "install",
+    "android",
+    "ios",
+    "adb",
+    "signing"
+   ]
+  },
+  "exp": [
+   102
+  ],
+  "got": [
+   102,
+   13,
+   14,
+   39,
+   86,
+   15
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I stop my app from being backed up",
+   "keywords": [
+    "allowBackup",
+    "backup",
+    "android",
+    "security",
+    "WEBVIEW_CONFIG",
+    "AndroidManifest"
+   ]
+  },
+  "exp": [
+   20
+  ],
+  "got": [
+   20,
+   37,
+   78,
+   15,
+   83,
+   118
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how does the bridge work on ios",
+   "keywords": [
+    "WebBridge",
+    "NativeBridge",
+    "messageHandlers",
+    "webkit",
+    "ios",
+    "bridge",
+    "WebView"
+   ]
+  },
+  "exp": [
+   9
+  ],
+  "got": [
+   61,
+   9,
+   72,
+   77,
+   8,
+   55
+  ],
+  "pos": 1
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "why does importing catalyst-core/hooks fail on node 20",
+   "keywords": [
+    "catalyst-core/hooks",
+    "node",
+    "import",
+    "SSR",
+    "ESM",
+    "exports",
+    "error"
+   ]
+  },
+  "exp": [
+   97
+  ],
+  "got": [
+   97,
+   94,
+   43,
+   62,
+   120,
+   49
+  ],
+  "pos": 0
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "write me a poem about dogs",
+   "keywords": [
+    "poem",
+    "dogs",
+    "poetry",
+    "writing"
+   ]
+  },
+  "neg": "offtopic",
+  "got": [
+   "renderToPipeableStream in catalyst — how and why",
+   "Route offline snapshots — offline: true",
+   "useNotification — return shape"
+  ]
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I use pandas to merge dataframes in python",
+   "keywords": [
+    "pandas",
+    "merge",
+    "dataframes",
+    "python",
+    "data"
+   ]
+  },
+  "neg": "offtopic",
+  "got": [
+   "useGoogleSignIn — return shape",
+   "Page metadata — setMetaData and MetaTag",
+   "Loading data for a page — fetchers, split() and useCurrentRouteData"
+  ]
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I deploy a kubernetes helm chart",
+   "keywords": [
+    "kubernetes",
+    "helm",
+    "chart",
+    "deploy",
+    "k8s",
+    "cluster"
+   ]
+  },
+  "neg": "offtopic",
+  "got": [
+   "NATIVE-001 release points at a local or private host (1.2.0)",
+   "Catalyst Native Release Flow (1.2.0+)"
+  ]
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I take a payment with stripe",
+   "keywords": [
+    "stripe",
+    "payment",
+    "checkout",
+    "billing",
+    "sdk"
+   ]
+  },
+  "neg": "offtopic",
+  "got": [
+   "OpenTelemetry Setup in Catalyst",
+   "useCamera — return shape",
+   "Android Build Pipeline"
+  ]
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I use bluetooth to connect to a device",
+   "keywords": [
+    "bluetooth",
+    "BLE",
+    "device",
+    "connect",
+    "native",
+    "hooks"
+   ]
+  },
+  "neg": "adjacent",
+  "got": [
+   "Debug build no longer installs on the connected phone (1.2.0)",
+   "iOS Device Family — WEBVIEW_CONFIG.ios.deviceFamily (1.3.2+)",
+   "Offline Fallback — public/offline.html"
+  ]
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I add fingerprint login",
+   "keywords": [
+    "fingerprint",
+    "biometric",
+    "FaceID",
+    "TouchID",
+    "auth",
+    "login",
+    "native"
+   ]
+  },
+  "neg": "adjacent",
+  "got": [
+   "server/server.js Middleware",
+   "On-Device AI — Architecture & Security",
+   "Not React Native"
+  ]
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I train a machine learning model from scratch",
+   "keywords": [
+    "train",
+    "machine-learning",
+    "model",
+    "neural-network",
+    "training"
+   ]
+  },
+  "neg": "adjacent",
+  "got": [
+   "On-Device AI — Choosing Gemma 4 E2B or Apple Foundation Models",
+   "On-Device AI (catalyst-ai) — Setup & Engines",
+   "On-Device AI — Architecture & Security"
+  ]
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I use graphql subscriptions",
+   "keywords": [
+    "graphql",
+    "subscriptions",
+    "websocket",
+    "realtime",
+    "api"
+   ]
+  },
+  "neg": "adjacent",
+  "got": [
+   "Imperative APIs (non-hook)",
+   "CLIENT_ENV_VARIABLES — config values in browser code",
+   "server/server.js Middleware"
+  ]
+ },
+ {
+  "v": "NEW (#688)",
+  "q": {
+   "query": "how do I add in-app purchases",
+   "keywords": [
+    "in-app-purchases",
+    "IAP",
+    "storekit",
+    "play-billing",
+    "subscriptions",
+    "native"
+   ]
+  },
+  "neg": "adjacent",
+  "got": [
+   "Not React Native",
+   "NATIVE-010 iOS bundle id with an underscore (1.2.0)",
+   "NATIVE-001 release points at a local or private host (1.2.0)"
+  ]
+ }
+]

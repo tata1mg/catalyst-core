@@ -1,0 +1,117 @@
+{
+  "summaries": [
+    [
+      "improved_prompt_only",
+      "all",
+      25,
+      47,
+      0,
+      "21/21 (100.0%)",
+      "0/4 (0.0%)",
+      "47/47 (100.0%)",
+      "47/47 (100.0%)",
+      "243/243 (100.0%)",
+      "49/223 (22.0%)"
+    ],
+    [
+      "improved_prompt_only",
+      "knowledge_question",
+      25,
+      47,
+      0,
+      "21/21 (100.0%)",
+      "0/4 (0.0%)",
+      "47/47 (100.0%)",
+      "47/47 (100.0%)",
+      "243/243 (100.0%)",
+      "49/223 (22.0%)"
+    ],
+    [
+      "shipped_prompt_only",
+      "all",
+      25,
+      42,
+      0,
+      "20/21 (95.2%)",
+      "0/4 (0.0%)",
+      "42/42 (100.0%)",
+      "42/42 (100.0%)",
+      "191/191 (100.0%)",
+      "35/175 (20.0%)"
+    ],
+    [
+      "shipped_prompt_only",
+      "knowledge_question",
+      25,
+      42,
+      0,
+      "20/21 (95.2%)",
+      "0/4 (0.0%)",
+      "42/42 (100.0%)",
+      "42/42 (100.0%)",
+      "191/191 (100.0%)",
+      "35/175 (20.0%)"
+    ]
+  ],
+  "pair_results": [
+    {
+      "arm_family": "prompt_only",
+      "cohort": "supported",
+      "n": 21,
+      "delta": 0.047619047619047616,
+      "ci95": [
+        0.0,
+        0.14285714285714285
+      ]
+    },
+    {
+      "arm_family": "prompt_only",
+      "cohort": "unsupported",
+      "n": 4,
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "agreement": [
+    {
+      "judges": [
+        "antigravity-gemini-flash",
+        "codex-spot-check"
+      ],
+      "n": 37,
+      "agreement": 0.7837837837837838,
+      "kappa": 0.43186180422264864,
+      "confusion": {
+        "relevant": {
+          "relevant": 4,
+          "irrelevant": 3,
+          "uncertain": 0
+        },
+        "irrelevant": {
+          "relevant": 1,
+          "irrelevant": 25,
+          "uncertain": 0
+        },
+        "uncertain": {
+          "relevant": 1,
+          "irrelevant": 3,
+          "uncertain": 0
+        }
+      }
+    }
+  ],
+  "primaryJudge": "antigravity-gemini-flash",
+  "primaryCounts": {
+    "irrelevant": 261,
+    "relevant": 69,
+    "uncertain": 31
+  },
+  "expectedJudgeItems": 361,
+  "unknownRatingIds": [
+    "0bab605d61a3d40300b6",
+    "39d36f70c63ab8252d1"
+  ]
+}

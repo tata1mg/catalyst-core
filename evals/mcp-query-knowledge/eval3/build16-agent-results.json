@@ -1,0 +1,114 @@
+{
+  "summaries": [
+    [
+      "improved_prompt_only",
+      "all",
+      16,
+      32,
+      0,
+      "15/15 (100.0%)",
+      "0/1 (0.0%)",
+      "32/32 (100.0%)",
+      "32/32 (100.0%)",
+      "183/184 (99.5%)",
+      "56/157 (35.7%)"
+    ],
+    [
+      "improved_prompt_only",
+      "build_or_fix",
+      16,
+      32,
+      0,
+      "15/15 (100.0%)",
+      "0/1 (0.0%)",
+      "32/32 (100.0%)",
+      "32/32 (100.0%)",
+      "183/184 (99.5%)",
+      "56/157 (35.7%)"
+    ],
+    [
+      "shipped_prompt_only",
+      "all",
+      16,
+      26,
+      0,
+      "15/15 (100.0%)",
+      "0/1 (0.0%)",
+      "26/26 (100.0%)",
+      "26/26 (100.0%)",
+      "152/152 (100.0%)",
+      "44/125 (35.2%)"
+    ],
+    [
+      "shipped_prompt_only",
+      "build_or_fix",
+      16,
+      26,
+      0,
+      "15/15 (100.0%)",
+      "0/1 (0.0%)",
+      "26/26 (100.0%)",
+      "26/26 (100.0%)",
+      "152/152 (100.0%)",
+      "44/125 (35.2%)"
+    ]
+  ],
+  "pair_results": [
+    {
+      "arm_family": "prompt_only",
+      "cohort": "supported",
+      "n": 15,
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "arm_family": "prompt_only",
+      "cohort": "unsupported",
+      "n": 1,
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "agreement": [
+    {
+      "judges": [
+        "antigravity-gemini-flash",
+        "codex-spot-check"
+      ],
+      "n": 33,
+      "agreement": 0.9090909090909091,
+      "kappa": 0.7999999999999999,
+      "confusion": {
+        "relevant": {
+          "relevant": 8,
+          "irrelevant": 0,
+          "uncertain": 0
+        },
+        "irrelevant": {
+          "relevant": 1,
+          "irrelevant": 22,
+          "uncertain": 0
+        },
+        "uncertain": {
+          "relevant": 2,
+          "irrelevant": 0,
+          "uncertain": 0
+        }
+      }
+    }
+  ],
+  "primaryJudge": "antigravity-gemini-flash",
+  "primaryCounts": {
+    "irrelevant": 176,
+    "relevant": 94,
+    "uncertain": 52
+  },
+  "expectedJudgeItems": 322,
+  "unknownRatingIds": []
+}

@@ -1,0 +1,300 @@
+{"id": "t009", "prompt": "What are the three transports and how does a hook pick bridge, localhost, or browser?"}
+{"id": "t053", "prompt": "When is a device marked isCompromised and how does recommendation work?"}
+{"id": "t149", "prompt": "How do I configure Sentry on both the server and browser in Catalyst?"}
+{"id": "t192", "prompt": "I’m working in a Catalyst app. The page shows offline.html while running npm start even though its route is marked offline. What should I do?"}
+{"id": "t300", "prompt": "Where does Catalyst register an iOS Share Extension with its own bundled UI?"}
+{"id": "t174", "prompt": "I’m stuck here. Different migration docs list different router imports. Which generation is installed?"}
+{"id": "t175", "prompt": "How does the Vite runtime build client and SSR assets and where do they go?"}
+{"id": "t263", "prompt": "How do I configure Core NFC background tag reading inside Catalyst?"}
+{"id": "t020", "prompt": "Quick question about this app. A request leaves the page but I cannot find the Apple-side handler. What should I do?"}
+{"id": "t252", "prompt": "Quick question about this app. Destructuring process.env gives undefined on the client. How should I read a config value?"}
+{"id": "t172", "prompt": "Quick question about this app. The Google sign-in error says it is disabled and never opens a prompt. What should I do?"}
+{"id": "t017", "prompt": "How does an Android JS command reach Kotlin and get a callback?"}
+{"id": "t025", "prompt": "Where is WEBVIEW_CONFIG defined and what does it contain?"}
+{"id": "t028", "prompt": "Quick question about this app. The Android CLI picks an emulator even with a phone connected. What should I do?"}
+{"id": "t277", "prompt": "Does the Catalyst wrapper offer a bridge API for CalDAV calendar sync?"}
+{"id": "t296", "prompt": "Where does Catalyst expose App Store transaction history to a page?"}
+{"id": "t199", "prompt": "How do I fix NATIVE-001 when a release points at localhost or a private host?"}
+{"id": "t062", "prompt": "I’m stuck here. The callback is a nested object and I need the flag names. What should I do?"}
+{"id": "t103", "prompt": "How do I call useCamera and read the resulting file source?"}
+{"id": "t272", "prompt": "Which Catalyst GraphQL library maps a union type to fragment discriminators?"}
+{"id": "t115", "prompt": "What can useNotification do for push tokens, topics, scheduling, and badges?"}
+{"id": "t135", "prompt": "Update this Catalyst scaffold so I can set up the Catalyst MCP server for an app inside a monorepo package. Make the smallest local change you can verify."}
+{"id": "t170", "prompt": "AAPT cannot find raw notification_sound_default after I enable alerts. What should I do?"}
+{"id": "t080", "prompt": "I’m working in a Catalyst app. Which value wins when I set both a shared identifier and a platform override?"}
+{"id": "t214", "prompt": "I’m stuck here. I need to trace where iOS streaming inference reaches the JavaScript bridge. What should I do?"}
+{"id": "t249", "prompt": "What is the folder and entry-point structure of a current Catalyst starter?"}
+{"id": "t297", "prompt": "What hook checks enrollment of biometric credentials before showing a login button?"}
+{"id": "t209", "prompt": "Update this Catalyst scaffold so I can install and enable catalyst-ai and use its on-device engines. Make the smallest local change you can verify."}
+{"id": "t014", "prompt": "I’m stuck here. My app needs to transfer a file larger than the direct native command can carry. What should I do?"}
+{"id": "t271", "prompt": "How does Catalyst make an Android home-screen widget with Jetpack Glance?"}
+{"id": "t197", "prompt": "How do I fix NATIVE-003 for a placeholder release app id?"}
+{"id": "t003", "prompt": "Can a Catalyst app use React Native JSI or TurboModules?"}
+{"id": "t207", "prompt": "What fields are in CatalystError and how should I check a failure code?"}
+{"id": "t212", "prompt": "Quick question about this app. My app is using the wrong engine and I need app-wide and per-call choices. What should I do?"}
+{"id": "t120", "prompt": "I’m working in a Catalyst app. The phone switches to mobile data and the UI needs to update. What should I do?"}
+{"id": "t244", "prompt": "Quick question about this app. I need to re-run the browser fetcher and pass custom refetch arguments. What should I do?"}
+{"id": "t186", "prompt": "Startup refuses the router dependency and nested React copies cause invalid hook calls. What should I do?"}
+{"id": "t285", "prompt": "Does Catalyst attach an AVFoundation HLS FairPlay license callback automatically?"}
+{"id": "t134", "prompt": "I’m stuck here. A cached page is on screen after reconnecting. How will it refresh?"}
+{"id": "t033", "prompt": "Update this Catalyst scaffold so I can persist iOS signing settings when Xcode projects are regenerated. Make the smallest local change you can verify."}
+{"id": "t035", "prompt": "What replaced rsync for copying project directories across platforms?"}
+{"id": "t130", "prompt": "The generated Apple constants show a blank app label. What should I do?"}
+{"id": "t095", "prompt": "What server/index.js lifecycle hooks are available and when do they run?"}
+{"id": "t045", "prompt": "How does iOS implement clearWebData and dispatch completion?"}
+{"id": "t112", "prompt": "I’m working in a Catalyst app. The sign-in action finished and I need to find the identity token. What should I do?"}
+{"id": "t193", "prompt": "How do I upgrade from catalyst-core 0.3.x to 1.0.0 stable?"}
+{"id": "t044", "prompt": "Quick question about this app. I need to clear both site cookies and cached offline pages. What should I do?"}
+{"id": "t219", "prompt": "How do I author route tools or useTool actions with schema and handlers in WebMCP?"}
+{"id": "t284", "prompt": "Which Catalyst hook scans advertisements from nearby Bluetooth Low Energy heart-rate sensors?"}
+{"id": "t076", "prompt": "Quick question about this app. I have top-level values but cannot picture how the nested platform blocks fit together. What should I do?"}
+{"id": "t013", "prompt": "What are the direct Intent size limit and the transports for larger files?"}
+{"id": "t122", "prompt": "The hook returns zero insets when edge-to-edge is off. What should I do?"}
+{"id": "t182", "prompt": "I’m stuck here. I imported Outlet from Catalyst and the export was missing. What should I do?"}
+{"id": "t124", "prompt": "Quick question about this app. Reading window.NativeBridge is unreliable as a platform check. What should I do?"}
+{"id": "t156", "prompt": "Quick question about this app. I need to see all available device hooks before choosing between execute and named actions. What should I do?"}
+{"id": "t282", "prompt": "Can I advertise a custom BLE service from the iPhone wrapper with a Catalyst hook?"}
+{"id": "t057", "prompt": "How many emulator indicators are needed for a positive detection?"}
+{"id": "t071", "prompt": "Why does Safari Web Inspector still show storage after iOS clearWebData?"}
+{"id": "t247", "prompt": "How do I use setMetaData and MetaTag for page titles and SEO tags?"}
+{"id": "t096", "prompt": "I’m working in a Catalyst app. I need a callback after a route is matched or a fetcher errors. What should I do?"}
+{"id": "t006", "prompt": "I’m stuck here. We have many forms and need the same layout on every device. Is this a good fit?"}
+{"id": "t022", "prompt": "I’m stuck here. An Android native response breaks when user text contains quotes. What should I do?"}
+{"id": "t125", "prompt": "Update this Catalyst scaffold so I can request camera permission, notification permission, or haptics outside React hooks. Make the smallest local change you can verify."}
+{"id": "t104", "prompt": "I’m working in a Catalyst app. The click event gets passed as camera options when I bind the handler. What should I do?"}
+{"id": "t190", "prompt": "I’m stuck here. I copied the output directory but left stale package and bin files. What should I do?"}
+{"id": "t143", "prompt": "Update this Catalyst scaffold so I can get getDeviceInfo outside React and what fields does it return. Make the smallest local change you can verify."}
+{"id": "t068", "prompt": "Quick question about this app. A file bigger than 2 MB never opens and there is no error callback. What should I do?"}
+{"id": "t150", "prompt": "I’m stuck here. I installed the Sentry packages but events are not getting picked up. What should I do?"}
+{"id": "t019", "prompt": "How does an iOS WebKit message reach Swift and get back to JavaScript?"}
+{"id": "t176", "prompt": "I’m working in a Catalyst app. I cannot find the old build/public and build/renderer directories. What should I do?"}
+{"id": "t010", "prompt": "A small hardware action and a huge download take different paths. Why?"}
+{"id": "t162", "prompt": "The data protection hook has no execute method. Which actions should I call?"}
+{"id": "t215", "prompt": "Update this Catalyst scaffold so I can add public/splashscreen.html and when does it show. Make the smallest local change you can verify."}
+{"id": "t267", "prompt": "Where does Catalyst store Widevine offline license acquisition metadata?"}
+{"id": "t201", "prompt": "Update this Catalyst scaffold so I can fix NATIVE-010 when the iOS bundle id contains an underscore. Make the smallest local change you can verify."}
+{"id": "t004", "prompt": "Quick question about this app. A JSI package expects a runtime my app does not have. What is different?"}
+{"id": "t213", "prompt": "How is on-device AI wired to the native bridge and localhost streaming endpoints?"}
+{"id": "t121", "prompt": "Update this Catalyst scaffold so I can use useSafeArea to pad around the notch in edge-to-edge mode. Make the smallest local change you can verify."}
+{"id": "t136", "prompt": "I’m working in a Catalyst app. The server picked the repository root instead of the app's package. What should I do?"}
+{"id": "t163", "prompt": "Update this Catalyst scaffold so I can use useNativeTransition to navigate and cancel a native animation. Make the smallest local change you can verify."}
+{"id": "t184", "prompt": "I’m working in a Catalyst app. A directly imported route does not run its fetcher; how should I wrap it?"}
+{"id": "t298", "prompt": "Can a Catalyst app render a MIDI score into a digital audio workstation?"}
+{"id": "t164", "prompt": "Quick question about this app. A navigation animation is still loading and I need to cancel it. What should I do?"}
+{"id": "t290", "prompt": "I want to pause iOS's standalone background URLSession upload from Catalyst. Check what this Catalyst app already supports and tell me what I would need to build."}
+{"id": "t047", "prompt": "How does iOS setScreenSecure parse params sent by JavaScript?"}
+{"id": "t229", "prompt": "Update this Catalyst scaffold so I can enable SRI and where are script integrity hashes written and read. Make the smallest local change you can verify."}
+{"id": "t159", "prompt": "Which device fields does useDeviceInfo expose to a React component?"}
+{"id": "t008", "prompt": "I’m working in a Catalyst app. The first app launch is slower than a comparable native app. What should I do?"}
+{"id": "t050", "prompt": "I see no device security checks in a debug build. Is that intentional?"}
+{"id": "t042", "prompt": "App data gets restored from Google backup when I reinstall. What should I do?"}
+{"id": "t217", "prompt": "Update this Catalyst scaffold so I can set up WebMCP with the shim and provider in the app shell. Make the smallest local change you can verify."}
+{"id": "t031", "prompt": "How do I make a signed store release with the Catalyst native CLI?"}
+{"id": "t075", "prompt": "Can you show a complete example of WEBVIEW_CONFIG with platform options and accessControl?"}
+{"id": "t299", "prompt": "Does Catalyst expose a hook for recording Android logcat to a device artifact?"}
+{"id": "t024", "prompt": "I’m working in a Catalyst app. A malformed message reaches my Apple native wrapper. Where should validation happen?"}
+{"id": "t055", "prompt": "What minimum RootBeer version works on Android 15 and 16 KB pages?"}
+{"id": "t278", "prompt": "Does Catalyst have a hook for contactless tap-to-pay on a supported handset?"}
+{"id": "t200", "prompt": "I’m working in a Catalyst app. Signed release refuses the URL that worked for a debug build. What should I do?"}
+{"id": "t040", "prompt": "I’m working in a Catalyst app. The task switcher shows a black image after enabling screen security. What should I do?"}
+{"id": "t054", "prompt": "I’m stuck here. Only one integrity test came back positive. Will the aggregate still say block?"}
+{"id": "t183", "prompt": "Update this Catalyst scaffold so I can use split() and hydrationReady for route code splitting. Make the smallest local change you can verify."}
+{"id": "t234", "prompt": "A custom service worker clashes with framework snapshots and I need the new config switches. What should I do?"}
+{"id": "t084", "prompt": "Quick question about this app. Turning on access control with no URLs makes every destination leave the WebView. What should I do?"}
+{"id": "t222", "prompt": "I’m stuck here. After bumping to 1.0.2, do existing metadata APIs still work without react-helmet-async?"}
+{"id": "t218", "prompt": "Browser agents cannot see page actions until the provider and compatibility shim are set up. What should I do?"}
+{"id": "t131", "prompt": "Update this Catalyst scaffold so I can ship public/offline.html as a native connectivity fallback. Make the smallest local change you can verify."}
+{"id": "t012", "prompt": "Quick question about this app. A long-running request should not use the same path as a fire-and-forget command. What should I do?"}
+{"id": "t099", "prompt": "Update this Catalyst scaffold so I can customize server/document.js with Head and Body and global preconnects. Make the smallest local change you can verify."}
+{"id": "t195", "prompt": "Update this Catalyst scaffold so I can fix ERR_REQUIRE_ESM importing catalyst-core/hooks on Node 20. Make the smallest local change you can verify."}
+{"id": "t039", "prompt": "What does FLAG_SECURE do to Android screenshots and recents?"}
+{"id": "t160", "prompt": "I’m working in a Catalyst app. The device-info hook is read-only and I need to know which property holds the result. What should I do?"}
+{"id": "t206", "prompt": "I’m stuck here. The CLI stops selecting my connected phone automatically. What should I do?"}
+{"id": "t005", "prompt": "When should I pick Catalyst over other mobile frameworks for form-heavy apps?"}
+{"id": "t286", "prompt": "I want to configure Play Integrity's classic API verdict verification as a built-in Catalyst plugin. Check what this Catalyst app already supports and tell me what I would need to build."}
+{"id": "t268", "prompt": "Which Catalyst hook requests ARKit world tracking for an augmented-reality view?"}
+{"id": "t079", "prompt": "Which WEBVIEW_CONFIG fields are required and which platform IDs override appId?"}
+{"id": "t152", "prompt": "I’m working in a Catalyst app. Otel.init gives back a null SDK because tracing never starts. What should I do?"}
+{"id": "t204", "prompt": "Quick question about this app. My config was edited even though I did not change LOCAL_IP. What should I do?"}
+{"id": "t178", "prompt": "The legacy devServe command is not recognized. What should I do?"}
+{"id": "t098", "prompt": "My middleware needs to run before the page renderer is registered. What should I do?"}
+{"id": "t097", "prompt": "Update this Catalyst scaffold so I can register Express middleware with server/server.js addMiddlewares. Make the smallest local change you can verify."}
+{"id": "t221", "prompt": "What changes when upgrading catalyst-core 1.0.x to version 1.0.2?"}
+{"id": "t191", "prompt": "Why does an offline route fall back during catalyst start?"}
+{"id": "t275", "prompt": "What Catalyst middleware projects a GraphQL query through a federated gateway?"}
+{"id": "t224", "prompt": "I’m working in a Catalyst app. We moved from 1.1 and need the new package scripts for signing and releasing. What should I do?"}
+{"id": "t056", "prompt": "I’m working in a Catalyst app. Older RootBeer breaks after moving to Android 15. What should I do?"}
+{"id": "t023", "prompt": "How are iOS messages validated and serialized safely across the Swift bridge?"}
+{"id": "t107", "prompt": "Update this Catalyst scaffold so I can use useFilePicker and turn picked items into File objects. Make the smallest local change you can verify."}
+{"id": "t155", "prompt": "Where is the full native hook list, and which hooks use named actions instead of execute?"}
+{"id": "t185", "prompt": "Which React, React DOM, and React Router versions should an app install?"}
+{"id": "t144", "prompt": "I’m working in a Catalyst app. I need screen dimensions and device details outside a React component. What should I do?"}
+{"id": "t237", "prompt": "Update this Catalyst scaffold so I can target iPhone only, iPad only, or universal using ios.deviceFamily. Make the smallest local change you can verify."}
+{"id": "t255", "prompt": "Why does serverFetcher or clientFetcher never run for my route?"}
+{"id": "t288", "prompt": "How can a Catalyst app query HealthKit step-count statistics?"}
+{"id": "t251", "prompt": "Update this Catalyst scaffold so I can expose config values to browser code with CLIENT_ENV_VARIABLES. Make the smallest local change you can verify."}
+{"id": "t295", "prompt": "What Catalyst configuration discovers Bluetooth Classic barcode scanners?"}
+{"id": "t119", "prompt": "Update this Catalyst scaffold so I can use useNetworkStatus to get live online status and wifi or cellular type. Make the smallest local change you can verify."}
+{"id": "t101", "prompt": "What is the common native hook interface and when should I use execute?"}
+{"id": "t240", "prompt": "I’m working in a Catalyst app. A previous server hook import error now stops startup after the version bump. What should I do?"}
+{"id": "t241", "prompt": "How do split(), serverFetcher, clientFetcher and useCurrentRouteData work together?"}
+{"id": "t137", "prompt": "What does WebBridge.init return and when is imperative initialization useful?"}
+{"id": "t067", "prompt": "Why does a large Android Intent file open silently fail?"}
+{"id": "t264", "prompt": "I want to configure Relay's connection key policy for cursor-based pagination in Catalyst. Check what this Catalyst app already supports and tell me what I would need to build."}
+{"id": "t077", "prompt": "What does config/config.json need for catalyst start and what triggers PREFLIGHT-003?"}
+{"id": "t254", "prompt": "I’m stuck here. Our old app depends on @tata1mg/router and @loadable/component and needs a current setup. What should I do?"}
+{"id": "t026", "prompt": "I put app identity and origin fields in the wrong config block. What should I do?"}
+{"id": "t087", "prompt": "Update this Catalyst scaffold so I can write a serverFetcher that runs on initial SSR and redirects. Make the smallest local change you can verify."}
+{"id": "t139", "prompt": "How does renderToPipeableStream flush a shell and stream Suspense in Catalyst?"}
+{"id": "t171", "prompt": "What WEBVIEW_CONFIG keys enable Google Sign-In and set its client ID?"}
+{"id": "t051", "prompt": "What is the Android security check flow from app launch to callback?"}
+{"id": "t196", "prompt": "Quick question about this app. Requiring the hook path crashes on Node 20 with ERR_REQUIRE_ESM. What should I do?"}
+{"id": "t129", "prompt": "Where do I set appInfo and what happens if it is missing?"}
+{"id": "t043", "prompt": "What storage and caches does clearWebData wipe?"}
+{"id": "t256", "prompt": "I’m working in a Catalyst app. My route renders or matches, but useCurrentRouteData stays null and no fetcher fires. What should I do?"}
+{"id": "t070", "prompt": "I’m stuck here. My emulator shows a live app-switch preview even though screenshot protection is on. What should I do?"}
+{"id": "t203", "prompt": "Why did LOCAL_IP become localhost after the first native debug build?"}
+{"id": "t108", "prompt": "Quick question about this app. My picker returned metadata but I need actual File objects. What should I do?"}
+{"id": "t073", "prompt": "Why do older RootBeer builds fail on Android 15 or newer?"}
+{"id": "t279", "prompt": "What Catalyst import wraps an Expo Router screen in a stack navigator?"}
+{"id": "t289", "prompt": "Which Catalyst module lets me place a signature field in a PDF using PDFKit?"}
+{"id": "t270", "prompt": "How does Catalyst create an APFS filesystem snapshot for an app sandbox?"}
+{"id": "t127", "prompt": "What aliases must package.json define and why does PREFLIGHT-009 occur?"}
+{"id": "t090", "prompt": "The browser fetcher does not fire on a page whose initial server fetch already ran. What should I do?"}
+{"id": "t223", "prompt": "How do I upgrade Catalyst 1.1.x to 1.2.0 for new native CLI releases?"}
+{"id": "t060", "prompt": "Quick question about this app. The instrumentation check takes several seconds after launch. Is that expected?"}
+{"id": "t074", "prompt": "RootBeer works on older handsets but fails on the Android 15 device. What should I do?"}
+{"id": "t205", "prompt": "Update this Catalyst scaffold so I can install the debug build on a plugged-in phone instead of an emulator. Make the smallest local change you can verify."}
+{"id": "t046", "prompt": "I’m stuck here. An Apple cleanup completion handler runs on the wrong queue. What should I do?"}
+{"id": "t294", "prompt": "What native hook lets a Catalyst app pick a contact with limited access on iOS?"}
+{"id": "t236", "prompt": "Quick question about this app. The page needs getUserMedia and an attachment input. Do I need to enable native flags?"}
+{"id": "t105", "prompt": "How does useCameraPermission report and request access?"}
+{"id": "t245", "prompt": "Update this Catalyst scaffold so I can implement paging and filtering through query params in both fetchers. Make the smallest local change you can verify."}
+{"id": "t169", "prompt": "Why does Android fail with a missing notification_sound_default asset?"}
+{"id": "t114", "prompt": "The confirmation vibration never happens on a web-only device. Which capability should I check?"}
+{"id": "t226", "prompt": "After the 1.2.1 bump, content under the status bar needs insets. What should I do?"}
+{"id": "t032", "prompt": "I’m working in a Catalyst app. I can build locally, but need a signed distributable without using IDE screens. What should I do?"}
+{"id": "t225", "prompt": "What changes when I upgrade from 1.2.0 to 1.2.1 for iOS edge-to-edge apps?"}
+{"id": "t109", "prompt": "How does useIntent open a PDF in an external app and report success?"}
+{"id": "t001", "prompt": "How does Catalyst let one WebView codebase ship on phones and the web?"}
+{"id": "t180", "prompt": "Quick question about this app. I have a custom plugin but old webpack loader configuration no longer works. What should I do?"}
+{"id": "t280", "prompt": "Is there a built-in Catalyst queue for pending Bluetooth writes during reconnect?"}
+{"id": "t030", "prompt": "I’m stuck here. The Apple CLI used a different simulator than I expected. What should I do?"}
+{"id": "t034", "prompt": "My manual signing changes disappear whenever the project is rebuilt. What should I do?"}
+{"id": "t287", "prompt": "Which Catalyst API makes offline Mapbox vector tiles available to a native map?"}
+{"id": "t145", "prompt": "Update this Catalyst scaffold so I can migrate custom webviewkit callbacks to Catalyst native hooks. Make the smallest local change you can verify."}
+{"id": "t148", "prompt": "Quick question about this app. My app icon config has no effect and the placeholder icon remains. What should I do?"}
+{"id": "t283", "prompt": "Can a Catalyst app draw an AR walking route with Google Maps Live View?"}
+{"id": "t147", "prompt": "Where should I put app icon PNGs for Android and iOS without configuration?"}
+{"id": "t118", "prompt": "I’m stuck here. Push registration fails and I do not know whether alerts were granted. What should I do?"}
+{"id": "t216", "prompt": "I’m working in a Catalyst app. The custom HTML splash is ignored when I put it in a platform-specific folder. What should I do?"}
+{"id": "t140", "prompt": "Quick question about this app. I need to know when headers are committed relative to streamed content. What should I do?"}
+{"id": "t092", "prompt": "Quick question about this app. The page loads empty until its mount effect returns and I want HTML with data. What should I do?"}
+{"id": "t089", "prompt": "Update this Catalyst scaffold so I can run clientFetcher on browser navigation and understand its cache. Make the smallest local change you can verify."}
+{"id": "t011", "prompt": "How do operation type and size decide which native transport to use?"}
+{"id": "t059", "prompt": "What does the background Frida port scan look for and when does it run?"}
+{"id": "t093", "prompt": "Which files and exports does the starter need in its server folder?"}
+{"id": "t153", "prompt": "Update this Catalyst scaffold so I can use the Catalyst Sentry ErrorBoundary with a custom fallback. Make the smallest local change you can verify."}
+{"id": "t123", "prompt": "How should I detect native execution versus a web browser with isNative?"}
+{"id": "t242", "prompt": "I want first-load HTML plus refetches on browser navigation using the same data model. What should I do?"}
+{"id": "t168", "prompt": "I’m working in a Catalyst app. Notifications are absent from App Info and permission is always denied. What should I do?"}
+{"id": "t228", "prompt": "Quick question about this app. The page has nonced scripts but the framework did not send a CSP header. What should I do?"}
+{"id": "t276", "prompt": "I want to bind a Catalyst notification to an Apple CarPlay audio app. Check what this Catalyst app already supports and tell me what I would need to build."}
+{"id": "t231", "prompt": "Update this Catalyst scaffold so I can configure OpenTelemetry errorSampling to retain failed traces. Make the smallest local change you can verify."}
+{"id": "t227", "prompt": "Update this Catalyst scaffold so I can enable CSP nonces and set the response header from middleware. Make the smallest local change you can verify."}
+{"id": "t165", "prompt": "Which deprecated hook aliases must I replace before 2.0?"}
+{"id": "t188", "prompt": "Quick question about this app. I marked a route offline and need to know which production outputs to expect. What should I do?"}
+{"id": "t126", "prompt": "I’m stuck here. I need to prompt for hardware permission in a plain helper module. What should I do?"}
+{"id": "t177", "prompt": "Which Catalyst CLI commands start, build, serve, and inspect the web app?"}
+{"id": "t187", "prompt": "Update this Catalyst scaffold so I can enable offline:true snapshots for routes in a production build. Make the smallest local change you can verify."}
+{"id": "t117", "prompt": "How does useNotificationPermission report permission state before registration?"}
+{"id": "t018", "prompt": "The native method ran but I cannot tell how its result is sent back. What should I do?"}
+{"id": "t158", "prompt": "I’m stuck here. The video-stream hook has no execute method and I need to flip the lens. What should I do?"}
+{"id": "t111", "prompt": "Update this Catalyst scaffold so I can call useGoogleSignIn and read the returned ID token. Make the smallest local change you can verify."}
+{"id": "t094", "prompt": "I’m stuck here. Startup reports that a server file exists but lacks a required export. What should I do?"}
+{"id": "t007", "prompt": "What causes Catalyst WebView cold-start latency and what mitigation has been proposed?"}
+{"id": "t292", "prompt": "I want to start a Razorpay checkout from a Catalyst-native payment module. Check what this Catalyst app already supports and tell me what I would need to build."}
+{"id": "t049", "prompt": "Why do RootBeer, emulator and Frida security checks only run in release builds?"}
+{"id": "t257", "prompt": "Why does searchParams.get fail inside serverFetcher and work in the browser?"}
+{"id": "t220", "prompt": "Quick question about this app. I need to register a route-scoped action and handle its input and errors. What should I do?"}
+{"id": "t002", "prompt": "Do I need to maintain separate mobile UI implementations?"}
+{"id": "t027", "prompt": "How does npm run android choose a target and build a debug app?"}
+{"id": "t141", "prompt": "What is the full SSR pipeline from Express through route loaders and hydration?"}
+{"id": "t029", "prompt": "How does npm run ios choose a target and build an app?"}
+{"id": "t102", "prompt": "I’m stuck here. I passed an operation name to execute and the hook did not understand it. What should I do?"}
+{"id": "t211", "prompt": "Update this Catalyst scaffold so I can choose Gemma 4 E2B versus Apple Foundation Models and configure the default. Make the smallest local change you can verify."}
+{"id": "t083", "prompt": "Update this Catalyst scaffold so I can configure accessControl allowedUrls and its wildcard matching. Make the smallest local change you can verify."}
+{"id": "t265", "prompt": "Does Catalyst provide a CockroachDB changefeed checkpoint integration?"}
+{"id": "t151", "prompt": "Update this Catalyst scaffold so I can enable OpenTelemetry tracing before the Catalyst server starts. Make the smallest local change you can verify."}
+{"id": "t281", "prompt": "Where can I set up a Catalyst integration to send an SMS with Twilio Verify?"}
+{"id": "t086", "prompt": "I’m stuck here. A route with an element field renders nothing in the starter. What should I do?"}
+{"id": "t232", "prompt": "I’m working in a Catalyst app. The sampling rate is low and I am losing failed request traces. What should I do?"}
+{"id": "t273", "prompt": "I want to select an ALSA audio device from a Catalyst desktop app. Check what this Catalyst app already supports and tell me what I would need to build."}
+{"id": "t248", "prompt": "I’m working in a Catalyst app. My page title is correct initially but is stale after navigating in the browser. What should I do?"}
+{"id": "t048", "prompt": "I’m working in a Catalyst app. The Apple screenshot protection command receives a string rather than an object. What should I do?"}
+{"id": "t041", "prompt": "Where do I disable Android cloud backups with allowBackup?"}
+{"id": "t063", "prompt": "Where are the Android security check implementation files?"}
+{"id": "t061", "prompt": "What security flags and recommendation are present in the native response?"}
+{"id": "t154", "prompt": "A child throws and I want a branded fallback plus an exception report. What should I do?"}
+{"id": "t081", "prompt": "Where do I put splashScreen and how do duration or enabled settings work?"}
+{"id": "t146", "prompt": "The old app uses window.AppCallbacks and I want to remove that bridge wiring. What should I do?"}
+{"id": "t167", "prompt": "Update this Catalyst scaffold so I can enable the Android notification manifest permission in WEBVIEW_CONFIG. Make the smallest local change you can verify."}
+{"id": "t021", "prompt": "How should Android bridge callbacks serialize data safely?"}
+{"id": "t173", "prompt": "Update this Catalyst scaffold so I can tell whether an app is in Catalyst's webpack or Vite generation. Make the smallest local change you can verify."}
+{"id": "t259", "prompt": "Why does setMetaData return empty tags when my fetcher has data?"}
+{"id": "t258", "prompt": "The page returns 404 with TypeError searchParams.get is not a function. What should I do?"}
+{"id": "t038", "prompt": "I’m stuck here. A sensitive page should hide screenshots and clear saved state when users leave. What should I do?"}
+{"id": "t230", "prompt": "I’m stuck here. Production scripts lack integrity attributes after enabling the build flag. What should I do?"}
+{"id": "t091", "prompt": "Update this Catalyst scaffold so I can move a page's useEffect data call into serverFetcher and keep client navigation working. Make the smallest local change you can verify."}
+{"id": "t052", "prompt": "Quick question about this app. The WebView opens before the device check callback arrives. What should I do?"}
+{"id": "t116", "prompt": "Quick question about this app. I have a push token but need the hook's topic and badge methods. What should I do?"}
+{"id": "t082", "prompt": "A top-level splash setting does nothing. Where should it go?"}
+{"id": "t142", "prompt": "I’m stuck here. I need to find out whether the app data hook runs before page fetchers. What should I do?"}
+{"id": "t058", "prompt": "One emulator indicator was positive and all the others were negative. What should I do?"}
+{"id": "t065", "prompt": "How are WebCacheManager and CacheManager separate from built-in WebView storage?"}
+{"id": "t113", "prompt": "Update this Catalyst scaffold so I can trigger light or success haptic feedback and test capabilities. Make the smallest local change you can verify."}
+{"id": "t246", "prompt": "I’m stuck here. A filter changes the URL but the new page needs a different cached fetch result. What should I do?"}
+{"id": "t291", "prompt": "Does Catalyst include a generic SIP client for audio calls from native apps?"}
+{"id": "t208", "prompt": "I’m working in a Catalyst app. I need to compare permission errors without matching the human-readable message. What should I do?"}
+{"id": "t069", "prompt": "Why does FLAG_SECURE appear ineffective on an Android emulator?"}
+{"id": "t194", "prompt": "I am on an early 0.3 beta that still uses the older router and want 1.0. What should I do?"}
+{"id": "t261", "prompt": "Why are WebMCP useTool tools invisible to browser agents?"}
+{"id": "t181", "prompt": "Which router APIs are imported from catalyst-core and which from react-router?"}
+{"id": "t239", "prompt": "What should I verify when upgrading catalyst-core 1.2.x to 1.3.3?"}
+{"id": "t088", "prompt": "I’m working in a Catalyst app. My server route fetcher cannot use navigate. How should it redirect?"}
+{"id": "t198", "prompt": "I’m stuck here. My signed build refuses com.example and reports NATIVE-003. What should I do?"}
+{"id": "t072", "prompt": "I’m working in a Catalyst app. I ran the cleanup call but the inspector still shows old localStorage keys. What should I do?"}
+{"id": "t189", "prompt": "Why does a local Catalyst 0.3.x install break after replacing only dist?"}
+{"id": "t210", "prompt": "The AI hook is missing and I need the package and engine setup. What should I do?"}
+{"id": "t106", "prompt": "The photo permission state is denied and I need to know which field to look at. What should I do?"}
+{"id": "t293", "prompt": "Does Catalyst ship a Remix route convention adapter for flat routes?"}
+{"id": "t266", "prompt": "Does Catalyst provide an SFU to mix video calls between meeting participants?"}
+{"id": "t015", "prompt": "What happens when the native WebView opens a URL outside its allowed domains?"}
+{"id": "t110", "prompt": "I’m stuck here. I want a PDF to open in the device's viewer rather than in the page. What should I do?"}
+{"id": "t269", "prompt": "Which Catalyst config requests a certificate from Android Key Attestation?"}
+{"id": "t250", "prompt": "I cannot find the current starter's client entry and route wrapper. What should I do?"}
+{"id": "t036", "prompt": "Quick question about this app. A Windows CI job cannot depend on rsync for copying. What should I do?"}
+{"id": "t085", "prompt": "Update this Catalyst scaffold so I can declare routes, nested layouts, and route components in the starter. Make the smallest local change you can verify."}
+{"id": "t133", "prompt": "What happens to route offline snapshots after device connectivity returns?"}
+{"id": "t161", "prompt": "What does useDataProtection return and how do I call its named actions?"}
+{"id": "t274", "prompt": "How do Catalyst apps ask to share a passkey credential across related web domains?"}
+{"id": "t179", "prompt": "Update this Catalyst scaffold so I can add client or SSR Vite plugins in buildConfig.js. Make the smallest local change you can verify."}
+{"id": "t235", "prompt": "How do camera, microphone, and file inputs work inside WebView content in 1.3.3?"}
+{"id": "t253", "prompt": "Update this Catalyst scaffold so I can migrate a catalyst-core 0.2.x webpack app to the current Vite runtime. Make the smallest local change you can verify."}
+{"id": "t157", "prompt": "Update this Catalyst scaffold so I can start, flip, zoom, and stop useVideoStream. Make the smallest local change you can verify."}
+{"id": "t238", "prompt": "I’m stuck here. The build fails IOS-016 after I set an unsupported device family. What should I do?"}
+{"id": "t260", "prompt": "Quick question about this app. I read title directly from the first metadata argument and get undefined. What should I do?"}
+{"id": "t243", "prompt": "What does useCurrentRouteData return and how do I refetch or clear cached data?"}
+{"id": "t066", "prompt": "The native asset cache behaves differently from the browser storage panel. What should I do?"}
+{"id": "t064", "prompt": "I’m working in a Catalyst app. I cannot find the implementation in the generated Android project. What should I do?"}
+{"id": "t233", "prompt": "Update this Catalyst scaffold so I can disable framework offline snapshots or add WebView location permission. Make the smallest local change you can verify."}
+{"id": "t016", "prompt": "I’m working in a Catalyst app. A link opens outside my app instead of in the embedded page. What should I do?"}
+{"id": "t037", "prompt": "Update this Catalyst scaffold so I can use useDataProtection to prevent screenshots and clear web data. Make the smallest local change you can verify."}
+{"id": "t100", "prompt": "Quick question about this app. My preconnect should appear on every page, not in one route. What should I do?"}
+{"id": "t132", "prompt": "Quick question about this app. The WebView goes offline and I want a branded recovery screen. What should I do?"}
+{"id": "t078", "prompt": "I’m stuck here. Startup reports PREFLIGHT-003 for missing keys. What should I do?"}
+{"id": "t262", "prompt": "I’m stuck here. modelContext lists no tools even though my component registered an action. What should I do?"}
+{"id": "t128", "prompt": "I’m working in a Catalyst app. The runtime prints PREFLIGHT-009 after I remove an alias. What should I do?"}
+{"id": "t202", "prompt": "The same app identity works on Android but fails before the iOS build. What should I do?"}
+{"id": "t166", "prompt": "I’m stuck here. Old code still reads isLoading or deviceInfo. Which names should it use now?"}
+{"id": "t138", "prompt": "Calling init twice warns and returns the same bridge. Is it required?"}
