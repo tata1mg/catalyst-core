@@ -1,0 +1,37 @@
+packages/catalyst-core/src/server/renderer/handler.tsx
+  s_450e8750b31721::t_a7fac1d4ee1443 32-33,313-314,319-320,322-324,334-337,349,383,446,450-456
+  s_450e8750b31721::t_ccf09adbebd624 447-449
+packages/catalyst-core/src/server/renderer/document/Head.tsx
+  s_450e8750b31721::t_a7fac1d4ee1443 13,33,48-49
+  s_450e8750b31721::t_9a63388b4c3ed1 50
+packages/catalyst-core/src/server/renderer/ChunkExtractor.ts
+  s_450e8750b31721::t_975f81b5d95dbf 108-109,112,127-131,156-190
+packages/catalyst-core/test/server/extract.test.ts
+  s_450e8750b31721::t_fb4f7cd38c6d2f 4-5,15-17,177-231
+  s_450e8750b31721::t_0de5a930ca300c 232
+packages/catalyst-core/src/vite/manifest-categorization-plugin.js
+  s_450e8750b31721::t_a7fac1d4ee1443 228-229,237,241,250-253
+packages/catalyst-core/test/server/ChunkExtractor.test.ts
+  s_450e8750b31721::t_fb4f7cd38c6d2f 97-149
+packages/catalyst-core/src/server/renderer/extract.ts
+  s_450e8750b31721::t_975f81b5d95dbf 130,133,153,165-189,215-224
+  s_450e8750b31721::t_df5a8efda6af2f 225
+packages/catalyst-core/src/server/renderer/render.ts
+  s_450e8750b31721::t_a7fac1d4ee1443 9,19,32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "01b78f5ca5da421724f6f1b20dd0fb96309cfdbf",
+  "prompts": {},
+  "sessions": {
+    "s_450e8750b31721": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cc43adab-046f-4d11-a9d1-3e1e3fb80967",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+packages/catalyst-core/test/server/handler.assets.test.ts
+  s_ae38afeaca6c8c::t_1641ed09c69c0d 63-65
+packages/catalyst-core/test/server/handler.ppr.test.ts
+  s_ae38afeaca6c8c::t_4fab2f3f0a480b 132-136,269-312
+  s_ae38afeaca6c8c::t_c21e44f3fc5176 313-314
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "869863227ca94477624c003f255ed10db93124e8",
+  "prompts": {},
+  "sessions": {
+    "s_ae38afeaca6c8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "360b2155-ef34-429e-8b75-6de296ea0cc0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}

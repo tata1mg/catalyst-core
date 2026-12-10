@@ -1,0 +1,14 @@
+packages/catalyst-core/test/vite/toolchainPackage.test.ts
+  h_0113b381db1609 10-12,50-58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8ba7fac41f1a856a9aab712baad088c09fd22264",
+  "prompts": {},
+  "humans": {
+    "h_0113b381db1609": {
+      "author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}
