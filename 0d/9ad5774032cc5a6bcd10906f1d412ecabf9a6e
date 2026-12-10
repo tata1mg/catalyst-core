@@ -1,0 +1,60 @@
+packages/catalyst-core/src/cli/diagnostic.js
+  s_4cb72d4aa3c1da::t_67b5f2952b4785 291-302,327-328,400
+errors/RUNTIME-WEB/RUNTIME-WEB-005.md
+  s_4cb72d4aa3c1da::t_c1f026b9a457ea 1-15
+errors/RUNTIME-WEB/RUNTIME-WEB-006.md
+  s_4cb72d4aa3c1da::t_9d4cea4a2fdf42 1-15
+errors/index.json
+  s_4cb72d4aa3c1da::t_d00cecefadbdf8 751-764
+packages/catalyst-core/src/errors/registry.js
+  s_4cb72d4aa3c1da::t_c9b9be82dade5a 104-105,899-913
+packages/catalyst-core/src/server/expressServer.ts
+  s_4cb72d4aa3c1da::t_2f2182680ae8a7 195-204,210-215,396-401
+  s_4cb72d4aa3c1da::t_b064dc810f3bd8 16,53,427
+packages/catalyst-core/src/cli/diagnosticsChannel.js
+  s_4cb72d4aa3c1da::t_122fec5c30dd2f 1-56,65-66,70-73,75-79,81-144,146-159,160-366,369,372-374,388-408,415-466,469-472
+  s_4cb72d4aa3c1da::t_6aa465239d8ada 467-468,473-486
+  s_4cb72d4aa3c1da::t_e5fa644ecc2f7b 375-387
+  s_4cb72d4aa3c1da::t_f517344c6b0251 74,80,145
+  s_4cb72d4aa3c1da::t_becc7330ebb095 57-64,67-69,367-368,370-371,409-414
+packages/catalyst-core/test/cli/diagnosticsChannel.test.ts
+  s_4cb72d4aa3c1da::t_81ecab2592f069 12-14,16,18-19,22-24,26-29,31-32,34,42-114,121-185,204-207,209-221,263-294,318-328,330-332,335-365,416-423,476-513
+  s_4cb72d4aa3c1da::t_69764dd7522ad2 514-526
+  s_4cb72d4aa3c1da::t_db183e7951960a 366-381
+  s_4cb72d4aa3c1da::t_dd94ca81bb7337 1,25,30,33,35-41,329,333-334
+  s_4cb72d4aa3c1da::t_250badae082cb2 2-11,382-415
+packages/catalyst-core/bin/catalyst.js
+  s_4cb72d4aa3c1da::t_8f02ae0e85c440 92-94,164-167
+  s_4cb72d4aa3c1da::t_f3a9d9da5705a1 45,89-91
+packages/catalyst-core/src/doctor/finding.js
+  s_4cb72d4aa3c1da::t_e1f66f2c0fc652 18-19,21-25,27,30,33-35
+packages/catalyst-core/src/scripts/preServerInit.js
+  s_4cb72d4aa3c1da::t_444969184aed21 35
+packages/catalyst-core/src/server/utils/validator.ts
+  s_4cb72d4aa3c1da::t_29030f5779fd85 31-35,38-39,140,159
+packages/catalyst-core/test/cli/nativeFlags.test.ts
+  s_4cb72d4aa3c1da::t_fd6402e4c07abf 33-39,105-112
+packages/catalyst-core/test/doctor/watch.test.ts
+  s_4cb72d4aa3c1da::t_24cc5f83a82c67 1-137
+  s_4cb72d4aa3c1da::t_e148f77f18d9d8 138-143
+packages/catalyst-core/src/doctor/watch.js
+  s_4cb72d4aa3c1da::t_14e8364db87d8e 1-147
+packages/catalyst-core/src/scripts/doctor.js
+  s_4cb72d4aa3c1da::t_4aacf17b242636 3-4,6-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0d9ad5774032cc5a6bcd10906f1d412ecabf9a6e",
+  "prompts": {},
+  "sessions": {
+    "s_4cb72d4aa3c1da": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b733a506-f7d4-4e26-b60f-15a6f80f303e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}
