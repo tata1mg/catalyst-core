@@ -42,7 +42,7 @@ const HELP = [
             ["start", "Start the development server"],
             ["build", "Build the app for production"],
             ["serve", "Serve the production build"],
-            ["doctor", "Check the app's config for problems"],
+            ["doctor", "Check the app for problems, or watch a running server"],
         ],
     ],
     [
@@ -85,6 +85,9 @@ function printHelp() {
     lines.push(`${GUTTER}  ${"--json".padEnd(width)}${paint("dim", "doctor: print the findings as JSON")}`)
     lines.push(
         `${GUTTER}  ${"--deep".padEnd(width)}${paint("dim", "doctor: also load the app's hook files, which runs their code")}`
+    )
+    lines.push(
+        `${GUTTER}  ${"--watch [-- start]".padEnd(width)}${paint("dim", "doctor: print a running server's errors as they happen")}`
     )
     lines.push(
         `${GUTTER}  ${"--no-diagnostics".padEnd(width)}${paint("dim", "start, serve: don't publish runtime errors to a local socket")}`
