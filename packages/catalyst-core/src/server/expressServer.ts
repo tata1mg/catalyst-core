@@ -13,6 +13,7 @@ import { validateMiddleware, handleError, safeCall } from "./utils/validator.js"
 import { botDetectionMiddleware } from "./utils/botDetectionMiddleware.js"
 import { cspNonceMiddleware } from "./utils/cspNonce.js"
 import { cjsRequire } from "./utils/cjsRequire.js"
+import { createError, ERROR_CODES, getDocUrl } from "../errors/index.js"
 
 const { header, row, glyph, t, GUTTER, duration } = cjsRequire("../../cli/theme.js")
 const { diagnostic, runtimeFailure } = cjsRequire("../../cli/diagnostic.js")
@@ -49,6 +50,7 @@ function reportRuntimeError({ error, code, docs, scope }: any) {
             // A stack we cannot map is still worth printing as-is.
         }
     }
+    ;(globalThis as any).__catalystDiagnostics?.emit(createError(code, { cause: error }), { scope })
     const fingerprint = `${code}|${error?.message ?? String(error)}|${String(error?.stack || "").split("\n")[1] || ""}`
     if (fingerprint === lastReport && outputMode === "default") {
         process.stderr.write(`${GUTTER}${t.bad(glyph.fail)} ${t.dim(`Same error again${scope ? `  ${scope}` : ""}`)}\n`)
@@ -190,13 +192,27 @@ process.on("uncaughtException", (err, origin) => {
         process.exit(1)
     }
 
-    reportRuntimeError({ error: err, scope: origin === "unhandledRejection" ? "unhandled rejection" : "uncaught exception" })
+    const rejection = origin === "unhandledRejection"
+    const runtimeCode = rejection
+        ? ERROR_CODES.RUNTIME_WEB_UNHANDLED_REJECTION
+        : ERROR_CODES.RUNTIME_WEB_UNCAUGHT_EXCEPTION
+    reportRuntimeError({
+        error: err,
+        code: runtimeCode,
+        docs: getDocUrl(runtimeCode),
+        scope: rejection ? "unhandled rejection" : "uncaught exception",
+    })
 })
 
 process.on("unhandledRejection", (err: any) => {
     // A rejection with a non-Error reason still deserves a readable line.
     const error = err instanceof Error ? err : new Error(safeStringify(err) || String(err))
-    reportRuntimeError({ error, scope: "unhandled rejection" })
+    reportRuntimeError({
+        error,
+        code: ERROR_CODES.RUNTIME_WEB_UNHANDLED_REJECTION,
+        docs: getDocUrl(ERROR_CODES.RUNTIME_WEB_UNHANDLED_REJECTION),
+        scope: "unhandled rejection",
+    })
 })
 
 process.on("SIGINT", function () {
@@ -377,7 +393,12 @@ async function createServer() {
         } catch (err: any) {
             // Reached when the renderer itself fails to load or throws before
             // its own error handling -- e.g. a syntax error in an app module.
-            reportRuntimeError({ error: err, scope: `${req.method} ${req.originalUrl}` })
+            reportRuntimeError({
+                error: err,
+                code: ERROR_CODES.RUNTIME_WEB_REQUEST_HANDLING_FAILED,
+                docs: getDocUrl(ERROR_CODES.RUNTIME_WEB_REQUEST_HANDLING_FAILED),
+                scope: `${req.method} ${req.originalUrl}`,
+            })
             if (!res.headersSent) res.status(500).send("Internal Server Error")
         }
     })
@@ -403,6 +424,7 @@ async function createServer() {
 
     const server = app.listen({ port, host }, () => {
         server.removeListener("error", onListenError)
+        ;(globalThis as any).__catalystDiagnostics?.serverListening(server.address()?.port)
         const { NODE_SERVER_HOSTNAME, NODE_SERVER_PORT } = process.env
 
         const isDev = process.env.NODE_ENV === "development"

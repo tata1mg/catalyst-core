@@ -289,6 +289,18 @@ function describeFrame(frame, cwd) {
 }
 
 /**
+ * Where in the app's own code an error came from: a transform error's `loc`
+ * (Vite; its column already 1-based, its stack the bundler's own), else the
+ * first app frame of its stack. Null when no frame is the app's.
+ * @returns {{file: string, line: number, column: number} | null}
+ */
+function errorOrigin(error, cwd) {
+    if (error?.loc?.file) return { file: error.loc.file, line: error.loc.line, column: error.loc.column }
+    const frame = parseFrames(error?.stack).find((candidate) => isAppFrame(candidate, cwd))
+    return frame ? { file: frame.file, line: frame.line, column: frame.column } : null
+}
+
+/**
  * Report an error raised while the server is running -- a render that threw, a
  * data fetcher that rejected, an uncaught exception.
  *
@@ -312,13 +324,8 @@ function runtimeFailure({ error, code, scope, docs, mode = "default", env, cwd =
     // Bundler messages run to several sentences of generic advice; the first
     // says what happened, and the location below says where.
     if (message.length > 100) message = message.replace(/^(.+?\.)\s+[A-Z].*$/s, "$1")
-    const frames = isError ? parseFrames(error.stack) : []
-    const appFrames = frames.filter((frame) => isAppFrame(frame, cwd))
-    // A transform error (Vite) carries the source position as `loc`, its
-    // column already 1-based; its stack is the bundler's own and says nothing
-    // about the app.
-    const loc = isError && error.loc?.file ? error.loc : null
-    const origin = loc ? { file: loc.file, line: loc.line, column: loc.column } : appFrames[0]
+    const appFrames = isError ? parseFrames(error.stack).filter((frame) => isAppFrame(frame, cwd)) : []
+    const origin = isError ? errorOrigin(error, cwd) : null
     const { hintFor } = require("./hints.js")
     const known = hintFor(message)
 
@@ -390,4 +397,5 @@ module.exports = {
     codeFrame,
     parseFrames,
     isAppFrame,
+    errorOrigin,
 }
