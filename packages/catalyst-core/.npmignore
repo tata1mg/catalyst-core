@@ -32,11 +32,14 @@ src/native/iosnativeWebView/iosnativeWebView/ConfigConstants.swift
 **/.idea/*
 *swiftlint.yml
 **/xcuserdata/*
-# Exclude iOS test files from npm package
-src/native/iosnativeWebView/Tests/**
-# CatalystCoreLogic (#432) nested package tests — separate Tests/ root, not
-# covered by the pattern above
-src/native/iosnativeWebView/CoreLogic/Tests/**
-# Exclude Android test files from npm package
-src/native/androidProject/app/src/test/**
-src/native/androidProject/app/src/androidTest/**
+# Tests and test-only config. Native sources ship from dist/native, so the
+# native paths below are dist paths. iOS test folders stay in the package:
+# CoreLogic/Package.swift and the Xcode project both reference them.
+/test
+/mcp_v2/test
+**/*.test.*
+vitest.config.*
+tsconfig.test.json
+babel.native.config.cjs
+dist/native/androidProject/app/src/test/**
+dist/native/androidProject/app/src/androidTest/**

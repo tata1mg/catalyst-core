@@ -1,5 +1,7 @@
 ---
-title: Route Offline Snapshots
+title: "Route Offline Snapshots for SSR Pages"
+sidebar_label: "Route Offline Snapshots"
+description: "Cache rendered SSR HTML for selected Catalyst routes and serve them when the server or network is unavailable, then hydrate with cached assets."
 slug: route-offline-snapshots
 id: route-offline-snapshots
 ---
@@ -49,12 +51,14 @@ Examples:
 
 ## Build Output
 
-Catalyst `0.3.x` production builds generate Catalyst-owned offline runtime files at the build root:
+Catalyst production builds generate Catalyst-owned offline runtime files at the build root:
 
 - `catalyst-offline-manifest.json`
 - `catalyst-sw.js`
 
-If the app provides `public/offline.html`, Catalyst copies it to `build/offline.html` and
+(Both are skipped when `OFFLINE_SNAPSHOTS_ENABLE` is `false`; see the `OFFLINE_SNAPSHOTS_ENABLE` note below.)
+
+If the app provides `public/offline.html`, Catalyst copies it to `<BUILD_OUTPUT_PATH>/offline.html` and
 uses it as the fallback when an eligible route has not been visited online yet.
 
 The manifest contains:
@@ -65,6 +69,20 @@ The manifest contains:
 
 The build id namespaces caches by `origin + buildId`, so new builds naturally create a fresh cache
 space while older snapshots can remain as last-known-good data until cleanup.
+
+## Turning It Off
+
+Route offline snapshots are on by default. An app that ships its own service worker at scope `/`
+should turn them off, because two workers cannot share a scope and the last one registered wins:
+
+```json title="config/config.json"
+{
+  "OFFLINE_SNAPSHOTS_ENABLE": false
+}
+```
+
+With the key set to `false`, the build skips `catalyst-offline-manifest.json` and `catalyst-sw.js`,
+and the browser client never registers the worker. `offline` flags on routes are then ignored.
 
 ## Web Runtime
 
@@ -138,13 +156,11 @@ when the app guarantees `clearWebData` on logout and user switch.
 
 ## Custom Documents
 
-Native WebView requests include `X-Catalyst-Native-WebView: 1`. Catalyst uses this to expose
-`nativeWebView` to the SSR document and to inject `window.__CATALYST_NATIVE_WEBVIEW__` from the
-default `<Body />` component.
+The default `<Body />` component injects `window.__CATALYST_NATIVE_WEBVIEW__` into the document
+(it defaults to `false`). The server does not read a native WebView request header to set it.
 
 Apps with a custom `server/document.js` should pass all document props through to Catalyst's
-`<Body />`, or explicitly pass `nativeWebView`, so cached native SSR snapshots keep the same native
-layout/runtime behavior as online pages:
+`<Body />` so the document keeps the same runtime behavior as online pages:
 
 ```jsx title="server/document.js"
 import { Head, Body } from "catalyst-core";
@@ -166,7 +182,7 @@ If a custom document does not render Catalyst's `<Body />`, it must inject the e
 
 - `packages/catalyst-core/src/scripts/generateOfflineManifest.js`
 - `packages/catalyst-core/src/offline/registerServiceWorker.js`
-- `packages/catalyst-core/src/server/expressServer.js`
+- `packages/catalyst-core/src/server/expressServer.ts`
 - `packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/OfflineCacheService.kt`
 - `packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/Utils/OfflineCacheService.swift`
 - `packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/CustomWebview.kt`

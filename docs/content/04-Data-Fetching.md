@@ -1,12 +1,14 @@
 ---
-title: Data Fetching
+title: "Data Fetching with Fetchers"
+sidebar_label: "Data Fetching"
 slug: data-fetching
 id: data-fetching
+description: "Load data in Catalyst with serverFetcher for SSR and clientFetcher for navigation, read it with route data hooks, and revalidate with refetch."
 ---
 
 # Data Fetching
 
-The API examples below target Catalyst `0.3.x` and import route data hooks from `catalyst-core`.
+The API examples below target Catalyst `1.x` and import route data hooks from `catalyst-core`.
 Legacy `0.2.x` applications use the same concepts through `@tata1mg/router`.
 
 Catalyst provides two fetcher functions for loading data:
@@ -20,7 +22,7 @@ Catalyst provides two fetcher functions for loading data:
 
 ## Basic Usage
 
-Attach fetcher functions to your page component:
+Attach fetcher functions to your page component, in the page's own file, and register the page in your routes with `split()` (see [Defining Routes](/content/Routing/routing/index)). Fetchers on a component that is not wrapped with `split()` are not run.
 
 ```javascript
 const HomePage = () => {
@@ -49,7 +51,19 @@ export default HomePage;
 
 ## Fetcher Parameters
 
-Both fetchers receive the same parameters:
+The first argument differs between the two fetchers.
+
+**`serverFetcher`** (runs on the server, Express request/response):
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `req` | `object` | Express request |
+| `res` | `object` | Express response, use `res.redirect()` to redirect |
+| `route` | `object` | Route object from routes array |
+| `params` | `object` | Dynamic route parameters |
+| `searchParams` | `object` | Query string as a plain object (`req.query`) |
+
+**`clientFetcher`** (runs in the browser):
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
@@ -59,11 +73,16 @@ Both fetchers receive the same parameters:
 | `searchParams` | `URLSearchParams` | Query string parameters |
 | `navigate` | `function` | Navigation function for redirects |
 
-Second argument contains `fetcherArgs` from `RouterDataProvider`:
+Both fetchers receive `fetcherArgs` from `RouterDataProvider` as the second argument. `clientFetcher` also receives the argument passed to `refetch` as a third argument:
 
 ```javascript
 HomePage.serverFetcher = async ({ params, searchParams }, { store }) => {
-  const page = searchParams.get("page") || 1;
+  const page = searchParams.page || 1; // plain object on the server
+  return store.dispatch(fetchProducts(params.category, page));
+};
+
+HomePage.clientFetcher = async ({ params, searchParams }, { store }) => {
+  const page = searchParams.get("page") || 1; // URLSearchParams in the browser
   return store.dispatch(fetchProducts(params.category, page));
 };
 ```
@@ -156,17 +175,17 @@ useEffect(() => {
 
 ## Server Fetcher Security
 
-Code in `serverFetcher` is excluded from the client bundle. You can safely use:
+`serverFetcher` runs on the server during SSR, but it is attached to the page component as a static property, so do not assume its body is stripped from the client bundle. Treat page files as public code:
 
-- Environment variables with secrets
-- Database connections
-- Internal API calls
+- Keep secrets in `process.env` on the server, and do not hard-code keys, credentials or connection strings in the page file.
+- Prefer calling your own backend or API layer (which holds the secrets) over embedding internal URLs or credentials in the fetcher.
+- Return only the data the page needs; the result is serialized into the HTML for hydration.
 
 ```javascript
 HomePage.serverFetcher = async ({ params }) => {
-  // Safe: not exposed to client
+  // The key is read from the server environment at request time, never written in source
   const apiKey = process.env.INTERNAL_API_KEY;
-  const response = await fetch("https://internal-api.example.com/data", {
+  const response = await fetch(`https://internal-api.example.com/data/${params.id}`, {
     headers: { Authorization: `Bearer ${apiKey}` }
   });
   return response.json();

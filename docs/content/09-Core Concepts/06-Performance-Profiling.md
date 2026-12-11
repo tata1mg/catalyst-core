@@ -1,5 +1,7 @@
 ---
-title: Performance Profiling
+title: "Performance Profiling for Universal Apps"
+sidebar_label: "Performance Profiling"
+description: "Use Catalyst Profiler to debug browser, WebView, bridge, native, cache, render and memory performance in debug builds of universal apps."
 slug: performance-profiling
 id: performance-profiling
 sidebar_position: 6

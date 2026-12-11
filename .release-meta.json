@@ -1,8 +1,7 @@
 {
-  "branch": "fix/docs-security-headers",
+  "branch": "fix/split-ssr-first-render",
   "packages": {
-    "catalyst-core": "1.1.0",
-    "create-catalyst-app": "1.1.0",
-    "catalyst-ai": "1.1.0"
+    "catalyst-core": "1.3.4",
+    "create-catalyst-app": "1.3.4"
   }
 }

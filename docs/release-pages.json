@@ -1,5 +1,52 @@
 [
     {
+        "version": "1.3.2",
+        "date": "2026-12-01",
+        "headline": "Less to wire up in production.",
+        "summary": "Two config flags put a CSP nonce and an integrity hash on Catalyst's script tags, serverSideFunction gets runInParallel, and OpenTelemetry error sampling keeps the trace of a failed request. Everything since 1.2.1.",
+        "tag": "catalyst-core@1.3.2",
+        "video": "https://github.com/tata1mg/catalyst-core/releases/download/catalyst-core%401.3.2/catalyst-core-1.3.2.mp4",
+        "poster": "/img/releases/1.3.2.jpg",
+        "notes": [
+            "`CSP_NONCE_ENABLE` and `SCRIPT_INTEGRITY_ENABLE`. A nonce and a hash on the script tags Catalyst renders.",
+            "`runInParallel` in `serverSideFunction`. Your work runs alongside the route fetchers."
+        ]
+    },
+    {
+        "version": "1.3.1",
+        "date": "2026-11-27",
+        "headline": "Script integrity.",
+        "tag": "catalyst-core@1.3.1",
+        "summary": "SCRIPT_INTEGRITY_ENABLE adds an integrity hash to the script tags Catalyst renders. It was announced with 1.3.2."
+    },
+    {
+        "version": "1.3.0",
+        "date": "2026-11-25",
+        "headline": "Parallel server work and error sampling.",
+        "tag": "catalyst-core@1.3.0",
+        "summary": "runInParallel in serverSideFunction, OpenTelemetry error sampling and the native location permission. It was announced with 1.3.2."
+    },
+    {
+        "version": "1.2.1",
+        "date": "2026-11-17",
+        "headline": "Native builds that just work.",
+        "summary": "Build, run and release the Android and iOS apps from the CLI, without opening Android Studio or Xcode, plus openInBrowser and the X-App-Info header. Everything since 1.1.0.",
+        "tag": "catalyst-core@1.2.1",
+        "video": "https://github.com/tata1mg/catalyst-core/releases/download/catalyst-core%401.2.1/catalyst-core-1.2.1.mp4",
+        "poster": "/img/releases/1.2.1.jpg",
+        "notes": [
+            "`npm run android` and `npm run ios`. The toolchain sets itself up after asking.",
+            "`npm run android:release` writes a signed AAB and APK. iOS writes a signed IPA."
+        ]
+    },
+    {
+        "version": "1.2.0",
+        "date": "2026-11-13",
+        "headline": "Native builds from the CLI.",
+        "tag": "catalyst-core@1.2.0",
+        "summary": "The first release that builds, runs and releases the Android and iOS apps from the CLI. It was announced with 1.2.1, which followed four days later."
+    },
+    {
         "version": "1.1.0",
         "date": "2026-10-22",
         "headline": "Splash screens, animated. Your app, ready for agents.",
