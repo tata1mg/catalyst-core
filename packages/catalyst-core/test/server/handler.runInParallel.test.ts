@@ -61,6 +61,9 @@ const hooks = {
     onRequestError: undefined,
     // vitest throws on reading an export the factory leaves out, and the handler reads every hook.
     getEarlyHintLinks: undefined,
+    getPPRShellKey: undefined,
+    getPPRPreloadKey: undefined,
+    beforePPRFlush: undefined,
 }
 
 // Same contract as withObservability in src/otel.js: a throw marks the span
