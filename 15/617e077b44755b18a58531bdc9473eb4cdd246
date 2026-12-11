@@ -1,0 +1,21 @@
+packages/catalyst-core/src/vite/manifest-categorization-plugin.js
+  s_3a1b9cb0abdb14::t_e31a463f69f1b0 418-420
+packages/catalyst-core/src/vite/vite.config.client.js
+  s_3a1b9cb0abdb14::t_7d19c6b9470a35 179-180
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "15617e077b44755b18a58531bdc9473eb4cdd246",
+  "prompts": {},
+  "sessions": {
+    "s_3a1b9cb0abdb14": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ffe9739a-7489-4795-8f9e-ba9270576962",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}
