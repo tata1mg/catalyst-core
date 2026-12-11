@@ -179,7 +179,15 @@ export const split = (
             return latestModule
         })
 
-    const LazyComponent = lazy(loadModule)
+    // Set once load() resolves. The server renders routes through LazyComponent, and React.lazy
+    // suspends on its first render even when the module is already loaded, so the first request
+    // for each route streamed the page after the shell (its <meta>/<link> tags landed in <body>).
+    // Handing React an already-resolved thenable lets it render the page in the shell instead.
+    let moduleLoaded = false
+    const LazyComponent = lazy(() =>
+        // eslint-disable-next-line unicorn/no-thenable -- React.lazy reads this synchronously; it is never awaited
+        moduleLoaded ? ({ then: (resolve: (mod: any) => void) => resolve(latestModule) } as any) : loadModule()
+    )
     let loadInFlight: Promise<any> | null = null
 
     // Per-split instance subscribers. Pending wrapper instances register their
@@ -274,6 +282,7 @@ export const split = (
             loadInFlight = loadModule()
                 .then((mod: any) => {
                     copyRouteStatics(mod)
+                    moduleLoaded = true
                     if (typeof window !== "undefined") {
                         moduleCache.set(importFn, mod)
                     }

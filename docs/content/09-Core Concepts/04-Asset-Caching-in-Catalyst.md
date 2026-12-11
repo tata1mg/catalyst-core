@@ -1,5 +1,7 @@
 ---
-title: Caching of Assets in Catalyst
+title: "Asset Caching in Catalyst Web and Native Apps"
+sidebar_label: "Caching of Assets in Catalyst"
+description: "How Catalyst caches assets: hashed bundles and CDN caching on the web, plus native cachePattern caching for faster startup in universal apps."
 slug: caching-of-assets-in-catalyst
 id: caching-of-assets-in-catalyst
 ---
@@ -10,14 +12,12 @@ Catalyst asset caching works differently on the web and in universal apps. On th
 
 ## Web Build Layer
 
-The Catalyst `0.3.x` Vite build produces hashed client assets and an SSR renderer. For web delivery:
+The Catalyst Vite build produces hashed client assets and an SSR renderer. For web delivery:
 
-- serve emitted assets from `build/client/`
+- serve emitted assets from `build/client/` (Catalyst 0.2.x webpack apps emit to `build/public/` instead, see the deployment guide)
 - use a correct `PUBLIC_STATIC_ASSET_URL`
 - let immutable hashed assets benefit from long-lived CDN caching
 
-Legacy Catalyst `0.2.x` webpack applications retain the `build/public/` asset layout until they
-upgrade. Deployment paths must match the installed Catalyst generation.
 
 ## Universal App Layer
 
@@ -30,11 +30,13 @@ Universal apps can cache selected files through `cachePattern` in `WEBVIEW_CONFI
       "cachePattern": "*.css,*.js,*.png"
     },
     "ios": {
-      "cachePattern": "*.css,*.js,*.png"
+      "cachePattern": ["*.css", "*.js", "*.png"]
     }
   }
 }
 ```
+
+Android reads `cachePattern` as a comma-separated string. iOS reads an array, and a single string there is one pattern, not split on commas.
 
 This cache is implemented natively and is separate from the browser’s default storage.
 

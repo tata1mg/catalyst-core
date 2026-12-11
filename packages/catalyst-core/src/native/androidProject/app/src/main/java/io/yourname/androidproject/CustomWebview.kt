@@ -1,8 +1,12 @@
 package io.yourname.androidproject
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Bundle
@@ -11,6 +15,10 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
 import android.webkit.*
+import androidx.activity.ComponentActivity
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.webkit.ServiceWorkerClientCompat
 import androidx.webkit.ServiceWorkerControllerCompat
 import androidx.webkit.WebViewCompat
@@ -22,7 +30,7 @@ import io.yourname.androidproject.WebCacheManager
 import io.yourname.androidproject.URLWhitelistManager
 import io.yourname.androidproject.matchesCachePattern
 import io.yourname.androidproject.utils.BridgeUtils
-import io.yourname.androidproject.utils.CameraUtils
+import io.yourname.androidproject.utils.IntentUtils
 import io.yourname.androidproject.utils.NetworkUtils
 import io.yourname.androidproject.utils.PerfEventBuffer
 import io.yourname.androidproject.utils.ProfilerNavigationState
@@ -42,6 +50,15 @@ class CustomWebView(
     private val FLOW_TAG = "CatalystOfflineFlow"
     private val job = SupervisorJob()
     override val coroutineContext = Dispatchers.Main + job
+
+    // Runtime permission prompt for web content (geolocation, camera, microphone).
+    // One at a time: a request made while a prompt is up is answered from current state.
+    private var pendingPermissionAnswer: (() -> Unit)? = null
+    private var permissionLauncher: ActivityResultLauncher<Array<String>>? = null
+
+    // <input type="file">: Android WebView has no picker of its own, so the app opens one
+    private var pendingFileChooser: ValueCallback<Array<Uri>>? = null
+    private var fileChooserLauncher: ActivityResultLauncher<Intent>? = null
 
     private var cacheManager: WebCacheManager
     private var offlineCacheService: OfflineCacheService
@@ -84,6 +101,10 @@ class CustomWebView(
         }
         setupFromProperties()
         cacheManager = WebCacheManager(context, properties)
+        // Must register before the activity is STARTED; CustomWebView is built in onCreate.
+        if (context is ComponentActivity) {
+            initializePermissionLauncher(context)
+        }
         if (profilerEnabled) metricsMonitor.attachWebView(webView)
         offlineCacheService = OfflineCacheService(context)
         setupWebView()
@@ -337,6 +358,52 @@ class CustomWebView(
             Log.w(TAG, "⚠️ Failed to remove JavaScript interface '$name': ${e.message}")
         }
     }
+
+    private fun initializePermissionLauncher(activity: ComponentActivity) {
+        permissionLauncher = activity.registerForActivityResult(
+            ActivityResultContracts.RequestMultiplePermissions()
+        ) { permissions ->
+            if (BuildConfig.DEBUG) {
+                Log.d(TAG, "Web content permission result: $permissions")
+            }
+            val answer = pendingPermissionAnswer
+            pendingPermissionAnswer = null
+            answer?.invoke()
+        }
+        fileChooserLauncher = activity.registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+            val data = result.data
+            val uris = if (result.resultCode != Activity.RESULT_OK || data == null) {
+                null
+            } else {
+                data.clipData?.let { clip -> Array(clip.itemCount) { clip.getItemAt(it).uri } }
+                    ?: data.data?.let { arrayOf(it) }
+            }
+            val callback = pendingFileChooser
+            pendingFileChooser = null
+            // null on cancel too; a callback left unanswered blocks every later file input
+            callback?.onReceiveValue(uris)
+        }
+    }
+
+    // Asks for the permissions, then runs onResult, which reads the outcome with
+    // hasPermission. Returns false when it can't ask: no launcher, or Android is
+    // already showing a prompt (it can't show two).
+    private fun requestPermissions(permissions: Array<String>, onResult: () -> Unit): Boolean {
+        val launcher = permissionLauncher ?: return false
+        if (pendingPermissionAnswer != null) return false
+        pendingPermissionAnswer = onResult
+        launcher.launch(permissions)
+        return true
+    }
+
+    private fun hasPermission(permission: String): Boolean =
+        ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+
+    private fun hasLocationPermission(): Boolean =
+        hasPermission(Manifest.permission.ACCESS_FINE_LOCATION) ||
+            hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
 
     fun destroy() {
         job.cancel()
@@ -794,6 +861,9 @@ class CustomWebView(
             domStorageEnabled = true
             allowFileAccess = true
             allowContentAccess = true
+            // navigator.geolocation; the OS permission is only declared when
+            // WEBVIEW_CONFIG.location.enabled is set (see buildAndroid/assets.js).
+            setGeolocationEnabled(true)
             setSupportZoom(false)
             builtInZoomControls = false
             displayZoomControls = false
@@ -1279,32 +1349,78 @@ class CustomWebView(
                 return true
             }
 
+            override fun onGeolocationPermissionsShowPrompt(
+                origin: String?,
+                callback: GeolocationPermissions.Callback?
+            ) {
+                if (BuildConfig.DEBUG) {
+                    Log.d(TAG, "Geolocation permission requested for origin: $origin")
+                }
+                if (callback == null || origin == null) {
+                    callback?.invoke(origin, false, false)
+                    return
+                }
+                val answer = { callback.invoke(origin, hasLocationPermission(), false) }
+                // Without the permission in the manifest (location disabled), Android
+                // returns denied immediately and no dialog is shown.
+                val location = arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                )
+                if (hasLocationPermission() || !requestPermissions(location, answer)) answer()
+            }
+
+            override fun onShowFileChooser(
+                webView: WebView?,
+                filePathCallback: ValueCallback<Array<Uri>>?,
+                fileChooserParams: FileChooserParams?
+            ): Boolean {
+                val launcher = fileChooserLauncher
+                if (launcher == null || filePathCallback == null) return false
+                pendingFileChooser?.onReceiveValue(null)
+                pendingFileChooser = filePathCallback
+                // accept="image/*,application/pdf" maps to MIME types; extensions like
+                // ".pdf" can't be filtered on with the system picker, so they allow any file.
+                val accept = fileChooserParams?.acceptTypes.orEmpty()
+                val intent = IntentUtils.createFilePickerIntent(
+                    if (accept.isEmpty() || accept.any { "/" !in it }) "*/*" else accept.joinToString(","),
+                    fileChooserParams?.mode == FileChooserParams.MODE_OPEN_MULTIPLE
+                )
+                try {
+                    launcher.launch(intent)
+                } catch (e: ActivityNotFoundException) {
+                    Log.w(TAG, "No app to pick files with: ${e.message}")
+                    pendingFileChooser = null
+                    filePathCallback.onReceiveValue(null)
+                }
+                return true
+            }
+
             override fun onPermissionRequest(request: PermissionRequest) {
                 if (BuildConfig.DEBUG) {
                     Log.d(TAG, "Permission request from web content: ${request.resources?.joinToString()}")
                 }
-
-                // Check if camera permission is being requested
-                val cameraRequested = request.resources?.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE) == true
-
-                if (cameraRequested) {
-                    // Check if native app has camera permission
-                    if (CameraUtils.hasCameraPermission(context as android.app.Activity)) {
-                        if (BuildConfig.DEBUG) {
-                            Log.d(TAG, "Granting camera permission to WebView - native permission available")
-                        }
-                        request.grant(request.resources)
+                // getUserMedia: camera and microphone each need their Android runtime
+                // permission. A request for anything else (protected media, MIDI) is denied.
+                val requested = mapOf(
+                    PermissionRequest.RESOURCE_VIDEO_CAPTURE to Manifest.permission.CAMERA,
+                    PermissionRequest.RESOURCE_AUDIO_CAPTURE to Manifest.permission.RECORD_AUDIO
+                ).filterKeys { request.resources?.contains(it) == true }
+                if (requested.isEmpty() || requested.size != request.resources?.size) {
+                    request.deny()
+                    return
+                }
+                // Grant exactly what was asked for, and only once every permission is held
+                val answer = {
+                    if (requested.values.all { hasPermission(it) }) {
+                        request.grant(requested.keys.toTypedArray())
                     } else {
-                        if (BuildConfig.DEBUG) {
-                            Log.d(TAG, "Denying camera permission to WebView - native permission not granted")
-                        }
                         request.deny()
                     }
-                } else {
-                    if (BuildConfig.DEBUG) {
-                        Log.d(TAG, "Denying non-camera permission request: ${request.resources?.joinToString()}")
-                    }
-                    request.deny()
+                }
+                val missing = requested.values.filterNot { hasPermission(it) }.toTypedArray()
+                if (missing.isEmpty() || !requestPermissions(missing, answer)) {
+                    answer()
                 }
             }
         }

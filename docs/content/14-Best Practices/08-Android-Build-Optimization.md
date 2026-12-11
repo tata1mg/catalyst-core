@@ -1,5 +1,7 @@
 ---
-title: Android Build Optimization
+title: "Android Build Optimization in Catalyst"
+sidebar_label: "Android Build Optimization"
+description: "Preload selected static assets from device storage with buildOptimisation and cachePattern to cut first-load latency in the Android WebView."
 slug: android-build-optimization
 id: android-build-optimization
 ---
@@ -15,8 +17,7 @@ Android build optimization preloads selected static assets from device storage t
   "WEBVIEW_CONFIG": {
     "android": {
       "buildOptimisation": true,
-      "cachePattern": "*.png,*.jpg,*.css,*.js",
-      "buildType": "release"
+      "cachePattern": "*.png,*.jpg,*.css,*.js"
     }
   }
 }
@@ -45,9 +46,9 @@ Be conservative. Over-caching low-value assets increases package size and can ma
 
 ## Release Checklist
 
-- set `WEBVIEW_CONFIG.android.buildType` to `release`
-- provide a valid `keystoreConfig` for signing
-- run `catalyst build` before the Android release build
+- set `WEBVIEW_CONFIG.url` to the production address
+- back up the upload key with `npx catalyst credentials:export android`; the same value is the `CATALYST_ANDROID_CREDENTIALS` CI secret
+- run `catalyst build` before the Android release build (`npm run android:release`)
 - verify AAB size impact after changing cache patterns
 - test cold start performance on a real device, not just an emulator
 
@@ -61,7 +62,7 @@ Be conservative. Over-caching low-value assets increases package size and can ma
 
 - enabling it in debug flows and expecting HMR-friendly behavior
 - caching too many assets without measuring package growth
-- treating missing keystore config as a late-stage release task
+- leaving the upload key and its backup as a late-stage release task
 - assuming release build success without validating the signed AAB on device
 
 ## Recommendations
