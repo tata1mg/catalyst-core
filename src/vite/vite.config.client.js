@@ -5,7 +5,6 @@ import { sharedViteConfig as baseConfig, getClientEnvVariables } from "./vite.co
 import path from "path"
 import { manifestCategorizationPlugin } from "./manifest-categorization-plugin.js"
 import { injectCacheKeyPlugin } from "./inject-cache-key-plugin.js"
-import { hoistImportsPlugin } from "./hoist-imports-plugin.js"
 import { scriptIntegrityPlugin } from "./script-integrity-plugin.js"
 import { loadCustomViteConfig } from "./loadCustomViteConfig.js"
 import { isVite8 } from "./toolchain.js"
@@ -97,8 +96,6 @@ const createClientConfig = async () => {
                 publicPath: `${process.env.PUBLIC_STATIC_ASSET_URL}${process.env.PUBLIC_STATIC_ASSET_PATH}/client/assets/`,
             }),
             injectCacheKeyPlugin(),
-            // Rolldown does not hoist transitive imports the way Rollup does.
-            ...(vite8 ? [hoistImportsPlugin()] : []),
             ...(customViteConfig?.clientPlugins || []),
             // Hashes the built JS. It waits for the other plugins' closeBundle hooks.
             scriptIntegrityPlugin(),
@@ -179,6 +176,8 @@ const createClientConfig = async () => {
                                   })),
                               },
                               comments: { legal: false },
+                              // Rolldown does not hoist transitive imports; state that explicitly.
+                              hoistTransitiveImports: false,
                           }
                         : { manualChunks }),
                 },

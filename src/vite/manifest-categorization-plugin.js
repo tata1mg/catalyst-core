@@ -9,7 +9,6 @@
  **/
 import path from "path"
 import fs from "fs"
-import { isVite8 } from "./toolchain.js"
 
 /**
  * Walk an AST node and invoke the visitor for every node.
@@ -416,19 +415,9 @@ export function manifestCategorizationPlugin(options = {}) {
             )
         },
 
-        // Vite 8 (opt-in): runs after every other generateBundle hook, so it sees
-        // the imports the hoist-imports plugin adds (that plugin is enforce: "post").
-        // Vite 6 has no such plugin and keeps the default order.
-        generateBundle: isVite8()
-            ? {
-                  order: "post",
-                  handler(options, bundle) {
-                      processedManifest = processBundle(bundle)
-                  },
-              }
-            : function (options, bundle) {
-                  processedManifest = processBundle(bundle)
-              },
+        generateBundle(options, bundle) {
+            processedManifest = processBundle(bundle)
+        },
 
         // Write the file after all files are written (manifest.json is available)
         closeBundle() {
