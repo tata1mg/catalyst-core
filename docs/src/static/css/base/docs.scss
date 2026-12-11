@@ -45,6 +45,7 @@
     --hub-primary-soft: rgba(90, 90, 224, 0.1);
     --hub-primary-softer: rgba(90, 90, 224, 0.06);
     --hub-on-primary: #ffffff;
+    --hub-primary-text: var(--hub-primary); /* primary as text on tinted surfaces */
     --hub-focus-ring: rgba(90, 90, 224, 0.4);
 
     /* Surfaces + ink. */
@@ -115,6 +116,7 @@
 
     --hub-primary: #7171ff;
     --hub-primary-strong: #8c8cff;
+    --hub-primary-text: #a5a5ff; /* #7171ff is 3.06:1 on the tinted badge */
     --hub-primary-soft: rgba(113, 113, 255, 0.14);
     --hub-primary-softer: rgba(113, 113, 255, 0.08);
     --hub-focus-ring: rgba(113, 113, 255, 0.5);
@@ -2062,4 +2064,9 @@ html[data-shell="app"] body::before {
 
 .app-home-main p {
     line-height: 1.6;
+}
+
+/* White on the dark theme's lighter primary (#7171ff) is only 3.81:1. */
+:root[data-theme="dark"] .copy-button {
+    background: #5a5ae0;
 }

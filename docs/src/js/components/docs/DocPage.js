@@ -144,7 +144,7 @@ const DocPage = ({ meta, Content }) => {
                 mobileOpen={sidebarOpen}
                 onClose={() => setSidebarOpen(false)}
             />
-            <div className="doc-main">
+            <main className="doc-main">
                 <nav className="doc-breadcrumbs" aria-label="Breadcrumbs">
                     <Link to="/">Home</Link>
                     {meta.categories.map((category) => (
@@ -189,7 +189,7 @@ const DocPage = ({ meta, Content }) => {
                         <span />
                     )}
                 </nav>
-            </div>
+            </main>
             <Toc toc={meta.toc} />
         </div>
     )
