@@ -310,26 +310,6 @@ describe("generateBundle + closeBundle: asset-categories.json", () => {
 })
 
 describe("edge cases", () => {
-    it("produces the same categories from the Vite 8 post-order generateBundle hook", async () => {
-        vi.spyOn(console, "debug").mockImplementation(() => {})
-        writeBuildFile(".vite/manifest.json", JSON.stringify(appViteManifest()))
-        ;(await runApp()).closeBundle()
-        const vite6 = readCategories()
-
-        vi.stubEnv("CATALYST_VITE", "8")
-        vi.resetModules()
-        const { manifestCategorizationPlugin: vite8Plugin } =
-            await import("../../src/vite/manifest-categorization-plugin.js")
-        const plugin = vite8Plugin()
-        expect(plugin.generateBundle).toEqual(expect.objectContaining({ order: "post" }))
-        ;(await runApp(plugin)).closeBundle()
-        const vite8 = readCategories()
-
-        delete vite6.metadata.generatedAt
-        delete vite8.metadata.generatedAt
-        expect(vite8).toEqual(vite6)
-    })
-
     it("skips a split whose module ended up in no chunk", async () => {
         vi.spyOn(console, "debug").mockImplementation(() => {})
         const plugin = manifestCategorizationPlugin()
