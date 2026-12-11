@@ -36,6 +36,12 @@ export interface SplitComponent {
     clientFetcher?: any
     serverFetcher?: any
     setMetaData?: any
+    /** Dev HMR: bumped each time a hot update changes this page's clientFetcher. */
+    __fetcherVersion?: number
+    /** Server rendering mode for the route; mirror it onto the wrapper (the server reads it synchronously). */
+    renderMode?: "ppr" | "static"
+    /** Static skeleton prerendered into the PPR shell in place of the route. */
+    pprFallback?: any
 }
 
 // Synchronous module cache: importFn → resolved module.
@@ -44,6 +50,23 @@ export interface SplitComponent {
 // tags in the HTML have already executed, so every .then() has already
 // resolved and the module is available here synchronously.
 const moduleCache = new Map<SplitImportFn, any>()
+
+// Dev HMR: routeFetcherHmrPlugin's footer creates window.__CATALYST_HMR__ when a
+// page module with a fetcher runs. It maps each old module namespace to its
+// replacement, and holds the splits to update when a page is hot-updated.
+// It never exists in production, so nothing here runs there.
+const hmrState = (): { replaced: WeakMap<any, any>; splits: Set<(detail: any) => void> } | undefined =>
+    typeof window !== "undefined" ? (window as any).__CATALYST_HMR__ : undefined
+// A module that was hot-updated before this split first loaded it resolves to its newest version.
+const newestVersion = (mod: any) => {
+    const replaced = hmrState()?.replaced
+    const visited = new Set()
+    while (replaced?.has(mod) && !visited.has(mod)) {
+        visited.add(mod)
+        mod = replaced.get(mod)
+    }
+    return mod
+}
 
 // Collects one promise per SSR-rendered split() call on the client.
 // loadableReady() waits for all of them before hydration begins.
@@ -91,6 +114,11 @@ const Split = ({
     skipVisibility,
     children,
 }: SplitProps) => {
+    // Per-request chunk extractor from context. The global is a fallback for apps that
+    // render without SsrRequestProvider; every new request overwrites it, so with concurrent
+    // requests (and PPR, where rendering resumes after an await) it can point at another
+    // request's extractor.
+    const ssrRequest = useContext(SsrRequestContext)
     // Check if we're on the server
     const isServer = typeof window === "undefined"
     if (isServer) {
@@ -98,8 +126,9 @@ const Split = ({
             // On server with SSR enabled: actually load and render the component
             try {
                 // Track this component for asset extraction
-                if (global.__CHUNK_EXTRACTOR__) {
-                    global.__CHUNK_EXTRACTOR__.addComponent(cacheKey)
+                const extractor = ssrRequest?.chunkExtractor || global.__CHUNK_EXTRACTOR__
+                if (extractor) {
+                    extractor.addComponent(cacheKey)
                 }
 
                 return <Suspense fallback={fallback}>{children}</Suspense>
@@ -149,14 +178,25 @@ export const split = (
           ? thirdArg
           : undefined
 
+    // Newest module this split has loaded, or been hot-updated to in dev.
+    let latestModule: any = null
+    const loadModule = () =>
+        importFn().then((mod: any) => {
+            if (!latestModule) {
+                latestModule = newestVersion(mod)
+                hmrState()?.splits.add(onHotUpdate)
+            }
+            return latestModule
+        })
+
     // Set once load() resolves. The server renders routes through LazyComponent, and React.lazy
     // suspends on its first render even when the module is already loaded, so the first request
     // for each route streamed the page after the shell (its <meta>/<link> tags landed in <body>).
     // Handing React an already-resolved thenable lets it render the page in the shell instead.
-    let loadedModule: any = null
+    let moduleLoaded = false
     const LazyComponent = lazy(() =>
         // eslint-disable-next-line unicorn/no-thenable -- React.lazy reads this synchronously; it is never awaited
-        loadedModule ? ({ then: (resolve: (mod: any) => void) => resolve(loadedModule) } as any) : importFn()
+        moduleLoaded ? ({ then: (resolve: (mod: any) => void) => resolve(latestModule) } as any) : loadModule()
     )
     let loadInFlight: Promise<any> | null = null
 
@@ -174,12 +214,24 @@ export const split = (
         const Component = mod?.default || mod
         for (const key of ["clientFetcher", "serverFetcher", "setMetaData"]) {
             if (Component?.[key]) wrapper[key] = Component[key]
+            else delete wrapper[key]
         }
         return mod
     }
 
+    // Dev HMR: swap in the hot-updated module so load() and the statics stop
+    // returning stale code, and tell RouterDataProvider which split changed.
+    const onHotUpdate = (detail: any) => {
+        if (latestModule !== detail.prev) return
+        latestModule = detail.next
+        if (moduleCache.has(importFn)) moduleCache.set(importFn, detail.next)
+        copyRouteStatics(detail.next)
+        if (detail.fetcherChanged) wrapper.__fetcherVersion = (wrapper.__fetcherVersion || 0) + 1
+        detail.splits.push(wrapper)
+    }
+
     if (typeof window !== "undefined" && window.__SSR_RENDERED_COMPONENTS__?.has(cacheKey)) {
-        const prefetch = importFn().then((mod: any) => {
+        const prefetch = loadModule().then((mod: any) => {
             moduleCache.set(importFn, mod)
             copyRouteStatics(mod)
         })
@@ -237,10 +289,10 @@ export const split = (
         const cached = moduleCache.get(importFn)
         if (cached) return Promise.resolve(cached)
         if (!loadInFlight) {
-            loadInFlight = importFn()
+            loadInFlight = loadModule()
                 .then((mod: any) => {
                     copyRouteStatics(mod)
-                    loadedModule = mod
+                    moduleLoaded = true
                     if (typeof window !== "undefined") {
                         moduleCache.set(importFn, mod)
                     }
