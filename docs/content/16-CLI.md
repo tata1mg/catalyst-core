@@ -41,6 +41,32 @@ Through npm scripts, pass the option after `--`, for example `npm run build -- -
 
 `catalyst serve` is the exception to the formatted output. Once the production server is up, everything the app writes reaches stdout and stderr unchanged, so log shippers such as PM2, Docker or Datadog read the app's own lines.
 
+## Vite 8 (opt-in)
+
+`catalyst build`, `catalyst start` and `catalyst serve` run on Vite 6 by default. To run an app on Vite 8 (Rolldown and Oxc) instead, add `--vite8` to the build and start scripts. There is nothing extra to install: `catalyst-core` installs Vite 8 and its React plugin next to Vite 6, as optional dependencies.
+
+```json title="package.json"
+{
+  "scripts": {
+    "start": "catalyst start --vite8",
+    "build": "catalyst build --vite8",
+    "serve": "catalyst serve"
+  }
+}
+```
+
+For a single run, pass the flag after `--`, for example `npm run build -- --vite8`. The flag works before or after the command. It is the only switch: a `CATALYST_VITE` in the environment, as an argument or in `config/config.json` is ignored.
+
+- Without the flag nothing changes: Vite 6 builds and serves the app, and the Vite 8 packages are never loaded.
+- With the flag and without the two Vite 8 packages, which happens when an install skips optional dependencies, the command stops and says so before it touches the previous build. If the packages are installed but Rolldown's native binary for your platform is not (npm can leave it out when the lockfile came from another platform), the bundler fails to start after the previous build was cleaned, and the cause shows with `--verbose`. Run `npm install` on the machine that builds, without `--omit=optional`.
+- To go back to Vite 6, remove the flag and build again.
+- A run uses one Vite. Plugins in your own Vite config follow the flag: when they `import`, `import()`, `require`, `require.resolve` or `createRequire` `vite` or `@vitejs/plugin-react`, they get Vite 8 with `--vite8` and Vite 6 without it, never a mix of the two. This covers the Node processes the command starts. It does not cover a preload from your own `NODE_OPTIONS` (`--require`, or `--import` with `start` and `serve`) that loads Vite first, a process or worker your code starts with other Node options, or a lookup that skips Node's module resolution, such as `module.findPackageJSON` or a hard-coded path into `node_modules/vite`.
+- The Vite 8 packages add about 30 to 40 MB to `node_modules`, most of it Rolldown's native binary.
+
+`catalyst serve` runs a finished build, so it works without the flag whichever Vite built it.
+
+`buildApp` with `--vite8` starts its dev server on Vite 8. A dev server that is already running is reused as it is. Vite 8 keeps its dependency cache in `node_modules/.vite8`, apart from Vite 6's `node_modules/.vite`.
+
 ## Typical npm Scripts
 
 Most apps wrap the CLI in package scripts:

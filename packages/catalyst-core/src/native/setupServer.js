@@ -186,16 +186,26 @@ function catalystBin() {
  * @param {string} options.cwd - the app root
  * @param {number} [options.port]
  * @param {Record<string, string | number>} [options.overrides]
+ * @param {boolean} [options.vite8] - run the dev server on Vite 8. It is its own
+ *   catalyst command, so it needs the flag itself; by default it follows this
+ *   command's --vite8.
  * @param {typeof spawn} [options.spawnProcess] - for tests
  * @returns {{ child: import("child_process").ChildProcess, logFile: string }}
  */
-function startDevServerProcess({ cwd, port, overrides = {}, spawnProcess = spawn }) {
+function startDevServerProcess({
+    cwd,
+    port,
+    overrides = {},
+    vite8 = process.argv.includes("--vite8"),
+    spawnProcess = spawn,
+}) {
     // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - cwd is the app root; port is the dev server port.
     const logFile = path.join(ensureLocalStateDir(cwd), `dev-server-${port || "default"}.log`)
     const out = fs.openSync(logFile, "a", 0o600)
     const args = [
         catalystBin(),
         "start",
+        ...(vite8 ? ["--vite8"] : []),
         ...Object.entries(overrides).map(([key, value]) => `${key}=${value}`),
     ]
     // nosemgrep: javascript.lang.security.detect-child-process.detect-child-process - fixed command with an argv array.

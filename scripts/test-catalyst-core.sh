@@ -31,6 +31,12 @@ fi
 cd "$FIXTURE_DIR"
 npm install --no-save --package-lock=false "$CORE_TARBALL"
 
-# Run fixture app checks
+# Run fixture app checks (default Vite 6 toolchain)
 npm run build
+npm run test
+
+# Opt-in Vite 8: the same install, built with --vite8 and served without the
+# flag, the way an app rolls out. catalyst-core installs the Vite 8 toolchain
+# itself, as optional dependencies.
+npm run build -- --vite8
 npm run test

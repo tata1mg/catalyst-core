@@ -9,6 +9,7 @@ import os from "node:os"
 import fs from "fs"
 
 import { toMountPathPrefix } from "../vite/resolveDevServerConfig.js"
+import { isVite8, viteConfigLoaderOptions } from "../vite/toolchain.js"
 import { validateMiddleware, handleError, safeCall } from "./utils/validator.js"
 import { botDetectionMiddleware } from "./utils/botDetectionMiddleware.js"
 import { cspNonceMiddleware } from "./utils/cspNonce.js"
@@ -313,6 +314,7 @@ async function createServer() {
         // In development, use Vite middleware
         vite = await createViteServer({
             configFile: "./dist/vite/vite.config.js",
+            ...viteConfigLoaderOptions(),
             server: {
                 middlewareMode: true,
             },
@@ -417,7 +419,8 @@ async function createServer() {
         // lines unreliable, and the guesswork mis-filed the rule and the URL.
         const wrapped = process.env.CATALYST_WRAPPED === "1"
         if (wrapped) process.stdout.write(`${BANNER_START}\n`)
-        process.stdout.write(header(`catalyst ${isDev ? "start" : "serve"}`, isDev ? "development" : "production"))
+        const mode = isDev ? "development" : "production"
+        process.stdout.write(header(`catalyst ${isDev ? "start" : "serve"}`, isVite8() ? `${mode}, vite 8` : mode))
         console.log(`${GUTTER}${t.ok(glyph.done)} Ready in ${t.bold(duration(elapsed))}\n`)
 
         // An app can bind to a LAN address rather than localhost, in which case

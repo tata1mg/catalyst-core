@@ -82,6 +82,9 @@ function printHelp() {
         `${GUTTER}  ${"--debug".padEnd(width)}${paint("dim", "Also print stacks and the environment")}`
     )
     lines.push(
+        `${GUTTER}  ${"--vite8".padEnd(width)}${paint("dim", "Run on Vite 8 (opt-in; Vite 6 is the default)")}`
+    )
+    lines.push(
         `${GUTTER}  ${"--release".padEnd(width)}${paint("dim", "buildApp: build the signed store release")}`
     )
     lines.push(
@@ -147,6 +150,7 @@ const nativeFlags = {
 }
 const forwardedFlags = []
 const commandArgs = []
+let vite8 = false
 for (let i = 0; i < args.length; i++) {
     const arg = args[i]
     const name = arg.split("=")[0]
@@ -154,10 +158,20 @@ for (let i = 0; i < args.length; i++) {
         const takesValue = nativeFlags[name] > 0 && !arg.includes("=")
         forwardedFlags.push(...args.slice(i, i + 1 + (takesValue ? 1 : 0)))
         if (takesValue) i++
+    } else if (arg === "--vite8") {
+        // Opts the command into Vite 8 (dist/vite/toolchain.js), wherever the flag appears.
+        vite8 = true
+        forwardedFlags.push(arg)
     } else {
         commandArgs.push(arg)
     }
 }
+
+// The flag is the only switch. CATALYST_VITE is this CLI's message to the
+// processes it starts, so one exported in the shell is dropped here: taking
+// --vite8 out always brings Vite 6 back.
+if (vite8) process.env.CATALYST_VITE = "8"
+else delete process.env.CATALYST_VITE
 
 const scriptIndex = commandArgs.findIndex((arg) => validCommands.has(arg))
 const script = scriptIndex === -1 ? commandArgs[0] : commandArgs[scriptIndex]
