@@ -1,0 +1,291 @@
+evals/mcp-query-knowledge/README.md
+  s_652f0b428d2268::t_67a3d15bf8239e 1-73
+evals/mcp-query-knowledge/eval/agent-queries.json
+  s_652f0b428d2268::t_450f0b7dc9197b 1-246
+evals/mcp-query-knowledge/eval/detail-agent.json
+  s_652f0b428d2268::t_b3b9c2b7c7790c 1-3067
+evals/mcp-query-knowledge/eval/detail.json
+  s_652f0b428d2268::t_1c0a1afd148e05 1-1353
+evals/mcp-query-knowledge/eval/eval2/QA.md
+  s_652f0b428d2268::t_4e483373dcde1a 1-76
+evals/mcp-query-knowledge/eval/eval2/REPORT.md
+  s_652f0b428d2268::t_d3944ebf10ed83 1-204
+evals/mcp-query-knowledge/eval/eval2/adjacent.txt
+  s_652f0b428d2268::t_1549f21fa83b1d 1-110
+evals/mcp-query-knowledge/eval/eval2/dataset.py
+  s_652f0b428d2268::t_21b48c12a3d7b2 1-126
+evals/mcp-query-knowledge/eval/eval2/intents.tsv
+  s_652f0b428d2268::t_4ee62ab5b28bf7 1-131
+evals/mcp-query-knowledge/eval/eval2/nq-source.json
+  s_652f0b428d2268::t_def1ea10f96b9c 1
+evals/mcp-query-knowledge/eval/eval2/qa-sample-ids.json
+  s_652f0b428d2268::t_ba5176529e9569 1-70
+evals/mcp-query-knowledge/eval/eval2/query-overrides.json
+  s_652f0b428d2268::t_f9da74e4378c08 1-61
+evals/mcp-query-knowledge/eval/eval2/questions.jsonl
+  s_652f0b428d2268::t_1b1d266b48e216 1-1358
+evals/mcp-query-knowledge/eval/eval2/report.py
+  s_652f0b428d2268::t_dcab31f5b809b7 1-196
+evals/mcp-query-knowledge/eval/eval2/results.json
+  s_652f0b428d2268::t_52b72bd2db8ed3 1-35053
+evals/mcp-query-knowledge/eval/eval2/run-eval.cjs
+  s_652f0b428d2268::t_b482782ad937dc 1-245
+evals/mcp-query-knowledge/eval/eval2/scifact/corpus.jsonl
+  s_652f0b428d2268::t_8adb7f135c0567 1-5183
+evals/mcp-query-knowledge/eval/eval2/scifact/qrels/test.tsv
+  s_652f0b428d2268::t_b49068215a9314 1-340
+evals/mcp-query-knowledge/eval/eval2/scifact/queries.jsonl
+  s_652f0b428d2268::t_151e280b599d1f 1-1109
+evals/mcp-query-knowledge/eval/guidance.md
+  s_652f0b428d2268::t_6c66bddb9c1efa 1-15
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/.gitignore
+  s_652f0b428d2268::t_4967b6245e3107 1-3
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/conversion-tasks.json
+  s_652f0b428d2268::t_05122328ace354 1-344
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_652f0b428d2268::t_ffa64a31245d9e 1-1980
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/lib/helpers.js
+  s_652f0b428d2268::t_d50dfcefb018ef 1-354
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/lib/seed.js
+  s_652f0b428d2268::t_e3e1b29106f357 1-88
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/mcp.js
+  s_652f0b428d2268::t_81b4543bbfa20c 1-879
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/package.json
+  s_652f0b428d2268::t_deefd6d6e8698c 1-25
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/schema.sql
+  s_652f0b428d2268::t_38468db87e101b 1-88
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/scripts/copyErrorsIndex.cjs
+  s_652f0b428d2268::t_97d0a261cf1936 1-34
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/setup.js
+  s_652f0b428d2268::t_a319aa944d76a6 1-115
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/test/app-icon.test.ts
+  s_652f0b428d2268::t_63061b8b522e38 1-365
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/test/build.test.ts
+  s_652f0b428d2268::t_e38496ef2af3d9 1-136
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/test/config.test.ts
+  s_652f0b428d2268::t_c8b4083c25fb79 1-403
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/test/errors.test.ts
+  s_652f0b428d2268::t_e2da8535dc80de 1-123
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/test/github.test.ts
+  s_652f0b428d2268::t_f428cdebb20229 1-177
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/test/native-scripts.test.ts
+  s_652f0b428d2268::t_86a1ea355872ff 1-129
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/tools/build.js
+  s_652f0b428d2268::t_c3947cccb26d19 1-996
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/tools/config.d.ts
+  s_652f0b428d2268::t_310e7af99107e0 1-21
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/tools/config.js
+  s_652f0b428d2268::t_fcfd43030af04f 1-748
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/tools/conversion.js
+  s_652f0b428d2268::t_0fccb3303d0b52 1-1043
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/tools/debug.js
+  s_652f0b428d2268::t_7ed8805a69fd56 1-113
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/tools/errors.d.ts
+  s_652f0b428d2268::t_f7b15abfbb4244 1-20
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/tools/errors.js
+  s_652f0b428d2268::t_d264fbd51df583 1-63
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/tools/github.d.ts
+  s_652f0b428d2268::t_41e376b527ffab 1-41
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/tools/github.js
+  s_652f0b428d2268::t_521c5967a8dcfb 1-1359
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/tools/knowledge.js
+  s_652f0b428d2268::t_295a7e61ebf5f0 1-232
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/tools/sync.js
+  s_652f0b428d2268::t_f2ee12ebe7788b 1-192
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/tools/tasks.js
+  s_652f0b428d2268::t_c6f090e27dfb98 1-965
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/tsconfig.json
+  s_652f0b428d2268::t_8fea2c4c81954c 1-25
+evals/mcp-query-knowledge/eval/old/packages/catalyst-core/mcp_v2/vitest.config.mjs
+  s_652f0b428d2268::t_b0e9302fe283e2 1-22
+evals/mcp-query-knowledge/eval/questions-only.json
+  s_652f0b428d2268::t_6a1bb53c759b17 1-63
+evals/mcp-query-knowledge/eval/questions.json
+  s_652f0b428d2268::t_23a067062ce695 1-67
+evals/mcp-query-knowledge/eval/run-agent.js
+  s_652f0b428d2268::t_58ba999ec50f4c 1-52
+evals/mcp-query-knowledge/eval/run.js
+  s_652f0b428d2268::t_8b866e4c85bc55 1-50
+evals/mcp-query-knowledge/eval3-private/task-labels.jsonl
+  s_652f0b428d2268::t_1c71ab6bd942ec 1-300
+evals/mcp-query-knowledge/eval3/AGENT-PROTOCOL.md
+  s_652f0b428d2268::t_9338f67adb10ac 1-8
+evals/mcp-query-knowledge/eval3/REPORT.md
+  s_652f0b428d2268::t_ab6bc3646b6356 1-239
+evals/mcp-query-knowledge/eval3/agent-notes.md
+  s_652f0b428d2268::t_599993dc179522 1-9
+evals/mcp-query-knowledge/eval3/agent-results.json
+  s_652f0b428d2268::t_b57120111a3e41 1-117
+evals/mcp-query-knowledge/eval3/agent-score.py
+  s_652f0b428d2268::t_73e5b78eb94c3c 1-154
+evals/mcp-query-knowledge/eval3/agent-summary.md
+  s_652f0b428d2268::t_e8e0b4e5d16e0f 1-15
+evals/mcp-query-knowledge/eval3/build16-agent-results.json
+  s_652f0b428d2268::t_e5478589a750d3 1-114
+evals/mcp-query-knowledge/eval3/build16-agent-summary.md
+  s_652f0b428d2268::t_80fcf2ab9748df 1-15
+evals/mcp-query-knowledge/eval3/build16-judge-items.jsonl
+  s_652f0b428d2268::t_acfada62264d04 1-322
+evals/mcp-query-knowledge/eval3/build16-judge-ratings.jsonl
+  s_652f0b428d2268::t_0a78f45829e390 1-355
+evals/mcp-query-knowledge/eval3/build16-judge-spot-check-ids.json
+  s_652f0b428d2268::t_552b37ccee47ab 1-35
+evals/mcp-query-knowledge/eval3/build16-notes.md
+  s_652f0b428d2268::t_05f75712de8ff2 1-9
+evals/mcp-query-knowledge/eval3/build16-spotcheck.py
+  s_652f0b428d2268::t_702adb669d2e4a 1-49
+evals/mcp-query-knowledge/eval3/build16-traces-normalized.jsonl
+  s_652f0b428d2268::t_797d64f20a17ff 1-58
+evals/mcp-query-knowledge/eval3/candidates.jsonl
+  s_652f0b428d2268::t_0332f63cc5fa0c 1-50350
+evals/mcp-query-knowledge/eval3/catalyst-probes.jsonl
+  s_652f0b428d2268::t_382472b32e8cd1 1-6
+evals/mcp-query-knowledge/eval3/codex-native.py
+  s_652f0b428d2268::t_d3895659847886 1-26
+evals/mcp-query-knowledge/eval3/codex-review.py
+  s_652f0b428d2268::t_a435d4da95258e 1-50
+evals/mcp-query-knowledge/eval3/generate.py
+  s_652f0b428d2268::t_3ec44f7b619d69 1-204
+evals/mcp-query-knowledge/eval3/guidance.md
+  s_652f0b428d2268::t_01b3fdc71f6310 1-15
+evals/mcp-query-knowledge/eval3/judge-items.jsonl
+  s_652f0b428d2268::t_571b6ed8c70228 1-361
+evals/mcp-query-knowledge/eval3/judge-ratings.jsonl
+  s_652f0b428d2268::t_e66cc441044d2a 1-400
+evals/mcp-query-knowledge/eval3/judge-spot-check-ids.json
+  s_652f0b428d2268::t_0d0f98a31013e6 1-39
+evals/mcp-query-knowledge/eval3/judged-replay-seeds.jsonl
+  s_652f0b428d2268::t_42838d8909d868 1-47
+evals/mcp-query-knowledge/eval3/judgments-codex.jsonl
+  s_652f0b428d2268::t_c4163c9bbd1232 1-48
+evals/mcp-query-knowledge/eval3/make-prototype.py
+  s_652f0b428d2268::t_d49de0b3012dd2 1-48
+evals/mcp-query-knowledge/eval3/mcp-improved.json
+  s_652f0b428d2268::t_b6cb090437b7de 1-11
+evals/mcp-query-knowledge/eval3/mcp-shipped.json
+  s_652f0b428d2268::t_b2d6e1b9a0857e 1-11
+evals/mcp-query-knowledge/eval3/msmarco-manifest.json
+  s_652f0b428d2268::t_7570dd488ea15e 1-34
+evals/mcp-query-knowledge/eval3/pilot-build-ids.json
+  s_652f0b428d2268::t_67ed3aec606801 1-18
+evals/mcp-query-knowledge/eval3/pilot-ids.json
+  s_652f0b428d2268::t_42c5ddccdd8abe 1-27
+evals/mcp-query-knowledge/eval3/pilot-spotcheck.py
+  s_652f0b428d2268::t_32ff487da86bf7 1-55
+evals/mcp-query-knowledge/eval3/prototype/lib/db.js
+  s_652f0b428d2268::t_a30af16e9081c4 1-79
+evals/mcp-query-knowledge/eval3/prototype/lib/helpers.js
+  s_652f0b428d2268::t_c68e60ea7ae50f 1-354
+evals/mcp-query-knowledge/eval3/prototype/lib/seed.js
+  s_652f0b428d2268::t_b4628e5d60f3a9 1-118
+evals/mcp-query-knowledge/eval3/prototype/tools/knowledge.js
+  s_652f0b428d2268::t_ab841afde461b7 1-306
+evals/mcp-query-knowledge/eval3/proxy.cjs
+  s_652f0b428d2268::t_577b0453415e28 1-39
+evals/mcp-query-knowledge/eval3/public-manifest.json
+  s_652f0b428d2268::t_08b3d1a481d044 1-156
+evals/mcp-query-knowledge/eval3/public-shards/msmarco_dev-00.jsonl
+  s_652f0b428d2268::t_964e2671e7f4a6 1-1800
+evals/mcp-query-knowledge/eval3/public-shards/msmarco_dev-01.jsonl
+  s_652f0b428d2268::t_e269a730838c69 1-1800
+evals/mcp-query-knowledge/eval3/public-shards/msmarco_dev-02.jsonl
+  s_652f0b428d2268::t_8dee81bd8f0cbd 1-1800
+evals/mcp-query-knowledge/eval3/public-shards/msmarco_dev-03.jsonl
+  s_652f0b428d2268::t_a5c9dc5918af92 1-1580
+evals/mcp-query-knowledge/eval3/public-shards/nq_open_dev-00.jsonl
+  s_652f0b428d2268::t_9e4502e8c4f347 1-1805
+evals/mcp-query-knowledge/eval3/public-shards/nq_open_dev-01.jsonl
+  s_652f0b428d2268::t_d7cfe756564955 1-1805
+evals/mcp-query-knowledge/eval3/public-shards/nq_open_train-00.jsonl
+  s_652f0b428d2268::t_1c54aeafcf4da0 1-2500
+evals/mcp-query-knowledge/eval3/public-shards/nq_open_train-01.jsonl
+  s_652f0b428d2268::t_12c10b2d31f17f 1-2500
+evals/mcp-query-knowledge/eval3/public-shards/nq_open_train-02.jsonl
+  s_652f0b428d2268::t_183549d632845e 1-2500
+evals/mcp-query-knowledge/eval3/public-shards/nq_open_train-03.jsonl
+  s_652f0b428d2268::t_d3eadcf6752d90 1-2500
+evals/mcp-query-knowledge/eval3/public-shards/nq_open_train-04.jsonl
+  s_652f0b428d2268::t_668625c68962aa 1-2500
+evals/mcp-query-knowledge/eval3/public-shards/nq_open_train-05.jsonl
+  s_652f0b428d2268::t_43b67ee7f556cc 1-2500
+evals/mcp-query-knowledge/eval3/public-shards/nq_open_train-06.jsonl
+  s_652f0b428d2268::t_f66d6368d6789f 1-2500
+evals/mcp-query-knowledge/eval3/public-shards/nq_open_train-07.jsonl
+  s_652f0b428d2268::t_94244872bd09d5 1-2500
+evals/mcp-query-knowledge/eval3/public-shards/nq_open_train-08.jsonl
+  s_652f0b428d2268::t_9d5b1d12fe55cf 1-2500
+evals/mcp-query-knowledge/eval3/public-shards/nq_open_train-09.jsonl
+  s_652f0b428d2268::t_5abb9466e42768 1-2500
+evals/mcp-query-knowledge/eval3/public-shards/nq_open_train-10.jsonl
+  s_652f0b428d2268::t_016e788ce03b00 1-2500
+evals/mcp-query-knowledge/eval3/public-shards/stackoverflow_stc2-00.jsonl
+  s_652f0b428d2268::t_4359828170b37f 1-2000
+evals/mcp-query-knowledge/eval3/public-shards/stackoverflow_stc2-01.jsonl
+  s_652f0b428d2268::t_eee37e8d9f5ac6 1-2000
+evals/mcp-query-knowledge/eval3/public-shards/stackoverflow_stc2-02.jsonl
+  s_652f0b428d2268::t_5d2d62639d1a3c 1-2000
+evals/mcp-query-knowledge/eval3/public-shards/stackoverflow_stc2-03.jsonl
+  s_652f0b428d2268::t_848d50c479e709 1-2000
+evals/mcp-query-knowledge/eval3/public-shards/stackoverflow_stc2-04.jsonl
+  s_652f0b428d2268::t_a14d3bdc89bd89 1-2000
+evals/mcp-query-knowledge/eval3/public-shards/stackoverflow_stc2-05.jsonl
+  s_652f0b428d2268::t_17bccd22752b7e 1-2000
+evals/mcp-query-knowledge/eval3/public-shards/stackoverflow_stc2-06.jsonl
+  s_652f0b428d2268::t_aaa4662d27477b 1-2000
+evals/mcp-query-knowledge/eval3/public-shards/stackoverflow_stc2-07.jsonl
+  s_652f0b428d2268::t_30c43ff2cae2a3 1-2000
+evals/mcp-query-knowledge/eval3/queries.jsonl
+  s_652f0b428d2268::t_65077f37c2e8d9 1-50350
+evals/mcp-query-knowledge/eval3/replay-meta.json
+  s_652f0b428d2268::t_0499098433f664 1-97
+evals/mcp-query-knowledge/eval3/replay.cjs
+  s_652f0b428d2268::t_f5b63b2251ad64 1-81
+evals/mcp-query-knowledge/eval3/report.py
+  s_652f0b428d2268::t_fcae9c713ed020 1-174
+evals/mcp-query-knowledge/eval3/results.json
+  s_652f0b428d2268::t_d1089e496e1313 1-9749
+evals/mcp-query-knowledge/eval3/score-output.json
+  s_652f0b428d2268::t_1ee506a04ae9f7 1-261
+evals/mcp-query-knowledge/eval3/score.py
+  s_652f0b428d2268::t_1139bbf3e4cd82 1-204
+evals/mcp-query-knowledge/eval3/setup.py
+  s_652f0b428d2268::t_a8821ed2cfc116 1-68
+evals/mcp-query-knowledge/eval3/smoke-improved.jsonl
+  s_652f0b428d2268::t_3306171fd49c5f 1-3
+evals/mcp-query-knowledge/eval3/smoke-shipped.jsonl
+  s_652f0b428d2268::t_e76cfe9c15fcb0 1-3
+evals/mcp-query-knowledge/eval3/task_kinds.py
+  s_652f0b428d2268::t_7394a5e65faa7b 1-29
+evals/mcp-query-knowledge/eval3/tasks.jsonl
+  s_652f0b428d2268::t_db98b003f9f19a 1-300
+evals/mcp-query-knowledge/eval3/trace-review.py
+  s_652f0b428d2268::t_156a44286df1ff 1-129
+evals/mcp-query-knowledge/eval3/traces-antigravity-build16.jsonl
+  s_652f0b428d2268::t_4c49970e398236 1-32
+evals/mcp-query-knowledge/eval3/traces-antigravity.jsonl
+  s_652f0b428d2268::t_2afa81e1d3ce7d 1-50
+evals/mcp-query-knowledge/eval3/traces-codex.jsonl
+  s_652f0b428d2268::t_40dd49174312b8 1-8
+evals/mcp-query-knowledge/eval3/traces-normalized.jsonl
+  s_652f0b428d2268::t_123ad8a27179a0 1-89
+evals/mcp-query-knowledge/eval3/wire-improved.jsonl
+  s_652f0b428d2268::t_64a8cb48746695 1-5
+evals/mcp-query-knowledge/eval3/wire-shipped.jsonl
+  s_652f0b428d2268::t_27b14cfb11b2aa 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "65b2972e84bf56221fbc5fdf6c3b175463616f5b",
+  "prompts": {},
+  "sessions": {
+    "s_652f0b428d2268": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "83c6c8c3-cadd-433a-83e8-d531dc858d1c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
