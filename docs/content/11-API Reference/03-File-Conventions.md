@@ -153,6 +153,7 @@ Export lifecycle hooks used by the SSR server as named exports:
 - `onFetcherSuccess` and `onFetcherError`
 - `onRenderError`
 - `onRequestError`
+- `getEarlyHintLinks`
 
 Every hook is optional, and an empty file is valid. See [SSR Lifecycle](/content/API%20Reference/ssr-lifecycle) for when each one runs and what it receives.
 
