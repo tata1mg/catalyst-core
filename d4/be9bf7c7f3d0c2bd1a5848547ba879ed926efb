@@ -1,0 +1,116 @@
+examples/webmcpcooldemo/package.json
+  s_456a42b8285c88::t_367b2fd11a8abb 29-30
+docs/package.json
+  s_456a42b8285c88::t_367b2fd11a8abb 30-31
+packages/catalyst-core/src/web-router/components/PPR.tsx
+  s_456a42b8285c88::t_367b2fd11a8abb 1-118
+packages/create-catalyst-app/templates/none-js/package.json
+  s_456a42b8285c88::t_367b2fd11a8abb 31-32
+packages/create-catalyst-app/templates/redux-js/package.json
+  s_456a42b8285c88::t_367b2fd11a8abb 34-35
+packages/catalyst-core/test/types/split.test.ts
+  s_456a42b8285c88::t_367b2fd11a8abb 1-14
+package.json
+  s_456a42b8285c88::t_367b2fd11a8abb 39-41
+packages/catalyst-core/changelog.md
+  s_456a42b8285c88::t_367b2fd11a8abb 7-9
+packages/catalyst-core/src/server/renderer/document/Body.tsx
+  s_456a42b8285c88::t_367b2fd11a8abb 16-17,30,52-57,62-64
+examples/catalyst-core-test/src/js/routes/index.js
+  s_456a42b8285c88::t_367b2fd11a8abb 18-25,43-45
+  s_456a42b8285c88::t_eec817110b5bb0 46
+packages/create-catalyst-app/templates/rtk-ts/client/index.js
+  s_456a42b8285c88::t_367b2fd11a8abb 5,18-24
+packages/create-catalyst-app/templates/rtk-ts/package.json
+  s_456a42b8285c88::t_367b2fd11a8abb 35-36
+packages/create-catalyst-app/templates/redux-ts/client/index.js
+  s_456a42b8285c88::t_367b2fd11a8abb 5,18-24
+packages/create-catalyst-app/templates/rtk-js/client/index.js
+  s_456a42b8285c88::t_367b2fd11a8abb 5,18-24
+packages/catalyst-core/test/server/ppr.test.ts
+  s_456a42b8285c88::t_367b2fd11a8abb 1-329
+packages/create-catalyst-app/templates/none-js/client/index.js
+  s_456a42b8285c88::t_367b2fd11a8abb 4,15-19
+packages/catalyst-core/src/web-router/components/DataFetcher.test.jsx
+  s_456a42b8285c88::t_367b2fd11a8abb 1-135
+packages/catalyst-core/package.json
+  s_456a42b8285c88::t_367b2fd11a8abb 94-95,130-131,144-145
+examples/catalyst-core-test/package.json
+  s_456a42b8285c88::t_367b2fd11a8abb 21-22
+packages/create-catalyst-app/templates/none-ts/client/index.js
+  s_456a42b8285c88::t_367b2fd11a8abb 4,15-19
+packages/create-catalyst-app/templates/none-ts/package.json
+  s_456a42b8285c88::t_367b2fd11a8abb 32-33
+packages/create-catalyst-app/templates/rtk-js/package.json
+  s_456a42b8285c88::t_367b2fd11a8abb 34-35
+packages/catalyst-core/test/server/handler.ppr.test.ts
+  s_456a42b8285c88::t_367b2fd11a8abb 1-804
+packages/catalyst-core/test/server/handler.runInParallel.test.ts
+  s_456a42b8285c88::t_367b2fd11a8abb 64-66
+examples/catalyst-core-test/src/js/pages/PPRPage/PPRPage.js
+  s_456a42b8285c88::t_367b2fd11a8abb 1-27
+packages/catalyst-core/src/server/renderer/handler.tsx
+  s_456a42b8285c88::t_367b2fd11a8abb 10-13,38-59,69-74,222-224,238-250,347-418,499-511,513-520,525-535,539-541,554-555,573-657,661-662,665-666,671,674,712,772-839,843-857,859-1288,1290-1350,1352-1353,1375-1383,1462-1464,1475-1525,1557,1574,1595,1618-1619
+  s_456a42b8285c88::t_778f28a68a15cf 221
+  s_456a42b8285c88::t_7d067a66782b25 840-842,858,1289
+packages/catalyst-core/test/server/pprReactContract.test.ts
+  s_456a42b8285c88::t_367b2fd11a8abb 1-72
+packages/catalyst-core/src/web-router/components/SsrRequestContext.tsx
+  s_456a42b8285c88::t_367b2fd11a8abb 10-11
+examples/webmcp-poc/package.json
+  s_456a42b8285c88::t_367b2fd11a8abb 34-35
+packages/catalyst-core/src/web-router/components/PPR.test.jsx
+  s_456a42b8285c88::t_367b2fd11a8abb 1-162
+examples/test-video-hook-poc/package.json
+  s_456a42b8285c88::t_367b2fd11a8abb 34-35
+examples/catalyst-core-test/tests/main.spec.js
+  s_456a42b8285c88::t_367b2fd11a8abb 50-74
+packages/catalyst-core/src/router/ClientRouter.ts
+  s_456a42b8285c88::t_367b2fd11a8abb 4,13
+examples/error-catalog/package.json
+  s_456a42b8285c88::t_367b2fd11a8abb 30-31
+packages/catalyst-core/src/index.tsx
+  s_456a42b8285c88::t_367b2fd11a8abb 11-12
+packages/catalyst-core/src/server/renderer/ppr.ts
+  s_456a42b8285c88::t_367b2fd11a8abb 1-373
+examples/useai/package.json
+  s_456a42b8285c88::t_367b2fd11a8abb 38-39
+packages/create-catalyst-app/templates/redux-js/client/index.js
+  s_456a42b8285c88::t_367b2fd11a8abb 5,18-24
+packages/create-catalyst-app/templates/redux-ts/package.json
+  s_456a42b8285c88::t_367b2fd11a8abb 35-36
+packages/catalyst-core/src/web-router/components/DataFetcher.tsx
+  s_456a42b8285c88::t_367b2fd11a8abb 1-138
+packages/catalyst-core/test/server/fixtures/template/src/js/routes/index.jsx
+  s_456a42b8285c88::t_367b2fd11a8abb 2-5,76-169,172-177
+docs/content/12-Migration/02-Version-Upgrades.md
+  s_456a42b8285c88::t_367b2fd11a8abb 11-30
+examples/catalyst-core-test/client/index.js
+  s_456a42b8285c88::t_367b2fd11a8abb 4,15-19
+"docs/content/09-Core Concepts/07-Rendering-Modes.md"
+  s_456a42b8285c88::t_367b2fd11a8abb 1-146
+packages/catalyst-core/src/web-router/components/Split.tsx
+  s_456a42b8285c88::t_367b2fd11a8abb 41-44,117-121,129-131
+docs/package-lock.json
+  s_456a42b8285c88::t_c3db46a36be8d3 14-15,2576-2596,2606-2611,7521-7523,7530-7532,7535,7538,8182-8184
+examples/catalyst-core-test/config/config.json
+  s_456a42b8285c88::t_4498c9a224895a 9
+package-lock.json
+  s_456a42b8285c88::t_8631991d12aed0 11067-11069,11076-11079,11082,11085,11716-11719,13506-13507,13517-13518
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d4be9bf7c7f3d0c2bd1a5848547ba879ed926efb",
+  "prompts": {},
+  "sessions": {
+    "s_456a42b8285c88": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3544fe82-dd04-47a0-8787-397a1f9e30c2",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
