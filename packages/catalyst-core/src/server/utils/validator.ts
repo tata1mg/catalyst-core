@@ -44,12 +44,6 @@ const validateMiddleware = (fn: any) => {
     return null
 }
 
-const validateReducerFunction = (fn: any) => {
-    if (!fn) return createError(ERROR_CODES.PREFLIGHT_REDUCER_MISSING)
-    if (typeof fn !== "function") return createError(ERROR_CODES.PREFLIGHT_REDUCER_NOT_FUNCTION)
-    return null
-}
-
 const validateConfigFile = (obj: any) => {
     if (!obj) return createError(ERROR_CODES.PREFLIGHT_CONFIG_MISSING)
     if (typeof obj !== "object") return createError(ERROR_CODES.PREFLIGHT_CONFIG_NOT_OBJECT)
@@ -194,7 +188,6 @@ export {
     validateCustomDocument,
     validateGetRoutes,
     validatePackageJson,
-    validateReducerFunction,
     validateModuleAlias,
     validatePreInitServer,
     validateMiddleware,
