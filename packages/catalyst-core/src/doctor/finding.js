@@ -1,0 +1,100 @@
+/**
+ * @typedef {"pass" | "fail" | "unknown" | "skip"} CheckStatus
+ *
+ * @typedef {object} CheckFinding
+ * @property {"check"} kind
+ * @property {string} id - the check that produced it
+ * @property {string | null} code - registry code; null unless the check failed
+ * @property {string | null} category
+ * @property {"error" | "warning"} severity - the check's severity
+ * @property {CheckStatus} status
+ * @property {string} message
+ * @property {string} [details] - the specifics behind message, e.g. which key
+ * @property {string | null} remediation
+ * @property {string | null} docUrl
+ * @property {string} [file] - relative to the project root
+ * @property {number} [line]
+ *
+ * @typedef {object} EventFinding
+ * @property {"event"} kind
+ * @property {string} id
+ * @property {number} seq
+ * @property {string} ts
+ * @property {string} code
+ * @property {string} category
+ * @property {"error" | "warning"} severity
+ * @property {string} message
+ * @property {string | null} remediation
+ * @property {string | null} docUrl
+ * @property {string} scope
+ * @property {unknown} cause
+ *
+ * @typedef {CheckFinding | EventFinding} Finding
+ *
+ * @typedef {object} Project
+ * @property {string} root
+ * @property {(rel: string) => {value: any, error: any}} readJson
+ *
+ * @typedef {object} Check
+ * @property {string} id
+ * @property {"preflight" | "doctor" | "deep"} tier
+ * @property {"error" | "warning"} severity
+ * @property {(project: Project) => CheckFinding[] | Promise<CheckFinding[]>} run
+ */
+
+/**
+ * @param {Check} check
+ * @param {CheckStatus} status
+ * @param {string} message
+ * @returns {CheckFinding}
+ */
+function finding(check, status, message) {
+    return {
+        kind: "check",
+        id: check.id,
+        code: null,
+        category: null,
+        severity: check.severity,
+        status,
+        message,
+        remediation: null,
+        docUrl: null,
+    }
+}
+
+/** @param {Check} check @param {string} message */
+export const passed = (check, message) => finding(check, "pass", message)
+
+/** @param {Check} check @param {string} message */
+export const skipped = (check, message) => finding(check, "skip", message)
+
+export const unknown = (check, error) =>
+    finding(check, "unknown", `Check could not run: ${error?.message ?? error}`)
+
+const registryErrorByFinding = new WeakMap()
+
+/**
+ * @param {Check} check
+ * @param {import("../errors/index.js").CatalystError} error
+ * @param {{file?: string, line?: number}} [location]
+ * @returns {CheckFinding}
+ */
+export function failed(check, error, location = {}) {
+    const result = {
+        ...finding(check, "fail", error.message),
+        code: error.code,
+        category: error.category,
+        details: error.details,
+        remediation: error.suggestedAction,
+        docUrl: error.docUrl,
+        ...location,
+    }
+    registryErrorByFinding.set(result, error)
+    return result
+}
+
+/**
+ * @param {CheckFinding} finding
+ * @returns {import("../errors/index.js").CatalystError}
+ */
+export const errorOf = (finding) => registryErrorByFinding.get(finding)

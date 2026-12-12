@@ -11,7 +11,7 @@ process.on("unhandledRejection", (error) => {
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const args = process.argv.slice(2)
-const webCommands = new Set(["build", "start", "serve", "serve:inspect", "plugin", "plugins"])
+const webCommands = new Set(["build", "start", "serve", "serve:inspect", "plugin", "plugins", "doctor"])
 const platformScripts = {
     "setupEmulator:ios": "../dist/native/setupEmulatorIos.js",
     "setupEmulator:android": "../dist/native/androidSetup.js",
@@ -42,6 +42,7 @@ const HELP = [
             ["start", "Start the development server"],
             ["build", "Build the app for production"],
             ["serve", "Serve the production build"],
+            ["doctor", "Check the app's config for problems"],
         ],
     ],
     [
@@ -81,6 +82,7 @@ function printHelp() {
     lines.push(
         `${GUTTER}  ${"--debug".padEnd(width)}${paint("dim", "Also print stacks and the environment")}`
     )
+    lines.push(`${GUTTER}  ${"--json".padEnd(width)}${paint("dim", "doctor: print the findings as JSON")}`)
     lines.push(
         `${GUTTER}  ${"--release".padEnd(width)}${paint("dim", "buildApp: build the signed store release")}`
     )
