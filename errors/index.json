@@ -153,6 +153,34 @@
         "suggestedAction": "Run `npm run build` again, then `npm run serve`.",
         "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/PREFLIGHT/PREFLIGHT-022.md"
     },
+    "PREFLIGHT-023": {
+        "category": "PREFLIGHT",
+        "message": "This Node.js version is outside the range catalyst-core supports",
+        "details": "catalyst-core declares the Node.js versions it runs on in the engines.node field of its package.json. On an older Node.js, the server fails later with unrelated-looking errors, such as require() of an ES module.",
+        "suggestedAction": "Switch to a Node.js version in catalyst-core's engines.node range (for example with nvm), then run `npm install` again.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/PREFLIGHT/PREFLIGHT-023.md"
+    },
+    "PREFLIGHT-024": {
+        "category": "PREFLIGHT",
+        "message": "An installed package is outside its declared version range",
+        "details": "The version in node_modules does not satisfy the range declared for it in package.json: the app's dependencies, catalyst-core's dependencies or peerDependencies, or the peerDependencies of one of catalyst-core's dependencies.",
+        "suggestedAction": "Install a version in the declared range, then run `catalyst doctor` again.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/PREFLIGHT/PREFLIGHT-024.md"
+    },
+    "PREFLIGHT-025": {
+        "category": "PREFLIGHT",
+        "message": "More than one copy of React is installed",
+        "details": "The app, catalyst-core and react-dom must load the same physical copy of react. With two copies, hooks fail at render time with errors such as \"Cannot read properties of null (reading 'useRef')\".",
+        "suggestedAction": "Give the app the react version catalyst-core depends on, then reinstall so npm keeps one copy. `npm ls react` lists every copy.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/PREFLIGHT/PREFLIGHT-025.md"
+    },
+    "PREFLIGHT-026": {
+        "category": "PREFLIGHT",
+        "message": "A declared package is not installed",
+        "details": "package.json declares the package, but it cannot be found in node_modules from the package that imports it.",
+        "suggestedAction": "Run `npm install`, then run `catalyst doctor` again.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/PREFLIGHT/PREFLIGHT-026.md"
+    },
     "PROCESS-001": {
         "category": "PROCESS",
         "message": "preServerInit threw an error during server startup",

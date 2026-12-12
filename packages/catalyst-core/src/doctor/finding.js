@@ -31,9 +31,18 @@
  *
  * @typedef {CheckFinding | EventFinding} Finding
  *
+ * @typedef {object} InstalledPackage
+ * @property {string} dir - where Node finds it, under a node_modules folder
+ * @property {string} realDir - dir with symlinks resolved
+ * @property {any} manifest - its parsed package.json
+ * @property {boolean} linked - realDir is outside every node_modules folder,
+ *   as with an npm workspace, `npm link` or a file: folder dependency
+ *
  * @typedef {object} Project
  * @property {string} root
  * @property {(rel: string) => {value: any, error: any}} readJson
+ * @property {(name: string, from?: string) => InstalledPackage | null} resolvePackage -
+ *   the copy of `name` that an import from `from` (default: the root) loads
  *
  * @typedef {object} Check
  * @property {string} id

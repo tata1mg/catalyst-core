@@ -1,10 +1,11 @@
-import { readFileSync } from "fs"
+import { readFileSync, realpathSync } from "fs"
 import path from "path"
 import { validateConfigFile, validatePackageJson, validateModuleAlias } from "../../server/utils/validator.js"
 import { createError, ERROR_CODES } from "../../errors/index.js"
 import { passed, failed, skipped } from "../finding.js"
 import { HOOK_CHECKS } from "./hooks.js"
 import { HOOKS_DEEP } from "./hooksDeep.js"
+import { DEPENDENCY_CHECKS } from "./deps.js"
 
 const CONFIG = "config/config.json"
 const PACKAGE = "package.json"
@@ -30,6 +31,33 @@ export function createProject(root) {
             }
             return cache.get(rel)
         },
+        resolvePackage(name, from = root) {
+            const key = `${from}\0${name}`
+            if (!cache.has(key)) cache.set(key, findPackage(name, from))
+            return cache.get(key)
+        },
+    }
+}
+
+// Node's lookup for a bare import: node_modules/<name> in `from`, then in each
+// parent. Reads package.json directly, so a package whose "exports" hides it
+// still counts as installed.
+function findPackage(name, from) {
+    for (let dir = from; ; dir = path.dirname(dir)) {
+        const pkgDir = path.join(dir, "node_modules", name)
+        try {
+            const manifest = JSON.parse(readFileSync(path.join(pkgDir, "package.json"), "utf8"))
+            const realDir = realpathSync(pkgDir)
+            return {
+                dir: pkgDir,
+                realDir,
+                manifest,
+                linked: !realDir.split(path.sep).includes("node_modules"),
+            }
+        } catch (error) {
+            if (error.code !== "ENOENT" && error.code !== "ENOTDIR") throw error
+        }
+        if (path.dirname(dir) === dir) return null
     }
 }
 
@@ -104,4 +132,5 @@ export const CHECKS = [
     },
     ...HOOK_CHECKS,
     HOOKS_DEEP,
+    ...DEPENDENCY_CHECKS,
 ]

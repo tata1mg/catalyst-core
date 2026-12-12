@@ -32,6 +32,10 @@ export const LEDGER = {
     // tracedServerDataFetcher can't reject. (It used to appear, mislabeled, on
     // the document-throw cascade; #535 reports a render failure once.)
     "RUNTIME-WEB-002": "not-example-reproducible",
+    // ── PREFLIGHT ───────────────────────────────────────────────────────────
+    // PREFLIGHT-023 (Node outside catalyst-core's engines) needs a second Node
+    // binary; the doctor suite's F03 covers it by faking process.version.
+    "PREFLIGHT-023": "not-example-reproducible",
     // ── CCA ─────────────────────────────────────────────────────────────────
     // CCA-000 wraps a foreign upstream error (npm/tar/etc.); needs a genuinely
     // broken toolchain to fire — not reliably reproducible from a scenario.
