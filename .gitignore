@@ -138,13 +138,14 @@ src/native/iosnativeWebView/.build/checkouts/
 **/androidProject/**/webview_config.properties
 **/androidProject/**/cpp/*
 **/androidProject/**/build/*
-.claude/
 n8n*
 openai_response.json
 simple_response.json
 .vscode
 loadable-stats.json
-.claude
+# Local Claude Code state stays out; project skills are shared.
+.claude/*
+!.claude/skills/
 n8n*
 *.sh
 !scripts/test-catalyst-core.sh
