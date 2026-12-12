@@ -356,4 +356,67 @@ export const preflightScenarios = [
         },
         expect: { inOutput: ["PREFLIGHT-026", "/errors/PREFLIGHT/PREFLIGHT-026.md"], exitNonZero: true },
     },
+    {
+        code: "PREFLIGHT-027",
+        title: "NODE_SERVER_PORT is not a port number",
+        tier: "halt",
+        break: (appDir) => {
+            writeJson(path.join(appDir, "config", "config.json"), {
+                ...BASELINE_CONFIG,
+                NODE_SERVER_PORT: "abc",
+            })
+        },
+        run: { cmd: "catalyst", args: ["doctor"], kind: "cli-startup" },
+        restore: (appDir) => {
+            restoreBaselineConfig(appDir)
+        },
+        expect: { inOutput: ["PREFLIGHT-027", "/errors/PREFLIGHT/PREFLIGHT-027.md"], exitNonZero: true },
+    },
+    {
+        code: "PREFLIGHT-028",
+        title: "The environment sets API_URL to a different value than config.json",
+        tier: "warn",
+        break() {
+            this.savedApiUrl = process.env.API_URL
+            process.env.API_URL = "http://localhost:9999"
+        },
+        run: { cmd: "catalyst", args: ["doctor"], kind: "cli-startup" },
+        restore() {
+            if (this.savedApiUrl === undefined) delete process.env.API_URL
+            else process.env.API_URL = this.savedApiUrl
+        },
+        expect: { inOutput: ["PREFLIGHT-028", "/errors/PREFLIGHT/PREFLIGHT-028.md"] },
+    },
+    {
+        code: "PREFLIGHT-029",
+        title: "Assets point at localhost but the server listens on every interface",
+        tier: "warn",
+        break: (appDir) => {
+            writeJson(path.join(appDir, "config", "config.json"), {
+                ...BASELINE_CONFIG,
+                NODE_SERVER_HOSTNAME: "0.0.0.0",
+            })
+        },
+        run: { cmd: "catalyst", args: ["doctor"], kind: "cli-startup" },
+        restore: (appDir) => {
+            restoreBaselineConfig(appDir)
+        },
+        expect: { inOutput: ["PREFLIGHT-029", "/errors/PREFLIGHT/PREFLIGHT-029.md"] },
+    },
+    {
+        code: "PREFLIGHT-030",
+        title: "config.json misspells NODE_SERVER_PORT",
+        tier: "warn",
+        break: (appDir) => {
+            writeJson(path.join(appDir, "config", "config.json"), {
+                ...BASELINE_CONFIG,
+                NODE_SERVER_PROT: BASELINE_CONFIG.NODE_SERVER_PORT,
+            })
+        },
+        run: { cmd: "catalyst", args: ["doctor"], kind: "cli-startup" },
+        restore: (appDir) => {
+            restoreBaselineConfig(appDir)
+        },
+        expect: { inOutput: ["PREFLIGHT-030", "/errors/PREFLIGHT/PREFLIGHT-030.md"] },
+    },
 ]

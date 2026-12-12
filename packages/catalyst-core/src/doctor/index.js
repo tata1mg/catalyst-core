@@ -5,10 +5,11 @@ import { unknown } from "./finding.js"
  * Run every check against an app and collect what each found. Never prints
  * and never exits; a check that throws reports "unknown" and the rest still run.
  * @param {string} projectRoot - absolute path of the app
- * @param {{deep?: boolean}} [options] - deep also runs checks that execute the app's code
+ * @param {{deep?: boolean, env?: Record<string, string | undefined>}} [options] - deep also
+ *   runs checks that execute the app's code; env defaults to process.env
  */
-export async function runDoctor(projectRoot, { deep = false } = {}) {
-    const project = createProject(projectRoot)
+export async function runDoctor(projectRoot, { deep = false, env } = {}) {
+    const project = createProject(projectRoot, env)
     const findings = []
     const active = CHECKS.filter((check) => deep || check.tier !== "deep")
     const replaced = new Set(active.flatMap((check) => check.replaces ?? []))

@@ -27,6 +27,10 @@ export const ERROR_CODES = {
     PREFLIGHT_DEPENDENCY_VERSION: "PREFLIGHT-024",
     PREFLIGHT_REACT_DUPLICATE: "PREFLIGHT-025",
     PREFLIGHT_DEPENDENCY_MISSING: "PREFLIGHT-026",
+    PREFLIGHT_CONFIG_VALUE_INVALID: "PREFLIGHT-027",
+    PREFLIGHT_CONFIG_SHADOWS_ENV: "PREFLIGHT-028",
+    PREFLIGHT_CONFIG_ASSET_URL_LOCAL: "PREFLIGHT-029",
+    PREFLIGHT_CONFIG_KEY_MISSPELT: "PREFLIGHT-030",
 
     PROCESS_SERVER_INIT_FAILED: "PROCESS-001",
     PROCESS_USER_HOOK_FAILED: "PROCESS-002",
@@ -279,6 +283,37 @@ export const ERROR_DEFINITIONS = {
         defaultDetails:
             "package.json declares the package, but it cannot be found in node_modules from the package that imports it.",
         suggestedAction: "Run `npm install`, then run `catalyst doctor` again.",
+    },
+    [ERROR_CODES.PREFLIGHT_CONFIG_VALUE_INVALID]: {
+        category: "PREFLIGHT",
+        defaultMessage: "A config.json key holds a value of the wrong type",
+        defaultDetails:
+            'Catalyst copies config.json into process.env without checking types, so a wrong value fails later: a port or host the server cannot listen on, a build folder path.join() rejects, or a feature flag written as the string "true" that leaves the feature off.',
+        suggestedAction: "Give the key a value of the type the Configuration API reference lists for it.",
+    },
+    [ERROR_CODES.PREFLIGHT_CONFIG_SHADOWS_ENV]: {
+        category: "PREFLIGHT",
+        defaultMessage: "A config.json key replaces a value already set in the environment",
+        defaultDetails:
+            "When Catalyst starts, builds or serves, it copies every config.json key into process.env and overwrites what the shell or hosting platform already set there, so the environment's value never reaches the app (issue #296). Only KEY=value arguments after the command win over config.json.",
+        suggestedAction:
+            "Remove the key from config.json to use the environment's value, or pass KEY=value after the command to override config.json for one run.",
+    },
+    [ERROR_CODES.PREFLIGHT_CONFIG_ASSET_URL_LOCAL]: {
+        category: "PREFLIGHT",
+        defaultMessage:
+            "PUBLIC_STATIC_ASSET_URL points at this machine, but other machines can reach the server",
+        defaultDetails:
+            "Catalyst builds the page's script, style, image and font URLs from PUBLIC_STATIC_ASSET_URL. A browser on another machine reads localhost or 127.0.0.1 as itself, so if this config is deployed, its pages arrive without those assets (issues #299, #336).",
+        suggestedAction:
+            'Set PUBLIC_STATIC_ASSET_URL to "" so pages load assets from the host that served them, or to the public origin or CDN that serves them. Then run the build again: the build inlines the value.',
+    },
+    [ERROR_CODES.PREFLIGHT_CONFIG_KEY_MISSPELT]: {
+        category: "PREFLIGHT",
+        defaultMessage: "A config.json key looks like a misspelt Catalyst key",
+        defaultDetails:
+            "Catalyst reads each config.json key by its exact, case-sensitive name, so a misspelt key does nothing and Catalyst behaves as if the key it meant were not set: a CSP_NONCE_ENABLED of true leaves CSP nonces off.",
+        suggestedAction: "Rename the key to the Catalyst key it was meant to be.",
     },
 
     [ERROR_CODES.PROCESS_SERVER_INIT_FAILED]: {
