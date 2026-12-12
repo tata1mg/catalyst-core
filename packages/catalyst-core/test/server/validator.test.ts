@@ -1,3 +1,4 @@
+import { Component } from "react"
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest"
 import {
     validateConfigFile,
@@ -127,6 +128,31 @@ describe.each([
     })
     it(`${notFnCode} when not a function`, () => {
         expect(fn(123 as unknown as () => void)?.code).toBe(notFnCode)
+    })
+})
+
+describe("validateCustomDocument with a class", () => {
+    it("PREFLIGHT-021 for a React class component", () => {
+        class Document extends Component {
+            render() {
+                return null
+            }
+        }
+        expect(validateCustomDocument(Document)?.code).toBe(
+            ERROR_CODES.PREFLIGHT_CUSTOM_DOCUMENT_NOT_FUNCTION
+        )
+    })
+    it("PREFLIGHT-021 for a plain class", () => {
+        class Document {}
+        expect(validateCustomDocument(Document)?.code).toBe(
+            ERROR_CODES.PREFLIGHT_CUSTOM_DOCUMENT_NOT_FUNCTION
+        )
+    })
+    it("returns null for a function component", () => {
+        function Document() {
+            return null
+        }
+        expect(validateCustomDocument(Document)).toBeNull()
     })
 })
 
