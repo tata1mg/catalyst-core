@@ -610,6 +610,7 @@ async function _handler(req: any, res: any) {
                 const chunkExtractor = collectAssets(req, allMatches)
 
                 if (err) {
+                    if (!err.status_code || err.status_code >= 500) logSSRError("FETCHER", err, req)
                     safeCall(onFetcherError, { req, res, store, error: err })
 
                     if (res.headersSent) return
