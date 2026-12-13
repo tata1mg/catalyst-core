@@ -1,0 +1,21 @@
+packages/catalyst-core/src/native/androidSetup.js
+  s_1d7a3a545e352d::t_36277c87dbf8b4 118-120
+packages/catalyst-core/src/scripts/build.js
+  s_1d7a3a545e352d::t_8cbc36a794f2ce 114-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "490de550ffa643a83faeca7c2752cf0a6e9384bf",
+  "prompts": {},
+  "sessions": {
+    "s_1d7a3a545e352d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1186c001-203b-470b-94fd-078c29842c90",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
