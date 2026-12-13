@@ -6,9 +6,9 @@ import { pathToFileURL } from "node:url"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 // node-loader.mjs lets Node run app code that Vite never sees (the production
-// server bundle, catalyst-core's own .jsx files). It transforms with esbuild on
-// both toolchains. These cases pin the same behaviour for both: which files
-// count as CommonJS, the __dirname shim, and classic-runtime JSX.
+// server bundle, catalyst-core's own .jsx files). It transforms with esbuild,
+// which catalyst-core depends on itself. These cases pin which files count as
+// CommonJS, the __dirname shim, and classic-runtime JSX.
 
 let dir: string
 let load: (url: string, context: object, next: unknown) => Promise<{ source: unknown }>
@@ -34,34 +34,10 @@ async function loadFile(relativePath: string, source: string) {
 // Both transforms keep the shim's own module object (esbuild rewrites its export line).
 const CJS_SHIM = "var module = { exports: {} }"
 
-describe.each([
-    ["esbuild (default)", {}],
-    ["--vite8", { CATALYST_VITE: "8" }],
-])("node-loader with %s", (_label, env: Record<string, string>) => {
+describe("node-loader", () => {
     beforeEach(async () => {
         vi.resetModules()
-        // Hermetic: a CATALYST_VITE exported in the developer's shell is not part of the run.
-        vi.stubEnv("CATALYST_VITE", undefined)
-        for (const [key, value] of Object.entries(env)) vi.stubEnv(key, value)
         ;({ load } = await import("../../src/vite/node-loader.mjs"))
-    })
-
-    afterEach(() => {
-        vi.unstubAllEnvs()
-    })
-
-    describe("toolchain env", () => {
-        // A default run's children get no CATALYST_VITE; a blank one reads the same.
-        it.each([
-            ["no CATALYST_VITE", undefined],
-            ["a blank CATALYST_VITE", ""],
-        ])("transforms normally with %s", async (_label, value) => {
-            if (env.CATALYST_VITE === "8") return
-            vi.resetModules()
-            vi.stubEnv("CATALYST_VITE", value)
-            ;({ load } = await import("../../src/vite/node-loader.mjs"))
-            expect(await loadFile("blank.js", "export default <div />\n")).toContain("React.createElement")
-        })
     })
 
     describe("CommonJS detection", () => {

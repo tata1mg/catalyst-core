@@ -9,7 +9,7 @@ const { ANSI } = require("./theme.js")
  * still here is a real signal (circular dependency, oversized chunk) that was
  * previously captured and discarded.
  */
-// Rolldown (opt-in Vite 8) prints warnings as "[CODE] message". PLUGIN_TIMINGS is a
+// Rolldown (Vite 8) prints warnings as "[CODE] message". PLUGIN_TIMINGS is a
 // report on how long plugins took, not a warning about the bundle.
 const ROLLDOWN_WARNING = /^\[([A-Z][A-Z0-9_]*)\]\s/
 

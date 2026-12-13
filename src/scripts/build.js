@@ -8,11 +8,7 @@ import { gzipSync } from "zlib"
 import { createRequire } from "module"
 import { getDocUrl, ERROR_CODES } from "../errors/index.js"
 import { runStaticPreflightOrExit, writeBuildInfo } from "./preflight.js"
-import {
-    viteBinPath as toolchainViteBinPath,
-    resolveViteToolchainOrExit,
-    TOOLCHAIN_ENV_KEYS,
-} from "../vite/toolchain.js"
+import { resolveViteToolchainOrExit, viteBinPath } from "../vite/toolchain.js"
 
 // Fail fast on a misconfigured app (missing/invalid config.json, package.json,
 // or moduleAliases) with a coded, doc-linked error — must run before the raw
@@ -39,12 +35,6 @@ const loaderPath = path.resolve(__dirname, "../../dist/vite/node-loader.mjs")
 // module load, before any output at all. Note the "utf-8" was being passed as
 // JSON.parse's reviver argument, not as the read encoding.
 const configJSON = loadAppConfig(process.env.PWD || process.cwd())
-
-// Resolve vite's actual JS entry point rather than spawning the "vite" command name,
-// which on Windows only resolves via the npm-installed .cmd shim (i.e. requires a shell).
-// Invoking process.execPath + this path directly works cross-platform with no shell.
-const require = createRequire(import.meta.url)
-const viteBinPath = path.join(path.dirname(require.resolve("vite/package.json")), "bin", "vite.js")
 
 /**
  * A child's exit code, or 1 when there is not a usable one.
@@ -183,7 +173,7 @@ function reportBundleFailures(failures, cwd, mode = "default", bundler = "rollup
                 file: cause.file ? path.resolve(cwd, cause.file.replace(/^(\.\.\/)+/, "")) : undefined,
                 line: cause.line,
                 // esbuild reports columns 0-based; the frame's caret is 1-based.
-                // Rolldown (opt-in Vite 8) code frames are already 1-based.
+                // Rolldown (Vite 8) code frames are already 1-based.
                 column: cause.column != null ? cause.column + (bundler === "rolldown" ? 0 : 1) : undefined,
                 hint: hintFor(cause.message)?.hint,
                 docs,
@@ -271,8 +261,8 @@ async function build() {
     const argumentsObject = arrayToObject(commandLineArguments)
     const outputMode = resolveOutputMode(process.argv)
     const dirname = path.resolve(__dirname, "../../")
-    // Vite 6 unless --vite8 opts this build into Vite 8.
-    const vite = resolveViteToolchainOrExit(process.argv)
+    // The app must declare a supported Vite; checked before the previous build is cleaned.
+    const vite = resolveViteToolchainOrExit()
     const bundler = vite.major === 8 ? "rolldown" : "rollup"
 
     // Read package.json
@@ -301,50 +291,21 @@ async function build() {
         NODE_OPTIONS: `--import ${loaderImportArg(loaderPath)}`,
         CATALYST_OUTPUT_MODE: outputMode,
         ...argumentsObject,
-        ...vite.env,
         filterKeys: JSON.stringify([
             "src_path",
             "NODE_ENV",
             "VITE_BUILD_MODE",
             "APPLICATION",
             ...Object.keys(argumentsObject),
-            ...TOOLCHAIN_ENV_KEYS,
         ]),
     }
 
-    // A KEY=value argument replaces the environment's value, NODE_OPTIONS
-    // included, and with it the loader registration above. Without the loader a
-    // Vite 8 run hands its plugins catalyst-core's Vite 6, so under --vite8 the
-    // options they gave are kept, after the registration: an --import preload of
-    // theirs then runs through the loader too. The value is read from the
-    // argument as typed, because arrayToObject stops at a second "=" and the
-    // usual value, --max-old-space-size=4096, has one.
-    const nodeOptionsArgument = commandLineArguments.findLast((argument) =>
-        argument.startsWith("NODE_OPTIONS=")
-    )
-    if (vite.major === 8 && nodeOptionsArgument !== undefined) {
-        baseEnv.NODE_OPTIONS =
-            `--import ${loaderImportArg(loaderPath)} ${nodeOptionsArgument.slice("NODE_OPTIONS=".length)}`.trimEnd()
-    }
-
-    const viteBin = vite.major === 8 ? toolchainViteBinPath(vite.env) : viteBinPath
-    // Vite 8 imports the config files natively (see viteConfigLoaderOptions in toolchain.js).
-    const configLoaderArgs = vite.major === 8 ? ["--configLoader", "native"] : []
-    const serverBuildArgs = [
-        viteBin,
-        "build",
-        "--config",
-        "./dist/vite/vite.config.server.js",
-        "--ssr",
-        ...configLoaderArgs,
-    ]
-    const clientBuildArgs = [
-        viteBin,
-        "build",
-        "--config",
-        "./dist/vite/vite.config.client.js",
-        ...configLoaderArgs,
-    ]
+    // The vite JS entry point, rather than the "vite" command name, which on Windows only
+    // resolves via the npm-installed .cmd shim (i.e. requires a shell). Invoking
+    // process.execPath + this path directly works cross-platform with no shell.
+    const viteBin = viteBinPath()
+    const serverBuildArgs = [viteBin, "build", "--config", "./dist/vite/vite.config.server.js", "--ssr"]
+    const clientBuildArgs = [viteBin, "build", "--config", "./dist/vite/vite.config.client.js"]
     const spawnBase = { cwd: dirname }
 
     // A live row while the bundles build: a large app takes tens of seconds

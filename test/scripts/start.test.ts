@@ -9,10 +9,21 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest"
 // the test can check how the dev server is started.
 vi.mock("../../src/scripts/preflight.js", () => ({ runStaticPreflightOrExit: () => {} }))
 
+// What the app's Vite is, and what happens when it is not usable, is the toolchain
+// module's business (test/vite/toolchain.test.ts). Here only the order matters.
+const events = vi.hoisted(() => [] as string[])
+vi.mock("../../src/vite/toolchain.js", () => ({
+    resolveViteToolchainOrExit: () => {
+        events.push("vite check")
+        return { major: 6, version: "6.4.5" }
+    },
+}))
+
 const spawned: { args: string[]; options: { env: Record<string, string> } }[] = []
 vi.mock("child_process", async (importOriginal) => {
     const actual = await importOriginal<typeof import("child_process")>()
     const spawn = (_cmd: string, args: string[], options: (typeof spawned)[number]["options"]) => {
+        events.push("spawn")
         spawned.push({ args, options })
         return Object.assign(new EventEmitter(), {
             stdout: new PassThrough(),
@@ -46,7 +57,10 @@ beforeEach(() => {
     writeFileSync(path.join(appDir, "config", "config.json"), JSON.stringify({}))
     writeFileSync(path.join(appDir, "package.json"), JSON.stringify({ name: "fixture-app" }))
     process.env.PWD = appDir
+    // A CATALYST_VITE in the caller's shell must not reach the assertions below.
+    vi.stubEnv("CATALYST_VITE", undefined)
     spawned.length = 0
+    events.length = 0
 })
 
 afterEach(() => {
@@ -66,30 +80,23 @@ it("registers the module loader before preServerInit imports server/index.js", a
     expect(preInit).toBeGreaterThan(loader)
 })
 
-it("starts the dev server on Vite 6 by default and keeps config.json from changing that", async () => {
+// A fresh install without a declared vite, or an unsupported one, must stop the
+// command before it starts anything.
+it("checks the app's Vite once, before it starts the dev server", async () => {
+    await startWith([])
+
+    expect(events).toEqual(["vite check", "spawn"])
+})
+
+it("hands the dev server the environment it had before Vite 8 support", async () => {
     const { options } = await startWith([])
 
-    expect(options.env.CATALYST_VITE).toBeUndefined()
-    expect(JSON.parse(options.env.filterKeys)).toContain("CATALYST_VITE")
-})
-
-it("starts the dev server on Vite 8 only under --vite8", async () => {
-    const { options } = await startWith(["--vite8"])
-
-    expect(options.env.CATALYST_VITE).toBe("8")
-    expect(JSON.parse(options.env.filterKeys)).toContain("CATALYST_VITE")
-})
-
-it("starts the dev server on Vite 6 when only a CATALYST_VITE the shell exported asks for Vite 8", async () => {
-    vi.stubEnv("CATALYST_VITE", "8")
-
-    const { options } = await startWith([])
-
-    expect(options.env.CATALYST_VITE).toBeUndefined()
-})
-
-it("starts the dev server on Vite 6 when only a CATALYST_VITE=8 argument asks for Vite 8", async () => {
-    const { options } = await startWith(["CATALYST_VITE=8"])
-
-    expect(options.env.CATALYST_VITE).toBeUndefined()
+    // The server and its Vite configs read the major from the Vite they resolve: nothing is passed down.
+    expect(options.env).not.toHaveProperty("CATALYST_VITE")
+    expect(JSON.parse(options.env.filterKeys)).toEqual([
+        "CATALYST_WRAPPED",
+        "src_path",
+        "NODE_ENV",
+        "APPLICATION",
+    ])
 })

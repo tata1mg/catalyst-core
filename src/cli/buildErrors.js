@@ -55,7 +55,7 @@ const VITE_ERROR_PATTERNS = [
     // Bare "error during build:" is a header, not a message -- see NOISE.
 ]
 
-// Rolldown (opt-in Vite 8, `bundler: "rolldown"`) diagnostics: "[CODE] message", with the location on a
+// Rolldown (Vite 8, `bundler: "rolldown"`) diagnostics: "[CODE] message", with the location on a
 // later code-frame line:
 //
 //     [PARSE_ERROR] Unexpected token
@@ -76,7 +76,7 @@ const MAX_ERRORS = 5
  * @param {string} output - everything the build printed
  * @param {object} [options]
  * @param {"native"|"vite"} [options.toolchain]
- * @param {"rollup"|"rolldown"} [options.bundler] - "rolldown" for an opt-in Vite 8 build
+ * @param {"rollup"|"rolldown"} [options.bundler] - "rolldown" for a Vite 8 build
  * @returns {Array<{file?: string, line?: number, column?: number, message: string}>}
  */
 function extractBuildErrors(output, { toolchain = "native", bundler = "rollup" } = {}) {
@@ -93,6 +93,17 @@ function extractBuildErrors(output, { toolchain = "native", bundler = "rollup" }
     const viteFailed = block !== null
     // The Rolldown diagnostic still waiting for its code frame.
     let awaitingFrame = null
+    // A Rolldown diagnostic names the problem first and its file on a later frame
+    // line, so it is compared with the ones already found only once that line is
+    // read (or the next diagnostic starts). The same message in two files stays two errors.
+    const settleDiagnostic = () => {
+        if (!awaitingFrame) return
+        const { error } = awaitingFrame
+        awaitingFrame = null
+        const key = `${error.file || ""}:${error.line || ""}:${error.column || ""}:${error.message}`
+        if (seen.has(key)) found.splice(found.indexOf(error), 1)
+        else seen.add(key)
+    }
 
     for (const raw of block || String(output).split("\n")) {
         const line = raw.replace(ANSI, "").trimEnd()
@@ -111,26 +122,23 @@ function extractBuildErrors(output, { toolchain = "native", bundler = "rollup" }
                         awaitingFrame.error.line = Number(frame.groups.line)
                         awaitingFrame.error.column = Number(frame.groups.column)
                     }
-                    awaitingFrame = null
+                    settleDiagnostic()
                 }
                 continue
             }
             const diagnostic = viteFailed && ROLLDOWN_DIAGNOSTIC.exec(line.trim())
             if (diagnostic) {
                 const { code, message } = diagnostic.groups
-                awaitingFrame = null
-                if (!seen.has(message)) {
-                    if (found.length >= MAX_ERRORS) break
-                    seen.add(message)
-                    const error = {
-                        file: undefined,
-                        line: undefined,
-                        column: undefined,
-                        message: message.trim(),
-                    }
-                    found.push(error)
-                    awaitingFrame = { code, error }
+                settleDiagnostic()
+                if (found.length >= MAX_ERRORS) break
+                const error = {
+                    file: undefined,
+                    line: undefined,
+                    column: undefined,
+                    message: message.trim(),
                 }
+                found.push(error)
+                awaitingFrame = { code, error }
                 continue
             }
         }
@@ -158,6 +166,7 @@ function extractBuildErrors(output, { toolchain = "native", bundler = "rollup" }
 
         if (found.length >= MAX_ERRORS) break
     }
+    settleDiagnostic()
 
     if (found.length === 0) {
         const wrong = toolchain === "vite" ? viteErrorDuringBuild(block) : gradleWhatWentWrong(output)

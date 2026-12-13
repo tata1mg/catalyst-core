@@ -2,56 +2,95 @@ import fs from "node:fs"
 import { createRequire } from "node:module"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
-import { findVite8Toolchain, VITE8_ALIASES } from "../../src/vite/toolchain.js"
+import { SUPPORTED_REACT_PLUGIN_RANGE, SUPPORTED_VITE_RANGE } from "../../src/vite/toolchain.js"
 
-// What the Vite 8 opt-in must leave alone in catalyst-core's own package.json,
-// so an app that never passes --vite8 installs and runs exactly what it did
-// before. The baseline values are what catalyst-core published before the
-// opt-in existed (origin/main when it was added).
+// Required, not imported: the repository root installs semver without its types.
+const semver = createRequire(import.meta.url)("semver")
+
+// catalyst-core takes its Vite from the app, so the one thing this package.json
+// must get right is what it asks the app for, and that nothing it depends on
+// rules out either Vite it supports.
 
 const catalystRoot = path.resolve(__dirname, "../..")
 const readManifest = (folder: string) =>
     JSON.parse(fs.readFileSync(path.join(folder, "package.json"), "utf8"))
 const pkg = readManifest(catalystRoot)
 
-// What an alias name resolves to from catalyst-core's folder, as a real folder.
-// With npm the alias is a plain folder; with pnpm it is a symlink, whose real
-// folder is named after the package (vite), so the folder's name says nothing.
-const fromCatalyst = createRequire(path.join(catalystRoot, "noop.js"))
-const packageFolderOf = (file: string) => {
-    let dir = path.dirname(fs.realpathSync(file))
-    while (!fs.existsSync(path.join(dir, "package.json"))) dir = path.dirname(dir)
-    return dir
+/** package.json of an installed package, found the way Node finds it: in the node_modules folders above catalyst-core. */
+const installedManifest = (name: string) => {
+    for (let directory = catalystRoot; ; directory = path.dirname(directory)) {
+        const file = path.join(directory, "node_modules", name, "package.json")
+        if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, "utf8"))
+        if (path.dirname(directory) === directory) throw new Error(`${name} is not installed`)
+    }
 }
 
 describe("catalyst-core's package.json", () => {
-    it("keeps Vite 6 and the React plugin for it as the dependencies every app gets", () => {
-        expect(pkg.dependencies.vite).toMatch(/^\^6\./)
-        expect(pkg.dependencies["@vitejs/plugin-react"]).toMatch(/^\^4\./)
+    it("takes Vite from the app: a required peer on Vite 6 or Vite 8, not a dependency", () => {
+        expect(SUPPORTED_VITE_RANGE).toBe("^6.4.5 || ^8.4.2")
+        expect(pkg.peerDependencies.vite).toBe(SUPPORTED_VITE_RANGE)
+        expect(pkg.dependencies).not.toHaveProperty("vite")
+        expect(pkg.optionalDependencies).toBeUndefined()
+        // Required peer for build and start; the production server does not load it.
+        expect(pkg.peerDependenciesMeta ?? {}).not.toHaveProperty("vite")
     })
 
-    it("adds Vite 8 only as optional aliases, so an install that cannot fetch them still works", () => {
-        expect(pkg.optionalDependencies).toEqual({
-            "catalyst-vite8": expect.stringMatching(/^npm:vite@\^8\./),
-            "catalyst-vite8-plugin-react": expect.stringMatching(/^npm:@vitejs\/plugin-react@\^5\./),
-        })
-        // The names the code looks up are the names the install declares.
-        expect(Object.keys(pkg.optionalDependencies).sort()).toEqual(Object.values(VITE8_ALIASES).sort())
-        // Never as the real names: those would replace what the app has.
-        for (const name of Object.keys(VITE8_ALIASES)) {
-            expect(pkg.optionalDependencies).not.toHaveProperty(name)
-            expect(pkg.dependencies).not.toHaveProperty(`catalyst-${name}`)
+    it("has a Vite of its own to run its tests against", () => {
+        expect(pkg.devDependencies.vite).toMatch(/^\^(6|8)\./)
+    })
+
+    // src/vite/node-loader.mjs imports esbuild. Vite 6 depended on it; Vite 8 only lists it as an
+    // optional peer, so with Vite 8 and no esbuild of its own, every build and server start would fail.
+    it("depends on esbuild itself, since only Vite 6 brings one", () => {
+        expect(pkg.dependencies.esbuild).toBe("^0.28.2")
+    })
+
+    it("installs no second Vite and no alias of one", () => {
+        const text = JSON.stringify(pkg)
+        expect(text).not.toContain("catalyst-vite8")
+        expect(text).not.toContain("npm:vite@")
+        expect(text).not.toContain("npm:@vitejs")
+    })
+
+    // @vitejs/plugin-react has one major per Vite: 4.x peers Vite up to 7, 6.x peers Vite 8 only. So the
+    // app declares it next to vite, ^4.4.1 for Vite 6 or ^6.3.1 for Vite 8, and catalyst-core imports it.
+    it("takes @vitejs/plugin-react from the app too: a required peer on ^4.4.1 for Vite 6 or ^6.3.1 for Vite 8", () => {
+        expect(SUPPORTED_REACT_PLUGIN_RANGE).toBe("^4.4.1 || ^6.3.1")
+        expect(pkg.peerDependencies["@vitejs/plugin-react"]).toBe(SUPPORTED_REACT_PLUGIN_RANGE)
+        expect(pkg.dependencies).not.toHaveProperty("@vitejs/plugin-react")
+        expect(pkg.peerDependenciesMeta ?? {}).not.toHaveProperty("@vitejs/plugin-react")
+    })
+
+    it("has a React plugin of its own to run its tests against, the one that goes with its Vite", () => {
+        expect(pkg.devDependencies["@vitejs/plugin-react"]).toBe("^4.4.1")
+        const plugin = installedManifest("@vitejs/plugin-react")
+        expect(semver.satisfies(plugin.version, "^4.4.1")).toBe(true)
+        expect(semver.satisfies(installedManifest("vite").version, plugin.peerDependencies.vite)).toBe(true)
+    })
+
+    // A dependency whose peer range stopped at Vite 6 or Vite 7 would make npm nest a second Vite
+    // for it, or refuse the install, and that would only show up in an app on the other major.
+    it("depends on nothing whose own vite peer rules out Vite 6 or Vite 8", () => {
+        const checked: string[] = []
+        for (const name of Object.keys(pkg.dependencies)) {
+            const range = installedManifest(name).peerDependencies?.vite
+            if (!range) continue
+            checked.push(name)
+            for (const supported of ["6.4.5", "8.4.2"]) {
+                expect(semver.satisfies(supported, range), `${name} peers vite ${range}`).toBe(true)
+            }
         }
+        expect(checked).toEqual(expect.arrayContaining(["vite-plugin-svgr"]))
     })
 
-    it("adds no peer dependency, so an app has nothing new to install or satisfy", () => {
-        expect(pkg.peerDependencies).toEqual({ "@types/react": "^19.0.0", "react-router": "^7.18.2" })
+    it("lists only these peer dependencies, and only the React types are optional", () => {
+        expect(Object.keys(pkg.peerDependencies).sort()).toEqual([
+            "@types/react",
+            "@vitejs/plugin-react",
+            "react-router",
+            "vite",
+        ])
         expect(pkg.peerDependenciesMeta).toEqual({ "@types/react": { optional: true } })
-    })
-
-    it("is still the one package: no second catalyst-core package next to it", () => {
-        expect(fs.existsSync(path.join(catalystRoot, "..", "catalyst-core-vite8"))).toBe(false)
-        expect(JSON.stringify(pkg)).not.toContain("catalyst-core-vite8")
     })
 
     it("keeps the entry points and engines apps rely on", () => {
@@ -60,7 +99,7 @@ describe("catalyst-core's package.json", () => {
         expect(pkg.type).toBe("module")
         expect(pkg.main).toBe("./dist/index.jsx")
         // Every entry point of the published package, target included: a changed
-        // or missing target breaks an import in an app that never asked for Vite 8.
+        // or missing target breaks an import in an app that uses it.
         expect(pkg.exports).toMatchObject({
             ".": { types: "./dist/index.d.ts", default: "./dist/index.jsx" },
             "./package.json": "./package.json",
@@ -83,28 +122,5 @@ describe("catalyst-core's package.json", () => {
             "./sentry": "./dist/sentry.cjs",
             "./otel": "./dist/otel.js",
         })
-    })
-})
-
-describe("the installed Vite 8 toolchain", () => {
-    const toolchain = findVite8Toolchain()!
-
-    it("is Vite 8, under the alias name, whose own Node range fits catalyst-core's", () => {
-        const vite = readManifest(toolchain.vite)
-        expect(packageFolderOf(fromCatalyst.resolve(`${VITE8_ALIASES.vite}/package.json`))).toBe(
-            toolchain.vite
-        )
-        expect(vite.version).toMatch(/^8\./)
-        // The oldest Node catalyst-core supports must be one Vite 8 supports.
-        expect(vite.engines.node).toContain(">=22.12")
-    })
-
-    it("has a React plugin whose peer range takes Vite 8, so it runs on the Vite it is paired with", () => {
-        const plugin = readManifest(toolchain.pluginReact)
-        // The plugin does not export its package.json, so find it through its entry.
-        expect(packageFolderOf(fromCatalyst.resolve(VITE8_ALIASES["@vitejs/plugin-react"]))).toBe(
-            toolchain.pluginReact
-        )
-        expect(plugin.peerDependencies.vite).toMatch(/\^8/)
     })
 })
