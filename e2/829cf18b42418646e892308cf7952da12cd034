@@ -1,0 +1,92 @@
+docs/content/16-CLI.md
+  h_0113b381db1609 44,46,50-52,57,59-66,68,70-77
+docs/package-lock.json
+  h_0113b381db1609 19,29-30
+docs/package.json
+  h_0113b381db1609 34,45-46
+examples/catalyst-core-test/package.json
+  h_0113b381db1609 26,31-32
+examples/error-catalog/package.json
+  h_0113b381db1609 35,38-39
+examples/test-video-hook-poc/package.json
+  h_0113b381db1609 39,45-46
+examples/useai/package.json
+  h_0113b381db1609 45,51-52
+examples/webmcp-poc/package.json
+  h_0113b381db1609 42,48-49
+examples/webmcpcooldemo/package.json
+  h_0113b381db1609 36,39-40
+package-lock.json
+  h_0113b381db1609 1487,1503,3157,3224-3226,3229,3831-3833,3847-3849,3863-3865,3879-3881,3895-3897,3911-3913,3927-3929,3943-3945,3959-3961,3975-3977,3991-3993,4007-4009,4023-4025,4039-4041,4048,4055-4057,4071-4073,4121,4135,4149,4163,4177,4191,4205,4219,4233,4247,4261,4275,4289,4303,4317,4331,4345,4359,4373,4387,4401,4415,4429,4443,4457,4837,4851,4861,4872,4961,4978,4995,5012,5029,5046,5063,5080,5097,5114,5131,5148,5165,5182,5199,5216,5233,5250,5267,5284,6005-6008,6011-6014,6016-6019,6021,6024-6027,6029-6032,6034-6037,6040-6043,6046,6049-6052,6055,6057-6058,6061-6088,10884-10886,10905,11449-11451,11454,11464-11479,11483-11485,11492,12849-12851,12855-12857,12870-12871,12875,13492,13525,13540,13548-13550,13565,13582,13599,13616,13633,13650,13667,13684,13701,13718,13735,13752,13769,13786,13803,13820,13837,13854,13871,13888,13905,13922,13939,13956,13973,13990,14000-14011,14013-14019,14022,14024-14035,14042,14113-14154
+packages/catalyst-core/changelog.md
+  h_0113b381db1609 7-13
+packages/catalyst-core/package.json
+  h_0113b381db1609 78,95-97,119,134
+packages/catalyst-core/src/cli/buildErrors.js
+  h_0113b381db1609 58,79,96-106,125,132-138,140-141,169
+packages/catalyst-core/src/cli/buildWarnings.js
+  h_0113b381db1609 12
+packages/catalyst-core/src/native/setupServer.js
+  h_0113b381db1609 192
+packages/catalyst-core/src/scripts/build.js
+  h_0113b381db1609 11,176,264-265,303-308
+packages/catalyst-core/src/scripts/loadEnvironmentVariables.js
+  h_0113b381db1609 29-30
+packages/catalyst-core/src/scripts/scriptUtils.js
+  h_0113b381db1609 72
+packages/catalyst-core/src/scripts/start.js
+  h_0113b381db1609 4,35-37
+packages/catalyst-core/src/server/expressServer.ts
+  h_0113b381db1609 11,313-314,421-423
+packages/catalyst-core/src/vite/node-loader.mjs
+  h_0113b381db1609 5,442,444-449,452,461-466,473,479,484-489
+packages/catalyst-core/src/vite/toolchain.js
+  h_0113b381db1609 3,7-12,14-16,18-25,28-42,44,48-55,58-62,66-70,72-73,75-83,85-86,90-91,93-105,109-115,117-126,129-131,133-134,136-143,145-153,157-161,163-164,166-173,175-178,180-189,193-197,199-200,202,204-205,207-216,219-224,227-245,249-251,255-258,260-261
+packages/catalyst-core/src/vite/vite.config.client.js
+  h_0113b381db1609 12,60,186
+packages/catalyst-core/src/vite/vite.config.js
+  h_0113b381db1609 89,430,446-447
+packages/catalyst-core/test/cli/buildErrors.test.ts
+  h_0113b381db1609 217,250-276,316
+packages/catalyst-core/test/cli/buildWarnings.test.cjs
+  h_0113b381db1609 59,76
+packages/catalyst-core/test/cli/nativeFlags.test.ts
+  h_0113b381db1609 30,39
+packages/catalyst-core/test/scripts/build.test.ts
+  h_0113b381db1609 2,22-32,76,79-80,121-122,140-141,146,191,193,200-201,204,210,224-228,232-233,238-244,247-248,251-255,257-270,272,274-280,282-284,286,288,290-291,293-294,296
+packages/catalyst-core/test/scripts/start.test.ts
+  h_0113b381db1609 12-21,26,60-61,63,83-86,88,91,94-101
+packages/catalyst-core/test/vite/nodeLoader.test.ts
+  h_0113b381db1609 9-11,37
+packages/catalyst-core/test/vite/toolchain.test.ts
+  h_0113b381db1609 2,7-11,14,19-20,22-25,27-30,32-112,114-116,118,120-122,125-131,134-135,139-146,149-153,155,158-163,166-167,169-172,174-176,179-182,185-188,190,192-215,217-219,221-230,234-242,244-255,257-263,267-273,275-300,304-317,321-339,341-345,347,349-350,352-356,359-360,362-376,379-387,390-436,438-484,487-494,497-507,509-557,561-564,566,568,570-583,587-594,598
+packages/catalyst-core/test/vite/toolchainPackage.test.ts
+  h_0113b381db1609 5,7-12,19-25,29-35,38-39,42-68,71-93,102
+packages/catalyst-core/test/vite/viteResolution.test.ts
+  h_0113b381db1609 1,5,9-17,19,21,28,32-50,52,62,64,67-70,73,77,81,83,85-89,91-93,98,101-105,111,114-119,121-122,124-134,136-143
+packages/create-catalyst-app/templates/none-js/package.json
+  h_0113b381db1609 36,39-40
+packages/create-catalyst-app/templates/none-ts/package.json
+  h_0113b381db1609 37,43-44
+packages/create-catalyst-app/templates/redux-js/package.json
+  h_0113b381db1609 40,43-44
+packages/create-catalyst-app/templates/redux-ts/package.json
+  h_0113b381db1609 41,47-48
+packages/create-catalyst-app/templates/rtk-js/package.json
+  h_0113b381db1609 40,43-44
+packages/create-catalyst-app/templates/rtk-ts/package.json
+  h_0113b381db1609 41,47-48
+scripts/test-catalyst-core.sh
+  h_0113b381db1609 31-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e2829cf18b42418646e892308cf7952da12cd034",
+  "prompts": {},
+  "humans": {
+    "h_0113b381db1609": {
+      "author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}
