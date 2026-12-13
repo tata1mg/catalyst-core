@@ -56,7 +56,7 @@ test("reports each distinct warning once", () => {
     assert.equal(bundleWarnings(output, "client").length, 2)
 })
 
-test("keeps Rolldown warnings and skips its plugin timing report (opt-in Vite 8)", () => {
+test("keeps Rolldown warnings and skips its plugin timing report (Vite 8)", () => {
     // Shapes from a real Vite 8.3.8 client build (code frames trimmed).
     const output = [
         "[EVAL] Use of direct `eval` function is strongly discouraged as it poses security risks and may cause issues with minification.",
@@ -73,7 +73,7 @@ test("keeps Rolldown warnings and skips its plugin timing report (opt-in Vite 8)
     ])
 })
 
-test("ignores Rolldown-shaped lines on the default Vite 6 toolchain", () => {
+test("ignores Rolldown-shaped lines on Vite 6", () => {
     const output = "[EVAL] Use of direct `eval` function is strongly discouraged.\n(!) Circular dependency"
     assert.deepEqual(bundleWarnings(output, "client"), ["client Circular dependency"])
 })

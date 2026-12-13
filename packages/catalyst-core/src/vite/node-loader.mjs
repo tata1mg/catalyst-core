@@ -2,36 +2,9 @@ import { fileURLToPath, pathToFileURL } from "url"
 import { dirname, resolve as resolvePath, join, extname } from "path"
 import { readFileSync, existsSync, statSync } from "fs"
 import { createRequire } from "module"
+// esbuild is a dependency of catalyst-core itself: Vite 6 brings one, Vite 8 does not.
 import { transformSync } from "esbuild"
 import { getModuleAliases } from "./moduleAliases.js"
-import { installCjsViteRedirect, viteAliasRequest } from "./toolchain.js"
-
-// The loader transforms with esbuild on both toolchains. esbuild is always
-// installed (catalyst-core's own vite@6 dependency brings it), and Oxc's
-// parse gave no scope information: `const module = {}` read as CommonJS and
-// the shim then redeclared `module`, and very deep expressions crashed the
-// process (#654, #665).
-
-// In a Vite 8 process (the CLI sets CATALYST_VITE=8) every import of `vite` or
-// `@vitejs/plugin-react` goes to the aliases catalyst-core installs for Vite 8
-// -- including the ones inside shared plugins such as vite-plugin-svgr, which
-// runs `import("vite")` from its own folder -- so one Vite copy runs per
-// process. The aliases are catalyst-core's own dependencies, so they resolve
-// from this file. `require` does not pass through resolve(): the same redirect
-// for it is installed by installCjsViteRedirect (toolchain.js), in the process
-// by the registration module (loaderImportArg) and on this thread by
-// initialize().
-const vite8Active = process.env.CATALYST_VITE === "8"
-
-/**
- * Runs once on the loader's own thread, when it is registered. That thread
- * loads each CommonJS package once to read its named exports (see
- * generateCjsWrapper), so a plugin's `require("vite")` runs here too and must
- * get the same Vite as in the process.
- */
-export function initialize() {
-    installCjsViteRedirect()
-}
 
 // Cache for loaded aliases
 let aliasCache = null
@@ -173,10 +146,6 @@ function resolveBareSpecifier(specifier, parentURL) {
  * Node.js loader hook for resolving modules
  */
 export async function resolve(specifier, context, defaultResolve) {
-    const alias = vite8Active ? viteAliasRequest(specifier) : null
-    if (alias) {
-        return defaultResolve(alias, { ...context, parentURL: import.meta.url })
-    }
     try {
         // 1. Try alias resolution first
         const aliasResolved = resolveAlias(specifier, context.parentURL)
@@ -344,16 +313,6 @@ function isCjsSource(source, filePath) {
     }
 }
 
-// JSX (classic React.createElement calls) to ESM Node can run.
-function toNodeEsm(code, filePath) {
-    return transformSync(code, {
-        loader: "jsx",
-        format: "esm",
-        sourcefile: filePath,
-        target: "node20",
-    })
-}
-
 // The shim names a file declares itself at its top level, by any kind of
 // declaration: var/let/const (also later in a list or destructured), function,
 // class or import. esbuild reports each one as a clash with a trial `let`. A
@@ -480,12 +439,17 @@ export async function load(url, context, defaultLoad) {
                 `export default module.exports;`,
             ].join("\n")
 
-            // Transform in case the CJS file also has JSX
+            // Run through esbuild in case the CJS file also has JSX
             try {
-                const result = await toNodeEsm(shimmed, filePath)
+                const result = transformSync(shimmed, {
+                    loader: "jsx",
+                    format: "esm",
+                    sourcefile: filePath,
+                    target: "node20",
+                })
                 return { format: "module", source: result.code, shortCircuit: true }
             } catch {
-                // If the transform fails, return the shimmed source as-is
+                // If esbuild fails, return the shimmed source as-is
                 return { format: "module", source: shimmed, shortCircuit: true }
             }
         }
@@ -494,25 +458,35 @@ export async function load(url, context, defaultLoad) {
         {
             const transformed = `${createRequireShim(source, own)}\n${createDirnameShim(own)}\n${source}`
             try {
-                const result = await toNodeEsm(transformed, filePath)
+                const result = transformSync(transformed, {
+                    loader: "jsx",
+                    format: "esm",
+                    sourcefile: filePath,
+                    target: "node20",
+                })
                 return {
                     format: "module",
                     source: result.code,
                     shortCircuit: true,
                 }
             } catch {
-                // If the transform fails, return with just the shim
+                // If esbuild fails, return with just the shim
                 return { format: "module", source: transformed, shortCircuit: true }
             }
         }
     }
 
-    // .jsx files in node_modules still need a JSX transform
+    // .jsx files in node_modules still need esbuild transformation
     // since Node.js cannot natively handle the .jsx extension
     if (ext === ".jsx") {
         const source = readFileSync(filePath, "utf8")
         try {
-            const result = await toNodeEsm(source, filePath)
+            const result = transformSync(source, {
+                loader: "jsx",
+                format: "esm",
+                sourcefile: filePath,
+                target: "node20",
+            })
             return { format: "module", source: result.code, shortCircuit: true }
         } catch {
             return { format: "module", source, shortCircuit: true }

@@ -41,31 +41,40 @@ Through npm scripts, pass the option after `--`, for example `npm run build -- -
 
 `catalyst serve` is the exception to the formatted output. Once the production server is up, everything the app writes reaches stdout and stderr unchanged, so log shippers such as PM2, Docker or Datadog read the app's own lines.
 
-## Vite 8 (opt-in)
+## Choosing Vite
 
-`catalyst build`, `catalyst start` and `catalyst serve` run on Vite 6 by default. To run an app on Vite 8 (Rolldown and Oxc) instead, add `--vite8` to the build and start scripts. There is nothing extra to install: `catalyst-core` installs Vite 8 and its React plugin next to Vite 6, as optional dependencies.
+`catalyst build` and `catalyst start` use the Vite and `@vitejs/plugin-react` your app declares. Put both in the app's `devDependencies`. New apps use the Vite 6 pair:
 
 ```json title="package.json"
 {
-  "scripts": {
-    "start": "catalyst start --vite8",
-    "build": "catalyst build --vite8",
-    "serve": "catalyst serve"
+  "devDependencies": {
+    "vite": "^6.4.5",
+    "@vitejs/plugin-react": "^4.4.1"
   }
 }
 ```
 
-For a single run, pass the flag after `--`, for example `npm run build -- --vite8`. The flag works before or after the command. It is the only switch: a `CATALYST_VITE` in the environment, as an argument or in `config/config.json` is ignored.
+To opt in to Vite 8 (Rolldown and Oxc), replace both versions:
 
-- Without the flag nothing changes: Vite 6 builds and serves the app, and the Vite 8 packages are never loaded.
-- With the flag and without the two Vite 8 packages, which happens when an install skips optional dependencies, the command stops and says so before it touches the previous build. If the packages are installed but Rolldown's native binary for your platform is not (npm can leave it out when the lockfile came from another platform), the bundler fails to start after the previous build was cleaned, and the cause shows with `--verbose`. Run `npm install` on the machine that builds, without `--omit=optional`.
-- To go back to Vite 6, remove the flag and build again.
-- A run uses one Vite. Plugins in your own Vite config follow the flag: when they `import`, `import()`, `require`, `require.resolve` or `createRequire` `vite` or `@vitejs/plugin-react`, they get Vite 8 with `--vite8` and Vite 6 without it, never a mix of the two. This covers the Node processes the command starts. It does not cover a preload from your own `NODE_OPTIONS` (`--require`, or `--import` with `start` and `serve`) that loads Vite first, a process or worker your code starts with other Node options, or a lookup that skips Node's module resolution, such as `module.findPackageJSON` or a hard-coded path into `node_modules/vite`.
-- The Vite 8 packages add about 30 to 40 MB to `node_modules`, most of it Rolldown's native binary.
+```json title="package.json"
+{
+  "devDependencies": {
+    "vite": "^8.4.2",
+    "@vitejs/plugin-react": "^6.3.1"
+  }
+}
+```
 
-`catalyst serve` runs a finished build, so it works without the flag whichever Vite built it.
+Run `npm install` and rebuild before serving. To switch back, restore the Vite 6 pair and rebuild. No flag or environment variable is needed.
 
-`buildApp` with `--vite8` starts its dev server on Vite 8. A dev server that is already running is reused as it is. Vite 8 keeps its dependency cache in `node_modules/.vite8`, apart from Vite 6's `node_modules/.vite`.
+- The app has to declare `vite`. For a project that does not, npm can install the newest Vite it finds for the peer, which is Vite 8, so `catalyst build` and `catalyst start` stop with the options to add before they change anything. Apps from `create-catalyst-app` declare Vite 6 and its plugin.
+- Only those two pairs work: Vite `^6.4.5` with `@vitejs/plugin-react@^4.4.1`, and Vite `^8.4.2` with `@vitejs/plugin-react@^6.3.1`. The plugin has one major per Vite. npm refuses every other pair with an `ERESOLVE` error: Vite 6 with plugin 6.x, Vite 8 with plugin 4.x, plugin 5.x with either, Vite 7, and any version below those ranges. A fresh install of a project that declares Vite 6 without the plugin fails the same way, because npm picks the newest plugin, whose peer is Vite 8. Declare the plugin next to `vite`.
+- If a pair npm refuses gets installed anyway (`npm install --force`, say, or `--legacy-peer-deps`), `catalyst build` and `catalyst start` stop before they clean or spawn anything. The message names the version they found and the plugin or Vite to install. `catalyst serve` runs no such check: it serves a build that `catalyst build` already made.
+- Plugins in your own Vite config that `import`, `import()`, `require`, `require.resolve` or `createRequire` `vite` get the same copy `catalyst-core` runs on, in ESM or CommonJS, as long as the project has one copy of Vite. Two physical copies of one version still differ to Vite's `instanceof` checks, so keep them deduplicated (`npm ls vite` shows them).
+- Install dev dependencies for development and builds (`npm ci --include=dev` in CI). `catalyst serve` serves the built output without loading Vite or the React plugin. npm can still include both packages in a production-only install because they are Catalyst peer dependencies.
+- Install `catalyst-core` itself, not a link to it. A symlink (`npm link`, or a `file:` path outside the project) makes Node look for `vite` beside the real folder, not in your app.
+- In an npm workspace, declare `vite` in the app or in the folder where `catalyst-core` is installed (the workspace root, by default). An app whose own Vite is a different version from the one `catalyst-core` runs on is refused, so the apps of one workspace share one Vite major.
+- Vite 8 caches under `node_modules/.vite8`, apart from Vite 6's `node_modules/.vite`; builds add a `-client` or `-ssr` suffix to either.
 
 ## Typical npm Scripts
 

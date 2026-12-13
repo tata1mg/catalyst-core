@@ -28,15 +28,27 @@ if [ -z "$CORE_TARBALL" ] || [ ! -f "$CORE_TARBALL" ]; then
     exit 1
 fi
 
-cd "$FIXTURE_DIR"
-npm install --no-save --package-lock=false "$CORE_TARBALL"
+# Build both pairs in disposable copies of the fixture, then serve without the build tools.
+for VITE_MAJOR in 6 8; do
+    APP_DIR="$PACK_DIR/fixture-vite$VITE_MAJOR"
+    mkdir "$APP_DIR"
+    tar -C "$FIXTURE_DIR" --exclude=node_modules --exclude=build --exclude=playwright-report --exclude=test-results -cf - . | tar -xf - -C "$APP_DIR"
+    cd "$APP_DIR"
+    if [ "$VITE_MAJOR" = 8 ]; then
+        npm pkg set devDependencies.vite="^8.4.2" devDependencies.@vitejs/plugin-react="^6.3.1"
+    fi
+    npm install --include=dev --no-save --package-lock=false "$CORE_TARBALL"
+    npm run build
 
-# Run fixture app checks (default Vite 6 toolchain)
-npm run build
-npm run test
-
-# Opt-in Vite 8: the same install, built with --vite8 and served without the
-# flag, the way an app rolls out. catalyst-core installs the Vite 8 toolchain
-# itself, as optional dependencies.
-npm run build -- --vite8
-npm run test
+    # npm can keep required peers with --omit=dev. Explicitly remove them from this copy.
+    rm -rf node_modules/vite node_modules/@vitejs/plugin-react
+    node --input-type=module -e '
+        import assert from "node:assert/strict"
+        import { createRequire } from "node:module"
+        const fromCore = createRequire(import.meta.resolve("catalyst-core/package.json"))
+        for (const name of ["vite", "@vitejs/plugin-react"]) {
+            assert.throws(() => fromCore.resolve(name), { code: "MODULE_NOT_FOUND" }, name)
+        }
+    '
+    npm run test
+done

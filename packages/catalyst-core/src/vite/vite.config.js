@@ -86,7 +86,7 @@ function jsxInJsPlugin() {
                 if (!id.endsWith(".js")) return null
                 if (id.includes("node_modules")) return null
                 if (!/</.test(code)) return null
-                // Vite 8 (opt-in) ships Oxc in place of esbuild.
+                // Vite 8 ships Oxc in place of esbuild.
                 if (isVite8()) {
                     return vite.transformWithOxc(code, id, {
                         lang: "jsx",
@@ -427,7 +427,7 @@ export const isNodeOnlyExternal = (id) =>
 
 // ─── Shared config ────────────────────────────────────────────────────────────
 // The dependency optimizer reads JSX in .js files: through esbuild on Vite 6,
-// through Rolldown on Vite 8 (opt-in).
+// through Rolldown on Vite 8.
 function depsOptimizerJsxOptions() {
     if (isVite8()) {
         return { rolldownOptions: { moduleTypes: { ".js": "jsx" } } }
@@ -443,8 +443,8 @@ function depsOptimizerJsxOptions() {
     }
 }
 
-// Vite 8 (opt-in) keeps its own cache, so switching an app between the two
-// toolchains never reuses the other's pre-bundled deps.
+// Vite 8 keeps its own cache, so switching an app between the two majors
+// never reuses the other's pre-bundled deps.
 const cacheDirName = isVite8() ? ".vite8" : ".vite"
 
 // Exported for the production build (vite.config.client.js spreads this in).
@@ -519,10 +519,6 @@ export const sharedViteConfig = {
     ],
     resolve: {
         alias: alias(),
-        // Vite 8 can resolve tsconfig `paths` itself, in build, dev
-        // and the offline-manifest server alike. `alias` above still wins
-        // when both map the same specifier. Vite 6 has no such option.
-        ...(isVite8() ? { tsconfigPaths: true } : {}),
         // Ensure only one copy of React-related packages is used (prevents
         // duplicate instances from hoisted/linked packages in monorepos).
         // NOTE: react-router deliberately excluded from dedupe. Consumer apps

@@ -94,8 +94,6 @@ export default defineConfig(async () => {
                         }
                         return "server/assets/[name]-[hash][extname]"
                     },
-                    // Vite 8 drops legal comments here; Vite 6 through esbuild below.
-                    ...(vite8 ? { comments: { legal: false } } : {}),
                 },
             },
 

@@ -214,7 +214,7 @@ describe("extractBuildErrors (vite)", () => {
     })
 })
 
-describe("extractBuildErrors (opt-in Vite 8, Rolldown)", () => {
+describe("extractBuildErrors (Vite 8, Rolldown)", () => {
     // Shapes copied from a real Vite 8.3.8 build of a broken app (colour codes,
     // stack frames and the import-path help trimmed).
     it("reads Rolldown errors, with a line only where it matches the file on disk", () => {
@@ -244,6 +244,33 @@ describe("extractBuildErrors (opt-in Vite 8, Rolldown)", () => {
                 column: undefined,
                 message: "Could not resolve './missing' in ../../src/js/App.js",
             },
+        ])
+    })
+
+    // Shape of a real Vite 8.3.8 build with two broken files (`export const = 1` in a.js and b.js).
+    it("keeps the same Rolldown message from two different files, and drops a repeat of one", () => {
+        const output = [
+            "error during build:",
+            "Build failed with 3 errors:",
+            "",
+            "[PARSE_ERROR] Unexpected token",
+            "   ╭─[ a.js:1:14 ]",
+            "   │",
+            " 1 │ export const = 1",
+            "───╯",
+            "",
+            "[PARSE_ERROR] Unexpected token",
+            "   ╭─[ b.js:1:14 ]",
+            "   │",
+            " 1 │ export const = 1",
+            "───╯",
+            "",
+            "[PARSE_ERROR] Unexpected token",
+            "   ╭─[ a.js:1:14 ]",
+        ].join("\n")
+        expect(extractBuildErrors(output, { toolchain: "vite", bundler: "rolldown" })).toEqual([
+            { file: "a.js", line: 1, column: 14, message: "Unexpected token" },
+            { file: "b.js", line: 1, column: 14, message: "Unexpected token" },
         ])
     })
 
@@ -286,7 +313,7 @@ describe("extractBuildErrors (opt-in Vite 8, Rolldown)", () => {
         ])
     })
 
-    it("leaves Rolldown's [CODE] lines alone on the default Vite 6 toolchain", () => {
+    it("leaves Rolldown's [CODE] lines alone on Vite 6", () => {
         const output = [
             "error during build:",
             "[PARSE_ERROR] Unexpected token",

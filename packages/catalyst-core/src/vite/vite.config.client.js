@@ -9,7 +9,7 @@ import { scriptIntegrityPlugin } from "./script-integrity-plugin.js"
 import { loadCustomViteConfig } from "./loadCustomViteConfig.js"
 import { isVite8 } from "./toolchain.js"
 
-// Vite 6 (default): long-lived vendor chunks through Rollup's manualChunks.
+// Vite 6: long-lived vendor chunks through Rollup's manualChunks.
 // Each manual chunk gets its own [hash] from chunkFileNames,
 // so a change in one group does not bust caches for the others.
 // Keep CSS out of manual chunks so cssCodeSplit works correctly.
@@ -57,7 +57,7 @@ function manualChunks(id) {
     return undefined
 }
 
-// Vite 8 (opt-in): long-lived vendor chunks, highest priority first. Rolldown pulls each
+// Vite 8: long-lived vendor chunks, highest priority first. Rolldown pulls each
 // captured module's dependencies into the same group, and a higher-priority
 // group claims a module first. `app` (catalyst-core) must stay last: it
 // imports the app's routes (router/ClientRouter), so ranked any higher it
@@ -175,9 +175,6 @@ const createClientConfig = async () => {
                                       test: (id) => !isStyle(id) && pattern.test(id),
                                   })),
                               },
-                              comments: { legal: false },
-                              // Rolldown does not hoist transitive imports; state that explicitly.
-                              hoistTransitiveImports: false,
                           }
                         : { manualChunks }),
                 },
@@ -186,7 +183,7 @@ const createClientConfig = async () => {
             modulePreload: false,
             chunkSizeWarningLimit: 2000,
         },
-        // Vite 8 drops legal comments through output.comments above.
+        // Vite 6 only: Vite 8 minifies without legal comments on its own.
         ...(vite8 ? {} : { esbuild: { legalComments: "none" } }),
 
         define: {
