@@ -3,9 +3,9 @@
 // Measure an already built app. Install/remove Vite in the app before measuring; this script only serves it.
 import { execFileSync, spawn } from "node:child_process"
 import { once } from "node:events"
-import { appendFileSync, readFileSync, writeFileSync } from "node:fs"
+import { appendFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { createConnection } from "node:net"
-import { basename, resolve } from "node:path"
+import { basename, join, resolve } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
 
 // Measured on the fixture (macOS, median of 3 starts, 3 rounds): lazy Vite 8 serve 231.4-234.6 MiB, an eager
@@ -25,7 +25,7 @@ export function median(values) {
 }
 
 function isViteNative(file) {
-    if (basename(file) === "esbuild") return true
+    // The serve loader can start the esbuild executable without importing Vite.
     if (!/\.(?:node|so(?:\.\d+)*|dylib)$/.test(file)) return false
     // Ignore the app's own directory name (which may contain "vite"), not package or binary names.
     const packagePath = file.includes("/node_modules/") ? file.split("/node_modules/").at(-1) : basename(file)
@@ -98,11 +98,41 @@ async function freePort() {
     throw new Error("No free loopback port in 4720–4739")
 }
 
+function readProcRows(procRoot) {
+    const rows = []
+    for (const entry of readdirSync(procRoot, { withFileTypes: true })) {
+        if (!entry.isDirectory() || !/^\d+$/.test(entry.name)) continue
+        const path = join(procRoot, entry.name, "status")
+        let status
+        try {
+            status = readFileSync(path, "utf8")
+        } catch (error) {
+            if (error.code !== "ENOENT" && error.code !== "ESRCH") throw error
+            continue // The process can exit between listing /proc and reading its status.
+        }
+        const ppid = /^PPid:[ \t]+(\d+)$/m.exec(status)?.[1]
+        if (ppid === undefined) throw new Error(`Missing PPid in ${path}`)
+        // Linux's "kB" is KiB. Tasks without an address space (e.g. zombies) have no VmRSS.
+        const rssKiB = /^VmRSS:[ \t]+(\d+) kB$/m.exec(status)?.[1] ?? 0
+        rows.push([Number(entry.name), Number(ppid), Number(rssKiB)])
+    }
+    return rows
+}
+
+function processRows(procRoot = "/proc") {
+    try {
+        return execFileSync("ps", ["-axo", "pid=,ppid=,rss="], { encoding: "utf8" })
+            .trim()
+            .split("\n")
+            .map((line) => line.trim().split(/\s+/).map(Number))
+    } catch (error) {
+        if (process.platform !== "linux" || error.code !== "ENOENT") throw error
+        return readProcRows(procRoot)
+    }
+}
+
 function sampleTree(pid, port) {
-    const rows = execFileSync("ps", ["-axo", "pid=,ppid=,rss="], { encoding: "utf8" })
-        .trim()
-        .split("\n")
-        .map((line) => line.trim().split(/\s+/).map(Number))
+    const rows = processRows()
     const root = rows.find(([id]) => id === pid)
     if (!root) throw new Error("catalyst serve exited before RSS sampling")
     const tree = [root]

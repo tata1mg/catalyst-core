@@ -218,6 +218,27 @@ describe("serve memory comparison", () => {
         expect(check.message).toContain(binding)
     })
 
+    it("ignores the standalone esbuild executable but still gates the Rolldown addon", () => {
+        const esbuild = "/tmp/app/node_modules/@esbuild/linux-x64/bin/esbuild"
+        const binding =
+            "/tmp/app/node_modules/@rolldown/binding-linux-x64-gnu/rolldown-binding.linux-x64-gnu.node"
+        const native = nativeFilesInMaps(
+            [
+                `00400000-00a8b000 r-xp 00000000 08:01 4217 ${esbuild}`,
+                `7fad35002000-7fad354f8000 r-xp 00044000 08:01 4222 ${binding}`,
+            ].join("\n")
+        )
+        expect(native).toEqual([binding])
+        // The compare command can also read reports captured before esbuild was excluded.
+        const check = (files: string[]) =>
+            compareMemory(report(200, "linux", files), report(200), report(200))[0]
+        expect(check([esbuild])).toEqual({ ok: true, message: "Vite 8 installed native mappings: none" })
+        expect(check([esbuild, binding])).toEqual({
+            ok: false,
+            message: `Vite 8 installed native mappings: ${binding}`,
+        })
+    })
+
     it("skips Linux native checks on macOS, but still applies the RSS limits", () => {
         const checks = compareMemory(
             report(226, "darwin", ["/app/node_modules/lightningcss/binding.node"]),
@@ -226,5 +247,51 @@ describe("serve memory comparison", () => {
         )
         expect(checks.map(({ ok }) => ok)).toEqual([null, false, true])
         expect(checks[0].message).toContain("need Linux /proc")
+    })
+})
+
+describe("Linux /proc process table", () => {
+    let dir: string
+    beforeEach(() => {
+        dir = fs.mkdtempSync(path.join(os.tmpdir(), "catalyst-proc-"))
+    })
+    afterEach(() => fs.rmSync(dir, { force: true, recursive: true }))
+
+    const writeStatus = (pid: string, status: string) => {
+        fs.mkdirSync(path.join(dir, pid))
+        fs.writeFileSync(path.join(dir, pid, "status"), status)
+    }
+
+    const readRows = async () => {
+        // Test the private reader without adding an export to the real module.
+        const script = new URL("../../../../scripts/measure-serve-memory.mjs", import.meta.url)
+        const source = `${fs.readFileSync(script, "utf8")}\nexport { readProcRows }\n`
+        const url = `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`
+        const { readProcRows } = await import(/* @vite-ignore */ url)
+        return readProcRows(dir)
+    }
+
+    it("reads parent PIDs and KiB RSS, retaining zero-RSS tasks and skipping vanished PIDs", async () => {
+        writeStatus("400", "Name:\tnode\nPid:\t400\nPPid:\t1\nVmRSS:\t   46344 kB\n")
+        writeStatus("401", "Name:\tesbuild\nPid:\t401\nPPid:\t400\nVmRSS:\t    8232 kB\n")
+        writeStatus("402", "Name:\texited\nState:\tZ (zombie)\nPid:\t402\nPPid:\t400\n")
+        fs.mkdirSync(path.join(dir, "403")) // It exited before status could be read.
+        fs.mkdirSync(path.join(dir, "sys"))
+        fs.writeFileSync(path.join(dir, "404"), "not a process directory")
+
+        const rows = await readRows()
+        expect(rows).toHaveLength(3)
+        expect(rows).toEqual(
+            expect.arrayContaining([
+                [400, 1, 46344],
+                [401, 400, 8232],
+                [402, 400, 0],
+            ])
+        )
+    })
+
+    it("does not silently drop a process whose status has no parent PID", async () => {
+        writeStatus("400", "Name:\tnode\nPid:\t400\nVmRSS:\t46344 kB\n")
+        await expect(readRows()).rejects.toThrow("Missing PPid")
     })
 })
