@@ -7,6 +7,7 @@ fail() { printf "${RED}✖ %s${RESET}\n" "$1"; exit 1; }
 
 npm run lint-staged || fail "lint-staged failed"
 
+# Reads working files; CI checks the committed tree.
 # The docs gate does not run for unrelated staged changes.
 if git diff --cached --name-only --diff-filter=ACDMRT -- docs/ packages/catalyst-core/ packages/create-catalyst-app/templates/common/config/ | grep -q .; then
     node docs/scripts/check-public-docs.mjs || fail "public docs contract failed"

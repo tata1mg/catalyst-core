@@ -44,6 +44,15 @@ function exportsFrom(file, ancestors = new Set()) {
     return [...new Set(names)]
 }
 
+function executableCode(file) {
+    const loader = path.extname(file).slice(1).replace(/^[cm](?=[jt]s$)/, '')
+    return transformSync(read(file), {
+        loader: loader === 'js' ? 'jsx' : loader,
+        sourcefile: file,
+        legalComments: 'none',
+    }).code
+}
+
 function strings(text) {
     return [...text.matchAll(/["']([\w:-]+)["']/g)].map((match) => match[1])
 }
@@ -76,7 +85,7 @@ export function configKeys(repo) {
     ]
     for (const file of readers) {
         const provenance = path.relative(repo, file)
-        const raw = read(file)
+        const raw = executableCode(file)
         const nativeRoot = provenance.endsWith('/nativeConfig.js') ? 'base|wv' : 'wvConfig'
         for (const [, chain] of raw.matchAll(new RegExp(
             `\\b(?:${nativeRoot})((?:\\??\\.[a-zA-Z_]\\w*)+)`, 'g',
@@ -114,7 +123,7 @@ export function configKeys(repo) {
         ['WEBVIEW_CONFIG.ios.cachePattern', 'native/buildIos/config.js', 'cachePattern'],
         ['WEBVIEW_CONFIG.ios.bundleIdentifier', 'native/nativeConfig.js', 'bundleIdentifier'],
     ]) {
-        if (!read(path.join(repo, source, file)).includes(needle)) throw new Error(`Stale config adapter: ${key}`)
+        if (!executableCode(path.join(repo, source, file)).includes(needle)) throw new Error(`Stale config adapter: ${key}`)
         add(key, source + file)
     }
     const kotlinRoot = path.join(repo, source, 'native/androidProject/app/src/main')
@@ -130,7 +139,7 @@ export function configKeys(repo) {
         ['WEBVIEW_CONFIG.ios.deployment', /iosConfig\.deployment\?\.([\w]+)/g, 'native/buildIos/config.js'],
         ['WEBVIEW_CONFIG.notifications', /notificationConfig\.(color)\b/g, 'native/buildAndroid/assets.js'],
     ]) {
-        for (const [, key] of read(path.join(repo, source, filename)).matchAll(pattern)) {
+        for (const [, key] of executableCode(path.join(repo, source, filename)).matchAll(pattern)) {
             add(root, source + filename)
             add(`${root}.${key}`, source + filename)
         }

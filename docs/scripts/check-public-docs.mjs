@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { configKeys, docsTags, files, inventory, json, read, transformSync } from './public-surface.mjs'
 
-import { anchorSection, fenceLoader, mentions, validateImports } from './public-docs-markdown.mjs'
+import { anchorSection, fenceLoader, mentions, topLevelDeclarations, validateImports, validateTypeImports } from './public-docs-markdown.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const repo = path.resolve(process.env.DOCS_GATE_REPO ?? path.join(here, '../..'))
@@ -148,12 +148,16 @@ function checkExamples(pages, items, imports, problem) {
                 if (i >= lines.length) throw new Error('unclosed code fence')
                 if (loader === 'json') JSON.parse(raw)
                 else {
-                    const { code } = transformSync(raw, { loader: loader === 'js' ? 'jsx' : loader, format: 'esm', sourcefile: `${page}:${start}` })
+                    const options = { loader: loader === 'js' ? 'jsx' : loader, format: 'esm', sourcefile: `${page}:${start}` }
+                    if (loader === 'tsx') options.tsconfigRaw = { compilerOptions: { verbatimModuleSyntax: true } }
+                    const { code } = transformSync(raw, options)
                     validateImports(code, entrypoints, imports)
+                    if (loader === 'tsx') validateTypeImports(raw, entrypoints)
                     const exported = [...code.matchAll(/^export\s*\{([^}]+)\}/gm)].flatMap(([, list]) =>
                         list.split(',').map((name) => name.trim().split(/\s+as\s+/).at(-1)))
+                    const declared = topLevelDeclarations(code)
                     for (const hook of ['preServerInit', 'addMiddlewares']) {
-                        if (new RegExp(`\\b(?:function|const|let|var)\\s+${hook}\\b`).test(raw) && !exported.includes(hook)) {
+                        if (declared.has(hook) && !exported.includes(hook)) {
                             throw new Error(`${hook} must be a named export`)
                         }
                     }

@@ -58,6 +58,45 @@ test('legacy pages are excluded and a new bad latest example fails', (t) => {
     const tagged = run('--report')
     assert.equal(tagged.status, 0, tagged.stderr)
     assert.match(Object.keys(JSON.parse(tagged.stdout).problems).join(' '), /tag-unknown:export:catalyst-core:fixtureOnly/)
+
+    // Commented JS config reads must not enter configKeys inventory.
+    fs.appendFileSync(
+        path.join(fixture, 'packages/catalyst-core/src/server/utils/validator.ts'),
+        '\n// config.DOCS_FIXTURE_UNUSED\n/* config.DOCS_FIXTURE_BLOCK */\n',
+    )
+    const keysAfterComments = new Set(configKeys(fixture).map(({ symbol }) => symbol))
+    assert.equal(keysAfterComments.has('DOCS_FIXTURE_UNUSED'), false)
+    assert.equal(keysAfterComments.has('DOCS_FIXTURE_BLOCK'), false)
+
+    // Unused TS imports, type-only unpublished imports, and commented vs unexported server hooks.
+    const validTsAndHookPage = path.join(fixture, 'docs/content/test-valid-ts-hook.md')
+    fs.writeFileSync(validTsAndHookPage, [
+        '```ts',
+        'import type { CatalystError } from "catalyst-core/errors";',
+        'export type E = CatalystError;',
+        '// const preServerInit = () => {}',
+        '/* function addMiddlewares() {} */',
+        'export const answer = 42;',
+        '```',
+        '',
+    ].join('\n'))
+    const tsFailingPages = [
+        ['test-ts-unused-entry.md', '```ts\nimport { Fake } from "catalyst-core/does-not-exist";\nconsole.log(1);\n```\n', /unpublished import "catalyst-core\/does-not-exist"/],
+        ['test-ts-unused-symbol.md', '```ts\nimport { DoesNotExist } from "catalyst-core/errors";\nconsole.log(1);\n```\n', /unknown import "DoesNotExist" from "catalyst-core\/errors"/],
+        ['test-ts-unused-default.md', '```ts\nimport BadDef from "catalyst-core/errors";\nconsole.log(1);\n```\n', /missing default export from "catalyst-core\/errors"/],
+        ['test-ts-type-import.md', '```ts\nimport type { Foo } from "catalyst-core/does-not-exist";\nconst x: Foo = {} as any;\nexport const answer = x;\n```\n', /unpublished import "catalyst-core\/does-not-exist"/],
+        ['test-hook-unexported.md', '```js\nconst preServerInit = () => {};\n```\n', /preServerInit must be a named export/],
+    ]
+    for (const [name, body] of tsFailingPages) {
+        fs.writeFileSync(path.join(fixture, 'docs/content', name), body)
+    }
+    const tsProblems = Object.values(JSON.parse(run('--report').stdout).problems)
+    assert.equal(tsProblems.some((msg) => msg.includes('test-valid-ts-hook.md')), false)
+    for (const [name, , expected] of tsFailingPages) {
+        const match = tsProblems.find((msg) => msg.includes(name))
+        assert.ok(match, `expected problem for ${name}`)
+        assert.match(match, expected)
+    }
 })
 
 test('documentation evidence is formatted code in the mapped section', () => {
@@ -68,6 +107,18 @@ test('documentation evidence is formatted code in the mapped section', () => {
         '`serve`',
         '## Actual',
         '`build` `AI_CONFIG` `split()` `useBattery`',
+        '## Test',
+        '~~~js',
+        'const y = split();',
+        '~~~',
+        '## API',
+        '`firstApi`',
+        '## API',
+        '`secondApi`',
+        '```html',
+        '<div id="fixture-only">`split`</div>',
+        '```',
+        '<div id="real-anchor">`split`</div>',
     ].join('\n')
     const unrelated = anchorSection(markdown, 'custom-id')
     assert.ok(unrelated)
@@ -76,6 +127,13 @@ test('documentation evidence is formatted code in the mapped section', () => {
         assert.equal(mentions(unrelated, symbol), false, symbol)
         assert.ok(mentions(anchorSection(markdown, 'actual'), symbol))
     }
+    assert.ok(mentions(anchorSection(markdown, 'test'), 'split'))
+    assert.equal(mentions('Plain prose mentions split only.', 'split'), false)
+    assert.ok(mentions(anchorSection(markdown, 'api'), 'firstApi'))
+    assert.equal(mentions(anchorSection(markdown, 'api'), 'secondApi'), false)
+    assert.ok(mentions(anchorSection(markdown, 'api-1'), 'secondApi'))
+    assert.equal(anchorSection(markdown, 'fixture-only'), null)
+    assert.ok(mentions(anchorSection(markdown, 'real-anchor'), 'split'))
     assert.equal(anchorSection(markdown, 'missing'), null)
 })
 
@@ -88,10 +146,25 @@ test('fence aliases and default and namespace imports are checked', () => {
         ['catalyst-core/WebBridge', new Set(['default'])],
     ])
     assert.doesNotThrow(() => validateImports(
-        'import Bridge from "catalyst-core/WebBridge"; import * as E from "catalyst-core/errors"; new E.CatalystError();', entrypoints, exports
+        'import Bridge from "catalyst-core/WebBridge"; import * as E from "catalyst-core/errors"; new E.CatalystError(); console.log("E.NotReal"); const s = `E.NotReal`;', entrypoints, exports
+    ))
+    assert.doesNotThrow(() => validateImports(
+        'import * as E from "catalyst-core/errors"; const { CatalystError: Alias } = E; new Alias(); const { name } = E.CatalystError; console.log(name);', entrypoints, exports
     ))
     assert.throws(() => validateImports('import E from "catalyst-core/errors";', entrypoints, exports), /missing default/)
     assert.throws(() => validateImports(
         'import * as E from "catalyst-core/errors"; E.NotReal();', entrypoints, exports
     ), /unknown namespace member/)
+    assert.throws(() => validateImports(
+        'import * as E from "catalyst-core/errors"; E["NotReal"]();', entrypoints, exports
+    ), /unknown namespace member/)
+    assert.throws(() => validateImports(
+        'import * as E from "catalyst-core/errors"; const { NotReal } = E; console.log(NotReal);', entrypoints, exports
+    ), /unknown namespace member "E\.NotReal"/)
+    assert.throws(() => validateImports(
+        'import * as E from "catalyst-core/errors"; const { NotReal: Alias } = E; console.log(Alias);', entrypoints, exports
+    ), /unknown namespace member "E\.NotReal"/)
+    assert.throws(() => validateImports(
+        'import * as E from "catalyst-core/errors"; const s = `${E.NotReal}`;', entrypoints, exports
+    ), /unknown namespace member "E\.NotReal"/)
 })

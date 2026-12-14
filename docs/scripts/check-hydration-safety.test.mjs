@@ -1,3 +1,4 @@
+// Needs root npm ci: jsdom/esbuild come from the root workspace.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
