@@ -1,7 +1,7 @@
 {
-  "branch": "feat/webview-microphone",
+  "branch": "fix/split-ssr-first-render",
   "packages": {
-    "catalyst-core": "1.3.3",
-    "create-catalyst-app": "1.3.3"
+    "catalyst-core": "1.3.4",
+    "create-catalyst-app": "1.3.4"
   }
 }
