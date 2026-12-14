@@ -287,7 +287,11 @@ export const guardLateResponseCalls = (res, logger = console) => {
 // - a preload is replayed only after the last two responses for that key both wrote it, so
 //   per-user or rotating images are not preloaded for the next visitor.
 export const isPreloadLearningEnabled = () => !(process.env.PPR_LEARN_PRELOADS === false || process.env.PPR_LEARN_PRELOADS === "false");
-const PRIORITY_IMAGE_PRELOAD = /<link rel="preload" as="image"[^>]*fetchPriority="high"[^>]*\/?>/g;
+// React writes image preloads with two attribute orders: `rel as href` when it hoists the
+// preload of an <img fetchPriority="high">, `rel href as` for ReactDOM.preload(). Match
+// each <link> tag by its attributes, not by their order.
+const LINK_TAG = /<link\b[^>]*>/gi;
+const isPriorityImagePreload = tag => /\srel="preload"/i.test(tag) && /\sas="image"/i.test(tag) && /\sfetchPriority="high"/i.test(tag);
 export const MAX_LEARNED_PRELOADS = 4;
 export class PreloadLearner {
   constructor(maxKeys = 1000) {
@@ -311,7 +315,8 @@ export class PreloadLearner {
 }
 export const extractPriorityImagePreloads = html => {
   const found = [];
-  for (const m of html.matchAll(PRIORITY_IMAGE_PRELOAD)) {
+  for (const m of html.matchAll(LINK_TAG)) {
+    if (!isPriorityImagePreload(m[0])) continue;
     if (!found.includes(m[0])) found.push(m[0]);
     if (found.length >= MAX_LEARNED_PRELOADS) break;
   }
