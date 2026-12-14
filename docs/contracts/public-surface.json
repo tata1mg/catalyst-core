@@ -1,0 +1,93 @@
+{
+  "entries": [
+    {
+      "id": "cli:build",
+      "source": "packages/catalyst-core/bin/catalyst.js#build",
+      "page": "16-CLI.md",
+      "anchor": "core-commands",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "cli:start",
+      "source": "packages/catalyst-core/bin/catalyst.js#start",
+      "page": "16-CLI.md",
+      "anchor": "core-commands",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "cli:serve",
+      "source": "packages/catalyst-core/bin/catalyst.js#serve",
+      "page": "16-CLI.md",
+      "anchor": "core-commands",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "server-hook:preServerInit",
+      "source": "packages/catalyst-core/src/server/utils/validator.ts#preServerInit",
+      "page": "11-API Reference/04-SSR-Lifecycle.md",
+      "anchor": "server-hooks",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "server-hook:onRouteMatch",
+      "source": "packages/catalyst-core/src/server/utils/validator.ts#onRouteMatch",
+      "page": "11-API Reference/04-SSR-Lifecycle.md",
+      "anchor": "server-hooks",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "server-hook:onRenderError",
+      "source": "packages/catalyst-core/src/server/utils/validator.ts#onRenderError",
+      "page": "11-API Reference/04-SSR-Lifecycle.md",
+      "anchor": "server-hooks",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:NODE_SERVER_PORT",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#NODE_SERVER_PORT",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "top-level-configuration",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:CLIENT_ENV_VARIABLES",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#CLIENT_ENV_VARIABLES",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "top-level-configuration",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useCamera",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useCamera",
+      "page": "11-API Reference/01-Hooks.md",
+      "anchor": "usecamera",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useFilePicker",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useFilePicker",
+      "page": "11-API Reference/01-Hooks.md",
+      "anchor": "usefilepicker",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useAI",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useAI",
+      "page": "11-API Reference/01-Hooks.md",
+      "anchor": "useai",
+      "changeType": "patch",
+      "verification": "reference check"
+    }
+  ],
+  "ignored": []
+}

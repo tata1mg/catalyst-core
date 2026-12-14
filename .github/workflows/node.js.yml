@@ -7,6 +7,29 @@ on:
         branches: ["main"]
 
 jobs:
+    # Fails when a public function, hook, CLI command or config key has no doc
+    # page, or a doc example is wrong. Runs when docs or anything that can
+    # change the public surface changed; a skipped job still reports Success.
+    public-docs-contract:
+        needs: detect-changes
+        if: >-
+            needs.detect-changes.outputs.docs == 'true' ||
+            needs.detect-changes.outputs.web == 'true' ||
+            needs.detect-changes.outputs.android == 'true' ||
+            needs.detect-changes.outputs.ios == 'true'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+              with:
+                  node-version-file: ".nvmrc"
+                  cache: npm
+            - run: npm ci --ignore-scripts
+            - run: node docs/scripts/check-public-docs.mjs
+            - run: node --test docs/scripts/check-public-docs.test.mjs
+
     # Single source of truth for "what changed" -- every other job reads
     # this job's outputs via `if:` instead of re-diffing itself. Job-level
     # `if:` (not workflow-level `on.paths`) is deliberate: a job skipped by
