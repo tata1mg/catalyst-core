@@ -1,0 +1,40 @@
+dist/server/renderer/ChunkExtractor.d.ts
+  h_83a1406b041db4 26,28-31
+dist/server/renderer/ChunkExtractor.js
+  h_83a1406b041db4 13-16,42,99,105,121-122
+dist/server/renderer/extract.d.ts
+  h_83a1406b041db4 51-52,63
+dist/server/renderer/extract.js
+  h_83a1406b041db4 120-121,128-129,143
+dist/server/renderer/handler.jsx
+  h_83a1406b041db4 9,174-175,177-178,180,182-183,208,211-212,215-216,234,238-239,268,280-281,286,294-295,339,367-368,404-405,616-617,725-731,758,801,821,883,908,916,920,926,939,976-977,988,1033,1102,1133-1134,1137-1177,1300-1301,1305,1309,1426
+dist/server/renderer/ppr.d.ts
+  h_83a1406b041db4 65,67-70
+dist/server/renderer/ppr.js
+  h_83a1406b041db4 19,22,24,30-31,146-148,151,185-186,198-204,262-265,267-271,295-296
+dist/vite/stable-chunk-names-plugin.js
+  h_83a1406b041db4 9-11,13,16-19,21-22,24-25,178
+dist/web-router/components/DataFetcher.d.ts
+  h_83a1406b041db4 12-14
+dist/web-router/components/DataFetcher.jsx
+  h_83a1406b041db4 4-6,30-31
+dist/web-router/components/PPR.d.ts
+  h_83a1406b041db4 3-5,21-23,29,37
+dist/web-router/components/PPR.jsx
+  h_83a1406b041db4 4-6,17,36-38,58,68,80
+dist/web-router/components/Split.jsx
+  h_83a1406b041db4 61,111-121,189
+package.json
+  h_83a1406b041db4 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "466fcb49f09c3fce34e1d6faeb33df957b083049",
+  "prompts": {},
+  "humans": {
+    "h_83a1406b041db4": {
+      "author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}

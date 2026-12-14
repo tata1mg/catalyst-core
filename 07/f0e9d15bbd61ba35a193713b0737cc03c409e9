@@ -1,0 +1,79 @@
+.release-meta.json
+  s_1d7a3a545e352d::t_37dce138e74a45 2,4-5
+docs/README.md
+  s_1d7a3a545e352d::t_d798207c22cd92 36-41
+docs/config/config_template.json
+  s_1d7a3a545e352d::t_7c5af076a386e4 8-9
+docs/content/03-Routing/01-Defining-Routes.md
+  s_1d7a3a545e352d::t_88befd284cf09b 12
+"docs/content/07-Lazy Loading/02-Suspense.md"
+  s_1d7a3a545e352d::t_7b8ea9dab3ee58 16
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_1d7a3a545e352d::t_3175c0f2ae6783 176-183
+docs/content/12-Migration/02-Version-Upgrades.md
+  s_1d7a3a545e352d::t_3e7322c227fa69 4,11-26
+docs/package-lock.json
+  s_1d7a3a545e352d::t_d6866035c50e2c 12,2535-2537,2542
+docs/package.json
+  s_1d7a3a545e352d::t_36b51c4950baa0 28
+docs/server/server.js
+  s_1d7a3a545e352d::t_9624c6b4dd4690 1,9,13-19,36-61,94-97
+docs/src/js/components/DocumentBootstrap.js
+  s_1d7a3a545e352d::t_d0f6471f1e3bae 52-57
+package-lock.json
+  s_1d7a3a545e352d::t_7e7637fd87545e 13453,14055
+packages/catalyst-core/changelog.md
+  s_1d7a3a545e352d::t_7109bcf2dbd8bd 17-28
+packages/catalyst-core/context.md
+  s_1d7a3a545e352d::t_5e135d49d83468 4,132-133,359,493-494
+packages/catalyst-core/mcp_v2/conversion-tasks.json
+  s_1d7a3a545e352d::t_5696dc2b65b5d1 268-269,275
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_1d7a3a545e352d::t_688ffbd8ee1ae8 663,1879-1913,1946-1947,1951,1971-1973
+packages/catalyst-core/mcp_v2/tools/conversion.js
+  s_1d7a3a545e352d::t_8da9aec6017dda 43-44,602-606,611
+packages/catalyst-core/package.json
+  s_1d7a3a545e352d::t_44ae2e63f94f25 3
+packages/catalyst-core/src/native/androidProject/app/src/main/AndroidManifest.xml
+  s_1d7a3a545e352d::t_0af0831ddce671 7-9,16
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/CustomWebview.kt
+  s_1d7a3a545e352d::t_22be88de927ce6 5-6,33,54-61,106,362-363,366-367,369-371,373-398,401-403,405-406,1359,1363,1366-1387,1389-1396,1403-1416,1420-1423
+packages/catalyst-core/src/native/buildIos/config.js
+  s_1d7a3a545e352d::t_427a04f8cf1ac1 445
+packages/catalyst-core/src/native/iosnativeWebView/Configurations/Shared.xcconfig
+  s_1d7a3a545e352d::t_e1749e06059a96 46
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebView.xcodeproj/project.pbxproj
+  s_1d7a3a545e352d::t_95adf2ed0e621f 470,488
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebView/Info-Release.plist
+  s_1d7a3a545e352d::t_5d550ab78d6528 20-21
+packages/create-catalyst-app/package.json
+  s_1d7a3a545e352d::t_ce24bab17e664f 4
+packages/create-catalyst-app/templates/none-js/package.json
+  s_1d7a3a545e352d::t_2dc7ab6d0085f1 30
+packages/create-catalyst-app/templates/none-ts/package.json
+  s_1d7a3a545e352d::t_be0ffacdfbf7b0 31
+packages/create-catalyst-app/templates/redux-js/package.json
+  s_1d7a3a545e352d::t_03670a70c7beb3 33
+packages/create-catalyst-app/templates/redux-ts/package.json
+  s_1d7a3a545e352d::t_50af9e961651b7 34
+packages/create-catalyst-app/templates/rtk-js/package.json
+  s_1d7a3a545e352d::t_5e7123e0fad24b 33
+packages/create-catalyst-app/templates/rtk-ts/package.json
+  s_1d7a3a545e352d::t_b1387469abc5ff 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "07f0e9d15bbd61ba35a193713b0737cc03c409e9",
+  "prompts": {},
+  "sessions": {
+    "s_1d7a3a545e352d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1186c001-203b-470b-94fd-078c29842c90",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

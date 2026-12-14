@@ -1,0 +1,29 @@
+docs/README.md
+  s_1dc59cd1d446d1::t_9da1f999c5ab01 74-78
+docs/release-pages.json
+  s_1dc59cd1d446d1::t_2abf11e3159b00 2-14
+docs/release-stories/1.3.4.mdx
+  s_1dc59cd1d446d1::t_01272da36d0f76 1-73
+docs/scripts/generate-docs-manifest.mjs
+  s_1dc59cd1d446d1::t_b9cdbc0ea0726c 273-278
+docs/server/server.js
+  s_1dc59cd1d446d1::t_41f78126fa9dc2 124-137
+packages/catalyst-core/changelog.md
+  s_1dc59cd1d446d1::t_68f82a7bd98c7c 3-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8b0a815683970814214f028a528fb007f672e303",
+  "prompts": {},
+  "sessions": {
+    "s_1dc59cd1d446d1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d7828a71-a98e-436e-9f92-23a86965e28e",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
