@@ -625,6 +625,30 @@
       "verification": "reference check"
     },
     {
+      "id": "entry:catalyst-core",
+      "source": "packages/catalyst-core/package.json#catalyst-core",
+      "page": "11-API Reference/00-Overview.md",
+      "anchor": "package-entrypoints--exports",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "entry:catalyst-core/WebBridge",
+      "source": "packages/catalyst-core/package.json#catalyst-core/WebBridge",
+      "page": "11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md",
+      "anchor": "getdeviceinfo",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "entry:catalyst-core/errors",
+      "source": "packages/catalyst-core/package.json#catalyst-core/errors",
+      "page": "11-API Reference/05-Error-API.md",
+      "anchor": "catalysterror",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
       "id": "entry:catalyst-core/hooks",
       "source": "packages/catalyst-core/package.json#catalyst-core/hooks",
       "page": "11-API Reference/01-Hooks/00-Overview.md",
@@ -649,6 +673,22 @@
       "verification": "reference check"
     },
     {
+      "id": "entry:catalyst-core/router/ClientRouter",
+      "source": "packages/catalyst-core/package.json#catalyst-core/router/ClientRouter",
+      "page": "03-Routing/03-Router-Data-Provider.md",
+      "anchor": "clientrouter-catalyst-corerouterclientrouter",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "entry:catalyst-core/sentry",
+      "source": "packages/catalyst-core/package.json#catalyst-core/sentry",
+      "page": "02-Guides and Tutorials/07-Sentry.md",
+      "anchor": "basic-setup",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
       "id": "entry:catalyst-core/webmcp",
       "source": "packages/catalyst-core/package.json#catalyst-core/webmcp",
       "page": "20-WebMCP.md",
@@ -665,6 +705,78 @@
       "verification": "reference check"
     },
     {
+      "id": "export:catalyst-core/WebBridge:default",
+      "source": "packages/catalyst-core/src/native/bridge/WebBridge.ts#catalyst-core/WebBridge:default",
+      "page": "11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md",
+      "anchor": "getdeviceinfo",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/errors:CatalystError",
+      "source": "packages/catalyst-core/src/errors/index.js#catalyst-core/errors:CatalystError",
+      "page": "11-API Reference/05-Error-API.md",
+      "anchor": "catalysterror",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/errors:ERROR_CODES",
+      "source": "packages/catalyst-core/src/errors/index.js#catalyst-core/errors:ERROR_CODES",
+      "page": "11-API Reference/05-Error-API.md",
+      "anchor": "error_codes",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/errors:createError",
+      "source": "packages/catalyst-core/src/errors/index.js#catalyst-core/errors:createError",
+      "page": "11-API Reference/05-Error-API.md",
+      "anchor": "createerror",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/errors:formatError",
+      "source": "packages/catalyst-core/src/errors/index.js#catalyst-core/errors:formatError",
+      "page": "11-API Reference/05-Error-API.md",
+      "anchor": "formaterror",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/errors:getDocUrl",
+      "source": "packages/catalyst-core/src/errors/index.js#catalyst-core/errors:getDocUrl",
+      "page": "11-API Reference/05-Error-API.md",
+      "anchor": "getdocurl",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/errors:wrapForeignError",
+      "source": "packages/catalyst-core/src/errors/index.js#catalyst-core/errors:wrapForeignError",
+      "page": "11-API Reference/05-Error-API.md",
+      "anchor": "wrapforeignerror",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/errors:wrapProviderError",
+      "source": "packages/catalyst-core/src/errors/index.js#catalyst-core/errors:wrapProviderError",
+      "page": "11-API Reference/05-Error-API.md",
+      "anchor": "wrapprovidererror",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/errors:wrapSSRError",
+      "source": "packages/catalyst-core/src/errors/index.js#catalyst-core/errors:wrapSSRError",
+      "page": "11-API Reference/05-Error-API.md",
+      "anchor": "wrapssrerror",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
       "id": "export:catalyst-core/logger:configureLogger",
       "source": "packages/catalyst-core/src/logger.js#catalyst-core/logger:configureLogger",
       "page": "02-Guides and Tutorials/08-Logging.md",
@@ -677,6 +789,86 @@
       "source": "packages/catalyst-core/src/otel.js#catalyst-core/otel:default",
       "page": "02-Guides and Tutorials/06-Observability.md",
       "anchor": "quick-setup",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/otel:responseFlushMiddleware",
+      "source": "packages/catalyst-core/src/otel.js#catalyst-core/otel:responseFlushMiddleware",
+      "page": "02-Guides and Tutorials/06-Observability.md",
+      "anchor": "tracing-helpers--response-flush-middleware",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/otel:withObservability",
+      "source": "packages/catalyst-core/src/otel.js#catalyst-core/otel:withObservability",
+      "page": "02-Guides and Tutorials/06-Observability.md",
+      "anchor": "tracing-helpers--response-flush-middleware",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/otel:withSyncObservability",
+      "source": "packages/catalyst-core/src/otel.js#catalyst-core/otel:withSyncObservability",
+      "page": "02-Guides and Tutorials/06-Observability.md",
+      "anchor": "tracing-helpers--response-flush-middleware",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/router/ClientRouter:default",
+      "source": "packages/catalyst-core/src/router/ClientRouter.ts#catalyst-core/router/ClientRouter:default",
+      "page": "03-Routing/03-Router-Data-Provider.md",
+      "anchor": "clientrouter-catalyst-corerouterclientrouter",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/sentry:ErrorBoundary",
+      "source": "packages/catalyst-core/src/sentry.js#catalyst-core/sentry:ErrorBoundary",
+      "page": "02-Guides and Tutorials/07-Sentry.md",
+      "anchor": "errorboundary",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/sentry:addBreadcrumb",
+      "source": "packages/catalyst-core/src/sentry.js#catalyst-core/sentry:addBreadcrumb",
+      "page": "02-Guides and Tutorials/07-Sentry.md",
+      "anchor": "addbreadcrumb",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/sentry:captureException",
+      "source": "packages/catalyst-core/src/sentry.js#catalyst-core/sentry:captureException",
+      "page": "02-Guides and Tutorials/07-Sentry.md",
+      "anchor": "captureexception",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/sentry:captureMessage",
+      "source": "packages/catalyst-core/src/sentry.js#catalyst-core/sentry:captureMessage",
+      "page": "02-Guides and Tutorials/07-Sentry.md",
+      "anchor": "capturemessage",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/sentry:default",
+      "source": "packages/catalyst-core/src/sentry.js#catalyst-core/sentry:default",
+      "page": "02-Guides and Tutorials/07-Sentry.md",
+      "anchor": "initialization",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/sentry:init",
+      "source": "packages/catalyst-core/src/sentry.js#catalyst-core/sentry:init",
+      "page": "02-Guides and Tutorials/07-Sentry.md",
+      "anchor": "initialization",
       "changeType": "patch",
       "verification": "reference check"
     },
@@ -741,6 +933,38 @@
       "source": "packages/catalyst-core/src/webmcp/index.js#catalyst-core/webmcp:useTool",
       "page": "20-WebMCP.md",
       "anchor": "three-ways-to-author-tools",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:Body",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:Body",
+      "page": "09-Core Concepts/01-App-Shell.md",
+      "anchor": "2-outer-html-document-serverdocumentjs",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:Head",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:Head",
+      "page": "09-Core Concepts/01-App-Shell.md",
+      "anchor": "2-outer-html-document-serverdocumentjs",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:MetaTag",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:MetaTag",
+      "page": "14-Best Practices/01-Dynamic-Metadata.md",
+      "anchor": "core-practice",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:RouterDataProvider",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:RouterDataProvider",
+      "page": "03-Routing/03-Router-Data-Provider.md",
+      "anchor": "props",
       "changeType": "patch",
       "verification": "reference check"
     },
