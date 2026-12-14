@@ -129,5 +129,9 @@ When a new major ships, before its release PR merges:
    script, before `docker build`. The image has no `.git`, so the export cannot run inside
    it. A missing export fails the build rather than shipping a site without that version.
 
+Exception: `0.x` (the webpack-era docs, frozen at `66919ead`) is **vendored**: its files are committed under
+`versions/0/`, and `--export` skips any version whose directory is tracked. Do not re-export it; edit the files
+there if the archive ever needs a fix.
+
 Nothing else is needed. The export lands in `versions/` (gitignored), `COPY docs ./docs`
 ships it, and the normal build picks it up.

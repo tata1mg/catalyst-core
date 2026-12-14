@@ -25,14 +25,30 @@ test('redirect targets are encoded absolute paths', () => {
     }
 })
 
+const walk = (dir) =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        const full = path.join(dir, entry.name)
+        return entry.isDirectory() ? walk(full) : [full]
+    })
+
+// Reads the raw markdown: the manifest's searchText drops link targets, so it
+// cannot show a link. Only latest (content/) is scanned; versions/ keeps them.
+const linksTo = (text, target) =>
+    [encodeURI(target), target, target.replace(/ /g, '%20')].some((form) =>
+        text.includes(form)
+    )
+
 test('latest content does not link to an archived page', () => {
-    const offenders = manifest
-        .filter((page) => page.version !== '0.x')
-        .filter((page) =>
-            Object.keys(ARCHIVED_PAGES).some((from) =>
-                JSON.stringify(page.searchText ?? '').includes(encodeURI(from))
-            )
-        )
-        .map((page) => page.url)
+    const offenders = walk(path.join(root, 'content'))
+        .filter((file) => /\.mdx?$/.test(file))
+        .filter((file) => {
+            const text = fs.readFileSync(file, 'utf8')
+            return Object.keys(ARCHIVED_PAGES).some((from) => linksTo(text, from))
+        })
     assert.deepEqual(offenders, [])
+})
+
+test('the link detector sees a link when one exists', () => {
+    const sample = '[x](/content/Guides%20and%20Tutorials/webpack-customization)'
+    assert.ok(linksTo(sample, '/content/Guides and Tutorials/webpack-customization'))
 })

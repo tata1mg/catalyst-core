@@ -707,10 +707,24 @@ const emitSeoFiles = (pages) => {
     console.log(`Generated ${manifestOfSections.length} section sitemaps (${total} URLs) + robots.txt`)
 }
 
+const isTracked = (dir) => {
+    const out = execFileSync('git', ['ls-files', '--', dir], {
+        cwd: REPO_ROOT,
+        encoding: 'utf8',
+    })
+    return out.trim().length > 0
+}
+
 /** git archive each non-latest version into versions/<major>/. */
 const exportVersions = () => {
     for (const version of exportedVersions(readVersions())) {
         const dest = versionDir(version)
+        // A version committed to the repo (0.x) is vendored: re-archiving it
+        // would need the ref in git history, which a shallow clone lacks.
+        if (isTracked(dest)) {
+            console.log(`Skipped ${version.label}: vendored in the repo`)
+            continue
+        }
         fs.rmSync(dest, { recursive: true, force: true })
         fs.mkdirSync(dest, { recursive: true })
         // Two calls, no shell: a pipeline hides a bad ref behind tar's status.
