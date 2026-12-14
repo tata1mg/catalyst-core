@@ -37,8 +37,8 @@ Reads fetcher state and data resolved by `serverFetcher` or `clientFetcher` for 
 | `error` | `Error \| null` | Error thrown by `serverFetcher` or `clientFetcher` |
 | `isFetching` | `boolean` | `true` while a `clientFetcher` or `refetch` call is in flight |
 | `isFetched` | `boolean` | `true` after initial route data resolves |
-| `refetch` | `(params?) => Promise<any>` | Re-runs the route's `clientFetcher` with optional override arguments |
-| `clear` | `() => void` | Removes cached data for the current route from router state |
+| `refetch` | `(args?) => Promise<void>` | Re-runs the route's `clientFetcher` with optional override arguments and writes the result to router state (read the updated payload from `data`, not the return value) |
+| `clear` | `(waitMs?) => void` | Resets the current route's entry back to its initial state (`INITIAL_DATA_STATE`), optionally after a delay in milliseconds (default `0`) |
 
 ### Usage
 

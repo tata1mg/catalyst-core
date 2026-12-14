@@ -29,7 +29,7 @@ Run `catalyst --help` (or `-h`) for the full command list, or `catalyst --versio
 
 ## Terminal Output
 
-Every command except `catalyst serve` and `catalyst plugin` / `catalyst plugins` uses structured Catalyst output: a short header, timed step lines, and a summary block pointing to the next command. When a step fails, Catalyst prints a diagnostic block on stderr with the error code, source file/line when known, a hint, and a link to the [error reference](/errors), then exits non-zero.
+Every command except `catalyst serve`, `catalyst plugin` / `catalyst plugins`, and `catalyst credentials:export` uses structured Catalyst output: a short header, timed step lines, and a summary block pointing to the next command. When a step fails, Catalyst prints a diagnostic block on stderr with the error code, source file/line when known, a hint, and a link to the [error reference](/errors), then exits non-zero.
 
 Two output flags work across commands:
 
@@ -44,6 +44,7 @@ When invoking via npm scripts, pass flags after `--` (for example, `npm run buil
 
 - **`catalyst serve` / `catalyst serve:inspect`**: Once preflight checks finish and Express binds the port, stdout and stderr are inherited directly from the Node server process so log shippers (PM2, Docker, Datadog) receive raw JSON/text logs unchanged.
 - **`catalyst plugin` / `catalyst plugins`**: Launches an interactive terminal UI (`src/scripts/plugins.js`) that requires both `stdin` and `stdout` to be a TTY. It discovers internal plugins, reads existing `WEBVIEW_CONFIG.plugins` booleans from `config/config.json`, and supports keyboard controls (`up`/`down` move, `space`/`enter` toggle, `a` enable all, `n` disable all, `s` save and strip stale plugin keys, `q` exit without saving). When invoked without a TTY, it renders the current plugin state and exits cleanly without modifying `config/config.json`.
+- **`catalyst credentials:export <android|ios>`**: Writes only the single serialized credentials payload to `stdout` (so it can be piped to `pbcopy` or a secret manager) and prints setup guidance or error details to `stderr`.
 
 ## Environment Overrides (`KEY=value`)
 
@@ -123,7 +124,7 @@ See [Universal App Deployment](/content/Deployment/universal-app-deployment) for
 
 Before spawning the HTTP server, `catalyst serve` runs preflight checks:
 
-- **Missing build**: If `BUILD_OUTPUT_PATH` (`build` by default) does not exist, it exits cleanly prompting you to run `catalyst build` first.
+- **Missing build**: If `BUILD_OUTPUT_PATH` (`build` by default) does not exist, it prints a diagnostic on `stderr` prompting you to run `catalyst build` first and exits with status `1`.
 - **Stale build config**: If `PUBLIC_STATIC_ASSET_URL`, `PUBLIC_STATIC_ASSET_PATH`, or any value listed in `CLIENT_ENV_VARIABLES` changed since `.catalyst-build.json` was recorded at build time, it aborts with [PREFLIGHT-022](/errors/PREFLIGHT/PREFLIGHT-022) and lists the mismatched keys because client bundles inline those values at compile time.
 - **Port conflict**: If `NODE_SERVER_PORT` is already bound on `NODE_SERVER_HOSTNAME`, preflight identifies the conflicting process cleanly before server startup.
 

@@ -146,7 +146,8 @@ Single-action hook (`execute` / `pickFile`) that selects one or multiple files n
 | `selectedFile` / `selectedFiles` | `object \| null / array` | First file entry / all selected file entries |
 | `loading` / `error` / `progress` | `boolean / CatalystError \| null / object` | Flow state (`isLoading` deprecated) |
 | `pickFile` / `execute` | `(input?) => void` | Open picker (returns `undefined`; read `data` / `selectedFiles`) |
-| `getFileObject` / `getAllFileObjects` | `(index?) => Promise<File>` | Convert native bridge transport (`BRIDGE_BASE64`, `FRAMEWORK_SERVER`) to browser `File` objects |
+| `getFileObject` | `(index?) => Promise<File>` | Convert a selected file at `index` (default `0`) from native bridge transport (`BRIDGE_BASE64`, `FRAMEWORK_SERVER`) into a browser `File` object |
+| `getAllFileObjects` | `() => Promise<File[]>` | Convert all selected files into an array of browser `File` objects via `Promise.all` |
 | `canCreateFileObject` / `canCreateFileObjects` | `boolean / boolean[]` | Whether transport supports `File` conversion |
 | `clear` / `clearError` | `() => void` | Reset picker state (`clearFile` deprecated) |
 | `isWeb` / `isNative` / `webFallback*` | `boolean / fn` | Environment & web fallback controls |

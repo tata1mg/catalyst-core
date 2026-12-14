@@ -58,7 +58,7 @@ export const preparedRoutes = ({ store, routerInitialState }) => {
 
 In `client/index.js`, initialize the browser router via the default export of `"catalyst-core/router/ClientRouter"` (`packages/catalyst-core/src/router/ClientRouter.ts`):
 
-- Registers Catalyst's service worker automatically (unless `OFFLINE_SNAPSHOTS_ENABLE` is `false`).
+- Registers Catalyst's service worker automatically in production browser builds (`NODE_ENV === "production"`) when `navigator.serviceWorker` is supported, `OFFLINE_SNAPSHOTS_ENABLE` is not `false`, and the app is not running inside a native WebView (`window.NativeBridge` or `window.webkit.messageHandlers.NativeBridge`).
 - Calls `createBrowserRouter(preparedRoutes({ routerInitialState }))` and returns the browser router instance to pass into `<RouterProvider router={router} />`.
 
 ```jsx title="client/index.js"

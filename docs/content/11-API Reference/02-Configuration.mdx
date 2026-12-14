@@ -73,7 +73,7 @@ Native Android and iOS wrapper settings live under `WEBVIEW_CONFIG` inside `conf
 
 | Key | Required | Notes |
 |-----|----------|-------|
-| `WEBVIEW_CONFIG.appId` | Yes for release | Shared application ID (Android `applicationId`) and bundle ID (iOS `PRODUCT_BUNDLE_IDENTIFIER`). `WEBVIEW_CONFIG.android.packageName` and `WEBVIEW_CONFIG.ios.bundleIdentifier` (then `appBundleId`) take precedence when store IDs differ. Must have at least two dot-separated segments and must not use placeholders (`com.example.*`, template defaults) in releases |
+| `WEBVIEW_CONFIG.appId` | Release fallback | Shared fallback application ID (Android `applicationId`) and bundle ID (iOS `PRODUCT_BUNDLE_IDENTIFIER`). Required for release only when the target platform lacks its own ID (`WEBVIEW_CONFIG.android.packageName` on Android; `WEBVIEW_CONFIG.ios.bundleIdentifier` or `WEBVIEW_CONFIG.ios.appBundleId` on iOS). Must have at least two dot-separated segments and must not use placeholders (`com.example.*`, template defaults) in releases |
 | `WEBVIEW_CONFIG.appName` | No | Display name under the launcher icon. Overrides `WEBVIEW_CONFIG.android.appName` and `WEBVIEW_CONFIG.ios.appName` |
 | `WEBVIEW_CONFIG.url` | Yes for release | Production origin for release builds (for example `"https://shop.acme.com"`): origin only (no path/query/hash); HTTPS must use port `443`. Debug builds ignore it; `--url` overrides it for one build |
 | `WEBVIEW_CONFIG.allowPrivateHost` | No | When `true`, downgrades the release private-host guard (`NATIVE-001`) from a build failure to a warning for internal/enterprise apps. Defaults to `false` |

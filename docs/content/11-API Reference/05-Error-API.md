@@ -19,7 +19,7 @@ Import Catalyst's structured error types and helpers from `"catalyst-core/errors
 | Field | Type | Description |
 |-------|------|-------------|
 | `code` | `string` | Canonical registry code from `ERROR_CODES` |
-| `category` | `string \| undefined` | Error domain (`PREFLIGHT`, `BUNDLE`, `RUNTIME_SSR`, `RUNTIME_NATIVE`, `IOS`, `ANDROID`, `NATIVE`, `AI`) |
+| `category` | `string \| undefined` | Error domain (`PREFLIGHT`, `BUNDLE`, `RUNTIME-WEB`, `RUNTIME-NATIVE`, `IOS`, `ANDROID`, `NATIVE`, `AI`) |
 | `message` | `string` | Human-readable error message |
 | `details` | `string \| undefined` | Extended context about the failure |
 | `suggestedAction` | `string \| undefined` | Actionable remediation text |
@@ -40,7 +40,7 @@ const err = createError(ERROR_CODES.PREFLIGHT_CONFIG_KEY_MISSING, {
 });
 ```
 
-Instantiates a `CatalystError` populated with registry defaults (`category`, `defaultMessage`, `defaultDetails`, `suggestedAction`, and `docUrl`) overridden by `{ message, details, suggestedAction, cause }`.
+Instantiates a `CatalystError` populated with registry defaults (`category`, `defaultMessage`, `defaultDetails`, `suggestedAction`) overridden by `{ message, details, suggestedAction, cause }`; `docUrl` is always computed from the error code via `getDocUrl(code)` and cannot be overridden.
 
 ## `getDocUrl`
 
