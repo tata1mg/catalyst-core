@@ -121,8 +121,8 @@ export function addMiddlewares(app) {
         res.redirect(301, '/content/changelog')
     })
 
-    // /releases has a page only for a release that has a film. These versions
-    // had a plain page once; each now goes to the film page that announced it.
+    // These versions had a plain page once; each now goes to the film page
+    // that announced it.
     const RETIRED_RELEASE_PAGES = {
         '1.3.1': '1.3.2',
         '1.3.0': '1.3.2',

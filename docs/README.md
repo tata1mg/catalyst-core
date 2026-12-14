@@ -71,11 +71,6 @@ folded into "Full release notes" below. The story uses the components in
 `Feature`, `Farewell`, `Fixes`, `Tip`, `Thanks`); `1.1.0.mdx` is the
 reference. Card images live in `static/img/releases/x.y.z/`.
 
-Only a release with a film gets a page. A release without a film stays in the
-changelog, and the next film's page covers it. Versions that once had a plain page
-(1.0.2, 1.2.0, 1.3.0, 1.3.1) redirect to the film page that announced them;
-the list is `RETIRED_RELEASE_PAGES` in `server/server.js`.
-
 ### URLs are a contract
 
 The site was Docusaurus until recently, and its URLs are indexed. The generator
