@@ -1,0 +1,29 @@
+.husky/pre-commit
+  s_4cc0f3d36bfd35::t_4e21d91febacfa 10
+docs/scripts/check-hydration-safety.test.mjs
+  s_4cc0f3d36bfd35::t_344f854957653e 1
+docs/scripts/check-public-docs.mjs
+  s_4cc0f3d36bfd35::t_31ca2c2a90a05c 7,151-153,155,158,160
+docs/scripts/check-public-docs.test.mjs
+  s_4cc0f3d36bfd35::t_f229c76a0a6b72 61-99,110-121,130-136,149-152,158-169
+docs/scripts/public-docs-markdown.mjs
+  s_4cc0f3d36bfd35::t_4c31a1ec85ed40 8-165,172,185-186,202-203,205-207,214-233,235,239-332,334,353,356-411
+docs/scripts/public-surface.mjs
+  s_4cc0f3d36bfd35::t_5af560521c6632 47-55,88,126,142
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "aca05f7273d7eed58fc256ac0c8b21782efc79c8",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
