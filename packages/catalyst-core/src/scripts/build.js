@@ -180,7 +180,73 @@ function bundlePath(file, cwd) {
     return path.resolve(root, file)
 }
 
-/** One diagnostic per cause, naming the bundles it broke. */
+/** Vite 6: every block is headed BUNDLE-000, the registry's upstream wrapper. */
+function reportRollupBundleFailures(failures, cwd, mode = "default") {
+    // Every bundle failure is the registry's upstream wrapper: its code and
+    // docs head each block, as they did before the extracted-error view.
+    const code = ERROR_CODES.BUNDLE_UPSTREAM_ERROR
+    const docs = getDocUrl(code)
+    const byCause = new Map()
+    const unrecognised = []
+
+    for (const failure of failures) {
+        const found = extractBuildErrors(failure.output, { toolchain: "vite" })
+        if (found.length === 0) {
+            unrecognised.push(failure)
+            continue
+        }
+        for (const error of found) {
+            const key = `${error.file || ""}:${error.line || ""}:${error.message}`
+            const existing = byCause.get(key)
+            if (existing) existing.bundles.push(failure.label)
+            else byCause.set(key, { ...error, bundles: [failure.label] })
+        }
+    }
+
+    // Nothing recognised: fence the bundler's own words rather than inventing
+    // a summary that says less than they do. Rendered even when the other
+    // bundle's error was recognised, so neither failure goes unreported.
+    const unrecognisedReport = unrecognised
+        .map(
+            (failure) =>
+                diagnostic({
+                    message: `The ${failure.label || "production"} bundle failed`,
+                    code,
+                    scope: "production build",
+                    // The tail is only the end; --verbose already prints the rest.
+                    hint: mode === "default" ? "Run with --verbose for the full bundler output." : undefined,
+                    docs,
+                    cwd,
+                }) + fencedTail(failure.output)
+        )
+        .join("")
+
+    // Each cause renders as the same diagnostic block every other failure
+    // uses: message, location, the source around it, and a hint when the
+    // cause is one we understand.
+    const recognisedReport = [...byCause.values()]
+        .map((cause) =>
+            diagnostic({
+                message: shortenPaths(cause.message, cwd),
+                details: cause.details ? shortenPaths(cause.details, cwd) : undefined,
+                code,
+                scope: `${cause.bundles.join(" + ")} bundle`,
+                // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - cause.file is a build-tool diagnostic path, only used to display a location.
+                file: cause.file ? path.resolve(cwd, cause.file.replace(/^(\.\.\/)+/, "")) : undefined,
+                line: cause.line,
+                // esbuild reports columns 0-based; the frame's caret is 1-based.
+                column: cause.column != null ? cause.column + 1 : undefined,
+                hint: hintFor(cause.message)?.hint,
+                docs,
+                cwd,
+            })
+        )
+        .join("")
+
+    return recognisedReport + unrecognisedReport
+}
+
+/** Vite 8: one coded diagnostic per cause, naming the bundles it broke. */
 function reportBundleFailures(failures, cwd, mode = "default", bundler = "rollup") {
     const fallbackCode = ERROR_CODES.BUNDLE_UPSTREAM_ERROR
     const byCause = new Map()
@@ -382,7 +448,8 @@ async function build() {
     const vite = resolveViteToolchainOrExit()
     const vite8 = vite.major === 8
     const bundler = vite8 ? "rolldown" : "rollup"
-    const appRoot = vite8 ? process.env.PWD || process.cwd() : process.env.PWD
+    // Vite 8: the real path, so asset keys are relative to where the bundler resolves modules.
+    const appRoot = vite8 ? realpathSync(process.env.PWD || process.cwd()) : process.env.PWD
     // Only Vite 8 promotes an inherited output override like a KEY=value argument.
     const argumentsObject =
         vite8 && process.env.BUILD_OUTPUT_PATH
@@ -484,12 +551,22 @@ async function build() {
 
         if (failures.length > 0) {
             bundling.stop("fail", "Build failed")
-            process.stderr.write(reportBundleFailures(failures, appRoot, outputMode, bundler))
-            // The coded diagnostics are above. Keep the unchanged child output
-            // here, without labelling recognised failures as BUNDLE-000.
+            process.stderr.write(
+                vite8
+                    ? reportBundleFailures(failures, appRoot, outputMode, bundler)
+                    : reportRollupBundleFailures(failures, appRoot, outputMode)
+            )
+            // On Vite 8 the coded diagnostics are above, so recognised failures
+            // are not labelled BUNDLE-000 here. Vite 6 labels all of it BUNDLE-000.
             if (outputMode !== "default") {
                 process.stderr.write(
                     verboseOutput({
+                        ...(vite8
+                            ? {}
+                            : {
+                                  code: ERROR_CODES.BUNDLE_UPSTREAM_ERROR,
+                                  docs: getDocUrl(ERROR_CODES.BUNDLE_UPSTREAM_ERROR),
+                              }),
                         output: failures.map((failure) => `[${failure.label}]\n${failure.output}`).join("\n"),
                         mode: outputMode,
                         error: failures[0],
@@ -535,12 +612,25 @@ async function build() {
                     await runBuildStep(
                         ["./dist/scripts/generateOfflineManifest.js"],
                         { ...spawnBase, env: baseEnv },
-                        "Offline manifest step"
+                        "Generating the offline manifest"
                     )
                 }
             } catch (error) {
                 publishing.stop("fail", "Generating offline manifest failed", outcome?.elapsed)
-                reportManifestFailure(error, appRoot, outputMode)
+                if (vite8) {
+                    reportManifestFailure(error, appRoot, outputMode)
+                } else {
+                    // Vite 6: an uncoded diagnostic, then the step's output.
+                    process.stderr.write(
+                        diagnostic({
+                            message: `Generating the offline manifest failed: ${error.message}`,
+                            scope: "offline manifest",
+                        }) + (outputMode === "default" ? fencedTail(error.output) : "")
+                    )
+                    if (outputMode !== "default") {
+                        process.stderr.write(verboseOutput({ output: error.output, mode: outputMode, error }))
+                    }
+                }
                 failureCode = exitCodeFrom(error)
                 if (!vite8) process.exit(failureCode)
                 return

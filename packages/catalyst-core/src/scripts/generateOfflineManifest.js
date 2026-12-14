@@ -82,10 +82,11 @@ async function loadAppRoutes(appRoot) {
         const routesModule = await vite.ssrLoadModule(path.join(appRoot, "src/js/routes/utils.js"))
         return typeof routesModule.getRoutes === "function" ? routesModule.getRoutes() : []
     } catch (error) {
-        // Evaluated modules can have shifted stack positions. Remap while
-        // the module graph is live, but never replace the original failure.
+        // Evaluated modules can have shifted stack positions. On Vite 8, remap
+        // while the module graph is live, but never replace the original
+        // failure. Vite 6 keeps printing the stack it printed before.
         try {
-            if (error instanceof Error) vite?.ssrFixStacktrace(error)
+            if (vite8 && error instanceof Error) vite?.ssrFixStacktrace(error)
         } catch {
             // A missing or invalid source map cannot hide the cause.
         }

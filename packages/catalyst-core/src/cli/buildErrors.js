@@ -43,6 +43,19 @@ const NOISE = [
     /^\(\d+ failures?\)$/i,
 ]
 
+// Vite/rollup errors. Kept separate from the native patterns: a Vite build
+// can never emit Kotlin or Xcode markers, and one flat list would become a
+// junk drawer where every toolchain's noise matches every other's.
+const VITE_ERROR_PATTERNS = [
+    // [plugin:name] Could not load /path (imported by other/path): ENOENT...
+    /\[(?:vite|plugin)[^\]]*\]\s*(?<message>Could not (?:load|resolve)[^:]*)(?::.*)?$/i,
+    // Failed to resolve import "x" from "y"
+    /^(?<message>Failed to resolve (?:import|entry)[^.]*)\.?$/i,
+    // file.js:12:3: error: message   (esbuild transform failures)
+    /^(?<file>[^\s:][^:]*):(?<line>\d+):(?<column>\d+):\s*ERROR:\s*(?<message>.+)$/i,
+    // Bare "error during build:" is a header, not a message -- see NOISE.
+]
+
 // "imported by <file>" tells us which of the user's files to point at, which
 // is far more useful than the missing path they typed.
 const IMPORTED_BY = /\(imported by ([^)]+)\)/
@@ -54,20 +67,27 @@ const MAX_ERRORS = 5
  * @param {object} [options]
  * @param {"native"|"vite"} [options.toolchain]
  * @param {"rollup"|"rolldown"} [options.bundler] - "rolldown" for a Vite 8 build
- * @returns {Array<{message: string} & Partial<import("./viteBuildErrors.js").BundleCause>>}
+ * @returns {Array<{file?: string, line?: number, column?: number, message: string} & Partial<import("./viteBuildErrors.js").BundleCause>>}
  */
 function extractBuildErrors(output, { toolchain = "native", bundler = "rollup" } = {}) {
     if (!output) return []
-    if (toolchain === "vite") return extractViteErrors(output, bundler, MAX_ERRORS)
+    // Only Vite 8 uses the Rolldown parser. Vite 6 uses the pattern extraction below.
+    if (toolchain === "vite" && bundler === "rolldown") return extractViteErrors(output, bundler, MAX_ERRORS)
+
+    const patterns = toolchain === "vite" ? VITE_ERROR_PATTERNS : ERROR_PATTERNS
+    // Vite's report sits under "error during build:"; the build log above it
+    // can only produce false matches, so scan the report alone when there is one.
+    const block = toolchain === "vite" ? viteErrorBlock(output) : null
 
     const found = []
     const seen = new Set()
-    for (const raw of String(output).split("\n")) {
+
+    for (const raw of block || String(output).split("\n")) {
         const line = raw.replace(ANSI, "").trimEnd()
         if (!line.trim()) continue
         if (NOISE.some((pattern) => pattern.test(line.trim()))) continue
 
-        for (const pattern of ERROR_PATTERNS) {
+        for (const pattern of patterns) {
             const match = pattern.exec(line.trim())
             if (!match) continue
 
@@ -90,12 +110,70 @@ function extractBuildErrors(output, { toolchain = "native", bundler = "rollup" }
 
         if (found.length >= MAX_ERRORS) break
     }
+
     if (found.length === 0) {
-        const wrong = gradleWhatWentWrong(output)
+        const wrong = toolchain === "vite" ? viteErrorDuringBuild(block) : gradleWhatWentWrong(output)
         if (wrong) found.push(wrong)
     }
 
     return found
+}
+
+const VITE_MARKER = /^error during build:$/i
+const STACK_FRAME = /^\s+at\s/
+const MAX_DETAIL_LINES = 12
+
+/**
+ * The lines after Vite's last "error during build:" marker, up to the first
+ * stack frame. Null when there is no marker (a crash, an out-of-memory kill).
+ */
+function viteErrorBlock(output) {
+    const lines = String(output)
+        .replace(ANSI, "")
+        .split("\n")
+        .map((line) => line.trimEnd())
+    const start = lines.findLastIndex((line) => VITE_MARKER.test(line.trim()))
+    if (start === -1) return null
+
+    const block = []
+    for (const line of lines.slice(start + 1)) {
+        if (STACK_FRAME.test(line)) break
+        block.push(line)
+    }
+    return block
+}
+
+/**
+ * Vite's own explanation, for failures none of the patterns know (a Rollup
+ * resolve or export error, a Sass error, a config that throws):
+ *
+ *     error during build:
+ *     [vite]: Rollup failed to resolve import "x" from "/app/src/Home.js".
+ *     This is most likely unintended because it can break your application at runtime.
+ *         at viteLog (file:///app/node_modules/vite/...)
+ *
+ * The first line is the message; the rest, up to the stack, is detail.
+ */
+function viteErrorDuringBuild(block) {
+    if (!block) return null
+    const start = block.findIndex((line) => line.trim())
+    if (start === -1) return null
+
+    const message = block[start].trim()
+    // Sass repeats its report two more times under other prefixes
+    // ("[sass] Undefined variable.", "Error: Undefined variable."); the first
+    // copy is enough.
+    const core = message.replace(/^(?:\[[^\]]*\]:?\s*)+/, "")
+    const details = []
+    for (const line of block.slice(start + 1)) {
+        if (core && line.trim().endsWith(core)) break
+        if (!details.length && !line.trim()) continue
+        details.push(line)
+    }
+    const shown = details.slice(0, MAX_DETAIL_LINES)
+    while (shown.length && !shown[shown.length - 1].trim()) shown.pop()
+
+    return { message, details: shown.length ? shown.join("\n") : undefined }
 }
 
 /**

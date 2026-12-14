@@ -5,7 +5,7 @@ import { resolveViteToolchainOrExit } from "../vite/toolchain.js"
 import { runStaticPreflightOrExit } from "./preflight.js"
 import { fileURLToPath } from "url"
 import { dirname } from "path"
-import { readFileSync } from "fs"
+import { readFileSync, realpathSync } from "fs"
 import { createRequire } from "module"
 
 const __filename = fileURLToPath(import.meta.url)
@@ -33,7 +33,9 @@ async function start() {
     runStaticPreflightOrExit()
 
     // The app must declare a supported Vite; checked before the server is spawned.
-    resolveViteToolchainOrExit()
+    const vite = resolveViteToolchainOrExit()
+    // Vite 8: the real path, so server.fs.allow matches the real paths Vite resolves to.
+    const appRoot = vite.major === 8 ? realpathSync(process.env.PWD || process.cwd()) : process.env.PWD
 
     const commandLineArguments = process.argv.slice(2)
     const argumentsObject = arrayToObject(commandLineArguments)
@@ -73,7 +75,7 @@ async function start() {
                 CATALYST_WRAPPED: "1",
                 // When the command was run, so "Ready in" counts the whole wait.
                 CATALYST_STARTED_AT: String(Math.round(performance.timeOrigin)),
-                src_path: process.env.PWD,
+                src_path: appRoot,
                 NODE_ENV: "development",
                 APPLICATION: name || "catalyst_app",
                 CATALYST_OUTPUT_MODE: outputMode,

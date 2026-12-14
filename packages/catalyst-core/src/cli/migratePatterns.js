@@ -37,7 +37,7 @@ const GROUP_END = new Map([
 function tokenize(source) {
     const tokens = []
     const groups = []
-    const next = new RegExp(TOKEN)
+    const next = new RegExp(TOKEN.source, TOKEN.flags)
     for (let match; (match = next.exec(source));) {
         let [text] = match
         if (text.startsWith("//") || text.startsWith("/*")) continue

@@ -519,6 +519,11 @@ export const sharedViteConfig = {
     ],
     resolve: {
         alias: alias(),
+        // Vite 8: apply tsconfig.json `paths` in dev, the offline manifest and
+        // both bundles. Without it Rolldown applies them only to bundles, so a
+        // build passes and the offline manifest and dev SSR fail. _moduleAliases
+        // (alias above) still wins on a shared prefix. Vite 6 has no such option.
+        ...(isVite8() ? { tsconfigPaths: true } : {}),
         // Ensure only one copy of React-related packages is used (prevents
         // duplicate instances from hoisted/linked packages in monorepos).
         // NOTE: react-router deliberately excluded from dedupe. Consumer apps

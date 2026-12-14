@@ -1,5 +1,14 @@
 import { EventEmitter } from "node:events"
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import {
+    existsSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    realpathSync,
+    rmSync,
+    symlinkSync,
+    writeFileSync,
+} from "node:fs"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import path from "node:path"
@@ -163,7 +172,8 @@ async function runBuild(argv: string[] = []) {
 }
 
 beforeEach(() => {
-    tempDir = mkdtempSync(path.join(tmpdir(), "catalyst-build-"))
+    // Real, like the paths the bundler reports: macOS reaches tmpdir() through a symlink.
+    tempDir = realpathSync(mkdtempSync(path.join(tmpdir(), "catalyst-build-")))
     appDir = path.join(tempDir, "app")
     mkdirSync(path.join(appDir, "config"), { recursive: true })
     writeFileSync(path.join(appDir, "config", "config.json"), JSON.stringify({ BUILD_OUTPUT_PATH: "build" }))
@@ -204,12 +214,25 @@ afterEach(() => {
 
 describe("catalyst build failure output", () => {
     it("reports both bundles when only one bundle's error is recognised", async () => {
-        steps.server = { output: esbuildParseError, code: 1 }
+        steps.server = { output: "src/js/App.js:3:10: ERROR: Expected ';' but found 'x'\n", code: 1 }
         steps.client = { output: "something the patterns do not know\n", code: 1 }
 
         expect(await runBuild()).toBe(1)
         const text = plain(stderr)
-        expect(text).toMatch(/Unexpected end of file/)
+        expect(text).toMatch(/Expected ';' but found 'x'/)
+        expect(text).toMatch(/The client bundle failed/)
+        expect(text).toMatch(/something the patterns do not know/)
+        expect(text).toMatch(/Run with --verbose for the full bundler output/)
+    })
+
+    it("reports both bundles with codes on Vite 8 when only one bundle's error is recognised", async () => {
+        toolchain.major = 8
+        steps.server = { output: rolldownParseError, code: 1 }
+        steps.client = { output: "something the patterns do not know\n", code: 1 }
+
+        expect(await runBuild()).toBe(1)
+        const text = plain(stderr)
+        expect(text).toMatch(/Unexpected (?:token|end of file)/)
         expect(text).toMatch(/error BUNDLE-003/)
         expect(text).toMatch(/error BUNDLE-000.*production build/)
         expect(text).toMatch(/The client bundle failed/)
@@ -217,7 +240,36 @@ describe("catalyst build failure output", () => {
         expect(text).toMatch(/Run with --verbose for the full bundler output/)
     })
 
-    it.each([6, 8])("names the offline manifest cause and location once on Vite %i", async (major) => {
+    it("shows the tail of a failed offline manifest step", async () => {
+        steps.manifest = {
+            output: "TypeError: Cannot read properties of undefined\n    at generate (/app/gen.js:4:2)\n",
+            code: 2,
+        }
+
+        expect(await runBuild()).toBe(2)
+        const text = plain(stderr)
+        expect(text).toMatch(/offline manifest failed/)
+        expect(text).toMatch(/TypeError: Cannot read properties of undefined/)
+        expect(text).not.toMatch(/Full output:/)
+    })
+
+    it("keeps the Vite 6 offline manifest report it had before Vite 8 support", async () => {
+        const buildDir = path.join(appDir, "build")
+        steps.client.run = () => mkdirSync(buildDir)
+        steps.manifest = { output: "earlier child output\nError: boom in getRoutes\n", code: 2 }
+
+        expect(await runBuild()).toBe(2)
+        expect(existsSync(buildDir)).toBe(true)
+        const text = plain(stderr)
+        expect(text).toContain(
+            "Generating the offline manifest failed: Generating the offline manifest failed with exit code 2"
+        )
+        expect(text).toContain("earlier child output")
+        expect(text).not.toMatch(/PROCESS-003|OFFLINE_SNAPSHOTS_ENABLE/)
+    })
+
+    it("names the offline manifest cause and location once on Vite 8", async () => {
+        const major = 8
         toolchain.major = major
         const buildDir = path.join(appDir, "build")
         steps.client.run = () => mkdirSync(buildDir)
@@ -233,7 +285,7 @@ describe("catalyst build failure output", () => {
         }
 
         expect(await runBuild()).toBe(2)
-        expect(existsSync(buildDir)).toBe(major === 6)
+        expect(existsSync(buildDir)).toBe(false)
         const text = plain(stderr)
         expect(text).toContain("error PROCESS-003  offline manifest")
         expect(text).toContain(getDocUrl("PROCESS-003"))
@@ -258,7 +310,25 @@ describe("catalyst build failure output", () => {
     })
 })
 
-describe.each([6, 8] as const)("catalyst build from Vite %i captures", (major) => {
+describe("catalyst build from Vite 6 captures", () => {
+    it.each(bundlerCases)(
+        "keeps the BUNDLE-000 report it had before Vite 8 support for $scenario",
+        async (scenario) => {
+            const output = loadBundlerFixture(6, scenario.scenario, appDir)
+            steps.server = { output, code: 1 }
+            steps.client = { output, code: 1 }
+
+            expect(await runBuild()).toBe(1)
+            const statusLines = plain(stderr)
+                .split("\n")
+                .filter((line) => line.startsWith("  error "))
+            expect(statusLines.length).toBeGreaterThan(0)
+            for (const line of statusLines) expect(line).toMatch(/^ {2}error BUNDLE-000 /)
+        }
+    )
+})
+
+describe.each([8] as const)("catalyst build from Vite %i captures", (major) => {
     it.each(bundlerCases)("shows one coded cause with a safe location for $scenario", async (scenario) => {
         toolchain.major = major
         const file = path.join(appDir, scenario.file)
@@ -356,6 +426,26 @@ describe("catalyst build toolchain", () => {
         }
     )
 
+    // Issue #659: from a symlinked folder, Vite 8 keys the asset manifest by the real
+    // path the bundler resolves. Vite 6 keeps the path the command was run from.
+    it.each([
+        ["linked", 6],
+        ["real", 8],
+    ] as const)(
+        "hands the bundles the %s app path on Vite %i when run through a symlink",
+        async (_, major) => {
+            const link = path.join(tempDir, "link")
+            symlinkSync(appDir, link, "dir")
+            process.env.PWD = link
+            toolchain.major = major
+            steps.server = { output: major === 8 ? rolldownParseError : esbuildParseError, code: 1 }
+
+            expect(await runBuild()).toBe(1)
+            expect(bundles()).toHaveLength(2)
+            for (const { env } of bundles()) expect(env.src_path).toBe(major === 8 ? appDir : link)
+        }
+    )
+
     // Recorded, not endorsed: every KEY=value argument replaces the environment's
     // value, and this is what 1.3.3 does on Vite 6. Vite 8 treats it the same.
     it.each([6, 8])(
@@ -404,6 +494,44 @@ describe("catalyst build failure reporting", () => {
         expect(text).toMatch(/Full output:/)
         expect(text).toMatch(/\[client\]/)
         expect(text).not.toMatch(/Run with --verbose/)
+    })
+
+    it("reports Vite's error during build block once for both bundles, with app paths shortened", async () => {
+        const output = [
+            "✗ Build failed in 263ms",
+            "error during build:",
+            `[vite]: Rollup failed to resolve import "not-a-real-pkg" from "${appDir}/src/js/containers/Home/Home.js".`,
+            "This is most likely unintended because it can break your application at runtime.",
+            "    at viteLog (file:///abs/app/node_modules/vite/dist/node/chunks/dep.js:46345:15)",
+            "",
+        ].join("\n")
+        steps.server = { output, code: 1 }
+        steps.client = { output, code: 1 }
+
+        expect(await runBuild()).toBe(1)
+        const text = plain(stderr)
+        expect(text.match(/Rollup failed to resolve import/g)).toHaveLength(1)
+        expect(text).toMatch(/server \+ client bundle/)
+        expect(text).toContain('from "src/js/containers/Home/Home.js"')
+        expect(text).not.toContain(appDir)
+        expect(text).toMatch(/This is most likely unintended/)
+        expect(text).toMatch(/npm install not-a-real-pkg/)
+        expect(text).not.toMatch(/at viteLog/)
+    })
+
+    it.each([
+        [6, "BUNDLE-000  ·  " + getDocUrl("BUNDLE-000")],
+        [8, ""],
+    ])("labels the Vite %i verbose bundler output as before", async (major, label) => {
+        toolchain.major = major
+        steps.client = { output: "something the patterns do not know\n", code: 1 }
+
+        expect(await runBuild(["--verbose"])).toBe(1)
+        const lines = plain(stderr).split("\n")
+        const full = lines.findIndex((line) => line.trim() === "Full output:")
+        expect(full).toBeGreaterThan(0)
+        // Vite 6 keeps the label line above the raw output; Vite 8 has none.
+        expect(lines[full - 1].trim()).toBe(label)
     })
 
     it("keeps an unknown Rolldown error intact under BUNDLE-000, using the mined hint", async () => {

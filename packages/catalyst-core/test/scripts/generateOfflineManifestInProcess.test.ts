@@ -128,6 +128,20 @@ it.each(["succeeds", "throws"])(
     }
 )
 
+it("leaves the route error's stack as Vite 6 printed it before", async () => {
+    vi.mocked(isVite8).mockReturnValue(false)
+    const { generateOfflineManifest } = await import("../../src/scripts/generateOfflineManifest.js")
+    const failure = new Error("could not evaluate routes")
+    const stack = failure.stack
+    const server = mockServer()
+    server.ssrLoadModule.mockRejectedValue(failure)
+
+    await expect(generateOfflineManifest()).rejects.toBe(failure)
+    expect(server.ssrFixStacktrace).not.toHaveBeenCalled()
+    expect(failure.stack).toBe(stack)
+    expect(server.close).toHaveBeenCalledTimes(1)
+})
+
 it("publishes the manifest and worker itself on Vite 8 without IPC", async () => {
     const exit = vi.spyOn(process, "exit").mockReturnValue(undefined as never)
     stubProcess("send", undefined)

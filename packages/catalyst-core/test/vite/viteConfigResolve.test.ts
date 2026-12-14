@@ -1,0 +1,54 @@
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
+import { afterAll, beforeAll, expect, it, vi } from "vitest"
+
+import { isVite8 } from "../../src/vite/toolchain.js"
+
+// tsconfig.json `paths` (#660). Vite 8 turns on resolve.tsconfigPaths so dev
+// SSR and the offline manifest resolve the same aliases as the bundles. Vite 6
+// has no such option: its resolve block must stay exactly what it was.
+
+vi.mock("../../src/vite/toolchain.js", () => ({
+    isVite8: vi.fn(),
+    requireFromVite: () => ({ Features: { MediaQueries: 1 } }),
+}))
+
+let app = ""
+const previousSrcPath = process.env.src_path
+
+beforeAll(() => {
+    app = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "catalyst-vite-config-resolve-")))
+    fs.writeFileSync(
+        path.join(app, "package.json"),
+        JSON.stringify({ name: "app", _moduleAliases: { "@ui": "src/ui-alt" } })
+    )
+    process.env.src_path = app
+})
+
+afterAll(() => {
+    if (previousSrcPath === undefined) delete process.env.src_path
+    else process.env.src_path = previousSrcPath
+    fs.rmSync(app, { recursive: true, force: true })
+})
+
+async function sharedResolve(vite8: boolean) {
+    vi.mocked(isVite8).mockReturnValue(vite8)
+    vi.resetModules()
+    const { sharedViteConfig } = await import("../../src/vite/vite.config.js")
+    return sharedViteConfig.resolve
+}
+
+it("turns on tsconfig paths on Vite 8, after the _moduleAliases alias", async () => {
+    const resolve = await sharedResolve(true)
+
+    expect(resolve.tsconfigPaths).toBe(true)
+    expect(resolve.alias["@ui"]).toBe(path.join(app, "src", "ui-alt"))
+})
+
+it("leaves the Vite 6 resolve block without tsconfigPaths", async () => {
+    const resolve = await sharedResolve(false)
+
+    expect(Object.keys(resolve)).toEqual(["alias", "dedupe"])
+    expect(resolve.alias["@ui"]).toBe(path.join(app, "src", "ui-alt"))
+})

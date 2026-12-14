@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events"
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { PassThrough } from "node:stream"
@@ -12,10 +12,11 @@ vi.mock("../../src/scripts/preflight.js", () => ({ runStaticPreflightOrExit: () 
 // What the app's Vite is, and what happens when it is not usable, is the toolchain
 // module's business (test/vite/toolchain.test.ts). Here only the order matters.
 const events = vi.hoisted(() => [] as string[])
+const toolchain = vi.hoisted(() => ({ major: 6 }))
 vi.mock("../../src/vite/toolchain.js", () => ({
     resolveViteToolchainOrExit: () => {
         events.push("vite check")
-        return { major: 6, version: "6.4.5" }
+        return { major: toolchain.major, version: `${toolchain.major}.0.0` }
     },
 }))
 
@@ -52,7 +53,8 @@ async function startWith(args: string[]) {
 }
 
 beforeEach(() => {
-    appDir = mkdtempSync(path.join(tmpdir(), "catalyst-start-"))
+    // Real: macOS reaches tmpdir() through a symlink.
+    appDir = realpathSync(mkdtempSync(path.join(tmpdir(), "catalyst-start-")))
     mkdirSync(path.join(appDir, "config"))
     writeFileSync(path.join(appDir, "config", "config.json"), JSON.stringify({}))
     writeFileSync(path.join(appDir, "package.json"), JSON.stringify({ name: "fixture-app" }))
@@ -61,6 +63,7 @@ beforeEach(() => {
     vi.stubEnv("CATALYST_VITE", undefined)
     spawned.length = 0
     events.length = 0
+    toolchain.major = 6
 })
 
 afterEach(() => {
@@ -100,3 +103,25 @@ it("hands the dev server the environment it had before Vite 8 support", async ()
         "APPLICATION",
     ])
 })
+
+// Issue #659: from a symlinked folder, Vite 8's server.fs.allow rejected the real
+// paths Vite resolves to. Vite 6 keeps the path the command was run from.
+it.each([
+    ["linked", 6],
+    ["real", 8],
+] as const)(
+    "hands the dev server the %s app path on Vite %i when run through a symlink",
+    async (_, major) => {
+        const link = `${appDir}-link`
+        symlinkSync(appDir, link, "dir")
+        process.env.PWD = link
+        toolchain.major = major
+        try {
+            const { options } = await startWith([])
+
+            expect(options.env.src_path).toBe(major === 8 ? appDir : link)
+        } finally {
+            rmSync(link)
+        }
+    }
+)
