@@ -429,7 +429,7 @@ Before matching, query parameters (`?…`) and hash fragments (`#…`) are strip
 ## Geolocation & App Info
 
 - **`WEBVIEW_CONFIG.location`:** Set `{ "enabled": true, "usageDescription": "..." }` to enable Android WebView geolocation prompts and add `NSLocationWhenInUseUsageDescription` on iOS (`false` by default).
-- **`WEBVIEW_CONFIG.appInfo`:** Optional string sent in the `X-App-Info` HTTP header on native WebView requests (omitted when empty).
+- **`WEBVIEW_CONFIG.appInfo`:** Optional string sent in the `X-App-Info` HTTP header when the native shell loads your pages (omitted when empty). It is not added to requests your page makes itself, such as `fetch` calls.
 
 ### Examples
 

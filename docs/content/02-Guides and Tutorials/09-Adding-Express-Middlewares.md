@@ -92,7 +92,7 @@ export function addMiddlewares(app) {
 
 ## Middleware Order and CSP Nonces
 
-Middlewares execute in the order they are added. Because `catalyst start` and `catalyst serve` run with the process working directory set inside `node_modules/catalyst-core`, resolve app-relative folders with `path.join(__dirname, "../...")` rather than `"./public"`:
+Middlewares execute in the order they are added. Because `catalyst start` and `catalyst serve` run with the process working directory set inside `node_modules/catalyst-core`, resolve app-relative folders with `path.join(__dirname, "../...")` rather than `"./public"`. Catalyst injects `__dirname` and `__filename` into your server files, so you can use them even though the project is ESM:
 
 ```javascript title="server/server.js"
 import express from "express";
