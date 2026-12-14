@@ -442,6 +442,7 @@ DEVELOPMENT_ASSET_PATHS = "iosnativeWebView/Preview Content"
 
 // Privacy descriptions
 INFOPLIST_KEY_NSCameraUsageDescription = This app requires camera access to capture images
+INFOPLIST_KEY_NSMicrophoneUsageDescription = This app uses the microphone when a page asks to record audio
 INFOPLIST_KEY_NSLocalNetworkUsageDescription = Debug web content in Safari Web Inspector
 
 // UI Configuration

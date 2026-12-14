@@ -13,7 +13,7 @@ they upgrade.
 ## Installation
 
 ```bash
-npm install catalyst-core@1.3.2 react@19.0.0 react-dom@19.0.0 react-router@^7.18.2
+npm install catalyst-core@1.3.3 react@19.0.0 react-dom@19.0.0 react-router@^7.18.2
 ```
 
 ## Overview

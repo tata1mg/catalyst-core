@@ -9,7 +9,7 @@ description: "Define basic, nested and dynamic routes in src/js/routes/index.js 
 
 # Defining Routes
 
-This page documents Catalyst `1.x` (current release `1.3.2`). Route components and hooks come from `react-router`, which
+This page documents Catalyst `1.x` (current release `1.3.3`). Route components and hooks come from `react-router`, which
 Catalyst declares as a peer dependency; `catalyst-core` itself exports `RouterDataProvider`,
 `MetaTag`, and `split`. In legacy `0.2.x` applications, the same route model is provided by
 `@tata1mg/router`.
