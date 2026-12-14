@@ -553,6 +553,7 @@ const emit = async (pages, versions) => {
 import React from "react"
 import DocPage from "../components/docs/DocPage"
 import ReleasePage from "../containers/Releases/ReleasePage"
+import { releaseVideoObject } from "../containers/Releases/releaseData"
 import manifest from "./docsManifest.json"
 ${importLines}
 
@@ -624,23 +625,6 @@ const makeDocPage = (manifestIndex, Content) => {
     return Page
 }
 
-// VideoObject for a release's film, so Google can treat the page as a watch
-// page. The poster is the thumbnail; contentUrl is the film itself.
-const videoStructuredData = (meta) => {
-    const { release } = meta
-    return JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "VideoObject",
-        name: meta.title + " release film",
-        description: release.summary || meta.description,
-        thumbnailUrl: [SITE_URL + release.poster],
-        uploadDate: release.date,
-        contentUrl: release.video,
-        url: SITE_URL + encodeURI(meta.canonical || meta.url),
-        inLanguage: "en",
-    })
-}
-
 const makeReleasePage = (manifestIndex, Content) => {
     const meta = manifest[manifestIndex]
     const Page = () => <ReleasePage meta={meta} Content={Content} />
@@ -653,7 +637,7 @@ const makeReleasePage = (manifestIndex, Content) => {
             ? [
                   <meta key="og:image" property="og:image" content={SITE_URL + meta.release.poster} />,
                   <meta key="og:video" property="og:video" content={meta.release.video} />,
-                  <script key="ld-json" type="application/ld+json">{videoStructuredData(meta)}</script>,
+                  <script key="ld-json" type="application/ld+json">{JSON.stringify(releaseVideoObject(meta.release, meta.title, SITE_URL + encodeURI(meta.canonical || meta.url), SITE_URL))}</script>,
               ]
             : []),
     ]
@@ -717,6 +701,9 @@ const emitSeoFiles = (pages) => {
             `            <video:title>${esc(page.title + ' release film')}</video:title>`,
             `            <video:description>${esc(page.release.summary || page.description)}</video:description>`,
             `            <video:content_loc>${esc(page.release.video)}</video:content_loc>`,
+            ...(page.release.videoSeconds
+                ? [`            <video:duration>${page.release.videoSeconds}</video:duration>`]
+                : []),
             `            <video:publication_date>${esc(page.release.date)}</video:publication_date>`,
             `        </video:video>`,
         ].join('\n')

@@ -16,7 +16,7 @@ const getYouTubeId = (url) => {
     }
 }
 
-const VideoCard = ({ title, url, featured }) => {
+const VideoCard = ({ title, speaker, description, url, featured }) => {
     const videoId = getYouTubeId(url)
     if (!videoId) {
         return (
@@ -47,9 +47,11 @@ const VideoCard = ({ title, url, featured }) => {
             </div>
             <div className="video-card-body">
                 <h3 className="video-card-title">{title}</h3>
+                {speaker ? <p className="video-card-speaker">{speaker}</p> : null}
+                {description ? <p className="video-card-description">{description}</p> : null}
                 <p className="video-card-meta">
                     <a href={url} target="_blank" rel="noreferrer">
-                        Watch the full talk on YouTube
+                        Watch on YouTube
                     </a>
                 </p>
             </div>
@@ -63,6 +65,8 @@ const VideoLinkGrid = ({ items = [], featured = false }) => (
             <VideoCard
                 key={item.url}
                 title={item.title}
+                speaker={item.speaker}
+                description={item.description}
                 url={item.url}
                 featured={featured}
             />
