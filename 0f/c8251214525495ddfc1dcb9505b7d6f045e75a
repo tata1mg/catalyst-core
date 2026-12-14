@@ -1,0 +1,56 @@
+"docs/content/14-Best Practices/08-Android-Build-Optimization.md"
+  s_4cc0f3d36bfd35::t_1e8cccc34ca9f4 4,11,20,26,28,30-32,34,36,38-40,42,49,54-56
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/05-client-fetcher.md"
+  s_4cc0f3d36bfd35::t_acbd381ff92dfb 21
+"docs/content/02-Guides and Tutorials/06-Observability.md"
+  s_4cc0f3d36bfd35::t_1349b98fd56efb 17,20,33,36,61,138,143,145,260,263,265
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/02-Quick-Start.md"
+  s_4cc0f3d36bfd35::t_fc1588d4f74b05 37,40,43,297,305-306,308-311,333,355,357-362,366-367
+"docs/content/02-Guides and Tutorials/02-First Universal App/05-Cache-Management.md"
+  s_4cc0f3d36bfd35::t_a4d57458323739 86,89,93-95,103,105,107-109,111-113,115-128
+"docs/content/09-Core Concepts/03-Lifecycle.md"
+  s_4cc0f3d36bfd35::t_4af48f87ab48d6 24,50
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/01-Installation.md"
+  s_4cc0f3d36bfd35::t_3e56d463e04a7a 30,52
+docs/src/js/components/docs/site/data/configExamples.js
+  s_4cc0f3d36bfd35::t_235872ba90b47b 19,36,54,61
+"docs/content/02-Guides and Tutorials/02-First Universal App/03-Configuration.mdx"
+  s_4cc0f3d36bfd35::t_f8f109a00b8abe 158,167-168,369,390-392,397-398,403,408-409,414,425-432
+  s_4cc0f3d36bfd35::t_84dc916fba120d 433
+  s_4cc0f3d36bfd35::t_48a852954276e4 459,474
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/04-Configuration.mdx"
+  s_4cc0f3d36bfd35::t_5fb5bab893520c 42-44,47-48,120,151,173-175,179-180,185,189-190,195,205
+  s_4cc0f3d36bfd35::t_e0f18ae8d4926c 206
+"docs/content/02-Guides and Tutorials/09-Adding-Express-Middlewares.md"
+  s_4cc0f3d36bfd35::t_36e898fcdb71f6 93,95,98-101,106-107,109-118,121-122
+docs/content/04-Data-Fetching.md
+  s_4cc0f3d36bfd35::t_5f50171a02ff6d 125,132,136-137
+"docs/content/07-Lazy Loading/01-Code-Splitting.md"
+  s_4cc0f3d36bfd35::t_4df207c57468ad 53,56,64
+"docs/content/07-Lazy Loading/02-Suspense.md"
+  s_4cc0f3d36bfd35::t_bd1555a4179a17 16,165,167
+docs/content/12-Migration/01-NextJS-to-Catalyst.md
+  s_4cc0f3d36bfd35::t_4fb160053b5613 52,55-62,64,68-69,73,75-77,79-80,82-83,86-89,91-92,97,99,101,247,249-251,404,406,409-420,425,452,454,457-466
+docs/content/12-Migration/03-React-App-to-Catalyst.md
+  s_4cc0f3d36bfd35::t_8d52a5e984a167 32,36,38-40,42,44-47,50-65,119,125-126
+docs/content/15-MCP.md
+  s_4cc0f3d36bfd35::t_5da4a27e0ee088 30,42-50,54,105-114
+docs/content/20-WebMCP.md
+  s_4cc0f3d36bfd35::t_638a5233493428 57,64-65,72,78-83,86-92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0fc8251214525495ddfc1dcb9505b7d6f045e75a",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
