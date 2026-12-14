@@ -1,0 +1,20 @@
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_f28d07b97684a4::t_9fdddde266237f 72
+  s_f28d07b97684a4::t_7c008425d3eaab 68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "24124d4dfc363b9691001720bb614ff68ead5ad8",
+  "prompts": {},
+  "sessions": {
+    "s_f28d07b97684a4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a5df0f67-1016-4e71-8f98-a69e9ed2bddb",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}
