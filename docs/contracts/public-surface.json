@@ -1005,6 +1005,46 @@
     {
       "id": "entry:catalyst-core/package.json",
       "reason": "Package metadata import used for tooling and version introspection; it exposes no Catalyst runtime API or CLI behavior."
+    },
+    {
+      "id": "export:catalyst-core/otel:IS_BOT_KEY",
+      "reason": "Private tracing context key written by src/server/utils/botDetectionMiddleware.ts:11\u201328 and read by the built-in span wrappers in src/otel.js:770,800. No app-facing hook or config contract."
+    },
+    {
+      "id": "export:catalyst-core/webmcp:buildInputSchema",
+      "reason": "Synthesizes route-tool input schemas inside src/webmcp/declarative.js:82\u201399 and :114. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1\u201340)."
+    },
+    {
+      "id": "export:catalyst-core/webmcp:declarativeToolFor",
+      "reason": "Converts a route declaration into a tool spec for provider registration in src/webmcp/WebMcpProvider.jsx:119\u2013130. Applications supply the route tool declaration. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1\u201340)."
+    },
+    {
+      "id": "export:catalyst-core/webmcp:fillPath",
+      "reason": "Interpolates the route pattern during generated tool execution in src/webmcp/declarative.js:67\u201380,119. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1\u201340)."
+    },
+    {
+      "id": "export:catalyst-core/webmcp:flattenHeadElements",
+      "reason": "Normalizes collected head elements into the built-in page-info result in src/webmcp/pageInfo.js:37\u201380,110. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1\u201340)."
+    },
+    {
+      "id": "export:catalyst-core/webmcp:flattenRoutes",
+      "reason": "Flattens route definitions for the provider\u2019s internal route list in src/webmcp/WebMcpProvider.jsx:105,182\u2013213. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1\u201340)."
+    },
+    {
+      "id": "export:catalyst-core/webmcp:frameworkTools",
+      "reason": "Constructs the provider\u2019s built-in tools in src/webmcp/declarative.js:157 onward and src/webmcp/WebMcpProvider.jsx:135\u2013141. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1\u201340)."
+    },
+    {
+      "id": "export:catalyst-core/webmcp:pageInfoTool",
+      "reason": "Builds the framework-provided get_page_info tool at src/webmcp/pageInfo.js:86\u2013110 and src/webmcp/WebMcpProvider.jsx:136\u2013141. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1\u201340)."
+    },
+    {
+      "id": "export:catalyst-core/webmcp:paramNames",
+      "reason": "Extracts placeholders for generated schemas and navigation in src/webmcp/declarative.js:59\u201364,85,108. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1\u201340)."
+    },
+    {
+      "id": "export:catalyst-core/webmcp:toolNameFromPath",
+      "reason": "Derives a route tool name during registration in src/webmcp/declarative.js:49\u201356,107. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1\u201340)."
     }
   ]
 }
