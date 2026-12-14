@@ -99,6 +99,7 @@ The marketing version comes from `package.json` `version`, and the build number 
 | `WEBVIEW_CONFIG.android.outputPath` | No | Custom output directory for Android release `.aab`/`.apk` artifacts (defaults to `build-output/android`) |
 | `WEBVIEW_CONFIG.android.buildOptimisation` | No | Enables Android build optimisation (bundling web assets inside the APK for release builds; forced `false` in debug builds) |
 | `WEBVIEW_CONFIG.android.cachePattern` | No | Comma-separated string of glob patterns (for example `"*.css,*.js,*.png"`) matched by Android's `WebCacheManager`. Unset disables pattern-based asset caching |
+| `WEBVIEW_CONFIG.android.security` | No | Android runtime security configuration block (`SecurityCheckManager`) |
 | `WEBVIEW_CONFIG.android.security.mode` | No | Native runtime security check mode read by `SecurityCheckManager` (`"default"` or `"strict"`) |
 | `WEBVIEW_CONFIG.android.keystoreConfig.organizationInfo` | No | Certificate subject fields (`companyName`, `department`, `organization`, `city`, `state`, `countryCode`) used when Catalyst creates a new `credentials/android/upload.jks` interactively |
 | `WEBVIEW_CONFIG.android.keystoreConfig.validityYears` | No | Validity period in years when generating a new upload key (defaults to `25`) |
@@ -129,6 +130,7 @@ The marketing version comes from `package.json` `version`, and the build number 
 | `WEBVIEW_CONFIG.ios.exportMethod` | No | Release `.ipa` export method: `"app-store-connect"` (default), `"release-testing"`, `"enterprise"`, or `"debugging"` |
 | `WEBVIEW_CONFIG.ios.deviceFamily` | No | Target iOS hardware: `"iphone"` (default in `create-catalyst-app`), `"ipad"`, or `"universal"` (code default when omitted) |
 | `WEBVIEW_CONFIG.ios.cachePattern` | No | Array of glob patterns (for example `["*.css", "*.js"]`) for iOS `CacheManager`. A string is wrapped as a single literal pattern rather than comma-split |
+| `WEBVIEW_CONFIG.ios.deployment` | No | iOS Xcode deployment configuration block (`target`, `swiftVersion`) |
 | `WEBVIEW_CONFIG.ios.deployment.target` | No | Minimum `IPHONEOS_DEPLOYMENT_TARGET` written to `Shared.xcconfig` (defaults to `"17.0"`) |
 | `WEBVIEW_CONFIG.ios.deployment.swiftVersion` | No | `SWIFT_VERSION` written to `Shared.xcconfig` (defaults to `"5.9"`) |
 | `WEBVIEW_CONFIG.ios.buildType` | No | **Deprecated**: `"release"` builds a store IPA with a deprecation warning. Use `catalyst buildApp:ios --release` instead |
@@ -212,10 +214,12 @@ See [Cache Management](/content/02-Guides%20and%20Tutorials/02-First%20Universal
 | `WEBVIEW_CONFIG.notifications` | `object` | Push/local notification configuration block |
 | `WEBVIEW_CONFIG.notifications.enabled` | `boolean` | Enables Android notification permissions/resources (`google-services.json`, FCM service) and iOS `aps-environment` entitlement + delegate initialization |
 | `WEBVIEW_CONFIG.notifications.color` | `string` | Hex accent color generated as `@color/notification_color` on Android (defaults to `"#007AFF"`) |
+| `WEBVIEW_CONFIG.googleSignIn` | `object` | Native Google Sign-In OAuth configuration block (`enabled`, `clientId`, `iosClientId`, `webClientId`) |
 | `WEBVIEW_CONFIG.googleSignIn.enabled` | `boolean` | Enables native Google Sign-In bridge support |
 | `WEBVIEW_CONFIG.googleSignIn.clientId` | `string` | Default OAuth client ID (fallback for `webClientId` and iOS URL scheme reversal) |
 | `WEBVIEW_CONFIG.googleSignIn.iosClientId` | `string` | Explicit iOS OAuth client ID merged into iOS `CFBundleURLTypes` / `ConfigConstants.GoogleSignIn` |
 | `WEBVIEW_CONFIG.googleSignIn.webClientId` | `string` | Web OAuth client ID used for Android/iOS ID token audience checks |
+| `WEBVIEW_CONFIG.edgeToEdge` | `object` | Native Android/iOS edge-to-edge display configuration block (`enabled`, `statusBarStyle`) |
 | `WEBVIEW_CONFIG.edgeToEdge.enabled` | `boolean` | Enables Android/iOS edge-to-edge system bar drawing (`false` by default) |
 | `WEBVIEW_CONFIG.edgeToEdge.statusBarStyle` | `string` | Android status/navigation bar icon style: `"auto"` (default), `"dark-content"`, or `"light-content"` |
 | `WEBVIEW_CONFIG.ai.enabled` | `boolean` | Syncs the installed `catalyst-ai` native module into Android Gradle / iOS Xcode builds when `true` |

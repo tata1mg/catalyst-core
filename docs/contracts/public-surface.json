@@ -145,6 +145,14 @@
       "verification": "reference check"
     },
     {
+      "id": "config:CSP_NONCE_ENABLE",
+      "source": "packages/catalyst-core/src/server/utils/cspNonce.ts#CSP_NONCE_ENABLE",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "optional-security-offline-observability-and-ai-keys",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
       "id": "config:NODE_SERVER_HOSTNAME",
       "source": "packages/create-catalyst-app/templates/common/config/config.json#NODE_SERVER_HOSTNAME",
       "page": "11-API Reference/02-Configuration.mdx",
@@ -193,6 +201,22 @@
       "verification": "reference check"
     },
     {
+      "id": "config:SCRIPT_INTEGRITY_ENABLE",
+      "source": "packages/catalyst-core/src/vite/script-integrity-plugin.js#SCRIPT_INTEGRITY_ENABLE",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "optional-security-offline-observability-and-ai-keys",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:SENTRY_CONFIG",
+      "source": "packages/catalyst-core/src/sentry.js#SENTRY_CONFIG",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "optional-security-offline-observability-and-ai-keys",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
       "id": "config:SERVICE_NAME",
       "source": "packages/catalyst-core/src/server/expressServer.ts#SERVICE_NAME",
       "changeType": "patch",
@@ -204,15 +228,7 @@
       "id": "config:WEBVIEW_CONFIG",
       "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG",
       "page": "11-API Reference/02-Configuration.mdx",
-      "anchor": "shared-identity-host-and-runtime-fields",
-      "changeType": "patch",
-      "verification": "reference check"
-    },
-    {
-      "id": "config:WEBVIEW_CONFIG.LOCAL_IP",
-      "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.LOCAL_IP",
-      "page": "11-API Reference/02-Configuration.mdx",
-      "anchor": "shared-identity-host-and-runtime-fields",
+      "anchor": "location",
       "changeType": "patch",
       "verification": "reference check"
     },
@@ -254,7 +270,7 @@
       "changeType": "patch",
       "verification": "reference check",
       "page": "11-API Reference/02-Configuration.mdx",
-      "anchor": "shared-identity-host-and-runtime-fields"
+      "anchor": "android-fields"
     },
     {
       "id": "config:WEBVIEW_CONFIG.android.appName",
@@ -401,6 +417,22 @@
       "verification": "reference check"
     },
     {
+      "id": "config:WEBVIEW_CONFIG.android.security",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/security/SecurityCheckManager.kt#WEBVIEW_CONFIG.android.security",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.security.mode",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/security/SecurityCheckManager.kt#WEBVIEW_CONFIG.android.security.mode",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
       "id": "config:WEBVIEW_CONFIG.apiBaseUrl",
       "source": "packages/catalyst-core/src/native/nativeConfig.js#WEBVIEW_CONFIG.apiBaseUrl",
       "changeType": "patch",
@@ -433,12 +465,92 @@
       "verification": "reference check"
     },
     {
+      "id": "config:WEBVIEW_CONFIG.cache",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/WebCacheManager.kt#WEBVIEW_CONFIG.cache",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "native-caching-cache--cachepattern",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.cache.maxAge",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/WebCacheManager.kt#WEBVIEW_CONFIG.cache.maxAge",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "native-caching-cache--cachepattern",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.cache.maxSize",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/WebCacheManager.kt#WEBVIEW_CONFIG.cache.maxSize",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "native-caching-cache--cachepattern",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.cache.memoryFraction",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/WebCacheManager.kt#WEBVIEW_CONFIG.cache.memoryFraction",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "native-caching-cache--cachepattern",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.cache.staleWhileRevalidate",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/WebCacheManager.kt#WEBVIEW_CONFIG.cache.staleWhileRevalidate",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "native-caching-cache--cachepattern",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.edgeToEdge",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/EdgeToEdgeUtils.kt#WEBVIEW_CONFIG.edgeToEdge",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.edgeToEdge.enabled",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/EdgeToEdgeUtils.kt#WEBVIEW_CONFIG.edgeToEdge.enabled",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.edgeToEdge.statusBarStyle",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/EdgeToEdgeUtils.kt#WEBVIEW_CONFIG.edgeToEdge.statusBarStyle",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.googleSignIn",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/NativeBridge.kt#WEBVIEW_CONFIG.googleSignIn",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
       "id": "config:WEBVIEW_CONFIG.googleSignIn.clientId",
       "source": "packages/catalyst-core/src/native/buildIos/config.js#WEBVIEW_CONFIG.googleSignIn.clientId",
       "changeType": "patch",
       "verification": "reference check",
       "page": "11-API Reference/02-Configuration.mdx",
       "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.googleSignIn.enabled",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/NativeBridge.kt#WEBVIEW_CONFIG.googleSignIn.enabled",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins",
+      "changeType": "patch",
+      "verification": "reference check"
     },
     {
       "id": "config:WEBVIEW_CONFIG.googleSignIn.iosClientId",
@@ -470,7 +582,7 @@
       "changeType": "patch",
       "verification": "reference check",
       "page": "11-API Reference/02-Configuration.mdx",
-      "anchor": "shared-identity-host-and-runtime-fields"
+      "anchor": "ios-fields"
     },
     {
       "id": "config:WEBVIEW_CONFIG.ios.appName",
@@ -505,6 +617,30 @@
       "verification": "reference check"
     },
     {
+      "id": "config:WEBVIEW_CONFIG.ios.deployment",
+      "source": "packages/catalyst-core/src/native/buildIos/config.js#WEBVIEW_CONFIG.ios.deployment",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "ios-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.ios.deployment.swiftVersion",
+      "source": "packages/catalyst-core/src/native/buildIos/config.js#WEBVIEW_CONFIG.ios.deployment.swiftVersion",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "ios-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.ios.deployment.target",
+      "source": "packages/catalyst-core/src/native/buildIos/config.js#WEBVIEW_CONFIG.ios.deployment.target",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "ios-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
       "id": "config:WEBVIEW_CONFIG.ios.deviceFamily",
       "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.ios.deviceFamily",
       "page": "11-API Reference/02-Configuration.mdx",
@@ -519,6 +655,14 @@
       "verification": "reference check",
       "page": "11-API Reference/02-Configuration.mdx",
       "anchor": "ios-fields"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.LOCAL_IP",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.LOCAL_IP",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields",
+      "changeType": "patch",
+      "verification": "reference check"
     },
     {
       "id": "config:WEBVIEW_CONFIG.location.enabled",
@@ -545,12 +689,28 @@
       "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins"
     },
     {
+      "id": "config:WEBVIEW_CONFIG.notifications.color",
+      "source": "packages/catalyst-core/src/native/buildAndroid/assets.js#WEBVIEW_CONFIG.notifications.color",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
       "id": "config:WEBVIEW_CONFIG.notifications.enabled",
       "source": "packages/catalyst-core/src/native/buildIos/config.js#WEBVIEW_CONFIG.notifications.enabled",
       "changeType": "patch",
       "verification": "reference check",
       "page": "11-API Reference/02-Configuration.mdx",
       "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.plugins",
+      "source": "packages/catalyst-core/src/scripts/plugins.js#WEBVIEW_CONFIG.plugins",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins",
+      "changeType": "patch",
+      "verification": "reference check"
     },
     {
       "id": "config:WEBVIEW_CONFIG.port",
@@ -633,18 +793,10 @@
       "verification": "reference check"
     },
     {
-      "id": "entry:catalyst-core/WebBridge",
-      "source": "packages/catalyst-core/package.json#catalyst-core/WebBridge",
-      "page": "11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md",
-      "anchor": "getdeviceinfo",
-      "changeType": "patch",
-      "verification": "reference check"
-    },
-    {
       "id": "entry:catalyst-core/errors",
       "source": "packages/catalyst-core/package.json#catalyst-core/errors",
       "page": "11-API Reference/05-Error-API.md",
-      "anchor": "catalysterror",
+      "anchor": "error-api-catalyst-coreerrors",
       "changeType": "patch",
       "verification": "reference check"
     },
@@ -660,7 +812,7 @@
       "id": "entry:catalyst-core/logger",
       "source": "packages/catalyst-core/package.json#catalyst-core/logger",
       "page": "02-Guides and Tutorials/08-Logging.md",
-      "anchor": "usage",
+      "anchor": "logging",
       "changeType": "patch",
       "verification": "reference check"
     },
@@ -689,6 +841,14 @@
       "verification": "reference check"
     },
     {
+      "id": "entry:catalyst-core/WebBridge",
+      "source": "packages/catalyst-core/package.json#catalyst-core/WebBridge",
+      "page": "11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md",
+      "anchor": "getdeviceinfo",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
       "id": "entry:catalyst-core/webmcp",
       "source": "packages/catalyst-core/package.json#catalyst-core/webmcp",
       "page": "20-WebMCP.md",
@@ -705,10 +865,74 @@
       "verification": "reference check"
     },
     {
-      "id": "export:catalyst-core/WebBridge:default",
-      "source": "packages/catalyst-core/src/native/bridge/WebBridge.ts#catalyst-core/WebBridge:default",
-      "page": "11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md",
-      "anchor": "getdeviceinfo",
+      "id": "export:catalyst-core:Body",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:Body",
+      "page": "09-Core Concepts/01-App-Shell.md",
+      "anchor": "2-outer-html-document-serverdocumentjs",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:Head",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:Head",
+      "page": "09-Core Concepts/01-App-Shell.md",
+      "anchor": "2-outer-html-document-serverdocumentjs",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:hydrationReady",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:hydrationReady",
+      "page": "07-Lazy Loading/01-Code-Splitting.md",
+      "anchor": "route--component-usage",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:MetaTag",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:MetaTag",
+      "page": "14-Best Practices/01-Dynamic-Metadata.md",
+      "anchor": "core-practice",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:RouterDataProvider",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:RouterDataProvider",
+      "page": "03-Routing/03-Router-Data-Provider.md",
+      "anchor": "props",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:split",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:split",
+      "page": "07-Lazy Loading/01-Code-Splitting.md",
+      "anchor": "route--component-usage",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:useCurrentRouteData",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:useCurrentRouteData",
+      "page": "11-API Reference/01-Hooks/01-Route-Hooks.md",
+      "anchor": "usecurrentroutedata",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:useRouterData",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:useRouterData",
+      "page": "11-API Reference/01-Hooks/01-Route-Hooks.md",
+      "anchor": "userouterdata",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:useRouterState",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:useRouterState",
+      "page": "11-API Reference/01-Hooks/01-Route-Hooks.md",
+      "anchor": "userouterstate",
       "changeType": "patch",
       "verification": "reference check"
     },
@@ -721,18 +945,18 @@
       "verification": "reference check"
     },
     {
-      "id": "export:catalyst-core/errors:ERROR_CODES",
-      "source": "packages/catalyst-core/src/errors/index.js#catalyst-core/errors:ERROR_CODES",
-      "page": "11-API Reference/05-Error-API.md",
-      "anchor": "error_codes",
-      "changeType": "patch",
-      "verification": "reference check"
-    },
-    {
       "id": "export:catalyst-core/errors:createError",
       "source": "packages/catalyst-core/src/errors/index.js#catalyst-core/errors:createError",
       "page": "11-API Reference/05-Error-API.md",
       "anchor": "createerror",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/errors:ERROR_CODES",
+      "source": "packages/catalyst-core/src/errors/index.js#catalyst-core/errors:ERROR_CODES",
+      "page": "11-API Reference/05-Error-API.md",
+      "anchor": "error_codes",
       "changeType": "patch",
       "verification": "reference check"
     },
@@ -780,7 +1004,7 @@
       "id": "export:catalyst-core/logger:configureLogger",
       "source": "packages/catalyst-core/src/logger.js#catalyst-core/logger:configureLogger",
       "page": "02-Guides and Tutorials/08-Logging.md",
-      "anchor": "usage",
+      "anchor": "logging",
       "changeType": "patch",
       "verification": "reference check"
     },
@@ -825,14 +1049,6 @@
       "verification": "reference check"
     },
     {
-      "id": "export:catalyst-core/sentry:ErrorBoundary",
-      "source": "packages/catalyst-core/src/sentry.js#catalyst-core/sentry:ErrorBoundary",
-      "page": "02-Guides and Tutorials/07-Sentry.md",
-      "anchor": "errorboundary",
-      "changeType": "patch",
-      "verification": "reference check"
-    },
-    {
       "id": "export:catalyst-core/sentry:addBreadcrumb",
       "source": "packages/catalyst-core/src/sentry.js#catalyst-core/sentry:addBreadcrumb",
       "page": "02-Guides and Tutorials/07-Sentry.md",
@@ -865,6 +1081,14 @@
       "verification": "reference check"
     },
     {
+      "id": "export:catalyst-core/sentry:ErrorBoundary",
+      "source": "packages/catalyst-core/src/sentry.js#catalyst-core/sentry:ErrorBoundary",
+      "page": "02-Guides and Tutorials/07-Sentry.md",
+      "anchor": "errorboundary",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
       "id": "export:catalyst-core/sentry:init",
       "source": "packages/catalyst-core/src/sentry.js#catalyst-core/sentry:init",
       "page": "02-Guides and Tutorials/07-Sentry.md",
@@ -873,34 +1097,10 @@
       "verification": "reference check"
     },
     {
-      "id": "export:catalyst-core/webmcp/shim:installShim",
-      "source": "packages/catalyst-core/src/webmcp/shim-entry.js#catalyst-core/webmcp/shim:installShim",
-      "page": "20-WebMCP.md",
-      "anchor": "setup",
-      "changeType": "patch",
-      "verification": "reference check"
-    },
-    {
-      "id": "export:catalyst-core/webmcp:WEBMCP_ERROR_CODES",
-      "source": "packages/catalyst-core/src/webmcp/index.js#catalyst-core/webmcp:WEBMCP_ERROR_CODES",
-      "page": "20-WebMCP.md",
-      "anchor": "errors",
-      "changeType": "patch",
-      "verification": "reference check"
-    },
-    {
-      "id": "export:catalyst-core/webmcp:WebMcpError",
-      "source": "packages/catalyst-core/src/webmcp/index.js#catalyst-core/webmcp:WebMcpError",
-      "page": "20-WebMCP.md",
-      "anchor": "errors",
-      "changeType": "patch",
-      "verification": "reference check"
-    },
-    {
-      "id": "export:catalyst-core/webmcp:WebMcpProvider",
-      "source": "packages/catalyst-core/src/webmcp/index.js#catalyst-core/webmcp:WebMcpProvider",
-      "page": "20-WebMCP.md",
-      "anchor": "setup",
+      "id": "export:catalyst-core/WebBridge:default",
+      "source": "packages/catalyst-core/src/native/bridge/WebBridge.ts#catalyst-core/WebBridge:default",
+      "page": "11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md",
+      "anchor": "getdeviceinfo",
       "changeType": "patch",
       "verification": "reference check"
     },
@@ -937,74 +1137,34 @@
       "verification": "reference check"
     },
     {
-      "id": "export:catalyst-core:Body",
-      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:Body",
-      "page": "09-Core Concepts/01-App-Shell.md",
-      "anchor": "2-outer-html-document-serverdocumentjs",
+      "id": "export:catalyst-core/webmcp:WEBMCP_ERROR_CODES",
+      "source": "packages/catalyst-core/src/webmcp/index.js#catalyst-core/webmcp:WEBMCP_ERROR_CODES",
+      "page": "20-WebMCP.md",
+      "anchor": "errors",
       "changeType": "patch",
       "verification": "reference check"
     },
     {
-      "id": "export:catalyst-core:Head",
-      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:Head",
-      "page": "09-Core Concepts/01-App-Shell.md",
-      "anchor": "2-outer-html-document-serverdocumentjs",
+      "id": "export:catalyst-core/webmcp:WebMcpError",
+      "source": "packages/catalyst-core/src/webmcp/index.js#catalyst-core/webmcp:WebMcpError",
+      "page": "20-WebMCP.md",
+      "anchor": "errors",
       "changeType": "patch",
       "verification": "reference check"
     },
     {
-      "id": "export:catalyst-core:MetaTag",
-      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:MetaTag",
-      "page": "14-Best Practices/01-Dynamic-Metadata.md",
-      "anchor": "core-practice",
+      "id": "export:catalyst-core/webmcp:WebMcpProvider",
+      "source": "packages/catalyst-core/src/webmcp/index.js#catalyst-core/webmcp:WebMcpProvider",
+      "page": "20-WebMCP.md",
+      "anchor": "setup",
       "changeType": "patch",
       "verification": "reference check"
     },
     {
-      "id": "export:catalyst-core:RouterDataProvider",
-      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:RouterDataProvider",
-      "page": "03-Routing/03-Router-Data-Provider.md",
-      "anchor": "props",
-      "changeType": "patch",
-      "verification": "reference check"
-    },
-    {
-      "id": "export:catalyst-core:hydrationReady",
-      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:hydrationReady",
-      "page": "07-Lazy Loading/01-Code-Splitting.md",
-      "anchor": "route--component-usage",
-      "changeType": "patch",
-      "verification": "reference check"
-    },
-    {
-      "id": "export:catalyst-core:split",
-      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:split",
-      "page": "07-Lazy Loading/01-Code-Splitting.md",
-      "anchor": "route--component-usage",
-      "changeType": "patch",
-      "verification": "reference check"
-    },
-    {
-      "id": "export:catalyst-core:useCurrentRouteData",
-      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:useCurrentRouteData",
-      "page": "11-API Reference/01-Hooks/01-Route-Hooks.md",
-      "anchor": "usecurrentroutedata",
-      "changeType": "patch",
-      "verification": "reference check"
-    },
-    {
-      "id": "export:catalyst-core:useRouterData",
-      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:useRouterData",
-      "page": "11-API Reference/01-Hooks/01-Route-Hooks.md",
-      "anchor": "userouterdata",
-      "changeType": "patch",
-      "verification": "reference check"
-    },
-    {
-      "id": "export:catalyst-core:useRouterState",
-      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:useRouterState",
-      "page": "11-API Reference/01-Hooks/01-Route-Hooks.md",
-      "anchor": "userouterstate",
+      "id": "export:catalyst-core/webmcp/shim:installShim",
+      "source": "packages/catalyst-core/src/webmcp/shim-entry.js#catalyst-core/webmcp/shim:installShim",
+      "page": "20-WebMCP.md",
+      "anchor": "setup",
       "changeType": "patch",
       "verification": "reference check"
     },
@@ -1232,43 +1392,43 @@
     },
     {
       "id": "export:catalyst-core/otel:IS_BOT_KEY",
-      "reason": "Private tracing context key written by src/server/utils/botDetectionMiddleware.ts:11\u201328 and read by the built-in span wrappers in src/otel.js:770,800. No app-facing hook or config contract."
+      "reason": "Private tracing context key written by src/server/utils/botDetectionMiddleware.ts:11–28 and read by the built-in span wrappers in src/otel.js:770,800. No app-facing hook or config contract."
     },
     {
       "id": "export:catalyst-core/webmcp:buildInputSchema",
-      "reason": "Synthesizes route-tool input schemas inside src/webmcp/declarative.js:82\u201399 and :114. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1\u201340)."
+      "reason": "Synthesizes route-tool input schemas inside src/webmcp/declarative.js:82–99 and :114. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1–40)."
     },
     {
       "id": "export:catalyst-core/webmcp:declarativeToolFor",
-      "reason": "Converts a route declaration into a tool spec for provider registration in src/webmcp/WebMcpProvider.jsx:119\u2013130. Applications supply the route tool declaration. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1\u201340)."
+      "reason": "Converts a route declaration into a tool spec for provider registration in src/webmcp/WebMcpProvider.jsx:119–130. Applications supply the route tool declaration. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1–40)."
     },
     {
       "id": "export:catalyst-core/webmcp:fillPath",
-      "reason": "Interpolates the route pattern during generated tool execution in src/webmcp/declarative.js:67\u201380,119. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1\u201340)."
+      "reason": "Interpolates the route pattern during generated tool execution in src/webmcp/declarative.js:67–80,119. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1–40)."
     },
     {
       "id": "export:catalyst-core/webmcp:flattenHeadElements",
-      "reason": "Normalizes collected head elements into the built-in page-info result in src/webmcp/pageInfo.js:37\u201380,110. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1\u201340)."
+      "reason": "Normalizes collected head elements into the built-in page-info result in src/webmcp/pageInfo.js:37–80,110. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1–40)."
     },
     {
       "id": "export:catalyst-core/webmcp:flattenRoutes",
-      "reason": "Flattens route definitions for the provider\u2019s internal route list in src/webmcp/WebMcpProvider.jsx:105,182\u2013213. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1\u201340)."
+      "reason": "Flattens route definitions for the provider’s internal route list in src/webmcp/WebMcpProvider.jsx:105,182–213. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1–40)."
     },
     {
       "id": "export:catalyst-core/webmcp:frameworkTools",
-      "reason": "Constructs the provider\u2019s built-in tools in src/webmcp/declarative.js:157 onward and src/webmcp/WebMcpProvider.jsx:135\u2013141. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1\u201340)."
+      "reason": "Constructs the provider’s built-in tools in src/webmcp/declarative.js:157 onward and src/webmcp/WebMcpProvider.jsx:135–141. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1–40)."
     },
     {
       "id": "export:catalyst-core/webmcp:pageInfoTool",
-      "reason": "Builds the framework-provided get_page_info tool at src/webmcp/pageInfo.js:86\u2013110 and src/webmcp/WebMcpProvider.jsx:136\u2013141. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1\u201340)."
+      "reason": "Builds the framework-provided get_page_info tool at src/webmcp/pageInfo.js:86–110 and src/webmcp/WebMcpProvider.jsx:136–141. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1–40)."
     },
     {
       "id": "export:catalyst-core/webmcp:paramNames",
-      "reason": "Extracts placeholders for generated schemas and navigation in src/webmcp/declarative.js:59\u201364,85,108. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1\u201340)."
+      "reason": "Extracts placeholders for generated schemas and navigation in src/webmcp/declarative.js:59–64,85,108. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1–40)."
     },
     {
       "id": "export:catalyst-core/webmcp:toolNameFromPath",
-      "reason": "Derives a route tool name during registration in src/webmcp/declarative.js:49\u201356,107. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1\u201340)."
+      "reason": "Derives a route tool name during registration in src/webmcp/declarative.js:49–56,107. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1–40)."
     }
   ]
 }

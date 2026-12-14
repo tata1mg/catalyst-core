@@ -2,7 +2,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { configKeys, files, inventory, json, read, transformSync } from './public-surface.mjs'
+import { configKeys, docsTags, files, inventory, json, read, transformSync } from './public-surface.mjs'
+
+import { anchorSection, fenceLoader, mentions, validateImports } from './public-docs-markdown.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const repo = path.resolve(process.env.DOCS_GATE_REPO ?? path.join(here, '../..'))
@@ -58,19 +60,24 @@ function check() {
             problem(`mapping:${id}`, `Invalid source mapping for ${id}: ${source}`)
             continue
         }
-        const text = pages.get(page)
-        if (!text || !anchor || !anchorExists(text, anchor) || !verification?.trim()
-            || !['breaking', 'minor', 'major-feature', 'patch'].includes(changeType)) {
+        const text = anchorSection(pages.get(page) ?? '', anchor ?? '')
+        if (!text || !anchor || !verification?.trim()
+            || !['breaking', 'minor', 'major', 'patch'].includes(changeType)) {
             problem(`mapping:${id}`, `Invalid page, anchor, change type or verification for ${id}`)
             continue
         }
         const label = item.kind === 'export' || item.kind === 'hook' ? item.symbol.split(':').at(-1) : item.symbol
-        if (label !== 'default' && !mentions(text, label)) {
-            problem(`mapping:${id}`, `${page} does not document ${label}`)
+        const evidence = label === 'default' ? item.symbol.split(':')[0] : label
+        if (!mentions(text, evidence)) {
+            problem(`mapping:${id}`, `${page} does not document ${evidence}`)
             continue
         }
         if (changeType === 'breaking' && !/^\d+\.\d+\.\d+$/.test(entry.migrationVersion ?? '')) {
             problem(`mapping:${id}`, `Breaking change ${id} requires a migrationVersion`)
+            continue
+        }
+        if (['export', 'hook', 'server-hook'].includes(item.kind) && !item.tags?.some((tag) => tag.attached)) {
+            problem(`tag:${id}`, `Missing @docs ${id} above its source declaration`)
             continue
         }
         passing.add(id)
@@ -90,6 +97,10 @@ function check() {
         }
     }
 
+    for (const tag of docsTags(repo, items)) {
+        if (!mappings.has(tag.id)) problem(`tag-unknown:${tag.id}:${tag.file}`, `@docs ${tag.id} has no contract entry`)
+        else if (!tag.attached) problem(`tag-location:${tag.id}:${tag.file}`, `@docs ${tag.id} is not attached to its declaration`)
+    }
     const examples = checkExamples(pages, items, imports, problem)
     checkMigrations(pages, contract.entries, problem)
 
@@ -111,17 +122,6 @@ function check() {
     if (failing.length) process.exitCode = 1
 }
 
-function mentions(text, value) {
-    const quoted = value.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&')
-    return new RegExp(`(?<![\\w:-])${quoted}(?![\\w:-])`).test(text)
-}
-
-function anchorExists(text, anchor) {
-    if (text.includes(`id="${anchor}"`) || text.includes(`id='${anchor}'`)) return true
-    return [...text.matchAll(/^#{1,6}\s+(.+)$/gm)].some(([, heading]) =>
-        heading.toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu, '').trim().replace(/ /g, '-') === anchor)
-}
-
 function checkExamples(pages, items, imports, problem) {
     const counts = { checked: 0, passed: 0, skipped: 0 }
     const entrypoints = new Set(items.filter((item) => item.kind === 'entry').map((item) => item.symbol))
@@ -135,7 +135,7 @@ function checkExamples(pages, items, imports, problem) {
             const close = new RegExp(`^\\s*${delimiter[0]}{${delimiter.length},}\\s*$`)
             const snippet = []
             while (++i < lines.length && !close.test(lines[i])) snippet.push(lines[i])
-            const loader = /^(jsx?|tsx?|json)\b/.exec(info.trim())?.[1]
+            const loader = fenceLoader(info)
             if (!loader) continue
             if (/\bno-check\b/.test(info)) {
                 counts.skipped++
@@ -149,15 +149,7 @@ function checkExamples(pages, items, imports, problem) {
                 if (loader === 'json') JSON.parse(raw)
                 else {
                     const { code } = transformSync(raw, { loader: loader === 'js' ? 'jsx' : loader, format: 'esm', sourcefile: `${page}:${start}` })
-                    for (const [, target] of raw.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["'](catalyst-core(?:\/[^"']*)?)["']/g)) {
-                        if (!entrypoints.has(target)) throw new Error(`unpublished import "${target}"`)
-                    }
-                    for (const [, names, target] of raw.matchAll(/import\s*\{([^}]+)\}\s*from\s*["'](catalyst-core(?:\/[^"']*)?)["']/g)) {
-                        for (const part of names.split(',')) {
-                            const name = part.trim().replace(/^type\s+/, '').split(/\s+as\s+/)[0]
-                            if (name && !imports.get(target)?.has(name)) throw new Error(`unknown import "${name}" from "${target}"`)
-                        }
-                    }
+                    validateImports(code, entrypoints, imports)
                     const exported = [...code.matchAll(/^export\s*\{([^}]+)\}/gm)].flatMap(([, list]) =>
                         list.split(',').map((name) => name.trim().split(/\s+as\s+/).at(-1)))
                     for (const hook of ['preServerInit', 'addMiddlewares']) {

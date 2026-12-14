@@ -20,11 +20,13 @@ API responses and non-GET requests are not cached by route offline snapshots.
 Enable route snapshots through route config:
 
 ```javascript
-{
-  path: "/home",
-  component: Home,
-  offline: true,
-}
+const routes = [
+  {
+    path: "/home",
+    component: Home,
+    offline: true,
+  },
+];
 ```
 
 `offline: true` applies to that route and its child URL subtree. Index routes are exact-match only,
@@ -37,16 +39,18 @@ kept in the snapshot cache key.
 Examples:
 
 ```javascript
-{ path: "/home", offline: true }
-// eligible: /home, /home/settings, /home?tab=a
+const routes = [
+  { path: "/home", offline: true },
+  // eligible: /home, /home/settings, /home?tab=a
 
-{ path: "/account", children: [{ path: "", offline: true }] }
-// eligible: /account
-// not eligible: /account/settings
+  { path: "/account", children: [{ path: "", offline: true }] },
+  // eligible: /account
+  // not eligible: /account/settings
 
-{ path: "/", index: true, offline: true }
-// eligible: /
-// not every app route
+  { path: "/", index: true, offline: true },
+  // eligible: /
+  // not every app route
+];
 ```
 
 ## Build Output

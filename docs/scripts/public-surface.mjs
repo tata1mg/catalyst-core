@@ -70,7 +70,8 @@ export function configKeys(repo) {
     walk(json(path.join(repo, template)), '')
     const readers = [
         ...['server/utils/validator.ts', 'server/expressServer.ts', 'native/nativeConfig.js',
-            'native/buildIos/config.js', 'vite/vite.config.js', 'server/renderer/handler.tsx'].map((file) => path.join(repo, source, file)),
+            'native/buildIos/config.js', 'vite/vite.config.js', 'server/renderer/handler.tsx',
+            'sentry.js', 'scripts/plugins.js', 'server/utils/cspNonce.ts', 'vite/script-integrity-plugin.js'].map((file) => path.join(repo, source, file)),
         ...files(path.join(repo, source, 'native/buildAndroid'), codeFiles),
     ]
     for (const file of readers) {
@@ -116,6 +117,24 @@ export function configKeys(repo) {
         if (!read(path.join(repo, source, file)).includes(needle)) throw new Error(`Stale config adapter: ${key}`)
         add(key, source + file)
     }
+    const kotlinRoot = path.join(repo, source, 'native/androidProject/app/src/main')
+    for (const file of files(kotlinRoot, /^(WebCacheManager|EdgeToEdgeUtils|SecurityCheckManager|NativeBridge)\.kt$/)) {
+        for (const [, key] of read(file).replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[^]*?\*\//g, '').matchAll(/getProperty\(\s*"((?:cache|edgeToEdge|android\.security|googleSignIn)\.[\w.]+)"/g)) {
+            const parts = key.split('.')
+            for (let length = 1; length <= parts.length; length++) {
+                add('WEBVIEW_CONFIG.' + parts.slice(0, length).join('.'), path.relative(repo, file))
+            }
+        }
+    }
+    for (const [root, pattern, filename] of [
+        ['WEBVIEW_CONFIG.ios.deployment', /iosConfig\.deployment\?\.([\w]+)/g, 'native/buildIos/config.js'],
+        ['WEBVIEW_CONFIG.notifications', /notificationConfig\.(color)\b/g, 'native/buildAndroid/assets.js'],
+    ]) {
+        for (const [, key] of read(path.join(repo, source, filename)).matchAll(pattern)) {
+            add(root, source + filename)
+            add(`${root}.${key}`, source + filename)
+        }
+    }
     return [...keys].sort(([a], [b]) => a.localeCompare(b)).map(([symbol, file]) => ({ symbol, file }))
 }
 
@@ -152,5 +171,42 @@ export function inventory(repo) {
         add('server-hook', hook, hooks)
     }
     for (const { symbol, file } of configKeys(repo)) add('config', symbol, file)
-    return [...items.values()].sort((a, b) => a.id.localeCompare(b.id))
+    const result = [...items.values()].sort((a, b) => a.id.localeCompare(b.id))
+    for (const tag of docsTags(repo, result)) {
+        const item = items.get(tag.id)
+        if (item) (item.tags ??= []).push(tag)
+    }
+    return result
+}
+
+export function docsTags(repo, items) {
+    const byId = new Map(items.map((item) => [item.id, item]))
+    const authored = [
+        path.join(repo, core, 'bin/catalyst.js'),
+        ...files(path.join(repo, source), codeFiles).filter((file) => !/\.(?:test|spec)\./.test(file)),
+    ]
+    const tags = []
+    for (const file of authored) {
+        const raw = read(file)
+        if (!raw.includes('@docs ')) continue
+        const relative = path.relative(repo, file)
+        for (const comment of raw.matchAll(/\/\*\*[^]*?\*\//g)) {
+            const tail = raw.slice(comment.index + comment[0].length)
+                .replace(/^\s*(?:(?:\/\*\*[^]*?\*\/|\/\/[^\n]*|\/\*[^]*?\*\/)\s*)*/, '')
+            for (const [, id] of comment[0].matchAll(/(?:^|[\s*])@docs\s+([^\s*]+)/g)) {
+                const item = byId.get(id)
+                const symbol = item?.symbol.split(':').at(-1)
+                const declaration = tail.match(/^export\s*\{([^}]+)\}/)?.[1]
+                const names = declaration?.split(',').map((entry) => entry.trim().split(/\s+as\s+/).at(-1)) ?? []
+                const named = /^export\s+(?:async\s+)?(?:function|const|let|var|class)\s+([\w$]+)/.exec(tail)?.[1]
+                const attached = !!item && relative === item.source.split('#')[0] && (
+                    item.kind === 'server-hook' ? /^const\s+SERVER_HOOK_NAMES\s*=/.test(tail)
+                        : names.includes(symbol) || named === symbol
+                            || (symbol === 'default' && /^export\s+default\b/.test(tail))
+                )
+                tags.push({ id, file: relative, attached })
+            }
+        }
+    }
+    return tags
 }
