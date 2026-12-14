@@ -336,6 +336,7 @@ const buildPages = (contentRoot, urlBase, version) => {
             title,
             sidebarLabel: frontmatter.sidebar_label || title,
             description: frontmatter.description || plain.slice(0, 160),
+            ...(Array.isArray(frontmatter.videos) ? { videos: frontmatter.videos } : {}),
             categories,
             orderKey: orderKeyFor(relPath, frontmatter),
             toc: extractToc(content),
@@ -568,6 +569,21 @@ const structuredData = (meta) => {
         })),
         { name: meta.sidebarLabel || meta.title, item: url },
     ]
+    // Talks listed in a page's frontmatter (videos): one VideoObject each, so
+    // search engines get the title, date, length and description of every talk.
+    const talks = (meta.videos || []).map((video) => ({
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        name: video.name,
+        description: video.description,
+        thumbnailUrl: [SITE_URL + "/img/talks/" + video.id + ".jpg"],
+        uploadDate: video.uploadDate,
+        duration: video.duration,
+        embedUrl: "https://www.youtube.com/embed/" + video.id,
+        url: "https://www.youtube.com/watch?v=" + video.id,
+        author: { "@type": "Person", name: video.speaker },
+        inLanguage: "en",
+    }))
     return JSON.stringify([
         {
             "@context": "https://schema.org",
@@ -588,6 +604,7 @@ const structuredData = (meta) => {
                 ...(crumb.item ? { item: crumb.item } : {}),
             })),
         },
+        ...talks,
     ])
 }
 
