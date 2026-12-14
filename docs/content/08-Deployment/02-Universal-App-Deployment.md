@@ -1,8 +1,9 @@
 ---
-title: "Universal App Deployment"
+title: "Deploy a Universal App to Android and iOS"
+sidebar_label: "Universal App Deployment"
 slug: universal-app-deployment
 id: universal-app-deployment
-description: "Build signed Android and iOS release packages for a Catalyst universal app, configure WEBVIEW_CONFIG, and validate before store upload."
+description: "Build signed Android and iOS release packages for a Catalyst universal app, configure WEBVIEW_CONFIG, and validate before you upload to the stores."
 ---
 
 # Universal App Deployment
