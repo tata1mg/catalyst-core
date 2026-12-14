@@ -398,6 +398,7 @@ const IMAGE_EXTENSIONS = new Set([
     '.svg',
     '.webp',
     '.ico',
+    '.webmanifest', // PWA manifest ships beside its icons
 ])
 
 /**

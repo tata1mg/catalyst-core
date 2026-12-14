@@ -35,7 +35,7 @@ export const Byline = ({ by, pr }) => (
 )
 
 export const Kicker = ({ children }) => (
-    <p className={styles.kicker}>{children}</p>
+    <div className={styles.kicker}>{children}</div>
 )
 
 export const Section = ({ eyebrow, title, children }) => (
