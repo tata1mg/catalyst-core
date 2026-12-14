@@ -1,6 +1,6 @@
 {
     "name": "catalyst-core",
-    "version": "1.3.3-dwebperf.86986322",
+    "version": "1.3.4-dwebperf.2f2b504d",
     "type": "module",
     "main": "./dist/index.jsx",
     "description": "Web framework that provides great performance out of the box",

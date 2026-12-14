@@ -48,10 +48,8 @@ export declare const generateModulePreloadLinkElements: (jsUrls?: any, keyPrefix
     nonce?: string;
 }, HTMLElement>[];
 /**
- * `Link` header values (one per URL) preloading JS, sent on the 200 for a CDN's Early Hints (e.g.
- * Cloudflare) to learn and replay as a 103. `as=script` + `crossorigin` matches the CORS mode of the
- * `<script type="module">` and `modulepreload` tags, so the hinted response is reused instead of
- * downloaded twice. Chrome only honours `preload`/`preconnect` in a 103, hence not `modulepreload`.
+ * `Link` header values preloading JS, for a CDN to replay as a 103 Early Hint. `crossorigin` matches
+ * the module scripts' CORS mode so the response is reused; Chrome ignores `modulepreload` in a 103.
  */
 export declare const generateLinkHeader: (jsUrls?: string[], fetchPriority?: "high" | "low") => string[];
 export type EarlyHintLink = {
@@ -62,11 +60,7 @@ export type EarlyHintLink = {
     crossorigin?: boolean;
     fetchPriority?: "high" | "low";
 };
-/**
- * `Link` header values for app-supplied preconnect/preload entries: third-party origins, fonts,
- * a static LCP image. Never hardcoded here: the app declares them via EARLY_HINTS_LINKS or the
- * getEarlyHintLinks hook (see handler.tsx), and this only formats them.
- */
+/** `Link` header values for the app's preconnect/preload entries (EARLY_HINTS_LINKS, getEarlyHintLinks). */
 export declare const generateCustomLinkHeader: (links?: EarlyHintLink[]) => string[];
 /**
  * Read CSS files from disk and return concatenated CSS string for inlining.

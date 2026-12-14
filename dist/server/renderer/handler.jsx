@@ -6,8 +6,7 @@ import { Body } from "./document/Body.jsx";
 import { Head } from "./document/Head.jsx";
 import { StaticRouter, matchRoutes as NestedMatchRoutes } from "react-router";
 import ServerRouter from "../../router/ServerRouter.js";
-// Namespace import: resumeToPipeableStream only exists from React 19.2, and a named import of a
-// missing export would fail at module load on an app still on React 19.0/19.1.
+// Namespace import: resumeToPipeableStream only exists from React 19.2.
 import * as ReactDOMServer from "react-dom/server";
 import { prerenderToNodeStream } from "react-dom/static";
 import { getUserAgentDetails } from "../utils/userAgentUtil.js";
@@ -172,21 +171,16 @@ try {
   _onRenderError = hooks.onRenderError;
   _onRequestError = hooks.onRequestError;
   const pprHooks = hooks;
-  // PPR: ({ req, res, store, matches }) => string | null. The string is added to the shell
-  // cache key (use it for every request property the shell's markup depends on, e.g.
-  // language or platform). null/false serves this request on the classic path.
+  // ({ req, res, store, matches }) => string | null: every request property the shell markup
+  // depends on (language, platform). null/false serves the request on the classic path.
   getPPRShellKey = pprHooks.getPPRShellKey;
-  // PPR: ({ req, res, store }) => string. Added to the shell key for learned LCP image
-  // preloads (see ppr.ts): every request property that changes image URLs but not the shell
-  // (e.g. device pixel ratio). Throwing turns preload learning off for that request.
+  // ({ req, res, store }) => string: request properties that change image URLs but not the shell
+  // (e.g. device pixel ratio), for learned LCP preloads.
   getPPRPreloadKey = pprHooks.getPPRPreloadKey;
-  // PPR: ({ req, res, store }) => void. Runs right before the shell is written, the last
-  // point where headers and cookies can be set (e.g. create a CSRF token whose cookie
-  // has to go out with the headers).
+  // ({ req, res, store }) => void: last point to set headers and cookies before the shell is written.
   beforePPRFlush = pprHooks.beforePPRFlush;
-  // ({ req, res, matches }) => EarlyHintLink[]: preconnect/preload entries for the early-hints Link
-  // header that change per release or per route (see EARLY_HINTS_LINKS). The CDN replays the header
-  // to later visitors of the URL, so nothing derived from the user or session belongs here.
+  // ({ req, res, matches }) => EarlyHintLink[]: per-route hint entries. The CDN replays them to every
+  // visitor of the URL, so nothing user-specific.
   _getEarlyHintLinks = hooks.getEarlyHintLinks;
 } catch {
   // No hooks file — all hooks remain undefined, safeCall will skip them
@@ -211,19 +205,15 @@ if (process.env.OTEL_ENABLE === true) {
 const SSR_SERVICE = process.env.SERVICE_NAME || `pwa-${process.env.APPLICATION}-node-server`;
 
 // ── Early Hints config (config.json) ───────────────────────────────────
-// CLOUDFLARE_EARLY_HINTS_ENABLE: when on, the early-hint links are sent as a `Link` header on rendered
-// responses so a fronting CDN (e.g. Cloudflare Early Hints) can learn them and replay them as a 103 on
-// later requests to the same URL. Off by default. (Cast: config.json booleans survive the env swap.)
+// CLOUDFLARE_EARLY_HINTS_ENABLE: send the hints as a `Link` header for the CDN to replay as a 103.
 const CLOUDFLARE_EARLY_HINTS_ENABLE = process.env.CLOUDFLARE_EARLY_HINTS_ENABLE === true;
 
-// PRELOAD_STATIC_IMPORTS_ENABLE: render a <link rel="modulepreload"> in the head for each static import
-// of the route's chunks, so they download alongside the route chunk instead of after it is parsed. Off by
-// default: on a slow link, dozens of extra preloads at the LCP image's priority can delay it.
+// PRELOAD_STATIC_IMPORTS_ENABLE: also modulepreload the route chunks' static imports. Off by default:
+// on a slow link, many extra preloads can delay the LCP image.
 const PRELOAD_STATIC_IMPORTS_ENABLE = process.env.PRELOAD_STATIC_IMPORTS_ENABLE === true;
 
-// EARLY_HINTS_LINKS: static app-supplied preconnect/preload entries, a JSON array of
-// { url, rel: "preconnect"|"preload", as?, type?, crossorigin?, fetchPriority? }. URLs that change per
-// release or route belong in the getEarlyHintLinks hook instead.
+// EARLY_HINTS_LINKS: JSON array of { url, rel: "preconnect"|"preload", as?, type?, crossorigin?,
+// fetchPriority? } sent on every route.
 const readEarlyHintsLinks = () => {
   const raw = process.env.EARLY_HINTS_LINKS;
   if (Array.isArray(raw)) return raw;
@@ -241,25 +231,18 @@ const readNumber = (value, fallback) => {
   return Number.isFinite(parsed) ? parsed : fallback;
 };
 
-// EARLY_HINTS_MAX_DEFERRED_LINKS: how many split() chunks learned from earlier renders of the route are
-// hinted at fetchpriority=low. Keeps the header (which a CDN may drop whole when oversized) small.
-// Default 10; 0 disables; negative means no cap.
+// EARLY_HINTS_MAX_DEFERRED_LINKS: learned split() chunks hinted at low priority. Default 10, negative = no cap.
 const EARLY_HINTS_MAX_DEFERRED_LINKS = readNumber(process.env.EARLY_HINTS_MAX_DEFERRED_LINKS, 10);
 const capDeferredHints = urls => EARLY_HINTS_MAX_DEFERRED_LINKS < 0 ? urls : urls.slice(0, EARLY_HINTS_MAX_DEFERRED_LINKS);
 
-// EARLY_HINTS_MAX_LINK_BYTES: byte budget for the hint list sent as the 200's `Link` header. A route's
-// static-import closure can run to dozens of chunks, and proxies/CDNs reject or drop oversized response
-// headers. Entries are kept in priority order (route scripts, static links, app links, static deps,
-// learned deferred). An entry that doesn't fit is skipped and later, smaller ones may still fit, so a
-// large high-priority entry can be left out while lower-priority ones go in (more hints in the same
-// bytes). Default 4096; negative means no budget.
+// EARLY_HINTS_MAX_LINK_BYTES: byte budget for the `Link` header (CDNs drop oversized headers). Entries
+// are taken in priority order, skipping any that doesn't fit. Default 4096, negative = no budget.
 const EARLY_HINTS_MAX_LINK_BYTES = readNumber(process.env.EARLY_HINTS_MAX_LINK_BYTES, 4096);
 const fitLinkBudget = links => {
   if (EARLY_HINTS_MAX_LINK_BYTES < 0) return links;
   const kept = [];
   let bytes = 0;
   for (const link of links) {
-    // Header bytes, not UTF-16 code units: a non-ASCII URL or attribute is longer on the wire.
     const size = Buffer.byteLength(link, "utf8") + (kept.length ? 2 : 0);
     if (bytes + size > EARLY_HINTS_MAX_LINK_BYTES) continue;
     kept.push(link);
@@ -282,8 +265,7 @@ const {
 } = ReactDOMServer;
 const resumeToPipeableStream = ReactDOMServer.resumeToPipeableStream;
 
-// PPR needs React >= 19.2 (prerender `postponed` state + resumeToPipeableStream). On an older
-// React, PPR routes use the classic path and we say why once, instead of failing silently.
+// PPR needs React >= 19.2. On an older React, PPR routes use the classic path and this logs why once.
 let pprUnsupportedLogged = false;
 const isPPRAvailable = () => {
   if (!isPPREnabled()) return false;
@@ -295,17 +277,13 @@ const isPPRAvailable = () => {
   return false;
 };
 
-// renderMode ("ppr" | "static" | undefined) lives on the leaf-matched route's component,
-// next to serverFetcher/clientFetcher. matchRoutes orders matches root-first, so the last
-// entry is the page being rendered. Unset means the classic (streaming) path.
-const getRenderMode = allMatches => {
-  const route = allMatches[allMatches.length - 1]?.route;
-  return (route?.Component || route?.component)?.renderMode;
-};
+// The leaf-matched route's component (matches are root-first). Its renderMode ("ppr" | "static")
+// picks the render path; unset is the classic streaming path.
 const getRouteComponent = allMatches => {
   const route = allMatches[allMatches.length - 1]?.route;
   return route?.Component || route?.component;
 };
+const getRenderMode = allMatches => getRouteComponent(allMatches)?.renderMode;
 const isBotRequest = req => {
   const deviceDetails = getUserAgentDetails(req.headers["user-agent"] || "");
   // Synthetic monitors (StatusCake) and AI crawlers also take the bot code path: no JS,
@@ -313,9 +291,8 @@ const isBotRequest = req => {
   return !!(deviceDetails.googleBot || deviceDetails.aiBot || deviceDetails.statusCakeBot);
 };
 
-// Never throws: Express accepts paths that are not valid URLs (`//`, `//[x`), and this runs on
-// every route. A path is put after a fixed origin rather than resolved against it, so `//host/x`
-// keeps its own key instead of becoming `/x`.
+// Never throws (Express accepts paths like `//[x`). The path is appended to a fixed origin, not
+// resolved against it, so `//host/x` keeps its own key.
 const parseRequestUrl = req => {
   const raw = String(req.originalUrl ?? req.url ?? "/");
   try {
@@ -359,8 +336,7 @@ const _collectAssets = (req, allMatches) => {
 const collectAssets = withSyncObservability(SSR_SERVICE, _collectAssets, "collectAssets");
 
 // ── Early Hints ────────────────────────────────────────────────────────
-// Critical JS depends only on the matched route and the build manifests, so it is computed once per
-// leaf route and reused.
+// Critical JS depends only on the route and the manifests: computed once per leaf route.
 const criticalHintCache = new Map();
 const getCriticalHintLinks = allMatches => {
   const key = allMatches[allMatches.length - 1]?.route ?? null;
@@ -370,7 +346,6 @@ const getCriticalHintLinks = allMatches => {
       manifest: getManifest() || {},
       assetManifest: getAssetManifest() || {},
       registerGlobal: false,
-      // the Link header carries the static-import closure whatever PRELOAD_STATIC_IMPORTS_ENABLE says
       includeStaticImports: true
     });
     extractor.preloadRouteCss(allMatches);
@@ -389,9 +364,8 @@ const getCriticalHintLinks = allMatches => {
   return hint;
 };
 
-// Adds the early-hint links collected in _handler as the response's `Link` header, on every
-// path that renders a page (classic, static, PPR). The header is only a hint, so a value Node
-// rejects (ERR_INVALID_CHAR) must not fail the page.
+// The `Link` header on every render path (classic, static, PPR). Only a hint: a value Node rejects
+// must not fail the page.
 const appendEarlyHintHeader = res => {
   if (!res.locals?.earlyHintLinks || res.headersSent) return;
   try {
@@ -403,8 +377,6 @@ const appendEarlyHintHeader = res => {
 const getEarlyHintLinks = async (req, res, allMatches) => {
   const critical = getCriticalHintLinks(allMatches);
   const deferredJs = getDeferredPreloadScriptUrls(getDeferredRouteKey(req, allMatches), critical.js);
-  // safeCall is async (it awaits the hook to catch rejections), so its result must be awaited; the
-  // hook itself may be sync or async.
   const appLinks = await safeCall(_getEarlyHintLinks, {
     req,
     res,
@@ -429,10 +401,8 @@ const SsrRequestProviderAny = SsrRequestProvider;
 const ProviderAny = Provider;
 const StaticRouterAny = StaticRouter;
 
-// requestCache: per-request store for usePPRRouteData. A PPR route can be served on this path
-// (bots, PPR_ENABLE off, getPPRShellKey null); without a cache the hook calls its fetcher again
-// when React retries the suspended component, and the client gets no cachedData to hydrate
-// from, so it fetches a third time.
+// requestCache: per-request store for usePPRRouteData, so a PPR route served classic (bots,
+// PPR_ENABLE off) doesn't refetch on retry and the client gets window.cachedData.
 const getComponent = (store, context, req, fetcherData, isBot, chunkExtractor, requestCache) => <div id="app">
         <SsrRequestProviderAny value={{
     isBot,
@@ -643,10 +613,8 @@ const _renderMarkUp = async (errorCode, req, res, metaTags, fetcherData, store, 
 };
 
 // ── Static (full-page cache) ─────────────────────────────────────────────
-// A route opted into `Component.renderMode = "static"` is rendered once and the bytes are
-// replayed to every later request, bots included. Only for pages that are identical for
-// every visitor: no cookies, tokens or nonces in the markup.
-// Whole pages, so it is bounded in bytes as well as entries (see STATIC_PAGE_CACHE_MAX_BYTES).
+// `Component.renderMode = "static"`: rendered once and replayed to every request, bots included.
+// Only for pages identical for every visitor. Bounded in entries and bytes.
 const staticPageCache = new ShellCache({
   maxEntries: STATIC_PAGE_CACHE_MAX,
   maxBytes: STATIC_PAGE_CACHE_MAX_BYTES,
@@ -754,17 +722,13 @@ const _renderMarkUpStatic = async (errorCode, req, res, metaTags, fetcherData, s
 };
 
 // ── PPR (partial prerendering) ───────────────────────────────────────────
-// The response for a PPR route is
-//   1. the shell: the document (head, CSS, preloads) plus the route's static skeleton
-//      (Component.pprFallback), prerendered once per (pathname, getPPRShellKey) and
-//      replayed from memory. It is written as soon as App.serverSideFunction has run
-//      (that hook sets cookies, so it still runs before the headers go out);
-//   2. the app, resumed into the shell when this request's serverFetcher data is ready;
-//   3. a trailer with this request's redux state, router data and deferred assets.
-// The whole app is inside the hole, so the shell never contains another user's data:
-// the app's Document must keep per-request values out of the shell (PPRDynamic) or
-// put the property they depend on into getPPRShellKey. As a guard, a shell that
-// contains a value from the request's cookies is not cached.
+// A PPR response is
+//   1. the shell: document head plus Component.pprFallback, prerendered once per
+//      (pathname, getPPRShellKey) and written right after App.serverSideFunction;
+//   2. the app, resumed into the shell once this request's route data is ready;
+//   3. a trailer with this request's state, router data and deferred assets.
+// The Document must keep per-request values out of the shell (PPRDynamic) or in getPPRShellKey;
+// a shell containing a request cookie value is not cached.
 
 const getPPRAppTree = ({
   store,
@@ -791,8 +755,7 @@ const getPPRAppTree = ({
         </SsrRequestProviderAny>
     </div>;
 
-// The PPR context wraps the whole document, not just #app, so <PPRDynamic> in the app's
-// Document (CSRF input, per-user scripts) is postponed out of the shell too.
+// Wraps the whole document so <PPRDynamic> in the app's Document is postponed too.
 const PPRDocument = ({
   phase,
   routeData,
@@ -835,9 +798,7 @@ const prerenderPPRShell = async ({
   appNonce,
   signature
 }) => {
-  // The shell is shared, so it must not carry this response's nonce. Render it with a
-  // placeholder (the app's Document reads res.locals.cspNonce) and swap in each
-  // response's own nonce when the shell is written.
+  // The shared shell gets a nonce placeholder, replaced with each response's nonce.
   const placeholder = appNonce ? createNoncePlaceholder() : null;
   const locals = res.locals || {};
   const hadLocalsNonce = Object.prototype.hasOwnProperty.call(locals, "cspNonce");
@@ -857,8 +818,7 @@ const prerenderPPRShell = async ({
       cacheKey: getPathname(req)
     });
 
-    // The hole never settles while prerendering, so the render is cut once the static
-    // parts are done; the hole and anything still pending is postponed.
+    // The hole never settles, so the render is cut after the static parts; the rest is postponed.
     const controller = new AbortController();
     let renderError = null;
     const timer = setTimeout(() => controller.abort(new Error("PPR shell complete")), PPR_PRERENDER_SETTLE_MS());
@@ -920,11 +880,7 @@ const shellFailures = new Map();
 // Priority image preloads learned from resumed responses (see ppr.ts).
 const learnedPreloads = new PreloadLearner();
 
-/**
- * Serves a PPR route. Resolves true when the response was handled, false when this
- * request should take the classic path instead (no shell key, or the shell could not be
- * built). Never resolves false once anything has been written.
- */
+/** Resolves true when the response was handled, false to use the classic path (never after a write). */
 const _renderMarkUpPPR = async ({
   req,
   res,
@@ -949,8 +905,7 @@ const _renderMarkUpPPR = async ({
     if (appKey === null || appKey === false) return false;
   }
 
-  // Last point where headers/cookies can be set (also before the shell is prerendered,
-  // so the Document sees the same values in both renders).
+  // before the prerender too, so the Document sees the same values in both renders
   safeCall(beforePPRFlush, {
     req,
     res,
@@ -958,23 +913,17 @@ const _renderMarkUpPPR = async ({
   });
   if (res.headersSent) return true;
 
-  // The nonce this response's CSP header uses, when the app sets one.
-  // Only the base64 alphabet a CSP nonce may use, since it goes into raw HTML strings.
+  // An invalid nonce would get no placeholder and leak into the shared shell: serve it classic.
   const appNonce = isValidNonce(res.locals?.cspNonce) ? res.locals.cspNonce : undefined;
-  // A nonce outside that alphabet gets no placeholder, so a Document that reads
-  // res.locals.cspNonce would write this request's raw value into the shared shell.
-  // Serve such a request on the classic path instead.
   if (res.locals?.cspNonce && !appNonce) return false;
   const cacheKey = getPathname(req);
-  // A shell built for a nonce request carries a nonce placeholder, one built without a nonce
-  // has none to replace, so the two are cached apart.
+  // nonce and no-nonce shells differ (placeholder or not), so they are cached apart
   const key = `${cacheKey}|${appKey ?? ""}${appNonce ? "|nonce" : ""}`;
   const chunkExtractor = collectAssets(req, allMatches);
   const fallback = getRouteComponent(allMatches)?.pprFallback ?? null;
   const metaTags = tracedGetMetaData(allMatches, {});
 
-  // Rebuild the shell when the route has learned new deferred CSS/JS since it was built,
-  // so the shell's inlined CSS and modulepreloads keep up with the classic path.
+  // Rebuild the shell when the route has learned new deferred CSS/JS since it was built.
   const deferredRouteKey = getDeferredRouteKey(req, allMatches);
   const signature = cssSignature([...getCachedDeferredCssPathsForRoute(deferredRouteKey), ...getDeferredPreloadScriptUrls(deferredRouteKey, [])]);
 
@@ -987,8 +936,7 @@ const _renderMarkUpPPR = async ({
   }
   const hit = Boolean(shell);
   if (!shell) {
-    // A key whose shell could not be built recently goes straight to the classic path
-    // instead of paying for a prerender attempt on every request.
+    // a key whose shell failed recently goes classic instead of retrying on every request
     const failedAt = shellFailures.get(key);
     if (failedAt !== undefined && Date.now() - failedAt < PPR_FAILED_RETRY_MS) return false;
     // Too many shells being built at once (many distinct keys): serve this one classic.
@@ -1025,9 +973,8 @@ const _renderMarkUpPPR = async ({
   res.setHeader("x-rendering-mode", hit ? "ppr-hit" : "ppr-miss");
   appendEarlyHintHeader(res);
 
-  // Route data runs while the shell is on the wire. Same hooks as the classic path; the
-  // status line is already sent, so a fetcher error is rendered by the app with the
-  // status it would have had exposed as window.__STATUS_CODE__.
+  // Route data runs while the shell is on the wire. The status line is already sent, so a fetcher
+  // error's status is exposed as window.__STATUS_CODE__.
   const routeData = (async () => {
     try {
       const fetcherResult = tracedServerDataFetcher({
@@ -1038,9 +985,7 @@ const _renderMarkUpPPR = async ({
       }, {
         store
       });
-      // Work serverSideFunction passed to runInParallel finishes before the resumed app
-      // reads route data, so the serialized state holds its results. A failure is handled
-      // like a rejected serverSideFunction on the classic path.
+      // runInParallel work finishes first, so the serialized state holds its results.
       const parallelResult = waitForParallelWork?.() ?? null;
       await fetcherResult.catch(() => {});
       const failed = await parallelResult;
@@ -1085,8 +1030,7 @@ const _renderMarkUpPPR = async ({
     }
     return fetcherData;
   })();
-  // Late cookie/redirect calls stay guarded until route data settles, even if the client
-  // goes away first; restore() is idempotent.
+  // late cookie/redirect calls stay guarded until route data settles
   const restoreGuard = () => routeData.finally(() => guard.restore());
 
   // A fetcher may have redirected or ended the response before its first await.
@@ -1155,8 +1099,7 @@ const _renderMarkUpPPR = async ({
         try {
           const deferredAssets = chunkExtractor.getDeferredAssets();
           const renderedKeys = chunkExtractor.getRenderedComponentKeys();
-          // This request's state. Written after the app so it holds the fetched data;
-          // the client hydrates on/after DOMContentLoaded, when it has run.
+          // this request's state, after the app so it holds the fetched data
           this.push(`<script${nonceAttr}>window.__CATALYST_PPR__=true;window.__CATALYST_IS_BOT__=false;` + `window.__INITIAL_STATE__=${serializeForScript(store.getState())};` + `window.__STATUS_CODE__=${Number(statusCode) || 200};` + `window.__ROUTER_INITIAL_DATA__=${serializeForScript(fetcherData)};` + `window.__SSR_RENDERED_COMPONENTS__=new Set(${serializeForScript(renderedKeys)});</script>`);
           this.push(routeCacheScript(requestCache, req, nonceAttr));
           if (learnPreloads) {
@@ -1187,40 +1130,51 @@ const _renderMarkUpPPR = async ({
       abort?.(new Error("PPR resume timed out"));
     }, PPR_RESUME_TIMEOUT_MS());
 
-    // The resume renders the Document again, and its props (initialState, res.locals) are read
-    // as it renders. Start it once route data has settled, so <PPRDynamic> holes see the
-    // runInParallel and fetcher results as they would on the classic path. The app hole waited
-    // for the same promise, so this delays nothing that was not already waiting. routeData
-    // never rejects.
+    // Resume once route data has settled (it never rejects), so <PPRDynamic> holes in the
+    // Document see the same results as on the classic path.
     routeData.then(() => {
       if (closed || res.writableEnded) return;
-      const stream = resumeToPipeableStream(<PPRDocument phase="resume" nonce={appNonce} routeData={routeData} shellStart={shellStart} store={store} req={req} res={res} tree={tree} />, JSON.parse(shell.postponed), {
-        nonce: appNonce,
-        onShellReady() {
-          pipe(tail);
-        },
-        onShellError(error) {
-          logSSRError("RENDER", error, req);
-          safeCall(onRenderError, {
-            req,
-            res,
-            store,
-            error
-          });
-          tail.end();
-        },
-        onError(error) {
-          // Our own aborts (timeout, disconnect) are reported once where they happen.
-          if (/^PPR (resume timed out|client disconnected)/.test(error?.message || "")) return;
-          logSSRError("RENDER", error, req);
-          safeCall(onRenderError, {
-            req,
-            res,
-            store,
-            error
-          });
-        }
-      });
+      let stream;
+      try {
+        stream = resumeToPipeableStream(<PPRDocument phase="resume" nonce={appNonce} routeData={routeData} shellStart={shellStart} store={store} req={req} res={res} tree={tree} />, JSON.parse(shell.postponed), {
+          nonce: appNonce,
+          onShellReady() {
+            pipe(tail);
+          },
+          onShellError(error) {
+            logSSRError("RENDER", error, req);
+            safeCall(onRenderError, {
+              req,
+              res,
+              store,
+              error
+            });
+            tail.end();
+          },
+          onError(error) {
+            // our own aborts (timeout, disconnect) are reported where they happen
+            if (/^PPR (resume timed out|client disconnected)/.test(error?.message || "")) return;
+            logSSRError("RENDER", error, req);
+            safeCall(onRenderError, {
+              req,
+              res,
+              store,
+              error
+            });
+          }
+        });
+      } catch (error) {
+        // e.g. a postponed state this React can't resume: end the page after the shell
+        logSSRError("RENDER", error, req);
+        safeCall(onRenderError, {
+          req,
+          res,
+          store,
+          error
+        });
+        tail.end();
+        return;
+      }
       const {
         pipe
       } = stream;
@@ -1296,7 +1250,6 @@ async function _handler(req, res) {
     if (CLOUDFLARE_EARLY_HINTS_ENABLE) {
       const earlyHintLinks = await getEarlyHintLinks(req, res, allMatches);
       if (earlyHintLinks.length && res.locals) res.locals.earlyHintLinks = earlyHintLinks;
-      // A hook that redirected or responded skips the rest of the request, like onRouteMatch.
       if (res.headersSent) return;
     }
     const parallelWork = [];
@@ -1344,19 +1297,16 @@ async function _handler(req, res) {
         return;
       }
 
-      // A cached static page is shared by every visitor, so requests that carry per-request
-      // document values (a nonce-based CSP, native safe-area insets) use the classic path.
-      // Decided after the app hooks, since they are where a nonce is usually set.
+      // Requests with per-request document values (CSP nonce, safe-area insets) skip the static
+      // cache. Decided after the app hooks, which usually set the nonce.
       const isStaticRoute = renderMode === "static" && !res.locals?.cspNonce && !hasSafeArea;
       const renderMarkUp = isStaticRoute ? tracedRenderMarkUpStatic : tracedRenderMarkUp;
 
-      // Static: replay a cached page only after App.serverSideFunction, so its redirects,
-      // auth checks and cookies still apply to every request.
+      // replayed only after App.serverSideFunction, so its redirects and cookies still apply
       if (isStaticRoute && !isStaticCacheBypassRequested(req)) {
         const cached = staticPageCache.get(getStaticCacheKey(req));
         if (cached) {
-          // Registered parallel work still finishes first; a failure takes the
-          // serverSideFunction catch below, as on the rendered path.
+          // parallel work finishes first; a failure takes the catch below
           const failed = await waitForParallelWork();
           if (res.headersSent) return;
           if (failed) throw failed.error;
@@ -1473,8 +1423,7 @@ async function _handler(req, res) {
       });
       if (res.headersSent) return;
 
-      // Rendered fresh, never as a static page: an error page must not be cached (and
-      // error.status_code may be unset, which would otherwise read as a clean 200).
+      // never the static path: an error page must not be cached
       const chunkExtractor = collectAssets(req, allMatches);
       await tracedRenderMarkUp(error.status_code, req, res, allTags, fetcherData, store, allMatches, context, chunkExtractor, nonce);
     }

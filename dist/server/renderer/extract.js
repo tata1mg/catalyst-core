@@ -117,19 +117,16 @@ export const generateModulePreloadLinkElements = (jsUrls = [], keyPrefix = "modu
 }));
 
 /**
- * `Link` header values (one per URL) preloading JS, sent on the 200 for a CDN's Early Hints (e.g.
- * Cloudflare) to learn and replay as a 103. `as=script` + `crossorigin` matches the CORS mode of the
- * `<script type="module">` and `modulepreload` tags, so the hinted response is reused instead of
- * downloaded twice. Chrome only honours `preload`/`preconnect` in a 103, hence not `modulepreload`.
+ * `Link` header values preloading JS, for a CDN to replay as a 103 Early Hint. `crossorigin` matches
+ * the module scripts' CORS mode so the response is reused; Chrome ignores `modulepreload` in a 103.
  */
 export const generateLinkHeader = (jsUrls = [], fetchPriority) => [...new Set(jsUrls)].map(url => {
   const parts = [`<${url}>`, "rel=preload", "as=script", "crossorigin"];
   if (fetchPriority) parts.push(`fetchpriority=${fetchPriority}`);
   return parts.join("; ");
 });
-// App-supplied entries must be visible ASCII. Node's setHeader/append throw ERR_INVALID_CHAR on a
-// character above U+00FF or a CR/LF, which would fail the render, so such entries are dropped (with
-// one warning per URL) instead. `<`, `>` and `"` would also break the `<url>` and quoted `type` syntax.
+// App-supplied entries must be visible ASCII without <, > or ": Node throws ERR_INVALID_CHAR on other
+// header values, which would fail the render. Others are dropped with one warning per URL.
 const HEADER_SAFE = /^[\x21-\x7e]+$/;
 const isHeaderSafe = value => value === undefined || typeof value === "string" && HEADER_SAFE.test(value) && !/[<>"]/.test(value);
 const warnedUnsafeLinks = new Set();
@@ -143,11 +140,7 @@ const isSafeEarlyHintLink = link => {
   return false;
 };
 
-/**
- * `Link` header values for app-supplied preconnect/preload entries: third-party origins, fonts,
- * a static LCP image. Never hardcoded here: the app declares them via EARLY_HINTS_LINKS or the
- * getEarlyHintLinks hook (see handler.tsx), and this only formats them.
- */
+/** `Link` header values for the app's preconnect/preload entries (EARLY_HINTS_LINKS, getEarlyHintLinks). */
 export const generateCustomLinkHeader = (links = []) => links.filter(link => link?.url && (link.rel === "preload" || link.rel === "preconnect")).filter(isSafeEarlyHintLink).map(link => {
   const parts = [`<${link.url}>`, `rel=${link.rel}`];
   if (link.as) parts.push(`as=${link.as}`);

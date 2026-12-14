@@ -23,14 +23,13 @@ export declare class ChunkExtractor {
     };
     _allCssPaths: Set<any>;
     depsOnly: Set<string>;
-    /**
-     * @param includeStaticImports - also track each chunk's static imports as preload-only JS (hinted and
-     *   modulepreloaded, no <script> of their own). Off by default, so the rendered HTML is unchanged
-     *   unless the app asks for it (PRELOAD_STATIC_IMPORTS_ENABLE) or the extractor only builds hints.
-     * @param registerGlobal - false for extractors that never render (e.g. Early Hints), so they
-     *   don't replace global.__CHUNK_EXTRACTOR__ while a render is in flight.
-     */
     includeStaticImports: boolean;
+    /**
+     * @param includeStaticImports - also track each chunk's static imports as preload-only JS (no <script>
+     *   of their own). Off by default, so the rendered HTML is unchanged.
+     * @param registerGlobal - false for extractors that never render (Early Hints), so they don't replace
+     *   global.__CHUNK_EXTRACTOR__ during a render.
+     */
     constructor({ manifest, assetManifest, registerGlobal, includeStaticImports, }?: any);
     _loadEssentialEntrypoints(): void;
     preloadRouteCss(allMatches?: any): void;
