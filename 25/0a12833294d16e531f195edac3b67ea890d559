@@ -1,0 +1,56 @@
+packages/catalyst-core/test/vite/pluginHookFilters.test.ts
+  s_e215584470e91e::t_c8f1e444ef91e3 7-8,40,42-46,61
+  s_e215584470e91e::t_4310bf149d755c 41,47-48
+  s_e215584470e91e::t_fc964dbb0f63e8 49
+packages/catalyst-core/src/vite/node-loader.mjs
+  s_e215584470e91e::t_ec496925f7da3e 7,286-351,441-457,511,517,519-520,544
+packages/catalyst-core/test/vite/nodeLoaderRuntime.test.ts
+  s_e215584470e91e::t_fc964dbb0f63e8 5-6,9,62-64,66-86,88-90,117-118,129-149,151
+packages/catalyst-core/test/vite/nodeLoaderResolve.test.ts
+  s_e215584470e91e::t_975fe62e210325 244-247,249-253
+  s_e215584470e91e::t_77668c2eadeeeb 10-25,27-29,31,62,215-218,220-224
+  s_e215584470e91e::t_c35f5f5bf7916c 26,30,219,248
+packages/catalyst-core/test/scripts/generateOfflineManifest.test.ts
+  s_e215584470e91e::t_8fece47f22aafe 37
+packages/catalyst-core/test/vite/manifestCategorization.test.ts
+  s_e215584470e91e::t_c8f1e444ef91e3 34
+  s_e215584470e91e::t_2dd0890856ae40 7-11,17,45-47,116-117,123-126
+  s_e215584470e91e::t_fc964dbb0f63e8 12-16
+  s_e215584470e91e::t_222d29f5d861f2 127
+packages/catalyst-core/test/tsconfig.json
+  s_e215584470e91e::t_8e51aa435722c9 1-5
+packages/catalyst-core/src/vite/toolchain.js
+  s_e215584470e91e::t_95898e138fa62b 237-242
+  s_e215584470e91e::t_3cd95e22a581f4 236
+packages/catalyst-core/test/vite/viteConfigResolve.test.ts
+  s_e215584470e91e::t_2dd0890856ae40 12-19
+packages/catalyst-core/src/vite/inject-cache-key-plugin.js
+  s_e215584470e91e::t_096807e55318a0 171
+  s_e215584470e91e::t_30b7d5ac6e6151 4,172,263
+packages/catalyst-core/test/vite/nodeLoader.test.ts
+  s_e215584470e91e::t_df0cf53b54292c 16-19,92-94,102-105
+  s_e215584470e91e::t_854b1bae1d4093 6,12-15,61-63,66-91,95-101
+  s_e215584470e91e::t_2c7ca6024e25c9 64-65
+packages/catalyst-core/src/vite/vite.config.js
+  s_e215584470e91e::t_30b7d5ac6e6151 8,24,41-42,55,83,102,113,124-125,141
+  s_e215584470e91e::t_1643c783142c1a 22
+packages/catalyst-core/src/vite/manifest-categorization-plugin.js
+  s_e215584470e91e::t_096807e55318a0 336
+  s_e215584470e91e::t_30b7d5ac6e6151 12,337,397
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "250a12833294d16e531f195edac3b67ea890d559",
+  "prompts": {},
+  "sessions": {
+    "s_e215584470e91e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2dd1ee82-3b98-4a69-8d01-e4901a1e8d19",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}
