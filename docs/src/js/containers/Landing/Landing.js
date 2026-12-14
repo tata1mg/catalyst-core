@@ -3,6 +3,11 @@ import { Link } from 'react-router'
 import CopyButton from '../../components/CopyButton'
 import styles from './Landing.scss'
 
+// Fixed markup, no user input: Cloudflare's email_off comments must reach the
+// browser untouched, which JSX cannot emit.
+const CONTACT_LINK_HTML =
+    '<!--email_off--><a href="mailto:catalyst-core@1mg.com">Contact</a><!--/email_off-->'
+
 /**
  * 1:1 port of the docs site homepage (docs/src/pages/index.js) — same JSX
  * structure and class names so the original index.module.css applies verbatim.
@@ -327,7 +332,14 @@ function HomepageFooter() {
                             >
                                 npm
                             </a>
-                            <a href="mailto:catalyst-core@1mg.com">Contact</a>
+                            {/* Cloudflare rewrites any literal email in the HTML and adds a
+                                email-decode.min.js script to the page. The email_off markers
+                                make it skip this address, so the homepage ships no extra script. */}
+                            <span
+                                dangerouslySetInnerHTML={{
+                                    __html: CONTACT_LINK_HTML,
+                                }}
+                            />
                         </div>
                     </div>
                 </div>
