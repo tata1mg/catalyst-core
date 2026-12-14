@@ -1,0 +1,25 @@
+.github/workflows/node.js.yml
+  s_4cc0f3d36bfd35::t_9aab303906d9ba 1625-1632,1648
+docs/.gitignore
+  s_4cc0f3d36bfd35::t_9aab303906d9ba 89-90
+.dockerignore
+  s_4cc0f3d36bfd35::t_9aab303906d9ba 11
+docs/scripts/check-lighthouse-baseline.mjs
+  s_4cc0f3d36bfd35::t_9aab303906d9ba 57,59-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8df6562b296d1ea7aa23e4d50faab3a36c2247ff",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
