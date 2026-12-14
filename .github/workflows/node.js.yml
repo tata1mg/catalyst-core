@@ -1626,7 +1626,22 @@ jobs:
                       echo "--- server log ---"
                       cat /tmp/docs-serve.log
                   fi
-                  exit $status
+                  if [ "$status" = "0" ]; then
+                      npx --yes --package=@lhci/cli@0.15.1 lhci collect
+                      npx --yes --package=@lhci/cli@0.15.1 lhci assert || status=1
+                      node scripts/check-lighthouse-baseline.mjs || status=1
+                  fi
+                  exit "$status"
+
+            - name: Upload docs Lighthouse reports
+              if: ${{ !cancelled() }}
+              uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+              with:
+                  name: docs-lighthouse-build
+                  path: |
+                      docs/.lighthouseci/lhr-*.html
+                      docs/.lighthouseci/lhr-*.json
+                  include-hidden-files: true
 
             # The Devtron deploy gate scans the built IMAGE, which lockfile
             # scans, npm audit and semgrep never see: npm's vendored

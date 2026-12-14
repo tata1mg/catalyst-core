@@ -135,3 +135,39 @@ there if the archive ever needs a fix.
 
 Nothing else is needed. The export lands in `versions/` (gitignored), `COPY docs ./docs`
 ships it, and the normal build picks it up.
+
+## Performance and accessibility checks
+
+Docs CI runs three mobile Lighthouse audits per route against the same production
+build server as the smoke tests. Accessibility, best practices, SEO, and transfer
+budgets can fail the job. Performance changes produce warnings on the local CI build.
+The weekly production workflow and its manual trigger check the same routes on
+catalyst.1mg.com. Production performance, accessibility, best practices, and SEO
+all have hard floors.
+
+The workflow logs show the median for each category and route, its reference score,
+and the effective limit. Download the HTML and JSON reports from the run summary
+to inspect the audits and metrics such as LCP, CLS, and TBT. Local transfer budgets
+allow about 10% above the measured total transfer and largest first-party script
+transfer for each route. Baseline regressions of more than three points are
+reported, subject to each category's floor.
+
+To reproduce the local check, run `npm run build` and `npm run serve` from
+`docs/` with Chrome available. Leave the server running on port 3005 and run
+the following from a second terminal in `docs/`.
+
+```sh
+npx --yes --package=@lhci/cli@0.15.1 lhci collect
+npx --yes --package=@lhci/cli@0.15.1 lhci assert
+node scripts/check-lighthouse-baseline.mjs
+```
+
+For production, export `LHCI_TARGET=prod` before running these commands.
+The checker also accepts `--reports <directory>` and `--tolerance <fraction>`
+for local inspection. To record sustained improvements, collect a fresh set of
+reports for the intended target and run
+`node scripts/check-lighthouse-baseline.mjs --update`. This raises reference
+scores while preserving floors and transfer budgets. Review and commit the
+baseline diff in a PR. The initial local reference uses one measured report per
+route. New checks and updates use the median of three runs. Production starts
+with floors and can record score references after a passing production run.
