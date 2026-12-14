@@ -239,9 +239,8 @@ try {
     getPPRPreloadKey = pprHooks.getPPRPreloadKey
     // ({ req, res, store }) => void: last point to set headers and cookies before the shell is written.
     beforePPRFlush = pprHooks.beforePPRFlush
-    // ({ req, res, matches }) => EarlyHintLink[]: preconnect/preload entries for the early-hints Link
-    // header that change per release or per route (see EARLY_HINTS_LINKS). The CDN replays the header
-    // to later visitors of the URL, so nothing derived from the user or session belongs here.
+    // ({ req, res, matches }) => EarlyHintLink[]: per-route hint entries. The CDN replays them to every
+    // visitor of the URL, so nothing user-specific.
     _getEarlyHintLinks = (hooks as any).getEarlyHintLinks
 } catch {
     // No hooks file — all hooks remain undefined, safeCall will skip them
@@ -267,19 +266,15 @@ if ((process.env.OTEL_ENABLE as any) === true) {
 const SSR_SERVICE = process.env.SERVICE_NAME || `pwa-${process.env.APPLICATION}-node-server`
 
 // ── Early Hints config (config.json) ───────────────────────────────────
-// CLOUDFLARE_EARLY_HINTS_ENABLE: when on, the early-hint links are sent as a `Link` header on rendered
-// responses so a fronting CDN (e.g. Cloudflare Early Hints) can learn them and replay them as a 103 on
-// later requests to the same URL. Off by default. (Cast: config.json booleans survive the env swap.)
+// CLOUDFLARE_EARLY_HINTS_ENABLE: send the hints as a `Link` header for the CDN to replay as a 103.
 const CLOUDFLARE_EARLY_HINTS_ENABLE = (process.env.CLOUDFLARE_EARLY_HINTS_ENABLE as any) === true
 
-// PRELOAD_STATIC_IMPORTS_ENABLE: render a <link rel="modulepreload"> in the head for each static import
-// of the route's chunks, so they download alongside the route chunk instead of after it is parsed. Off by
-// default: on a slow link, dozens of extra preloads at the LCP image's priority can delay it.
+// PRELOAD_STATIC_IMPORTS_ENABLE: also modulepreload the route chunks' static imports. Off by default:
+// on a slow link, many extra preloads can delay the LCP image.
 const PRELOAD_STATIC_IMPORTS_ENABLE = (process.env.PRELOAD_STATIC_IMPORTS_ENABLE as any) === true
 
-// EARLY_HINTS_LINKS: static app-supplied preconnect/preload entries, a JSON array of
-// { url, rel: "preconnect"|"preload", as?, type?, crossorigin?, fetchPriority? }. URLs that change per
-// release or route belong in the getEarlyHintLinks hook instead.
+// EARLY_HINTS_LINKS: JSON array of { url, rel: "preconnect"|"preload", as?, type?, crossorigin?,
+// fetchPriority? } sent on every route.
 const readEarlyHintsLinks = () => {
     const raw: any = process.env.EARLY_HINTS_LINKS
     if (Array.isArray(raw)) return raw
@@ -298,26 +293,19 @@ const readNumber = (value: any, fallback: number) => {
     return Number.isFinite(parsed) ? parsed : fallback
 }
 
-// EARLY_HINTS_MAX_DEFERRED_LINKS: how many split() chunks learned from earlier renders of the route are
-// hinted at fetchpriority=low. Keeps the header (which a CDN may drop whole when oversized) small.
-// Default 10; 0 disables; negative means no cap.
+// EARLY_HINTS_MAX_DEFERRED_LINKS: learned split() chunks hinted at low priority. Default 10, negative = no cap.
 const EARLY_HINTS_MAX_DEFERRED_LINKS = readNumber(process.env.EARLY_HINTS_MAX_DEFERRED_LINKS, 10)
 const capDeferredHints = (urls: string[]) =>
     EARLY_HINTS_MAX_DEFERRED_LINKS < 0 ? urls : urls.slice(0, EARLY_HINTS_MAX_DEFERRED_LINKS)
 
-// EARLY_HINTS_MAX_LINK_BYTES: byte budget for the hint list sent as the 200's `Link` header. A route's
-// static-import closure can run to dozens of chunks, and proxies/CDNs reject or drop oversized response
-// headers. Entries are kept in priority order (route scripts, static links, app links, static deps,
-// learned deferred). An entry that doesn't fit is skipped and later, smaller ones may still fit, so a
-// large high-priority entry can be left out while lower-priority ones go in (more hints in the same
-// bytes). Default 4096; negative means no budget.
+// EARLY_HINTS_MAX_LINK_BYTES: byte budget for the `Link` header (CDNs drop oversized headers). Entries
+// are taken in priority order, skipping any that doesn't fit. Default 4096, negative = no budget.
 const EARLY_HINTS_MAX_LINK_BYTES = readNumber(process.env.EARLY_HINTS_MAX_LINK_BYTES, 4096)
 const fitLinkBudget = (links: string[]) => {
     if (EARLY_HINTS_MAX_LINK_BYTES < 0) return links
     const kept: string[] = []
     let bytes = 0
     for (const link of links) {
-        // Header bytes, not UTF-16 code units: a non-ASCII URL or attribute is longer on the wire.
         const size = Buffer.byteLength(link, "utf8") + (kept.length ? 2 : 0)
         if (bytes + size > EARLY_HINTS_MAX_LINK_BYTES) continue
         kept.push(link)
@@ -422,8 +410,7 @@ const _collectAssets = (req: any, allMatches: any) => {
 const collectAssets = withSyncObservability(SSR_SERVICE, _collectAssets, "collectAssets")
 
 // ── Early Hints ────────────────────────────────────────────────────────
-// Critical JS depends only on the matched route and the build manifests, so it is computed once per
-// leaf route and reused.
+// Critical JS depends only on the route and the manifests: computed once per leaf route.
 const criticalHintCache = new Map<any, { js: string[]; rootLinks: string[]; depLinks: string[] }>()
 const getCriticalHintLinks = (allMatches: any) => {
     const key = allMatches[allMatches.length - 1]?.route ?? null
@@ -433,7 +420,6 @@ const getCriticalHintLinks = (allMatches: any) => {
             manifest: getManifest() || {},
             assetManifest: getAssetManifest() || {},
             registerGlobal: false,
-            // the Link header carries the static-import closure whatever PRELOAD_STATIC_IMPORTS_ENABLE says
             includeStaticImports: true,
         })
         extractor.preloadRouteCss(allMatches)
@@ -467,8 +453,6 @@ const appendEarlyHintHeader = (res: any) => {
 const getEarlyHintLinks = async (req: any, res: any, allMatches: any) => {
     const critical = getCriticalHintLinks(allMatches)
     const deferredJs = getDeferredPreloadScriptUrls(getDeferredRouteKey(req, allMatches), critical.js)
-    // safeCall is async (it awaits the hook to catch rejections), so its result must be awaited; the
-    // hook itself may be sync or async.
     const appLinks = await safeCall(_getEarlyHintLinks, { req, res, matches: allMatches })
     return fitLinkBudget([
         ...new Set([
@@ -1397,7 +1381,6 @@ async function _handler(req: any, res: any) {
         if (CLOUDFLARE_EARLY_HINTS_ENABLE) {
             const earlyHintLinks = await getEarlyHintLinks(req, res, allMatches)
             if (earlyHintLinks.length && res.locals) res.locals.earlyHintLinks = earlyHintLinks
-            // A hook that redirected or responded skips the rest of the request, like onRouteMatch.
             if (res.headersSent) return
         }
 
