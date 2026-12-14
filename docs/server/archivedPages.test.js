@@ -59,3 +59,26 @@ test('the link detector sees a link when one exists', () => {
     const sample = '[x](/content/Guides%20and%20Tutorials/webpack-customization)'
     assert.ok(linksTo(sample, '/content/Guides and Tutorials/webpack-customization'))
 })
+
+test('archived and renamed URLs redirect over HTTP, keeping the query string', async () => {
+    const { default: express } = await import('express')
+    const { archivedRedirects, registerArchivedRedirects } = await import('./archivedPages.js')
+    const app = express()
+    registerArchivedRedirects(app)
+    const server = app.listen(0)
+    try {
+        const { port } = server.address()
+        for (const [from, to] of archivedRedirects()) {
+            for (const suffix of ['', '/', '?utm_source=x']) {
+                const res = await fetch(`http://127.0.0.1:${port}${from}${suffix}`, {
+                    redirect: 'manual',
+                })
+                assert.equal(res.status, 301, from + suffix)
+                const expected = suffix === '?utm_source=x' ? to + suffix : to
+                assert.equal(res.headers.get('location'), expected, from + suffix)
+            }
+        }
+    } finally {
+        server.close()
+    }
+})

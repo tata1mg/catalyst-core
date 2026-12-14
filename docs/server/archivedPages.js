@@ -25,3 +25,15 @@ export const archivedRedirects = () =>
         encodePath(from),
         encodePath(to),
     ])
+
+/** Registers the 301s for archived and renamed pages, keeping any query string. */
+export const registerArchivedRedirects = (app) => {
+    for (const [from, to] of archivedRedirects()) {
+        app.get([from, `${from}/`], (req, res) => {
+            const query = req.originalUrl.includes('?')
+                ? req.originalUrl.slice(req.originalUrl.indexOf('?'))
+                : ''
+            res.redirect(301, `${to}${query}`)
+        })
+    }
+}

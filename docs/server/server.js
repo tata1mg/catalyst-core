@@ -4,7 +4,7 @@ import fs from 'fs'
 import path from 'path'
 import expressStaticGzip from 'express-static-gzip'
 import { legacyRedirect } from './legacyRedirects.js'
-import { archivedRedirects } from './archivedPages.js'
+import { registerArchivedRedirects } from './archivedPages.js'
 import { createSitemapHandlers } from './sitemaps.js'
 import { loadErrorsCatalog } from '../src/js/data/errorsCatalog'
 import { BOOTSTRAP_SNIPPET } from '../src/js/components/DocumentBootstrap.js'
@@ -112,11 +112,7 @@ export function addMiddlewares(app) {
     app.use(legacyRedirect)
 
     // Webpack-era guides live only in the 0.x docs now.
-    for (const [from, to] of archivedRedirects()) {
-        app.get([from, `${from}/`], (req, res) => {
-            res.redirect(301, to)
-        })
-    }
+    registerArchivedRedirects(app)
 
     // Legacy entry point → first docs page.
     app.get(['/docs', '/docs/'], (req, res) => {
