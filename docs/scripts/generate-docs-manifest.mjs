@@ -579,7 +579,7 @@ const structuredData = (meta) => {
         thumbnailUrl: [SITE_URL + "/img/talks/" + video.id + ".jpg"],
         uploadDate: video.uploadDate,
         duration: video.duration,
-        embedUrl: "https://www.youtube.com/embed/" + video.id,
+        embedUrl: "https://www.youtube-nocookie.com/embed/" + video.id,
         url: "https://www.youtube.com/watch?v=" + video.id,
         author: { "@type": "Person", name: video.speaker },
         inLanguage: "en",

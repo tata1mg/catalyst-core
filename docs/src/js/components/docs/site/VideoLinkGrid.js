@@ -1,7 +1,7 @@
 import React from 'react'
 
 /**
- * Port of the docs site's VideoLinkGrid: YouTube link cards with thumbnails.
+ * Port of the docs site's VideoLinkGrid: embedded YouTube players with a link.
  * Same props contract: `items` = [{ title, url }], `featured` boolean.
  */
 const getYouTubeId = (url) => {
@@ -18,41 +18,42 @@ const getYouTubeId = (url) => {
 
 const VideoCard = ({ title, url, featured }) => {
     const videoId = getYouTubeId(url)
-    const thumbnail = videoId
-        ? `/img/talks/${videoId}.jpg`
-        : 'https://placehold.co/640x360?text=Video'
+    if (!videoId) {
+        return (
+            <a href={url} target="_blank" rel="noreferrer" className="video-card">
+                <span className="video-card-body">
+                    <h3 className="video-card-title">{title}</h3>
+                    <p className="video-card-meta">Watch the full talk on YouTube</p>
+                </span>
+            </a>
+        )
+    }
 
+    // A real player on the page, so search engines find the video here. The
+    // iframe loads lazily (nothing is fetched until it nears the viewport) and
+    // uses the no-cookie domain; server.js allows it in frame-src.
     return (
-        <a
-            href={url}
-            target="_blank"
-            rel="noreferrer"
-            className={`video-card ${featured ? 'video-card-featured' : ''}`}
-        >
-            <span className="video-thumbnail-wrap">
-                <img
-                    src={thumbnail}
-                    alt={title}
-                    className="video-thumbnail"
+        <div className={`video-card ${featured ? 'video-card-featured' : ''}`}>
+            <div className="video-frame-wrap">
+                <iframe
+                    className="video-frame"
+                    src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+                    title={title}
                     loading="lazy"
-                    onError={(event) => {
-                        // Thumbnails are committed under public/img/talks; a
-                        // newly added video falls back to YouTube's own.
-                        const remote = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`
-                        if (videoId && event.currentTarget.src !== remote) {
-                            event.currentTarget.src = remote
-                        }
-                    }}
+                    allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    allowFullScreen
                 />
-                <span className="video-play-badge">YouTube</span>
-            </span>
-            <span className="video-card-body">
+            </div>
+            <div className="video-card-body">
                 <h3 className="video-card-title">{title}</h3>
                 <p className="video-card-meta">
-                    Watch the full talk on YouTube
+                    <a href={url} target="_blank" rel="noreferrer">
+                        Watch the full talk on YouTube
+                    </a>
                 </p>
-            </span>
-        </a>
+            </div>
+        </div>
     )
 }
 
