@@ -319,6 +319,13 @@ describe("assertViteDeclared", () => {
 })
 
 describe("resolveViteToolchainOrExit", () => {
+    const expectCode = (stderr: string, code: string) => {
+        expect(stderr).toContain(`error ${code}  vite`)
+        expect(stderr).toContain(
+            `https://github.com/tata1mg/catalyst-core/blob/main/errors/PREFLIGHT/${code}.md`
+        )
+    }
+
     const run = (from: string, appRoot: string) => {
         let stderr = ""
         vi.spyOn(process.stderr, "write").mockImplementation(((chunk: string) => {
@@ -363,6 +370,7 @@ describe("resolveViteToolchainOrExit", () => {
 
         expect(exited).toBe(true)
         expect(exitCode).toBe(1)
+        expectCode(stderr, "PREFLIGHT-031")
         expect(stderr).toContain("This app does not declare Vite in package.json.")
         expect(stderr.replace(/\s+/g, " ")).toContain("npm install -D")
         // The diagnostic wraps the hint, so look for each package spec on its own.
@@ -383,6 +391,7 @@ describe("resolveViteToolchainOrExit", () => {
 
         expect(exited).toBe(true)
         expect(exitCode).toBe(1)
+        expectCode(stderr, "PREFLIGHT-032")
         expect(stderr).toContain("Vite is not installed.")
         expect(stderr.replace(/\s+/g, " ")).toContain("npm install --include=dev")
     })
@@ -394,6 +403,7 @@ describe("resolveViteToolchainOrExit", () => {
 
         expect(exited).toBe(true)
         expect(exitCode).toBe(1)
+        expectCode(stderr, "PREFLIGHT-033")
         expect(stderr).toContain("Vite 7.1.0")
     })
 
@@ -466,6 +476,7 @@ describe("resolveViteToolchainOrExit", () => {
 
             expect(exited).toBe(true)
             expect(exitCode).toBe(1)
+            expectCode(stderr, "PREFLIGHT-035")
             expect(stderr).toContain(
                 `@vitejs/plugin-react ${plugin} is installed, which does not go with Vite ${vite}.`
             )
@@ -480,6 +491,7 @@ describe("resolveViteToolchainOrExit", () => {
 
         expect(exited).toBe(true)
         expect(exitCode).toBe(1)
+        expectCode(stderr, "PREFLIGHT-034")
         expect(stderr).toContain("@vitejs/plugin-react is not installed.")
         expect(stderr.replace(/\s+/g, " ")).toContain("npm install -D @vitejs/plugin-react@^4.4.1")
     })
@@ -510,6 +522,7 @@ describe("resolveViteToolchainOrExit", () => {
 
         expect(exited).toBe(true)
         expect(exitCode).toBe(1)
+        expectCode(stderr, "PREFLIGHT-036")
         expect(stderr).toContain("The app's own Vite is 6.4.5")
         expect(stderr).toContain("catalyst-core would run on Vite 8.4.2")
     })

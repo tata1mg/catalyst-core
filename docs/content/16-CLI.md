@@ -28,7 +28,9 @@ Run `catalyst --help` for the full list, or `catalyst --version` to print the in
 
 ## Terminal Output
 
-From `1.0.2`, every command prints output in the same shape: a short header, one line per step with its timing, and a final result line that names the next command to run. When something fails, the command prints one diagnostic block on stderr and exits non-zero. The block has the error code, the file and line when known, a code frame, a hint, and a link to the error's page in the [error reference](/errors).
+From `1.0.2`, every command prints output in the same shape: a short header, one line per step with its timing, and a final result line that names the next command to run. When something fails, the command prints a diagnostic on stderr and exits non-zero. A diagnostic includes the error code and a link to the [error reference](/errors), plus the file, line, code frame and hint when available.
+
+On Vite 6 (Rollup) and Vite 8 (Rolldown), a production build reports distinct causes separately: missing exports (`BUNDLE-001`), unresolved imports (`BUNDLE-002`), syntax or transform errors (`BUNDLE-003`), and plugin errors such as Sass failures (`BUNDLE-004`). `BUNDLE-000` is the fallback for an unrecognized upstream failure. If both bundles succeed but the offline manifest fails, the build reports `PROCESS-003` with the original cause.
 
 Two options add detail to any command:
 
@@ -75,6 +77,12 @@ Run `npm install` and rebuild before serving. To switch back, restore the Vite 6
 - Install `catalyst-core` itself, not a link to it. A symlink (`npm link`, or a `file:` path outside the project) makes Node look for `vite` beside the real folder, not in your app.
 - In an npm workspace, declare `vite` in the app or in the folder where `catalyst-core` is installed (the workspace root, by default). An app whose own Vite is a different version from the one `catalyst-core` runs on is refused, so the apps of one workspace share one Vite major.
 - Vite 8 caches under `node_modules/.vite8`, apart from Vite 6's `node_modules/.vite`; builds add a `-client` or `-ssr` suffix to either.
+
+## Catalyst Migrate Check
+
+Run `catalyst migrate check` from the app root to scan for [Vite 8 migration risks](./02-Guides%20and%20Tutorials/12-Vite-Customization.md#vite-6-to-8). It works before or after changing Vite versions, and even when Vite isn't installed. The scan reads source and reports locations and fixes without running app code or writing files.
+
+Pass `--json` after `check` to print only the JSON findings array on stdout. Exit status is `0` for no errors or warnings (info is allowed), `1` for any error or warning, or `2` for incorrect usage or a scan failure.
 
 ## Typical npm Scripts
 

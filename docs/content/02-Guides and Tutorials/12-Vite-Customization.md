@@ -28,10 +28,11 @@ production server-renderer build. Both values default to empty arrays.
 Use client-only plugins only in `clientPlugins`. Plugins that transform modules required during SSR
 must also be included in `ssrPlugins` when their server behavior is compatible.
 
-Catalyst owns the rest of the Vite configuration, including aliases, React transformation, SSR
+Catalyst supplies the base Vite configuration, including aliases, React transformation, SSR
 externals, output directories, manifests, split-component cache keys, and asset categorization.
-The application hook is intentionally limited to plugins and `devServer` tuning so project customization cannot replace
-those runtime contracts.
+`buildConfig.js` exposes plugin lists and `devServer` tuning. Vite merges what a plugin's `config`
+hook returns into the resolved Vite config, so options from that hook can override Catalyst defaults.
+Which options take effect depends on the Vite major, as described below.
 
 ## Dev Server Options
 
@@ -65,6 +66,60 @@ run build` creates the client and server production outputs, and `npm run serve`
 renderer.
 
 `devBuild` and `devServe` are legacy Catalyst `0.2.x` commands and are not available in current versions.
+
+## Vite 6 to 8
+
+Run [`catalyst migrate check`](../16-CLI.md#catalyst-migrate-check) from the app root before changing Vite versions. It reads source files without importing plugins or changing files. Plugin API and config matches are heuristic: computed options and plugins in `node_modules` can escape the scan. After upgrading, run `catalyst build` too. On a successful Vite 8 build, Catalyst shows Vite and Rolldown's warnings for the migration-related config options below, including warnings from dependency plugins. It doesn't rewrite your config. Vite 6 build and dev behavior is unchanged.
+
+| Pattern | Vite 6 | Vite 8 | What to change |
+| --- | --- | --- | --- |
+| `transformWithEsbuild` | Works with Vite's esbuild dependency. | Deprecated; throws if Vite itself can't resolve `esbuild`. A copy nested under Catalyst may not be visible to Vite. | Use `transformWithOxc` (`lang` replaces `loader`). For a dual-version plugin use `import * as vite from "vite"` and branch on `version`. A named import of `transformWithOxc` fails to load on Vite 6. |
+| `ModuleInfo#ast` (including `getModuleInfo(id).ast` and `moduleParsed(info)`) | Available in Rollup builds, but not supported in the dev server. | Reading it in a build throws `UNSUPPORTED: ModuleInfo#ast`. | Use `this.parse(code)` in a `transform` hook on either major. |
+| `esbuild.drop` | Drops the requested `console.*` calls or `debugger` statements. | Not applied with the default Oxc minifier. `console.*` calls stay; Vite 8 already strips `debugger` by default. | Set `build.rolldownOptions.output.minify.compress.dropConsole` or `dropDebugger` explicitly. |
+| `esbuild.legalComments` | `"inline"` keeps legal comments. | Not applied. | For inline comments, use `build.rolldownOptions.output.comments.legal: true`. |
+| `output.legalComments` | Not a Rollup output option; use `esbuild.legalComments`. | Deprecated; Vite's `comments.legal` setting takes precedence. | Use `build.rolldownOptions.output.comments.legal`. |
+| `esbuild.banner` / `esbuild.footer` | Applied per transformed module. | Deprecated, but the compatibility path still applies them on Vite 8.4.2. | Use `build.rolldownOptions.output.postBanner` / `postFooter` for text added to each chunk after minification, or a `transform` hook for per-module text. |
+| `build.rollupOptions.output.manualChunks` | Both forms work. An app's setting replaces Catalyst's vendor chunking. | Function form is ignored in Catalyst's client build because it sets `codeSplitting`. Rolldown doesn't support the object form. | Use `build.rolldownOptions.output.codeSplitting.groups`. Vite appends your groups to Catalyst's vendor groups. |
+| `optimizeDeps.esbuildOptions` | Configures esbuild's dependency optimizer. | Deprecated. Vite currently converts `define`, `loader` and `plugins`; not all options are converted. | Use `optimizeDeps.rolldownOptions` (`transform.define`, `moduleTypes` and `plugins`). |
+| Stray `>` or `}` in JSX text, including `>>`, `=>` and `->` | esbuild's JSX loader accepts these with a warning; its TSX loader rejects them. | Oxc rejects them. | Use `{">"}` or `&gt;`, and `{"}"}` or `&rbrace;`. |
+| Direct `eval(...)` | Bundling and minification can change which variables the string can see. | Results can differ from Vite 6. The scanner reports this as info, not a failure. | Use an explicit lookup or `new Function(args, body)` with values passed as arguments. |
+
+If your plugin has to work on both majors, return only the configuration for the installed Vite. When a plugin returns both `rollupOptions` and `rolldownOptions`, Vite 8 warns and ignores that plugin's `rollupOptions`.
+
+```javascript title="buildConfig.js"
+import { version } from "vite"
+
+const isVite8 = Number.parseInt(version, 10) >= 8
+const custom = /utils[\\/]markers/
+
+export default {
+    clientPlugins: [{
+        name: "app-build-options",
+        config() {
+            if (isVite8) {
+                return {
+                    build: {
+                        rolldownOptions: {
+                            output: {
+                                minify: { compress: { dropConsole: true, dropDebugger: true } },
+                                codeSplitting: { groups: [{ name: "custom", test: custom, priority: 100 }] },
+                            },
+                        },
+                    },
+                }
+            }
+            return {
+                esbuild: { drop: ["console", "debugger"] },
+                build: {
+                    rollupOptions: {
+                        output: { manualChunks: (id) => (custom.test(id) ? "custom" : undefined) },
+                    },
+                },
+            }
+        },
+    }],
+}
+```
 
 ## Output Layout
 

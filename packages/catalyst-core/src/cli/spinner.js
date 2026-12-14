@@ -75,13 +75,13 @@ class Spinner {
         this.stream.write(`${CLEAR_LINE}${GUTTER}${t.accent(SPINNER_FRAMES[this.frame])} ${this.label}`)
     }
 
-    /** Replace the live line with its final state. */
-    stop(state = "done", label = this.label) {
+    /** Replace the live line, optionally using a duration measured by the caller. */
+    stop(state = "done", label = this.label, elapsedOverride) {
         if (!this.active) return
         this.active = false
         live.delete(this)
 
-        const elapsed = Date.now() - this.startedAt
+        const elapsed = elapsedOverride ?? Date.now() - this.startedAt
 
         if (this.timer) {
             clearInterval(this.timer)

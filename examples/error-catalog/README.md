@@ -1,11 +1,11 @@
 # Error Catalog Example (`examples/error-catalog`)
 
-A standalone Catalyst app whose scenarios reproduce a **real developer
-mistake** for every one of the framework's 104 error codes, then assert the dev
-sees the right coded error (message + doc URL).
+A standalone Catalyst app with scenarios that reproduce developer mistakes and
+assert the resulting error code and docs URL. Codes that aren't safe or practical
+to reproduce here are tracked in the ledger.
 
-- **`npm run test:error`**: runs all 104, one block per code: the mistake, what
-  the dev sees, and PASS / FAIL / SKIP. This is the command to run.
+- **`npm run test:error`**: reports one block per registered code: the mistake,
+  what the developer sees, and PASS / FAIL / SKIP.
 - **`npm run demo`** — interactive walk of the server-reachable scenarios only
   (the `cli` / `http` tiers); other kinds are contract assertions, see
   `test:error`.
@@ -13,15 +13,15 @@ sees the right coded error (message + doc URL).
 
 ## Coverage
 
-104 / 104 codes accounted for: **69 reproduced by a scenario**, **35 in the
-LEDGER** as `not-example-reproducible` — each with a specific reason below, not
-a hand-wave.
+117 / 117 codes accounted for: **76 with a scenario**, **41 in the LEDGER**
+as `not-example-reproducible`. The reasons are recorded in [scenarios/index.js](scenarios/index.js),
+and the completeness test compares coverage to the generated error index.
 
 ### Tiers
 
 | Tier             | Meaning                                                               |
 | ---------------- | --------------------------------------------------------------------- |
-| `cli (halts)`    | `catalyst start` prints the coded error and exits 1                   |
+| `cli (halts)`    | A Catalyst command prints the coded error and exits 1                  |
 | `cli (warns)`    | server boots; coded error logged, startup continues                   |
 | `no-call-site`   | validator exists, no live framework call site (PR #450 ledger)        |
 | `http`           | server boots; a request surfaces the coded error (body or stderr)     |
@@ -55,7 +55,7 @@ a hand-wave.
 terminalProgress.js import casing` — the ANDROID-000 / IOS-000 scenarios here
    are what surfaced it (first CI exercise of `buildApp:*` on Linux).
 
-## The 104-code ledger
+## Error code ledger
 
 | Code                 | Dev mistake                                                                  | Tier           | What the dev sees                                                       | Coverage                             |
 | -------------------- | ---------------------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------- | ------------------------------------ |
@@ -78,7 +78,11 @@ terminalProgress.js import casing` — the ANDROID-000 / IOS-000 scenarios here
 | `ANDROID-009`        | —                                                                            | —              | Could not install the Android command-line tools                        | **LEDGER: not-example-reproducible** |
 | `ANDROID-010`        | —                                                                            | —              | App icon is not usable                                                  | **LEDGER: not-example-reproducible** |
 | `ANDROID-011`        | -                                                                            | -              | No Android phone connected                                              | **LEDGER: not-example-reproducible** |
-| `BUNDLE-000`         | Syntax error in a source file during production build                        | build          | Build failed in an upstream bundler step                                | scenario                             |
+| `BUNDLE-000`         | buildConfig.js imports an uninstalled package (Node config-load error)       | build          | The upstream error, without a more specific Catalyst code               | scenario                             |
+| `BUNDLE-001`         | A source file imports a name its module does not export                      | build          | Missing export, import location and hint                                | scenario                             |
+| `BUNDLE-002`         | A source file imports an uninstalled npm package                             | build          | Unresolved import, import location and install hint                     | scenario                             |
+| `BUNDLE-003`         | Malformed JSX in Home.jsx                                                    | build          | Syntax error, source location and hint                                  | scenario                             |
+| `BUNDLE-004`         | Sass file uses an undefined variable                                         | build          | Plugin error, Sass location and hint                                    | scenario                             |
 | `CCA-000`            | —                                                                            | —              | An upstream command failed                                              | **LEDGER: not-example-reproducible** |
 | `CCA-001`            | Invalid project name provided to create-catalyst-app                         | cca-cli        | Invalid project name                                                    | scenario                             |
 | `CCA-002`            | Target directory already exists when running create-catalyst-app             | cca-cli        | Target directory already exists                                         | scenario                             |
@@ -137,8 +141,15 @@ terminalProgress.js import casing` — the ANDROID-000 / IOS-000 scenarios here
 | `PREFLIGHT-020`      | document missing from server/document.js                                     | no-call-site   | document not found in file server/document.js                           | scenario                             |
 | `PREFLIGHT-021`      | server/document.js default export not a function                             | cli (warns)    | document should be a react component exported from server/document.js   | scenario                             |
 | `PREFLIGHT-022`      | config/config.json changed after the build                                   | cli (halts)    | The build is stale: config/config.json changed since it was built       | scenario                             |
+| `PREFLIGHT-031`      | Vite is installed but not declared in package.json                           | cli (halts)    | The app does not declare Vite in package.json                           | scenario                             |
+| `PREFLIGHT-032`      | —                                                                            | —              | Vite is not installed                                                   | **LEDGER: not-example-reproducible** |
+| `PREFLIGHT-033`      | —                                                                            | —              | The installed Vite version is unsupported                               | **LEDGER: not-example-reproducible** |
+| `PREFLIGHT-034`      | —                                                                            | —              | @vitejs/plugin-react is not installed                                   | **LEDGER: not-example-reproducible** |
+| `PREFLIGHT-035`      | —                                                                            | —              | The React plugin version does not go with Vite                          | **LEDGER: not-example-reproducible** |
+| `PREFLIGHT-036`      | —                                                                            | —              | The app and catalyst-core resolve different Vite versions               | **LEDGER: not-example-reproducible** |
 | `PROCESS-001`        | preServerInit hook throws during server startup                              | cli (warns)    | preServerInit threw an error during server startup                      | scenario                             |
 | `PROCESS-002`        | User-defined hook onRouteMatch throws when invoked                           | cli (warns)    | A user-defined hook threw an error                                      | scenario                             |
+| `PROCESS-003`        | getRoutes throws after the bundles build                                     | build          | Offline manifest failure with the original cause, location and hint     | scenario                             |
 | `RUNTIME-NATIVE-001` | Native string 'permission denied' maps to RUNTIME-NATIVE-001                 | mapping        | Permission denied                                                       | scenario                             |
 | `RUNTIME-NATIVE-002` | Native code RUNTIME-NATIVE-002 (Permission required) error mapping           | mapping        | Permission required                                                     | scenario                             |
 | `RUNTIME-NATIVE-003` | Native string 'network unavailable' maps to RUNTIME-NATIVE-003               | mapping        | No internet connection                                                  | scenario                             |
@@ -168,17 +179,23 @@ terminalProgress.js import casing` — the ANDROID-000 / IOS-000 scenarios here
 
 ## Running
 
+Run these commands from `examples/error-catalog`. The default pair is Vite
+`^6.4.5` with `@vitejs/plugin-react@^4.4.1`. To use Vite 8, run
+`npm run toolchain:vite8` to select `vite@^8.4.2` and `@vitejs/plugin-react@^6.3.1`
+before installing or syncing. Use `npm run toolchain:vite6` to switch back.
+Both runners print the versions they test. CI runs both pairs.
+
 ```bash
-# One-time: sync the local catalyst-core / catalyst-ai into node_modules
-# (npm run test:error also does this itself before running).
+# After choosing a pair: install, then sync the local framework packages.
+npm install
 npm run sync-core
 npm run sync-packages
 
-# All 104, human-readable
+# All codes, human-readable (re-syncs local packages before running)
 npm run test:error
 
-# One code
-npm run test:error -- --only PREFLIGHT-003
+# One code, reusing the already-synced install
+npm run test:error -- --no-sync --only PREFLIGHT-031
 
 # One category
 npm run test:error -- --filter CCA

@@ -8,6 +8,10 @@ id: 0.0.1-beta.4
 
 # Catalyst Version Upgrades
 
+## Vite 6 to Vite 8
+
+Run [`catalyst migrate check`](../16-CLI.md#catalyst-migrate-check) from the app root before switching to the Vite 8 pair. See [Vite Customization: Vite 6 to 8](../02-Guides%20and%20Tutorials/12-Vite-Customization.md#vite-6-to-8) for the patterns to fix and an example plugin that works on both majors. After switching, run `catalyst build` to catch Vite 8 warnings from plugins the static scan can't see.
+
 ## Upgrading From 1.3.2 To 1.3.3
 
 `1.3.3` lets web content in the universal app record audio, and makes `<input type="file">` work on Android. A web-only app has nothing to change.

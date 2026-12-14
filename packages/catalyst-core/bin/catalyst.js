@@ -11,7 +11,7 @@ process.on("unhandledRejection", (error) => {
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const args = process.argv.slice(2)
-const webCommands = new Set(["build", "start", "serve", "serve:inspect", "plugin", "plugins"])
+const webCommands = new Set(["build", "start", "serve", "serve:inspect", "plugin", "plugins", "migrate"])
 const platformScripts = {
     "setupEmulator:ios": "../dist/native/setupEmulatorIos.js",
     "setupEmulator:android": "../dist/native/androidSetup.js",
@@ -59,6 +59,7 @@ const HELP = [
         [
             ["serve:inspect", "Serve with the Node inspector attached"],
             ["plugins", "Turn native plugins on or off"],
+            ["migrate check", "Scan the app for patterns that break on Vite 8"],
         ],
     ],
 ]

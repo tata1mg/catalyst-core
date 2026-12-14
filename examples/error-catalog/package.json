@@ -13,6 +13,8 @@
         "test": "vitest run",
         "pretest:error": "node scripts/ensure-config.js",
         "test:error": "node scripts/test-error.js",
+        "toolchain:vite6": "npm pkg set 'devDependencies.vite=^6.4.5' 'devDependencies.@vitejs/plugin-react=^4.4.1'",
+        "toolchain:vite8": "npm pkg set 'devDependencies.vite=^8.4.2' 'devDependencies.@vitejs/plugin-react=^6.3.1'",
         "sync-core": "node ../sync-core.js",
         "sync-packages": "node ../sync-packages.js --packages ai"
     },

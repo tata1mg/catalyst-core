@@ -5,12 +5,17 @@
 ### Added
 
 - Vite 8. `catalyst build` and `start` run on Vite 8, with Rolldown and Oxc, when the app installs it: declare `vite@^8.4.2` and `@vitejs/plugin-react@^6.3.1` in your app's `devDependencies` in place of `vite@^6.4.5` and `@vitejs/plugin-react@^4.4.1`, run `npm install` and rebuild before `catalyst serve`. There is no flag or environment variable, and going back is the same edit and a rebuild. Vite 8 caches under `node_modules/.vite8`, apart from Vite 6's `node_modules/.vite`. See the CLI reference.
+- Vite 8 migration safety. Run `catalyst migrate check` for a read-only scan before upgrading. Successful Vite 8 builds show ignored or deprecated config warnings from Vite and Rolldown with migration hints where available. Vite 6 build and dev behavior is unchanged.
 
 ### Changed
 
 - **Breaking:** `vite` and `@vitejs/plugin-react` are peer dependencies of `catalyst-core` instead of dependencies, so an app runs on the pair it declares: `vite@^6.4.5` with `@vitejs/plugin-react@^4.4.1`, or `vite@^8.4.2` with `@vitejs/plugin-react@^6.3.1`. Declare both in the app's `devDependencies`: the Vite 6 pair keeps what your app runs on today. A fresh install of an app that declares Vite 6 without the plugin fails with `ERESOLVE`, because npm picks the newest plugin, which needs Vite 8. `catalyst build` and `catalyst start` stop and print the options to add when the app does not declare `vite`, because npm can install the newest peer it finds, which is Vite 8, for an app that does not choose. Apps from `create-catalyst-app` declare the Vite 6 pair. Only those two pairs work: npm refuses any other with `ERESOLVE`, and if one is installed anyway (`--force`, `--legacy-peer-deps`), `catalyst build` and `catalyst start` stop before they clean or spawn anything, naming the version they found and the one to install.
 - `catalyst serve` no longer loads Vite. It runs the built app without Vite or `@vitejs/plugin-react` installed.
 - `catalyst-core` depends on `esbuild`, which its module loader uses. Vite 6 brought one with it; Vite 8 does not.
+
+### Fixed
+
+- The module loader no longer treats an ESM app file as CommonJS when it defines its own `__commonJS` helper, as esbuild-bundled code can. Before, such a file could fail to load with `Identifier '.default' has already been declared`.
 
 ## [1.3.3] - 2026-12-08
 

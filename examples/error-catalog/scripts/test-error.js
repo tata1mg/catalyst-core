@@ -5,6 +5,7 @@ import { spawn, execSync } from "child_process"
 import { fileURLToPath } from "url"
 import pc from "ansis"
 import { scenarios, LEDGER } from "../scenarios/index.js"
+import { printToolchain } from "./toolchain.js"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -16,6 +17,7 @@ const allErrorsJson = JSON.parse(fs.readFileSync(errorsIndexPath, "utf8"))
 const allCodes = Object.keys(allErrorsJson)
 
 const args = process.argv.slice(2)
+const noSync = args.includes("--no-sync")
 let onlyCode = null
 let filterCategory = null
 
@@ -36,6 +38,7 @@ for (let i = 0; i < args.length; i++) {
 const TRACKED_FILES = [
     "config/config.json",
     "package.json",
+    "buildConfig.js",
     "server/index.js",
     "server/server.js",
     "server/document.js",
@@ -44,6 +47,7 @@ const TRACKED_FILES = [
     "src/js/routes/utils.js",
     "src/js/containers/App/index.jsx",
     "src/js/containers/App/Home.jsx",
+    "src/js/containers/App/Broken.scss",
 ]
 
 function snapshotApp() {
@@ -74,9 +78,8 @@ function restoreSnapshot(snap) {
     }
     // Clear Vite's SSR module cache so the next catalyst start picks up any
     // source file changes rather than serving stale transformed modules.
-    const viteDir = path.join(appDir, "node_modules", ".vite")
-    if (fs.existsSync(viteDir)) {
-        fs.rmSync(viteDir, { recursive: true, force: true })
+    for (const cache of [".vite", ".vite8"]) {
+        fs.rmSync(path.join(appDir, "node_modules", cache), { recursive: true, force: true })
     }
 }
 
@@ -316,15 +319,17 @@ async function executeBuild(scen) {
 
         const child = spawn(binInfo.cmd, cmdArgs, {
             cwd: appDir,
-            env: { ...process.env, CATALYST_OUTPUT_MODE: "default" },
+            env: { ...process.env, PWD: appDir, CATALYST_OUTPUT_MODE: "default" },
         })
 
         child.stdout?.on("data", (chunk) => { output += chunk.toString() })
         child.stderr?.on("data", (chunk) => { output += chunk.toString() })
 
-        child.on("exit", (code) => {
-            const exitOk = scen.expect.exitNonZero ? code !== 0 : code === 0
-            const inOutputOk = scen.expect.inOutput.every((str) => output.includes(str))
+        child.on("close", (code) => {
+            const exitOk = scen.expect.exitNonZero ? code !== null && code !== 0 : code === 0
+            // Hints wrap at the diagnostic width. Match their text, not the wrap.
+            const text = output.replace(/\s+/g, " ")
+            const inOutputOk = scen.expect.inOutput.every((str) => text.includes(str))
             resolve({ passed: exitOk && inOutputOk, output })
         })
 
@@ -409,21 +414,24 @@ function runVitestJson() {
 async function main() {
     console.log("=== Running Catalyst Error Catalog Test Suite ===")
 
-    // Re-sync the local catalyst-core / catalyst-ai copies into node_modules
-    // before anything runs. A stale node_modules/catalyst-ai once masked a
-    // real AI-004 reproduction (the synced copy predated the coded error), so
-    // the harness now refuses to trust whatever happens to be there.
-    console.log("Syncing local catalyst-core + catalyst-ai …")
-    try {
+    // Sync by default so a stale install cannot mask a scenario. An explicit
+    // --no-sync lets a focused run reuse an already-synced mirror.
+    if (!noSync) {
+        console.log("Syncing local catalyst-core + catalyst-ai …")
         execSync("npm run sync-core --silent && npm run sync-packages --silent", {
             cwd: appDir,
             stdio: "inherit",
         })
-    } catch (e) {
-        console.error("sync failed — results below may be stale:", e.message)
     }
+    await printToolchain(appDir)
 
-    const vitestReport = runVitestJson()
+    const scenarioMap = new Map(scenarios.map((s) => [s.code, s]))
+    const selectedCodes = allCodes.filter((code) => {
+        const category = allErrorsJson[code]?.category || code.split("-")[0]
+        return (!onlyCode || code === onlyCode) && (!filterCategory || category === filterCategory)
+    })
+    const needsVitest = selectedCodes.some((code) => ["client", "mapping"].includes(scenarioMap.get(code)?.kind))
+    const vitestReport = needsVitest ? runVitestJson() : null
     const vitestAssertionMap = new Map()
     if (vitestReport && vitestReport.testResults) {
         for (const fileResult of vitestReport.testResults) {
@@ -436,8 +444,6 @@ async function main() {
         }
     }
 
-    const scenarioMap = new Map(scenarios.map((s) => [s.code, s]))
-    const results = []
     let passedCount = 0
     let failedCount = 0
     let skippedCount = 0
@@ -449,14 +455,11 @@ async function main() {
 
     const baselineSnapshot = snapshotApp()
 
-    for (const code of allCodes) {
+    for (const code of selectedCodes) {
         const meta = allErrorsJson[code] || {}
         const category = meta.category || code.split("-")[0]
         const scen = scenarioMap.get(code)
         const ledgerTier = LEDGER[code]
-
-        if (onlyCode && code !== onlyCode) continue
-        if (filterCategory && category !== filterCategory) continue
 
         console.log("─────────────────────────────────────────────")
 
@@ -500,7 +503,6 @@ async function main() {
                         execRes = await executeCcaCli(scen)
                     }
                     scen.restore(appDir)
-                    restoreSnapshot(baselineSnapshot)
                     if (kind === "cli-startup" || kind === "http") {
                         await new Promise((r) => setTimeout(r, 600))
                     }
@@ -514,10 +516,11 @@ async function main() {
                         failedCount++
                     }
                 } catch (err) {
-                    restoreSnapshot(baselineSnapshot)
                     status = "FAIL"
                     detail = err.message
                     failedCount++
+                } finally {
+                    restoreSnapshot(baselineSnapshot)
                 }
             }
         } else if (ledgerTier) {

@@ -5,6 +5,7 @@ import os from "os"
 import { spawn, execSync } from "child_process"
 import { fileURLToPath } from "url"
 import scenarios, { LEDGER } from "../scenarios/index.js"
+import { printToolchain } from "../scripts/toolchain.js"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -19,6 +20,7 @@ let baselineSnapshot: Record<string, string> = {}
 const TRACKED_FILES = [
     "config/config.json",
     "package.json",
+    "buildConfig.js",
     "server/index.js",
     "server/server.js",
     "server/document.js",
@@ -27,6 +29,7 @@ const TRACKED_FILES = [
     "src/js/routes/utils.js",
     "src/js/containers/App/index.jsx",
     "src/js/containers/App/Home.jsx",
+    "src/js/containers/App/Broken.scss",
 ]
 
 function snapshotApp(): Record<string, string> {
@@ -56,9 +59,8 @@ function restoreSnapshot(snap: Record<string, string>) {
     }
     // Vite caches transformed SSR modules; without clearing it a later
     // scenario can be served a previous scenario's broken source.
-    const viteDir = path.join(appDir, "node_modules", ".vite")
-    if (fs.existsSync(viteDir)) {
-        fs.rmSync(viteDir, { recursive: true, force: true })
+    for (const cache of [".vite", ".vite8"]) {
+        fs.rmSync(path.join(appDir, "node_modules", cache), { recursive: true, force: true })
     }
 }
 
@@ -284,15 +286,17 @@ async function executeBuild(scen: any): Promise<{ passed: boolean; output: strin
 
         const child = spawn(binInfo.cmd, cmdArgs, {
             cwd: appDir,
-            env: { ...process.env, CATALYST_OUTPUT_MODE: "default" },
+            env: { ...process.env, PWD: appDir, CATALYST_OUTPUT_MODE: "default" },
         })
 
         child.stdout?.on("data", (chunk: Buffer) => { output += chunk.toString() })
         child.stderr?.on("data", (chunk: Buffer) => { output += chunk.toString() })
 
-        child.on("exit", (code) => {
-            const exitOk = scen.expect.exitNonZero ? code !== 0 : code === 0
-            const inOutputOk = scen.expect.inOutput.every((str: string) => output.includes(str))
+        child.on("close", (code) => {
+            const exitOk = scen.expect.exitNonZero ? code !== null && code !== 0 : code === 0
+            // Hints wrap at the diagnostic width. Match their text, not the wrap.
+            const text = output.replace(/\s+/g, " ")
+            const inOutputOk = scen.expect.inOutput.every((str: string) => text.includes(str))
             resolve({ passed: exitOk && inOutputOk, output })
         })
 
@@ -356,8 +360,9 @@ exit 0
 }
 
 describe("Error Catalog Contract Fixtures", () => {
-    beforeAll(() => {
+    beforeAll(async () => {
         baselineSnapshot = snapshotApp()
+        await printToolchain(appDir)
     })
 
     afterEach(() => {
@@ -395,8 +400,9 @@ describe("Error Catalog Contract Fixtures", () => {
         }
     }
 
-    it("completeness: covers all 104 error codes", () => {
+    it(`completeness: covers all ${allCodes.length} error codes`, () => {
         const scenarioCodes = new Set(scenarios.map((s) => s.code))
+        expect(scenarioCodes.size, "Scenario codes must be unique").toBe(scenarios.length)
         let viaScenario = 0
         let viaLedger = 0
         const missing: string[] = []
@@ -408,7 +414,7 @@ describe("Error Catalog Contract Fixtures", () => {
         expect(missing, `Missing coverage for: ${missing.join(", ")}`).toEqual([])
         console.log(
             `covered ${viaScenario + viaLedger}/${allCodes.length} error codes ` +
-            `(${viaScenario} via scenario, ${viaLedger} via ledger)`
+            `(${viaScenario} via scenario, ${viaLedger} via ledger; ${missing.length} missing)`
         )
     })
 })

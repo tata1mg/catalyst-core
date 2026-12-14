@@ -2,6 +2,7 @@ import fs from "fs"
 import path from "path"
 import { createRequire } from "module"
 import { fileURLToPath } from "url"
+import { ERROR_CODES, getDefinition, getDocUrl } from "../errors/registry.js"
 
 /**
  * catalyst-core runs on the Vite the app installs. `vite` is a peer dependency
@@ -40,6 +41,15 @@ export const SUPPORTED_VITE_RANGE = `${VITE_6} || ${VITE_8}`
 export const SUPPORTED_REACT_PLUGIN_RANGE = `${REACT_PLUGIN_6} || ${REACT_PLUGIN_8}`
 const SUPPORTED_PAIRS = `vite@${VITE_6} with @vitejs/plugin-react@${REACT_PLUGIN_6}, or vite@${VITE_8} with @vitejs/plugin-react@${REACT_PLUGIN_8}`
 const INSTALL_TOOLCHAIN = `npm install -D vite@${VITE_6} @vitejs/plugin-react@${REACT_PLUGIN_6} (Vite 6) or npm install -D vite@${VITE_8} @vitejs/plugin-react@${REACT_PLUGIN_8} (Vite 8)`
+
+const PREFLIGHT_CODES = {
+    CATALYST_VITE_UNDECLARED: ERROR_CODES.PREFLIGHT_VITE_UNDECLARED,
+    CATALYST_VITE_MISSING: ERROR_CODES.PREFLIGHT_VITE_MISSING,
+    CATALYST_VITE_UNSUPPORTED: ERROR_CODES.PREFLIGHT_VITE_UNSUPPORTED,
+    CATALYST_VITE_PLUGIN_MISSING: ERROR_CODES.PREFLIGHT_VITE_PLUGIN_MISSING,
+    CATALYST_VITE_PLUGIN_MISMATCH: ERROR_CODES.PREFLIGHT_VITE_PLUGIN_MISMATCH,
+    CATALYST_VITE_MISMATCH: ERROR_CODES.PREFLIGHT_VITE_MISMATCH,
+}
 
 const DEPENDENCY_FIELDS = ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"]
 
@@ -211,7 +221,6 @@ function assertSameVite(installedVite, appRoot = defaultAppRoot()) {
         `The app's own Vite is ${version}, but catalyst-core would run on Vite ${installedVite.version}.`,
         {
             details: `app: ${path.dirname(appPackageJson)}\ncatalyst-core: ${path.dirname(installedVite.packageJson)}`,
-            hint: "Run one Vite: install vite where catalyst-core is installed, and in a workspace give every app the Vite at the workspace root.",
         }
     )
 }
@@ -238,10 +247,20 @@ export function resolveViteToolchainOrExit(from, appRoot) {
         assertSameVite(installedVite, appRoot)
         return installedVite
     } catch (error) {
-        if (!String(error.code).startsWith("CATALYST_VITE_")) throw error
+        if (!Object.hasOwn(PREFLIGHT_CODES, error?.code)) throw error
+        const code = PREFLIGHT_CODES[error.code]
         const { diagnostic } = createRequire(import.meta.url)("../cli/diagnostic.js")
-        const { message, details, hint } = error
-        process.stderr.write(diagnostic({ message, details, hint, scope: "vite" }))
+        process.stderr.write(
+            diagnostic({
+                code,
+                message: error.message,
+                details: error.details,
+                // Version-specific commands are authored at the check that knows the pair.
+                hint: error.hint || getDefinition(code).suggestedAction,
+                docs: getDocUrl(code),
+                scope: "vite",
+            })
+        )
         process.exit(1)
     }
 }

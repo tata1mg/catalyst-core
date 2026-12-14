@@ -304,4 +304,27 @@ export const preflightScenarios = [
         },
         expect: { inOutput: ["PREFLIGHT-022", "/errors/PREFLIGHT/PREFLIGHT-022.md"], exitNonZero: true },
     },
+    {
+        code: "PREFLIGHT-031",
+        title: "Vite is installed but not declared in package.json",
+        tier: "halt",
+        kind: "build",
+        break: (appDir) => {
+            const devDependencies = { ...BASELINE_PKG.devDependencies }
+            delete devDependencies.vite
+            writeJson(path.join(appDir, "package.json"), { ...BASELINE_PKG, devDependencies })
+        },
+        // Use build so the check must exit non-zero without starting a server.
+        run: { cmd: "catalyst", args: ["build"], kind: "build" },
+        restore: (appDir) => writeBaselineFile(appDir, "package.json"),
+        expect: {
+            inOutput: [
+                "PREFLIGHT-031",
+                "/errors/PREFLIGHT/PREFLIGHT-031.md",
+                "Add one pair: npm install -D vite@",
+                "does not declare Vite in package.json.",
+            ],
+            exitNonZero: true,
+        },
+    },
 ]
