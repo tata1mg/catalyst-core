@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { ARCHIVED_PAGES, archivedRedirects } from './archivedPages.js'
+import { ARCHIVED_PAGES, RENAMED_PAGES, archivedRedirects } from './archivedPages.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const manifest = JSON.parse(
@@ -18,10 +18,17 @@ for (const [from, to] of Object.entries(ARCHIVED_PAGES)) {
     })
 }
 
+for (const [from, to] of Object.entries(RENAMED_PAGES)) {
+    test(`${from} was renamed and still redirects to a live page`, () => {
+        assert.equal(urls.has(from), false, 'old URL is still a page')
+        assert.equal(urls.get(to)?.version, '1.x', `${to} is not a 1.x page`)
+    })
+}
+
 test('redirect targets are encoded absolute paths', () => {
     for (const [from, to] of archivedRedirects()) {
         assert.ok(from.startsWith('/content/') && !from.includes(' '))
-        assert.ok(to.startsWith('/v/0/content/') && !to.includes(' '))
+        assert.ok(to.startsWith('/') && !to.includes(' '))
     }
 })
 

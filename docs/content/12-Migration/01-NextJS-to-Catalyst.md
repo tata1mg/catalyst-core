@@ -1,6 +1,6 @@
 ---
 title: "Migrate from Next.js to Catalyst"
-sidebar_label: "Migrating from Next.js to Catalyst"
+sidebar_label: "Next.js to Catalyst"
 description: "Step-by-step guide to migrating a Next.js app to Catalyst: routing, data fetching, state, styling, fonts, layouts, metadata and environment variables."
 ---
 
@@ -258,15 +258,15 @@ export function addMiddlewares(app) {
 ### Migration Example: Redux Store Setup
 
 **Next.js Implementation:**
-```javascript
-// store/store.js
+```javascript title="store/store.js"
 import { createStore } from 'redux'
 import rootReducer from './reducers'
 
 const store = createStore(rootReducer)
 export default store
+```
 
-// pages/_app.js
+```jsx title="pages/_app.js"
 import { Provider } from 'react-redux'
 import store from '../store/store'
 
@@ -316,11 +316,11 @@ export default function configureStore(initialState, request) {
 ### Migration Example: CSS Modules
 
 **Next.js Implementation:**
-```javascript
-// styles/Home.module.css
+```css title="styles/Home.module.css"
 .container { padding: 2rem; }
+```
 
-// pages/index.js
+```jsx title="pages/index.js"
 import styles from '../styles/Home.module.css'
 export default function Home() {
   return <div className={styles.container}>Home</div>
@@ -328,11 +328,11 @@ export default function Home() {
 ```
 
 **Catalyst Implementation:**
-```javascript
-// src/components/Home/Home.module.css
+```css title="src/components/Home/Home.module.css"
 .container { padding: 2rem; }
+```
 
-// src/components/Home/Home.js
+```jsx title="src/components/Home/Home.js"
 import styles from './Home.module.css'
 export default function Home() {
   return <div className={styles.container}>Home</div>
@@ -553,19 +553,19 @@ UserProfile.setMetaData = () => {
 ### Migration Example: Environment Configuration
 
 **Next.js Implementation:**
-```javascript
-// .env.local
+```env title=".env.local"
 NEXT_PUBLIC_API_URL=https://api.example.com
 DATABASE_URL=postgresql://localhost:5432/mydb
+```
 
+```javascript
 // Usage in code
 const apiUrl = process.env.NEXT_PUBLIC_API_URL
 const dbUrl = process.env.DATABASE_URL
 ```
 
 **Catalyst Implementation:**
-```json
-// config/config.json
+```json title="config/config.json"
 {
   "API_URL": "https://api.example.com",
   "DATABASE_URL": "postgresql://localhost:5432/mydb",

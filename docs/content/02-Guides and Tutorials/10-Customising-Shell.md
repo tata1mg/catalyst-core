@@ -83,11 +83,17 @@ export default Document;
 If [`CSP_NONCE_ENABLE`](/content/11-API%20Reference/02-Configuration.mdx) is on, apply `props.nonce` to any script you add here yourself — Catalyst only nonces the script tags it renders, not custom ones (and never nonces CSS/`<style>`):
 
 ```jsx title="server/document.js"
-<script src="https://analytics.example.com/script.js" async nonce={props.nonce} />
-<script
-  nonce={props.nonce}
-  dangerouslySetInnerHTML={{ __html: `console.log('App loaded');` }}
-/>
+function NoncedScripts({ nonce }) {
+  return (
+    <>
+      <script src="https://analytics.example.com/script.js" async nonce={nonce} />
+      <script
+        nonce={nonce}
+        dangerouslySetInnerHTML={{ __html: `console.log('App loaded');` }}
+      />
+    </>
+  );
+}
 ```
 
 See [Security](/content/Best%20Practices/security) for how the nonce is generated and how to set a matching `Content-Security-Policy` header.

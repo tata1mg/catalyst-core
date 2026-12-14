@@ -1,58 +1,59 @@
 ---
-title: "Catalyst SSR Flow: Route Match to Hydration"
-sidebar_label: "SSR Flow"
-description: "How Catalyst server-side rendering works: route matching, serverFetcher data loading, HTML streaming, client hydration and clientFetcher navigation."
-slug: ssr-flow
-id: ssr-flow
+title: "Catalyst App Shell: Document, App & Hydration"
+sidebar_label: "App Shell"
+description: "How the Catalyst App Shell works: src/js/containers/App/index.js, serverSideFunction, runInParallel, server/document.js, and hydrationReady()."
+slug: app-shell
+id: app-shell
 ---
 
-# SSR Flow
+# Catalyst App Shell
 
-Catalyst follows a predictable server-rendered flow: match the route, resolve route data, stream HTML, and then hydrate the same tree on the client. Understanding this lifecycle makes routing, data loading, and metadata behavior much easier to reason about.
+Catalyst separates the persistent React shell (`src/js/containers/App/index.js`), the outer HTML document shell (`server/document.js`), and client hydration (`client/index.js`). Understanding how those three files fit together avoids duplicated fetches and broken hydration.
 
 ```text
-Request -> Route Match -> serverFetcher -> HTML Render -> Response
-                                               |
-                                               v
-                                     Client Hydration -> Navigation -> clientFetcher
+HTTP Request -> server/document.js (<Head /> + <Body />)
+                   └─ RouterDataProvider -> App (App.serverSideFunction + <Outlet />)
+                                              └─ Matched Route (serverFetcher + MetaTag)
+Client Load  -> hydrationReady() -> hydrateRoot(#app, <RouterProvider />)
 ```
 
-## End-To-End Flow
+## 1. Persistent React Shell (`src/js/containers/App/index.js`)
 
-1. The Node server receives the request.
-2. Catalyst matches the URL against the route definitions.
-3. Route-level data is prepared for SSR.
-4. React renders the app shell and matched route on the server.
-5. HTML is streamed to the browser.
-6. The client hydrates the same tree and takes over navigation.
-7. Later route transitions fetch route data client-side without a full reload.
+The `App` container wraps every route rendered inside React Router's `<Outlet />` (`packages/create-catalyst-app/templates/redux-js/src/js/containers/App/index.js`):
 
-## Role Of The App Shell
+- Holds global UI chrome (navigation header, footer, toast container, error boundaries) that stays mounted across client-side navigations.
+- Can define a static `App.serverSideFunction` executed on every SSR request **before** (or concurrently via `runInParallel`) the matched route's `serverFetcher`.
 
-The app shell is the persistent layout around the active route. It typically owns:
+```jsx title="src/js/containers/App/index.js"
+import React from "react";
+import { Outlet } from "react-router";
 
-- global providers
-- top-level layout
-- shared navigation
-- the outlet where the matched route renders
+const App = () => (
+  <div className="app-shell">
+    <Outlet />
+  </div>
+);
 
-Because the shell stays mounted across route transitions, only the route content swaps during client navigation.
+App.serverSideFunction = ({ store, req, runInParallel }) => {
+  // Run global bootstrap data fetches in parallel with the active route's serverFetcher
+  return runInParallel(loadSessionUser(req, store));
+};
 
-## Data Behavior Across SSR And Navigation
+export default App;
+```
 
-- `serverFetcher` prepares the initial route payload during SSR.
-- `RouterDataProvider` carries that route data into hydration.
-- `clientFetcher` runs on later client-side transitions and manual refresh flows.
-- `useCurrentRouteData` reads the current route state from that provider context.
+For hook execution order around `App.serverSideFunction` (`onRouteMatch`, `onAppServerSideSuccess`, `onAppServerSideError`), see [SSR Lifecycle](/content/11-API%20Reference/04-SSR-Lifecycle.md).
 
-## What This Means For Teams
+## 2. Outer HTML Document (`server/document.js`)
 
-- If a page needs complete first-render content, put that logic in `serverFetcher`.
-- Keep shell-level UI independent from route-specific data where possible.
-- Do not rebuild the initial page request in `useEffect`; that duplicates the SSR pipeline.
+`server/document.js` renders the `<html>`, `<Head {...props} />`, and `<Body {...props} />` shell returned by Node SSR (`packages/catalyst-core/src/server/renderer/document/`). Keep custom static tags here lightweight and pass `props.nonce` to custom inline `<script>` elements when `CSP_NONCE_ENABLE` is `true` (see [Customising Shell](/content/02-Guides%20and%20Tutorials/10-Customising-Shell.md)).
+
+## 3. Client Hydration (`client/index.js` & `hydrationReady`)
+
+In `client/index.js`, wait for `hydrationReady()` from `"catalyst-core"` before calling `hydrateRoot` with `RouterProvider` from `"react-router/dom"` so split chunks rendered during SSR finish loading before hydration begins.
 
 ## Related Docs
 
-- [Defining Routes](/content/03-Routing/01-Defining-Routes.md)
-- [RouterDataProvider](/content/03-Routing/03-Router-Data-Provider.md)
+- [SSR Lifecycle Hooks](/content/11-API%20Reference/04-SSR-Lifecycle.md)
+- [Customising Shell](/content/02-Guides%20and%20Tutorials/10-Customising-Shell.md)
 - [Data Fetching](/content/data-fetching)

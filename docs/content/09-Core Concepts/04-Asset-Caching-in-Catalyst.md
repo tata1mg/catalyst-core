@@ -1,29 +1,26 @@
 ---
 title: "Asset Caching in Catalyst Web and Native Apps"
 sidebar_label: "Caching of Assets in Catalyst"
-description: "How Catalyst caches assets: hashed bundles and CDN caching on the web, plus native cachePattern caching for faster startup in universal apps."
+description: "How Catalyst caches web and native assets: build/client/assets/ CDN headers on web and opt-in cachePattern rules in universal apps."
 slug: caching-of-assets-in-catalyst
 id: caching-of-assets-in-catalyst
 ---
 
 # Caching of Assets in Catalyst
 
-Catalyst asset caching works differently on the web and in universal apps. On the web, bundling and HTTP caching do most of the work. In universal apps, selected files can also be cached by native code for faster startup and better repeat loads.
+Catalyst separates web HTTP asset caching from native WebView interception so both environments stay fast without stale releases.
 
 ## Web Build Layer
 
-The Catalyst Vite build produces hashed client assets and an SSR renderer. For web delivery:
+`catalyst build` emits hashed client bundles under `build/client/assets/` (with pre-compressed `.br` and `.gz` variants served in production with a 1-year `maxAge`, `etag`, and `lastModified` by `expressServer.ts`) and compiles the SSR renderer under `build/server/`:
 
-- serve emitted assets from `build/client/` (Catalyst 0.2.x webpack apps emit to `build/public/` instead, see the deployment guide)
-- use a correct `PUBLIC_STATIC_ASSET_URL`
-- let immutable hashed assets benefit from long-lived CDN caching
+- Set `PUBLIC_STATIC_ASSET_URL` to your CDN or public origin in `config/config.json`.
+- Set `PUBLIC_STATIC_ASSET_PATH` (default `"/assets/"`) to control the Express asset mount prefix.
+- Avoid `max-age` caching on SSR HTML responses or `catalyst-offline-manifest.json` (`no-store`).
 
+## Native Opt-In Layer (`cachePattern` & `offline: true`)
 
-## Universal App Layer
-
-Universal apps can cache selected files through `cachePattern` in `WEBVIEW_CONFIG`.
-
-```json
+```json title="config/config.json"
 {
   "WEBVIEW_CONFIG": {
     "android": {
@@ -36,40 +33,12 @@ Universal apps can cache selected files through `cachePattern` in `WEBVIEW_CONFI
 }
 ```
 
-Android reads `cachePattern` as a comma-separated string. iOS reads an array, and a single string there is one pattern, not split on commas.
-
-This cache is implemented natively and is separate from the browser’s default storage.
-
-`cachePattern` remains a manual, global cache policy. Routes marked `offline: true` add a second
-route-scoped policy: while an offline-enabled route is active, Catalyst also caches same-origin GET
-subresources that look like document assets. API requests, non-GET requests, and document/data
-responses are excluded where native can identify them.
-
-## What to Cache
-
-- Route JS chunks
-- Critical CSS
-- Shared fonts/icons
-- Frequently used media
-
-Prefer static, versioned resources over dynamic API responses or rapidly changing content.
-
-## Good Defaults
-
-- Use hashed filenames for immutable assets.
-- Serve static assets through CDN in production.
-- Keep cache-control headers strict for versioned assets.
-- Use focused `cachePattern` values rather than broad wildcards.
-- Validate cache behavior after every release.
-
-## Common Pitfalls
-
-- assuming native cache and WebView cache are the same thing
-- caching too many assets and inflating package or storage cost
-- using cache rules that do not match shipped filenames
-- not testing offline and repeat-launch flows on real devices
+- **Global asset pattern (`cachePattern`)**: Android reads a comma-separated string; iOS reads a string array (a single string on iOS is treated as one literal pattern, not comma-split).
+- **Per-route offline caching (`offline: true`)**: Automatically caches eligible same-origin `GET` document subresources while excluding dynamic API calls.
+- **Full platform specs**: See [Cache Management](/content/02-Guides%20and%20Tutorials/02-First%20Universal%20App/05-Cache-Management.md) for Android `WEBVIEW_CONFIG.cache.*` tuning, iOS 60s/300s `URLCache` windows, and `buildOptimisation` rules.
 
 ## Related Docs
 
-- [Universal App Cache Management](/content/Core%20Concepts/universal-app-cache-management)
-- [Assets](/content/14-Best%20Practices/05-Assets.md)
+- [Cache Management](/content/02-Guides%20and%20Tutorials/02-First%20Universal%20App/05-Cache-Management.md)
+- [Universal App Cache Management](/content/09-Core%20Concepts/03-Lifecycle.md)
+- [Assets Best Practices](/content/14-Best%20Practices/05-Assets.md)

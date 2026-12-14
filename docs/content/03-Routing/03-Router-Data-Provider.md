@@ -4,66 +4,29 @@ sidebar_label: "RouterDataProvider"
 slug: routing/router-data-provider
 id: router-data-provider
 sidebar_position: 3
-description: "Wrap your Catalyst app in RouterDataProvider to run route fetchers, hydrate server data on the client and pass a Redux store to fetchers."
+description: "Configure RouterDataProvider in Catalyst: initialState hydration, fetcherArgs, config.disableCaching, nested route keys, MetaTag, and useRouterState."
 ---
 
 # RouterDataProvider
 
-Import `RouterDataProvider` from `catalyst-core` in `1.x`. Legacy `0.2.x` applications import it
-from `@tata1mg/router`; do not install that package in a `1.x` application.
-
-The `RouterDataProvider` component wraps your application and manages data fetching for routes. It executes fetchers on route changes and provides data to child components.
-
----
+Import `RouterDataProvider` from `"catalyst-core"` (`packages/catalyst-core/src/web-router/components/RouterDataProvider.tsx`) to wrap your application routes, coordinate `serverFetcher` / `clientFetcher`, hydrate server data, and expose Catalyst's router state context.
 
 ## Props
 
 | Prop | Type | Description |
 |------|------|-------------|
-| `initialState` | `object` | Initial data state, used to hydrate client with server data |
-| `fetcherArgs` | `object` | Arguments passed to all fetcher functions |
-| `config` | `object` | Global configuration options |
+| `initialState` | `object` | Serialized SSR fetcher payload (`window.__ROUTER_INITIAL_DATA__`) used to hydrate the client without re-fetching |
+| `fetcherArgs` | `object` | Extra shared context object (such as `{ store }`) passed as the second argument to `serverFetcher` and `clientFetcher` |
+| `config` | `{ disableCaching?: boolean }` | Global provider configuration (`disableCaching: false` by default) |
 
-> **Note:** `<MetaTag />` renders the tags returned by each route's `setMetaData`. It reads route data from context, so it must be rendered inside `RouterDataProvider`. See [SEO](/content/Best%20Practices/seo).
+> **Note:** `<MetaTag />` and [`useRouterState()`](/content/11-API%20Reference/01-Hooks/01-Route-Hooks.md#userouterstate) read from `RouterDataProvider` contexts and must be rendered inside `RouterDataProvider`.
 
----
-
-## Basic Usage
+## Basic & Redux Setup
 
 ```jsx title="src/js/routes/utils.js"
 import { RouterDataProvider, MetaTag } from "catalyst-core";
 import App from "@containers/App";
-
-export const preparedRoutes = ({ routerInitialState }) => {
-  return [
-    {
-      element: (
-        <RouterDataProvider
-          initialState={routerInitialState}
-          fetcherArgs={{}}
-          config={{}}
-        >
-          <MetaTag />
-          <App />
-        </RouterDataProvider>
-      ),
-      // `routes` is the array from src/js/routes/index.js, where each route uses
-      // `split()`. The scaffold maps `component` to `element` before this point.
-      children: routes,
-    },
-  ];
-};
-```
-
----
-
-## With Redux Store
-
-Pass the Redux store through `fetcherArgs` to make it available in fetchers:
-
-```jsx title="src/js/routes/utils.js"
-import { RouterDataProvider, MetaTag } from "catalyst-core";
-import App from "@containers/App";
+import routes from "./index";
 
 export const preparedRoutes = ({ store, routerInitialState }) => {
   return [
@@ -72,24 +35,42 @@ export const preparedRoutes = ({ store, routerInitialState }) => {
         <RouterDataProvider
           initialState={routerInitialState}
           fetcherArgs={{ store }}
-          config={{}}
+          config={{ disableCaching: false }}
         >
           <MetaTag />
           <App />
         </RouterDataProvider>
       ),
-      // `routes` is the array from src/js/routes/index.js, where each route uses
-      // `split()`. The scaffold maps `component` to `element` before this point.
       children: routes,
     },
   ];
 };
 ```
 
-Access in fetchers:
+## Caching & Client Navigation Behavior
 
-```javascript
-HomePage.serverFetcher = async ({ params }, { store }) => {
-  return store.dispatch(fetchPageData());
-};
+- **Disabling route caching**: Pass `config={{ disableCaching: true }}` to disable in-memory route payload caching across navigations globally, or attach `disableCaching: true` on individual route configs.
+- **Omitting `clientFetcher`**: If a route defines `serverFetcher` without `clientFetcher`, `RouterDataProvider` navigates on the client without triggering a network refetch and sets `useCurrentRouteData().data` to `null` for client transitions.
+- **Route keys & security**: `RouterDataProvider` indexes cached route entries by sanitized pathname + search query (escaping HTML via `sanitize-html`) and prefixes parent routes that define nested `children` with `"index"` (for example `"index/dashboard"`).
+- **Subpath context access**: `useRouterState()` reads `{ location, params, navigate, matchedRoutes }` directly from Catalyst's shared `OneMgRouterContext` inside `RouterDataProvider` (used internally by `catalyst-core/webmcp`).
+
+## `ClientRouter` (`catalyst-core/router/ClientRouter`)
+
+In `client/index.js`, initialize the browser router via the default export of `"catalyst-core/router/ClientRouter"` (`packages/catalyst-core/src/router/ClientRouter.ts`):
+
+- Registers Catalyst's service worker automatically (unless `OFFLINE_SNAPSHOTS_ENABLE` is `false`).
+- Calls `createBrowserRouter(preparedRoutes({ routerInitialState }))` and returns the browser router instance to pass into `<RouterProvider router={router} />`.
+
+```jsx title="client/index.js"
+import { hydrationReady } from "catalyst-core";
+import { RouterProvider } from "react-router/dom";
+import { hydrateRoot } from "react-dom/client";
+import clientRouter from "catalyst-core/router/ClientRouter";
+
+window.addEventListener("load", () => {
+  hydrationReady().then(() => {
+    const router = clientRouter({ routerInitialState: window.__ROUTER_INITIAL_DATA__ });
+    hydrateRoot(document.getElementById("app"), <RouterProvider router={router} />);
+  });
+});
 ```

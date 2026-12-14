@@ -748,7 +748,7 @@
       "id": "export:catalyst-core:hydrationReady",
       "source": "packages/catalyst-core/src/index.tsx#catalyst-core:hydrationReady",
       "page": "07-Lazy Loading/01-Code-Splitting.md",
-      "anchor": "catalyst-1x",
+      "anchor": "route--component-usage",
       "changeType": "patch",
       "verification": "reference check"
     },
@@ -756,7 +756,7 @@
       "id": "export:catalyst-core:split",
       "source": "packages/catalyst-core/src/index.tsx#catalyst-core:split",
       "page": "07-Lazy Loading/01-Code-Splitting.md",
-      "anchor": "catalyst-1x",
+      "anchor": "route--component-usage",
       "changeType": "patch",
       "verification": "reference check"
     },

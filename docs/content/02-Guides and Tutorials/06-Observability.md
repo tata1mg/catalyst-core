@@ -122,6 +122,26 @@ Every `errorSampling` key is optional. The values above are the defaults, except
 
 While error sampling is on, the server also logs a memory heartbeat every `diagnosticsIntervalMillis` with RSS, heap, and trace buffer size, and warns when memory gets close to the container limit.
 
+## Tracing Helpers & Response Flush Middleware
+
+In addition to `Otel.init()`, `catalyst-core/otel` exports helper instrumentation APIs (`packages/catalyst-core/src/otel.js`):
+
+- `withObservability(serviceName, fn, spanName?)`: wraps a sync or async function in an active OpenTelemetry span, records exceptions, and returns an async wrapper function.
+- `withSyncObservability(serviceName, fn, spanName?)`: wraps a **synchronous** function in an active span while preserving synchronous return values and call-site behavior.
+- `responseFlushMiddleware(serviceName, flushName?, compressName?)`: Express middleware that records `response.compress` (gzip/brotli) and `response.flush` (socket egress) sibling spans. Catalyst mounts `responseFlushMiddleware` automatically right before `compression()` inside `expressServer.ts` when `OTEL_ENABLE` is `true`.
+
+```javascript
+import { withObservability, withSyncObservability } from "catalyst-core/otel";
+
+const loadCatalog = withObservability("my-service", async (id) => {
+  return fetchCatalog(id);
+}, "catalog.load");
+
+const parsePayload = withSyncObservability("my-service", (raw) => {
+  return JSON.parse(raw);
+}, "catalog.parse");
+```
+
 ## Production Guidance
 
 - Set a stable `serviceName`, `serviceVersion`, and `environment`.

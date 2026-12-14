@@ -44,14 +44,16 @@ The provider registers three built-in tools for you: `navigate`, `get_current_ro
 **1. Declarative, on the route.** Add `tool` to a route and Catalyst derives the name, the input schema (path params required, `searchParams` optional) and a navigating `execute`. These are available app-wide.
 
 ```js
-{
+const routes = [
+  {
     path: "/products",
     component: ProductList,
     tool: {
-        description: "Browse the catalogue, optionally filtered.",
-        searchParams: { category: { type: "string", enum: ["footwear", "apparel"] } },
+      description: "Browse the catalogue, optionally filtered.",
+      searchParams: { category: { type: "string", enum: ["footwear", "apparel"] } },
     },
-}
+  },
+];
 ```
 
 **2. Imperative, in a component.** `useTool(spec, deps?)` registers an action tool for the component's lifetime and returns `{ status, receipt, error }` (where `status` is `"idle" | "registered" | "error"` and `receipt` is a registration handle, not an execution result). `execute(args, { signal })` receives an `AbortSignal` that aborts if the component unmounts or the user navigates away.

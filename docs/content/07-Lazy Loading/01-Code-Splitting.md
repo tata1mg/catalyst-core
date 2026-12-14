@@ -8,70 +8,64 @@ description: "Split code in Catalyst with the Vite-aware split() function, contr
 
 # Code Splitting
 
-## Catalyst 1.x
+Use `split()` from `"catalyst-core"` for Vite-aware code splitting that works with Catalyst SSR, bot rendering, and client hydration. For progressive Streaming SSR patterns and migrating from `React.lazy`, see [Suspense and SSR Lazy Loading](/content/07-Lazy%20Loading/02-Suspense.md).
 
-Use `split()` from `catalyst-core` for Vite-aware code splitting that works with Catalyst SSR and
-client hydration.
+## Route & Component Usage
 
 ```jsx title="src/js/routes/index.js"
-import { split } from "catalyst-core"
-import HomeFallback from "@containers/Home/HomeFallback"
+import { split } from "catalyst-core";
+import HomeFallback from "@containers/Home/HomeFallback";
 
 const Home = split(() => import("@containers/Home/Home"), {
-    ssr: true,
-    fallback: <HomeFallback />,
-})
+  ssr: true,
+  fallback: <HomeFallback />,
+});
 
 const Chart = split(() => import("@containers/Chart/Chart"), {
-    ssr: false,
-    fallback: <div>Loading chart...</div>,
-})
+  ssr: false,
+  fallback: <div>Loading chart...</div>,
+});
 ```
 
-The client entry must wait for split modules used by SSR before hydrating:
+Wait for SSR-used split chunks via `hydrationReady()` before hydrating on the client:
 
 ```jsx title="client/index.js"
-import { hydrationReady } from "catalyst-core"
-import { RouterProvider } from "react-router/dom"
-import { hydrateRoot } from "react-dom/client"
-import clientRouter from "catalyst-core/router/ClientRouter"
+import { hydrationReady } from "catalyst-core";
+import { RouterProvider } from "react-router/dom";
+import { hydrateRoot } from "react-dom/client";
+import clientRouter from "catalyst-core/router/ClientRouter";
 
 window.addEventListener("load", () => {
-    hydrationReady().then(() => {
-        const router = clientRouter({ routerInitialState: window.__ROUTER_INITIAL_DATA__ })
-        hydrateRoot(document.getElementById("app"), <RouterProvider router={router} />)
-    })
-})
+  hydrationReady().then(() => {
+    const router = clientRouter({ routerInitialState: window.__ROUTER_INITIAL_DATA__ });
+    hydrateRoot(document.getElementById("app"), <RouterProvider router={router} />);
+  });
+});
 ```
 
-### Arguments and options
+## Arguments and Options
 
-`split(importFn, options, rootOptions, cacheKey)`
+`split(importFn, options, rootOptions, cacheKey)` (`packages/catalyst-core/src/web-router/components/Split.tsx`)
 
 | Argument | Type | Description |
-| --- | --- | --- |
-| `options.ssr` | boolean | Render on the server. Defaults to `true`. Always rendered on the server for detected search-engine, AI crawler, and synthetic-monitoring bots (`isBot`). |
-| `options.fallback` | ReactNode | Content rendered while the split module loads. |
-| `rootOptions` (3rd argument) | object | `IntersectionObserver` options for visibility-based loading of client-only (`ssr: false`) components. |
-| `cacheKey` (4th argument) | string | Optional key used for SSR asset tracking (auto-injected at build time by Catalyst's Vite cache-key plugin when omitted). |
+|----------|------|-------------|
+| `options.ssr` | `boolean` | Render on the server (`true` by default). Always server-rendered for detected crawlers/bots (`isBot`). |
+| `options.fallback` | `ReactNode` | Rendered while the split module is loading |
+| `rootOptions` (3rd arg) | `object` | `IntersectionObserver` options for visibility-triggered loading of `ssr: false` components |
+| `cacheKey` (4th arg) | `string` | SSR asset key (auto-injected during Catalyst Vite builds when omitted) |
 
-`onVisible` is not an option. It is a prop you pass to the rendered split component, and it is called when the component becomes visible:
+Pass `onVisible` as a prop to the rendered component (not inside `split()` options) to react when an `ssr: false` component enters the viewport:
 
 ```jsx
 <Chart onVisible={() => console.log("chart in view")} />
 ```
 
-Route components keep their `serverFetcher`, `clientFetcher`, and `setMetaData` statics when wrapped with `split()`. From `catalyst-core@1.3.4`, `split()` resolves routes synchronously once loaded so even the very first SSR request for a route renders inside the shell and places `setMetaData` tags in `<head>` instead of streaming them in `<body>`.
+## Fetchers & First-Request SSR Metadata (`1.3.4+`)
 
-## Legacy Catalyst 0.2.x
-
-Catalyst `0.2.x` uses `@loadable/component` and `loadableReady()`. Keep that implementation while
-the application remains on `0.2.x`; replace it with `split()` and `hydrationReady()` as part of the
-upgrade to `1.x`. Do not install `@loadable/component` in a `1.x` application.
+Route components preserve static `serverFetcher`, `clientFetcher`, and `setMetaData` properties when wrapped with `split()`. Since `catalyst-core@1.3.4`, `split()` resolves loaded components synchronously so the very first SSR request after startup renders in the shell with `setMetaData` tags in `<head>`.
 
 ## Best Practices
 
-1. Split route-level components before small leaf components.
-2. Keep SSR enabled for above-the-fold and SEO-critical content.
-3. Use `ssr: false` for browser-only components and provide a hydration-stable fallback. Known search-engine bots are still server-rendered (`ssr: false` is overridden for them), so keep module scope free of `window` or `document` access. If the import throws on the server, `split()` logs a warning and renders the fallback instead of the component.
-4. Use meaningful loading skeletons that match the final component dimensions.
+1. Split route-level screens first before wrapping small leaf widgets.
+2. Keep `ssr: true` for SEO-critical and above-the-fold routes.
+3. Keep module top-level code free of `window`/`document` access even with `ssr: false`, since search and AI crawlers still render those modules on the server.

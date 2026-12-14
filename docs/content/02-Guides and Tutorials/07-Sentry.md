@@ -129,6 +129,22 @@ Sentry.addBreadcrumb({
 });
 ```
 
+### `ErrorBoundary`
+
+Wrap React UI trees in `ErrorBoundary` from `"catalyst-core/sentry"` to catch render errors automatically, forward `componentStack` via `captureException`, and display a `fallback` element:
+
+```jsx
+import { ErrorBoundary } from "catalyst-core/sentry";
+
+export function AppWrapper({ children }) {
+  return (
+    <ErrorBoundary fallback={<p>Something went wrong.</p>}>
+      {children}
+    </ErrorBoundary>
+  );
+}
+```
+
 ## Production Guidance
 
 - Set `environment` and `release` consistently on both client and server.
