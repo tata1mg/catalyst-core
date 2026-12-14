@@ -1,0 +1,41 @@
+.release-meta.json
+  s_f28d07b97684a4::t_d777631c4135fc 2,4-5
+package-lock.json
+  s_f28d07b97684a4::t_2a34ea1305f25c 13455,14059
+packages/catalyst-core/package.json
+  s_f28d07b97684a4::t_900103a7dc30f1 3
+packages/catalyst-core/src/web-router/components/Split.server.test.jsx
+  s_f28d07b97684a4::t_6642d0f21aac50 10-11,13,54-99
+packages/catalyst-core/src/web-router/components/Split.tsx
+  s_f28d07b97684a4::t_401bd12fdc6db0 162-170,253
+packages/create-catalyst-app/package.json
+  s_f28d07b97684a4::t_89293acd270856 4
+packages/create-catalyst-app/templates/none-js/package.json
+  s_f28d07b97684a4::t_4c9dffdb24fad6 30
+packages/create-catalyst-app/templates/none-ts/package.json
+  s_f28d07b97684a4::t_44fd32c4c497af 31
+packages/create-catalyst-app/templates/redux-js/package.json
+  s_f28d07b97684a4::t_0d1b93087fe35d 33
+packages/create-catalyst-app/templates/redux-ts/package.json
+  s_f28d07b97684a4::t_a535ddff007e42 34
+packages/create-catalyst-app/templates/rtk-js/package.json
+  s_f28d07b97684a4::t_ac7cb0667ed87a 33
+packages/create-catalyst-app/templates/rtk-ts/package.json
+  s_f28d07b97684a4::t_0481a63718c596 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a10e8839bfd9687bf98abbc8ad5465a7b843f162",
+  "prompts": {},
+  "sessions": {
+    "s_f28d07b97684a4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a5df0f67-1016-4e71-8f98-a69e9ed2bddb",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}

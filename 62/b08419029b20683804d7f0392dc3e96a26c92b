@@ -1,0 +1,35 @@
+dist/server/renderer/handler.jsx
+  s_f28d07b97684a4::t_5b97b346be8db0 9,174-175,177-178,180,218,230-231,236,244-245,303-304,512-513,620-626,653,696,716,778,803,811,815,821,834,870-871,882,927,996,1027-1028,1031-1071,1189-1190,1194,1198,1314
+dist/server/renderer/ppr.d.ts
+  s_f28d07b97684a4::t_345d9a89b0487d 65,67-70
+dist/server/renderer/ppr.js
+  s_f28d07b97684a4::t_9e8d41a4965127 19,22,24,30-31,146-148,151,185-186,198-204,262-265
+dist/web-router/components/DataFetcher.d.ts
+  s_f28d07b97684a4::t_b3744041fb3d3a 12-14
+dist/web-router/components/DataFetcher.jsx
+  s_f28d07b97684a4::t_21b0ff8bc25f63 4-6,30-31
+dist/web-router/components/PPR.d.ts
+  s_f28d07b97684a4::t_f97bafba8961f2 3-5,21-23,29,37
+dist/web-router/components/PPR.jsx
+  s_f28d07b97684a4::t_b90bed0d67c413 4-6,17,36-38,58,68,80
+dist/web-router/components/Split.jsx
+  s_f28d07b97684a4::t_e0708ba1ae85b3 61
+package.json
+  s_f28d07b97684a4::t_84f57f93c3905c 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "62b08419029b20683804d7f0392dc3e96a26c92b",
+  "prompts": {},
+  "sessions": {
+    "s_f28d07b97684a4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a5df0f67-1016-4e71-8f98-a69e9ed2bddb",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}
