@@ -61,6 +61,8 @@ vi.mock("../../src/vite/toolchain.js", async (importOriginal) => {
 type Step = {
     output: string
     code: number
+    // The child is ended by this signal instead of exiting with `code`.
+    signal?: string
     spawnError?: Error
     run?: () => void
     wait?: Promise<void>
@@ -112,7 +114,8 @@ vi.mock("child_process", async (importOriginal) => {
             child.exitCode = code
             child.signalCode = signal
             lifecycle.push(name + ":close")
-            child.emit("close", code)
+            // Node passes the signal as the second argument.
+            child.emit("close", code, signal)
         }
         setImmediate(async () => {
             if (step.spawnError) {
@@ -133,7 +136,7 @@ vi.mock("child_process", async (importOriginal) => {
                     }
                 )
             }
-            setImmediate(() => close(step.code))
+            setImmediate(() => (step.signal ? close(null, step.signal) : close(step.code)))
         })
         return child
     }
@@ -238,6 +241,58 @@ describe("catalyst build failure output", () => {
         expect(text).toMatch(/The client bundle failed/)
         expect(text).toMatch(/something the patterns do not know/)
         expect(text).toMatch(/Run with --verbose for the full bundler output/)
+    })
+
+    // Issue #665: on Vite 8 one source file with a very long expression ends the Rolldown
+    // process by SIGILL. It prints nothing about why, so the report names the signal.
+    describe("a bundle process ended by a signal", () => {
+        const lines = "vite v8.4.3 building client environment for production...\ntransforming...\n"
+
+        it("names the signal on Vite 8, with a hint, and still exits 1", async () => {
+            toolchain.major = 8
+            steps.client = { output: lines, code: 1, signal: "SIGILL" }
+
+            expect(await runBuild()).toBe(1)
+            const text = plain(stderr)
+            expect(text).toMatch(/error BUNDLE-000.*production build/)
+            expect(text).toMatch(/The client bundle process was stopped by signal SIGILL/)
+            // diagnostic() wraps hints at 72 columns, so match across line breaks.
+            expect(text).toMatch(/very\s+long\s+expression/)
+            expect(text).toMatch(/Run with --verbose for the output\s+before it stopped/)
+            expect(text).toMatch(/transforming\.\.\./)
+            expect(text).not.toMatch(/The client bundle failed/)
+        })
+
+        it("names the signal for the server bundle too, and leaves out the --verbose hint under --verbose", async () => {
+            toolchain.major = 8
+            steps.server = { output: lines, code: 1, signal: "SIGSEGV" }
+
+            expect(await runBuild(["--verbose"])).toBe(1)
+            const text = plain(stderr)
+            expect(text).toMatch(/The server bundle process was stopped by signal SIGSEGV/)
+            expect(text).not.toMatch(/Run with --verbose/)
+        })
+
+        it("keeps the exit-code report when the child exits with a code on Vite 8", async () => {
+            toolchain.major = 8
+            steps.client = { output: lines, code: 1 }
+
+            expect(await runBuild()).toBe(1)
+            const text = plain(stderr)
+            expect(text).toMatch(/The client bundle failed/)
+            expect(text).not.toMatch(/stopped by signal/)
+        })
+
+        it("leaves Vite 6 as it was: no signal in the report", async () => {
+            steps.client = { output: lines, code: 1, signal: "SIGILL" }
+
+            expect(await runBuild()).toBe(1)
+            const text = plain(stderr)
+            expect(text).toMatch(/error BUNDLE-000.*production build/)
+            expect(text).toMatch(/The client bundle failed/)
+            expect(text).toMatch(/Run with --verbose for the full bundler output/)
+            expect(text).not.toMatch(/SIGILL|stopped by signal|very\s+long\s+expression/)
+        })
     })
 
     it("shows the tail of a failed offline manifest step", async () => {

@@ -91,7 +91,12 @@ async function start() {
         }
     )
 
-    superviseServer(child, { scope: "dev server", label: "development server" })
+    superviseServer(child, {
+        scope: "dev server",
+        label: "development server",
+        // Vite 8 only: a native crash of its dependency scan ends the server by a signal.
+        ...(vite.major === 8 ? { nameSignal: true } : {}),
+    })
 }
 
 start()

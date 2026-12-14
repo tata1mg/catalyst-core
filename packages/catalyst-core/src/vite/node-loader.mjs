@@ -3,9 +3,8 @@ import { dirname, resolve as resolvePath, join, extname } from "path"
 import { readFileSync, existsSync, statSync } from "fs"
 import { createRequire } from "module"
 import { randomUUID } from "crypto"
-// esbuild is a dependency of catalyst-core itself: Vite 6 brings one, Vite 8 does not.
-import { transformSync } from "esbuild"
 import { getModuleAliases } from "./moduleAliases.js"
+import { isVite8, requireFromVite } from "./toolchain.js"
 
 // Cache for loaded aliases
 let aliasCache = null
@@ -284,6 +283,72 @@ function isValidExportName(name) {
 const loaderRequire = createRequire(import.meta.url)
 
 const REQUIRE_CALL_PATTERN = /\brequire\s*\(/
+
+// Vite 6 keeps the loader it had before Vite 8 support: the esbuild Vite 6
+// itself depends on and the *Vite6 functions below. Vite 8 brings no esbuild,
+// so it runs on catalyst-core's own (a dependency for that reason). `serve` on
+// a host that skipped devDependencies has no Vite to ask, so it takes the
+// Vite 6 rules on catalyst-core's esbuild.
+const VITE8 = (() => {
+    try {
+        return isVite8()
+    } catch {
+        return false
+    }
+})()
+const { transformSync } = (() => {
+    if (!VITE8) {
+        try {
+            return requireFromVite("esbuild")
+        } catch {
+            // No Vite installed: fall through to catalyst-core's esbuild.
+        }
+    }
+    return loaderRequire("esbuild")
+})()
+
+// Vite 6: esbuild wraps a CJS file in its __commonJS helper.
+function isCjsSourceVite6(source, filePath) {
+    try {
+        const { code } = transformSync(source, {
+            loader: "jsx",
+            format: "esm",
+            sourcefile: filePath,
+            target: "node20",
+        })
+        return /\bvar __commonJS =/.test(code)
+    } catch {
+        return false
+    }
+}
+
+// Vite 6: shim __dirname and __filename unless the source declares them.
+const createDirnameShimVite6 = (source) => {
+    const hasFilename = /\b(?:const|let|var)\s+__filename\b/.test(source)
+    const hasDirname = /\b(?:const|let|var)\s+__dirname\b/.test(source)
+    if (hasFilename && hasDirname) return ""
+
+    return [
+        !hasFilename && `import { fileURLToPath as __node_loader_fileURLToPath } from "url";`,
+        !hasDirname && `import { dirname as __node_loader_dirname } from "path";`,
+        !hasFilename && `const __filename = __node_loader_fileURLToPath(import.meta.url);`,
+        !hasDirname && `const __dirname = __node_loader_dirname(__filename);`,
+    ]
+        .filter(Boolean)
+        .join("\n")
+}
+
+// Vite 6: shim require unless the source declares it.
+const createRequireShimVite6 = (source) => {
+    if (!REQUIRE_CALL_PATTERN.test(source)) return ""
+    if (/\b(?:const|let|var)\s+require\b/.test(source) || /\bfunction\s+require\b/.test(source)) return ""
+
+    return [
+        `import { createRequire as __node_loader_createRequire } from "module";`,
+        `const require = __node_loader_createRequire(import.meta.url);`,
+    ].join("\n")
+}
+
 const CJS_PROBE_FILE = `node-loader-cjs-probe-${randomUUID()}.js`
 
 /**
@@ -373,6 +438,23 @@ const createRequireShim = (source, own) => {
     ].join("\n")
 }
 
+/** Whether an app file is CommonJS, and the shims to prepend to it. */
+function analyzeAppSource(source, filePath) {
+    if (!VITE8) {
+        return {
+            cjs: isCjsSourceVite6(source, filePath),
+            requireShim: createRequireShimVite6(source),
+            dirnameShim: createDirnameShimVite6(source),
+        }
+    }
+    const own = ownTopLevelNames(source, filePath, ["__filename", "__dirname", "require"])
+    return {
+        cjs: isCjsSource(source),
+        requireShim: createRequireShim(source, own),
+        dirnameShim: createDirnameShim(own),
+    }
+}
+
 /**
  * Generate an ESM wrapper for a CJS file using createRequire.
  * Discovers named exports by executing the module via require().
@@ -426,16 +508,16 @@ export async function load(url, context, defaultLoad) {
     // For non-node_modules .js/.js files, read source to detect CJS or JSX
     if (!isNodeModule) {
         const source = readFileSync(filePath, "utf8")
-        const own = ownTopLevelNames(source, filePath, ["__filename", "__dirname", "require"])
+        const { cjs, requireShim, dirnameShim } = analyzeAppSource(source, filePath)
 
         // If source uses CJS module.exports/exports, wrap it in an ESM shim.
         // We can't use createRequire here because the file lives in a "type":"module"
         // package — Node's CJS require refuses to load it. Instead, we wrap the
         // source inline so that `module.exports` becomes the default export.
-        if (isCjsSource(source)) {
+        if (cjs) {
             const shimmed = [
-                createRequireShim(source, own),
-                createDirnameShim(own),
+                requireShim,
+                dirnameShim,
                 `var module = { exports: {} };`,
                 `var exports = module.exports;`,
                 source,
@@ -459,7 +541,7 @@ export async function load(url, context, defaultLoad) {
 
         // ESM app files: prepend __dirname/__filename shim + JSX transform
         {
-            const transformed = `${createRequireShim(source, own)}\n${createDirnameShim(own)}\n${source}`
+            const transformed = `${requireShim}\n${dirnameShim}\n${source}`
             try {
                 const result = transformSync(transformed, {
                     loader: "jsx",

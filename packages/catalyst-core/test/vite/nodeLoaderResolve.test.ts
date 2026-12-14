@@ -7,7 +7,28 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 // node-loader.mjs beyond the transform grid in nodeLoader.test.ts: how its
 // resolve hook finds app files (aliases, extensionless and directory imports,
 // the CJS fallback for bare specifiers) and how its load hook wraps CommonJS
-// and shims __dirname / require for ESM app files. Default (esbuild) mode.
+// and shims __dirname / require for ESM app files. Runs on the repo's Vite (6)
+// unless a case sets toolchain.vite8.
+
+const toolchain = vi.hoisted(() => ({ vite8: false }))
+vi.mock("../../src/vite/toolchain.js", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("../../src/vite/toolchain.js")>()),
+    isVite8: () => toolchain.vite8,
+}))
+
+// The __dirname each major's shim derives: Vite 6 keeps the form it had before
+// Vite 8 support; Vite 8 reads the module URL, since __filename may be the file's own.
+const dirnameShim = {
+    6: "__node_loader_dirname(__filename)",
+    8: "__node_loader_dirname(__node_loader_fileURLToPath(import.meta.url))",
+}
+
+async function loadOn(major: 6 | 8, relativePath: string, next: unknown) {
+    toolchain.vite8 = major === 8
+    vi.resetModules()
+    const loader = await import("../../src/vite/node-loader.mjs")
+    return loader.load(url(relativePath), {}, next)
+}
 
 type Hook = (specifier: string, context: object, next: unknown) => Promise<any>
 
@@ -38,6 +59,7 @@ beforeEach(async () => {
 afterEach(() => {
     vi.unstubAllEnvs()
     vi.restoreAllMocks()
+    toolchain.vite8 = false
     fs.rmSync(dir, { recursive: true, force: true })
 })
 
@@ -190,13 +212,16 @@ describe("load", () => {
         expect((await load(url("node_modules/esm/C.jsx"), {}, defaultLoad)).source).toBe(source)
     })
 
-    it("shims __dirname, __filename and require for ESM app files that use them", async () => {
-        write("src/esm.js", 'export const p = __dirname + require("./x")\n')
-        const { source } = await load(url("src/esm.js"), {}, defaultLoad)
-        expect(source).toContain("__node_loader_fileURLToPath(import.meta.url)")
-        expect(source).toContain("__node_loader_dirname(__node_loader_fileURLToPath(import.meta.url))")
-        expect(source).toContain("__node_loader_createRequire(import.meta.url)")
-    })
+    it.each([6, 8] as const)(
+        "shims __dirname, __filename and require for ESM app files that use them on Vite %i",
+        async (major) => {
+            write("src/esm.js", 'export const p = __dirname + require("./x")\n')
+            const { source } = await loadOn(major, "src/esm.js", defaultLoad)
+            expect(source).toContain("__node_loader_fileURLToPath(import.meta.url)")
+            expect(source).toContain(dirnameShim[major])
+            expect(source).toContain("__node_loader_createRequire(import.meta.url)")
+        }
+    )
 
     it("does not shim what the file already declares", async () => {
         const declared = [
@@ -216,13 +241,16 @@ describe("load", () => {
         )
     })
 
-    it("shims require and __dirname in a CommonJS app file", async () => {
-        write("src/cjs.js", 'const dep = require("./dep")\nmodule.exports = __dirname + dep\n')
-        const { source } = await load(url("src/cjs.js"), {}, defaultLoad)
-        expect(source).toContain("var module = { exports: {} }")
-        expect(source).toContain("__node_loader_createRequire(import.meta.url)")
-        expect(source).toContain("__node_loader_dirname(__node_loader_fileURLToPath(import.meta.url))")
-    })
+    it.each([6, 8] as const)(
+        "shims require and __dirname in a CommonJS app file on Vite %i",
+        async (major) => {
+            write("src/cjs.js", 'const dep = require("./dep")\nmodule.exports = __dirname + dep\n')
+            const { source } = await loadOn(major, "src/cjs.js", defaultLoad)
+            expect(source).toContain("var module = { exports: {} }")
+            expect(source).toContain("__node_loader_createRequire(import.meta.url)")
+            expect(source).toContain(dirnameShim[major])
+        }
+    )
 
     it("returns the shimmed source as-is when a CommonJS app file does not compile after shimming", async () => {
         // `let exports` is fine on its own but clashes with the shim's `var exports`.

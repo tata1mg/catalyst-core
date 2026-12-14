@@ -9,6 +9,7 @@
  **/
 import path from "path"
 import fs from "fs"
+import { filteredHook } from "./toolchain.js"
 
 /**
  * Walk an AST node and invoke the visitor for every node.
@@ -332,8 +333,8 @@ export function manifestCategorizationPlugin(options = {}) {
         name: "manifest-categorization",
 
         // Scan source files to identify split calls, collect for async resolution in buildEnd.
-        // The hook filter (Vite 6.3+, Rolldown) skips the call for other modules.
-        transform: {
+        // On Vite 8 the hook filter lets Rolldown skip the call for other modules.
+        transform: filteredHook({
             filter: { id: { exclude: /node_modules/ }, code: "split" },
             handler(code, id) {
                 if (id.includes("node_modules")) return null
@@ -393,7 +394,7 @@ export function manifestCategorizationPlugin(options = {}) {
 
                 return null
             },
-        },
+        }),
 
         // Resolve all split paths here — buildEnd is async-safe, unlike transform
         async buildEnd() {

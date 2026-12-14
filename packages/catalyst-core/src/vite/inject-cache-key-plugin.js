@@ -1,6 +1,7 @@
 import path from "path"
 import { existsSync, statSync } from "fs"
 import { getModuleAliases } from "./moduleAliases.js"
+import { filteredHook } from "./toolchain.js"
 
 // Cache for loaded aliases
 let aliasCache = null
@@ -167,8 +168,8 @@ export function injectCacheKeyPlugin() {
     return {
         name: "split-cache-key",
 
-        // The hook filter (Vite 6.3+, Rolldown) skips the call for other modules.
-        transform: {
+        // On Vite 8 the hook filter lets Rolldown skip the call for other modules.
+        transform: filteredHook({
             filter: { id: { include: /\.(js|jsx|ts|tsx)$/, exclude: /node_modules/ }, code: "split" },
             async handler(code, id) {
                 if (!/\.(js|jsx|ts|tsx)$/.test(id)) return null
@@ -259,6 +260,6 @@ export function injectCacheKeyPlugin() {
 
                 return { code: transformed, map: null }
             },
-        },
+        }),
     }
 }

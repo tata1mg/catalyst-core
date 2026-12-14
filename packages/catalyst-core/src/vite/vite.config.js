@@ -5,7 +5,7 @@ import { builtinModules, createRequire } from "node:module"
 import { loadCustomViteConfig } from "./loadCustomViteConfig.js"
 import { resolveDevBase, buildDevServer } from "./resolveDevServerConfig.js"
 import { getModuleAliases } from "./moduleAliases.js"
-import { isVite8, requireFromVite } from "./toolchain.js"
+import { filteredHook, isVite8, requireFromVite } from "./toolchain.js"
 
 const { defineConfig, defaultServerConditions } = vite
 
@@ -19,9 +19,9 @@ function scssModulesPlugin() {
     return {
         name: "vite-plugin-scss-as-modules",
         enforce: "pre",
-        // Hook filters (Vite 6.3+, Rolldown) skip the call for every other
+        // On Vite 8 hook filters let Rolldown skip the call for every other
         // module; the checks inside each handler stay as the fallback.
-        resolveId: {
+        resolveId: filteredHook({
             filter: { id: /\.scss$/ },
             async handler(source, importer, options) {
                 if (!importer) return null
@@ -38,8 +38,8 @@ function scssModulesPlugin() {
 
                 return resolved.id.replace(/\.scss$/, ".module.scss")
             },
-        },
-        load: {
+        }),
+        load: filteredHook({
             filter: { id: /\.module\.scss(\?|$)/ },
             handler(id) {
                 const cleanId = id.split("?")[0]
@@ -52,7 +52,7 @@ function scssModulesPlugin() {
                 }
                 return null
             },
-        },
+        }),
         handleHotUpdate({ file, server }) {
             if (file.endsWith(".scss") && !file.endsWith(".module.scss")) {
                 const virtualId = file.replace(/\.scss$/, ".module.scss")
@@ -80,7 +80,7 @@ function jsxInJsPlugin() {
         },
         // Vite 8's `oxc` option cannot replace this plugin: it picks the parser
         // from the file extension (OxcOptions omits `lang`), so JSX in .js fails.
-        transform: {
+        transform: filteredHook({
             filter: { id: { include: /\.js$/, exclude: /node_modules/ }, code: "<" },
             async handler(code, id) {
                 if (!id.endsWith(".js")) return null
@@ -99,7 +99,7 @@ function jsxInJsPlugin() {
                     jsxDev: !isProduction,
                 })
             },
-        },
+        }),
     }
 }
 
@@ -110,7 +110,7 @@ function optionalTemplateStorePlugin() {
     return {
         name: "vite-plugin-optional-template-store",
         enforce: "pre",
-        resolveId: {
+        resolveId: filteredHook({
             filter: { id: /store[\\/]index\.js$/ },
             handler(source) {
                 const storePath = path.join(process.env.src_path, "src/js/store/index.js")
@@ -121,8 +121,8 @@ function optionalTemplateStorePlugin() {
 
                 return emptyStoreModuleId
             },
-        },
-        load: {
+        }),
+        load: filteredHook({
             filter: { id: /^\0catalyst-empty-store$/ },
             handler(id) {
                 if (id !== emptyStoreModuleId) return null
@@ -138,7 +138,7 @@ function optionalTemplateStorePlugin() {
                 }
             `
             },
-        },
+        }),
     }
 }
 

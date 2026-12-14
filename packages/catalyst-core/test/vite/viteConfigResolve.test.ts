@@ -9,10 +9,14 @@ import { isVite8 } from "../../src/vite/toolchain.js"
 // SSR and the offline manifest resolve the same aliases as the bundles. Vite 6
 // has no such option: its resolve block must stay exactly what it was.
 
-vi.mock("../../src/vite/toolchain.js", () => ({
-    isVite8: vi.fn(),
-    requireFromVite: () => ({ Features: { MediaQueries: 1 } }),
-}))
+vi.mock("../../src/vite/toolchain.js", () => {
+    const isVite8 = vi.fn()
+    return {
+        isVite8,
+        filteredHook: (hook: { handler: unknown }) => (isVite8() ? hook : hook.handler),
+        requireFromVite: () => ({ Features: { MediaQueries: 1 } }),
+    }
+})
 
 let app = ""
 const previousSrcPath = process.env.src_path

@@ -373,12 +373,12 @@ describe("superviseServer (catalyst start)", () => {
     let added: { signal: "SIGTERM" | "SIGHUP"; listener: () => void }[]
     let exit: ReturnType<typeof vi.fn>
 
-    const supervise = (child: ReturnType<typeof fakeChild>) => {
+    const supervise = (child: ReturnType<typeof fakeChild>, options: { nameSignal?: boolean } = {}) => {
         const before = {
             SIGTERM: process.listeners("SIGTERM"),
             SIGHUP: process.listeners("SIGHUP"),
         }
-        const state = superviseServer(child, { scope: "dev server", label: "dev server" })
+        const state = superviseServer(child, { scope: "dev server", label: "dev server", ...options })
         for (const signal of ["SIGTERM", "SIGHUP"] as const) {
             for (const listener of process.listeners(signal)) {
                 if (!before[signal].includes(listener)) {
@@ -456,6 +456,34 @@ describe("superviseServer (catalyst start)", () => {
         supervise(child)
         expect(() => child.emit("close", null, "SIGKILL")).toThrow("exit 1")
         expect(stderr).toMatch(/The server exited unexpectedly \(code null\)/)
+    })
+
+    it("names the signal when asked to (Vite 8), and says why it may have happened", () => {
+        const child = fakeChild()
+        supervise(child, { nameSignal: true })
+        expect(() => child.emit("close", null, "SIGILL")).toThrow("exit 1")
+        expect(stderr).toMatch(/The server was stopped by signal SIGILL/)
+        expect(stderr).not.toMatch(/code null/)
+        // diagnostic() wraps hints at 72 columns, so match across line breaks.
+        expect(stderr).toMatch(/very\s+long\s+expression/)
+    })
+
+    it("keeps the exit-code message when asked to name signals but the server exited with a code", () => {
+        const child = fakeChild()
+        supervise(child, { nameSignal: true })
+        expect(() => child.emit("close", 3, null)).toThrow("exit 3")
+        expect(stderr).toMatch(/The server exited unexpectedly \(code 3\)/)
+        expect(stderr).not.toMatch(/very\s+long\s+expression/)
+    })
+
+    it("prefers the server's own last error over the signal name", () => {
+        const child = fakeChild()
+        supervise(child, { nameSignal: true })
+        child.stderr.write("Error: listen EADDRINUSE: address already in use :::3005\n")
+        expect(() => child.emit("close", null, "SIGSEGV")).toThrow("exit 1")
+        expect(stderr).toMatch(/listen EADDRINUSE/)
+        expect(stderr).not.toMatch(/stopped by signal/)
+        expect(stderr).not.toMatch(/very\s+long\s+expression/)
     })
 
     it("adds nothing when the server already printed its own diagnostic", () => {

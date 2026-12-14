@@ -4,6 +4,17 @@ import path from "node:path"
 import { parseAst } from "vite"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { manifestCategorizationPlugin } from "../../src/vite/manifest-categorization-plugin.js"
+import { isVite8 } from "../../src/vite/toolchain.js"
+
+vi.mock("../../src/vite/toolchain.js", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("../../src/vite/toolchain.js")>()
+    const isVite8 = vi.fn(() => false)
+    return {
+        ...actual,
+        isVite8,
+        filteredHook: (hook: { handler: unknown }) => (isVite8() ? hook : hook.handler),
+    }
+})
 
 // The plugin writes build/.vite/asset-categories.json, which the server's
 // ChunkExtractor reads to decide which JS/CSS each route ships: essential
@@ -20,6 +31,7 @@ beforeEach(() => {
     dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "catalyst-manifest-")))
     vi.stubEnv("src_path", dir)
     vi.stubEnv("BUILD_OUTPUT_PATH", "")
+    vi.mocked(isVite8).mockReturnValue(false)
 })
 
 afterEach(() => {
@@ -30,7 +42,9 @@ afterEach(() => {
 
 // Vite runs the transform with `this.parse` (Rollup's ESTree parser).
 function transform(plugin: Plugin, code: string, id: string) {
-    return plugin.transform.handler.call({ parse: parseAst }, code, id)
+    const hook = plugin.transform as unknown
+    const fn = typeof hook === "function" ? hook : (hook as { handler: Function }).handler
+    return fn.call({ parse: parseAst }, code, id)
 }
 
 function buildEnd(plugin: Plugin, resolveFn: (importPath: string, importer: string) => unknown) {
@@ -99,11 +113,17 @@ describe("transform: collecting split() calls", () => {
         expect(resolveFn).not.toHaveBeenCalled()
     })
 
-    it("keeps its hook filter in step with the handler's own checks", () => {
+    it("keeps its hook filter in step with the handler's own checks on Vite 8", () => {
+        vi.mocked(isVite8).mockReturnValue(true)
         expect(manifestCategorizationPlugin().transform.filter).toEqual({
             id: { exclude: /node_modules/ },
             code: "split",
         })
+    })
+
+    it("gives Vite 6 the bare transform, with no hook filter", () => {
+        vi.mocked(isVite8).mockReturnValue(false)
+        expect(typeof manifestCategorizationPlugin().transform).toBe("function")
     })
 })
 

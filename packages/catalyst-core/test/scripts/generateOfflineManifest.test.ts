@@ -34,7 +34,7 @@ beforeEach(() => {
     writeFileSync(path.join(appRoot, "buildConfig.js"), "export default { devServer: { ws: false } }")
     writeFileSync(
         path.join(appRoot, "src/js/routes/utils.js"),
-        "export const getRoutes = () => " + JSON.stringify([route])
+        'export const getRoutes = () => [{ path: "/about", offline: true }]'
     )
     vi.stubEnv("src_path", appRoot)
     vi.stubEnv("BUILD_OUTPUT_PATH", undefined)

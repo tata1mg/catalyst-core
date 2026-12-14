@@ -234,6 +234,13 @@ export function isVite8() {
 }
 
 /**
+ * A per-module plugin hook written as `{ filter, handler }`. Vite 8 gets the
+ * filter, so Rolldown skips the JS call for modules it rejects. Vite 6 gets the
+ * bare handler, the hook it ran before Vite 8 support.
+ */
+export const filteredHook = (hook) => (isVite8() ? hook : hook.handler)
+
+/**
  * The checks `build` and `start` make before they clean or spawn anything: the app
  * declares `vite`, the installed one is supported, the installed @vitejs/plugin-react
  * is the one that goes with it, and it is the Vite the app itself loads. Returns the

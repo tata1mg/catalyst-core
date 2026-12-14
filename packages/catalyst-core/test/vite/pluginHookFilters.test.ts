@@ -4,6 +4,8 @@ import type { ObjectExpression } from "@babel/types"
 import { expect, it } from "vitest"
 
 const hooks = new Set(["transform", "load", "resolveId"])
+// A filtered hook is written filteredHook({ filter, handler }): Vite 8 gets the
+// filter, Vite 6 the bare handler (see toolchain.js).
 // Explicit exceptions use "file:plugin.hook" as the key and an explanation as the value.
 // All current Catalyst-owned hooks are filtered, so there are no exceptions yet.
 const unfiltered = new Map<string, string>()
@@ -35,13 +37,16 @@ it("filters Catalyst's per-module plugin hooks for Vite 8", () => {
                     if (!hooks.has(hook)) continue
                     found++
                     const id = `${file}:${plugin}.${hook}`
-                    if (property.type === "ObjectProperty" && property.value.type === "ObjectExpression") {
-                        const filter = property.value.properties.find(
-                            (part) => propertyName(part) === "filter"
-                        )
-                        const handler = property.value.properties.some(
-                            (part) => propertyName(part) === "handler"
-                        )
+                    const value = property.type === "ObjectProperty" ? property.value : undefined
+                    const wrapped =
+                        value?.type === "CallExpression" &&
+                        value.callee.type === "Identifier" &&
+                        value.callee.name === "filteredHook"
+                            ? value.arguments[0]
+                            : undefined
+                    if (wrapped?.type === "ObjectExpression") {
+                        const filter = wrapped.properties.find((part) => propertyName(part) === "filter")
+                        const handler = wrapped.properties.some((part) => propertyName(part) === "handler")
                         if (
                             handler &&
                             filter?.type === "ObjectProperty" &&
@@ -53,7 +58,7 @@ it("filters Catalyst's per-module plugin hooks for Vite 8", () => {
                     if (unfiltered.get(id)?.trim()) usedExceptions.add(id)
                     else
                         missing.push(
-                            `${id} (line ${property.loc.start.line}) needs an object hook with a filter`
+                            `${id} (line ${property.loc.start.line}) needs filteredHook({ filter, handler })`
                         )
                 }
             },

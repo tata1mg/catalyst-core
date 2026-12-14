@@ -410,8 +410,10 @@ function wireServerOutput(child) {
  * @param {string} options.label - what could not be started, for the spawn error
  * @param {boolean} [options.passthrough] - the child inherits stdio; its output
  *   is not wired or reworded, and only signals and the exit code are handled
+ * @param {boolean} [options.nameSignal] - when a signal ended the child, say which
+ *   one instead of "(code null)". Opt-in: Vite 6 keeps its existing message.
  */
-function superviseServer(child, { scope, label, passthrough = false }) {
+function superviseServer(child, { scope, label, passthrough = false, nameSignal = false }) {
     const { diagnostic } = require("./diagnostic.js")
     const { hintFor } = require("./hints.js")
 
@@ -443,11 +445,20 @@ function superviseServer(child, { scope, label, passthrough = false }) {
             // A passthrough child's own output already said why, unaltered.
             if (!passthrough && !state.sawDiagnostic) {
                 const known = hintFor(state.lastError || "")
+                const named = nameSignal && code === null && signal
                 process.stderr.write(
                     diagnostic({
-                        message: state.lastError || `The server exited unexpectedly (code ${code})`,
+                        message:
+                            state.lastError ||
+                            (named
+                                ? `The server was stopped by signal ${signal}`
+                                : `The server exited unexpectedly (code ${code})`),
                         scope,
-                        hint: known?.hint,
+                        hint:
+                            known?.hint ??
+                            (named && !state.lastError
+                                ? "The process ended without an error message. On Vite 8 a source file with one very long expression (tens of thousands of terms, such as generated data) can do this: split it or move the data to JSON. An out-of-memory kill looks the same."
+                                : undefined),
                         docs: known?.docs,
                     })
                 )

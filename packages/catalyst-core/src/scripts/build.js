@@ -98,15 +98,18 @@ function startBuildStep(args, options, label = "Build step", waitForCloseOnError
             if (waitForCloseOnError) spawnError = error
             else reject(Object.assign(error, { label, output }))
         })
-        child.on("close", (code) => {
+        child.on("close", (code, signal) => {
             if (spawnError) {
                 reject(Object.assign(spawnError, { label, output }))
             } else if (code === 0) {
                 resolve(message ? { label, output, message } : { label, output })
             } else {
+                // A child ended by a signal has no exit code. The message stays as it was;
+                // the Vite 8 report reads `signal` (Vite 6 never does).
                 reject(
                     Object.assign(new Error(`${label} failed with exit code ${code}`), {
                         code,
+                        ...(signal ? { signal } : {}),
                         label,
                         output,
                     })
@@ -246,6 +249,18 @@ function reportRollupBundleFailures(failures, cwd, mode = "default") {
     return recognisedReport + unrecognisedReport
 }
 
+/**
+ * Vite 8: a bundle child that a signal ended says nothing itself. On Vite 8.4 a
+ * source file holding one expression of tens of thousands of terms ends the
+ * Rolldown process with SIGILL, and the output has only the two lines printed
+ * before it. A larger thread stack (RUST_MIN_STACK) makes it go away, so it looks
+ * like a native stack overflow; the overflowing function was not identified.
+ */
+const SIGNAL_HINT =
+    "The bundler stopped without reporting a build error. A source file with one very long expression " +
+    "(tens of thousands of terms, such as generated data) can do this on Vite 8: split it or move the data to JSON. " +
+    "An out-of-memory kill looks the same."
+
 /** Vite 8: one coded diagnostic per cause, naming the bundles it broke. */
 function reportBundleFailures(failures, cwd, mode = "default", bundler = "rollup") {
     const fallbackCode = ERROR_CODES.BUNDLE_UPSTREAM_ERROR
@@ -299,11 +314,18 @@ function reportBundleFailures(failures, cwd, mode = "default", bundler = "rollup
         .map(
             (failure) =>
                 diagnostic({
-                    message: `The ${failure.label || "production"} bundle failed`,
+                    message: failure.signal
+                        ? `The ${failure.label || "production"} bundle process was stopped by signal ${failure.signal}`
+                        : `The ${failure.label || "production"} bundle failed`,
                     code: fallbackCode,
                     scope: "production build",
                     // The tail is only the end; --verbose already prints the rest.
-                    hint: mode === "default" ? "Run with --verbose for the full bundler output." : undefined,
+                    hint: failure.signal
+                        ? SIGNAL_HINT +
+                          (mode === "default" ? " Run with --verbose for the output before it stopped." : "")
+                        : mode === "default"
+                          ? "Run with --verbose for the full bundler output."
+                          : undefined,
                     docs: getDocUrl(fallbackCode),
                     cwd,
                 }) + fencedTail(failure.output)

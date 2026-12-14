@@ -20,17 +20,18 @@ vi.mock("../../src/vite/toolchain.js", () => ({
     },
 }))
 
-const spawned: { args: string[]; options: { env: Record<string, string> } }[] = []
+const spawned: { args: string[]; options: { env: Record<string, string> }; child: EventEmitter }[] = []
 vi.mock("child_process", async (importOriginal) => {
     const actual = await importOriginal<typeof import("child_process")>()
     const spawn = (_cmd: string, args: string[], options: (typeof spawned)[number]["options"]) => {
         events.push("spawn")
-        spawned.push({ args, options })
-        return Object.assign(new EventEmitter(), {
+        const child = Object.assign(new EventEmitter(), {
             stdout: new PassThrough(),
             stderr: new PassThrough(),
             kill: () => true,
         })
+        spawned.push({ args, options, child })
+        return child
     }
     return { ...actual, default: { ...actual, spawn }, spawn }
 })
@@ -102,6 +103,32 @@ it("hands the dev server the environment it had before Vite 8 support", async ()
         "NODE_ENV",
         "APPLICATION",
     ])
+})
+
+// Issue #665: on Vite 8 one source file with a very long expression ends the dev server's
+// process by a signal (SIGILL) while it starts, with nothing printed. Vite 8 says which
+// signal; Vite 6 keeps the message it had.
+it.each([
+    [6, /The server exited unexpectedly \(code null\)/, /stopped by signal/],
+    [8, /The server was stopped by signal SIGILL/, /code null/],
+] as const)("reports a dev server that a signal ended, on Vite %i", async (major, expected, unexpected) => {
+    toolchain.major = major
+    const { child } = await startWith([])
+    let stderr = ""
+    vi.spyOn(process.stderr, "write").mockImplementation(((chunk: string) => {
+        stderr += String(chunk)
+        return true
+    }) as never)
+    vi.spyOn(process, "exit").mockImplementation(((code: number) => {
+        throw new Error(`exit ${code}`)
+    }) as never)
+
+    expect(() => child.emit("close", null, "SIGILL")).toThrow("exit 1")
+
+    // eslint-disable-next-line no-control-regex
+    const text = stderr.replace(/\u001b\[[0-9;]*m/g, "")
+    expect(text).toMatch(expected)
+    expect(text).not.toMatch(unexpected)
 })
 
 // Issue #659: from a symlinked folder, Vite 8's server.fs.allow rejected the real

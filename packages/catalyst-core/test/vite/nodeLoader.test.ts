@@ -3,12 +3,20 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
+import { createRequire } from "node:module"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 // node-loader.mjs lets Node run app code that Vite never sees (the production
 // server bundle, catalyst-core's own .jsx files). It transforms with esbuild,
 // which catalyst-core depends on itself. These cases pin which files count as
-// CommonJS, the __dirname shim, and classic-runtime JSX.
+// CommonJS, the __dirname shim, and classic-runtime JSX. Vite 6 keeps the
+// loader it had before Vite 8 support; the parse-based fixes below are Vite 8's.
+
+const toolchain = vi.hoisted(() => ({ vite8: true }))
+vi.mock("../../src/vite/toolchain.js", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("../../src/vite/toolchain.js")>()
+    return { ...actual, isVite8: () => toolchain.vite8, requireFromVite: vi.fn(actual.requireFromVite) }
+})
 
 let dir: string
 let load: (url: string, context: object, next: unknown) => Promise<{ source: unknown }>
@@ -50,10 +58,51 @@ async function run(name: string, source: string, read = "entry.default") {
 // Both transforms keep the shim's own module object (esbuild rewrites its export line).
 const CJS_SHIM = "var module = { exports: {} }"
 
-describe("node-loader", () => {
-    beforeEach(async () => {
-        vi.resetModules()
-        ;({ load } = await import("../../src/vite/node-loader.mjs"))
+async function importLoader(vite8: boolean) {
+    toolchain.vite8 = vite8
+    vi.resetModules()
+    const { requireFromVite } = await import("../../src/vite/toolchain.js")
+    vi.mocked(requireFromVite).mockClear()
+    ;({ load } = await import("../../src/vite/node-loader.mjs"))
+}
+
+describe("node-loader on Vite 6", () => {
+    beforeEach(() => importLoader(false))
+
+    it("wraps a file that assigns module.exports", async () => {
+        expect(await loadFile("cjs.js", "const x = 1\nmodule.exports = { x }\n")).toContain(CJS_SHIM)
+        expect(await run("cjs", "module.exports = 7\n")).toBe("7")
+    })
+
+    it("shims __dirname from __filename with const, as before Vite 8 support", async () => {
+        const code = await loadFile("reads.js", "export default __dirname\n")
+        expect(code).toContain("const __filename = __node_loader_fileURLToPath(import.meta.url)")
+        expect(code).toContain("const __dirname = __node_loader_dirname(__filename)")
+    })
+
+    // Kept as it was: any `var __commonJS =` in esbuild's output counts as
+    // CommonJS. Vite 8 tells esbuild's own wrapper apart (see below).
+    it("treats an ESM file with its own var __commonJS as CommonJS", async () => {
+        const source = "var __commonJS = 5\nexport const value = __commonJS\n"
+        expect(await loadFile("esm-helper.js", source)).toContain(CJS_SHIM)
+    })
+
+    it("transforms with the esbuild the installed Vite depends on", async () => {
+        const { requireFromVite } = await import("../../src/vite/toolchain.js")
+        expect(requireFromVite).toHaveBeenCalledWith("esbuild")
+        // This repo has both, so the choice matters: Vite 6 depends on an older esbuild.
+        const viteEsbuild = vi.mocked(requireFromVite).mock.results[0].value as { version: string }
+        const ownEsbuild = createRequire(import.meta.url)("esbuild") as { version: string }
+        expect(viteEsbuild.version).not.toBe(ownEsbuild.version)
+    })
+})
+
+describe("node-loader on Vite 8", () => {
+    beforeEach(() => importLoader(true))
+
+    it("transforms with catalyst-core's own esbuild", async () => {
+        const { requireFromVite } = await import("../../src/vite/toolchain.js")
+        expect(requireFromVite).not.toHaveBeenCalled()
     })
 
     describe("CommonJS detection", () => {
