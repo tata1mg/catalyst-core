@@ -1,0 +1,30 @@
+packages/catalyst-core/src/web-router/components/DataFetcher.tsx
+  s_f28d07b97684a4::t_8d5aa9602e5b98 16-18,40-41
+packages/catalyst-core/src/web-router/components/PPR.tsx
+  s_f28d07b97684a4::t_8d5aa9602e5b98 4-6,25,41-43,61,76,87
+packages/catalyst-core/src/server/renderer/ppr.ts
+  s_f28d07b97684a4::t_b6bef338ed6eb4 21,25,27,33-34,172-174,178,221-222,233-238,299-302
+packages/catalyst-core/src/server/renderer/handler.tsx
+  s_f28d07b97684a4::t_b6bef338ed6eb4 10,231-232,234-235,237,280,294-295,300,309-310,372-373,634-635,744-750,770,802,828,906,919,923,927,933,949,994-995,1002,1028,1097,1138-1139,1142-1181,1307-1308,1312,1316,1447
+packages/catalyst-core/src/web-router/components/Split.tsx
+  s_f28d07b97684a4::t_8d5aa9602e5b98 98
+packages/catalyst-core/test/server/handler.ppr.test.ts
+  s_f28d07b97684a4::t_a6c95399472e04 402-420,424-426
+  s_f28d07b97684a4::t_b6bef338ed6eb4 421-423,659-661
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0816243d7a2bc9c56df9fded55328c36caaf1dbf",
+  "prompts": {},
+  "sessions": {
+    "s_f28d07b97684a4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a5df0f67-1016-4e71-8f98-a69e9ed2bddb",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}

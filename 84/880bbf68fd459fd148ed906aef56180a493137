@@ -1,0 +1,21 @@
+packages/catalyst-core/test/vite/stableChunkNamesBuild.test.ts
+  s_f28d07b97684a4::t_36a8c4c9146dbf 68
+packages/catalyst-core/src/vite/stable-chunk-names-plugin.js
+  s_f28d07b97684a4::t_0d14e7230a2ec3 9-11,13,16-19,21-22,24-25,178
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "84880bbf68fd459fd148ed906aef56180a493137",
+  "prompts": {},
+  "sessions": {
+    "s_f28d07b97684a4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a5df0f67-1016-4e71-8f98-a69e9ed2bddb",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}
