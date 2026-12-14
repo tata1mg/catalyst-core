@@ -148,7 +148,7 @@ Use `WEBVIEW_CONFIG.accessControl` to restrict outbound URLs inside the native W
     "accessControl": {
       "enabled": true,
       "allowedUrls": [
-        "*.yourdomain.com*",
+        "https://www.yourdomain.com/*",
         "https://api.example.com/*",
         "http://localhost:*"
       ]
@@ -158,7 +158,7 @@ Use `WEBVIEW_CONFIG.accessControl` to restrict outbound URLs inside the native W
 ```
 
 - `WEBVIEW_CONFIG.accessControl`: object controlling native URL whitelisting (`enabled: boolean`, `allowedUrls: string[] | string`).
-- `WEBVIEW_CONFIG.accessControl.allowedUrls`: list (or comma-separated string) of `*text*` (`contains`), `text*` (`prefix`), `*text` (`suffix`), or plain `text` (`contains`) patterns. Debug builds running against the local dev server automatically append the dev origin.
+- `WEBVIEW_CONFIG.accessControl.allowedUrls`: list (or comma-separated string) of `*text*` (`contains`), `text*` (`prefix`), `*text` (`suffix`), or plain `text` (`contains`) patterns. Debug builds running against the local dev server automatically append the dev origin. Do not use substring rules (`*domain*` or `*.domain*`) as domain restrictions, because `contains` also matches lookalike attacker hosts such as `https://sub.yourdomain.com.attacker.invalid/`; prefer explicit `https://<host>/*` prefix rules.
 
 ### Splash Screen
 

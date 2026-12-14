@@ -133,7 +133,7 @@ const Layout = () => {
 };
 ```
 
-> **Error status codes & caching:** If `serverFetcher` rejects with an error carrying `status_code` (for example `err.status_code = 503`), Catalyst renders the SSR error markup with that HTTP status code (defaulting to `404`). Set `disableCaching: true` on a route or inside `RouterDataProvider` `config` to force `clientFetcher` re-execution when revisiting a route.
+> **Error status codes & caching:** If `serverFetcher` rejects with an error carrying `status_code` (for example `err.status_code = 503`), Catalyst renders the SSR error markup with that HTTP status code (defaulting to `404`). Note that when `RouterDataProvider` hydrates with a truthy SSR `initialState`, `shouldFetch` returns `false` before checking `disableCaching`, so revisiting an already-fetched route reuses cached data — call `refetch()` or `clear()` from `useCurrentRouteData()` when you need a fresh client fetch on hydrated routes.
 
 ---
 

@@ -148,7 +148,7 @@ Control network access and navigation in universal apps through URL whitelisting
       "enabled": true,
       "allowedUrls": [
         "https://api.example.com/*",
-        "*example.com*",
+        "https://www.example.com/*",
         "https://cdn.example.com/assets/*"
       ]
     }
@@ -186,11 +186,12 @@ Before matching, query strings (`?…`) and hash fragments (`#…`) are stripped
 ```json
 {
   "allowedUrls": [
-    "*.example.com*",
     "api.example.com/users"
   ]
 }
 ```
+
+> Security warning: `*text*` and plain `text` check whether the normalized URL contains `text` anywhere, so substring rules such as `*example.com*` or `*.example.com*` also match attacker hosts like `https://api.example.com.attacker.invalid/collect`. Use explicit URL prefixes such as `https://api.example.com/*` for specific hosts (Catalyst's matcher does not support hostname-aware arbitrary-subdomain wildcards).
 
 **Suffix Match (`*text`):**
 ```json
@@ -202,7 +203,7 @@ Before matching, query strings (`?…`) and hash fragments (`#…`) are stripped
 }
 ```
 
-> Tip: Because query strings are stripped before matching, a suffix pattern like `"*.example.com"` only matches URLs that end at the host with no path. Use `"*.example.com*"` when matching domains across any path.
+> Tip: Because query strings are stripped before matching, a suffix pattern like `"*.example.com"` only matches URLs that end at the host with no path. Prefer explicit prefix rules (`"https://api.example.com/*"`) for paths under a host rather than falling back to `"*.example.com*"`.
 
 ---
 

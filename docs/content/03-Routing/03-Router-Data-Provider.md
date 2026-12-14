@@ -49,7 +49,7 @@ export const preparedRoutes = ({ store, routerInitialState }) => {
 
 ## Caching & Client Navigation Behavior
 
-- **Disabling route caching**: Pass `config={{ disableCaching: true }}` to disable in-memory route payload caching across navigations globally, or attach `disableCaching: true` on individual route configs.
+- **Disabling route caching**: Pass `config={{ disableCaching: true }}` to disable in-memory route payload caching across client navigations, or attach `disableCaching: true` on individual route configs. When `RouterDataProvider` receives a truthy SSR `initialState`, `shouldFetch` returns `false` before checking `disableCaching` (`RouterDataProvider.tsx`), so revisiting an already-fetched route reuses cached data unless you explicitly call `refetch()` or `clear()` from `useCurrentRouteData()`.
 - **Omitting `clientFetcher`**: If a route defines `serverFetcher` without `clientFetcher`, `RouterDataProvider` navigates on the client without triggering a network refetch and sets `useCurrentRouteData().data` to `null` for client transitions.
 - **Route keys & security**: `RouterDataProvider` indexes cached route entries by sanitized pathname + search query (escaping HTML via `sanitize-html`) and prefixes parent routes that define nested `children` with `"index"` (for example `"index/dashboard"`).
 - **Subpath context access**: `useRouterState()` reads `{ location, params, navigate, matchedRoutes }` directly from Catalyst's shared `OneMgRouterContext` inside `RouterDataProvider` (used internally by `catalyst-core/webmcp`).
@@ -71,6 +71,33 @@ window.addEventListener("load", () => {
   hydrationReady().then(() => {
     const router = clientRouter({ routerInitialState: window.__ROUTER_INITIAL_DATA__ });
     hydrateRoot(document.getElementById("app"), <RouterProvider router={router} />);
+  });
+});
+```
+
+`clientRouter` forwards `routerInitialState` to `preparedRoutes`, not `store`. When `clientFetcher` reads `{ store }` from `fetcherArgs` (as in Redux setups), create the browser router directly with `createBrowserRouter(preparedRoutes({ store, routerInitialState }))` instead:
+
+```jsx title="client/index.js (Redux)"
+import { hydrationReady } from "catalyst-core";
+import { createBrowserRouter } from "react-router";
+import { RouterProvider } from "react-router/dom";
+import { hydrateRoot } from "react-dom/client";
+import { Provider } from "react-redux";
+import configureStore from "@store";
+import { preparedRoutes } from "@routes/utils";
+
+window.addEventListener("load", () => {
+  hydrationReady().then(() => {
+    const store = configureStore(window.__INITIAL_STATE__ || {});
+    const router = createBrowserRouter(
+      preparedRoutes({ store, routerInitialState: window.__ROUTER_INITIAL_DATA__ })
+    );
+    hydrateRoot(
+      document.getElementById("app"),
+      <Provider store={store}>
+        <RouterProvider router={router} />
+      </Provider>
+    );
   });
 });
 ```

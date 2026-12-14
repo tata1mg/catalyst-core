@@ -116,13 +116,13 @@ At minimum, define the core web server values:
   "NODE_SERVER_PORT": 3005,
   "BUILD_OUTPUT_PATH": "build",
   "PUBLIC_STATIC_ASSET_PATH": "/static/",
-  "PUBLIC_STATIC_ASSET_URL": "http://localhost:3005",
+  "PUBLIC_STATIC_ASSET_URL": "",
   "CLIENT_ENV_VARIABLES": ["API_URL"],
   "API_URL": "https://api.example.com"
 }
 ```
 
-> Note: Keep `PUBLIC_STATIC_ASSET_URL` as an origin (`"http://localhost:3005"` locally, or your CDN origin in production) or `""` — never set it to `"/static/"` alongside `PUBLIC_STATIC_ASSET_PATH: "/static/"`, which joins into `"/static//static/"`.
+> Note: Keep `PUBLIC_STATIC_ASSET_URL` as `""` for same-origin assets or set your production/CDN origin before building (for example `"http://localhost:3005"` for local testing only — shipping `localhost` causes remote browsers to request assets from their own machine). Never set it to `"/static/"` alongside `PUBLIC_STATIC_ASSET_PATH: "/static/"`, which joins into `"/static//static/"`.
 
 When you are ready for Android and iOS builds, add `WEBVIEW_CONFIG` to the same file.
 

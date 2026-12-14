@@ -19,7 +19,8 @@ npm run setup   # installs dependencies and creates local docs config
 Common workspace scripts in the monorepo:
 
 - `npm run core:build` — build `packages/catalyst-core/dist/`
-- `npm run core:test` — run Vitest and type checks for `catalyst-core`
+- `npm test --workspace packages/catalyst-core` — run TypeScript checks and the Vitest unit suite for `catalyst-core`
+- `npm run core:test` — pack `catalyst-core`, build `examples/catalyst-core-test`, and run its Playwright fixture suite
 - `npm run cca:test` — run `create-catalyst-app` template tests
 - `npm run docs:build` — validate and build the documentation site
 
@@ -37,7 +38,7 @@ Create PRs with the appropriate template (`?template=fix.md`, `?template=feature
 
 Every PR checks:
 
-- `npm run test:unit` and `npm run lint` pass cleanly in `packages/catalyst-core`.
+- `npm run test:unit` and `npm run lint` pass cleanly from the repository root (covering workspace, MCP, and release suites).
 - Changed files avoid raw `throw new Error(...)` where structured `CatalystError` codes apply.
 - Coverage gate (`coverage-summary`) does not regress.
 - Changes under `.github/` issue/PR templates stay synchronized with `packages/catalyst-core/mcp_v2/tools/github.js` (`mcp_v2/test/github.test.ts`).

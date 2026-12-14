@@ -366,7 +366,7 @@ Control network access and navigation through URL whitelisting.
       "enabled": true,
       "allowedUrls": [
         "https://api.example.com/*",
-        "*.example.com*",
+        "https://www.example.com/*",
         "https://cdn.example.com/assets/*"
       ]
     }
@@ -405,11 +405,12 @@ Before matching, query parameters (`?…`) and hash fragments (`#…`) are strip
 ```json
 {
   "allowedUrls": [
-    "*.example.com*",
     "api.example.com/users"
   ]
 }
 ```
+
+> **Security warning:** `*text*` and plain `text` perform a raw substring `contains` check against the normalized URL, so `*example.com*`, `*.example.com*`, and `*.cloudfront.net*` also permit lookalike attacker hosts such as `https://api.example.com.attacker.invalid/collect`. Use explicit `https://<host>/*` prefixes for specific hosts rather than substring domain patterns.
 
 #### Suffix Match (`*text`)
 
@@ -422,7 +423,7 @@ Before matching, query parameters (`?…`) and hash fragments (`#…`) are strip
 }
 ```
 
-> Suffix rules match the full URL without query/hash (for example `*.cloudfront.net` only matches URLs ending at `.cloudfront.net` with no path); use `*.cloudfront.net*` to allow paths under that host.
+> Suffix rules match the full URL without query/hash (for example `*.cloudfront.net` only matches URLs ending at `.cloudfront.net` with no path). Avoid `"*.cloudfront.net*"` substring rules as domain restrictions; list explicit `https://<distribution>.cloudfront.net/*` prefixes instead (hostname-aware arbitrary-subdomain wildcards require custom native matching).
 
 ---
 
@@ -456,7 +457,7 @@ Before matching, query parameters (`?…`) and hash fragments (`#…`) are strip
     "enabled": true,
     "allowedUrls": [
       "https://cdn.jsdelivr.net/*",
-      "*.cloudfront.net*"
+      "https://d111111abcdef8.cloudfront.net/*"
     ]
   }
 }
@@ -471,7 +472,7 @@ Before matching, query parameters (`?…`) and hash fragments (`#…`) are strip
     "allowedUrls": [
       "https://maps.googleapis.com/*",
       "https://api.stripe.com/*",
-      "*.analytics.google.com*"
+      "https://www.google-analytics.com/*"
     ]
   }
 }

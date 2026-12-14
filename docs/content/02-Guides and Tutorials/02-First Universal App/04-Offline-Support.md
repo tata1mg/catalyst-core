@@ -22,7 +22,7 @@ Catalyst supports offline resilience at two levels: **native shell fallback (`pu
 
 ## Clearing Cached Offline Data (`clearWebData`)
 
-When users sign out or reset app state, call `useDataProtection().clearWebData()` (`catalyst-core/hooks`). On both Android (`CustomWebview.kt`) and iOS (`BridgeCommandHandler.swift`), `clearWebData` clears WebView cookies/storage along with the native HTTP asset cache and stored offline route snapshots.
+When users sign out or reset app state, call `useDataProtection().clearWebData()` (`catalyst-core/hooks`). On both Android (`CustomWebview.kt`) and iOS (`BridgeCommandHandler.swift`), `clearWebData` clears WebView cookies/storage along with the native HTTP asset cache and stored offline route snapshots. Note that `OfflineCacheService.clearAll()` wipes stored files on disk without cancelling in-flight background snapshot downloads started before sign-out, so avoid marking authenticated or user-specific routes with `offline: true`.
 
 ## Live Connectivity Hook (`useNetworkStatus`)
 

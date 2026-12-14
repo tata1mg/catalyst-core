@@ -13,7 +13,7 @@ Universal apps are easiest to maintain when the web application stays the single
 ## Configuration Discipline
 
 - Set `WEBVIEW_CONFIG.appId`, `WEBVIEW_CONFIG.appName`, and `WEBVIEW_CONFIG.url` (HTTPS origin only on port `443`) cleanly in `config/config.json`; keep `LOCAL_IP` as `"localhost"` for local development (`buildApp` resolves the dev server automatically).
-- Keep `accessControl.allowedUrls` explicit using Catalyst's real pattern forms (`"*.yourdomain.com*"`, `"https://api.example.com/*"`, `"http://localhost:*"` — avoid `?.` middle wildcards because patterns match substrings/prefixes/suffixes only).
+- Keep `accessControl.allowedUrls` explicit using Catalyst's prefix patterns (`"https://www.yourdomain.com/*"`, `"https://api.example.com/*"`, `"http://localhost:*"`) — avoid `*domain*` substring rules (which also match attacker hosts like `https://api.yourdomain.com.attacker.invalid/`) and middle wildcards (not expanded).
 - Treat signing credentials strictly outside git in `credentials/android/` and `credentials/ios/` (never store keystore passwords in `config.json`).
 
 ## Design For Fallbacks (`webFallback` & `isNative`)

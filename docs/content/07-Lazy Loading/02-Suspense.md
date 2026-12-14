@@ -161,5 +161,5 @@ const StructuredFallbackPanel = split(() => import("./ArticleBody"), {
 
 ## Troubleshooting
 
-- If a split component accesses browser-only globals (`window`, `document`) inside render, set `ssr: false` and guard top-level browser references cleanly (since `isBot` requests still import the module on the server).
+- If a split component accesses browser-only globals (`window`, `document`), setting `ssr: false` still renders it on the server for crawler (`isBot`) requests — guard browser-global access during render as well as at module top-level (or move it into a client-only `useEffect`).
 - Ensure lazy modules use `export default` and static imports use configured aliases from `_moduleAliases`.

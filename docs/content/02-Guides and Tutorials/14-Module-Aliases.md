@@ -39,7 +39,9 @@ Consumer apps **must not** define any `_moduleAliases` key matching `/^@catalyst
 ```javascript
 import Header from "@containers/Header/Header";
 import fetchApi from "@api";
-import styles from "@css/base/layout.scss";
+import "@css/base/layout.scss";
 ```
+
+`@css` (`src/static/css`) is excluded from Vite's CSS-module transform so stylesheets imported from `@css/...` apply globally via a side-effect import (use a `.module.scss` file or a component `.scss` outside `src/static/css` when you need a `styles` binding).
 
 Inside `server/index.js` and `server/server.js`, Catalyst's `node-loader.mjs` resolves `_moduleAliases` with extension probing (`.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, `.scss`) and `index.*` directory fallbacks automatically, so extensionless alias imports work cleanly under Node ESM.

@@ -27,7 +27,7 @@ Accepting installs the MCP server's dependencies and prints the entry to add to 
 
 For an existing project, run `npx create-catalyst-app@latest catalyst-mcp` from the project root to set up the server there.
 
-When resolving the project root automatically, the server walks up from its installed directory (`node_modules/catalyst-core/mcp_v2/`) first — skipping `node_modules` segments to find your app's `package.json` — before falling back to `process.cwd()`. Clients that start MCP servers from outside your project (or monorepos) can still pass `project_path` explicitly.
+When resolving the project root automatically, `mcp.js` walks up from its installed directory (`node_modules/catalyst-core/mcp_v2/`) first — skipping `node_modules` segments to find your app's `package.json` — and falls back to `process.cwd()`, exiting on startup if no Catalyst project is found before any tool runs. In hoisted monorepos where `catalyst-core` is installed above the app package, set the MCP client's working directory (`cwd`) to the Catalyst app package so the `process.cwd()` fallback finds it.
 
 ## What The Generated Server Does
 

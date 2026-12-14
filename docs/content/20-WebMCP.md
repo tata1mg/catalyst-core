@@ -15,7 +15,7 @@ WebMCP support is experimental. Its API, including `useTool`, `WebMcpProvider`, 
 
 > **Not the same as [MCP Integration](/content/mcp-integration).** That page is about a Node-side MCP server that helps AI *coding* tools understand your project. WebMCP runs in your *app's* browser tab and exposes the app's own actions to agents.
 
-> **Status.** The opt-in DOM shim (`catalyst-core/webmcp/shim`) is the documented integration path when a browser does not provide a native backend. When a native `document.modelContext` or `navigator.modelContext` is already present, Catalyst selects it automatically (and `installShim()` leaves it in place unless shim mode is forced).
+> **Status.** The opt-in DOM shim (`catalyst-core/webmcp/shim`) is the primary tested path. When a native `document.modelContext` or `navigator.modelContext` is already present, Catalyst selects it automatically and calls `registerTool(spec)` without a registration `AbortSignal`, unregistering via `receipt.unregister()` or `api.unregisterTool(name)`. Native implementations that require an `AbortSignal` to unregister may leave stale registrations after navigation; force the shim with `?webmcp=shim` or `localStorage.setItem("webmcp", "shim")` when needed.
 
 ## Setup
 

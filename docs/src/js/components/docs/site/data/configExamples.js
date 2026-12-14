@@ -16,7 +16,7 @@ const baseWebviewConfig = {
     },
     accessControl: {
         enabled: true,
-        allowedUrls: ['https://api.example.com/*', '*.cdn.example.com*'],
+        allowedUrls: ['https://api.example.com/*', 'https://cdn.example.com/*'],
     },
     splashScreen: {
         duration: 2000,
@@ -58,7 +58,7 @@ const universalAppConfig = {
             allowedUrls: [
                 'https://api.myapp.com/*',
                 'https://cdn.myapp.com/*',
-                '*.cloudfront.net*',
+                'https://d111111abcdef8.cloudfront.net/*',
             ],
         },
         notifications: {
@@ -73,7 +73,7 @@ const webviewConfigApi = {
         appInfo: 'android-5Feb2026-v2.1.0',
         accessControl: {
             enabled: true,
-            allowedUrls: ['*.yourdomain.com*', 'http://localhost:*'],
+            allowedUrls: ['https://www.yourdomain.com/*', 'http://localhost:*'],
         },
         splashScreen: {
             ...baseWebviewConfig.splashScreen,
