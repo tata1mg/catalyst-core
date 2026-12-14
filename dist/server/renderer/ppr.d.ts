@@ -62,16 +62,13 @@ export declare const isRevealThrottleEnabled: () => boolean;
 export declare const prepareReactScripts: (html: string, placeholder: string | null) => string;
 /** JSON for an inline <script>: no `</script>` breakout, no U+2028/9 line terminators. */
 export declare const serializeForScript: (value: unknown) => string;
-/**
- * On a PPR request the status line and headers go out with the shell, before route data
- * is fetched. serverFetcher code and app hooks written for the classic path may still call
- * res.cookie / res.redirect / res.setHeader afterwards, which would throw
- * ERR_HTTP_HEADERS_SENT and fail the data fetch. This guard keeps those calls working:
- * cookies set after the flush are replayed with document.cookie (httpOnly/signed ones
- * cannot be, so they are logged), and a late redirect becomes a client-side location.replace.
- * Returns { scripts(), restore() }.
- */
 export declare const isReplayableRedirect: (url: unknown) => url is string;
+/**
+ * On a PPR request headers go out with the shell, so res.cookie / redirect / setHeader from
+ * fetchers would throw ERR_HTTP_HEADERS_SENT. After the flush, cookies are replayed with
+ * document.cookie (httpOnly/signed ones are dropped and logged) and a redirect with
+ * location.replace. Returns { scripts(), restore() }.
+ */
 export declare const guardLateResponseCalls: (res: any, logger?: any) => {
     readonly redirectTo: string;
     scripts(nonce?: string | null): string;

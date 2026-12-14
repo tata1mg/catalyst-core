@@ -1,14 +1,9 @@
 import React, { createContext, useContext, use, Suspense } from "react";
 
 /**
- * Partial prerendering (PPR) render context.
- *
- * Set by the server handler only on a PPR route:
- *   - phase "prerender": building the cached shell. Anything inside a PPR hole
- *     (PPRRouteBoundary / PPRDynamic) suspends forever and is postponed, so no
- *     request data can end up in the shell that is replayed to other users.
- *   - phase "resume": a real request. Holes render with this request's data.
- * On the classic streaming path and on the client the context is null.
+ * PPR render context, set by the server on PPR routes only (null on the classic path and client):
+ *   - "prerender": building the shared shell; holes (PPRRouteBoundary / PPRDynamic) are postponed.
+ *   - "resume": a real request; holes render with its data.
  */
 
 export const PPRRenderContext = createContext(null);
@@ -19,9 +14,7 @@ export function PPRRenderProvider({
   return <PPRRenderContext.Provider value={value}>{children}</PPRRenderContext.Provider>;
 }
 
-// A thenable that never settles. use() on it suspends; the prerender's abort
-// signal then turns the suspended boundary into a postponed hole. Nothing is
-// fetched while building the shell.
+// Never settles: use() suspends and the prerender's abort turns the boundary into a hole.
 const NEVER = {
   then() {}
 };
@@ -40,11 +33,9 @@ function DynamicGate({
 }
 
 /**
- * Marks per-request content (CSRF tokens, user cookies, personalised scripts) so it is
- * never written into the shared shell. On a PPR request it is rendered per request
- * when the shell resumes; anywhere else it renders inline with no extra markup.
- * Use it outside the hydrated root (e.g. in the custom Document), or make sure the
- * client renders a Suspense boundary at the same position.
+ * Per-request content (CSRF tokens, user scripts) kept out of the shared shell and rendered on
+ * resume; elsewhere it renders inline. Use it outside the hydrated root (e.g. the Document) or
+ * render a Suspense boundary at the same position on the client.
  */
 export function PPRDynamic({
   fallback = null,
@@ -64,11 +55,7 @@ function RouteGate({
   return children(routeData);
 }
 
-/**
- * Server-only: the hole that holds the whole app on a PPR route. The fallback is the
- * route's static skeleton (Component.pprFallback) and is what the shell shows; the app
- * renders when this request's App.serverSideFunction + serverFetcher data is ready.
- */
+/** Server: the hole holding the whole app; the shell shows `fallback` (Component.pprFallback). */
 export function PPRRouteBoundary({
   fallback = null,
   children
@@ -78,11 +65,7 @@ export function PPRRouteBoundary({
         </Suspense>;
 }
 
-/**
- * Client: wrap the hydrated root with this. A PPR response puts the app inside a Suspense
- * boundary (see PPRRouteBoundary), so the client tree needs one at the same position or
- * hydration mismatches. On a classic response it renders children as they are.
- */
+/** Client: wrap the hydrated root. On a PPR response it adds the Suspense boundary the server had. */
 let hydrationBoundaryRendered = false;
 export function PPRHydrationBoundary({
   children
@@ -94,12 +77,7 @@ export function PPRHydrationBoundary({
   return children;
 }
 
-/**
- * Client: on a PPR response, logs one error if the hydrated root never rendered
- * <PPRHydrationBoundary>. Without it the client tree has no Suspense boundary where the
- * server put one, so hydration fails and React re-renders the whole page on the client.
- * Called by clientRouter(); the check runs after hydrateRoot has had time to render the root.
- */
+/** Client: on a PPR response, logs once if the root never rendered <PPRHydrationBoundary>. */
 export function warnIfPPRHydrationBoundaryMissing(delayMs = 3000) {
   if (typeof window === "undefined" || window.__CATALYST_PPR__ !== true) return;
   setTimeout(() => {

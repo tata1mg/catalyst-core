@@ -9,15 +9,9 @@ interface PPRDataContextValue {
     cache?: RequestCache;
 }
 /**
- * usePPRRouteData(fetcher): read route data inside a PPR hole with React's use().
- *
- * Server: the promise and its result are stored per request (in the PPRDataProvider value
- * the handler creates for each render), never in module state, so concurrent requests to
- * the same route cannot read each other's data. While the shell is prerendered the hook
- * suspends without calling the fetcher, so no request data reaches the cached shell.
- *
- * Client: results the server sent in window.cachedData seed a module cache keyed by
- * pathname, so hydration reads the same data the server rendered without refetching.
+ * usePPRRouteData(fetcher): read route data with use(). On the server results are cached per
+ * request (never in module state) and the shell prerender suspends without fetching. On the
+ * client window.cachedData seeds a pathname-keyed cache, so hydration doesn't refetch.
  */
 export declare const PPRDataContext: React.Context<PPRDataContextValue>;
 declare const createRequestCache: () => RequestCache;
