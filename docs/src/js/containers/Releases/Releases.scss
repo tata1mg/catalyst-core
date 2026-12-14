@@ -347,6 +347,7 @@
 .cardPoster {
     display: block;
     width: 100%;
+    height: auto;
     aspect-ratio: 16 / 9;
     object-fit: cover;
     border-bottom: 1px solid var(--hub-border);

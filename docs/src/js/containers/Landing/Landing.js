@@ -280,11 +280,19 @@ function HomepageFooter() {
                             <img
                                 src="/img/logo-light.svg"
                                 alt="Catalyst logo"
+                                width="28"
+                                height="32"
+                                loading="lazy"
+                                decoding="async"
                                 className="hub-logo hub-logo-light"
                             />
                             <img
                                 src="/img/logo-dark.svg"
                                 alt="Catalyst logo"
+                                width="28"
+                                height="32"
+                                loading="lazy"
+                                decoding="async"
                                 className="hub-logo hub-logo-dark"
                             />
                             <span className={styles.footerLogoText}>
@@ -298,7 +306,7 @@ function HomepageFooter() {
 
                     <div className={styles.footerLinks}>
                         <div className={styles.footerLinkColumn}>
-                            <h4>Docs</h4>
+                            <h3>Docs</h3>
                             <Link to="/content/Introduction/getting-started">
                                 Getting Started
                             </Link>
@@ -310,7 +318,7 @@ function HomepageFooter() {
                             </Link>
                         </div>
                         <div className={styles.footerLinkColumn}>
-                            <h4>Community</h4>
+                            <h3>Community</h3>
                             <a
                                 href="https://github.com/tata1mg/catalyst-core"
                                 target="_blank"

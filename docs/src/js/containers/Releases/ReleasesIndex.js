@@ -63,7 +63,10 @@ const ReleasesIndex = () => {
                                             <img
                                                 src={page.release.poster}
                                                 alt=""
+                                                width="1280"
+                                                height="720"
                                                 loading="lazy"
+                                                decoding="async"
                                                 className={styles.cardPoster}
                                             />
                                         ) : (
