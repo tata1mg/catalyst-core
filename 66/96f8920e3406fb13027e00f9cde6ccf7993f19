@@ -1,0 +1,19 @@
+docs/server/server.js
+  s_1dc59cd1d446d1::t_3af5af6c633198 124-125
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6696f8920e3406fb13027e00f9cde6ccf7993f19",
+  "prompts": {},
+  "sessions": {
+    "s_1dc59cd1d446d1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d7828a71-a98e-436e-9f92-23a86965e28e",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
