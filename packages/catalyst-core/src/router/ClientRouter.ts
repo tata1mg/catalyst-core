@@ -12,4 +12,5 @@ const clientRouter = ({ routerInitialState }: { routerInitialState?: any; store?
     return browserRouter
 }
 
+/** @docs export:catalyst-core/router/ClientRouter:default */
 export default clientRouter
