@@ -96,11 +96,15 @@ the message above it already said that.
 Codes come from the error registry, not from here. This layer decides only how
 one looks: dim, beside the `error` label, ahead of the scope.
 
-Advice has a precedence. A code we own carries an authored `suggestedAction`,
-and that always beats a pattern guess from `hints.js`. The per-stage wrapper
-codes (`BUNDLE-000`, `IOS-000`, `ANDROID-000`) are the exception: their action
-only says to read the upstream error, which is the text `extractBuildErrors`
-just recovered, so the mined hint wins instead.
+Vite 6 (Rollup) and Vite 8 (Rolldown) failures use the same codes for missing
+exports, unresolved imports, syntax or transform errors, and plugin errors
+(`BUNDLE-001` through `BUNDLE-004`). `BUNDLE-000` is only for an unrecognized
+bundler failure. `PROCESS-003` reports a failed offline manifest step separately.
+
+Advice has a precedence. A specific code carries an authored `suggestedAction`,
+which beats a pattern guess from `hints.js`. The fallback codes (`BUNDLE-000`,
+`IOS-000`, `ANDROID-000`) preserve the upstream error and use a mined hint when
+one matches instead of just telling the developer to read that error.
 
 That mining stays load-bearing. A wrapped toolchain error preserves the child
 process object, whose message is `Command failed with exit code 1` -- the real

@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events"
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import path from "node:path"
@@ -7,6 +7,8 @@ import { PassThrough } from "node:stream"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type themeModule from "../../src/cli/theme.js"
+import { getDefinition, getDocUrl } from "../../src/errors/registry.js"
+import { bundlerCases, loadBundlerFixture } from "../cli/bundlerTestInputs"
 
 // Required, the way build.js itself loads it, so v8 coverage sees one copy.
 const theme: typeof themeModule = createRequire(import.meta.url)("../../src/cli/theme.js")
@@ -22,49 +24,107 @@ vi.mock("../../src/scripts/preflight.js", () => ({
 // The app's Vite is the toolchain module's business (test/vite/toolchain.test.ts):
 // here a test picks the major the build sees, or has the check fail.
 const toolchain = vi.hoisted(() => ({ major: 6, failCheck: false }))
-vi.mock("../../src/vite/toolchain.js", () => ({
-    resolveViteToolchainOrExit: () => {
-        if (toolchain.failCheck) process.exit(1)
-        return { major: toolchain.major, version: `${toolchain.major}.0.0` }
-    },
-    viteBinPath: () => "/fake/vite/bin/vite.js",
-}))
+vi.mock("../../src/vite/toolchain.js", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("../../src/vite/toolchain.js")>()
+    const { parseAst } = actual.requireFromVite("rollup/parseAst")
+    return {
+        resolveViteToolchainOrExit: () => {
+            if (toolchain.failCheck) process.exit(1)
+            return { major: toolchain.major, version: `${toolchain.major}.0.0` }
+        },
+        viteBinPath: () => "/fake/vite/bin/vite.js",
+        // Unit tests use the installed Vite 6 peer. The Vite 8 end-to-end
+        // build exercises the Rolldown parser; these JS fixtures parse with either.
+        requireFromVite: (id: string) =>
+            id === "rolldown/utils"
+                ? {
+                      parseSync: (_file: string, source: string) => ({
+                          program: parseAst(source, { jsx: true }),
+                          errors: [],
+                      }),
+                  }
+                : actual.requireFromVite(id),
+    }
+})
 
-// `spawnError` makes the step fail to start at all; `run` stands in for what
-// the step writes to disk.
-type Step = { output: string; code: number; spawnError?: Error; run?: () => void }
+// Each step can write bundle files, report a manifest over IPC, or wait until
+// the test lets it exit. Errors and cancellation still emit close like Node.
+type Step = {
+    output: string
+    code: number
+    spawnError?: Error
+    run?: () => void
+    wait?: Promise<void>
+    message?: { type: "offline-manifest"; buildDir: string; routes: { pattern: string; regex: string }[] }
+}
 const steps: Record<"server" | "client" | "manifest", Step> = {
     server: { output: "", code: 0 },
     client: { output: "", code: 0 },
     manifest: { output: "", code: 0 },
 }
 
-// Every spawn the build makes, in order: the vite CLI arguments and the env.
-const spawned = vi.hoisted(() => [] as { args: string[]; env: Record<string, string | undefined> }[])
+const spawned = vi.hoisted(
+    () => [] as { args: string[]; env: Record<string, string | undefined>; stdio?: string[] }[]
+)
+const lifecycle: string[] = []
 
 vi.mock("child_process", async (importOriginal) => {
     const actual = await importOriginal<typeof import("child_process")>()
     const spawn = (
         _cmd: string,
         args: string[],
-        options: { env?: Record<string, string | undefined> } = {}
+        options: { env?: Record<string, string | undefined>; stdio?: string[] } = {}
     ) => {
-        spawned.push({ args, env: options.env || {} })
+        const env = options.env || {}
+        spawned.push({ args, env, stdio: options.stdio })
         const name = args.includes("--ssr")
             ? "server"
             : args.some((arg) => arg.includes("generateOfflineManifest"))
               ? "manifest"
               : "client"
+        const step = steps[name]
+        lifecycle.push(name + ":spawn")
         const child = Object.assign(new EventEmitter(), {
             stdout: new PassThrough(),
             stderr: new PassThrough(),
+            pid: step.spawnError ? undefined : spawned.length,
+            exitCode: null as number | null,
+            signalCode: null as string | null,
+            kill: (signal: string) => {
+                lifecycle.push(name + ":kill")
+                setImmediate(() => close(null, signal))
+                return true
+            },
         })
-        const step = steps[name]
-        setImmediate(() => {
-            if (step.spawnError) return child.emit("error", step.spawnError)
+        let closed = false
+        function close(code: number | null, signal: string | null = null) {
+            if (closed) return
+            closed = true
+            child.exitCode = code
+            child.signalCode = signal
+            lifecycle.push(name + ":close")
+            child.emit("close", code)
+        }
+        setImmediate(async () => {
+            if (step.spawnError) {
+                child.emit("error", step.spawnError)
+                return close(null)
+            }
             step.run?.()
             child.stderr.write(step.output)
-            setImmediate(() => child.emit("close", step.code))
+            await step.wait
+            if (closed) return
+            if (name === "manifest" && step.code === 0 && options.stdio?.includes("ipc")) {
+                child.emit(
+                    "message",
+                    step.message ?? {
+                        type: "offline-manifest",
+                        buildDir: path.join(appDir, env.BUILD_OUTPUT_PATH || "build"),
+                        routes: [],
+                    }
+                )
+            }
+            setImmediate(() => close(step.code))
         })
         return child
     }
@@ -73,20 +133,10 @@ vi.mock("child_process", async (importOriginal) => {
 
 const plain = (text: string) => text.replace(theme.ANSI, "")
 
-// The shape esbuild prints (Vite 6): 0-based column.
-const esbuildParseError = "src/js/App.js:3:10: ERROR: Expected ';' but found 'x'\n"
+const esbuildParseError = loadBundlerFixture(6, "s06-syntax-jsx")
+const rolldownParseError = loadBundlerFixture(8, "s06-syntax-jsx")
 
-// The shape Vite 8 prints when Rolldown fails to parse a file: 1-based column
-// in the code frame.
-const rolldownParseError = [
-    "error during build:",
-    "Build failed with 1 error:",
-    "",
-    "[PARSE_ERROR] Expected ';' but found 'x'",
-    "    ╭─[ src/js/App.js:3:10 ]",
-    "",
-].join("\n")
-
+let tempDir: string
 let appDir: string
 let stderr: string
 let stdout: string
@@ -113,13 +163,15 @@ async function runBuild(argv: string[] = []) {
 }
 
 beforeEach(() => {
-    appDir = mkdtempSync(path.join(tmpdir(), "catalyst-build-"))
-    mkdirSync(path.join(appDir, "config"))
+    tempDir = mkdtempSync(path.join(tmpdir(), "catalyst-build-"))
+    appDir = path.join(tempDir, "app")
+    mkdirSync(path.join(appDir, "config"), { recursive: true })
     writeFileSync(path.join(appDir, "config", "config.json"), JSON.stringify({ BUILD_OUTPUT_PATH: "build" }))
     writeFileSync(path.join(appDir, "package.json"), JSON.stringify({ name: "fixture-app" }))
     process.env.PWD = appDir
     // A CATALYST_VITE in the caller's shell must not reach the assertions below.
     vi.stubEnv("CATALYST_VITE", undefined)
+    vi.stubEnv("BUILD_OUTPUT_PATH", undefined)
     stderr = ""
     vi.spyOn(process.stderr, "write").mockImplementation(((chunk: string) => {
         stderr += String(chunk)
@@ -137,6 +189,7 @@ beforeEach(() => {
     vi.spyOn(console, "error").mockImplementation(() => {})
     for (const name of Object.keys(steps) as (keyof typeof steps)[]) steps[name] = { output: "", code: 0 }
     spawned.length = 0
+    lifecycle.length = 0
     toolchain.major = 6
     toolchain.failCheck = false
 })
@@ -146,7 +199,7 @@ afterEach(() => {
     vi.unstubAllEnvs()
     process.argv = originalArgv
     process.env.PWD = originalPwd
-    rmSync(appDir, { recursive: true, force: true })
+    rmSync(tempDir, { recursive: true, force: true })
 })
 
 describe("catalyst build failure output", () => {
@@ -156,22 +209,39 @@ describe("catalyst build failure output", () => {
 
         expect(await runBuild()).toBe(1)
         const text = plain(stderr)
-        expect(text).toMatch(/Expected ';' but found 'x'/)
+        expect(text).toMatch(/Unexpected end of file/)
+        expect(text).toMatch(/error BUNDLE-003/)
+        expect(text).toMatch(/error BUNDLE-000.*production build/)
         expect(text).toMatch(/The client bundle failed/)
         expect(text).toMatch(/something the patterns do not know/)
         expect(text).toMatch(/Run with --verbose for the full bundler output/)
     })
 
-    it("shows the tail of a failed offline manifest step", async () => {
+    it.each([6, 8])("names the offline manifest cause and location once on Vite %i", async (major) => {
+        toolchain.major = major
+        const buildDir = path.join(appDir, "build")
+        steps.client.run = () => mkdirSync(buildDir)
+        const routes = path.join(appDir, "routes.js")
+        writeFileSync(routes, '\n\n\nthrow new Error("boom in getRoutes")\n')
         steps.manifest = {
-            output: "TypeError: Cannot read properties of undefined\n    at generate (/app/gen.js:4:2)\n",
+            output: [
+                "earlier child output",
+                "Failed to generate Catalyst offline manifest: Error: boom in getRoutes",
+                "    at generate (" + routes + ":4:2)",
+            ].join("\n"),
             code: 2,
         }
 
         expect(await runBuild()).toBe(2)
+        expect(existsSync(buildDir)).toBe(major === 6)
         const text = plain(stderr)
-        expect(text).toMatch(/offline manifest failed/)
-        expect(text).toMatch(/TypeError: Cannot read properties of undefined/)
+        expect(text).toContain("error PROCESS-003  offline manifest")
+        expect(text).toContain(getDocUrl("PROCESS-003"))
+        expect(text.match(/Generating the offline manifest failed/g)).toHaveLength(1)
+        expect(text).toContain("Error: boom in getRoutes")
+        expect(text).toContain("at routes.js:4:2")
+        expect(text.replace(/\s+/g, " ")).toContain("OFFLINE_SNAPSHOTS_ENABLE to false in config/config.json")
+        expect(text).not.toContain("earlier child output")
         expect(text).not.toMatch(/Full output:/)
     })
 
@@ -188,33 +258,48 @@ describe("catalyst build failure output", () => {
     })
 })
 
-describe("catalyst build error columns per Vite", () => {
-    // The caret is 1-based: esbuild's 0-based column moves by one, Rolldown's does not.
-    it("shows esbuild's column + 1 on Vite 6", async () => {
-        steps.server = { output: esbuildParseError, code: 1 }
-
-        expect(await runBuild()).toBe(1)
-        expect(plain(stderr)).toMatch(/\bat\s+\S*App\.js:3:11/)
-    })
-
-    it("shows Rolldown's column as-is on Vite 8", async () => {
-        toolchain.major = 8
-        steps.server = { output: rolldownParseError, code: 1 }
+describe.each([6, 8] as const)("catalyst build from Vite %i captures", (major) => {
+    it.each(bundlerCases)("shows one coded cause with a safe location for $scenario", async (scenario) => {
+        toolchain.major = major
+        const file = path.join(appDir, scenario.file)
+        mkdirSync(path.dirname(file), { recursive: true })
+        writeFileSync(file, scenario.source)
+        const output = loadBundlerFixture(major, scenario.scenario, appDir)
+        steps.server = { output, code: 1 }
+        steps.client = { output, code: 1 }
 
         expect(await runBuild()).toBe(1)
         const text = plain(stderr)
-        expect(text).toMatch(/Expected ';' but found 'x'/)
-        expect(text).toMatch(/\bat\s+\S*App\.js:3:10/)
+        const statusLines = text.split("\n").filter((line) => line.startsWith("  error "))
+        expect(statusLines).toEqual(["  error " + scenario.code + "  server + client bundle"])
+        expect(text).toMatch(scenario.message)
+        expect(text).toContain(getDocUrl(scenario.code))
+        expect(text.replace(/\s+/g, " ")).toContain(getDefinition(scenario.code).suggestedAction)
+        const at = text.split("\n").find((line) => line.startsWith("  at "))
+        const line = typeof scenario.line === "object" ? scenario.line[major] : scenario.line
+        if (line == null) expect(at).toBe("  at " + scenario.file)
+        else {
+            expect(at?.replace(/:\d+:\d+$/, ":" + line)).toBe("  at " + scenario.file + ":" + line)
+            expect(at?.split(":")[1]).toBe(String(line))
+            expect(text).toMatch(/>\s+\d+\s+│/)
+        }
+        if ("column" in scenario)
+            expect(at).toBe("  at " + scenario.file + ":" + line + ":" + scenario.column[major])
+        if ("install" in scenario) {
+            expect(text.replace(/\s+/g, " ")).toContain("npm install " + scenario.install)
+        } else expect(text).not.toContain("npm install")
+        expect(text).not.toMatch(/Build failed with \d+ errors?:|(?:rollup|rolldown)Options\.external/)
+        expect(text).not.toContain(appDir)
     })
 
-    it("does not read Rolldown's report on Vite 6", async () => {
-        steps.server = { output: rolldownParseError, code: 1 }
-
-        expect(await runBuild()).toBe(1)
-        // Vite 6 never prints this shape; it falls back to the raw report, as on main.
-        const text = plain(stderr)
-        expect(text).toMatch(/Build failed with 1 error:/)
-        expect(text).not.toMatch(/\bat\s+\S*App\.js:3/)
+    it("keeps the bundler's external-option text in verbose output only", async () => {
+        toolchain.major = major
+        steps.client = { output: loadBundlerFixture(major, "s02-unresolved-package", appDir), code: 1 }
+        expect(await runBuild(["--verbose"])).toBe(1)
+        const [summary, raw] = plain(stderr).split("Full output:")
+        expect(summary).toContain("error BUNDLE-002")
+        expect(summary).not.toMatch(/BUNDLE-000|(?:rollup|rolldown)Options\.external/)
+        expect(raw).toMatch(/(?:rollup|rolldown)Options\.external/)
     })
 })
 
@@ -305,7 +390,7 @@ describe("catalyst build failure reporting", () => {
 
         expect(await runBuild()).toBe(1)
         const text = plain(stderr)
-        expect(text.match(/Expected ';' but found 'x'/g)).toHaveLength(1)
+        expect(text.match(/Unexpected end of file/g)).toHaveLength(1)
         expect(text).toMatch(/server \+ client bundle/)
         expect(plain(stdout)).toMatch(/✗ Build failed/)
     })
@@ -321,27 +406,17 @@ describe("catalyst build failure reporting", () => {
         expect(text).not.toMatch(/Run with --verbose/)
     })
 
-    it("reports Vite's error during build block once for both bundles, with app paths shortened", async () => {
-        const output = [
-            "✗ Build failed in 263ms",
-            "error during build:",
-            `[vite]: Rollup failed to resolve import "not-a-real-pkg" from "${appDir}/src/js/containers/Home/Home.js".`,
-            "This is most likely unintended because it can break your application at runtime.",
-            "    at viteLog (file:///abs/app/node_modules/vite/dist/node/chunks/dep.js:46345:15)",
-            "",
-        ].join("\n")
-        steps.server = { output, code: 1 }
-        steps.client = { output, code: 1 }
+    it("keeps an unknown Rolldown error intact under BUNDLE-000, using the mined hint", async () => {
+        toolchain.major = 8
+        const message = '[FUTURE_ERROR] During setup: Failed to resolve import "missing-package"'
+        steps.client = { output: "error during build:\nBuild failed with 1 error:\n" + message, code: 1 }
 
         expect(await runBuild()).toBe(1)
         const text = plain(stderr)
-        expect(text.match(/Rollup failed to resolve import/g)).toHaveLength(1)
-        expect(text).toMatch(/server \+ client bundle/)
-        expect(text).toContain('from "src/js/containers/Home/Home.js"')
-        expect(text).not.toContain(appDir)
-        expect(text).toMatch(/This is most likely unintended/)
-        expect(text).toMatch(/npm install not-a-real-pkg/)
-        expect(text).not.toMatch(/at viteLog/)
+        expect(text).toContain("error BUNDLE-000  client bundle")
+        expect(text).toContain(message)
+        expect(text).toContain(getDocUrl("BUNDLE-000"))
+        expect(text).toContain("npm install missing-package.")
     })
 
     it("includes the environment under --debug", async () => {
@@ -364,14 +439,81 @@ describe("catalyst build failure reporting", () => {
     })
 })
 
-describe("catalyst build success output", () => {
-    async function runSuccessfulBuild(argv: string[] = []) {
-        void runBuild(argv)
-        await vi.waitFor(() => expect(plain(stdout)).toMatch(/Built in/))
-        return plain(stdout)
-    }
+describe("catalyst build failures on Vite 8", () => {
+    beforeEach(() => {
+        toolchain.major = 8
+    })
 
+    it("kills and waits for the manifest child on a bundle-only failure, without publishing", async () => {
+        const buildDir = path.join(appDir, "build")
+        steps.server.run = () => mkdirSync(buildDir)
+        steps.client = { output: "unrecognised client error\n", code: 4 }
+        steps.manifest.wait = new Promise(() => {})
+
+        expect(await runBuild()).toBe(4)
+        expect(lifecycle.slice(-2)).toEqual(["manifest:kill", "manifest:close"])
+        expect(plain(stderr)).toContain("The client bundle failed")
+        expect(plain(stderr)).toContain("│ unrecognised client error")
+        expect(plain(stdout)).not.toContain("Generating offline manifest")
+        expect(plain(stderr)).not.toContain("offline manifest")
+        expect(existsSync(buildDir)).toBe(false)
+    })
+
+    it("holds an early manifest failure until the bundles settle and only reports the bundle failure", async () => {
+        let finishServer: () => void = () => {}
+        steps.server.wait = new Promise((resolve) => (finishServer = resolve))
+        steps.server.run = () => mkdirSync(path.join(appDir, "build"))
+        steps.client = { output: "client failure\n", code: 4 }
+        steps.manifest = { output: "manifest failure\n", code: 2 }
+        const built = runBuild()
+        try {
+            await vi.waitFor(() => expect(lifecycle).toContain("manifest:close"))
+            expect(lifecycle).not.toContain("server:close")
+            expect(stderr).toBe("")
+        } finally {
+            finishServer()
+        }
+        expect(await built).toBe(4)
+        expect(plain(stderr)).toContain("client failure")
+        expect(plain(stderr)).not.toContain("manifest failure")
+        expect(lifecycle).not.toContain("manifest:kill")
+        expect(existsSync(path.join(appDir, "build"))).toBe(false)
+    })
+
+    it.each([".", "..", "../outside", "linked/output"])(
+        "does not clean unsafe output path %s",
+        async (outDir) => {
+            const outside = path.join(tempDir, "outside")
+            const keep = path.join(outside, "output", "keep.js")
+            mkdirSync(path.dirname(keep), { recursive: true })
+            writeFileSync(keep, "keep")
+            symlinkSync(outside, path.join(appDir, "linked"), "dir")
+            steps.client = { output: "client failure\n", code: 4 }
+
+            expect(await runBuild(["BUILD_OUTPUT_PATH=" + outDir])).toBe(4)
+            expect(existsSync(path.join(appDir, "package.json"))).toBe(true)
+            expect(readFileSync(keep, "utf8")).toBe("keep")
+            expect(plain(stdout)).not.toContain("Cleaned previous output")
+        }
+    )
+})
+
+async function runSuccessfulBuild(argv: string[] = []) {
+    void runBuild(argv)
+    await vi.waitFor(() => expect(plain(stdout)).toMatch(/Built in/))
+    return plain(stdout)
+}
+
+function disableOfflineSnapshots() {
+    writeFileSync(
+        path.join(appDir, "config/config.json"),
+        JSON.stringify({ OFFLINE_SNAPSHOTS_ENABLE: false })
+    )
+}
+
+describe("catalyst build success output", () => {
     it("cleans the previous output, surfaces bundle warnings, and lists the assets", async () => {
+        disableOfflineSnapshots()
         const buildDir = path.join(appDir, "build")
         mkdirSync(buildDir)
         writeFileSync(path.join(buildDir, "stale.js"), "old")
@@ -386,24 +528,18 @@ describe("catalyst build success output", () => {
             code: 0,
         }
         steps.server = { output: "[plugin vite:reporter] dynamic import will not move module\n", code: 0 }
-        // The manifest step runs after the bundles, so it stands in for
-        // what they wrote.
-        steps.manifest = {
-            output: "",
-            code: 0,
-            run: () => {
-                mkdirSync(path.join(buildDir, "public", "client"), { recursive: true })
-                mkdirSync(path.join(buildDir, "server"), { recursive: true })
-                for (let i = 0; i < 13; i++) {
-                    writeFileSync(
-                        path.join(buildDir, "public", "client", `chunk-${i}.js`),
-                        "x".repeat(100 * (i + 1))
-                    )
-                }
-                writeFileSync(path.join(buildDir, "public", "client", "main.css"), "body{}".repeat(500))
-                writeFileSync(path.join(buildDir, "public", "client", "readme.txt"), "not an asset")
-                writeFileSync(path.join(buildDir, "server", "index.js"), "export default 1")
-            },
+        steps.client.run = () => {
+            mkdirSync(path.join(buildDir, "public", "client"), { recursive: true })
+            mkdirSync(path.join(buildDir, "server"), { recursive: true })
+            for (let i = 0; i < 13; i++) {
+                writeFileSync(
+                    path.join(buildDir, "public", "client", `chunk-${i}.js`),
+                    "x".repeat(100 * (i + 1))
+                )
+            }
+            writeFileSync(path.join(buildDir, "public", "client", "main.css"), "body{}".repeat(500))
+            writeFileSync(path.join(buildDir, "public", "client", "readme.txt"), "not an asset")
+            writeFileSync(path.join(buildDir, "server", "index.js"), "export default 1")
         }
 
         const text = await runSuccessfulBuild()
@@ -422,16 +558,13 @@ describe("catalyst build success output", () => {
         expect(text).toMatch(/Run catalyst serve to start the production server/)
     })
 
-    it("closes the table on its last row and skips it when nothing was produced", async () => {
-        steps.manifest = {
-            output: "",
-            code: 0,
-            run: () => {
-                mkdirSync(path.join(appDir, "build", "server"), { recursive: true })
-                writeFileSync(path.join(appDir, "build", "app.js"), "console.log(1)")
-                writeFileSync(path.join(appDir, "build", "server", "a.js"), "1")
-                writeFileSync(path.join(appDir, "build", "server", "b.js"), "2")
-            },
+    it("closes the table on its last row", async () => {
+        disableOfflineSnapshots()
+        steps.client.run = () => {
+            mkdirSync(path.join(appDir, "build", "server"), { recursive: true })
+            writeFileSync(path.join(appDir, "build", "app.js"), "console.log(1)")
+            writeFileSync(path.join(appDir, "build", "server", "a.js"), "1")
+            writeFileSync(path.join(appDir, "build", "server", "b.js"), "2")
         }
         const text = await runSuccessfulBuild()
         expect(text).toMatch(/└ app\.js/)
@@ -439,10 +572,129 @@ describe("catalyst build success output", () => {
         expect(text).not.toMatch(/Cleaned previous output/)
     })
 
-    it("prints no asset table when the build wrote nothing", async () => {
+    it.each([6, 8])("skips the manifest when config disables offline snapshots on Vite %i", async (major) => {
+        toolchain.major = major
+        disableOfflineSnapshots()
         const text = await runSuccessfulBuild()
+        expect(text).toContain("Skipped offline manifest (OFFLINE_SNAPSHOTS_ENABLE is false)")
+        expect(spawned).toHaveLength(2)
+        expect(text).not.toMatch(/Client {2}/)
+    })
+})
+
+describe("catalyst build compatibility on Vite 6", () => {
+    it("starts the plain manifest child after both bundles settle and times that step", async () => {
+        let now = 0
+        vi.spyOn(Date, "now").mockImplementation(() => now)
+        let finishServer: () => void = () => {}
+        steps.server.wait = new Promise((resolve) => (finishServer = resolve))
+        steps.manifest.run = () => (now = 2000 + 505)
+
+        const built = runSuccessfulBuild()
+        try {
+            await vi.waitFor(() => expect(lifecycle).toContain("client:close"))
+            expect(lifecycle).not.toContain("manifest:spawn")
+        } finally {
+            now = 2000
+            finishServer()
+        }
+        const text = await built
+        expect(lifecycle.indexOf("manifest:spawn")).toBeGreaterThan(lifecycle.indexOf("server:close"))
+        expect(spawned[2].stdio).toEqual(["inherit", "pipe", "pipe"])
+        expect(text).toMatch(/Generated offline manifest {2}505ms/)
+    })
+
+    it("does not start the manifest or remove partial output when a bundle fails", async () => {
+        const partial = path.join(appDir, "build", "server.js")
+        steps.server.run = () => {
+            mkdirSync(path.dirname(partial))
+            writeFileSync(partial, "server files")
+        }
+        steps.client = { output: "client failure\n", code: 4 }
+
+        expect(await runBuild()).toBe(4)
+        expect(readFileSync(partial, "utf8")).toBe("server files")
+        expect(spawned).toHaveLength(2)
+    })
+
+    it.each(["CLI", "env"])("cleans the config folder only with a %s output override", async (source) => {
+        const configDir = path.join(appDir, "build")
+        const overrideDir = path.join(appDir, "outX")
+        mkdirSync(configDir)
+        mkdirSync(overrideDir)
+        writeFileSync(path.join(configDir, "stale.js"), "old")
+        writeFileSync(path.join(overrideDir, "keep.js"), "not cleaned")
+        const args = source === "CLI" ? ["BUILD_OUTPUT_PATH=outX"] : []
+        if (source === "env") vi.stubEnv("BUILD_OUTPUT_PATH", "outX")
+
+        const text = await runSuccessfulBuild(args)
+        expect(text).toContain("Cleaned previous output")
+        expect(text).not.toContain("Client  outX/")
+        expect(existsSync(configDir)).toBe(false)
+        expect(existsSync(path.join(overrideDir, "keep.js"))).toBe(true)
+        for (const { env } of spawned) {
+            expect(env.BUILD_OUTPUT_PATH).toBe("outX")
+            expect(JSON.parse(env.filterKeys as string).includes("BUILD_OUTPUT_PATH")).toBe(source === "CLI")
+        }
+    })
+})
+
+describe("catalyst build success on Vite 8", () => {
+    beforeEach(() => {
+        toolchain.major = 8
+    })
+
+    it("collects the manifest concurrently but publishes only after both bundles, in the child's directory", async () => {
+        const buildDir = path.join(appDir, "reported-by-child")
+        const routes = [{ pattern: "/about", regex: "^/about(?:/.*)?$" }]
+        const manifestFile = path.join(buildDir, "catalyst-offline-manifest.json")
+        let now = 0
+        vi.spyOn(Date, "now").mockImplementation(() => now)
+        let finishBundles: () => void = () => {}
+        steps.server.wait = steps.client.wait = new Promise((resolve) => (finishBundles = resolve))
+        steps.manifest.message = { type: "offline-manifest", buildDir, routes }
+        steps.manifest.run = () => (now = 505)
+
+        const built = runSuccessfulBuild()
+        try {
+            await vi.waitFor(() => expect(lifecycle).toContain("manifest:close"))
+            expect(lifecycle).toEqual(["server:spawn", "client:spawn", "manifest:spawn", "manifest:close"])
+            expect(spawned[2].stdio).toEqual(["inherit", "pipe", "pipe", "ipc"])
+            expect(existsSync(manifestFile)).toBe(false)
+        } finally {
+            now = 2000
+            finishBundles()
+        }
+        const text = await built
         expect(text).not.toMatch(/Client {2}/)
         expect(text).toMatch(/Built client and server bundles/)
-        expect(text).toMatch(/Generated offline manifest/)
+        expect(text).toMatch(/Generating offline manifest/)
+        expect(text).toMatch(/Generated offline manifest {2}505ms/)
+        expect(JSON.parse(readFileSync(manifestFile, "utf8")).routes).toEqual(routes)
+        expect(existsSync(path.join(buildDir, "catalyst-sw.js"))).toBe(true)
+    })
+
+    it("uses the BUILD_OUTPUT_PATH argument for the clean, children, and asset table", async () => {
+        vi.stubEnv("BUILD_OUTPUT_PATH", "from-env")
+        const defaultDir = path.join(appDir, "build")
+        const buildDir = path.join(appDir, "outX")
+        mkdirSync(defaultDir)
+        mkdirSync(buildDir)
+        writeFileSync(path.join(defaultDir, "keep.js"), "leave alone")
+        writeFileSync(path.join(buildDir, "stale.js"), "old")
+        steps.client.run = () => {
+            mkdirSync(buildDir, { recursive: true })
+            writeFileSync(path.join(buildDir, "app.js"), "console.log(1)")
+        }
+
+        const text = await runSuccessfulBuild(["BUILD_OUTPUT_PATH=outX"])
+        expect(text).toContain("Cleaned previous output")
+        expect(text).toMatch(/Client {2}outX\//)
+        expect(text).toContain("app.js")
+        expect(text).not.toContain("stale.js")
+        expect(existsSync(path.join(buildDir, "stale.js"))).toBe(false)
+        expect(existsSync(path.join(defaultDir, "keep.js"))).toBe(true)
+        expect(existsSync(path.join(buildDir, "catalyst-offline-manifest.json"))).toBe(true)
+        expect(spawned.map(({ env }) => env.BUILD_OUTPUT_PATH)).toEqual(["outX", "outX", "outX"])
     })
 })

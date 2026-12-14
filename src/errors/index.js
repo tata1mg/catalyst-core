@@ -47,13 +47,13 @@ const STAGE_WRAPPER_CODE = {
 }
 
 const STAGE_UPSTREAM_NAME = {
-    BUNDLE: "Vite/Rollup",
+    BUNDLE: "bundler",
     IOS: "Xcode/CocoaPods",
     ANDROID: "Gradle",
 }
 
 /**
- * Wrap a foreign error (Vite/Rollup/native toolchain) that already carries
+ * Wrap a foreign error (bundler/native toolchain) that already carries
  * its own code/message. We do not replace or reinterpret it — we attach a
  * generic per-stage wrapper code and preserve the original as `cause`, so
  * the upstream code/message is always what gets shown to the user.

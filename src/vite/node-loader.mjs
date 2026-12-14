@@ -2,6 +2,7 @@ import { fileURLToPath, pathToFileURL } from "url"
 import { dirname, resolve as resolvePath, join, extname } from "path"
 import { readFileSync, existsSync, statSync } from "fs"
 import { createRequire } from "module"
+import { randomUUID } from "crypto"
 // esbuild is a dependency of catalyst-core itself: Vite 6 brings one, Vite 8 does not.
 import { transformSync } from "esbuild"
 import { getModuleAliases } from "./moduleAliases.js"
@@ -283,6 +284,7 @@ function isValidExportName(name) {
 const loaderRequire = createRequire(import.meta.url)
 
 const REQUIRE_CALL_PATTERN = /\brequire\s*\(/
+const CJS_PROBE_FILE = `node-loader-cjs-probe-${randomUUID()}.js`
 
 /**
  * Decide whether a source file is really CommonJS by parsing it, not by
@@ -296,18 +298,19 @@ const REQUIRE_CALL_PATTERN = /\brequire\s*\(/
  * a Markdown page documenting a CJS config compiles into a string literal in
  * the bundled ESM output. Do not reintroduce source-regex detection.
  *
- * esbuild parses properly and lowers CJS itself, so a file it wraps in its
- * __commonJS helper had no ESM syntax of its own — that is the CJS signal.
+ * When esbuild wraps a file as CommonJS, it uses the sourcefile as the quoted
+ * key in the wrapper. A private name generated at startup tells us esbuild
+ * added the wrapper; an ESM file's own bundled __commonJS helper can't match it.
  */
-function isCjsSource(source, filePath) {
+function isCjsSource(source) {
     try {
         const { code } = transformSync(source, {
             loader: "jsx",
             format: "esm",
-            sourcefile: filePath,
+            sourcefile: CJS_PROBE_FILE,
             target: "node20",
         })
-        return /\bvar __commonJS =/.test(code)
+        return code.includes(`"${CJS_PROBE_FILE}"`)
     } catch {
         return false
     }
@@ -429,7 +432,7 @@ export async function load(url, context, defaultLoad) {
         // We can't use createRequire here because the file lives in a "type":"module"
         // package — Node's CJS require refuses to load it. Instead, we wrap the
         // source inline so that `module.exports` becomes the default export.
-        if (isCjsSource(source, filePath)) {
+        if (isCjsSource(source)) {
             const shimmed = [
                 createRequireShim(source, own),
                 createDirnameShim(own),

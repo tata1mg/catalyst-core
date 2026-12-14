@@ -31,6 +31,22 @@ async function loadFile(relativePath: string, source: string) {
     return String(result.source)
 }
 
+// Runs the loader's output in a plain Node process, not through vitest's
+// import(), which supplies __dirname to every module itself. A shim that
+// redeclares the file's own binding fails in Node. Pass an empty read to
+// capture just the fixture's stdout.
+async function run(name: string, source: string, read = "entry.default") {
+    fs.writeFileSync(
+        path.join(dir, "dep.js"),
+        'export default "dep"\nexport const foo = "named"\nexport const x = (name) => "own:" + name\n'
+    )
+    const outFile = path.join(dir, `${name}.out.mjs`)
+    fs.writeFileSync(outFile, await loadFile(`${name}.js`, source))
+    const url = JSON.stringify(pathToFileURL(outFile).href)
+    const script = `const entry = await import(${url})\n${read ? `process.stdout.write(String(${read}))` : ""}`
+    return execFileSync(process.execPath, ["--input-type=module", "-e", script], { encoding: "utf8" })
+}
+
 // Both transforms keep the shim's own module object (esbuild rewrites its export line).
 const CJS_SHIM = "var module = { exports: {} }"
 
@@ -68,6 +84,46 @@ describe("node-loader", () => {
             const source = "globalThis.config.module = 1\nglobalThis.o = { exports: 1, module: 2 }\n"
             expect(await loadFile("props.js", source)).not.toContain(CJS_SHIM)
         })
+
+        it("wraps an unbound module even when a nested scope declares module", async () => {
+            const source =
+                "function f() { const module = {}; return module }\nmodule.exports = { a: typeof f() }\n"
+            expect(await loadFile("nested-module.js", source)).toContain(CJS_SHIM)
+            expect(await run("nested-module", source, "entry.default.a")).toBe("object")
+        })
+
+        it.each([
+            ["with a default export", "export default value\n"],
+            ["without a default export", ""],
+        ])("leaves a bundled __commonJS helper alone %s", async (_label, exportLine) => {
+            const source = `var __commonJS = (cb, mod) => function __require() {
+    return mod || (0, cb[Object.keys(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports
+}
+var require_x = __commonJS({ "x.js"(exports, module) { module.exports = 41 } })
+const value = require_x() + 1
+${exportLine}console.log("RESULT own-commonjs-helper", value)
+`
+            expect(await loadFile("own-helper.js", source)).not.toContain(CJS_SHIM)
+            expect(await run("own-helper", source, "")).toBe("RESULT own-commonjs-helper 42\n")
+        })
+
+        it("leaves an ESM file with a named export and its own var __commonJS alone", async () => {
+            const source = "var __commonJS = 5\nexport const value = __commonJS\n"
+            expect(await loadFile("esm-helper.js", source)).not.toContain(CJS_SHIM)
+            expect(await run("esm-helper", source, "entry.value")).toBe("5")
+        })
+
+        it.each(["const", "var"])("still wraps CommonJS that declares %s __commonJS", async (kind) => {
+            const source = `${kind} __commonJS = 5\nmodule.exports = __commonJS\n`
+            expect(await loadFile("cjs-helper.js", source)).toContain(CJS_SHIM)
+            expect(await run("cjs-helper", source)).toBe("5")
+        })
+
+        it("leaves a script with a direct eval alone and keeps its own __dirname", async () => {
+            const source = 'var a=1,__dirname="/own",b=eval("2")\nconsole.log(__dirname, b)\n'
+            expect(await loadFile("eval-list.js", source)).not.toContain(CJS_SHIM)
+            expect(await run("eval-list", source, "")).toBe("/own 2\n")
+        })
     })
 
     describe("own declarations of CommonJS names", () => {
@@ -76,6 +132,33 @@ describe("node-loader", () => {
         it.each(["module", "exports"])("leaves a script that declares const %s alone", async (name) => {
             const source = `const ${name} = { a: 1 }\nglobalThis.out = ${name}.a\n`
             expect(await loadFile(`own-${name}.js`, source)).not.toContain(CJS_SHIM)
+        })
+
+        describe.each(["module", "exports"])("own %s", (name) => {
+            it.each([
+                ["const", `const ${name} = { a: 1 }`, `${name}.a`, "1"],
+                ["let", `let ${name} = { a: 2 }`, `${name}.a`, "2"],
+                ["var", `var ${name} = { a: 3 }`, `${name}.a`, "3"],
+                ["a function", `function ${name}() { return 4 }`, `${name}()`, "4"],
+                ["a class", `class ${name} { static a = 5 }`, `${name}.a`, "5"],
+                ["a default import", `import ${name} from "./dep.js"`, name, "dep"],
+                ["a named import", `import { foo as ${name} } from "./dep.js"`, name, "named"],
+                ["object destructuring", `const { ${name} } = { ${name}: 6 }`, name, "6"],
+                ["array destructuring", `const [${name}] = [7]`, name, "7"],
+                ["const after top-level await", `await Promise.resolve()\nconst ${name} = 8`, name, "8"],
+            ])("runs a file that binds it with %s", async (_label, declaration, read, value) => {
+                const source = `${declaration}\nconsole.log(${read})\n`
+                expect(await run(`own-${name}`, source, "")).toBe(`${value}\n`)
+            })
+        })
+
+        it("runs a script that declares both module and exports", async () => {
+            const source = `const module = { exports: {} }
+const exports = module.exports
+exports.a = 9
+console.log(module.exports.a)
+`
+            expect(await run("own-both", source, "")).toBe("9\n")
         })
     })
 
@@ -92,18 +175,10 @@ describe("node-loader", () => {
             expect(code).toContain("__node_loader_dirname")
         })
 
-        // Runs the loader's output in a plain Node process, not through
-        // vitest's import(), which supplies __dirname to every module itself.
-        // A shim that redeclares the file's own binding fails in Node with
-        // "Identifier has already been declared".
-        async function run(name: string, source: string) {
-            fs.writeFileSync(path.join(dir, "dep.js"), 'export default "dep"\n')
-            const outFile = path.join(dir, `${name}.out.mjs`)
-            fs.writeFileSync(outFile, await loadFile(`${name}.js`, source))
-            const url = JSON.stringify(pathToFileURL(outFile).href)
-            const script = `process.stdout.write(String((await import(${url})).default))`
-            return execFileSync(process.execPath, ["--input-type=module", "-e", script], { encoding: "utf8" })
-        }
+        it("keeps an uninitialized let __dirname binding", async () => {
+            const source = "let __dirname;\nexport default __dirname\n"
+            expect(await run("own-let-dirname", source)).toBe("undefined")
+        })
 
         it.each([
             ["destructured", 'const { __dirname } = { __dirname: "own" }', "__dirname"],
@@ -111,6 +186,8 @@ describe("node-loader", () => {
             ["a class", "class __dirname {}", "typeof __dirname"],
             ["an import", 'import __dirname from "./dep.js"', "__dirname"],
             ["a block-level var", '{ var __dirname = "own" }', "__dirname"],
+            ["the middle of a declaration list", 'const a = 1, __dirname = "own", b = 2', "__dirname"],
+            ["an export", 'export const __dirname = "own"', "__dirname"],
         ])("keeps a top-level __dirname declared as %s", async (label, declaration, read) => {
             const value = await run(
                 `own-${label.replace(/\W/g, "")}`,
@@ -123,6 +200,8 @@ describe("node-loader", () => {
             ["a nested scope", "function f() { const __dirname = 1; return __dirname }"],
             ["a parameter default", "function f(a, __dirname = 1) { return __dirname }"],
             ["a string", 'const s = "const __dirname = 1"'],
+            ["a catch parameter", "try { throw 1 } catch (__dirname) {}"],
+            ["a for-of binding", "for (const __dirname of [1]) {}"],
         ])("still shims __dirname when only %s declares it", async (label, other) => {
             const value = await run(
                 `shim-${label.replace(/\W/g, "")}`,
@@ -136,9 +215,22 @@ describe("node-loader", () => {
             expect(value).toBe(fs.realpathSync(dir))
         })
 
+        it.each([
+            ["a catch parameter", "try { throw 1 } catch (__filename) {}"],
+            ["a for-of binding", "for (const __filename of [1]) {}"],
+        ])("still shims __filename when only %s declares it", async (_label, binding) => {
+            const value = await run("shim-filename", `${binding}\nexport default __filename\n`)
+            expect(value).toBe(path.join(fs.realpathSync(dir), "shim-filename.out.mjs"))
+        })
+
         it("adds no require shim when the file destructures its own require", async () => {
             const source = 'const { require } = { require: (x) => "own:" + x }\nexport default require("q")\n'
             expect(await run("own-require", source)).toBe("own:q")
+        })
+
+        it("adds no require shim when the file imports its own require", async () => {
+            const source = 'import { x as require } from "./dep.js"\nexport default require("q")\n'
+            expect(await run("imported-require", source)).toBe("own:q")
         })
     })
 
