@@ -1,0 +1,31 @@
+docs/scripts/check-public-docs.test.mjs
+  s_4cc0f3d36bfd35::t_455dfb2daa0596 8-9,42-96
+docs/scripts/check-public-docs.mjs
+  s_4cc0f3d36bfd35::t_455dfb2daa0596 5-7,63-65,70-72,79-82,100-103,138,152
+docs/scripts/public-surface.mjs
+  s_4cc0f3d36bfd35::t_455dfb2daa0596 73-74,120-137,174-211
+docs/contracts/public-surface.json
+  s_4cc0f3d36bfd35::t_455dfb2daa0596 147-154,203-218,231,273,419-434,467-538,547-554,585,619-642,659-666,691-698,707-714,799,815,843-850,868-935,948-949,951,956-957,959,1007,1084-1085,1087,1092-1095,1100-1103,1140-1143,1148-1151,1156-1159,1164-1167,1395,1399,1403,1407,1411,1415,1419,1423,1427,1431
+docs/scripts/public-docs-markdown.mjs
+  s_4cc0f3d36bfd35::t_455dfb2daa0596 1-85
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_4cc0f3d36bfd35::t_4c6ed6b0658c0e 102,133,217,222
+"docs/content/09-Core Concepts/05-Route-Offline-Snapshots.md"
+  s_4cc0f3d36bfd35::t_1262263bd9f368 23-29,42-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6b03ebbd81660e9606b98d919245209afc32057c",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
