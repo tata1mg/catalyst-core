@@ -87,3 +87,4 @@ Thumbs.db
 *.wmv
 
 .claude
+.lighthouseci/

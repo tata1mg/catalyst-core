@@ -54,19 +54,22 @@ for (const [path, group] of reports) {
       (route.scores ??= {})[category] = score;
     }
   }
+  const transfer = [];
   if (route.maxTotalBytes != null) {
-    const totalBytes = median(group.map(report => report.audits['total-byte-weight']?.numericValue));
-    const largestJsBytes = median(group.map(report => Math.max(
-      ...report.audits['network-requests'].details.items
-        .filter(item => item.resourceType === 'Script' && new URL(item.url).origin === origin)
-        .map(item => item.transferSize),
-    )));
-    for (const [metric, measured, limit] of [
-      ['total transfer (bytes)', totalBytes, route.maxTotalBytes],
-      ['largest first-party JS (bytes)', largestJsBytes, route.maxLargestJsBytes],
-    ]) {
-      results.push({ path, metric, median: measured, baseline: '', limit, status: measured <= limit ? 'pass' : 'fail' });
-    }
+    transfer.push(['total transfer (bytes)', median(group.map(report => report.audits['total-byte-weight']?.numericValue)), route.maxTotalBytes]);
+  }
+  if (route.maxLargestJsBytes != null) {
+    const largestJs = report => {
+      const sizes = (report.audits['network-requests']?.details?.items ?? [])
+        .filter(item => item.resourceType === 'Script' && Number.isFinite(item.transferSize) && URL.canParse(item.url) && new URL(item.url).origin === origin)
+        .map(item => item.transferSize);
+      return sizes.length ? Math.max(...sizes) : undefined;
+    };
+    transfer.push(['largest first-party JS (bytes)', median(group.map(largestJs)), route.maxLargestJsBytes]);
+  }
+  for (const [metric, measured, limit] of transfer) {
+    if (!Number.isFinite(measured)) throw new Error(`Incomplete Lighthouse metrics for ${path}: ${metric}`);
+    results.push({ path, metric, median: measured, baseline: '', limit, status: measured <= limit ? 'pass' : 'fail' });
   }
 }
 console.table(results);

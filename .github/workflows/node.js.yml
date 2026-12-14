@@ -1622,14 +1622,17 @@ jobs:
                   # Every sitemap URL must be a direct 200, and legacy
                   # /public_docs URLs must resolve in a single 301.
                   node scripts/smoke-seo.mjs http://localhost:3005 || status=1
+                  if [ "$status" = "0" ]; then
+                      if npx --yes --package=@lhci/cli@0.15.1 lhci collect; then
+                          npx --yes --package=@lhci/cli@0.15.1 lhci assert || status=1
+                          node scripts/check-lighthouse-baseline.mjs || status=1
+                      else
+                          status=1
+                      fi
+                  fi
                   if [ "$status" != "0" ]; then
                       echo "--- server log ---"
                       cat /tmp/docs-serve.log
-                  fi
-                  if [ "$status" = "0" ]; then
-                      npx --yes --package=@lhci/cli@0.15.1 lhci collect
-                      npx --yes --package=@lhci/cli@0.15.1 lhci assert || status=1
-                      node scripts/check-lighthouse-baseline.mjs || status=1
                   fi
                   exit "$status"
 
@@ -1642,6 +1645,7 @@ jobs:
                       docs/.lighthouseci/lhr-*.html
                       docs/.lighthouseci/lhr-*.json
                   include-hidden-files: true
+                  if-no-files-found: ignore
 
             # The Devtron deploy gate scans the built IMAGE, which lockfile
             # scans, npm audit and semgrep never see: npm's vendored
