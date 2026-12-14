@@ -111,7 +111,17 @@ export const split = (importFn, options = {}, thirdArg, fourthArg) => {
   const hasFourthArg = typeof fourthArg !== "undefined";
   const cacheKey = typeof fourthArg === "string" ? fourthArg : typeof thirdArg === "string" ? thirdArg : undefined;
   const rootOptions = hasFourthArg ? thirdArg : hasThirdArg && typeof thirdArg !== "string" ? thirdArg : undefined;
-  const LazyComponent = lazy(importFn);
+
+  // Set once load() resolves. The server renders routes through LazyComponent, and React.lazy
+  // suspends on its first render even when the module is already loaded, so the first request
+  // for each route streamed the page after the shell (its <meta>/<link> tags landed in <body>).
+  // Handing React an already-resolved thenable lets it render the page in the shell instead.
+  let loadedModule = null;
+  const LazyComponent = lazy(() =>
+  // eslint-disable-next-line unicorn/no-thenable -- React.lazy reads this synchronously; it is never awaited
+  loadedModule ? {
+    then: resolve => resolve(loadedModule)
+  } : importFn());
   let loadInFlight = null;
 
   // Per-split instance subscribers. Pending wrapper instances register their
@@ -179,6 +189,7 @@ export const split = (importFn, options = {}, thirdArg, fourthArg) => {
     if (!loadInFlight) {
       loadInFlight = importFn().then(mod => {
         copyRouteStatics(mod);
+        loadedModule = mod;
         if (typeof window !== "undefined") {
           moduleCache.set(importFn, mod);
         }

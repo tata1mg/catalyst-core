@@ -11,6 +11,7 @@ import ServerRouter from "../../router/ServerRouter.js";
 import * as ReactDOMServer from "react-dom/server";
 import { prerenderToNodeStream } from "react-dom/static";
 import { getUserAgentDetails } from "../utils/userAgentUtil.js";
+import { generateNonce, isCspNonceEnabled, isValidNonce } from "../utils/cspNonce.js";
 import { serverDataFetcher } from "../../web-router/components/RouterDataProvider.jsx";
 import { getMetaData } from "../../web-router/utils/metaDataUtils.jsx";
 import { validateConfigureStore, validateGetRoutes, validateCustomDocument, handleError, safeCall } from "../utils/validator.js";
@@ -18,7 +19,6 @@ import { ChunkExtractor } from "./ChunkExtractor.js";
 import { readCssFromDisk, generateScriptElements, generateScriptStrings, getDeferredRouteKey, getCachedDeferredCssPathsForRoute, registerDeferredAssetsForRoute, getDeferredPreloadScriptUrls, generateModulePreloadLinkElements } from "./extract.js";
 import { isPPREnabled, PPR_PRERENDER_SETTLE_MS, PPR_RESUME_TIMEOUT_MS, PPR_PROGRESSIVE_CHUNK_SIZE, ShellCache, shellCache, STATIC_PAGE_CACHE_MAX, STATIC_PAGE_CACHE_MAX_BYTES, STATIC_PAGE_CACHE_TTL_MS, cssSignature, createNoncePlaceholder, applyNonce, prepareReactScripts, serializeForScript, guardLateResponseCalls, isPreloadLearningEnabled, extractPriorityImagePreloads, PreloadLearner, findHeadPreloadOffset, insertAt } from "./ppr.js";
 import path from "path";
-import crypto from "node:crypto";
 import { Transform } from "node:stream";
 import CustomDocument from "@catalyst/template/server/document";
 import App from "@catalyst/template/src/js/containers/App/index";
@@ -205,17 +205,7 @@ if (process.env.OTEL_ENABLE === true) {
   }
 }
 const SSR_SERVICE = process.env.SERVICE_NAME || `pwa-${process.env.APPLICATION}-node-server`;
-
-// Config-driven (config.json → CSP_NONCE_ENABLE): when on, every script Catalyst injects
-// carries a per-request nonce so the app can serve a nonce-based CSP without opening up
-// 'unsafe-inline'. Off by default — no behavior change unless explicitly enabled.
-// Same boolean contract as OTEL_ENABLE above.
-const CSP_NONCE_ENABLE = process.env.CSP_NONCE_ENABLE === true;
-const generateNonce = () => crypto.randomBytes(16).toString("base64");
-// An app-supplied nonce goes into raw HTML strings as well as React props, so
-// only the base64 alphabet a CSP nonce may use is accepted; anything else is
-// replaced with a generated one.
-const isValidNonce = value => typeof value === "string" && /^[A-Za-z0-9+/_-]+={0,2}$/.test(value);
+const CSP_NONCE_ENABLE = isCspNonceEnabled();
 const traceHook = (fn, spanName) => typeof fn === "function" ? withSyncObservability(SSR_SERVICE, fn, spanName) : fn;
 const onRouteMatch = traceHook(_onRouteMatch, "onRouteMatch");
 const onFetcherSuccess = traceHook(_onFetcherSuccess, "onFetcherSuccess");
@@ -849,6 +839,10 @@ const _renderMarkUpPPR = async ({
   // The nonce this response's CSP header uses, when the app sets one.
   // Only the base64 alphabet a CSP nonce may use, since it goes into raw HTML strings.
   const appNonce = isValidNonce(res.locals?.cspNonce) ? res.locals.cspNonce : undefined;
+  // A nonce outside that alphabet gets no placeholder, so a Document that reads
+  // res.locals.cspNonce would write this request's raw value into the shared shell.
+  // Serve such a request on the classic path instead.
+  if (res.locals?.cspNonce && !appNonce) return false;
   const cacheKey = getPathname(req);
   // A shell built for a nonce request carries a nonce placeholder, one built without a nonce
   // has none to replace, so the two are cached apart.
@@ -1009,6 +1003,8 @@ const _renderMarkUpPPR = async ({
   await new Promise(resolve => {
     let timeout;
     let abort;
+    let closed = false;
+    let timedOut = false;
     // Start of the resumed output, where React writes the priority image preloads.
     const resumed = [];
     let resumedBytes = 0;
@@ -1020,6 +1016,7 @@ const _renderMarkUpPPR = async ({
     res.once("finish", done);
     res.once("close", () => {
       // Client went away: stop rendering and fetching for it.
+      closed = true;
       if (!res.writableFinished) abort?.(new Error("PPR client disconnected"));
       done();
     });
@@ -1059,42 +1056,54 @@ const _renderMarkUpPPR = async ({
     });
     tail.on("error", () => {});
     tail.pipe(res);
-    const stream = resumeToPipeableStream(<PPRDocument phase="resume" nonce={appNonce} routeData={routeData} shellStart={shellStart} store={store} req={req} res={res} tree={tree} />, JSON.parse(shell.postponed), {
-      nonce: appNonce,
-      onShellReady() {
-        pipe(tail);
-      },
-      onShellError(error) {
-        logSSRError("RENDER", error, req);
-        safeCall(onRenderError, {
-          req,
-          res,
-          store,
-          error
-        });
-        tail.end();
-      },
-      onError(error) {
-        // Our own aborts (timeout, disconnect) are reported once where they happen.
-        if (/^PPR (resume timed out|client disconnected)/.test(error?.message || "")) return;
-        logSSRError("RENDER", error, req);
-        safeCall(onRenderError, {
-          req,
-          res,
-          store,
-          error
-        });
-      }
-    });
-    const {
-      pipe
-    } = stream;
-    abort = stream.abort;
+
     // On timeout React marks what is still pending for client rendering and ends.
     timeout = setTimeout(() => {
       getLogger().warn?.(`[PPR] Resume of ${req.originalUrl} timed out; the rest renders on the client`);
-      abort(new Error("PPR resume timed out"));
+      timedOut = true;
+      abort?.(new Error("PPR resume timed out"));
     }, PPR_RESUME_TIMEOUT_MS());
+
+    // The resume renders the Document again, and its props (initialState, res.locals) are read
+    // as it renders. Start it once route data has settled, so <PPRDynamic> holes see the
+    // runInParallel and fetcher results as they would on the classic path. The app hole waited
+    // for the same promise, so this delays nothing that was not already waiting. routeData
+    // never rejects.
+    routeData.then(() => {
+      if (closed || res.writableEnded) return;
+      const stream = resumeToPipeableStream(<PPRDocument phase="resume" nonce={appNonce} routeData={routeData} shellStart={shellStart} store={store} req={req} res={res} tree={tree} />, JSON.parse(shell.postponed), {
+        nonce: appNonce,
+        onShellReady() {
+          pipe(tail);
+        },
+        onShellError(error) {
+          logSSRError("RENDER", error, req);
+          safeCall(onRenderError, {
+            req,
+            res,
+            store,
+            error
+          });
+          tail.end();
+        },
+        onError(error) {
+          // Our own aborts (timeout, disconnect) are reported once where they happen.
+          if (/^PPR (resume timed out|client disconnected)/.test(error?.message || "")) return;
+          logSSRError("RENDER", error, req);
+          safeCall(onRenderError, {
+            req,
+            res,
+            store,
+            error
+          });
+        }
+      });
+      const {
+        pipe
+      } = stream;
+      abort = stream.abort;
+      if (timedOut) abort(new Error("PPR resume timed out"));
+    });
   });
   return true;
 };
@@ -1145,9 +1154,10 @@ async function _handler(req, res) {
     }
     const store = await createStore({}, req, res);
 
-    // If app-level middleware already generated a nonce for its CSP header
-    // (res.locals.cspNonce), reuse it so the header and the script tags match.
-    // Otherwise generate one here and expose it the same way.
+    // res.locals.cspNonce is set before the app's middlewares run (see
+    // cspNonceMiddleware) and may be replaced by the app's own nonce. Use it
+    // so the header and the script tags match; a missing or invalid value
+    // is replaced with a generated one.
     const nonce = CSP_NONCE_ENABLE ? isValidNonce(res.locals.cspNonce) ? res.locals.cspNonce : generateNonce() : undefined;
     if (nonce) res.locals.cspNonce = nonce;
     const cachedRoutes = getCachedRoutes();
