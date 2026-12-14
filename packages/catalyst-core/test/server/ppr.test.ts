@@ -216,7 +216,11 @@ test("learned preloads are replayed only once two responses for the key agree", 
 test("ShellCache with maxAgeMs drops an entry once it is older than the limit", () => {
     vi.useFakeTimers()
     try {
-        const cache = new ShellCache({ maxBytes: () => 100, sizeOf: (v: string) => v.length, maxAgeMs: () => 1000 })
+        const cache = new ShellCache({
+            maxBytes: () => 100,
+            sizeOf: (v: string) => v.length,
+            maxAgeMs: () => 1000,
+        })
         cache.set("a", "page")
         vi.advanceTimersByTime(999)
         assert.equal(cache.get("a"), "page")
@@ -326,4 +330,39 @@ test("the PPR shell cache helpers clear and report the shared cache", async () =
     assert.deepEqual(getPPRShellCacheStats().keys, ["/x|"])
     clearPPRShellCache()
     assert.equal(getPPRShellCacheStats().size, 0)
+})
+
+test("extractPriorityImagePreloads finds React's image preloads in both attribute orders", async () => {
+    const React = (await import("react")).default
+    const ReactDOM = await import("react-dom")
+    const { renderToString } = await import("react-dom/server")
+    const { extractPriorityImagePreloads } = await import("../../src/server/renderer/ppr.js")
+    // ReactDOM.preload() writes `rel href as`, a hoisted <img fetchPriority="high"> writes `rel as href`.
+    const Preloaded = () => {
+        ReactDOM.preload("https://cdn/hero.png", { as: "image", fetchPriority: "high" })
+        return null
+    }
+    const html = renderToString(
+        React.createElement(
+            "html",
+            null,
+            React.createElement("head"),
+            React.createElement(
+                "body",
+                null,
+                React.createElement(Preloaded),
+                React.createElement("img", { src: "https://cdn/img.png", fetchPriority: "high" }),
+                React.createElement("img", { src: "https://cdn/lazy.png" })
+            )
+        )
+    )
+    const hrefs = extractPriorityImagePreloads(html).map((l) => l.match(/href="([^"]+)"/)[1])
+    assert.deepEqual(hrefs.sort(), ["https://cdn/hero.png", "https://cdn/img.png"])
+    // Other preloads (no high priority, not an image) are left alone.
+    assert.deepEqual(
+        extractPriorityImagePreloads(
+            '<link rel="preload" href="a.js" as="script" fetchPriority="high"/><link rel="preload" href="b.png" as="image"/>'
+        ),
+        []
+    )
 })

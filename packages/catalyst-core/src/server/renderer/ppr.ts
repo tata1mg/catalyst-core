@@ -18,25 +18,20 @@ const toInt = (value: any, fallback: any) => {
 export const isPPREnabled = () =>
     (process.env.PPR_ENABLE as any) === true || process.env.PPR_ENABLE === "true"
 export const PPR_SHELL_CACHE_MAX = () => toInt(process.env.PPR_SHELL_CACHE_MAX, 50)
-// Shell prerenders allowed to run at the same time (each is a full React render).
-// Static (full-page) cache: at most this many pages and this many bytes of HTML in memory.
-// A page larger than the byte budget is not cached. Negative STATIC_PAGE_CACHE_MAX_BYTES means no
-// byte budget.
+// Static (full-page) cache bounds. A page larger than the byte budget is not cached.
 export const STATIC_PAGE_CACHE_MAX = () => toInt(process.env.STATIC_PAGE_CACHE_MAX, 50)
 export const STATIC_PAGE_CACHE_MAX_BYTES = () =>
     toInt(process.env.STATIC_PAGE_CACHE_MAX_BYTES, 64 * 1024 * 1024)
-// A cached static page older than this is rendered again on its next request. Unset or 0 means
-// pages stay until they are evicted or the server restarts.
+// 0 = no expiry
 export const STATIC_PAGE_CACHE_TTL_MS = () => toInt(process.env.STATIC_PAGE_CACHE_TTL_MS, 0)
+// Shell prerenders allowed to run at the same time (each is a full React render).
 export const PPR_SHELL_BUILDS_MAX = () => toInt(process.env.PPR_SHELL_BUILDS_MAX, 8)
 // How long the prerender waits for the static parts before it is cut (the hole never settles).
 export const PPR_PRERENDER_SETTLE_MS = () => toInt(process.env.PPR_PRERENDER_SETTLE_MS, 50)
 // Upper bound for the resumed (dynamic) part; on timeout React hands the rest to the client.
 export const PPR_RESUME_TIMEOUT_MS = () => toInt(process.env.PPR_RESUME_TIMEOUT_MS, 15000)
-// React's progressiveChunkSize for the prerender (kept in the postponed state for the resume).
-// Smaller values write large nested Suspense boundaries as their own segments, revealed one
-// by one in tree order, instead of one hidden segment that shows only once it has fully
-// arrived. Unset = React's default (12800 bytes).
+// React's progressiveChunkSize for the prerender: smaller values reveal large nested Suspense
+// boundaries one by one instead of all at once. Unset = React's default (12800 bytes).
 export const PPR_PROGRESSIVE_CHUNK_SIZE = () => toInt(process.env.PPR_PROGRESSIVE_CHUNK_SIZE, undefined)
 
 /** Bounded LRU of built shells. Keys come from the URL, so the bound also caps memory. */
@@ -174,17 +169,13 @@ export const createNoncePlaceholder = () => crypto.randomBytes(16).toString("hex
 export const applyNonce = (html: string, placeholder: string | null, nonce?: string | null) =>
     placeholder ? html.split(placeholder).join(nonce || "") : html
 
-// React 19.2 ends the prelude with `<script id="_R_">`, which records the first paint so that
-// streamed Suspense content is revealed no sooner than 300 ms after it (reveal throttling).
-// For a PPR shell that only delays the page replacing the skeleton, so by default the script
-// is dropped and content is revealed on the next frame, as with React 19.0.
-// PPR_REVEAL_THROTTLE=true keeps React's behaviour. React writes the script without the
-// nonce option, so it gets the shell's nonce placeholder.
+// React 19.2's `<script id="_R_">` holds streamed content back 300 ms after the first paint, which
+// only delays the page replacing the skeleton. By default it is dropped (PPR_REVEAL_THROTTLE=true
+// keeps it; React writes it without the nonce, so it gets the placeholder).
 export const isRevealThrottleEnabled = () =>
     (process.env.PPR_REVEAL_THROTTLE as any) === true || process.env.PPR_REVEAL_THROTTLE === "true"
 const REACT_REVEAL_TIMER = /<script id="_R_">[^<]*<\/script>/g
-// Without the throttle React still holds each later reveal until 300 ms after the previous
-// one ($RV records $RT); making $RT never a number reveals every segment on its next frame.
+// React also spaces later reveals 300 ms apart via $RT; keeping $RT undefined turns that off.
 const NO_REVEAL_THROTTLE = (nonce: string | null) =>
     `<script${
         nonce ? ` nonce="${nonce}"` : ""
@@ -227,18 +218,8 @@ const serializeCookie = (name: string, value: any, options: any = {}) => {
     return out
 }
 
-/**
- * On a PPR request the status line and headers go out with the shell, before route data
- * is fetched. serverFetcher code and app hooks written for the classic path may still call
- * res.cookie / res.redirect / res.setHeader afterwards, which would throw
- * ERR_HTTP_HEADERS_SENT and fail the data fetch. This guard keeps those calls working:
- * cookies set after the flush are replayed with document.cookie (httpOnly/signed ones
- * cannot be, so they are logged), and a late redirect becomes a client-side location.replace.
- * Returns { scripts(), restore() }.
- */
-// A late redirect is replayed as location.replace(url), which runs a `javascript:` URL where a
-// Location header would not. Only relative and http(s) URLs are replayed. The WHATWG parser
-// strips tabs, newlines and leading control characters the same way browsers do.
+// A late redirect is replayed with location.replace(), which would run a `javascript:` URL:
+// only relative and http(s) URLs are replayed.
 export const isReplayableRedirect = (url: unknown): url is string => {
     if (typeof url !== "string" || url === "") return false
     try {
@@ -249,6 +230,12 @@ export const isReplayableRedirect = (url: unknown): url is string => {
     }
 }
 
+/**
+ * On a PPR request headers go out with the shell, so res.cookie / redirect / setHeader from
+ * fetchers would throw ERR_HTTP_HEADERS_SENT. After the flush, cookies are replayed with
+ * document.cookie (httpOnly/signed ones are dropped and logged) and a redirect with
+ * location.replace. Returns { scripts(), restore() }.
+ */
 export const guardLateResponseCalls = (res: any, logger: any = console) => {
     const names = ["cookie", "clearCookie", "redirect", "setHeader"]
     const original = Object.fromEntries(names.map((n) => [n, res[n]]))
@@ -309,24 +296,18 @@ export const guardLateResponseCalls = (res: any, logger: any = console) => {
 }
 
 // ── Learned LCP image preloads ───────────────────────────────────────────
-// On the classic path React hoists `<link rel="preload" as="image" fetchPriority="high">` for
-// the page's priority images (the LCP banner) to the top of <head>, so the image starts
-// downloading with the first bytes. A PPR shell is built before the data exists, so those
-// preloads would only arrive with the resumed app, after the whole head. Each PPR response
-// records the priority image preloads React wrote for the resumed app; later responses with
-// the same preload key get them at the top of the head. PPR_LEARN_PRELOADS=false turns it off.
-//
-// A wrong preload is worse than none: it downloads an image the page never shows, on the
-// connection the real LCP image needs. So:
-// - the preload key is the shell key plus getPPRPreloadKey() from the app's server hooks,
-//   which must cover every request property that changes image URLs (e.g. a device pixel
-//   ratio or screen width read from a cookie); otherwise one visitor's image URLs would be
-//   preloaded for the next visitors, who render different ones;
-// - a preload is replayed only after the last two responses for that key both wrote it, so
-//   per-user or rotating images are not preloaded for the next visitor.
+// The shell is built before the data exists, so React's priority image preloads (the LCP image)
+// would only arrive with the resumed app. Each response records the ones React wrote; a preload
+// that the last two responses for the same key (shell key + getPPRPreloadKey) both wrote is put at
+// the top of later shells' heads. PPR_LEARN_PRELOADS=false turns it off.
 export const isPreloadLearningEnabled = () =>
     !((process.env.PPR_LEARN_PRELOADS as any) === false || process.env.PPR_LEARN_PRELOADS === "false")
-const PRIORITY_IMAGE_PRELOAD = /<link rel="preload" as="image"[^>]*fetchPriority="high"[^>]*\/?>/g
+// React writes image preloads with two attribute orders: `rel as href` when it hoists the
+// preload of an <img fetchPriority="high">, `rel href as` for ReactDOM.preload(). Match
+// each <link> tag by its attributes, not by their order.
+const LINK_TAG = /<link\b[^>]*>/gi
+const isPriorityImagePreload = (tag: string) =>
+    /\srel="preload"/i.test(tag) && /\sas="image"/i.test(tag) && /\sfetchPriority="high"/i.test(tag)
 export const MAX_LEARNED_PRELOADS = 4
 
 export class PreloadLearner {
@@ -352,7 +333,8 @@ export class PreloadLearner {
 
 export const extractPriorityImagePreloads = (html: string) => {
     const found: string[] = []
-    for (const m of html.matchAll(PRIORITY_IMAGE_PRELOAD)) {
+    for (const m of html.matchAll(LINK_TAG)) {
+        if (!isPriorityImagePreload(m[0])) continue
         if (!found.includes(m[0])) found.push(m[0])
         if (found.length >= MAX_LEARNED_PRELOADS) break
     }
