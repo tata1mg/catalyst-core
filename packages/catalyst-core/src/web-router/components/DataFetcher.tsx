@@ -13,15 +13,9 @@ interface PPRDataContextValue {
 }
 
 /**
- * usePPRRouteData(fetcher): read route data inside a PPR hole with React's use().
- *
- * Server: the promise and its result are stored per request (in the PPRDataProvider value
- * the handler creates for each render), never in module state, so concurrent requests to
- * the same route cannot read each other's data. While the shell is prerendered the hook
- * suspends without calling the fetcher, so no request data reaches the cached shell.
- *
- * Client: results the server sent in window.cachedData seed a module cache keyed by
- * pathname, so hydration reads the same data the server rendered without refetching.
+ * usePPRRouteData(fetcher): read route data with use(). On the server results are cached per
+ * request (never in module state) and the shell prerender suspends without fetching. On the
+ * client window.cachedData seeds a pathname-keyed cache, so hydration doesn't refetch.
  */
 export const PPRDataContext = createContext<PPRDataContextValue | null>(null)
 
@@ -43,10 +37,8 @@ const remember = (map: Map<string, any>, key: string, value: any) => {
 function getSuspensePromise(cache: RequestCache, fetcher: () => any, cacheKey: string) {
     const existing = cache.promises.get(cacheKey)
     if (existing) {
-        // A failed fetch is kept for a short while, then dropped so the next render or visit of
-        // this path fetches again instead of getting the same rejection for the rest of the
-        // session. Dropping it at once would loop: React's retry renders after a rejection have
-        // no memoized promise, so each would start a new fetch that fails again.
+        // A failure is kept briefly (dropping it at once would refetch on every retry render), then
+        // dropped so a later render fetches again.
         if (existing.status !== "rejected" || Date.now() - existing.failedAt < FAILED_FETCH_KEEP_MS) {
             return existing
         }

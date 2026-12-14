@@ -450,6 +450,31 @@ describe("SSR handler — PPR request handling", () => {
         expect(onRenderError).toHaveBeenCalled()
     })
 
+    it("ends the response when the resume throws before it starts streaming", async () => {
+        ;(process.env as any).PPR_ENABLE = true
+        vi.doMock("react-dom/server", async (importOriginal) => ({
+            ...(await importOriginal<object>()),
+            resumeToPipeableStream: () => {
+                throw new Error("resume refused the postponed state")
+            },
+        }))
+        const onRenderError = vi.fn()
+        mockHooks({ onRenderError })
+        const get = await load()
+        const page = await Promise.race([
+            get("/ppr", { cookies: USER_A }),
+            new Promise<null>((resolve) => setTimeout(() => resolve(null), 2000)),
+        ])
+        vi.doUnmock("react-dom/server")
+        expect(page).not.toBeNull()
+        expect(page!.mode).toBe("ppr-miss")
+        expect(onRenderError).toHaveBeenCalledWith(
+            expect.objectContaining({
+                error: expect.objectContaining({ message: "resume refused the postponed state" }),
+            })
+        )
+    })
+
     it("hands the rest to the client when the resume times out", async () => {
         ;(process.env as any).PPR_RESUME_TIMEOUT_MS = 1
         const get = await load()
@@ -682,7 +707,9 @@ describe("SSR handler — PPR and static routes with CSP_NONCE_ENABLE and runInP
             expect(scripts.length).toBeGreaterThan(0)
             for (const tag of scripts) expect(tag).toContain(`nonce="${nonces[i]}"`)
             const head = page.html.slice(0, page.html.indexOf("</head>"))
-            for (const tag of head.match(/<(script|link rel="modulepreload")\b[^>]*main\.abc\.js[^>]*>/g) || ["none"])
+            for (const tag of head.match(/<(script|link rel="modulepreload")\b[^>]*main\.abc\.js[^>]*>/g) || [
+                "none",
+            ])
                 expect(tag).toContain(`nonce="${nonces[i]}"`)
             expect(head.match(/main\.abc\.js/g)).toHaveLength(2)
         }
