@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.4] - 2026-12-11
+
+### Fixes
+
+- `split()` routes on the first server request. A route registered with `split()` now renders in the shell the first time the server is asked for it, so the title and the tags from `setMetaData` are in the `<head>` of that response. Before, the first request for each route after the server started rendered the route late, and its tags arrived in the body.
+
 ## [1.3.3] - 2026-12-08
 
 ### Added

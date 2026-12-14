@@ -270,6 +270,12 @@ const releasePages = (version) => {
     const releases = JSON.parse(fs.readFileSync(RELEASES_FILE, 'utf8'))
     const changelog = fs.readFileSync(CHANGELOG, 'utf8')
     const pages = releases.map((release) => {
+        // A release gets a page only when it has a film.
+        if (!release.video || !release.poster) {
+            throw new Error(
+                `release-pages.json: ${release.version} needs "video" and "poster"; a release without a film gets no page`
+            )
+        }
         const { raw, story } = releaseBody(changelog, release.version)
         const title = `Catalyst ${release.version}`
         return {
