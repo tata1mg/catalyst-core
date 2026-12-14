@@ -1,0 +1,27 @@
+"docs/content/10-Catalyst AI/01-What-is-Catalyst-AI.md"
+  s_1583d95c662b9f::t_b897cd2163798f 3
+"docs/content/10-Catalyst AI/02-Quick-Start.md"
+  s_1583d95c662b9f::t_0d4ba31d1b0873 3
+"docs/content/10-Catalyst AI/03-Recipes.md"
+  s_1583d95c662b9f::t_cc2569eb526a1d 3
+"docs/content/10-Catalyst AI/04-Choosing-a-Hook.md"
+  s_1583d95c662b9f::t_413ea41033f13a 3
+"docs/content/10-Catalyst AI/05-Errors.md"
+  s_1583d95c662b9f::t_3ba9c74993e12f 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "121364e6862113ec5357f6db67bc2b54cc59e8ce",
+  "prompts": {},
+  "sessions": {
+    "s_1583d95c662b9f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a2da6662-9684-4298-9e7c-9607eb992dc4",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

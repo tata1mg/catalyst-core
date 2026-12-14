@@ -1,0 +1,50 @@
+packages/catalyst-core/test/vite/viteConfigCss.test.ts
+  s_63dd4608e01b2c::t_948a5b43661e8f 1-68
+  s_63dd4608e01b2c::t_1e02caf1a8198c 69-74
+packages/catalyst-core/test/cli/buildErrors.test.ts
+  s_63dd4608e01b2c::t_9e6e3dfe4f7527 161-184
+examples/useai/src/js/pages/Delta/Delta.js
+  s_63dd4608e01b2c::t_9d6bc5b3bd0680 155
+package-lock.json
+  s_63dd4608e01b2c::t_f0e0d7db0e5454 13520
+packages/catalyst-core/package.json
+  s_63dd4608e01b2c::t_3d4885a3439e29 79
+packages/catalyst-core/src/cli/buildErrors.js
+  s_63dd4608e01b2c::t_4b25b4044e68e1 53-54,92-101,120,127-133,135-136,164-165
+packages/catalyst-core/src/vite/hoist-imports-plugin.js
+  s_63dd4608e01b2c::t_6491a61422f9ff 2,22-27,32-33,38-40,58-59,61-63
+packages/catalyst-core/src/vite/inject-cache-key-plugin.js
+  s_63dd4608e01b2c::t_8f22d71bda9095 170-182,185-235,238,240-241,243-248,250-254,256-258,260-261
+packages/catalyst-core/src/vite/manifest-categorization-plugin.js
+  s_63dd4608e01b2c::t_57308052c712e7 334-346,349-388,391-392,394-395
+packages/catalyst-core/src/vite/node-loader.mjs
+  s_63dd4608e01b2c::t_eb786a9403dec4 5,8-13,304-305,309-315,321-328,331-355,357-363,366,368,370-371,378,380,441,449-450,457,469
+packages/catalyst-core/src/vite/vite.config.client.js
+  s_63dd4608e01b2c::t_0511ab4e36f42b 58-63
+packages/catalyst-core/src/vite/vite.config.js
+  s_63dd4608e01b2c::t_0362e42546e44f 9-12,23-41,43-52,54-55,82-94,106-116,118-121,123,133,496-499,553-559
+packages/catalyst-core/test/vite/hoistImportsPlugin.test.ts
+  s_63dd4608e01b2c::t_393a26fdd35d54 73-87,101-116
+packages/catalyst-core/test/vite/manifestCategorization.test.ts
+  s_63dd4608e01b2c::t_d5b684ea0d91b0 33,101-107
+packages/catalyst-core/test/vite/nodeLoader.test.ts
+  s_63dd4608e01b2c::t_8083eac764312a 1,6,9-11,14,34-35,37-40,43-70,73-79,82-142,145-169
+packages/catalyst-core/test/vite/nodeLoaderResolve.test.ts
+  s_63dd4608e01b2c::t_3c7529ae472a56 197,224
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bce186cd5583b0efbd9597863c9889f7d55eff2f",
+  "prompts": {},
+  "sessions": {
+    "s_63dd4608e01b2c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a120aeaa-95ee-4752-92cc-ff8287000dbf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}

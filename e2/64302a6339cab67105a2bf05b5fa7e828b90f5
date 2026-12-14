@@ -1,0 +1,108 @@
+"docs/content/09-Core Concepts/07-Rendering-Modes.md"
+  h_0113b381db1609 1-146
+docs/content/12-Migration/02-Version-Upgrades.md
+  h_0113b381db1609 11-30
+docs/package-lock.json
+  h_0113b381db1609 14-15,2576-2596,2606-2611,7521-7523,7530-7532,7535,7538,8182-8184
+docs/package.json
+  h_0113b381db1609 30-31
+examples/catalyst-core-test/client/index.js
+  h_0113b381db1609 4,15-19
+examples/catalyst-core-test/config/config.json
+  h_0113b381db1609 9
+examples/catalyst-core-test/package.json
+  h_0113b381db1609 21-22
+examples/catalyst-core-test/src/js/pages/PPRPage/PPRPage.js
+  h_0113b381db1609 1-27
+examples/catalyst-core-test/src/js/routes/index.js
+  h_0113b381db1609 18-25,43-46
+examples/catalyst-core-test/tests/main.spec.js
+  h_0113b381db1609 50-74
+examples/error-catalog/package.json
+  h_0113b381db1609 30-31
+examples/test-video-hook-poc/package.json
+  h_0113b381db1609 34-35
+examples/useai/package.json
+  h_0113b381db1609 38-39
+examples/webmcp-poc/package.json
+  h_0113b381db1609 34-35
+examples/webmcpcooldemo/package.json
+  h_0113b381db1609 29-30
+package-lock.json
+  h_0113b381db1609 11519-11521,11528-11531,11534,11537,12168-12171,13958-13959,13973-13974
+package.json
+  h_0113b381db1609 39-41
+packages/catalyst-core/changelog.md
+  h_0113b381db1609 8-13
+packages/catalyst-core/package.json
+  h_0113b381db1609 98-99,134-135,148-149
+packages/catalyst-core/src/index.tsx
+  h_0113b381db1609 11-12
+packages/catalyst-core/src/router/ClientRouter.ts
+  h_0113b381db1609 4,13
+packages/catalyst-core/src/server/renderer/document/Body.tsx
+  h_0113b381db1609 16-17,30,52-57,62-64
+packages/catalyst-core/src/server/renderer/handler.tsx
+  h_0113b381db1609 10-13,36-57,67-72,218-221,231-243,280-351,383-395,397-404,409-419,423-425,436-437,455-539,543-544,547-548,553,556,586,646-1222,1224-1225,1247-1255,1327-1329,1340-1390,1422,1439,1460,1483-1484
+packages/catalyst-core/src/server/renderer/ppr.ts
+  h_0113b381db1609 1-373
+packages/catalyst-core/src/web-router/components/DataFetcher.test.jsx
+  h_0113b381db1609 1-135
+packages/catalyst-core/src/web-router/components/DataFetcher.tsx
+  h_0113b381db1609 1-138
+packages/catalyst-core/src/web-router/components/PPR.test.jsx
+  h_0113b381db1609 1-162
+packages/catalyst-core/src/web-router/components/PPR.tsx
+  h_0113b381db1609 1-118
+packages/catalyst-core/src/web-router/components/Split.tsx
+  h_0113b381db1609 39-42,98-102,110-112
+packages/catalyst-core/src/web-router/components/SsrRequestContext.tsx
+  h_0113b381db1609 10-11
+packages/catalyst-core/test/server/fixtures/template/src/js/routes/index.jsx
+  h_0113b381db1609 2-5,76-169,172-177
+packages/catalyst-core/test/server/handler.ppr.test.ts
+  h_0113b381db1609 1-804
+packages/catalyst-core/test/server/handler.runInParallel.test.ts
+  h_0113b381db1609 62-65
+packages/catalyst-core/test/server/ppr.test.ts
+  h_0113b381db1609 1-329
+packages/catalyst-core/test/server/pprReactContract.test.ts
+  h_0113b381db1609 1-72
+packages/catalyst-core/test/types/split.test.ts
+  h_0113b381db1609 1-14
+packages/create-catalyst-app/templates/none-js/client/index.js
+  h_0113b381db1609 4,15-19
+packages/create-catalyst-app/templates/none-js/package.json
+  h_0113b381db1609 31-32
+packages/create-catalyst-app/templates/none-ts/client/index.js
+  h_0113b381db1609 4,15-19
+packages/create-catalyst-app/templates/none-ts/package.json
+  h_0113b381db1609 32-33
+packages/create-catalyst-app/templates/redux-js/client/index.js
+  h_0113b381db1609 5,18-24
+packages/create-catalyst-app/templates/redux-js/package.json
+  h_0113b381db1609 34-35
+packages/create-catalyst-app/templates/redux-ts/client/index.js
+  h_0113b381db1609 5,18-24
+packages/create-catalyst-app/templates/redux-ts/package.json
+  h_0113b381db1609 35-36
+packages/create-catalyst-app/templates/rtk-js/client/index.js
+  h_0113b381db1609 5,18-24
+packages/create-catalyst-app/templates/rtk-js/package.json
+  h_0113b381db1609 34-35
+packages/create-catalyst-app/templates/rtk-ts/client/index.js
+  h_0113b381db1609 5,18-24
+packages/create-catalyst-app/templates/rtk-ts/package.json
+  h_0113b381db1609 35-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e264302a6339cab67105a2bf05b5fa7e828b90f5",
+  "prompts": {},
+  "humans": {
+    "h_0113b381db1609": {
+      "author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}

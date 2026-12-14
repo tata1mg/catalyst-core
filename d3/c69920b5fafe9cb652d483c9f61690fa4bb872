@@ -1,0 +1,27 @@
+packages/catalyst-core/test/server/handler.test.ts
+  50537c318fe0c7bb 152-175
+docs/content/15-MCP.md
+  50537c318fe0c7bb 30-31
+packages/catalyst-core/test/hooks/bridgeAutoAttach.test.ts
+  50537c318fe0c7bb 43-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.1.7",
+  "base_commit_sha": "d3c69920b5fafe9cb652d483c9f61690fa4bb872",
+  "prompts": {
+    "50537c318fe0c7bb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e44a3342-29d6-4e57-a1eb-aa96258b42d2",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "mayan.sharma@1mg.com",
+      "messages": [],
+      "total_additions": 60,
+      "total_deletions": 4,
+      "accepted_lines": 56,
+      "overriden_lines": 0
+    }
+  }
+}
