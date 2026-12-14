@@ -65,7 +65,7 @@ function writeApp(dir: string, edits: Edits = {}) {
         `import { util } from "../app.js"\nexport const s = util("shared")\nexport const t = 2\n`
     )
     write(dir, "src/lib/inline.js", `export const inl = "i"\n`)
-    // a second hub (like mweb's AnimationLoader next to app): every page imports it, and it lazily imports a
+    // a second hub next to app: every page imports it, and it lazily imports a
     // widget with CSS, so its CSS lists live in the table's per-hub section
     write(
         dir,

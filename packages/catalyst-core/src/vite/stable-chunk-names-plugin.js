@@ -6,36 +6,23 @@ import MagicString from "magic-string"
 /**
  * Stable chunk names: a chunk's file name changes only when its own code changes.
  *
- * Why: Rollup puts a hash of each chunk's final bytes in its file name, and those bytes include the file names
- * of the chunks it imports. A shared chunk that many chunks import (a "hub", in practice `app`) also holds an
- * `import("./X-<hash>.js")` for every lazily loaded route and widget. So changing any lazy chunk renames the
- * hub, and renaming the hub renames every chunk that imports it. On 1mg's mweb, a release that changes one page
- * renames ~1,200 of ~1,350 JS files, and returning visitors download ~330 KB (brotli) of JS they already had.
+ * Rollup hashes each chunk's final bytes, which include the file names of the chunks it imports. A chunk
+ * that many chunks import (a "hub", usually `app`) also holds an `import("./X-<hash>.js")` for every lazy
+ * route, so changing any lazy chunk renames the hub and, through it, every chunk that imports the hub.
  *
- * What: inside hub chunks only (found with Rollup's own parser):
+ * Inside hub chunks only, this plugin rewrites
  *     import("./X-<hash>.js")                          ->  __ccI("src/pages/X/index")
  *     preload(fn, __VITE_PRELOAD__[, import.meta.url]) ->  __ccP("src/pages/X/index", preload, fn, 0|1)
- * The ids are module paths relative to the app root, so they are the same across builds and machines. The
- * id -> file name / CSS table is carried by the entry chunk (`main`), which nothing imports and which already
- * changes on every release. A hub's bytes, and so its file name, now change only when the hub's own code changes.
- * Other chunks are not touched. A change inside a hub still renames the chunks that import it statically;
- * avoiding that would need import maps (Safari 16.4+).
+ * where the ids are module paths relative to the app root. The id -> file name / CSS table lives in the
+ * entry chunk (`main`), which changes on every release anyway, and is published on `globalThis.__ccCM`
+ * as a promise so a hub that runs first waits for it. The same files and CSS load as before, through
+ * Vite's own preload helper.
  *
- * Runtime behaviour is unchanged:
- * - The same file is imported, resolved against the hub's own URL as the relative specifier was.
- * - The same CSS is loaded through Vite's own preload helper (same nonce, crossorigin and error event).
- * - The table is published on `globalThis.__ccCM` as a promise, so a hub that runs before `main` waits for it.
+ * `main`'s hash covers every target: the table is written in renderChunk with Rollup's hash placeholders,
+ * and the CSS lists (filled in generateBundle, like `__vite__mapDeps`) are covered by the targets' hashes.
  *
- * Cache safety:
- * - `main`'s hash covers every target's file name: the table is written in renderChunk with Rollup's hash
- *   placeholders.
- * - The CSS lists are filled in generateBundle (after hashing), like Vite's own `__vite__mapDeps`. They are
- *   covered transitively: a chunk's hash includes its CSS file names, and a target's hash its imports' hashes.
- *
- * Fallback: every import() in a hub that names another chunk must be the single import inside a Vite preload
- * call. Otherwise that hub is left exactly as Vite emits it, and the build warns with the reason. Left as they
- * are, because they name no chunk of the build: imports with a computed or non-relative specifier, and preload
- * calls around no import at all (Rollup inlines a dynamic import of a module that is in the hub itself).
+ * A hub with any import() this can't map (not the single import inside a Vite preload call) is left as
+ * Vite emitted it, with a build warning (an error with STABLE_CHUNK_NAMES_STRICT).
  */
 
 const NAME = "stable-chunk-names"
@@ -186,9 +173,9 @@ export function stableChunkNamesPlugin({
     // workspace, macOS /tmp) would otherwise put "../../private/..." into every id, and the ids would change
     // with the checkout path.
     const appRoot = realPath(root || process.env.src_path || process.cwd())
-    // per output: placeholder file name -> { imports, importedCss } recorded at renderChunk time
     // A hub left as Vite emitted it: a warning, or a build error in strict mode.
     const report = (ctx, message) => (strict ? ctx.error(message) : ctx.warn(message))
+    // per output: placeholder file name -> { imports, importedCss } recorded at renderChunk time
     let records = new Map()
     let plan = null // { hubs: Set<fileName>, table: Map<sid, targetFileName>, rewritten: Set<fileName> }
 
