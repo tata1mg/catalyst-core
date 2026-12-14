@@ -54,29 +54,42 @@ The provider registers three built-in tools for you: `navigate`, `get_current_ro
 }
 ```
 
-**2. Imperative, in a component.** `useTool` registers an action tool for the component's lifetime and removes it on unmount or when the user leaves the route.
+**2. Imperative, in a component.** `useTool(spec, deps?)` registers an action tool for the component's lifetime and returns `{ status, receipt, error }` (where `status` is `"idle" | "registered" | "error"` and `receipt` is a registration handle, not an execution result). `execute(args, { signal })` receives an `AbortSignal` that aborts if the component unmounts or the user navigates away.
 
 ```jsx
 useTool({
     name: "add_to_cart",
     description: "Add the current product to the cart.",
     inputSchema: { type: "object", properties: { quantity: { type: "number", minimum: 1 } } },
-    execute: async ({ quantity = 1 }) => {
+    execute: async ({ quantity = 1 }, { signal }) => {
+        if (signal.aborted) return
         dispatch(addItem({ id, quantity }))
         return { added: true }
     },
 })
 ```
 
-**3. Stateful, with `deps`.** Pass a deps array when the description or schema depends on state (for example an `enum` of cart item ids). Catalyst refreshes the registration in place, so a call already in flight still completes.
+**3. Stateful, with `deps`.** Pass a deps array when the description, `inputSchema`, `annotations`, or `execute` depends on state (for example an `enum` of cart item ids). Catalyst updates the registration in place without aborting a call already in flight.
 
 ```jsx
 useTool({ name: "remove_from_cart", /* schema built from cartItemIds */ execute }, [cartItemIds.join()])
 ```
 
+## Observation, Testing & Forcing the Shim
+
+- **Dev panel helpers:** `inspect()`, `invokeTool(name, args)`, and `isNative()` are exported from `catalyst-core/webmcp`. Note that `WebMcpProvider` passes `() => ({})` as `getRouteData` to the built-in `get_page_info` tool, so `setMetaData` runs without live fetched route data there.
+- **Document events:** Subscribe on `document` to `webmcp:register` (`{ id, name, routePath, replaced }`), `webmcp:unregister` (`{ id, name }`), `webmcp:execute:start` (`{ callId, name, args }`), and `webmcp:execute:end` (`{ callId, name, ok, result?, error? }`).
+- **Force shim in any browser:** Append `?webmcp=shim` to the URL or set `localStorage.setItem("webmcp", "shim")` before `installShim()`.
+
 ## Errors
 
-Throw `WebMcpError` with a code from `WEBMCP_ERROR_CODES` (for example `WEBMCP_ERROR_CODES.INVALID_ARGS`, whose value is `"WEBMCP_INVALID_ARGS"`, or `TOOL_NOT_FOUND`) so the agent gets something to act on. Arguments listed in the schema's `required` array are checked before `execute` runs.
+Throw `WebMcpError` with a code from `WEBMCP_ERROR_CODES` so the agent gets a structured `.code`:
+
+- `WEBMCP_ERROR_CODES.TOOL_NOT_FOUND` (`"WEBMCP_TOOL_NOT_FOUND"`) — note the underlying shim/fallback `executeTool` throws `err.code = "TOOL_NOT_FOUND"` directly.
+- `WEBMCP_ERROR_CODES.INVALID_ARGS` (`"WEBMCP_INVALID_ARGS"`) — `inputSchema.required` arguments are checked automatically before `execute` runs.
+- `WEBMCP_ERROR_CODES.EXECUTE_FAILED` (`"WEBMCP_EXECUTE_FAILED"`) — wraps uncaught errors thrown/rejected by `execute()`.
+- `WEBMCP_ERROR_CODES.ABORTED` (`"WEBMCP_ABORTED"`) — tool invoked after its component unmounted or route left.
+- `WEBMCP_ERROR_CODES.DUPLICATE_TOOL` (`"WEBMCP_DUPLICATE_TOOL"`) — two mounted owners registered the same tool name.
 
 ## Design lessons
 

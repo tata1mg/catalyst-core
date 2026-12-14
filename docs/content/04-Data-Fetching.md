@@ -122,16 +122,18 @@ const ProductPage = () => {
 
 ### `useRouterData`
 
-Returns data for all routes in the current tree:
+Returns data for all routes in the current tree (parent routes with nested `children` are keyed with an `"index"` prefix, and keys are HTML-escaped on SSR serialization):
 
 ```javascript
 import { useRouterData } from "catalyst-core";
 
 const Layout = () => {
   const routerData = useRouterData();
-  // { "/dashboard": { data, error, ... }, "/dashboard/settings": { data, error, ... } }
+  // { "index/dashboard": { data, error, ... }, "/dashboard/settings": { data, error, ... } }
 };
 ```
+
+> **Error status codes & caching:** If `serverFetcher` rejects with an error carrying `status_code` (for example `err.status_code = 503`), Catalyst renders the SSR error markup with that HTTP status code (defaulting to `404`). Set `disableCaching: true` on a route or inside `RouterDataProvider` `config` to force `clientFetcher` re-execution when revisiting a route.
 
 ---
 

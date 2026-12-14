@@ -90,22 +90,33 @@ export function addMiddlewares(app) {
 }
 ```
 
-## Middleware Order
+## Middleware Order and CSP Nonces
 
-Middlewares execute in the order they are added. Place authentication and logging middlewares before route handlers:
+Middlewares execute in the order they are added. Because `catalyst start` and `catalyst serve` run with the process working directory set inside `node_modules/catalyst-core`, resolve app-relative folders with `path.join(__dirname, "../...")` rather than `"./public"`:
 
 ```javascript title="server/server.js"
+import express from "express";
+import path from "path";
+import morgan from "morgan";
+
 export function addMiddlewares(app) {
   // 1. Logging (runs first)
   app.use(morgan("combined"));
 
-  // 2. Static files
-  app.use("/assets", express.static("./public"));
+  // 2. Static files (resolve from project root, not process.cwd())
+  app.use("/assets", express.static(path.join(__dirname, "../public")));
 
-  // 3. Authentication
-  app.use(authMiddleware);
-
-  // 4. Custom headers
-  app.use(headerMiddleware);
+  // 3. CSP header reading Catalyst's per-request nonce when CSP_NONCE_ENABLE is true
+  app.use((req, res, next) => {
+    if (res.locals.cspNonce) {
+      res.setHeader(
+        "Content-Security-Policy",
+        `script-src 'self' 'nonce-${res.locals.cspNonce}'`
+      );
+    }
+    next();
+  });
 }
 ```
+
+When `CSP_NONCE_ENABLE` is `true`, Catalyst populates `res.locals.cspNonce` before `addMiddlewares(app)` runs so your header middleware can read it (see [Security](/content/Best%20Practices/security)).

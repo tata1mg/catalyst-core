@@ -33,15 +33,14 @@ npx create-catalyst-app@latest my-app
 You'll be prompted with a few questions:
 
 ```bash
-? What is your project named? my-app
 ? What is your project description? My first Catalyst app
-? Would you like to use TypeScript? Yes
+? Would you like to use TypeScript? JavaScript / TypeScript
 ? Would you like to use Tailwind CSS? No
-? Would you like to set up an MCP server? No
 ? Choose state management: None
+? Would you like to set up an MCP server? Yes
 ```
 
-**Pro tip:** Hit Enter to accept the defaults for a minimal setup.
+**Pro tip:** Hit Enter to accept the defaults (passing `my-app` on the command line skips the project-name prompt).
 
 ---
 
@@ -295,6 +294,7 @@ Your Catalyst app has this structure:
 my-app/
 ├── config/
 │   └── config.json        # App configuration
+├── public/                # Static icons, offline/splash pages
 ├── src/
 │   ├── js/
 │   │   ├── containers/    # Page components (one folder per page)
@@ -302,9 +302,13 @@ my-app/
 │   └── static/            # CSS, images, fonts
 ├── server/
 │   ├── document.js        # HTML template
-│   └── server.js          # Express server
+│   ├── index.js           # Server lifecycle hooks (preServerInit, etc.)
+│   └── server.js          # Express middlewares (addMiddlewares)
 ├── client/
-│   └── index.js           # Client entry point
+│   ├── index.js           # Client entry point
+│   └── styles.js          # Global styles entry
+├── api.js                 # Shared API helpers (@api alias)
+├── buildConfig.js         # Optional Vite customization
 └── package.json
 ```
 
@@ -326,6 +330,7 @@ npm run serve              # Serve the production build
 npm run android            # Build and run the Android app
 npm run ios                # Build and run the iOS app (macOS only)
 npm run android:release    # Build the signed Android release
+npm run ios:release        # Build the signed iOS release (macOS only)
 ```
 
 See all commands in [CLI Reference](/content/cli-reference).
@@ -347,12 +352,19 @@ See all commands in [CLI Reference](/content/cli-reference).
 Get better autocomplete and catch errors early by answering yes to "Would you like to use TypeScript?" when `create-catalyst-app` asks.
 
 ### 2. Leverage Server Fetchers
-Fetch data on the server for better performance and SEO:
+Attach `serverFetcher` as a static property on your page component to fetch data on the server for SSR and SEO:
 ```javascript
-export const serverFetcher = async () => {
+function Home() {
+  const { data } = useCurrentRouteData();
+  return <main>{data?.title}</main>;
+}
+
+Home.serverFetcher = async () => {
   const data = await fetchData();
   return { data };
 };
+
+export default Home;
 ```
 
 ### 3. Keep Components Small

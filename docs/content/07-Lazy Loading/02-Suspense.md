@@ -13,7 +13,7 @@ they upgrade.
 ## Installation
 
 ```bash
-npm install catalyst-core@1.3.3 react@19.0.0 react-dom@19.0.0 react-router@^7.18.2
+npm install catalyst-core@1.3.4 react@19.0.0 react-dom@19.0.0 react-router@^7.18.2
 ```
 
 ## Overview
@@ -162,9 +162,9 @@ const App = () => <LazyComponent />
 
 ## Advanced Patterns
 
-### SSR for Search Engine Bots
+### SSR for Bots and First-Request Head Metadata
 
-Components with `ssr: false` are rendered on the server anyway when the request comes from a known search-engine bot, so crawlers see the full content while regular visitors get the client-only behavior. You do not need any user-agent logic in your code.
+Components with `ssr: false` are still rendered on the server when `isBot` detects search engines, AI crawlers, or synthetic monitors, so bots see full HTML without custom user-agent code. On `catalyst-core@1.3.4+`, `split()` routes also render in the first SSR shell so `setMetaData` tags stay in `<head>` on the initial request.
 
 ### Progressive Enhancement
 

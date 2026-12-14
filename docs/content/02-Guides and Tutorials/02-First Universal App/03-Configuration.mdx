@@ -155,7 +155,7 @@ Configure a custom splashscreen displayed during app startup.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `duration` | number | none | Display time in milliseconds. When omitted, iOS dismisses the splash once the page loads. Ignored when an HTML splash is used |
+| `duration` | number | Android: `1000` / iOS: none | Display time in milliseconds. When omitted, Android uses `1000` ms and iOS dismisses once the page loads. Ignored when an HTML splash is used |
 | `minDuration` | number | `0` | Minimum time in milliseconds the HTML splash stays on screen |
 | `backgroundColor` | string | `"#ffffff"` | Background color (hex) |
 | `imageWidth` | number | `120` | Image width in dp/px |
@@ -164,8 +164,8 @@ Configure a custom splashscreen displayed during app startup.
 
 ### Custom Images
 
-**Android:** Place image at `public/android/splashscreen.{png|jpg|webp}`
-- Supported: PNG, JPG, WebP
+**Android:** Place image at `public/android/splashscreen.{png|jpg|jpeg|webp|gif|bmp}`
+- Supported: PNG, JPG, JPEG, WebP, GIF, BMP
 - Fallback: App launcher icon
 
 **iOS:** Place image at `public/ios/splashscreen.{png|jpg|jpeg}`
@@ -366,7 +366,7 @@ Control network access and navigation through URL whitelisting.
       "enabled": true,
       "allowedUrls": [
         "https://api.example.com/*",
-        "*.example.com",
+        "*.example.com*",
         "https://cdn.example.com/assets/*"
       ]
     }
@@ -387,29 +387,31 @@ Control network access and navigation through URL whitelisting.
 
 ### URL Patterns
 
-#### Exact Match
+Before matching, query parameters (`?…`) and hash fragments (`#…`) are stripped and the URL is lowercased. Patterns support prefix, suffix, and substring matching only (middle `*` wildcards such as `https://*.example.com/api/*` are treated as literal substrings):
 
-```json
-{
-  "allowedUrls": [
-    "https://api.example.com/users",
-    "https://cdn.example.com/logo.png"
-  ]
-}
-```
-
-#### Wildcard Match
+#### Prefix Match (`text*`)
 
 ```json
 {
   "allowedUrls": [
     "https://api.example.com/*",
-    "https://*.example.com/api/*"
+    "https://cdn.example.com/assets/*"
   ]
 }
 ```
 
-#### Subdomain Match
+#### Substring Match (`*text*` or no `*`)
+
+```json
+{
+  "allowedUrls": [
+    "*.example.com*",
+    "api.example.com/users"
+  ]
+}
+```
+
+#### Suffix Match (`*text`)
 
 ```json
 {
@@ -419,6 +421,15 @@ Control network access and navigation through URL whitelisting.
   ]
 }
 ```
+
+> Suffix rules match the full URL without query/hash (for example `*.cloudfront.net` only matches URLs ending at `.cloudfront.net` with no path); use `*.cloudfront.net*` to allow paths under that host.
+
+---
+
+## Geolocation & App Info
+
+- **`WEBVIEW_CONFIG.location`:** Set `{ "enabled": true, "usageDescription": "..." }` to enable Android WebView geolocation prompts and add `NSLocationWhenInUseUsageDescription` on iOS (`false` by default).
+- **`WEBVIEW_CONFIG.appInfo`:** Optional string sent in the `X-App-Info` HTTP header on native WebView requests (omitted when empty).
 
 ### Examples
 
@@ -445,7 +456,7 @@ Control network access and navigation through URL whitelisting.
     "enabled": true,
     "allowedUrls": [
       "https://cdn.jsdelivr.net/*",
-      "*.cloudfront.net"
+      "*.cloudfront.net*"
     ]
   }
 }
@@ -460,7 +471,7 @@ Control network access and navigation through URL whitelisting.
     "allowedUrls": [
       "https://maps.googleapis.com/*",
       "https://api.stripe.com/*",
-      "*.analytics.google.com"
+      "*.analytics.google.com*"
     ]
   }
 }

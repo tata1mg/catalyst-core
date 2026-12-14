@@ -50,10 +50,10 @@ window.addEventListener("load", () => {
 
 | Argument | Type | Description |
 | --- | --- | --- |
-| `options.ssr` | boolean | Render on the server. Defaults to `true`. Always rendered on the server for known search-engine bots. |
+| `options.ssr` | boolean | Render on the server. Defaults to `true`. Always rendered on the server for detected search-engine, AI crawler, and synthetic-monitoring bots (`isBot`). |
 | `options.fallback` | ReactNode | Content rendered while the split module loads. |
 | `rootOptions` (3rd argument) | object | `IntersectionObserver` options for visibility-based loading of client-only (`ssr: false`) components. |
-| `cacheKey` (4th argument) | string | Optional key used for SSR asset tracking. |
+| `cacheKey` (4th argument) | string | Optional key used for SSR asset tracking (auto-injected at build time by Catalyst's Vite cache-key plugin when omitted). |
 
 `onVisible` is not an option. It is a prop you pass to the rendered split component, and it is called when the component becomes visible:
 
@@ -61,8 +61,7 @@ window.addEventListener("load", () => {
 <Chart onVisible={() => console.log("chart in view")} />
 ```
 
-Route components keep their `serverFetcher`, `clientFetcher`, and `setMetaData` statics when wrapped
-with `split()`.
+Route components keep their `serverFetcher`, `clientFetcher`, and `setMetaData` statics when wrapped with `split()`. From `catalyst-core@1.3.4`, `split()` resolves routes synchronously once loaded so even the very first SSR request for a route renders inside the shell and places `setMetaData` tags in `<head>` instead of streaming them in `<body>`.
 
 ## Legacy Catalyst 0.2.x
 

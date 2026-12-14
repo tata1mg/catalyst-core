@@ -21,7 +21,7 @@ Universal apps have more than one cache layer. Catalyst route data, bundled web 
 
 Catalyst universal apps use custom native caches for selected assets. These are separate from built-in WebView storage such as cookies and local storage.
 
-They are configured through `WEBVIEW_CONFIG.*.cachePattern` and are designed for high-value static assets like:
+They are configured through `WEBVIEW_CONFIG.android.cachePattern` (a comma-separated string) and `WEBVIEW_CONFIG.ios.cachePattern` (an array of pattern strings) for high-value static assets like:
 
 - JavaScript bundles
 - CSS
@@ -47,7 +47,7 @@ That means:
 
 ## Operational Notes
 
-- `clearWebData` does not automatically clear the custom native asset caches.
+- `clearWebData` clears WebView data along with both the native asset cache (`WebCacheManager` / `CacheManager`) and offline route snapshots (`OfflineCacheService`).
 - Cache patterns should match the asset filenames you actually ship.
 - If you enable access control, ensure required asset and localhost URLs are still reachable.
 - Test cache behavior in release flows, not only in debug mode.

@@ -27,7 +27,7 @@ Accepting installs the MCP server's dependencies and prints the entry to add to 
 
 For an existing project, run `npx create-catalyst-app@latest catalyst-mcp` from the project root to set up the server there.
 
-The tools default `project_path` to the server's working directory. Some MCP clients, Claude Desktop for example, start servers from their own directory and not your project, so pass `project_path` explicitly in the tool call or set the client's working directory (`cwd`) to the project if it supports that.
+When resolving the project root automatically, the server walks up from its installed directory (`node_modules/catalyst-core/mcp_v2/`) first — skipping `node_modules` segments to find your app's `package.json` — before falling back to `process.cwd()`. Clients that start MCP servers from outside your project (or monorepos) can still pass `project_path` explicitly.
 
 ## What The Generated Server Does
 
@@ -39,14 +39,19 @@ The `mcp_v2/mcp.js` entrypoint exposes Catalyst project context to MCP-compatibl
 - build and universal app setup
 - version-scoped guidance for current Catalyst `1.x` projects
 
-The MCP server reads the installed `catalyst-core` version before returning router, build, hydration,
-or conversion instructions. This keeps webpack-era `0.2.x` guidance separate from the Vite and
-integrated-router contracts in `0.3.x`. If the installed version cannot be determined, confirm the
-target version before applying generated migration steps.
+The MCP server reads the installed `catalyst-core` version before returning router, build, hydration, or conversion instructions. This keeps webpack-era `0.2.x` guidance separate from the Vite and integrated-router contracts in `1.x`. If the installed version cannot be determined, confirm the target version before applying generated migration steps.
+
+### Available MCP Tools
+
+The server exposes 15 tools:
+
+- **Inspection & debugging:** `explain_error`, `debug_issue`, `check_config`, `get_build_flow`, `get_architecture_diagram`
+- **Knowledge & conversion:** `query_knowledge`, `sync_knowledge_base`, `get_conversion_tasks`, `get_conversion_status`
+- **Task planning & GitHub:** `create_task_plan`, `update_task_step`, `get_active_task`, `close_task_plan`, `create_github_issue`, `create_github_pr`
 
 ### On-device AI (`catalyst-ai`)
 
-The knowledge base covers on-device AI, so an MCP client can walk you through enabling Gemma 4 E2B (LiteRT-LM) or Apple Foundation Models: installing `catalyst-ai`, setting `WEBVIEW_CONFIG.ai.enabled`, picking an engine with `useAI({ provider: "litert" | "foundation-models" })`, and the iOS requirements. The `check_config` tool also flags `ai.enabled` without `catalyst-ai` installed, an unknown `AI_CONFIG.browser.engine`, and an on-device provider configured while `ai.enabled` is off.
+The knowledge base covers on-device AI, so an MCP client can walk you through enabling Gemma 4 E2B (LiteRT-LM on Android and iOS) or Apple Foundation Models (iOS 26+): installing `catalyst-ai`, setting `WEBVIEW_CONFIG.ai.enabled`, picking an engine/provider with `useAI({ provider: "litert" | "foundation-models" })`, and platform requirements. The `check_config` tool also flags `ai.enabled` without `catalyst-ai` installed, an unknown `AI_CONFIG.browser.engine`, `"foundation-models"` configured for Android instead of `"litert"`/`"native"`, and an on-device provider configured while `ai.enabled` is off.
 
 ## Connecting To MCP Clients
 
@@ -66,16 +71,6 @@ To connect your Catalyst MCP server to Claude Desktop, add the following configu
   }
 }
 ```
-
-## Monorepo Note
-
-In monorepo setups, run MCP setup from the Catalyst app package itself rather than from the monorepo root. Catalyst resolves the nearest package that actually depends on `catalyst-core`, and that package becomes the MCP project root.
-
-## Recommended Practice
-
-- keep the configured path absolute
-- configure the MCP server per project, not as a generic shared script
-- if you use a monorepo, verify the client points to the Catalyst sub-package, not the repository root
 
 ### Cursor
 
@@ -106,6 +101,16 @@ For Deputy Dev integration, create or update `.deputydev/mcp_settings.json` in y
   }
 }
 ```
+
+## Monorepo Note
+
+In monorepo setups, run MCP setup from the Catalyst app package itself rather than from the monorepo root. Catalyst resolves the nearest package that actually depends on `catalyst-core`, and that package becomes the MCP project root.
+
+## Recommended Practice
+
+- keep the configured path absolute
+- configure the MCP server per project, not as a generic shared script
+- if you use a monorepo, verify the client points to the Catalyst sub-package, not the repository root
 
 ## Looking for WebMCP?
 

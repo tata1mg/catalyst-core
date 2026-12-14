@@ -14,10 +14,10 @@ Catalyst applications can be instrumented with OpenTelemetry from the server sta
 
 ## Installation
 
-Install the required OpenTelemetry packages for automatic instrumentation:
+Install the required OpenTelemetry packages for automatic instrumentation and OTLP export (both gRPC and HTTP exporters are imported by `catalyst-core/otel`):
 
 ```bash
-npm install @opentelemetry/auto-instrumentations-node @opentelemetry/sdk-node
+npm install @opentelemetry/auto-instrumentations-node @opentelemetry/sdk-node @opentelemetry/exporter-trace-otlp-grpc @opentelemetry/exporter-metrics-otlp-grpc @opentelemetry/exporter-trace-otlp-http @opentelemetry/exporter-metrics-otlp-http
 ```
 
 ## Quick Setup
@@ -30,10 +30,10 @@ import Otel from "catalyst-core/otel";
 
 Tracing is opt-in. Set `"OTEL_ENABLE": true` in `config/config.json`; without it `Otel.init()` does nothing.
 
-Initialize OpenTelemetry in your `preServerInit()` function in `server/index.js`:
+Initialize OpenTelemetry in your named `preServerInit()` export in `server/index.js`:
 
 ```javascript
-const preServerInit = () => {
+export const preServerInit = () => {
     Otel.init();
 };
 ```
@@ -58,7 +58,7 @@ Initializing telemetry later in the request lifecycle risks missing early startu
 You can customize the OpenTelemetry setup by passing a configuration object to `Otel.init()`:
 
 ```javascript
-const preServerInit = () => {
+export const preServerInit = () => {
     Otel.init({
         serviceName: "my-service",
         serviceVersion: "1.0.0",
@@ -135,14 +135,14 @@ For more control over the OpenTelemetry configuration, you can set it up manuall
 
 ```javascript
 import { NodeSDK } from '@opentelemetry/sdk-node';
-import { Resource } from '@opentelemetry/resources';
+import { resourceFromAttributes } from '@opentelemetry/resources';
 import { ATTR_SERVICE_NAME } from '@opentelemetry/semantic-conventions';
 import { SimpleSpanProcessor } from '@opentelemetry/sdk-trace-node';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 
-const preServerInit = () => {
+export const preServerInit = () => {
     const sdk = new NodeSDK({
-        resource: new Resource({
+        resource: resourceFromAttributes({
             [ATTR_SERVICE_NAME]: 'catalyst-app',
         }),
         spanProcessor: new SimpleSpanProcessor(new OTLPTraceExporter()),
@@ -257,12 +257,12 @@ For quick debugging without external dependencies, use the console exporter:
 ```javascript
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { ConsoleSpanExporter } from '@opentelemetry/sdk-trace-node';
-import { Resource } from '@opentelemetry/resources';
+import { resourceFromAttributes } from '@opentelemetry/resources';
 import { ATTR_SERVICE_NAME } from '@opentelemetry/semantic-conventions';
 
-const preServerInit = () => {
+export const preServerInit = () => {
     const sdk = new NodeSDK({
-        resource: new Resource({
+        resource: resourceFromAttributes({
             [ATTR_SERVICE_NAME]: 'catalyst-app-debug',
         }),
         traceExporter: new ConsoleSpanExporter(),

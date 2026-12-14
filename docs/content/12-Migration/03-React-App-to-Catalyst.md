@@ -29,16 +29,40 @@ That means migration is not only about moving code. You also need to define the 
 
 ## Step 1: Install Catalyst In The Existing Project
 
-Add `catalyst-core` to your project dependencies and make sure the project structure includes the Catalyst directories used by the framework:
+Add `catalyst-core` to your project dependencies, make sure your project includes the directories and entry files required by Catalyst (`config/`, `src/`, `client/index.js`, `server/document.js`, `server/server.js`, `src/js/routes/utils`, `api.js`), and add the 6 required `_moduleAliases` (`@api`, `@containers`, `@server`, `@config`, `@css`, `@routes`) to `package.json`:
 
 ```text
 config/
+  config.json
 src/
+  js/
+    containers/
+    routes/
 client/
+  index.js
 server/
+  document.js
+  index.js
+  server.js
+api.js
 ```
 
-If you are migrating gradually, keep your existing React components and move them into the Catalyst project structure in phases.
+In `package.json`, declare `_moduleAliases` (without any `@catalyst*` alias, which is reserved):
+
+```json title="package.json"
+{
+  "_moduleAliases": {
+    "@api": "api.js",
+    "@containers": "src/js/containers",
+    "@server": "server",
+    "@config": "config",
+    "@css": "src/static/css",
+    "@routes": "src/js/routes/"
+  }
+}
+```
+
+If you are migrating gradually, keep your existing React components and move them into the Catalyst project structure in phases (see [File Conventions](/content/11-API%20Reference/03-File-Conventions.md)).
 
 ## Step 2: Add The Missing Package Scripts
 
@@ -92,11 +116,13 @@ At minimum, define the core web server values:
   "NODE_SERVER_PORT": 3005,
   "BUILD_OUTPUT_PATH": "build",
   "PUBLIC_STATIC_ASSET_PATH": "/static/",
-  "PUBLIC_STATIC_ASSET_URL": "/static/",
+  "PUBLIC_STATIC_ASSET_URL": "http://localhost:3005",
   "CLIENT_ENV_VARIABLES": ["API_URL"],
   "API_URL": "https://api.example.com"
 }
 ```
+
+> Note: Keep `PUBLIC_STATIC_ASSET_URL` as an origin (`"http://localhost:3005"` locally, or your CDN origin in production) or `""` — never set it to `"/static/"` alongside `PUBLIC_STATIC_ASSET_PATH: "/static/"`, which joins into `"/static//static/"`.
 
 When you are ready for Android and iOS builds, add `WEBVIEW_CONFIG` to the same file.
 
