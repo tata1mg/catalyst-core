@@ -67,3 +67,5 @@ Universal app behavior is controlled through `WEBVIEW_CONFIG`, including:
 - [Running Universal Apps](/content/Guides%20and%20Tutorials/First%20Universal%20App/RunUniversalApp)
 - [Universal Cache Management](/content/Guides%20and%20Tutorials/First%20Universal%20App/Cache-Management)
 - [Android Build Optimization](/content/Best%20Practices/android-build-optimization)
+
+Have a React web app already? See [how to ship it to iOS and Android](/content/Guides%20and%20Tutorials/ship-react-web-app) and when Capacitor or React Native fits better.
