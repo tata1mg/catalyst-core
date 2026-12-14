@@ -438,9 +438,8 @@ const getCriticalHintLinks = (allMatches: any) => {
     return hint
 }
 
-// Adds the early-hint links collected in _handler as the response's `Link` header, on every
-// path that renders a page (classic, static, PPR). The header is only a hint, so a value Node
-// rejects (ERR_INVALID_CHAR) must not fail the page.
+// The `Link` header on every render path (classic, static, PPR). Only a hint: a value Node rejects
+// must not fail the page.
 const appendEarlyHintHeader = (res: any) => {
     if (!res.locals?.earlyHintLinks || res.headersSent) return
     try {
