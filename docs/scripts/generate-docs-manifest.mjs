@@ -607,13 +607,38 @@ const makeDocPage = (manifestIndex, Content) => {
     return Page
 }
 
+// VideoObject for a release's film, so Google can treat the page as a watch
+// page. The poster is the thumbnail; contentUrl is the film itself.
+const videoStructuredData = (meta) => {
+    const { release } = meta
+    return JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        name: meta.title + " release film",
+        description: release.summary || meta.description,
+        thumbnailUrl: [SITE_URL + release.poster],
+        uploadDate: release.date,
+        contentUrl: release.video,
+        url: SITE_URL + encodeURI(meta.canonical || meta.url),
+        inLanguage: "en",
+    })
+}
+
 const makeReleasePage = (manifestIndex, Content) => {
     const meta = manifest[manifestIndex]
     const Page = () => <ReleasePage meta={meta} Content={Content} />
     Page.displayName = "ReleasePage_" + manifestIndex
+    const hasFilm = Boolean(meta.release.video && meta.release.poster)
     Page.setMetaData = () => [
         <title key="title">{"What's new in " + meta.title}</title>,
         <meta key="description" name="description" content={meta.description} />,
+        ...(hasFilm
+            ? [
+                  <meta key="og:image" property="og:image" content={SITE_URL + meta.release.poster} />,
+                  <meta key="og:video" property="og:video" content={meta.release.video} />,
+                  <script key="ld-json" type="application/ld+json">{videoStructuredData(meta)}</script>,
+              ]
+            : []),
     ]
     return Page
 }
@@ -660,16 +685,35 @@ const emitSeoFiles = (pages) => {
     addTo('Releases', RELEASES_BASE)
     for (const page of pages) addTo(page.categories?.[0] ?? 'General', page.url)
 
+    const esc = (text) =>
+        String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    // Release films, so the sitemap says which page each video belongs to.
+    const films = new Map(
+        pages
+            .filter((page) => page.kind === 'release' && page.release?.video && page.release?.poster)
+            .map((page) => [page.url, page])
+    )
+    const videoXml = (page) =>
+        [
+            `        <video:video>`,
+            `            <video:thumbnail_loc>${esc(siteUrl + page.release.poster)}</video:thumbnail_loc>`,
+            `            <video:title>${esc(page.title + ' release film')}</video:title>`,
+            `            <video:description>${esc(page.release.summary || page.description)}</video:description>`,
+            `            <video:content_loc>${esc(page.release.video)}</video:content_loc>`,
+            `            <video:publication_date>${esc(page.release.date)}</video:publication_date>`,
+            `        </video:video>`,
+        ].join('\n')
+
     const xmlFor = (urls) =>
         [
             `<?xml version="1.0" encoding="UTF-8"?>`,
-            `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
+            `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">`,
             ...urls.map((url) => {
-                const escaped = `${siteUrl}${url === '/' ? '' : encodeURI(url)}`
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                return `    <url><loc>${escaped || siteUrl}</loc></url>`
+                const escaped = esc(`${siteUrl}${url === '/' ? '' : encodeURI(url)}`)
+                const film = films.get(url)
+                return film
+                    ? `    <url>\n        <loc>${escaped}</loc>\n${videoXml(film)}\n    </url>`
+                    : `    <url><loc>${escaped || siteUrl}</loc></url>`
             }),
             `</urlset>`,
             '',
