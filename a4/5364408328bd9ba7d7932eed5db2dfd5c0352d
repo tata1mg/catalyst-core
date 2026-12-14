@@ -1,0 +1,24 @@
+docs/server/archivedPages.test.js
+  s_4cc0f3d36bfd35::t_3802e64b204ad0 28-40,42-47,50-53
+  s_4cc0f3d36bfd35::t_11723c2570ee77 54
+docs/scripts/generate-docs-manifest.mjs
+  s_4cc0f3d36bfd35::t_3802e64b204ad0 710-717,722-727
+docs/README.md
+  s_4cc0f3d36bfd35::t_3802e64b204ad0 132-135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a45364408328bd9ba7d7932eed5db2dfd5c0352d",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
