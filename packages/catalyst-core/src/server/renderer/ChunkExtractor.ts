@@ -17,16 +17,14 @@ export class ChunkExtractor {
     deferred: { js: Set<any>; css: Set<any> }
     _allCssPaths: Set<any>
     depsOnly: Set<string>
-
-    /**
-     * @param includeStaticImports - also track each chunk's static imports as preload-only JS (hinted and
-     *   modulepreloaded, no <script> of their own). Off by default, so the rendered HTML is unchanged
-     *   unless the app asks for it (PRELOAD_STATIC_IMPORTS_ENABLE) or the extractor only builds hints.
-     * @param registerGlobal - false for extractors that never render (e.g. Early Hints), so they
-     *   don't replace global.__CHUNK_EXTRACTOR__ while a render is in flight.
-     */
     includeStaticImports: boolean
 
+    /**
+     * @param includeStaticImports - also track each chunk's static imports as preload-only JS (no <script>
+     *   of their own). Off by default, so the rendered HTML is unchanged.
+     * @param registerGlobal - false for extractors that never render (Early Hints), so they don't replace
+     *   global.__CHUNK_EXTRACTOR__ during a render.
+     */
     constructor({
         manifest = {},
         assetManifest = {},
@@ -46,8 +44,7 @@ export class ChunkExtractor {
         this.deferred = { js: new Set(), css: new Set() }
         this._allCssPaths = new Set() // dedup across buckets
 
-        // JS reached only as a static import of a tracked chunk: preloaded/hinted so it downloads
-        // in parallel with its importer, but given no <script> of its own (the importer loads it).
+        // JS reached only as a static import: preloaded, but loaded by its importer.
         this.depsOnly = new Set()
 
         this._loadEssentialEntrypoints()
@@ -120,17 +117,14 @@ export class ChunkExtractor {
 
         const jsUrl = this._toUrl(manifestEntry.file)
 
-        // A chunk first seen as a static dependency may later be requested directly (e.g. a shared
-        // chunk that is also a split target); it then needs its own <script> and CSS.
+        // A chunk first seen as a static dependency and now requested directly needs its own <script>.
         const wasDepOnly = this.depsOnly.delete(jsUrl)
 
         // Skip if already tracked in either bucket
         if (!wasDepOnly && (this.critical.js.has(jsUrl) || this.deferred.js.has(jsUrl))) return
 
         if (!wasDepOnly) bucket.js.add(jsUrl)
-        // A static dep of a deferred chunk that is then requested as critical moves to the critical
-        // bucket, so its <script> goes in the head instead of after the body. (collectAssets adds route
-        // chunks before render, so this order doesn't happen today; the bucket shouldn't depend on it.)
+        // a deferred chunk's static dep requested as critical moves to the critical bucket
         else if (bucket === this.critical && this.deferred.js.delete(jsUrl)) this.critical.js.add(jsUrl)
 
         // Collect direct + transitive CSS as relative file paths (not URLs)
@@ -147,9 +141,8 @@ export class ChunkExtractor {
         if (this.includeStaticImports) this._addStaticImports(manifestEntry, bucket)
     }
 
-    // Static imports execute with their importer, so the browser always requests them; announcing
-    // them up front keeps them off a second waterfall level. Dynamic imports stay lazy and are
-    // picked up by addComponent() when rendered. CSS is already covered by the importer's allCss.
+    // Static imports always load with their importer, so announcing them saves a waterfall level.
+    // Dynamic imports stay lazy; CSS is already in the importer's allCss.
     _addStaticImports(manifestEntry: any, bucket: any) {
         for (const importKey of manifestEntry.imports || []) {
             const imported = this.manifest[importKey]
