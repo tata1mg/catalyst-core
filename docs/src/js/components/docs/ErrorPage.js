@@ -4,7 +4,7 @@ import { useParams, Link } from 'react-router'
 import DocsSidebar from './DocsSidebar'
 import ErrorsUnavailable from './ErrorsUnavailable'
 import { loadErrorsCatalog, githubBlobUrlFor } from '../../data/errorsCatalog'
-import { resolveErrorRequest, errorPageMeta, lookupEntry, isCrawler } from '../../data/errorsRoute'
+import { resolveErrorRequest, errorPageMeta, lookupEntry, isCrawler, looksLikeErrorCode } from '../../data/errorsRoute'
 
 /**
  * One error code's page — `/errors/:category/:code`.
@@ -99,7 +99,11 @@ const ErrorPage = () => {
                                 on GitHub and are shown here once they load.
                             </p>
                             <p className="error-source-link">
-                                <a href={githubBlobUrlFor(category, code)}>
+                                <a
+                                    href={githubBlobUrlFor(category, code)}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
                                     Read {code} on GitHub
                                 </a>
                             </p>
@@ -196,7 +200,12 @@ const serverFetchData = async ({ params, req, res } = {}) => {
         // A crawler that lands during a GitHub outage gets a small page that
         // points at the source on GitHub, not the "unavailable" 503 shell that
         // Search Console reports as a soft 404. People still get the 503.
-        if (isCrawler(req?.headers?.['user-agent'])) {
+        if (
+            isCrawler(req?.headers?.['user-agent']) &&
+            looksLikeErrorCode(params?.category, code)
+        ) {
+            // Never let a shared cache hand the crawler page to people.
+            res?.set?.({ 'Cache-Control': 'no-store', Vary: 'User-Agent' })
             return { ok: false, botFallback: true, category: params?.category, code }
         }
         throw httpError(503, loaded.reason, code)

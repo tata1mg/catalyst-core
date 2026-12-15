@@ -105,7 +105,13 @@ export function errorPageMeta(code, entry) {
  * kept narrow: only well-known crawler tokens.
  */
 export function isCrawler(userAgent) {
-    return /googlebot|bingbot|duckduckbot|baiduspider|yandexbot|applebot|slurp|facebookexternalhit|twitterbot|linkedinbot|slackbot|google-inspectiontool|storebot-google|googleother|bot\b|crawler|spider/i.test(
+    return /googlebot|bingbot|duckduckbot|baiduspider|yandexbot|applebot|slurp|facebookexternalhit|twitterbot|linkedinbot|slackbot|google-inspectiontool|storebot-google|googleother|gptbot|claudebot|perplexitybot|ccbot/i.test(
         String(userAgent ?? '')
     )
+}
+
+/** Error codes and categories look like `NATIVE-005` / `RUNTIME-NATIVE`. */
+export function looksLikeErrorCode(category, code) {
+    const shape = /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/
+    return shape.test(String(category ?? '')) && shape.test(String(code ?? ''))
 }
