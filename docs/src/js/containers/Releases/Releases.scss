@@ -350,6 +350,9 @@
     height: auto;
     aspect-ratio: 16 / 9;
     object-fit: cover;
+    /* The slot is already sized (width, height, aspect ratio), so the card
+       cannot jump when a lazy poster arrives; the fill makes it visible meanwhile. */
+    background: var(--hub-card-background);
     border-bottom: 1px solid var(--hub-border);
 }
 
