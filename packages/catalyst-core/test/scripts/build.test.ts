@@ -183,6 +183,7 @@ describe("catalyst build failure output", () => {
             path.join(appDir, "src", "Dynamic.js"),
             [
                 "/* import commented from './gone' */",
+                'const escaped = "quote: \\" // not a comment"',
                 "export const Msg = () => <p>Don't break</p>",
                 "export const load = () => import('./gone')",
             ].join("\n") + "\n"
@@ -194,8 +195,25 @@ describe("catalyst build failure output", () => {
         expect(await runBuild()).toBe(1)
         const text = plain(stderr)
         expect(text).toContain("error BUNDLE-002")
-        expect(text).toContain("at src/Dynamic.js:3:34")
-        expect(text).toMatch(/>\s+3 │ export const load = \(\) => import\('\.\/gone'\)/)
+        expect(text).toContain("at src/Dynamic.js:4:34")
+        expect(text).toMatch(/>\s+4 │ export const load = \(\) => import\('\.\/gone'\)/)
+    })
+
+    it("resolves Rollup relative paths rooted at catalyst-core when outside node_modules", async () => {
+        mkdirSync(path.join(appDir, "src"))
+        const appFile = path.join(appDir, "src", "Linked.js")
+        writeFileSync(appFile, 'import nope from "./missing-linked"\nexport default nope\n')
+        const catalystRoot = path.resolve(import.meta.dirname, "../..")
+        const relFromCatalyst = path.relative(catalystRoot, appFile)
+        steps.client = {
+            output: `Could not resolve "./missing-linked" from "${relFromCatalyst}"`,
+            code: 1,
+        }
+        expect(await runBuild()).toBe(1)
+        const text = plain(stderr)
+        expect(text).toContain("error BUNDLE-002")
+        expect(text).toContain("at src/Linked.js:1:18")
+        expect(text).toMatch(/>\s+1 │ import nope from "\.\/missing-linked"/)
     })
 
     it("reports an uninstalled package as BUNDLE-002 with its location, code frame and install hint", async () => {
