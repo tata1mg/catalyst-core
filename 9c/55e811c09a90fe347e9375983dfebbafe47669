@@ -1,0 +1,36 @@
+.npmrc
+  s_8832904a23bd30::t_fd2d85c7672263 2
+docs/release-pages.json
+  s_8832904a23bd30::t_fd2d85c7672263 3-14
+  s_8832904a23bd30::t_fbe88d841d2453 2
+packages/create-catalyst-app/.npmrc
+  s_8832904a23bd30::t_fd2d85c7672263 2
+docs/Dockerfile
+  s_8832904a23bd30::t_fd2d85c7672263 39-41,48-49
+docs/package.json
+  s_8832904a23bd30::t_fd2d85c7672263 51-54
+docs/release-stories/1.3.4.mdx
+  s_8832904a23bd30::t_fd2d85c7672263 1-73
+docs/server/server.js
+  s_8832904a23bd30::t_fd2d85c7672263 124-137
+docs/package-lock.json
+  s_8832904a23bd30::t_66460e4337adfd 840-846,4381-4383,4385,4387-4389,4392,4411-4450,6911-6920,7329-7355
+packages/catalyst-core/changelog.md
+  s_8832904a23bd30::t_aab0ab87ddc005 9-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9c55e811c09a90fe347e9375983dfebbafe47669",
+  "prompts": {},
+  "sessions": {
+    "s_8832904a23bd30": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "adff1223-945e-4283-b884-9085f98ded0b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}
