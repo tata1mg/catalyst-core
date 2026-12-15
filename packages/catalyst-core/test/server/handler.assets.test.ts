@@ -734,4 +734,82 @@ describe("SSR handler — Early Hints Link header (CLOUDFLARE_EARLY_HINTS_ENABLE
         expect(res.headers.link).toBeUndefined()
         expect(res.append).not.toHaveBeenCalled()
     })
+
+    it("gives each script entry the hash of its script tag when SCRIPT_INTEGRITY_ENABLE is on", async () => {
+        ;(process.env as any).CLOUDFLARE_EARLY_HINTS_ENABLE = true
+        vi.doMock(TEMPLATE_DOC, () => ({ default: undefined }))
+        const home = "http://localhost/assets/home.abc123.js"
+        const hash = "sha384-" + "A".repeat(64)
+        mockManifest({ [home]: hash })
+
+        const { default: handler } = await import("../../src/server/renderer/handler.jsx")
+        const { req, res } = makeReqRes("/")
+        await handler(req, res)
+        await res.waitForEnd()
+
+        // Chrome uses a preload for a script with `integrity` only when the preload has the same hash.
+        expect(res.headers.link).toBe(
+            `<${home}>; rel=preload; as=script; crossorigin; fetchpriority=high; integrity="${hash}"`
+        )
+        expect(res.getHtml()).toContain(`integrity="${hash}"`)
+    })
+
+    describe("on a real response", () => {
+        // A real ServerResponse: the header is added when the response starts, whichever path writes it.
+        const serve = async (handler: any) => {
+            const express = (await import("express")).default
+            const app = express()
+            app.use((req: any, res: any) => handler(req, res))
+            const server = await new Promise<any>((resolve) => {
+                const s = app.listen(0, "127.0.0.1", () => resolve(s))
+            })
+            const base = `http://127.0.0.1:${server.address().port}`
+            return { base, close: () => new Promise((resolve) => server.close(resolve)) }
+        }
+        const home =
+            "<http://localhost/assets/home.abc123.js>; rel=preload; as=script; crossorigin; fetchpriority=high"
+
+        it("adds the Link header to a 200 page", async () => {
+            ;(process.env as any).CLOUDFLARE_EARLY_HINTS_ENABLE = true
+            vi.doMock(TEMPLATE_DOC, () => ({ default: undefined }))
+            mockManifest()
+            const { default: handler } = await import("../../src/server/renderer/handler.jsx")
+            const { base, close } = await serve(handler)
+            try {
+                const response = await fetch(`${base}/`)
+                await response.text()
+                expect(response.status).toBe(200)
+                expect(response.headers.get("link")).toBe(home)
+            } finally {
+                await close()
+            }
+        })
+
+        it("adds it to a page another path writes with res.end, and leaves it off a redirect", async () => {
+            ;(process.env as any).CLOUDFLARE_EARLY_HINTS_ENABLE = true
+            vi.doMock(TEMPLATE_DOC, () => ({ default: undefined }))
+            mockManifest()
+            const AppModule: any = await import("./fixtures/template/src/js/containers/App/index.jsx")
+            vi.spyOn(AppModule.default, "serverSideFunction").mockImplementation(
+                async ({ req, res }: any) => {
+                    if (req.query.moved !== undefined) res.redirect(301, "/")
+                    // e.g. a page replayed from a cache
+                    else if (req.query.cached !== undefined) res.status(200).end("<html>cached</html>")
+                }
+            )
+            const { default: handler } = await import("../../src/server/renderer/handler.jsx")
+            const { base, close } = await serve(handler)
+            try {
+                const cached = await fetch(`${base}/?cached`)
+                expect(await cached.text()).toBe("<html>cached</html>")
+                expect(cached.headers.get("link")).toContain("home.abc123.js")
+                const moved = await fetch(`${base}/?moved`, { redirect: "manual" })
+                await moved.text()
+                expect(moved.status).toBe(301)
+                expect(moved.headers.get("link")).toBeNull()
+            } finally {
+                await close()
+            }
+        })
+    })
 })

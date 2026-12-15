@@ -2,11 +2,17 @@
 
 ## [Unreleased]
 
-- Early Hints. With `CLOUDFLARE_EARLY_HINTS_ENABLE: true` in `config/config.json`, server-rendered responses carry a `Link` header with the route's scripts and app-supplied preconnect/preload entries (`EARLY_HINTS_LINKS`, the `getEarlyHintLinks` hook in `server/index.js`), so a CDN with Early Hints can replay it as a `103`. See Configuration.
+- Early Hints. With `CLOUDFLARE_EARLY_HINTS_ENABLE: true` in `config/config.json`, server-rendered responses carry a `Link` header with the route's scripts and app-supplied preconnect/preload entries (`EARLY_HINTS_LINKS`, the `getEarlyHintLinks` hook in `server/index.js`), so a CDN with Early Hints can replay it as a `103`. The header is added to every 2xx page, whatever path writes it, and not to redirects or error pages. With `SCRIPT_INTEGRITY_ENABLE`, script entries carry the scripts' `integrity` hashes. See Configuration.
 - `PRELOAD_STATIC_IMPORTS_ENABLE` (opt-in, default off): render a route's static imports as `<link rel="modulepreload">` in the head, so the browser fetches them alongside the route chunk instead of after it. Only the route chunk gets a `<script type="module">`. The Early Hints `Link` header always lists them, whatever this flag says.
 - Partial prerendering (`Component.renderMode = "ppr"`, behind `PPR_ENABLE`) and a static full-page cache (`renderMode = "static"`, bounded by `STATIC_PAGE_CACHE_MAX` / `STATIC_PAGE_CACHE_MAX_BYTES`, optional expiry with `STATIC_PAGE_CACHE_TTL_MS`). See Rendering Modes.
 - `react` and `react-dom` are now peer dependencies (`^19.0.0`) instead of exact dependencies, so an app's own React is the only copy. PPR needs React 19.2 or newer: on an older React, PPR routes render on the streaming path and the server logs one error saying so. New apps are created with React 19.2.9.
 - New apps wrap the hydrated root in `<PPRHydrationBoundary>`. On a PPR response without it, the browser console shows an error naming the fix.
+
+## [1.3.4] - 2026-12-11
+
+### Fixes
+
+- `split()` routes on the first server request. A route registered with `split()` now renders in the shell the first time the server is asked for it, so the title and the tags from `setMetaData` are in the `<head>` of that response. Before, the first request for each route after the server started rendered the route late, and its tags arrived in the body.
 
 ## [1.3.3] - 2026-12-08
 

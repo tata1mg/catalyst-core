@@ -126,11 +126,20 @@ export const generateModulePreloadLinkElements = (
 /**
  * `Link` header values preloading JS, for a CDN to replay as a 103 Early Hint. `crossorigin` matches
  * the module scripts' CORS mode so the response is reused; Chrome ignores `modulepreload` in a 103.
+ * With SCRIPT_INTEGRITY_ENABLE the script tags carry `integrity`, and the browser only uses a preload
+ * whose integrity matches, so each entry carries the same hash.
+ * @param {object} [integrityManifest] - SRI hashes keyed by URL, set when SCRIPT_INTEGRITY_ENABLE is on.
  */
-export const generateLinkHeader = (jsUrls: string[] = [], fetchPriority?: "high" | "low") =>
+export const generateLinkHeader = (
+    jsUrls: string[] = [],
+    fetchPriority?: "high" | "low",
+    integrityManifest: any = {}
+) =>
     [...new Set(jsUrls)].map((url) => {
         const parts = [`<${url}>`, "rel=preload", "as=script", "crossorigin"]
         if (fetchPriority) parts.push(`fetchpriority=${fetchPriority}`)
+        const sri = getIntegrityAttributes(url, integrityManifest)
+        if (sri) parts.push(`integrity="${sri.integrity}"`)
         return parts.join("; ")
     })
 
