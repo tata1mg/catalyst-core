@@ -239,11 +239,12 @@ export const RouterDataProvider = ({
     const [searchParams] = useSearchParams()
 
     const isHydrated = useRef(false)
-    // Latest request per route key, so an older in-flight fetch can't overwrite a newer one.
+    // Dev HMR: latest request per route key, so an older in-flight fetch can't overwrite a newer one.
     const requestIds = useRef<Record<string, number>>({})
     // Dev HMR: the page's __fetcherVersion each route key was last fetched with.
     const fetchedVersions = useRef<Record<string, number>>({})
     const startRequest = (route: any, routeKey: string) => {
+        if (process.env.NODE_ENV === "production") return () => true
         const id = (requestIds.current[routeKey] || 0) + 1
         requestIds.current[routeKey] = id
         fetchedVersions.current[routeKey] = fetcherVersion(route)
@@ -253,7 +254,7 @@ export const RouterDataProvider = ({
     const matchedRoutes = useMemo(() => getMatchedRoutes(routeContext), [routeContext])
     // Dev HMR: route keys whose data came from SSR, with their page component.
     const ssrRoutes = useRef<Record<string, any> | null>(null)
-    if (ssrRoutes.current === null) {
+    if (process.env.NODE_ENV !== "production" && ssrRoutes.current === null) {
         ssrRoutes.current = {}
         matchedRoutes.forEach((match: RouteMatch) => {
             const routeKey = generateRouteKey(match, location.search)
@@ -276,7 +277,7 @@ export const RouterDataProvider = ({
                 fetcherArgs,
                 args
             )
-            if (!isLatest()) return
+            if (process.env.NODE_ENV !== "production" && !isLatest()) return
             setRouteData((prevData) => ({
                 ...prevData,
                 [routeKey]: { ...routerDataRes, fetcherNotAvailable: false },
@@ -320,7 +321,9 @@ export const RouterDataProvider = ({
         matchedRoutes.forEach(async (match: RouteMatch) => {
             const route = match.route
             const routeKey = generateRouteKey(match, location.search)
-            const fetcherEdited = (fetchedVersions.current[routeKey] ?? 0) !== fetcherVersion(route)
+            const fetcherEdited =
+                process.env.NODE_ENV !== "production" &&
+                (fetchedVersions.current[routeKey] ?? 0) !== fetcherVersion(route)
             if (routeData[routeKey]?.isFetched && !shouldFetch(route) && !fetcherEdited) return
             const isLatest = startRequest(route, routeKey)
             setRouteData((prevData) => ({
@@ -331,7 +334,7 @@ export const RouterDataProvider = ({
                 { route, location, params, searchParams, navigate },
                 fetcherArgs
             )
-            if (!isLatest()) return
+            if (process.env.NODE_ENV !== "production" && !isLatest()) return
             setRouteData((prevData) => ({ ...prevData, [routeKey]: { ...routerDataRes } }))
         })
     }, [match.pathname, match.params])
@@ -339,9 +342,10 @@ export const RouterDataProvider = ({
     // Dev HMR: a page module was hot-updated (see routeFetcherHmrPlugin).
     // Component-only edits are left to Fast Refresh. The handler is refreshed
     // after every render so it sees current routes; the listener is added once.
-    // The event only fires in development.
+    // Compiled out in production builds via process.env.NODE_ENV === "production".
     const onModuleUpdated = useRef<((detail: any) => void) | null>(null)
     useEffect(() => {
+        if (process.env.NODE_ENV === "production") return
         onModuleUpdated.current = (detail: any) => {
             const onScreen = matchedRoutes.filter((match: RouteMatch) =>
                 detail.splits.includes(routeComponent(match.route))
@@ -372,6 +376,7 @@ export const RouterDataProvider = ({
         }
     })
     useEffect(() => {
+        if (process.env.NODE_ENV === "production") return
         const listener = (event: any) => onModuleUpdated.current?.(event.detail)
         window.addEventListener("catalyst:route-module-updated", listener)
         return () => window.removeEventListener("catalyst:route-module-updated", listener)

@@ -175,25 +175,27 @@ export const split = (
           ? thirdArg
           : undefined
 
-    // Newest module this split has loaded, or been hot-updated to in dev.
-    let latestModule: any = null
-    const loadModule = () =>
-        importFn().then((mod: any) => {
-            if (!latestModule) {
-                latestModule = newestVersion(mod)
-                hmrState()?.splits.add(onHotUpdate)
+    // Set once load() resolves (or updated on dev HMR). The server renders routes through
+    // LazyComponent, and React.lazy suspends on its first render even when the module is already
+    // loaded, so the first request for each route streamed the page after the shell (its
+    // <meta>/<link> tags landed in <body>). Handing React an already-resolved thenable lets it
+    // render the page in the shell instead.
+    let loadedModule: any = null
+    const loadModule = () => {
+        if (process.env.NODE_ENV === "production") return importFn()
+        return importFn().then((mod: any) => {
+            const hmr = hmrState()
+            if (!hmr) return mod
+            if (!loadedModule) {
+                loadedModule = newestVersion(mod)
+                hmr.splits.add(onHotUpdate)
             }
-            return latestModule
+            return loadedModule
         })
-
-    // Set once load() resolves. The server renders routes through LazyComponent, and React.lazy
-    // suspends on its first render even when the module is already loaded, so the first request
-    // for each route streamed the page after the shell (its <meta>/<link> tags landed in <body>).
-    // Handing React an already-resolved thenable lets it render the page in the shell instead.
-    let moduleLoaded = false
+    }
     const LazyComponent = lazy(() =>
         // eslint-disable-next-line unicorn/no-thenable -- React.lazy reads this synchronously; it is never awaited
-        moduleLoaded ? ({ then: (resolve: (mod: any) => void) => resolve(latestModule) } as any) : loadModule()
+        loadedModule ? ({ then: (resolve: (mod: any) => void) => resolve(loadedModule) } as any) : loadModule()
     )
     let loadInFlight: Promise<any> | null = null
 
@@ -207,11 +209,20 @@ export const split = (
         anyVisible = true
         subscribers.forEach((fn) => fn())
     }
-    const copyRouteStatics = (mod: any) => {
+    // Dev HMR: tracks which route statics were copied from a loaded module so an
+    // HMR update can remove statics deleted from the module without clobbering
+    // statics attached directly to the split() wrapper (e.g. Page.setMetaData = ...).
+    const copiedStatics = new Set<string>()
+    const copyRouteStatics = (mod: any, removeMissing = false) => {
         const Component = mod?.default || mod
         for (const key of ["clientFetcher", "serverFetcher", "setMetaData"]) {
-            if (Component?.[key]) wrapper[key] = Component[key]
-            else delete wrapper[key]
+            if (Component?.[key]) {
+                wrapper[key] = Component[key]
+                if (process.env.NODE_ENV !== "production") copiedStatics.add(key)
+            } else if (process.env.NODE_ENV !== "production" && removeMissing && copiedStatics.has(key)) {
+                delete wrapper[key]
+                copiedStatics.delete(key)
+            }
         }
         return mod
     }
@@ -219,10 +230,10 @@ export const split = (
     // Dev HMR: swap in the hot-updated module so load() and the statics stop
     // returning stale code, and tell RouterDataProvider which split changed.
     const onHotUpdate = (detail: any) => {
-        if (latestModule !== detail.prev) return
-        latestModule = detail.next
+        if (loadedModule !== detail.prev) return
+        loadedModule = detail.next
         if (moduleCache.has(importFn)) moduleCache.set(importFn, detail.next)
-        copyRouteStatics(detail.next)
+        copyRouteStatics(detail.next, true)
         if (detail.fetcherChanged) wrapper.__fetcherVersion = (wrapper.__fetcherVersion || 0) + 1
         detail.splits.push(wrapper)
     }
@@ -289,7 +300,7 @@ export const split = (
             loadInFlight = loadModule()
                 .then((mod: any) => {
                     copyRouteStatics(mod)
-                    moduleLoaded = true
+                    loadedModule = mod
                     if (typeof window !== "undefined") {
                         moduleCache.set(importFn, mod)
                     }

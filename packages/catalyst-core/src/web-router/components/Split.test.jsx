@@ -259,6 +259,21 @@ describe("split() dev HMR updates", () => {
         expect(Page.setMetaData).toBe(v1.default.setMetaData)
     })
 
+    it("preserves statics attached directly to the split() wrapper across load() and HMR", async () => {
+        const wrapperMeta = () => [<title key="t">Custom</title>]
+        const v1 = pageModule({ clientFetcher: () => "v1" })
+        const v2 = pageModule({ clientFetcher: () => "v2" })
+        const Page = split(() => Promise.resolve(v1), {})
+        Page.setMetaData = wrapperMeta
+
+        await Page.load()
+        expect(Page.setMetaData).toBe(wrapperMeta)
+
+        hotUpdate(v1, v2)
+        expect(Page.setMetaData).toBe(wrapperMeta)
+        expect(Page.clientFetcher).toBe(v2.default.clientFetcher)
+    })
+
     it("does not listen for updates when the dev footer never ran (production)", async () => {
         const hmr = window.__CATALYST_HMR__
         delete window.__CATALYST_HMR__
@@ -269,5 +284,26 @@ describe("split() dev HMR updates", () => {
         const detail = hotUpdate(v1, pageModule({ clientFetcher: () => "v2" }))
         expect(detail.splits).toEqual([])
         expect(await Page.load()).toBe(v1)
+    })
+
+    it("does not register for HMR or delete wrapper statics when NODE_ENV is production", async () => {
+        vi.stubEnv("NODE_ENV", "production")
+        try {
+            const wrapperMeta = () => [<title key="t">Prod</title>]
+            const v1 = pageModule({ clientFetcher: () => "v1" })
+            const v2 = pageModule({ clientFetcher: () => "v2" })
+            const Page = split(() => Promise.resolve(v1), {})
+            Page.setMetaData = wrapperMeta
+
+            await Page.load()
+            expect(Page.setMetaData).toBe(wrapperMeta)
+
+            const detail = hotUpdate(v1, v2)
+            expect(detail.splits).toEqual([])
+            expect(await Page.load()).toBe(v1)
+            expect(Page.setMetaData).toBe(wrapperMeta)
+        } finally {
+            vi.unstubAllEnvs()
+        }
     })
 })

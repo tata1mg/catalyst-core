@@ -547,4 +547,18 @@ describe("RouterDataProvider dev HMR and request ordering", () => {
         hotUpdate(v1, v2)
         await waitFor(() => expect(screen.getByTestId("a").textContent).toBe("v2"))
     })
+
+    it("does not attach the dev HMR listener when NODE_ENV is production", async () => {
+        vi.stubEnv("NODE_ENV", "production")
+        const addListenerSpy = vi.spyOn(window, "addEventListener")
+        try {
+            const v1 = pageModule("a", vi.fn().mockResolvedValue({ v: "v1" }))
+            await renderApp({ "/a": v1 })
+            await waitFor(() => expect(screen.getByTestId("a").textContent).toBe("v1"))
+            expect(addListenerSpy).not.toHaveBeenCalledWith("catalyst:route-module-updated", expect.any(Function))
+        } finally {
+            addListenerSpy.mockRestore()
+            vi.unstubAllEnvs()
+        }
+    })
 })
