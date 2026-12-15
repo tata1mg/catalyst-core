@@ -1,0 +1,43 @@
+docs/content/04-Data-Fetching.md
+  s_456a42b8285c88::t_9e1be74b1b9963 176-186
+"docs/content/07-Lazy Loading/01-Code-Splitting.md"
+  s_456a42b8285c88::t_f3805a1e623b88 67-89
+docs/content/08-Deployment/01-Deployment.md
+  s_456a42b8285c88::t_4fb6c04ca17c14 61-94
+"docs/content/09-Core Concepts/07-Rendering-Modes.md"
+  s_456a42b8285c88::t_f78c83e889dc4c 120-129
+docs/content/12-Migration/02-Version-Upgrades.md
+  s_456a42b8285c88::t_d31d24c1ae2d33 11,31-34
+docs/content/16-CLI.md
+  s_456a42b8285c88::t_cdb46509a37139 44-55
+docs/release-pages.json
+  s_456a42b8285c88::t_d925be165861bd 2-14
+docs/release-stories/1.4.0.mdx
+  s_456a42b8285c88::t_c50eedd1bc3475 1-95
+packages/catalyst-core/changelog.md
+  s_456a42b8285c88::t_d3f8711eefd145 3,5-8,11-16
+packages/catalyst-core/context.md
+  s_456a42b8285c88::t_b473831e0f1375 4,15-16,81-86,141-145,204-208,257-271,389-390,392-395,477-482
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_456a42b8285c88::t_ae286972a5a627 1359,1380,1383-1393,1402,1405-1414,1998-2139
+packages/catalyst-core/mcp_v2/test/config.test.ts
+  s_456a42b8285c88::t_436cbedbfe06ca 404-448
+packages/catalyst-core/mcp_v2/tools/config.js
+  s_456a42b8285c88::t_a12604df2cd4a3 723-763
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a3314c48500ebe1d80441522cafeb83ae748c5f6",
+  "prompts": {},
+  "sessions": {
+    "s_456a42b8285c88": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3544fe82-dd04-47a0-8787-397a1f9e30c2",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
