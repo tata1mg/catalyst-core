@@ -1,0 +1,25 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { contentSecurityPolicy } from './contentSecurityPolicy.js'
+
+const directive = (policy, name) =>
+    policy.split('; ').find((part) => part.startsWith(`${name} `)) || ''
+
+// catalyst-core nonces the <script> tags it renders but never its inline
+// <style> (critical CSS, streamed route CSS). A nonce-only style-src makes the
+// browser drop every inline style, so the whole site renders unstyled.
+test('with a nonce, scripts are nonce-gated and inline styles stay allowed', () => {
+    const policy = contentSecurityPolicy('abc123', "'sha256-xyz'")
+    const script = directive(policy, 'script-src')
+    const style = directive(policy, 'style-src')
+    assert.match(script, /'nonce-abc123'/)
+    assert.doesNotMatch(script, /'unsafe-inline'/)
+    assert.match(style, /'unsafe-inline'/)
+    assert.doesNotMatch(style, /nonce-/)
+})
+
+test('without a nonce, inline scripts and styles are allowed instead of blocking the page', () => {
+    const policy = contentSecurityPolicy(undefined, "'sha256-xyz'")
+    assert.match(directive(policy, 'script-src'), /'unsafe-inline'/)
+    assert.match(directive(policy, 'style-src'), /'unsafe-inline'/)
+})
