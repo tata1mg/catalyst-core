@@ -25,7 +25,7 @@ import { getRoutes } from "@catalyst/template/src/js/routes/utils";
 import createStore from "@catalyst/template/src/js/store/index.js";
 import { SsrRequestProvider } from "../../web-router/components/SsrRequestContext.jsx";
 import { PPRRenderProvider, PPRRouteBoundary } from "../../web-router/components/PPR.jsx";
-import { PPRDataProvider, createPPRRequestCache, getRequestCachedData } from "../../web-router/components/DataFetcher.jsx";
+import { PPRDataProvider, createPPRRequestCache, getRequestCachedData, getRouteDataKey } from "../../web-router/components/DataFetcher.jsx";
 import { getManifest, getAssetManifest, getIntegrityManifest } from "../manifestCache.js";
 import { wrapSSRError, formatError } from "../../errors/index.js";
 import { resolveOutputMode, getDebugEnvInfo } from "../../scripts/scriptUtils.js";
@@ -257,10 +257,17 @@ const getStaticCacheKey = req => {
   const url = parseRequestUrl(req);
   if (!url) return getPathname(req);
   url.searchParams.delete("__refresh_static_cache"); // dev bypass refreshes the plain entry
-  url.searchParams.sort();
-  const query = url.searchParams.toString();
-  return query ? `${url.pathname}?${query}` : url.pathname;
+  return getRouteDataKey(url);
 };
+// usePPRRouteData results: same key as the client's (path + sorted query, see DataFetcher.tsx).
+const getRequestRouteDataKey = req => {
+  const url = parseRequestUrl(req);
+  return url ? getRouteDataKey(url) : getPathname(req);
+};
+
+// Resolves split()/loadable route modules, which copies their statics (setMetaData) onto the route
+// component. A failed load is left for serverDataFetcher to report.
+const loadRouteComponents = allMatches => Promise.allSettled((allMatches || []).map(match => match?.route?.component).filter(component => typeof component?.load === "function").map(component => component.load()));
 const routeStatus = allMatches => allMatches.length && allMatches[0]?.route?.path === "*" ? 404 : 200;
 function collectStream(stream) {
   return new Promise((resolve, reject) => {
@@ -307,7 +314,7 @@ const getComponent = (store, context, req, fetcherData, isBot, chunkExtractor, r
     isBot,
     chunkExtractor
   }}>
-            <PPRDataProvider cacheKey={getPathname(req)} cache={requestCache}>
+            <PPRDataProvider cacheKey={getRequestRouteDataKey(req)} cache={requestCache}>
                 <ProviderAny store={store}>
                     <StaticRouterAny context={context} location={req.originalUrl}>
                         <ServerRouter store={store} intialData={fetcherData} />
@@ -319,7 +326,7 @@ const getComponent = (store, context, req, fetcherData, isBot, chunkExtractor, r
 
 // usePPRRouteData results for window.cachedData, so the client hydrates without refetching.
 const routeCacheScript = (requestCache, req, nonceAttr = "") => {
-  const cacheKey = getPathname(req);
+  const cacheKey = getRequestRouteDataKey(req);
   const routeCache = getRequestCachedData(requestCache, cacheKey);
   return routeCache === undefined ? "" : `<script${nonceAttr}>window.cachedData=${serializeForScript({
     [cacheKey]: routeCache
@@ -561,9 +568,27 @@ const _renderMarkUpStatic = async (errorCode, req, res, metaTags, fetcherData, s
     statusCode: status
   };
   const CompleteDocument = () => renderDocument(finalProps);
+
+  // An error under a Suspense boundary doesn't reject the prerender: React writes the boundary's
+  // fallback and the client renders it. That page is sent and reported, but it must not be cached.
+  // (An error that rejects the prerender is reported by the catch below.)
+  let boundaryError = null;
   try {
     // No abort signal: waits for the whole tree, so the result is the complete page.
-    const result = await prerenderToNodeStream(<CompleteDocument />);
+    const result = await prerenderToNodeStream(<CompleteDocument />, {
+      onError(error) {
+        boundaryError ??= error;
+      }
+    });
+    if (boundaryError) {
+      logSSRError("RENDER", boundaryError, req);
+      safeCall(onRenderError, {
+        req,
+        res,
+        store,
+        error: boundaryError
+      });
+    }
     const preludeBuffer = result.prelude ? await collectStream(result.prelude) : Buffer.from("");
     const deferredAssets = chunkExtractor ? chunkExtractor.getDeferredAssets() : {
       js: [],
@@ -587,7 +612,9 @@ const _renderMarkUpStatic = async (errorCode, req, res, metaTags, fetcherData, s
 
     // Only cache a clean 200, never a transient error page or a redirect, and never a
     // page that carries this visitor's cookie values (it would be replayed to everyone).
-    if (status === 200) {
+    if (status === 200 && boundaryError) {
+      getLogger().error?.(`[Static] ${cacheKey}: part of the page failed to render; not caching`);
+    } else if (status === 200) {
       const leaked = findRequestValuesInShell(buffer.toString("utf8"), req);
       if (leaked.length) {
         getLogger().error?.(`[Static] ${cacheKey}: page contains request cookie values (${leaked.join(", ")}); not caching`);
@@ -816,6 +843,9 @@ const _renderMarkUpPPR = async ({
   const key = `${cacheKey}|${appKey ?? ""}${appNonce ? "|nonce" : ""}`;
   const chunkExtractor = collectAssets(req, allMatches);
   const fallback = getRouteComponent(allMatches)?.pprFallback ?? null;
+  // A split() route gets setMetaData only once its chunk has loaded, and the shell is built before
+  // the fetchers (which load it) run: load it first, or the cached shell has no <title>.
+  await loadRouteComponents(allMatches);
   const metaTags = tracedGetMetaData(allMatches, {});
 
   // Rebuild the shell when the route has learned new deferred CSS/JS since it was built.
@@ -932,8 +962,11 @@ const _renderMarkUpPPR = async ({
     restoreGuard();
     return true;
   }
+
+  // Only routes that opt in: their priority image must be the same for every visitor (one visitor
+  // reloading a page with their own image would otherwise put it in everyone's head).
   let preloadKey = null;
-  if (isPreloadLearningEnabled()) {
+  if (isPreloadLearningEnabled() && getRouteComponent(allMatches)?.pprLearnPreloads === true) {
     try {
       const extra = typeof getPPRPreloadKey === "function" ? getPPRPreloadKey({
         req,
@@ -957,7 +990,7 @@ const _renderMarkUpPPR = async ({
     phase: "resume",
     requestCache,
     fallback,
-    cacheKey
+    cacheKey: getRequestRouteDataKey(req)
   });
   const nonceAttr = appNonce ? ` nonce="${appNonce}"` : "";
   const shellCss = new Set(shell.cssPaths);
@@ -1017,17 +1050,21 @@ const _renderMarkUpPPR = async ({
     tail.on("error", () => {});
     tail.pipe(res);
 
-    // On timeout React marks what is still pending for client rendering and ends.
+    // On timeout React marks what is still pending for client rendering and ends. If route data
+    // hasn't settled yet, the resume starts now and is aborted at once: nothing is rendered with
+    // the missing data, and the client renders the app.
     timeout = setTimeout(() => {
       getLogger().warn?.(`[PPR] Resume of ${req.originalUrl} timed out; the rest renders on the client`);
       timedOut = true;
-      abort?.(new Error("PPR resume timed out"));
+      if (abort) abort(new Error("PPR resume timed out"));else startResume();
     }, PPR_RESUME_TIMEOUT_MS());
 
     // Resume once route data has settled (it never rejects), so <PPRDynamic> holes in the
     // Document see the same results as on the classic path.
-    routeData.then(() => {
-      if (closed || res.writableEnded) return;
+    let resumeStarted = false;
+    const startResume = () => {
+      if (resumeStarted || closed || res.writableEnded) return;
+      resumeStarted = true;
       let stream;
       try {
         stream = resumeToPipeableStream(<PPRDocument phase="resume" nonce={appNonce} routeData={routeData} shellStart={shellStart} store={store} req={req} res={res} tree={tree} />, JSON.parse(shell.postponed), {
@@ -1074,7 +1111,8 @@ const _renderMarkUpPPR = async ({
       } = stream;
       abort = stream.abort;
       if (timedOut) abort(new Error("PPR resume timed out"));
-    });
+    };
+    routeData.then(startResume);
   });
   return true;
 };

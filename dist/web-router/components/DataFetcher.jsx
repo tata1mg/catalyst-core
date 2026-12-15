@@ -3,11 +3,20 @@ import { PPRRenderContext } from "./PPR.jsx";
 /**
  * usePPRRouteData(fetcher): read route data with use(). On the server results are cached per
  * request (never in module state) and the shell prerender suspends without fetching. On the
- * client window.cachedData seeds a pathname-keyed cache, so hydration doesn't refetch.
+ * client window.cachedData seeds a cache keyed by path and query, so hydration doesn't refetch
+ * and a navigation to another query fetches again.
  */
 export const PPRDataContext = createContext(null);
 const NEVER = {
   then() {}
+};
+
+/** Cache key for a URL's route data: the path and the sorted query (the server writes window.cachedData under it). */
+export const getRouteDataKey = url => {
+  const params = new URLSearchParams(url.searchParams);
+  params.sort();
+  const query = params.toString();
+  return query ? `${url.pathname}?${query}` : url.pathname;
 };
 const createRequestCache = () => ({
   promises: new Map(),
@@ -80,7 +89,7 @@ export function usePPRRouteData(fetcher) {
   const ctx = useContext(PPRDataContext);
   const renderPhase = useContext(PPRRenderContext)?.phase ?? ctx?.phase;
   const isServer = typeof window === "undefined";
-  const cacheKey = ctx?.cacheKey ?? (isServer ? "/" : window.location.pathname);
+  const cacheKey = ctx?.cacheKey ?? (isServer ? "/" : getRouteDataKey(new URL(window.location.href)));
   const cache = isServer ? ctx?.cache : clientCache;
   const promise = useMemo(() => {
     if (renderPhase === "prerender") return NEVER;

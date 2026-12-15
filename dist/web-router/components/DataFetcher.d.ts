@@ -11,9 +11,15 @@ interface PPRDataContextValue {
 /**
  * usePPRRouteData(fetcher): read route data with use(). On the server results are cached per
  * request (never in module state) and the shell prerender suspends without fetching. On the
- * client window.cachedData seeds a pathname-keyed cache, so hydration doesn't refetch.
+ * client window.cachedData seeds a cache keyed by path and query, so hydration doesn't refetch
+ * and a navigation to another query fetches again.
  */
 export declare const PPRDataContext: React.Context<PPRDataContextValue>;
+/** Cache key for a URL's route data: the path and the sorted query (the server writes window.cachedData under it). */
+export declare const getRouteDataKey: (url: {
+    pathname: string;
+    searchParams: URLSearchParams;
+}) => string;
 declare const createRequestCache: () => RequestCache;
 /** Server: one cache per request. The handler creates it so it can read the results afterwards. */
 export declare const createPPRRequestCache: typeof createRequestCache;
