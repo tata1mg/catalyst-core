@@ -1,0 +1,19 @@
+docs/release-pages.json
+  s_456a42b8285c88::t_2f079fc838db3e 13-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "798bc3a581840f4a4eee05981874e82438f65aef",
+  "prompts": {},
+  "sessions": {
+    "s_456a42b8285c88": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3544fe82-dd04-47a0-8787-397a1f9e30c2",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
