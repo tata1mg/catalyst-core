@@ -120,6 +120,8 @@ describe("catalyst build failure output", () => {
             'Could not resolve "./missing"',
             'Failed to resolve import "@api/client" from "src/App.js"',
             'Failed to resolve entry for package "lodash"',
+            '[vite]: Rollup failed to resolve import "not-a-real-pkg" from "/abs/app/src/Home.js".',
+            '[vite]: Rolldown failed to resolve import "not-a-real-pkg" from "/abs/app/src/Home.js".',
         ]) {
             expect(bundleCodeFor(message)).toBe("BUNDLE-002")
         }
@@ -149,7 +151,17 @@ describe("catalyst build failure output", () => {
         expect(text).not.toContain("BUNDLE-000")
     })
 
-    it("shows an unresolved import's code, docs and registry hint", async () => {
+    it("shows an unresolved import's code, docs, location, code frame and registry hint", async () => {
+        mkdirSync(path.join(appDir, "src"))
+        writeFileSync(
+            path.join(appDir, "src", "App.js"),
+            [
+                '// import ignored from "./missing"',
+                'const label = "./missing"',
+                'import missing from "./missing"',
+                "export default missing",
+            ].join("\n") + "\n"
+        )
         steps.client = {
             output: 'Could not resolve "./missing" from "../../src/App.js"',
             code: 1,
@@ -158,8 +170,76 @@ describe("catalyst build failure output", () => {
         const text = plain(stderr)
         expect(text).toContain("error BUNDLE-002")
         expect(text).toContain("errors/BUNDLE/BUNDLE-002.md")
-        expect(text).toContain("at src/App.js")
+        expect(text).toContain("at src/App.js:3:21")
+        expect(text).toMatch(/>\s+3 │ import missing from "\.\/missing"/)
+        expect(text).toContain("^")
         expect(text).toContain("Check the import path and package.json _moduleAliases")
+        expect(text).not.toContain("BUNDLE-000")
+    })
+
+    it("locates single-quoted, re-export and dynamic unresolved imports even after JSX apostrophes", async () => {
+        mkdirSync(path.join(appDir, "src"))
+        writeFileSync(
+            path.join(appDir, "src", "Dynamic.js"),
+            [
+                "/* import commented from './gone' */",
+                'const escaped = "quote: \\" // not a comment"',
+                "export const Msg = () => <p>Don't break</p>",
+                "export const load = () => import('./gone')",
+            ].join("\n") + "\n"
+        )
+        steps.client = {
+            output: 'Could not resolve "./gone" from "../../src/Dynamic.js"',
+            code: 1,
+        }
+        expect(await runBuild()).toBe(1)
+        const text = plain(stderr)
+        expect(text).toContain("error BUNDLE-002")
+        expect(text).toContain("at src/Dynamic.js:4:34")
+        expect(text).toMatch(/>\s+4 │ export const load = \(\) => import\('\.\/gone'\)/)
+    })
+
+    it("resolves Rollup relative paths rooted at catalyst-core when outside node_modules", async () => {
+        mkdirSync(path.join(appDir, "src"))
+        const appFile = path.join(appDir, "src", "Linked.js")
+        writeFileSync(appFile, 'import nope from "./missing-linked"\nexport default nope\n')
+        const catalystRoot = path.resolve(import.meta.dirname, "../..")
+        const relFromCatalyst = path.relative(catalystRoot, appFile)
+        steps.client = {
+            output: `Could not resolve "./missing-linked" from "${relFromCatalyst}"`,
+            code: 1,
+        }
+        expect(await runBuild()).toBe(1)
+        const text = plain(stderr)
+        expect(text).toContain("error BUNDLE-002")
+        expect(text).toContain("at src/Linked.js:1:18")
+        expect(text).toMatch(/>\s+1 │ import nope from "\.\/missing-linked"/)
+    })
+
+    it("reports an uninstalled package as BUNDLE-002 with its location, code frame and install hint", async () => {
+        mkdirSync(path.join(appDir, "src", "js", "containers", "Home"), { recursive: true })
+        writeFileSync(
+            path.join(appDir, "src", "js", "containers", "Home", "Home.js"),
+            'import React from "react"\nimport foo from "not-a-real-pkg"\nexport default foo\n'
+        )
+        const output = [
+            "✗ Build failed in 263ms",
+            "error during build:",
+            `[vite]: Rollup failed to resolve import "not-a-real-pkg" from "${appDir}/src/js/containers/Home/Home.js".`,
+            "This is most likely unintended because it can break your application at runtime.",
+            "    at viteLog (file:///abs/app/node_modules/vite/dist/node/chunks/dep.js:46345:15)",
+            "",
+        ].join("\n")
+        steps.server = { output, code: 1 }
+        steps.client = { output, code: 1 }
+
+        expect(await runBuild()).toBe(1)
+        const text = plain(stderr)
+        expect(text).toContain("error BUNDLE-002  server + client bundle")
+        expect(text).toContain("errors/BUNDLE/BUNDLE-002.md")
+        expect(text).toContain("at src/js/containers/Home/Home.js:2:17")
+        expect(text).toMatch(/>\s+2 │ import foo from "not-a-real-pkg"/)
+        expect(text).toContain("npm install not-a-real-pkg")
         expect(text).not.toContain("BUNDLE-000")
     })
 
