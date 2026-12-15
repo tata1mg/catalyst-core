@@ -1,0 +1,23 @@
+packages/catalyst-core/src/scripts/build.js
+  s_456a42b8285c88::t_8f36df9c20cddd 217
+packages/catalyst-core/src/server/renderer/handler.tsx
+  s_456a42b8285c88::t_3b310e970c8abb 1270
+packages/catalyst-core/src/vite/stable-chunk-names-plugin.js
+  s_456a42b8285c88::t_80b8917fd78478 144
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c56d578fe22d0539d17d356e3934e5a2f697193b",
+  "prompts": {},
+  "sessions": {
+    "s_456a42b8285c88": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3544fe82-dd04-47a0-8787-397a1f9e30c2",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
