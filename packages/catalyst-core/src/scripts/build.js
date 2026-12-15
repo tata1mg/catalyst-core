@@ -103,6 +103,18 @@ function runBuildStep(args, options, label = "Build step") {
     })
 }
 
+/** Routes flagged `offline: true`, read from the manifest the generator just wrote. */
+function countOfflineRoutes(buildOutputPath) {
+    try {
+        const manifest = JSON.parse(
+            readFileSync(path.join(buildOutputPath, "catalyst-offline-manifest.json"), "utf-8")
+        )
+        return manifest.routes.length
+    } catch {
+        return 0
+    }
+}
+
 /**
  * Report bundle failures once each, not once per bundle.
  *
@@ -315,6 +327,44 @@ async function build() {
     const clientBuildArgs = [viteBinPath, "build", "--config", "./dist/vite/vite.config.client.js"]
     const spawnBase = { cwd: dirname }
 
+    // Same rule as isOfflineSnapshotsEnabled in vite.config.js.
+    const offlineSnapshotsDisabled = [false, "false"].includes(configJSON.OFFLINE_SNAPSHOTS_ENABLE)
+    if (offlineSnapshotsDisabled) {
+        console.log(
+            `${GUTTER}${t.dim(glyph.info)} ${t.dim("Skipped offline manifest (OFFLINE_SNAPSHOTS_ENABLE is false)")}`
+        )
+    } else {
+        const manifest = new Spinner().start("Generating offline manifest")
+        try {
+            await runBuildStep(
+                ["./dist/scripts/generateOfflineManifest.js"],
+                { ...spawnBase, env: baseEnv },
+                "Generating the offline manifest"
+            )
+        } catch (error) {
+            manifest.stop("fail", "Generating offline manifest failed")
+            // Without this the manifest step fell through to the top-level handler,
+            // which prints a raw stack trace. The step's output is captured, so
+            // show its tail -- the exit code alone says nothing about why -- and
+            // all of it under --verbose/--debug.
+            process.stderr.write(
+                diagnostic({
+                    message: `Generating the offline manifest failed: ${error.message}`,
+                    scope: "offline manifest",
+                }) + (outputMode === "default" ? fencedTail(error.output) : "")
+            )
+            if (outputMode !== "default") {
+                process.stderr.write(verboseOutput({ output: error.output, mode: outputMode, error }))
+            }
+            process.exit(exitCodeFrom(error))
+        }
+        manifest.stop("done", "Generated offline manifest")
+    }
+
+    // The client bundle registers the service worker only when a route is
+    // flagged `offline: true`, which is why this step runs before the bundles.
+    const offlineRouteCount = offlineSnapshotsDisabled ? 0 : countOfflineRoutes(buildOutputPath)
+
     // A live row while the bundles build: a large app takes tens of seconds
     // here, and a screen that stops changing reads as a hang. Both children
     // are piped, so nothing else writes to the terminal meanwhile.
@@ -332,7 +382,14 @@ async function build() {
         ),
         runBuildStep(
             clientBuildArgs,
-            { ...spawnBase, env: { ...baseEnv, CATALYST_VITE_CACHE_ID: "client" } },
+            {
+                ...spawnBase,
+                env: {
+                    ...baseEnv,
+                    CATALYST_VITE_CACHE_ID: "client",
+                    CATALYST_OFFLINE_ROUTE_COUNT: String(offlineRouteCount),
+                },
+            },
             "client"
         ),
     ])
@@ -374,40 +431,6 @@ async function build() {
 
     // Lets `serve` refuse a build that no longer matches config/config.json.
     writeBuildInfo(process.env.PWD, configJSON, argumentsObject)
-
-    // Same rule as isOfflineSnapshotsEnabled in vite.config.js.
-    const offlineSnapshotsDisabled = [false, "false"].includes(configJSON.OFFLINE_SNAPSHOTS_ENABLE)
-    if (offlineSnapshotsDisabled) {
-        console.log(
-            `${GUTTER}${t.dim(glyph.info)} ${t.dim("Skipped offline manifest (OFFLINE_SNAPSHOTS_ENABLE is false)")}`
-        )
-    } else {
-        const manifest = new Spinner().start("Generating offline manifest")
-        try {
-            await runBuildStep(
-                ["./dist/scripts/generateOfflineManifest.js"],
-                { ...spawnBase, env: baseEnv },
-                "Generating the offline manifest"
-            )
-        } catch (error) {
-            manifest.stop("fail", "Generating offline manifest failed")
-            // Without this the manifest step fell through to the top-level handler,
-            // which prints a raw stack trace. The step's output is captured, so
-            // show its tail -- the exit code alone says nothing about why -- and
-            // all of it under --verbose/--debug.
-            process.stderr.write(
-                diagnostic({
-                    message: `Generating the offline manifest failed: ${error.message}`,
-                    scope: "offline manifest",
-                }) + (outputMode === "default" ? fencedTail(error.output) : "")
-            )
-            if (outputMode !== "default") {
-                process.stderr.write(verboseOutput({ output: error.output, mode: outputMode, error }))
-            }
-            process.exit(exitCodeFrom(error))
-        }
-        manifest.stop("done", "Generated offline manifest")
-    }
 
     printAssetTable(buildOutputPath, configJSON.BUILD_OUTPUT_PATH || "build")
 

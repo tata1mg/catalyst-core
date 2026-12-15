@@ -56,7 +56,8 @@ Catalyst production builds generate Catalyst-owned offline runtime files at the 
 - `catalyst-offline-manifest.json`
 - `catalyst-sw.js`
 
-(Both are skipped when `OFFLINE_SNAPSHOTS_ENABLE` is `false`; see the `OFFLINE_SNAPSHOTS_ENABLE` note below.)
+`catalyst-sw.js` is written only when at least one route is flagged `offline: true`. Both files are
+skipped when `OFFLINE_SNAPSHOTS_ENABLE` is `false`; see the `OFFLINE_SNAPSHOTS_ENABLE` note below.
 
 If the app provides `public/offline.html`, Catalyst copies it to `<BUILD_OUTPUT_PATH>/offline.html` and
 uses it as the fallback when an eligible route has not been visited online yet.
@@ -67,12 +68,16 @@ The manifest contains:
 - build id;
 - offline route patterns and match regexes.
 
+The same data is written into `catalyst-sw.js`, so the service worker does not fetch the manifest.
+Native apps read the manifest file.
+
 The build id namespaces caches by `origin + buildId`, so new builds naturally create a fresh cache
 space while older snapshots can remain as last-known-good data until cleanup.
 
 ## Turning It Off
 
-Route offline snapshots are on by default. An app that ships its own service worker at scope `/`
+Route offline snapshots need no config key: flagging a route `offline: true` turns them on. An app
+with no flagged route gets no service worker. An app that ships its own service worker at scope `/`
 should turn them off, because two workers cannot share a scope and the last one registered wins:
 
 ```json title="config/config.json"
@@ -84,10 +89,14 @@ should turn them off, because two workers cannot share a scope and the last one 
 With the key set to `false`, the build skips `catalyst-offline-manifest.json` and `catalyst-sw.js`,
 and the browser client never registers the worker. `offline` flags on routes are then ignored.
 
+When a build has no flagged route, or the key is `false`, the browser client removes a Catalyst
+service worker and its caches left by an earlier build. This happens on the user's next page load.
+A service worker of the app's own is left alone.
+
 ## Web Runtime
 
-The browser client registers `/catalyst-sw.js` only in production web builds, not inside native
-WebViews.
+The browser client registers `/catalyst-sw.js` only in production web builds that have at least one
+route flagged `offline: true`, and not inside native WebViews.
 
 Use `npm run build` followed by `npm run serve` when testing this behavior. `npm run start` is the
 Vite development path: it neither generates a fresh production manifest nor registers the service
@@ -96,11 +105,14 @@ online once so its SSR document and assets can be cached.
 
 The service worker:
 
-- fetches and stores the latest offline manifest;
 - uses a network-first strategy for eligible route navigations;
 - stores successful `text/html` SSR responses by exact URL;
 - returns an exact cached route snapshot only when the navigation fetch fails;
-- caches intercepted JS, CSS, font, and image requests on demand;
+- caches the build's own JS, CSS, font, and image files on demand, meaning requests under
+  `PUBLIC_STATIC_ASSET_URL` + `PUBLIC_STATIC_ASSET_PATH`;
+- leaves every other request to the network, including third-party scripts and images from other
+  origins, so those do not appear in an offline snapshot;
+- keeps serving the page when browser storage is full, without storing it;
 - deletes old Catalyst build caches on service worker activation;
 - falls back to `/offline.html` when no route snapshot exists;
 - ignores non-GET requests.

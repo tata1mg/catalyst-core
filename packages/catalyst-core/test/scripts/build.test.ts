@@ -296,13 +296,6 @@ describe("catalyst build success output", () => {
                 "✓ built in 1.2s",
             ].join("\n"),
             code: 0,
-        }
-        steps.server = { output: "[plugin vite:reporter] dynamic import will not move module\n", code: 0 }
-        // The manifest step runs after the bundles, so it stands in for
-        // what they wrote.
-        steps.manifest = {
-            output: "",
-            code: 0,
             run: () => {
                 mkdirSync(path.join(buildDir, "public", "client"), { recursive: true })
                 mkdirSync(path.join(buildDir, "server"), { recursive: true })
@@ -317,6 +310,7 @@ describe("catalyst build success output", () => {
                 writeFileSync(path.join(buildDir, "server", "index.js"), "export default 1")
             },
         }
+        steps.server = { output: "[plugin vite:reporter] dynamic import will not move module\n", code: 0 }
 
         const text = await runSuccessfulBuild()
         expect(text).toMatch(/Cleaned previous output/)
@@ -335,7 +329,7 @@ describe("catalyst build success output", () => {
     })
 
     it("closes the table on its last row and skips it when nothing was produced", async () => {
-        steps.manifest = {
+        steps.client = {
             output: "",
             code: 0,
             run: () => {

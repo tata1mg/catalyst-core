@@ -97,24 +97,32 @@ export async function generateOfflineManifest() {
         appRoot,
         process.env.BUILD_OUTPUT_PATH || appConfig.BUILD_OUTPUT_PATH || "build"
     )
-    const routes = collectOfflineRoutes(await loadAppRoutes(appRoot))
+    const manifest = {
+        schemaVersion: 1,
+        buildId: Date.now().toString(36),
+        routes: collectOfflineRoutes(await loadAppRoutes(appRoot)),
+    }
 
     fs.mkdirSync(buildDir, { recursive: true })
+    // Still a file of its own: the native apps fetch it over HTTP.
     fs.writeFileSync(
         path.join(buildDir, "catalyst-offline-manifest.json"),
-        `${JSON.stringify(
-            {
-                schemaVersion: 1,
-                buildId: Date.now().toString(36),
-                routes,
-            },
-            null,
-            2
-        )}\n`
+        `${JSON.stringify(manifest, null, 2)}\n`
     )
-
     copyIfExists(path.join(appRoot, "public/offline.html"), path.join(buildDir, "offline.html"))
-    fs.copyFileSync(path.join(__dirname, "../offline/catalyst-sw.js"), path.join(buildDir, "catalyst-sw.js"))
+
+    // No offline route, no worker: the client bundle does not register one.
+    if (manifest.routes.length > 0) {
+        // Same value as the client bundle's Vite `base`, which prefixes every built asset.
+        const assetBase = `${process.env.PUBLIC_STATIC_ASSET_URL || appConfig.PUBLIC_STATIC_ASSET_URL || ""}${
+            process.env.PUBLIC_STATIC_ASSET_PATH || appConfig.PUBLIC_STATIC_ASSET_PATH || "/"
+        }`
+        const worker = fs.readFileSync(path.join(__dirname, "../offline/catalyst-sw.js"), "utf8")
+        fs.writeFileSync(
+            path.join(buildDir, "catalyst-sw.js"),
+            `self.__CATALYST_OFFLINE__ = ${JSON.stringify({ ...manifest, assetBase })}\n${worker}`
+        )
+    }
 
     // The CLI reports this step; printing it here too duplicated the line.
 }
