@@ -107,7 +107,7 @@ Catalyst `1.0.0` freezes the public API (`node >= 22.12`, `react@19.0.0`, `react
 ```
 
 - Remove `react-router-dom` imports and import router primitives from `"react-router"`, except `RouterProvider` in `client/index.js` which must import from `"react-router/dom"`.
-- Root `"catalyst-core"` exports 9 named symbols (`RouterDataProvider`, `useCurrentRouteData`, `useRouterData`, `useRouterState`, `MetaTag`, `split`, `hydrationReady`, `Head`, `Body`). `split` is no longer a default export.
+- Root `"catalyst-core"` exports 8 named symbols in `1.0.0` (`RouterDataProvider`, `useCurrentRouteData`, `useRouterData`, `MetaTag`, `split`, `hydrationReady`, `Head`, `Body`; `useRouterState` was added in `1.0.2`). `split` is no longer a default export.
 - Removed subpaths: `catalyst-core/caching` and `catalyst-core/document`.
 - Hook keys normalized to `data`, `loading`, `error`, `isNative`, `isWeb`, `execute`; hook errors return `CatalystError` from `catalyst-core/errors` (see [Hooks Overview](/content/API%20Reference/hooks)).
 

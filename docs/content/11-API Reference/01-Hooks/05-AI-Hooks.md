@@ -18,9 +18,11 @@ Routes requests to cloud, on-device native, or in-browser inference based on `pr
 |------------|---------------|---------------|
 | `"openai"` \| `"gemini"` (default) | `cloud` (`useCloudAI`) | Express server routes (`POST /ai/:provider/stream` or `/generate`) |
 | `"native"` | `native` (`useNativeAI`, falls back to cloud if bridge unavailable) | Platform auto-picks engine (iOS: LiteRT-LM if downloaded else Apple Foundation Models else LiteRT-LM; Android: LiteRT-LM via local Ktor server) |
-| `"litert"` | `native` (`useNativeAI` pinned `engine: "litert"`) | Forces on-device LiteRT-LM engine |
-| `"foundation-models"` | `native` (`useNativeAI` pinned `engine: "foundation-models"`) | Forces Apple Foundation Models engine on iOS |
+| `"litert"` | `native` (`useNativeAI` pinned `engine: "litert"`, falls back to cloud if bridge unavailable) | Forces on-device LiteRT-LM when the native bridge is available |
+| `"foundation-models"` | `native` (`useNativeAI` pinned `engine: "foundation-models"`, falls back to cloud if bridge unavailable) | Forces Apple Foundation Models on iOS when the native bridge is available |
 | `"transformers"` | `local` (`useWebAI`, **experimental**) | In-browser Web Worker via Transformers.js |
+
+> **Privacy note:** `"native"`, `"litert"`, and `"foundation-models"` select the native engine when `WebBridge` / native AI is available, **not** local-only execution — if the bridge is unavailable (such as on web or unsupported devices), `useAI` falls back to `useCloudAI`. Check `isNative` before sending sensitive prompts if cloud fallback is unacceptable.
 
 For native Android/iOS bundling of `catalyst-ai`, set `WEBVIEW_CONFIG.ai.enabled: true` in `config/config.json`.
 

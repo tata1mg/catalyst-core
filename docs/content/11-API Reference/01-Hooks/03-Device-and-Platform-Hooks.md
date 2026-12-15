@@ -144,7 +144,7 @@ Multi-action hook (`setScreenSecure`, `clearWebData`, no `execute`) that accepts
 
 - **Platform support**: `iOS = Yes`, `Android = Yes`, **`Web = Partial`**:
   - On native: `setScreenSecure(true)` blocks screenshots/app-switcher previews natively; `clearWebData()` clears native WebView cookies/storage, native HTTP asset cache, and offline route snapshots.
-  - On web fallback: `setScreenSecure(true)` toggles a blackout overlay when `document.hidden` fires on `visibilitychange` (cannot stop OS screenshots); `clearWebData()` clears `localStorage`, `sessionStorage`, document cookies, and IndexedDB databases.
+  - On web fallback: `setScreenSecure(true)` toggles a blackout overlay when `document.hidden` fires on `visibilitychange` (cannot stop OS screenshots); `clearWebData()` clears `localStorage`, `sessionStorage`, script-accessible document cookies (not `HttpOnly` session cookies), and IndexedDB databases without calling any backend logout endpoint.
 
 | Property | Type | Description |
 |----------|------|-------------|
@@ -159,12 +159,16 @@ import { useDataProtection } from "catalyst-core/hooks";
 
 function PrivacyControls() {
   const { screenSecure, setScreenSecure, clearWebData } = useDataProtection();
+  const handleSignOut = async () => {
+    await fetch("/api/logout", { method: "POST" });
+    await clearWebData();
+  };
   return (
     <div>
       <button onClick={() => setScreenSecure(!screenSecure)}>
         {screenSecure ? "Disable Screen Shield" : "Enable Screen Shield"}
       </button>
-      <button onClick={() => clearWebData()}>Sign Out &amp; Wipe Data</button>
+      <button onClick={handleSignOut}>Sign Out &amp; Wipe Data</button>
     </div>
   );
 }

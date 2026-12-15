@@ -46,7 +46,7 @@ export function NativeAwareAction({ documentUrl }) {
 
 - Enable `WEBVIEW_CONFIG.location.enabled` only if your app calls `navigator.geolocation`.
 - Remember that from `1.3.3`, camera and microphone permissions are declared automatically for WebRTC/recording, and test physical iPhone `getUserMedia` over an HTTPS origin (`http://` dev URLs leave `navigator.mediaDevices` undefined).
-- On sign-out flows in native builds, call `useDataProtection().clearWebData()` to wipe WebView cookies/storage alongside Catalyst's native asset cache and offline route snapshots.
+- On sign-out flows in native builds, invalidate your backend session first, then call `useDataProtection().clearWebData()` to wipe WebView cookies/storage alongside Catalyst's native asset cache and offline route snapshots (`OfflineCacheService.clearAll()` does not cancel in-flight snapshot writes and iOS cache deletion runs asynchronously on its barrier queue, so avoid enabling `offline: true` on authenticated routes).
 
 ## Related Docs
 

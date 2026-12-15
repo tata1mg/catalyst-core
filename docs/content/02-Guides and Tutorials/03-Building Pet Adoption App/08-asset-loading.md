@@ -17,7 +17,7 @@ Create `src/static/images/` and add your logo file (for example `dog-logo.png`).
 
 ## 2. Mount Static Serving in `server/server.js`
 
-Update `addMiddlewares` in `server/server.js` using `__dirname` (injected automatically by Catalyst's server runtime / ESM loader; keep `PUBLIC_STATIC_ASSET_PATH` separate if using `"/images"` to avoid colliding with Catalyst's built `"/assets/"` prefix in production):
+Update `addMiddlewares` in `server/server.js` using `__dirname` (Catalyst imports `server/server.js` directly from `<project>/server/` via its ESM loader, which injects `__dirname` for both dev and production; if your production deployment omits `src/` and ships only `build/`, `public/`, `server/`, and `config/`, place static images under `public/images/` and mount `path.join(__dirname, "../public/images")` instead, keeping `PUBLIC_STATIC_ASSET_PATH` separate from `"/images"`):
 
 ```javascript title="server/server.js"
 import express from "express";

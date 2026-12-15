@@ -463,8 +463,18 @@ Analytics.setMetaData = () => [
     async
     src="https://www.googletagmanager.com/gtag/js?id=GA_MEASUREMENT_ID"
   />,
+  <script
+    key="ga-init"
+    dangerouslySetInnerHTML={{
+      __html: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'GA_MEASUREMENT_ID');`,
+    }}
+  />,
 ];
+
+export default Analytics;
 ```
+
+> When `CSP_NONCE_ENABLE` is `true`, place global inline or third-party scripts in `server/document.js` with `nonce={props.nonce}` rather than `setMetaData`, because route metadata tags do not receive the request CSP nonce.
 
 ## Step 13: Layouts
 

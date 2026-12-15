@@ -29,6 +29,19 @@ import App from "@containers/App";
 import routes from "./index";
 
 export const preparedRoutes = ({ store, routerInitialState }) => {
+  const getPreparedRoutes = (entries) =>
+    entries.map((route, index) => {
+      const Component = route.component;
+      const routeToRender = {
+        ...route,
+        element: <Component key={index} />,
+      };
+      if (route.children) {
+        routeToRender.children = getPreparedRoutes(route.children);
+      }
+      return routeToRender;
+    });
+
   return [
     {
       element: (
@@ -41,7 +54,7 @@ export const preparedRoutes = ({ store, routerInitialState }) => {
           <App />
         </RouterDataProvider>
       ),
-      children: routes,
+      children: getPreparedRoutes(routes),
     },
   ];
 };
@@ -83,6 +96,8 @@ import { createBrowserRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { hydrateRoot } from "react-dom/client";
 import { Provider } from "react-redux";
+// Side-effect import keeps Catalyst's production service worker registration active.
+import "catalyst-core/router/ClientRouter";
 import configureStore from "@store";
 import { preparedRoutes } from "@routes/utils";
 

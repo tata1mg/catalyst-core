@@ -22,7 +22,7 @@ For exact iOS vs Android freshness windows, disk caps, `cachePattern` syntax, an
 ## Offline Fallback & Recovery
 
 - Keep a self-contained `public/offline.html` with a `catalyst://retry` trigger (bundled directly into native assets during `catalyst buildApp`).
-- When users sign out or reset app state, call `useDataProtection().clearWebData()` to clear WebView storage **together with** both Android/iOS native asset caches and offline route snapshots (`CustomWebview.kt`, `BridgeCommandHandler.swift`).
+- When users sign out or reset app state, call `useDataProtection().clearWebData()` to clear WebView storage **together with** both Android/iOS native asset caches and offline route snapshots (`CustomWebview.kt`, `BridgeCommandHandler.swift`). Because in-flight background snapshot downloads are not cancelled (and iOS cache removal completes asynchronously on its barrier queue), avoid enabling `offline: true` on authenticated routes and invalidate server sessions separately on sign-out.
 
 ## Related Docs
 

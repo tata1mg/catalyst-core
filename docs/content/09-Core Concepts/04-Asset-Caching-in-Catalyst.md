@@ -34,7 +34,7 @@ Catalyst separates web HTTP asset caching from native WebView interception so bo
 ```
 
 - **Global asset pattern (`cachePattern`)**: Android reads a comma-separated string; iOS reads a string array (a single string on iOS is treated as one literal pattern, not comma-split).
-- **Per-route offline caching (`offline: true`)**: Automatically caches eligible same-origin `GET` document subresources while excluding dynamic API calls.
+- **Per-route offline caching (`offline: true`)**: Automatically caches eligible same-origin `GET` document subresources while excluding dynamic API and HTML calls where native can identify them (via `apiBaseUrl`, `Sec-Fetch-Dest`, `Accept`/`Content-Type`, or non-asset URL extensions).
 - **Full platform specs**: See [Cache Management](/content/02-Guides%20and%20Tutorials/02-First%20Universal%20App/05-Cache-Management.md) for Android `WEBVIEW_CONFIG.cache.*` tuning, iOS 60s/300s `URLCache` windows, and `buildOptimisation` rules.
 
 ## Related Docs
