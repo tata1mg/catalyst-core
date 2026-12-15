@@ -37,8 +37,11 @@ It also copies images into `public/`, and writes one
 `sitemap-docs-<section>.xml` per sidebar section, `sitemap-sections.json` (the
 list the server reads) and `robots.txt`. No static `sitemap.xml` is generated:
 `/sitemap.xml` is an index the server builds from those section sitemaps plus
-one live sitemap per error category (`/sitemap-errors-<category>.xml`), read
-from the same GitHub catalog as the `/errors` pages.
+one sitemap per error category (`/sitemap-errors-<category>.xml`). Every release
+build reads the repository's `errors/index.json` and bundles that catalog for
+the error pages and sitemaps. The build fails if the file is missing, invalid,
+or has no valid entries. Rebuilding for a release refreshes the catalog.
+The per-code GitHub links are available as source references.
 
 Nothing in `src/js/generated/` or `public/` is committed. Both are rebuilt on
 every run, so edit `content/` and never the output.

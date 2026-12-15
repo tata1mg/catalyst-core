@@ -127,7 +127,7 @@ export function addMiddlewares(app) {
 
     // SEO files (generated into public/ by scripts/generate-docs-manifest.mjs).
     // /sitemap.xml is an index: the docs sitemap (generated at build) plus one
-    // live sitemap per error category, read from the same GitHub catalog the
+    // sitemap per error category, read from the same build catalog the
     // /errors pages use (see sitemaps.js).
     const publicDir = path.join(__dirname, '../public')
     const docsSections = () => {
@@ -147,7 +147,7 @@ export function addMiddlewares(app) {
             // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - false positive: slug is constrained by the route regex /^\/sitemap-docs-([a-z0-9-]+)\.xml$/ and checked against the generated docsSections allowlist (sitemaps.js) before this runs.
             res.sendFile(path.join(publicDir, `sitemap-docs-${slug}.xml`))
         },
-        loadCatalog: loadErrorsCatalog,
+        catalog: loadErrorsCatalog().data,
     })
     app.get('/sitemap.xml', sitemaps.index)
     app.get(/^\/sitemap-docs-([a-z0-9-]+)\.xml$/, sitemaps.docs)

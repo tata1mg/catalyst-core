@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { resolveErrorRequest, errorPageMeta, sanitizeCatalog, lookupEntry, isCrawler, looksLikeErrorCode } from './errorsRoute.js'
+import { resolveErrorRequest, errorPageMeta, sanitizeCatalog, lookupEntry } from './errorsRoute.js'
 
 const catalog = {
     'NATIVE-001': {
@@ -94,22 +94,4 @@ test('lookupEntry finds own codes only', () => {
         assert.equal(lookupEntry(catalog, code), null, String(code))
     }
     assert.equal(lookupEntry(null, 'NATIVE-001'), null)
-})
-
-test('isCrawler recognises search and preview crawlers, not browsers', () => {
-    assert.equal(isCrawler('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'), true)
-    assert.equal(isCrawler('Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36 (compatible; Googlebot/2.1)'), true)
-    assert.equal(isCrawler('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.0 Safari/605.1.15'), false)
-    assert.equal(isCrawler(undefined), false)
-})
-
-test('isCrawler does not match ordinary devices whose name ends in bot', () => {
-    assert.equal(isCrawler('Mozilla/5.0 (Linux; Android 10; CUBOT X30) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36'), false)
-})
-
-test('looksLikeErrorCode rejects path tricks', () => {
-    assert.equal(looksLikeErrorCode('RUNTIME-NATIVE', 'RUNTIME-NATIVE-005'), true)
-    assert.equal(looksLikeErrorCode('..', 'x'), false)
-    assert.equal(looksLikeErrorCode('NATIVE', '005#frag'), false)
-    assert.equal(looksLikeErrorCode('NATIVE', undefined), false)
 })

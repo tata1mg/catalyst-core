@@ -1687,8 +1687,7 @@ body {
     border-top: 1px solid var(--hub-border);
 }
 
-/* Offline / unknown-code panels — shared by SSR direct hits and CSR nav. */
-.errors-offline,
+/* Unknown code on direct hits and client navigation. */
 .error-unknown-code {
     border: 1px solid var(--hub-border-strong);
     border-radius: var(--radius-xs);
@@ -1698,81 +1697,6 @@ body {
     h1 {
         margin-top: 0;
         font-size: var(--text-xl, 22px);
-    }
-}
-
-.errors-offline {
-    border-color: var(--hub-danger);
-    background: var(--hub-danger-soft);
-
-    h1 {
-        color: var(--hub-danger-text, var(--hub-danger));
-    }
-}
-
-.errors-offline-code code {
-    background: var(--hub-code-background);
-    padding: 1px 5px;
-    border-radius: 4px;
-}
-
-.errors-offline-retry {
-    margin-top: 12px;
-    font: inherit;
-    font-weight: 600;
-    color: #fff;
-    background: var(--hub-danger);
-    border: none;
-    border-radius: var(--radius-xs);
-    padding: 8px 16px;
-    cursor: pointer;
-
-    &:hover {
-        filter: brightness(0.94);
-    }
-}
-
-/* Skeletons */
-.errors-sidebar-skeleton {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 8px 10px;
-}
-
-.errors-skeleton-row {
-    height: 14px;
-    border-radius: 4px;
-    background: linear-gradient(
-        90deg,
-        var(--hub-card-background) 25%,
-        var(--hub-border) 37%,
-        var(--hub-card-background) 63%
-    );
-    background-size: 400% 100%;
-    animation: errors-shimmer 1.4s ease infinite;
-
-    &.w-40 { width: 40%; }
-    &.w-60 { width: 60%; }
-    &.w-70 { width: 70%; }
-    &.w-90 { width: 90%; }
-}
-
-.error-article-skeleton {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin-top: 24px;
-}
-
-@keyframes errors-shimmer {
-    0% { background-position: 100% 0; }
-    100% { background-position: -100% 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .errors-skeleton-row {
-        animation: none;
     }
 }
 

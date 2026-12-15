@@ -2,7 +2,7 @@
  * Pure decisions for the /errors/:category/:code pages, kept free of React and
  * network code so they can be unit-tested.
  *
- * The catalog is the live `{ CODE: { category, message, details,
+ * The catalog is the generated `{ CODE: { category, message, details,
  * suggestedAction } }` map from errors/index.json.
  */
 
@@ -17,7 +17,7 @@ export function lookupEntry(catalog, code) {
 /**
  * Keeps only well-formed catalog entries: a string category and message, and
  * string (or absent) details and suggestedAction. A single malformed entry
- * from the remote file must not break the other pages or the sitemaps.
+ * from the source file must not break the other pages or the sitemaps.
  */
 export function sanitizeCatalog(data) {
     const catalog = {}
@@ -97,21 +97,4 @@ export function errorPageMeta(code, entry) {
             155
         ),
     }
-}
-
-/**
- * Search-engine and link-preview crawlers. They get a different page than
- * people when the live catalog is unreachable (see ErrorPage), so the check is
- * kept narrow: only well-known crawler tokens.
- */
-export function isCrawler(userAgent) {
-    return /googlebot|bingbot|duckduckbot|baiduspider|yandexbot|applebot|slurp|facebookexternalhit|twitterbot|linkedinbot|slackbot|google-inspectiontool|storebot-google|googleother|gptbot|claudebot|perplexitybot|ccbot/i.test(
-        String(userAgent ?? '')
-    )
-}
-
-/** Error codes and categories look like `NATIVE-005` / `RUNTIME-NATIVE`. */
-export function looksLikeErrorCode(category, code) {
-    const shape = /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/
-    return shape.test(String(category ?? '')) && shape.test(String(code ?? ''))
 }

@@ -1,10 +1,7 @@
 // Sitemap pieces. The docs pages are listed in one sitemap per sidebar section,
 // generated at build time (public/sitemap-docs-<section>.xml, listed in
-// public/sitemap-sections.json). The error reference pages come from a live
-// catalog on GitHub (see src/js/data/errorsCatalog.js), so their sitemaps are
-// built when Google asks. /sitemap.xml is an index of both: the docs sections
-// plus one sitemap per error category, each listing that category's code
-// pages. A new code or category appears as soon as the pages do.
+// public/sitemap-sections.json). The index also lists one sitemap per error
+// category. Those handlers use the same build catalog as the error pages.
 
 import { categorySlug } from './sectionSlug.mjs'
 
@@ -84,33 +81,22 @@ export function buildErrorsSitemap({ origin, category, codes }) {
     ].join('\n')
 }
 
-/**
- * Express handlers for the sitemap URLs. `docsSections()` returns the build's
- * `[{ name, slug }]` list of docs section sitemaps. `loadCatalog` resolves to
- * `{ ok: true, data }` or `{ ok: false, reason }` (errorsCatalog.js's shape). That
- * loader already serves the last good catalog while GitHub is unreachable, so
- * the pages and the sitemaps share one cache and one fallback.
- */
-export function createSitemapHandlers({ origin, docsSections, sendDocsSitemap, loadCatalog }) {
-    const catalog = async () => {
-        const res = await loadCatalog()
-        return res.ok ? res.data : null
-    }
+/** Express handlers for docs and error sitemaps from this build. */
+export function createSitemapHandlers({ origin, docsSections, sendDocsSitemap, catalog }) {
+    const categories = categoriesOf(catalog)
     const send = (res, body) => {
         res.setHeader('Cache-Control', 'public, max-age=300')
         res.type('application/xml').send(body)
     }
 
     return {
-        index: async (req, res) => {
-            const data = await catalog()
-            // With no catalog at all, still serve the docs sitemaps rather than fail.
+        index: (req, res) => {
             send(
                 res,
                 buildSitemapIndex({
                     origin,
                     docsSections: docsSections(),
-                    categories: categoriesOf(data),
+                    categories,
                 })
             )
         },
@@ -121,21 +107,13 @@ export function createSitemapHandlers({ origin, docsSections, sendDocsSitemap, l
             }
             sendDocsSitemap(res, slug)
         },
-        errors: async (req, res) => {
-            const data = await catalog()
-            if (!data) {
-                res.setHeader('Retry-After', '300')
-                return res
-                    .status(503)
-                    .type('text/plain')
-                    .send('The error catalog is temporarily unavailable.')
-            }
-            const category = categoryForSlug(req.params[0], categoriesOf(data))
+        errors: (req, res) => {
+            const category = categoryForSlug(req.params[0], categories)
             if (!category) {
                 return res.status(404).type('text/plain').send('No such error category.')
             }
             try {
-                send(res, buildErrorsSitemap({ origin, category, codes: codesOf(data, category) }))
+                send(res, buildErrorsSitemap({ origin, category, codes: codesOf(catalog, category) }))
             } catch (error) {
                 console.error(error.message)
                 res.status(500).type('text/plain').send('This category sitemap is too large.')
