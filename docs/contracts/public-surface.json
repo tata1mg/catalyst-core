@@ -721,6 +721,22 @@
       "verification": "reference check"
     },
     {
+      "id": "config:WEBVIEW_CONFIG.profiler",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/MainActivity.kt#WEBVIEW_CONFIG.profiler",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.profiler.enabled",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/MainActivity.kt#WEBVIEW_CONFIG.profiler.enabled",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
       "id": "config:WEBVIEW_CONFIG.splashScreen",
       "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.splashScreen",
       "page": "11-API Reference/02-Configuration.mdx",

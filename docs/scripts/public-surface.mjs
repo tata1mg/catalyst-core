@@ -127,8 +127,8 @@ export function configKeys(repo) {
         add(key, source + file)
     }
     const kotlinRoot = path.join(repo, source, 'native/androidProject/app/src/main')
-    for (const file of files(kotlinRoot, /^(WebCacheManager|EdgeToEdgeUtils|SecurityCheckManager|NativeBridge)\.kt$/)) {
-        for (const [, key] of read(file).replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[^]*?\*\//g, '').matchAll(/getProperty\(\s*"((?:cache|edgeToEdge|android\.security|googleSignIn)\.[\w.]+)"/g)) {
+    for (const file of files(kotlinRoot, /^(WebCacheManager|EdgeToEdgeUtils|SecurityCheckManager|NativeBridge|MainActivity)\.kt$/)) {
+        for (const [, key] of read(file).replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[^]*?\*\//g, '').matchAll(/getProperty\(\s*"((?:cache|edgeToEdge|android\.security|googleSignIn|profiler)\.[\w.]+)"/g)) {
             const parts = key.split('.')
             for (let length = 1; length <= parts.length; length++) {
                 add('WEBVIEW_CONFIG.' + parts.slice(0, length).join('.'), path.relative(repo, file))

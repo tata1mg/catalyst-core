@@ -83,7 +83,8 @@ Native Android and iOS wrapper settings live under `WEBVIEW_CONFIG` inside `conf
 | `WEBVIEW_CONFIG.initial_url` | No | Optional relative path appended to the Android start URL (defaults to `""`, ignored on iOS start URL construction) |
 | `WEBVIEW_CONFIG.apiBaseUrl` | No | Optional base API URL exposed to native code (`CustomWebview.kt`, Play Integrity checks); in debug builds pointing at the dev server, localhost/production origins are automatically remapped to the dev origin |
 | `WEBVIEW_CONFIG.appInfo` | No | Single-line plain ASCII metadata string returned by `useDeviceInfo()` as `appInfo` and sent natively in the `X-App-Info` request header |
-| `WEBVIEW_CONFIG.profiler.enabled` | No | Enables the debug-only Catalyst native Profiler (`false` by default) |
+| `WEBVIEW_CONFIG.profiler` | No | Object for the debug-only Catalyst native Profiler; its only field is `enabled`. See [Performance Profiling](/content/Core%20Concepts/performance-profiling) |
+| `WEBVIEW_CONFIG.profiler.enabled` | No | Enables the debug-only Catalyst native Profiler (`false` by default). Ignored in Android release and iOS non-debug builds |
 
 The marketing version comes from `package.json` `version`, and the build number from minutes since `2024-01-01T00:00:00Z` or `CATALYST_BUILD_NUMBER`. See [Universal App Deployment](/content/08-Deployment/02-Universal-App-Deployment.md#version-and-build-number).
 
