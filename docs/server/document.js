@@ -44,6 +44,10 @@ function Document(props) {
                     <meta name="robots" content="noindex" />
                 )}
                 <link rel="icon" href="/img/favicon.ico" />
+                <link rel="manifest" href="/img/pwa/manifest.webmanifest" />
+                <link rel="apple-touch-icon" href="/img/pwa/apple-touch-icon.png" />
+                <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+                <meta name="theme-color" content="#1c1d2e" media="(prefers-color-scheme: dark)" />
                 <meta property="og:type" content="website" />
                 <meta
                     property="og:url"

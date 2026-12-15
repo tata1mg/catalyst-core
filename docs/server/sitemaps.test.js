@@ -66,24 +66,24 @@ const fakeRes = () => {
     const r = { headers: {}, status(c) { r.code = c; return r }, type(t) { r.contentType = t; return r }, send(b) { r.body = b; return r }, setHeader(k, v) { r.headers[k] = v } }
     return r
 }
-const handlers = (loadCatalog) =>
+const handlers = (catalog) =>
     createSitemapHandlers({
         origin,
         docsSections: () => docsSections,
         sendDocsSitemap: (res, slug) => res.send(`DOCS:${slug}`),
-        loadCatalog,
+        catalog,
     })
 
-test('index handler serves categories from the live catalog', async () => {
+test('index handler serves categories from the build catalog', async () => {
     const res = fakeRes()
-    await handlers(async () => ({ ok: true, data: catalog })).index({}, res)
+    await handlers(catalog).index({}, res)
     assert.equal(res.contentType, 'application/xml')
     assert.match(res.body, /sitemap-errors-preflight\.xml/)
     assert.equal(res.headers['Cache-Control'], 'public, max-age=300')
 })
 
 test('docs handler serves a known section and 404s an unknown one', async () => {
-    const h = handlers(async () => ({ ok: true, data: catalog }))
+    const h = handlers(catalog)
     const ok = fakeRes()
     await h.docs({ params: ['routing-nope'] }, ok)
     assert.equal(ok.code, 404)
@@ -97,7 +97,7 @@ test('docs handler serves a known section and 404s an unknown one', async () => 
 })
 
 test('errors handler lists a category, 404s an unknown one', async () => {
-    const h = handlers(async () => ({ ok: true, data: catalog }))
+    const h = handlers(catalog)
     const ok = fakeRes()
     await h.errors({ params: ['ios'] }, ok)
     assert.match(ok.body, /\/errors\/IOS\/IOS-001</)
@@ -106,23 +106,11 @@ test('errors handler lists a category, 404s an unknown one', async () => {
     assert.equal(bad.code, 404)
 })
 
-test('with the catalog unreachable the index still lists the docs sections and a category 503s', async () => {
-    const h = handlers(async () => ({ ok: false, reason: 'down' }))
-    const idx = fakeRes()
-    await h.index({}, idx)
-    assert.match(idx.body, /sitemap-docs-introduction\.xml/)
-    assert.ok(!/sitemap-errors-/.test(idx.body))
-    const none = fakeRes()
-    await h.errors({ params: ['ios'] }, none)
-    assert.equal(none.code, 503)
-    assert.equal(none.headers['Retry-After'], '300')
-})
-
 test('a malformed category in the catalog cannot break the index', async () => {
     const odd = { ...catalog, 'X-1': { category: 7 }, 'X-2': { category: null }, 'X-3': null }
     assert.deepEqual(categoriesOf(odd), ['IOS', 'NATIVE', 'PREFLIGHT'])
     const res = fakeRes()
-    await handlers(async () => ({ ok: true, data: odd })).index({}, res)
+    await handlers(odd).index({}, res)
     assert.match(res.body, /sitemap-errors-ios\.xml/)
 })
 
@@ -140,7 +128,7 @@ test('a category sitemap stops at the 50,000 URL limit', async () => {
     const quiet = console.error
     console.error = () => {}
     try {
-        await handlers(async () => ({ ok: true, data: big })).errors({ params: ['c'] }, res)
+        await handlers(big).errors({ params: ['c'] }, res)
     } finally {
         console.error = quiet
     }

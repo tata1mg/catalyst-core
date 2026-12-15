@@ -585,4 +585,5 @@ class WebBridge {
     }
 }
 
+/** @docs export:catalyst-core/WebBridge:default */
 export default WebBridge

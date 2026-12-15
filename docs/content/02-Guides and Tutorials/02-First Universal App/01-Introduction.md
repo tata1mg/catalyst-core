@@ -87,4 +87,4 @@ Use hooks from `catalyst-core/hooks` for platform-native features.
 
 - [Performance Profiling](/content/Core%20Concepts/performance-profiling)
 - [Universal App Deployment](/content/Deployment/universal-app-deployment)
-- [Best Practices for Universal Apps](/content/Best%20Practices/universal-app)
+- [Best Practices for Universal Apps](/content/Best%20Practices/universal-app-best-practices)

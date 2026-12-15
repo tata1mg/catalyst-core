@@ -33,6 +33,7 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import matter from 'gray-matter'
+import { sanitizeCatalog } from '../src/js/data/errorsRoute.js'
 import { categorySlug } from '../server/sectionSlug.mjs'
 import GithubSlugger from 'github-slugger'
 import { compile } from '@mdx-js/mdx'
@@ -56,9 +57,28 @@ const VERSIONS_FILE = path.resolve(
     process.env.DOCS_VERSIONS || 'versions.json'
 )
 const CHANGELOG = path.resolve(REPO_ROOT, 'packages/catalyst-core/changelog.md')
+const ERRORS_INDEX = path.join(REPO_ROOT, 'errors/index.json')
 const RELEASES_FILE = path.join(APP_ROOT, 'release-pages.json')
 const RELEASE_STORIES_DIR = path.join(APP_ROOT, 'release-stories')
 const RELEASES_BASE = '/releases'
+
+const readErrorCatalog = () => {
+    let data
+    try {
+        data = JSON.parse(fs.readFileSync(ERRORS_INDEX, 'utf8'))
+    } catch (error) {
+        throw new Error(`Cannot read errors/index.json: ${error.message}`, { cause: error })
+    }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        throw new Error('errors/index.json must be an object keyed by error code.')
+    }
+    const { catalog, dropped } = sanitizeCatalog(data)
+    if (!Object.keys(catalog).length) {
+        throw new Error('errors/index.json has no valid error entries.')
+    }
+    if (dropped) console.warn(`errors/index.json: skipped ${dropped} malformed entries.`)
+    return catalog
+}
 
 const readVersions = () => JSON.parse(fs.readFileSync(VERSIONS_FILE, 'utf8'))
 
@@ -402,6 +422,7 @@ const IMAGE_EXTENSIONS = new Set([
     '.svg',
     '.webp',
     '.ico',
+    '.webmanifest', // PWA manifest ships beside its icons
 ])
 
 /**
@@ -484,8 +505,12 @@ const compileDoc = async (page) => {
 const compiledFileName = (page, index) =>
     `page-${index}-${page.sourcePath.replace(/\.mdx?$/, '').replace(/[^a-zA-Z0-9]+/g, '_')}.mjs`
 
-const emit = async (pages, versions) => {
+const emit = async (pages, versions, errorCatalog) => {
     fs.mkdirSync(OUT_DIR, { recursive: true })
+    fs.writeFileSync(
+        path.join(OUT_DIR, 'errorsCatalog.js'),
+        `export default ${JSON.stringify(errorCatalog)}\n`
+    )
 
     copyAssets(
         CONTENT_ROOT,
@@ -756,10 +781,24 @@ const emitSeoFiles = (pages) => {
     console.log(`Generated ${manifestOfSections.length} section sitemaps (${total} URLs) + robots.txt`)
 }
 
+const isTracked = (dir) => {
+    const out = execFileSync('git', ['ls-files', '--', dir], {
+        cwd: REPO_ROOT,
+        encoding: 'utf8',
+    })
+    return out.trim().length > 0
+}
+
 /** git archive each non-latest version into versions/<major>/. */
 const exportVersions = () => {
     for (const version of exportedVersions(readVersions())) {
         const dest = versionDir(version)
+        // A version committed to the repo (0.x) is vendored: re-archiving it
+        // would need the ref in git history, which a shallow clone lacks.
+        if (isTracked(dest)) {
+            console.log(`Skipped ${version.label}: vendored in the repo`)
+            continue
+        }
         fs.rmSync(dest, { recursive: true, force: true })
         fs.mkdirSync(dest, { recursive: true })
         // Two calls, no shell: a pipeline hides a bad ref behind tar's status.
@@ -783,6 +822,8 @@ const main = async () => {
         return
     }
 
+    const checkIndex = process.argv.indexOf('--check')
+    const errorCatalog = checkIndex === -1 ? readErrorCatalog() : null
     const versions = readVersions()
     const pages = [
         ...buildPages(CONTENT_ROOT, ROUTE_BASE, latestOf(versions)),
@@ -807,7 +848,6 @@ const main = async () => {
         page.canonical = latestBySource.get(page.sourcePath)?.url ?? page.url
     }
 
-    const checkIndex = process.argv.indexOf('--check')
     if (checkIndex !== -1) {
         const canonicalPath = process.argv[checkIndex + 1]
         const canonical = new Set(
@@ -842,7 +882,7 @@ const main = async () => {
         return
     }
 
-    await emit(pages, versions)
+    await emit(pages, versions, errorCatalog)
 }
 
 await main()

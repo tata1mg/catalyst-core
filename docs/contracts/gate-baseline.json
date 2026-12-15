@@ -1,0 +1,4 @@
+{
+  "reason": "Exact pre-fix findings on 4ce2c050. Existing debt stays visible. Remove each exemption when corrected, then empty this list before claiming full coverage.",
+  "ids": []
+}

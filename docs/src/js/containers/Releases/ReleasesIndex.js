@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router'
 import ReleaseVideo from './ReleaseVideo'
+import ReleaseTitleCard from './ReleaseTitleCard'
 import { RELEASES, LATEST_RELEASE, formatDate, releaseVideoObject } from './releaseData'
 import styles from './Releases.scss'
 
@@ -59,21 +60,10 @@ const ReleasesIndex = () => {
                             {earlier.map((page) => (
                                 <li key={page.url}>
                                     <Link to={page.url} className={styles.card}>
-                                        {page.release.poster ? (
-                                            <img
-                                                src={page.release.poster}
-                                                alt=""
-                                                loading="lazy"
-                                                className={styles.cardPoster}
-                                            />
-                                        ) : (
-                                            <span
-                                                className={`${styles.cardPoster} ${styles.cardPosterEmpty}`}
-                                                aria-hidden="true"
-                                            >
-                                                v{page.release.version}
-                                            </span>
-                                        )}
+                                        <ReleaseTitleCard
+                                            version={page.release.version}
+                                            tone={page.release.card?.tone}
+                                        />
                                         <span className={styles.cardBody}>
                                             <span className={styles.cardTitle}>
                                                 Catalyst {page.release.version}

@@ -1,6 +1,6 @@
 ---
 title: "Migrate from Next.js to Catalyst"
-sidebar_label: "Migrating from Next.js to Catalyst"
+sidebar_label: "Next.js to Catalyst"
 description: "Step-by-step guide to migrating a Next.js app to Catalyst: routing, data fetching, state, styling, fonts, layouts, metadata and environment variables."
 ---
 
@@ -49,46 +49,56 @@ npx create-catalyst-app@latest
 ## Step 3: [Routing](/content/03-Routing/01-Defining-Routes.md)
 1. Replace Next.js file-based routing with Catalyst's route configuration.
 
-2. Open src/routes/index.ts.
+2. Open `src/js/routes/index.js` and wrap lazy route components in `split()` so `serverFetcher`, `clientFetcher`, and `setMetaData` run:
 
-3. Define your routes using the ```react-router-v6 ``` style:
     ```javascript
+    import { split } from "catalyst-core";
+
+    const HomePage = split(() => import("@containers/Home/Home"));
+    const CartComponent = split(() => import("@containers/Cart/Cart"));
+    const CartChild = split(() => import("@containers/Cart/CartChild"));
+    const Prescription = split(() => import("@containers/Prescription/Prescription"));
+    const HealthProducts = split(() => import("@containers/HealthProducts/HealthProducts"));
+
     const routes = [
-    {
+      {
         path: "/",
         index: true,
         component: HomePage,
-    },
-    {
+      },
+      {
         path: "/cart",
         component: CartComponent,
         children: [
-        {
+          {
             path: "",
-            component: CartChild
-        },
-        {
+            component: CartChild,
+          },
+          {
             path: "prescription",
-            component: Prescription
-        }
+            component: Prescription,
+          },
         ],
-    },
-    {
+      },
+      {
         path: "/health-products",
         component: HealthProducts,
-    },
-    ]
+      },
+    ];
+
+    export default routes;
     ```
-4. Update dynamic routes to use react-router-v6 syntax:
+
+3. Update dynamic routes to use React Router v7 syntax:
    - `[id].js` → `path: "/products/:id"`
    - `[...slug].js` → `path: "/products/*"`
 
 ## Step 4: Migration of Folder Structure
-1. Move your page components from `pages/` to act as route components in the routes definition.
+1. Move your page components from `pages/` into `src/js/containers/` and register them in `src/js/routes/index.js` using `split()`.
 
-2. Ensure all other components are in `src/components/`.
+2. Ensure required contract files exist (`server/document.js`, `server/server.js`, `client/index.js`, `src/js/routes/utils.js`) and keep `_moduleAliases` (`@api`, `@containers`, `@server`, `@config`, `@css`, `@routes`) configured in `package.json` (see [File Conventions](/content/11-API%20Reference/03-File-Conventions.md)).
 
-3. Move your API routes from `pages/api/` to the `server/` directory in Catalyst.
+3. Move Express middleware and API handlers into `server/server.js`.
 
 ## Step 5: Next.js App Router to Catalyst Migration
 
@@ -234,9 +244,11 @@ export default UserProfile
 2. Catalyst offers a flexible approach to defining server-side code, granting you greater control and customization over server operations.
 
 ```javascript
-// server/index.js
+// server/server.js
 export function addMiddlewares(app) {
-    app.use()
+  app.use((req, res, next) => {
+    next();
+  });
 }
 ```
 
@@ -246,15 +258,15 @@ export function addMiddlewares(app) {
 ### Migration Example: Redux Store Setup
 
 **Next.js Implementation:**
-```javascript
-// store/store.js
+```javascript title="store/store.js"
 import { createStore } from 'redux'
 import rootReducer from './reducers'
 
 const store = createStore(rootReducer)
 export default store
+```
 
-// pages/_app.js
+```jsx title="pages/_app.js"
 import { Provider } from 'react-redux'
 import store from '../store/store'
 
@@ -304,11 +316,11 @@ export default function configureStore(initialState, request) {
 ### Migration Example: CSS Modules
 
 **Next.js Implementation:**
-```javascript
-// styles/Home.module.css
+```css title="styles/Home.module.css"
 .container { padding: 2rem; }
+```
 
-// pages/index.js
+```jsx title="pages/index.js"
 import styles from '../styles/Home.module.css'
 export default function Home() {
   return <div className={styles.container}>Home</div>
@@ -316,11 +328,11 @@ export default function Home() {
 ```
 
 **Catalyst Implementation:**
-```javascript
-// src/components/Home/Home.module.css
+```css title="src/components/Home/Home.module.css"
 .container { padding: 2rem; }
+```
 
-// src/components/Home/Home.js
+```jsx title="src/components/Home/Home.js"
 import styles from './Home.module.css'
 export default function Home() {
   return <div className={styles.container}>Home</div>
@@ -389,38 +401,28 @@ body {
 }
 ```
 
-**Option 2: React Helmet for Dynamic Font Management**
+**Option 2: Catalyst `setMetaData` (React 19 `<head>` Hoisting)**
 
-First install React Helmet: `npm install react-helmet`
+Catalyst uses React 19 native metadata hoisting via `setMetaData` and `<MetaTag />` instead of `react-helmet` (removed in `catalyst-core@1.0.2`). Place static global links in `server/document.js` (`Head`), or return route-scoped `<link>` tags from `setMetaData`:
 
 ```javascript
-import { Helmet } from 'react-helmet'
+// src/js/containers/Home/Home.js
+const Home = ({ children }) => <>{children}</>;
 
-const Component = ({ children }) => {
-  return (
-    <>
-      <Helmet>
-        <link 
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" 
-          rel="stylesheet"
-        />
-        <link 
-          rel="preload" 
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" 
-          as="style" 
-        />
-      </Helmet>
-      {children}
-    </>
-  )
-}
+Home.setMetaData = () => [
+  <link
+    key="inter"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />,
+];
+
+export default Home;
 ```
-
-- **React Helmet**: [react-helmet](https://www.npmjs.com/package/react-helmet) - Dynamic head management
 
 ## Step 12: Script Management
 
-### Migration Example: Next.js Script to Manual Implementation
+### Migration Example: Next.js Script to Catalyst Document Shell
 
 **Next.js Implementation:**
 ```javascript
@@ -447,44 +449,32 @@ export default function MyApp({ Component, pageProps }) {
 }
 ```
 
-**React Helmet for Dynamic Script Management**
+**Catalyst Implementation (`server/document.js` or `setMetaData`)**
 
-Install React Helmet: `npm install react-helmet`
+Add global scripts in `server/document.js` (applying `props.nonce` when `CSP_NONCE_ENABLE` is `true`; see [Customising Shell](/content/Guides%20and%20Tutorials/customising-shell)), or inject route scripts from `setMetaData`:
 
 ```javascript
-// src/components/Analytics/Analytics.js
-import { Helmet } from 'react-helmet'
+// src/js/containers/Analytics/Analytics.js
+export const Analytics = () => null;
 
-const Analytics = ({ measurementId }) => {
-  return (
-    <Helmet>
-      {/* External script with preloading */}
-      <link 
-        rel="preload" 
-        href={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
-        as="script"
-      />
-      <script
-        async
-        src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
-      />
-      
-      {/* Inline script */}
-      <script>
-        {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', '${measurementId}');
-        `}
-      </script>
-    </Helmet>
-  )
-}
+Analytics.setMetaData = () => [
+  <script
+    key="ga-src"
+    async
+    src="https://www.googletagmanager.com/gtag/js?id=GA_MEASUREMENT_ID"
+  />,
+  <script
+    key="ga-init"
+    dangerouslySetInnerHTML={{
+      __html: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'GA_MEASUREMENT_ID');`,
+    }}
+  />,
+];
+
+export default Analytics;
 ```
 
-- **React Helmet**: [react-helmet](https://www.npmjs.com/package/react-helmet) - Dynamic head management with script support
-- **React Helmet Async**: [react-helmet-async](https://www.npmjs.com/package/react-helmet-async) - SSR-safe version with better performance
+> When `CSP_NONCE_ENABLE` is `true`, place global inline or third-party scripts in `server/document.js` with `nonce={props.nonce}` rather than `setMetaData`, because route metadata tags do not receive the request CSP nonce.
 
 ## Step 13: Layouts
 
@@ -573,19 +563,19 @@ UserProfile.setMetaData = () => {
 ### Migration Example: Environment Configuration
 
 **Next.js Implementation:**
-```javascript
-// .env.local
+```env title=".env.local"
 NEXT_PUBLIC_API_URL=https://api.example.com
 DATABASE_URL=postgresql://localhost:5432/mydb
+```
 
+```javascript
 // Usage in code
 const apiUrl = process.env.NEXT_PUBLIC_API_URL
 const dbUrl = process.env.DATABASE_URL
 ```
 
 **Catalyst Implementation:**
-```json
-// config/config.json
+```json title="config/config.json"
 {
   "API_URL": "https://api.example.com",
   "DATABASE_URL": "postgresql://localhost:5432/mydb",
