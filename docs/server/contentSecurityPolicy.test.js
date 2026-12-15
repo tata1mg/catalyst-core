@@ -36,6 +36,8 @@ test('config template enables both CSP nonces and Subresource Integrity by defau
 test('embedded talks keep working: youtube-nocookie is an allowed frame source', () => {
     for (const nonce of ['abc123', undefined]) {
         const policy = contentSecurityPolicy(nonce, "'sha256-xyz'")
-        assert.match(directive(policy, 'frame-src'), /https:\/\/www\.youtube-nocookie\.com/)
+        // Exact source list: a substring match would also accept a lookalike host.
+        const sources = directive(policy, 'frame-src').split(' ').slice(1)
+        assert.deepEqual(sources, ['https://www.youtube-nocookie.com'])
     }
 })

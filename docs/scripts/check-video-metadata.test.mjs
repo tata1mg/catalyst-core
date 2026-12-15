@@ -111,6 +111,6 @@ test('every card in a VideoLinkGrid has matching frontmatter, and the reverse', 
 test('the CSP allows the YouTube no-cookie player and nothing broader', () => {
     // The policy lives in its own module so a test can exercise it directly.
     const server = read('server/contentSecurityPolicy.js')
-    assert.match(server, /frame-src https:\/\/www\.youtube-nocookie\.com/)
+    assert.match(server, /"frame-src https:\/\/www\.youtube-nocookie\.com"/)
     assert.doesNotMatch(server, /frame-src[^"]*\*/, 'frame-src must not use a wildcard')
 })
