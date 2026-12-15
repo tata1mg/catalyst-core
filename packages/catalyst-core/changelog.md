@@ -6,6 +6,12 @@
 - `react` and `react-dom` are now peer dependencies (`^19.0.0`) instead of exact dependencies, so an app's own React is the only copy. PPR needs React 19.2 or newer: on an older React, PPR routes render on the streaming path and the server logs one error saying so. New apps are created with React 19.2.9.
 - New apps wrap the hydrated root in `<PPRHydrationBoundary>`. On a PPR response without it, the browser console shows an error naming the fix.
 
+## [1.3.4] - 2026-12-11
+
+### Fixes
+
+- `split()` routes on the first server request. A route registered with `split()` now renders in the shell the first time the server is asked for it, so the title and the tags from `setMetaData` are in the `<head>` of that response. Before, the first request for each route after the server started rendered the route late, and its tags arrived in the body.
+
 ## [1.3.3] - 2026-12-08
 
 ### Added
