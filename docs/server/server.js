@@ -27,6 +27,7 @@ import { BOOTSTRAP_SNIPPET } from '../src/js/components/DocumentBootstrap.js'
 //                                                release films (release-pages.json;
 //                                                /releases/download redirects to
 //                                                release-assets.*)
+//   frame-src   www.youtube-nocookie.com        embedded talks (VideoLinkGrid)
 //   connect-src raw.githubusercontent.com        error catalogue (data/errorsSource.js)
 //               cloudflareinsights.com           Cloudflare Web Analytics beacon
 //   script-src  static.cloudflareinsights.com    Cloudflare Web Analytics script,
@@ -52,6 +53,7 @@ const contentSecurityPolicy = (nonce) =>
             : "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: https://onemg.gumlet.io https://img.youtube.com https://placehold.co https://github.com https://avatars.githubusercontent.com",
         "media-src 'self' https://github.com https://release-assets.githubusercontent.com",
+        "frame-src https://www.youtube-nocookie.com",
         "font-src 'self' data:",
         "connect-src 'self' https://raw.githubusercontent.com https://cloudflareinsights.com",
         "object-src 'none'",
@@ -120,6 +122,20 @@ export function addMiddlewares(app) {
     app.get(['/content/releases', '/content/releases/'], (req, res) => {
         res.redirect(301, '/content/changelog')
     })
+
+    // These versions had a plain page once; each now goes to the film page
+    // that announced it.
+    const RETIRED_RELEASE_PAGES = {
+        '1.3.1': '1.3.2',
+        '1.3.0': '1.3.2',
+        '1.2.0': '1.2.1',
+        '1.0.2': '1.1.0',
+    }
+    for (const [from, to] of Object.entries(RETIRED_RELEASE_PAGES)) {
+        app.get([`/releases/${from}`, `/releases/${from}/`], (req, res) => {
+            res.redirect(301, `/releases/${to}`)
+        })
+    }
 
     // Pages the old docs platform shipped that this site does not: admin
     // surfaces, and two Docusaurus starter pages that were never real content.

@@ -7,9 +7,10 @@
 // vitest.config.ts.
 
 import React from "react"
-import { renderToStaticMarkup } from "react-dom/server"
+import { Writable } from "node:stream"
+import { renderToPipeableStream, renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import Split from "./Split.jsx"
+import Split, { split } from "./Split.jsx"
 
 afterEach(() => {
     delete global.__CHUNK_EXTRACTOR__
@@ -48,5 +49,51 @@ describe("Split (server)", () => {
         )
         expect(html).toBe("<div><span>loading…</span></div>")
         expect(html).not.toContain("should not appear")
+    })
+})
+
+// Streams a full document the way the server renderer does (pipe on shell ready) and
+// resolves with the complete HTML once the stream ends.
+const renderDocument = (element) =>
+    new Promise((resolve, reject) => {
+        let html = ""
+        const sink = new Writable({
+            write(chunk, _encoding, callback) {
+                html += chunk
+                callback()
+            },
+            final(callback) {
+                callback()
+                resolve(html)
+            },
+        })
+        const { pipe } = renderToPipeableStream(
+            <html>
+                <head />
+                <body>{element}</body>
+            </html>,
+            { onShellReady: () => pipe(sink), onError: reject }
+        )
+    })
+
+describe("split() route (server, first render)", () => {
+    it("renders in the shell once load() has resolved, so the page's head tags reach <head>", async () => {
+        const Page = () => (
+            <>
+                <meta name="description" content="page description" />
+                <p>page content</p>
+            </>
+        )
+        const Route = split(() => Promise.resolve({ default: Page }), { ssr: true })
+
+        // serverDataFetcher awaits load() for every matched route before rendering.
+        await Route.load()
+        const html = await renderDocument(<Route />)
+
+        const head = html.slice(0, html.indexOf("</head>"))
+        expect(head).toContain('<meta name="description" content="page description"/>')
+        // No suspended boundary: the page was not streamed after the shell.
+        expect(html).not.toContain('<template id="B:')
+        expect(html).toContain("<p>page content</p>")
     })
 })

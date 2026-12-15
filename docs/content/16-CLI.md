@@ -1,7 +1,7 @@
 ---
-title: "Catalyst CLI Reference"
+title: "Catalyst CLI: Build Android, iOS and Web Apps"
 sidebar_label: "CLI Reference"
-description: "Reference for the Catalyst CLI and generated npm scripts: create-catalyst-app, catalyst start, build and serve, plus Android and iOS commands."
+description: "Catalyst CLI reference: create-catalyst-app, start, build and serve for the web, plus the commands that build and run your universal app on Android and iOS."
 slug: cli-reference
 id: cli-reference
 sidebar_position: 35

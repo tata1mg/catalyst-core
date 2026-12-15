@@ -71,9 +71,23 @@ folded into "Full release notes" below. The story uses the components in
 `Feature`, `Farewell`, `Fixes`, `Tip`, `Thanks`); `1.1.0.mdx` is the
 reference. Card images live in `static/img/releases/x.y.z/`.
 
-A release without a film, such as 1.0.2, leaves out `video`, `poster` and
-`notes`. Its page shows the changelog section alone, and the index shows the
-version in place of a poster.
+### Adding a video
+
+Search engines only index a video they can understand, so every video needs the
+same details, and `npm test` fails when one is missing.
+
+- **Release film:** in `release-pages.json` set `video` (https URL), `poster`
+  (a file under `public/img/releases/`), `summary` and `videoSeconds` (length in
+  whole seconds; `ffprobe -show_entries format=duration <url>` prints it).
+  The generator adds the `VideoObject` markup and the video sitemap entry.
+- **Talk on a page:** add the card to `<VideoLinkGrid items={[...]}>` with a
+  title, speaker and short description, and add the same talk under `videos:` in
+  the page frontmatter: `id`, `name`, `speaker`, `uploadDate`, `duration`
+  (like `PT25M6S`) and `description` (70+ characters). Copy the date, length and
+  description from the YouTube page. Put the thumbnail at
+  `public/img/talks/<id>.jpg`.
+- Players use `youtube-nocookie.com`; that is the only frame origin the CSP
+  allows (`server/server.js`).
 
 ### URLs are a contract
 

@@ -1,5 +1,19 @@
 [
     {
+        "version": "1.3.4",
+        "date": "2026-12-11",
+        "headline": "Record audio. Pick files. SEO tags on the first request.",
+        "summary": "Pages in the universal app can record audio, file inputs open the system picker on Android, and a split() route has its title and meta tags in the head on its first server request. Everything since 1.3.2.",
+        "tag": "catalyst-core@1.3.4",
+        "video": "https://github.com/tata1mg/catalyst-core/releases/download/catalyst-core%401.3.4/catalyst-core-1.3.4.mp4",
+        "poster": "/img/releases/1.3.4.jpg",
+        "notes": [
+            "`getUserMedia({ audio: true })` works in the app's web content, on Android and iOS. No config.",
+            "`<input type=\"file\">` opens the system picker on Android."
+        ],
+        "videoSeconds": 36
+    },
+    {
         "version": "1.3.2",
         "date": "2026-12-01",
         "headline": "Less to wire up in production.",
@@ -10,21 +24,8 @@
         "notes": [
             "`CSP_NONCE_ENABLE` and `SCRIPT_INTEGRITY_ENABLE`. A nonce and a hash on the script tags Catalyst renders.",
             "`runInParallel` in `serverSideFunction`. Your work runs alongside the route fetchers."
-        ]
-    },
-    {
-        "version": "1.3.1",
-        "date": "2026-11-27",
-        "headline": "Script integrity.",
-        "tag": "catalyst-core@1.3.1",
-        "summary": "SCRIPT_INTEGRITY_ENABLE adds an integrity hash to the script tags Catalyst renders. It was announced with 1.3.2."
-    },
-    {
-        "version": "1.3.0",
-        "date": "2026-11-25",
-        "headline": "Parallel server work and error sampling.",
-        "tag": "catalyst-core@1.3.0",
-        "summary": "runInParallel in serverSideFunction, OpenTelemetry error sampling and the native location permission. It was announced with 1.3.2."
+        ],
+        "videoSeconds": 32
     },
     {
         "version": "1.2.1",
@@ -37,14 +38,8 @@
         "notes": [
             "`npm run android` and `npm run ios`. The toolchain sets itself up after asking.",
             "`npm run android:release` writes a signed AAB and APK. iOS writes a signed IPA."
-        ]
-    },
-    {
-        "version": "1.2.0",
-        "date": "2026-11-13",
-        "headline": "Native builds from the CLI.",
-        "tag": "catalyst-core@1.2.0",
-        "summary": "The first release that builds, runs and releases the Android and iOS apps from the CLI. It was announced with 1.2.1, which followed four days later."
+        ],
+        "videoSeconds": 34
     },
     {
         "version": "1.1.0",
@@ -57,14 +52,8 @@
         "notes": [
             "Add `public/splashscreen.html`. One file, no network, and the native splash hands over to it.",
             "Ask an agent in plain words. It calls the tools your app registered."
-        ]
-    },
-    {
-        "version": "1.0.2",
-        "date": "2026-10-22",
-        "headline": "Splash screens, WebMCP and a calmer terminal.",
-        "tag": "catalyst-core@1.0.2",
-        "summary": "The first release with the HTML splash screen, experimental WebMCP support and the new CLI output. They were announced with 1.1.0, which followed the same day."
+        ],
+        "videoSeconds": 35
     },
     {
         "version": "1.0.1",
@@ -77,7 +66,8 @@
         "notes": [
             "The model runs on the iPhone itself, through LiteRT-LM or Apple Foundation Models.",
             "Insets arrive in CSS pixels. Drop the `devicePixelRatio` maths."
-        ]
+        ],
+        "videoSeconds": 24
     },
     {
         "version": "1.0.0",
@@ -90,6 +80,7 @@
         "notes": [
             "Two years of betas and canaries led here.",
             "Eight names in the root entry. Everything else is internal."
-        ]
+        ],
+        "videoSeconds": 26
     }
 ]

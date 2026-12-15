@@ -358,12 +358,12 @@ export default function Landing() {
 // linked page on the site would ship with no title at all.
 Landing.setMetaData = () => [
     <title key="title">
-        Catalyst - Universal React Framework for Web, iOS, and Android
+        Catalyst: Universal App Framework for iOS, Android and Web
     </title>,
     <meta
         key="description"
         name="description"
-        content="Build cross-platform applications with native device capabilities, server-side rendering, and blazing-fast performance from a single React codebase."
+        content="Catalyst is a universal app framework. Build a server-rendered React web app and native Android and iOS apps from one codebase, with native device APIs built in."
     />,
     // Ties the site to its other official profiles so search engines can
     // connect them. Only profiles the project owns belong here.
