@@ -442,10 +442,15 @@ describe("SSR handler — PPR request handling", () => {
             },
         })
         const get = await load()
-        const page = await get("/ppr", { cookies: USER_A })
+        // getPPRPreloadKey is only read on a route that learns preloads
+        const page = await get("/ppr-hero-shared", { cookies: USER_A })
         expect(page.mode).toBe("ppr-miss")
         expect(beforePPRFlush).toHaveBeenCalled()
-        expect(page.html).toContain("user-aaaaaaaaaaaa")
+        expect(page.html).toContain("hero-shared.png")
+        expect(console.error).toHaveBeenCalledWith(
+            expect.stringContaining("getPPRPreloadKey failed"),
+            expect.anything()
+        )
     })
 
     it("uses the classic path when getPPRShellKey throws", async () => {
@@ -827,5 +832,149 @@ describe("SSR handler — PPR and static routes with CSP_NONCE_ENABLE and runInP
         expect(second.html).not.toContain("bad.nonce.A")
         // A valid nonce still takes the PPR path.
         expect((await get("/ppr", { cookies: USER_A, nonce: "good-nonce" })).mode).toBe("ppr-miss")
+    })
+})
+
+// Review of 15 Dec (PR #606): each case below was reproduced on a server built from the branch.
+const headOf = (html: string) => html.slice(0, html.indexOf("</head>"))
+const withTimeout = <T>(promise: Promise<T>, ms = 2000) =>
+    Promise.race([promise, new Promise<null>((resolve) => setTimeout(() => resolve(null), ms))])
+
+describe("SSR handler — PPR review of 15 Dec", () => {
+    beforeEach(() => {
+        ;(process.env as any).PPR_ENABLE = true
+    })
+
+    describe("SSR handler — learned LCP preloads are opt-in per route", () => {
+        it("never puts one visitor's priority image in another visitor's head on a route that did not opt in", async () => {
+            const getPPRPreloadKey = vi.fn(() => "")
+            mockHooks({ getPPRPreloadKey })
+            const get = await load()
+            for (let i = 0; i < 3; i++) await get("/ppr-hero", { cookies: USER_A })
+            const other = await get("/ppr-hero", { cookies: USER_B })
+            expect(other.mode).toBe("ppr-hit")
+            expect(other.html).not.toContain("hero-user-aaaaaaaaaaaa.png")
+            expect(other.html).toContain("hero-user-bbbbbbbbbbbb.png")
+            expect(getPPRPreloadKey).not.toHaveBeenCalled()
+        })
+
+        it("preloads a route's shared priority image from the head once two responses agree, when the route opts in", async () => {
+            const get = await load()
+            await get("/ppr-hero-shared", { cookies: USER_A })
+            await get("/ppr-hero-shared", { cookies: USER_B })
+            const third = await get("/ppr-hero-shared")
+            expect(headOf(third.html)).toMatch(/<link[^>]*href="https:\/\/cdn\.test\/hero-shared\.png"/)
+        })
+
+        it("does not learn on an opted-in route when PPR_LEARN_PRELOADS is false", async () => {
+            ;(process.env as any).PPR_LEARN_PRELOADS = false
+            const get = await load()
+            for (let i = 0; i < 3; i++) await get("/ppr-hero-shared")
+            expect(headOf((await get("/ppr-hero-shared")).html)).not.toContain("hero-shared.png")
+        })
+    })
+
+    describe("SSR handler — a custom Document that passes Body its props one by one", () => {
+        it("keeps one visitor's store state out of the shared shell", async () => {
+            const { Body } = await import("../../src/server/renderer/document/Body.jsx")
+            mockDocument((props: any) =>
+                React.createElement(
+                    "html",
+                    null,
+                    React.createElement("head", null),
+                    React.createElement(Body, {
+                        initialState: props.initialState,
+                        jsx: props.jsx,
+                        statusCode: props.statusCode,
+                        fetcherData: props.fetcherData,
+                        nonce: props.nonce,
+                    })
+                )
+            )
+            const AppModule: any = await import("./fixtures/template/src/js/containers/App/index.jsx")
+            // Derived from the cookie, not a copy of it, so the shell's cookie-value check can't catch it.
+            vi.spyOn(AppModule.default, "serverSideFunction").mockImplementation(
+                async ({ store, req }: any) => {
+                    store.getState().visitor = String(req.cookies?.user).toUpperCase()
+                }
+            )
+            const get = await load()
+            await get("/ppr", { cookies: USER_A })
+            const second = await get("/ppr", { cookies: USER_B })
+            expect(second.mode).toBe("ppr-hit")
+            expect(second.html).not.toContain("USER-AAAAAAAAAAAA")
+            // this visitor's own state still arrives, in the trailer
+            expect(second.html).toContain("USER-BBBBBBBBBBBB")
+        })
+    })
+
+    describe("SSR handler — static page that failed in part", () => {
+        it("is sent, reported, and not cached", async () => {
+            const onRenderError = vi.fn()
+            mockHooks({ onRenderError })
+            const get = await load()
+            const first = await get("/static-partial")
+            const second = await get("/static-partial")
+            expect(first.mode).toBe("static-cache-miss")
+            expect(first.res.statusCode).toBe(200)
+            expect(first.html).toContain("static partial")
+            expect(second.mode).toBe("static-cache-miss")
+            expect(onRenderError).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    error: expect.objectContaining({ message: "static boundary exploded" }),
+                })
+            )
+            expect(console.error).toHaveBeenCalledWith(expect.stringContaining("not caching"))
+        })
+    })
+
+    describe("SSR handler — PPR_RESUME_TIMEOUT_MS before route data settles", () => {
+        it("ends the response and hands the app to the client", async () => {
+            ;(process.env as any).PPR_RESUME_TIMEOUT_MS = 50
+            const get = await load()
+            const page = await withTimeout(get("/ppr?hang=", { cookies: USER_A }))
+            expect(page).not.toBeNull()
+            expect(page!.mode).toBe("ppr-miss")
+            expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("timed out"))
+            expect(page!.html).toContain("skeleton")
+            expect(page!.html).toContain("window.__CATALYST_PPR__=true")
+            expect(page!.html).toContain("</html>")
+            // React's marker that hands the unfinished boundary to the client
+            expect(page!.html).toContain('$RX("B:0"')
+            expect(page!.html).not.toContain("user:<!-- -->user-aaaaaaaaaaaa")
+        })
+    })
+
+    describe("SSR handler — PPR_RESUME_TIMEOUT_MS after the resume started", () => {
+        it("aborts the resume and hands what is still pending to the client", async () => {
+            ;(process.env as any).PPR_RESUME_TIMEOUT_MS = 50
+            const get = await load()
+            const page = await withTimeout(get("/ppr-hook-slow"))
+            expect(page).not.toBeNull()
+            expect(page!.mode).toBe("ppr-miss")
+            expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("timed out"))
+            expect(page!.html).not.toContain("slow hook data")
+            expect(page!.html).toContain("$RX(")
+        })
+    })
+
+    describe("SSR handler — usePPRRouteData results are keyed by path and query", () => {
+        it("sends window.cachedData under the path and the sorted query", async () => {
+            const get = await load()
+            const page = await get("/ppr-hook?q=1&a=2")
+            expect(page.html).toContain('window.cachedData={"/ppr-hook?a=2&q=1":')
+        })
+    })
+
+    describe("SSR handler — split() PPR route", () => {
+        it("has its setMetaData title in the shell's head on the first request", async () => {
+            const get = await load()
+            const first = await get("/ppr-split-title")
+            expect(first.mode).toBe("ppr-miss")
+            expect(headOf(first.html)).toMatch(/<title[^>]*>split title<\/title>/)
+            const second = await get("/ppr-split-title")
+            expect(second.mode).toBe("ppr-hit")
+            expect(headOf(second.html)).toMatch(/<title[^>]*>split title<\/title>/)
+        })
     })
 })

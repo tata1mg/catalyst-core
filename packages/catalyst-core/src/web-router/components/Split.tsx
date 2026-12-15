@@ -42,6 +42,8 @@ export interface SplitComponent {
     renderMode?: "ppr" | "static"
     /** Static skeleton prerendered into the PPR shell in place of the route. */
     pprFallback?: any
+    /** PPR: preload the route's priority image from the shell's head. Only for an image that is the same for every visitor. */
+    pprLearnPreloads?: boolean
 }
 
 // Synchronous module cache: importFn → resolved module.

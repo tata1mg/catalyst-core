@@ -80,10 +80,18 @@ Optional app hooks (`server/index.js`):
 | Hook | Purpose |
 | --- | --- |
 | `getPPRShellKey({ req, res, store, matches })` | Added to the shell cache key for every request property the shell markup depends on (language, platform). Return `null`/`false` to serve the request on the streaming path. |
-| `getPPRPreloadKey({ req, res, store })` | Request properties that change image URLs but not the shell (e.g. device pixel ratio). Keys learned LCP image preloads. |
+| `getPPRPreloadKey({ req, res, store })` | Request properties that change image URLs but not the shell (e.g. device pixel ratio). Keys learned LCP image preloads (see below). |
 | `beforePPRFlush({ req, res, store })` | Last point to set headers/cookies before the shell is written (e.g. create a CSRF token). Must be synchronous: its return value is not awaited. |
 
-Config (`config.json`): `PPR_ENABLE` (default `false`), `PPR_SHELL_CACHE_MAX` (50), `PPR_SHELL_BUILDS_MAX` (8 shell prerenders at a time; a miss beyond that takes the streaming path), `PPR_RESUME_TIMEOUT_MS` (15000; on timeout the rest renders on the client), `PPR_PRERENDER_SETTLE_MS` (50), `PPR_PROGRESSIVE_CHUNK_SIZE`, `PPR_LEARN_PRELOADS` (default on), `PPR_REVEAL_THROTTLE` (default off: resumed content is revealed without React 19.2's 300 ms batching).
+Config (`config.json`): `PPR_ENABLE` (default `false`), `PPR_SHELL_CACHE_MAX` (50), `PPR_SHELL_BUILDS_MAX` (8 shell prerenders at a time; a miss beyond that takes the streaming path), `PPR_RESUME_TIMEOUT_MS` (15000; on timeout the rest renders on the client), `PPR_PRERENDER_SETTLE_MS` (50), `PPR_PROGRESSIVE_CHUNK_SIZE`, `PPR_LEARN_PRELOADS` (default on; turns learned preloads off for every route), `PPR_REVEAL_THROTTLE` (default off: resumed content is revealed without React 19.2's 300 ms batching).
+
+**Learned LCP preloads.** The shell is built before route data exists, so the priority image React preloads (an `<img fetchPriority="high">` or `ReactDOM.preload(..., { fetchPriority: "high" })`) would only reach the browser with the resumed app. A route can opt in to having it in the shell's `<head>`:
+
+```js
+Home.pprLearnPreloads = true // only if the priority image is the same for every visitor
+```
+
+Catalyst records the priority image preloads each response for the route wrote, and once two responses in a row for the same key (shell key + `getPPRPreloadKey`) agree, later responses preload them from the `<head>`. Two responses can come from one visitor reloading the page, so a route whose priority image depends on the user (an avatar, a personalized banner) must not opt in: its image would be preloaded for everyone. Off by default.
 
 Bots, requests with native safe-area headers (`X-Safe-Area-*`), `getPPRShellKey` returning `null`, a shell that could not be built (retried after 60 s) and `PPR_ENABLE=false` all take the streaming path. Requires React 19.2 (`resume` APIs): on an older React, PPR routes take the streaming path and the server logs one error.
 
@@ -94,13 +102,20 @@ Bots, requests with native safe-area headers (`X-Safe-Area-*`), `getPPRShellKey`
 | `onRouteMatch` or `App.serverSideFunction` (runs before the shell) | A real HTTP status and `Location` header, as on the streaming path |
 | A `serverFetcher`, or anything else after the shell is written | Status `200`. A redirect is replayed in the browser from the trailer (see above), so clients that don't run JavaScript don't follow it; a failure renders the app's error state, with the real code in `window.__STATUS_CODE__` |
 
-Anything that must be a real `301`, `302`, `404` or `410` for caches and crawlers (a moved or removed product, for example) has to be decided in `onRouteMatch` or `App.serverSideFunction`, or the route should stay on streaming. Bots always take the streaming path, so they get the real codes either way. Meta tags that depend on fetcher data arrive in the body, not the shell.
+Anything that must be a real `301`, `302`, `404` or `410` for caches and crawlers (a moved or removed product, for example) has to be decided in `onRouteMatch` or `App.serverSideFunction`, or the route should stay on streaming. Bots always take the streaming path, so they get the real codes either way.
+
+**Meta tags on PPR responses.** The `<head>` goes out with the shell, which every visitor shares, so it can't hold tags built from this request's data:
+
+- The shell's `<title>` comes from the route's `setMetaData` called with no route data (`{}`). Return a generic title when the data is missing; `<MetaTag />` sets the title built from the data once the page has hydrated.
+- Other tags from `setMetaData` (description, canonical, Open Graph) are rendered by `<MetaTag />` with the app, so on a PPR response they arrive in the `<body>`.
+
+Bots take the streaming path and get every tag in the `<head>`. A route whose `<head>` must be complete for every client (link previews from tools that send a browser user agent, for example) should stay on streaming.
 
 ### `usePPRRouteData()`
 
-Components can also read data with `usePPRRouteData(fetcher)` (React `use()`). It suspends without calling the fetcher while the shell is prerendered, caches per request on the server (never across users), and seeds the client from `window.cachedData` so hydration does not refetch. It works on the streaming path too.
+Components can also read data with `usePPRRouteData(fetcher)` (React `use()`). It suspends without calling the fetcher while the shell is prerendered, caches per request on the server (never across users), and seeds the client from `window.cachedData` so hydration does not refetch. It works on the streaming path too. Results are keyed by path and query (the query sorted), so a client navigation from `?q=a` to `?q=b` fetches again.
 
-**Caveat:** the cache is keyed by pathname, not per call site. If a route calls it more than once with different fetchers, the second call reuses the first call's result. Fetch everything the route needs in a single call.
+**Caveat:** the cache is keyed by URL, not per call site. If a route calls it more than once with different fetchers, the second call reuses the first call's result. Fetch everything the route needs in a single call.
 
 ## Static (full-page cache)
 

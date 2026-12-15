@@ -297,9 +297,11 @@ export const guardLateResponseCalls = (res: any, logger: any = console) => {
 
 // ── Learned LCP image preloads ───────────────────────────────────────────
 // The shell is built before the data exists, so React's priority image preloads (the LCP image)
-// would only arrive with the resumed app. Each response records the ones React wrote; a preload
-// that the last two responses for the same key (shell key + getPPRPreloadKey) both wrote is put at
-// the top of later shells' heads. PPR_LEARN_PRELOADS=false turns it off.
+// would only arrive with the resumed app. On a route with `pprLearnPreloads = true`, each response
+// records the ones React wrote; a preload that the last two responses for the same key (shell key +
+// getPPRPreloadKey) both wrote is put at the top of later shells' heads. Two responses can come from
+// one visitor, so only routes whose priority image is the same for every visitor opt in.
+// PPR_LEARN_PRELOADS=false turns it off for every route.
 export const isPreloadLearningEnabled = () =>
     !((process.env.PPR_LEARN_PRELOADS as any) === false || process.env.PPR_LEARN_PRELOADS === "false")
 // React writes image preloads with two attribute orders: `rel as href` when it hoists the
