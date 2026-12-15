@@ -31,7 +31,7 @@ Recommended controls:
 
 ## Content-Security-Policy Nonce
 
-Every `<script>` Catalyst renders — critical and deferred JS, the SSR bot/component markers, `FastRefresh`, and the serialized initial state — can carry a per-request CSP nonce. This lets you ship a `script-src` policy without `'unsafe-inline'`. It does not cover CSS: Catalyst's inline `<style>` tags are never nonced, so a `style-src` policy still needs `'unsafe-inline'` (or another approach) if you inline styles.
+Every `<script>` and inline `<style>` Catalyst renders can carry a per-request CSP nonce. That covers critical and deferred JS, the SSR bot and component markers, `FastRefresh`, the serialized initial state, the critical CSS, and the deferred CSS. With it, `script-src` and `style-src` can both drop `'unsafe-inline'`. Before 1.3.3 the `<style>` tags carried no nonce, so `style-src` still needed `'unsafe-inline'`.
 
 Enable it via `CSP_NONCE_ENABLE` in `config/config.json`:
 
