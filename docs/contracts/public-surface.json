@@ -1455,6 +1455,158 @@
       "anchor": "early-hints-links",
       "changeType": "minor",
       "verification": "reference check"
+    },
+    {
+      "id": "config:CATALYST_OUTPUT_MODE",
+      "source": "packages/catalyst-core/src/server/expressServer.ts#CATALYST_OUTPUT_MODE",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "optional-security-offline-observability-and-ai-keys",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:CLOUDFLARE_EARLY_HINTS_ENABLE",
+      "source": "packages/catalyst-core/src/server/renderer/handler.tsx#CLOUDFLARE_EARLY_HINTS_ENABLE",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "early-hints",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:EARLY_HINTS_LINKS",
+      "source": "packages/catalyst-core/src/server/renderer/handler.tsx#EARLY_HINTS_LINKS",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "early-hints",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:EARLY_HINTS_MAX_DEFERRED_LINKS",
+      "source": "packages/catalyst-core/src/server/renderer/handler.tsx#EARLY_HINTS_MAX_DEFERRED_LINKS",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "early-hints",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:EARLY_HINTS_MAX_LINK_BYTES",
+      "source": "packages/catalyst-core/src/server/renderer/handler.tsx#EARLY_HINTS_MAX_LINK_BYTES",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "early-hints",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:PRELOAD_STATIC_IMPORTS_ENABLE",
+      "source": "packages/catalyst-core/src/server/renderer/handler.tsx#PRELOAD_STATIC_IMPORTS_ENABLE",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "early-hints",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:STABLE_CHUNK_NAMES_ENABLE",
+      "source": "packages/catalyst-core/src/vite/vite.config.client.js#STABLE_CHUNK_NAMES_ENABLE",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "optional-security-offline-observability-and-ai-keys",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:STABLE_CHUNK_NAMES_STRICT",
+      "source": "packages/catalyst-core/src/vite/stable-chunk-names-plugin.js#STABLE_CHUNK_NAMES_STRICT",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "optional-security-offline-observability-and-ai-keys",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:PPR_ENABLE",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#PPR_ENABLE",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:PPR_LEARN_PRELOADS",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#PPR_LEARN_PRELOADS",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:PPR_PRERENDER_SETTLE_MS",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#PPR_PRERENDER_SETTLE_MS",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:PPR_PROGRESSIVE_CHUNK_SIZE",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#PPR_PROGRESSIVE_CHUNK_SIZE",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:PPR_RESUME_TIMEOUT_MS",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#PPR_RESUME_TIMEOUT_MS",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:PPR_REVEAL_THROTTLE",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#PPR_REVEAL_THROTTLE",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:PPR_SHELL_BUILDS_MAX",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#PPR_SHELL_BUILDS_MAX",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:PPR_SHELL_CACHE_MAX",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#PPR_SHELL_CACHE_MAX",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:STATIC_PAGE_CACHE_MAX",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#STATIC_PAGE_CACHE_MAX",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:STATIC_PAGE_CACHE_MAX_BYTES",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#STATIC_PAGE_CACHE_MAX_BYTES",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:STATIC_PAGE_CACHE_TTL_MS",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#STATIC_PAGE_CACHE_TTL_MS",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
     }
   ],
   "ignored": [
@@ -1501,6 +1653,26 @@
     {
       "id": "export:catalyst-core/webmcp:toolNameFromPath",
       "reason": "Derives a route tool name during registration in src/webmcp/declarative.js:49–56,107. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1–40)."
+    },
+    {
+      "id": "config:APP_MOUNT_PATH",
+      "reason": "Set by the server itself from the Vite base path (server/expressServer.ts:328) and read by the document renderer. An app sets the base path through its Vite config, not this variable."
+    },
+    {
+      "id": "config:CATALYST_STARTED_AT",
+      "reason": "Process marker the CLI wrapper passes to the server it spawns (server/expressServer.ts:24) so uptime survives a restart. Not an app setting."
+    },
+    {
+      "id": "config:CATALYST_WRAPPED",
+      "reason": "Process marker set by the CLI wrapper (server/expressServer.ts:418) to tell the server it was started through it. Not an app setting."
+    },
+    {
+      "id": "config:CATALYST_VITE_CACHE_ID",
+      "reason": "Internal tooling switch that names the Vite cache folder (vite/vite.config.js:403), used by Catalyst's own test runs. Not an app setting."
+    },
+    {
+      "id": "config:AI_PUBLIC_CONFIG",
+      "reason": "Derived by Catalyst from the browser block of AI_CONFIG, which is documented, and exposed to the client (vite/vite.config.js). An app sets AI_CONFIG, not this variable."
     }
   ]
 }

@@ -82,6 +82,24 @@ With `SCRIPT_INTEGRITY_ENABLE` on, each script entry carries the same `integrity
 
 `PRELOAD_STATIC_IMPORTS_ENABLE` (`boolean`, default `false`, works with or without Early Hints): also render a `<link rel="modulepreload">` in the HTML head for each of the route's static imports, so the browser fetches them alongside the route chunk instead of after parsing it. Only the JSON boolean `true` turns it on. With it off the HTML is unchanged. The `Link` header lists the static imports either way.
 
+## Partial Prerendering and Static Cache
+
+These keys go in `config/config.json` like the others. Behavior and examples are in [Rendering Modes](/content/Core%20Concepts/rendering-modes).
+
+| Key | Type | Default | Purpose |
+|-----|------|---------|---------|
+| `PPR_ENABLE` | `boolean` | `false` | Turns on partial prerendering for routes that set `renderMode = "ppr"`. While off, those routes render on the streaming path, so it is also the production kill switch. Needs React 19.2 or newer |
+| `PPR_SHELL_CACHE_MAX` | `number` | `50` | How many prerendered shells the server keeps |
+| `PPR_SHELL_BUILDS_MAX` | `number` | `8` | Shell prerenders allowed to run at once. A miss beyond that takes the streaming path |
+| `PPR_PRERENDER_SETTLE_MS` | `number` | `50` | How long the prerender waits for the static parts before it is cut |
+| `PPR_RESUME_TIMEOUT_MS` | `number` | `15000` | Upper bound for the resumed, per-request part. On timeout the rest renders on the client |
+| `PPR_PROGRESSIVE_CHUNK_SIZE` | `number` | React's default (`12800` bytes) | React's `progressiveChunkSize` for the prerender. A smaller value reveals large nested Suspense boundaries one by one |
+| `PPR_LEARN_PRELOADS` | `boolean` | `true` | Set to `false` to turn off learned image preloads for every route. A route opts in with `Component.pprLearnPreloads = true` |
+| `PPR_REVEAL_THROTTLE` | `boolean` | `false` | Keeps React 19.2's 300 ms batching of revealed content. Off by default, so resumed content appears without that delay |
+| `STATIC_PAGE_CACHE_MAX` | `number` | `50` | How many pages the `renderMode = "static"` cache keeps |
+| `STATIC_PAGE_CACHE_MAX_BYTES` | `number` | `67108864` (64 MiB) | Size budget for the cached HTML. Least recently used pages are evicted first, and a page larger than the whole budget is not cached |
+| `STATIC_PAGE_CACHE_TTL_MS` | `number` | `0` | Age after which a cached page is rendered again on the next request. `0` means no expiry |
+
 ## `WEBVIEW_CONFIG`
 
 Native Android and iOS wrapper settings live under `WEBVIEW_CONFIG` inside `config/config.json`:

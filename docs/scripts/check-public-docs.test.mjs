@@ -168,3 +168,12 @@ test('fence aliases and default and namespace imports are checked', () => {
         'import * as E from "catalyst-core/errors"; const s = `${E.NotReal}`;', entrypoints, exports
     ), /unknown namespace member "E\.NotReal"/)
 })
+
+test('config keys read from process.env by the renderer and build are in the inventory', async () => {
+    const { configKeys } = await import('./public-surface.mjs')
+    const keys = new Set(configKeys(process.cwd().endsWith('docs') ? '..' : '.').map(({ symbol }) => symbol))
+    for (const key of ['PPR_ENABLE', 'CLOUDFLARE_EARLY_HINTS_ENABLE', 'STABLE_CHUNK_NAMES_ENABLE', 'STATIC_PAGE_CACHE_MAX']) {
+        assert.ok(keys.has(key), `${key} is missing from the config inventory`)
+    }
+    assert.ok(!keys.has('NODE_ENV'), 'NODE_ENV is not an app config key')
+})

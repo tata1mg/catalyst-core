@@ -63,6 +63,9 @@ function expect(text, regex, name) {
     return hit[1]
 }
 
+// Environment variables the readers touch that are not config.json keys.
+const NOT_CONFIG_ENV = new Set(['NODE_ENV', 'HOME', 'PWD', 'NO_COLOR', 'CI', 'PATH', 'DEBUG', 'TZ', 'PORT'])
+
 export function configKeys(repo) {
     const keys = new Map()
     const template = 'packages/create-catalyst-app/templates/common/config/config.json'
@@ -80,7 +83,8 @@ export function configKeys(repo) {
     const readers = [
         ...['server/utils/validator.ts', 'server/expressServer.ts', 'native/nativeConfig.js',
             'native/buildIos/config.js', 'vite/vite.config.js', 'server/renderer/handler.tsx',
-            'sentry.js', 'scripts/plugins.js', 'server/utils/cspNonce.ts', 'vite/script-integrity-plugin.js'].map((file) => path.join(repo, source, file)),
+            'sentry.js', 'scripts/plugins.js', 'server/utils/cspNonce.ts', 'vite/script-integrity-plugin.js',
+            'server/renderer/ppr.ts', 'vite/stable-chunk-names-plugin.js', 'vite/vite.config.client.js'].map((file) => path.join(repo, source, file)),
         ...files(path.join(repo, source, 'native/buildAndroid'), codeFiles),
     ]
     for (const file of readers) {
@@ -110,8 +114,11 @@ export function configKeys(repo) {
                 add(segments.join('.'), provenance)
             }
         }
-        for (const match of raw.matchAll(/\bprocess\.env\.(CSP_NONCE_ENABLE|SCRIPT_INTEGRITY_ENABLE|OFFLINE_SNAPSHOTS_ENABLE|OTEL_ENABLE|SERVICE_NAME|APPLICATION|AI_CONFIG|SENTRY_CONFIG)\b/g)) {
-            add(match[1], provenance)
+        // config.json values are promoted to process.env, and several features read
+        // their switch from there. Anything else in the environment (the shell, the
+        // CLI's own switches) is not an app config key.
+        for (const match of raw.matchAll(/\bprocess\.env\.([A-Z][A-Z0-9_]+)\b/g)) {
+            if (!NOT_CONFIG_ENV.has(match[1])) add(match[1], provenance)
         }
         for (const match of raw.matchAll(/\bWEBVIEW_CONFIG(?:\??\.[a-zA-Z_]\w*)+/g)) {
             add(match[0].replaceAll('?.', '.'), provenance)
