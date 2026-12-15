@@ -9,7 +9,7 @@
  *   data.runs[i].firstView.steps[0] = { TTFB, firstContentfulPaint, LargestContentfulPaint,
  *                  CumulativeLayoutShift, TotalBlockingTime, SpeedIndex, bytesIn,
  *                  requests: [{ url, req_type, b_in, ... }] }
- *   data.screenWidth, data.CrUX (field data; not read here)
+ *   data.testUrl (the tested page), data.screenWidth, data.CrUX (field data; not read here)
  *
  * The classic jsonResult.php shape (data.median.firstView.*) is not verified against a
  * real export, so it is refused with a clear message instead of guessed. Any field that
@@ -28,6 +28,10 @@ function medianStep(data, key, notes) {
     const step = run && run.firstView && Array.isArray(run.firstView.steps) ? run.firstView.steps[0] : null
     if (!step) notes.push(`median run for ${key} not found: its metric is null.`)
     return step
+}
+
+function round3(n) {
+    return n == null ? null : Math.round(n * 1000) / 1000
 }
 
 function fromWpt(json, opts = {}) {
@@ -58,7 +62,8 @@ function fromWpt(json, opts = {}) {
     if (!requests) notes.push("requests list missing: js_kb, requests and largest_assets are null.")
 
     const width = numberOrNull(data.screenWidth)
-    const url = (base && (base.URL || base.final_url || base.url)) || null
+    // data.testUrl is the page that was tested (verified against a real export).
+    const url = data.testUrl || (base && (base.URL || base.final_url || base.url)) || null
     const si = pick("SI", "SpeedIndex")
 
     return {
@@ -75,7 +80,7 @@ function fromWpt(json, opts = {}) {
             lcp: pick("LCP", "LargestContentfulPaint"),
             // WebPageTest has no 4-part LCP breakdown here, so only the catch-all LCP recipe can fire.
             lcp_phases: { ttfb: null, load_delay: null, load_time: null, render_delay: null },
-            cls: pick("CLS", "CumulativeLayoutShift"),
+            cls: round3(pick("CLS", "CumulativeLayoutShift")),
             tbt: pick("TBT", "TotalBlockingTime"),
             // lab runs have no INP; field INP is under data.CrUX.
             inp: null,

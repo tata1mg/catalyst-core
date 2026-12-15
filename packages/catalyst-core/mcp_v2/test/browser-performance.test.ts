@@ -105,6 +105,7 @@ describe("fromWpt", () => {
     })
     const exportJson = (steps: any[]) => ({
         data: {
+            testUrl: "https://shop.example/product",
             screenWidth: 412,
             medians: { TTFB: 1, FCP: 1, LCP: 2, CLS: 1, TBT: 1, SI: 1 },
             runs: { 1: { firstView: { steps: [steps[0]] } }, 2: { firstView: { steps: [steps[1]] } } },
@@ -120,6 +121,7 @@ describe("fromWpt", () => {
         expect(r.kind).toBe("lab")
         expect(r.build).toBe("prod")
         expect(r.profile).toBe("mobile")
+        expect(r.url).toBe("https://shop.example/product")
         expect(r.metrics.ttfb).toBe(400)
         expect(r.metrics.lcp).toBe(3300)
         expect(r.metrics.js_kb).toBe(512)
@@ -182,6 +184,10 @@ export default routes`,
             compare_with: [lab("http://localhost:3005/", 1000), lab("http://localhost:3005/product", 3000)],
         })
         expect(out.delta[0].metrics.lcp).toMatchObject({ before: 3000, after: 2000, direction: "improved" })
+    })
+
+    it("does not pair the same path on different hosts", () => {
+        expect(perf.pickBefore([lab("https://www.shop.example/", 1)], lab("https://docs.shop.example/", 1))).toBeNull()
     })
 
     it("pickBefore refuses an ambiguous match", () => {

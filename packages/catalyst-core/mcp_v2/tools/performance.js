@@ -199,13 +199,24 @@ function factsFor(report, ctx, siblings) {
  * page. When either side has no URL, a single candidate of the same kind and profile
  * is accepted; anything ambiguous returns null rather than pairing unrelated pages.
  */
+/** host + path, so https://www.1mg.com/ and https://catalyst.1mg.com/ are different pages. */
+function pageKey(u) {
+    if (!u) return null
+    try {
+        const x = new URL(u)
+        return x.host + x.pathname.replace(/\/$/, "")
+    } catch {
+        return u.startsWith("/") ? u.split("?")[0].replace(/\/$/, "") : null
+    }
+}
+
 function pickBefore(candidates, after) {
     const sameKind = candidates.filter((x) => x.kind === after.kind && x.profile === after.profile)
-    const wanted = pathnameOf(after.url)
+    const wanted = pageKey(after.url)
     if (wanted != null) {
-        const same = sameKind.filter((x) => pathnameOf(x.url) === wanted)
+        const same = sameKind.filter((x) => pageKey(x.url) === wanted)
         if (same.length) return same[0]
-        const noUrl = sameKind.filter((x) => pathnameOf(x.url) == null)
+        const noUrl = sameKind.filter((x) => pageKey(x.url) == null)
         return noUrl.length === 1 ? noUrl[0] : null
     }
     return sameKind.length === 1 ? sameKind[0] : null
