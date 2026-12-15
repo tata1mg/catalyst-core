@@ -10,7 +10,8 @@
         "notes": [
             "`Board.renderMode = \"ppr\"` on the route. First content at 0.06 s, where streaming took 1.31 s.",
             "One page changed: 2 files renamed, not 29, with `STABLE_CHUNK_NAMES_ENABLE`."
-        ]
+        ],
+        "videoSeconds": 36
     },
     {
         "version": "1.3.4",
