@@ -1,4 +1,5 @@
-import React from "react"
+import React, { useContext } from "react"
+import { PPRRenderContext } from "../../../web-router/components/PPR.jsx"
 
 const DEFAULT_SAFE_AREA = { top: 0, right: 0, bottom: 0, left: 0 }
 
@@ -14,7 +15,8 @@ const serialize = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u00
  * @param {object} initialState - initial state object for redux store
  * @param {object} fetcherData - contains data from executing serverFetcher function
  * @param {boolean} pprShell - PPR route: the state script is written per request after the
- *   resumed app (it holds this request's store), so it must not be part of the shared shell
+ *   resumed app (it holds this request's store), so it must not be part of the shared shell.
+ *   Body also reads the PPR phase from context, so a Document that doesn't pass this prop is safe.
  * @param {object} children - contains any child elements defined within the component
  */
 export function Body(props) {
@@ -30,6 +32,9 @@ export function Body(props) {
         pprShell = false,
         nonce,
     } = props
+    // Set on every PPR render (shell and resume), whatever props the app's Document passes on.
+    const pprContext = useContext(PPRRenderContext)
+    const isPPR = pprShell || pprContext !== null
 
     return (
         <body>
@@ -49,7 +54,7 @@ export function Body(props) {
                 ></script>
             )}
             {jsx}
-            {!pprShell && (
+            {!isPPR && (
                 <script
                     nonce={nonce}
                     /* eslint-disable */

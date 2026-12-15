@@ -107,6 +107,26 @@ describe("usePPRRouteData (client)", () => {
         expect(fetcher).toHaveBeenCalledTimes(102)
     })
 
+    it("fetches again when only the query changes, and hydrates from the path-and-query key", async () => {
+        const start = window.location.pathname
+        const fetcher = vi.fn(async () => ({ value: new URLSearchParams(window.location.search).get("q") }))
+        window.history.replaceState(null, "", "/search?q=first")
+        await renderReader(fetcher)
+        expect(screen.getAllByTestId("data").at(-1)).toHaveTextContent("first")
+        window.history.replaceState(null, "", "/search?q=second")
+        await renderReader(fetcher)
+        expect(screen.getAllByTestId("data").at(-1)).toHaveTextContent("second")
+        expect(fetcher).toHaveBeenCalledTimes(2)
+
+        // The server writes window.cachedData under the path and the sorted query.
+        window.cachedData = { "/search?a=1&q=third": { value: "from server" } }
+        window.history.replaceState(null, "", "/search?q=third&a=1")
+        await renderReader(fetcher)
+        expect(screen.getAllByTestId("data").at(-1)).toHaveTextContent("from server")
+        expect(fetcher).toHaveBeenCalledTimes(2)
+        window.history.replaceState(null, "", start)
+    })
+
     it("suspends without fetching while the PPR shell is prerendered", async () => {
         const fetcher = vi.fn(async () => ({ value: "fetched" }))
         await renderReader(fetcher, (el) => (

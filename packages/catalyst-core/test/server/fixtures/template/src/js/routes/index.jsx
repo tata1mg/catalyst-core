@@ -1,4 +1,4 @@
-import React from "react"
+import React, { Suspense } from "react"
 import { useCurrentRouteData } from "catalyst-core"
 // From source, so the hook shares the PPR data context with the handler under test.
 import { usePPRRouteData } from "../../../../../../../src/web-router/components/DataFetcher.jsx"
@@ -88,6 +88,7 @@ const PPRLoadable = loadable({
         // ?late sets a cookie after the shell went out; ?slow delays the data.
         serverFetcher: async ({ req, res }) => {
             if (req.query?.slow !== undefined) await new Promise((resolve) => setTimeout(resolve, 100))
+            if (req.query?.hang !== undefined) await new Promise(() => {})
             if (req.query?.late !== undefined) res.cookie("late", "1")
             return { user: req.cookies?.user || "anonymous" }
         },
@@ -153,6 +154,64 @@ function PPRHookPage() {
 }
 PPRHookPage.renderMode = "ppr"
 
+// Same, with data that takes longer than the tests' PPR_RESUME_TIMEOUT_MS: the resume has started
+// (there is no serverFetcher to wait for) when the timeout fires.
+const fetchSlowHookData = () =>
+    new Promise((resolve) => setTimeout(() => resolve({ value: "slow hook data" }), 500))
+function PPRSlowHookPage() {
+    const data = usePPRRouteData(fetchSlowHookData)
+    return <p data-testid="ppr-hook">{data.value}</p>
+}
+PPRSlowHookPage.renderMode = "ppr"
+
+// PPR routes with a priority (LCP) image. /ppr-hero shows each visitor their own image and does not
+// opt in to learned preloads; /ppr-hero-shared shows one image to everyone and opts in.
+function PPRHeroPage() {
+    const { data } = useCurrentRouteData()
+    return <img alt="" src={`https://cdn.test/hero-${data?.user}.png`} fetchPriority="high" />
+}
+const PPRHeroLoadable = loadable({
+    default: Object.assign(PPRHeroPage, {
+        renderMode: "ppr",
+        serverFetcher: PPRLoadable.serverFetcher,
+    }),
+})
+function PPRSharedHeroPage() {
+    return <img alt="" src="https://cdn.test/hero-shared.png" fetchPriority="high" />
+}
+PPRSharedHeroPage.renderMode = "ppr"
+PPRSharedHeroPage.pprLearnPreloads = true
+
+// A split() PPR route: setMetaData lives on the module, so it is only known once the chunk loads.
+const PPRSplitTitlePage = split(
+    () =>
+        Promise.resolve({
+            default: Object.assign(() => <p data-testid="split-title">split page</p>, {
+                setMetaData: () => [<title key="t">split title</title>],
+            }),
+        }),
+    { ssr: true },
+    "src/js/routes/PPRSplitTitlePage"
+)
+PPRSplitTitlePage.renderMode = "ppr"
+
+// Static route whose page fails under a Suspense boundary: React renders the fallback, the page
+// is still sent, and it must not be cached.
+function PartlyBroken() {
+    throw new Error("static boundary exploded")
+}
+function StaticPartialPage() {
+    return (
+        <div>
+            <p>static partial</p>
+            <Suspense fallback={<i>partial fallback</i>}>
+                <PartlyBroken />
+            </Suspense>
+        </div>
+    )
+}
+StaticPartialPage.renderMode = "static"
+
 function StaticErrorPage() {
     throw new Error("static render exploded")
 }
@@ -173,6 +232,11 @@ const routes = [
     { path: "/ppr-split", component: PPRSplitLoadable },
     { path: "/ppr-error", component: PPRErrorLoadable },
     { path: "/ppr-hook", component: PPRHookPage },
+    { path: "/ppr-hook-slow", component: PPRSlowHookPage },
+    { path: "/ppr-hero", component: PPRHeroLoadable },
+    { path: "/ppr-hero-shared", component: PPRSharedHeroPage },
+    { path: "/ppr-split-title", component: PPRSplitTitlePage },
+    { path: "/static-partial", component: StaticPartialPage },
     { path: "/static-error", component: StaticErrorPage },
     { path: "/static", component: StaticPage },
     { path: "/render-error", component: RenderErrorPage },
