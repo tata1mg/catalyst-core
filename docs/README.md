@@ -206,3 +206,11 @@ using its public-surface contract ID. Run
 `node docs/scripts/docs-coverage.mjs --update` locally and commit the updated
 baseline. The docs tests enforce the existing minimum per kind. Individual
 untagged items can still be documented. Use `--json` for the complete report.
+
+### Customising a release card
+
+Earlier release cards use the Catalyst artwork by default. To give one release
+a mint-tinted background, add `"card": { "tone": "mint" }` to its entry in
+`docs/release-pages.json`. Omit the field for the default purple tint. The card
+uses the same logo, text colours and layout with either palette. The `poster`
+field still supplies the film thumbnail and social metadata.

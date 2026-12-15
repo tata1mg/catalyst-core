@@ -57,12 +57,12 @@ const ReleasesIndex = () => {
                             Earlier releases
                         </h2>
                         <ul className={styles.grid}>
-                            {earlier.map((page, index) => (
+                            {earlier.map((page) => (
                                 <li key={page.url}>
                                     <Link to={page.url} className={styles.card}>
                                         <ReleaseTitleCard
                                             version={page.release.version}
-                                            previousVersion={earlier[index + 1]?.release.version}
+                                            tone={page.release.card?.tone}
                                         />
                                         <span className={styles.cardBody}>
                                             <span className={styles.cardTitle}>

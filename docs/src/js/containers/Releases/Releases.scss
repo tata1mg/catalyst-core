@@ -318,6 +318,7 @@
 }
 
 .card {
+    position: relative;
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -358,21 +359,32 @@
         radial-gradient(circle, var(--hub-primary-soft) 1px, transparent 1.5px),
         radial-gradient(circle, transparent 50%, var(--hub-primary-softer) 51% 52%, transparent 53%),
         repeating-conic-gradient(from 5deg, var(--hub-primary-softer) 0deg 8deg, transparent 8deg 30deg),
-        linear-gradient(120deg, var(--hub-card-background), color-mix(in srgb, var(--hub-primary) 9%, var(--hub-background)));
+        linear-gradient(120deg, var(--hub-card-background), color-mix(in srgb, var(--title-card-tint) 9%, var(--hub-background)));
     background-size: 11px 11px, auto, auto, auto;
     color: var(--hub-text);
-}
+    --title-card-tint: var(--hub-primary);
 
-.titleCardLabel,
-.titleCardPrevious {
-    font-family: var(--font-mono);
-    font-size: clamp(0.6875rem, 4cqi, 0.875rem);
-    font-weight: 600;
+    &[data-tone="mint"] {
+        --title-card-tint: var(--hub-success);
+    }
 }
 
 .titleCardLabel {
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
+    font-family: var(--font-mono);
+    font-size: clamp(0.6875rem, 4cqi, 0.875rem);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.14em;
+}
+
+.titleCardLogo {
+    width: 1em;
+    aspect-ratio: 158 / 180;
+    background: var(--hub-primary-strong);
+    /* Monochrome outline simplified from docs/static/img/logo-light.svg. */
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 158 180'%3E%3Cpath d='M12 78 80 85 84 86 85 90 84 95 79 96 12 102 3 98 0 90 3 81ZM34 40 93 66 96 70 96 74 89 77 28 62 23 56 23 47 29 41ZM56 2 65 5 105 48 107 52 106 56 99 57 47 21 45 16 45 9 51 2ZM101 0 107 2 112 7 130 50 126 57 120 56 89 16 90 7 92 3ZM145 1 154 4 157 13 152 52 150 56 146 58 142 56 140 53 134 13 137 4ZM146 123 150 125 152 128 157 167 154 175 145 179 137 175 134 167 140 128 142 125ZM124 123 128 125 129 131 111 172 104 179 96 178 90 172 90 162 119 126ZM102 123 107 127 106 133 65 175 56 179 48 175 44 167 48 159ZM90 104 96 108 94 115 39 139 29 140 23 134 23 125 28 119ZM122 40 129 42 133 48 140 71 137 77 131 76 111 56 111 47 118 41ZM78 40 86 42 117 67 119 71 117 75 111 77 71 61 67 55 68 47 74 41ZM56 78 104 85 107 88 107 93 102 96 52 101 45 94 45 85 52 79ZM113 104 118 107 118 111 115 115 84 139 79 140 70 137 67 128 71 119ZM135 104 139 105 141 109 134 131 126 139 118 139 112 132 112 123Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .titleCardVersion {
@@ -389,6 +401,29 @@
     flex-direction: column;
     gap: 4px;
     padding: 16px 18px 18px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .cardBody {
+        position: absolute;
+        inset: 0;
+        justify-content: center;
+        background: var(--hub-card-background);
+        opacity: 0;
+        transition: opacity var(--dur-med) var(--ease);
+    }
+
+    .card:hover .cardBody,
+    .card:focus-within .cardBody {
+        opacity: 1;
+    }
+
+    .cardHeadline {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+    }
 }
 
 .cardTitle {
@@ -443,6 +478,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .card,
+    .cardBody,
     .more::after {
         transition: none;
     }
