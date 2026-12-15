@@ -1,0 +1,29 @@
+docs/scripts/docs-coverage.mjs
+  s_4cc0f3d36bfd35::t_f31bc1056acb78 1-115
+docs/package.json
+  s_4cc0f3d36bfd35::t_f31bc1056acb78 8
+docs/README.md
+  s_4cc0f3d36bfd35::t_f31bc1056acb78 195-208
+docs/scripts/docs-coverage.test.mjs
+  s_4cc0f3d36bfd35::t_f31bc1056acb78 1-72
+docs/contracts/tag-coverage-baseline.json
+  s_4cc0f3d36bfd35::t_f31bc1056acb78 1-8
+.github/workflows/node.js.yml
+  s_4cc0f3d36bfd35::t_f31bc1056acb78 31-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "744f071f6e17ccb471c00b7f550764424dba461e",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
