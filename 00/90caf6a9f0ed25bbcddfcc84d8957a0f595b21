@@ -1,0 +1,21 @@
+packages/catalyst-core/test/vite/stableChunkNamesBuild.test.ts
+  s_8832904a23bd30::t_2b3383af74ff04 91-95,113,380,395-397
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_8832904a23bd30::t_bde63342db0724 36-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0090caf6a9f0ed25bbcddfcc84d8957a0f595b21",
+  "prompts": {},
+  "sessions": {
+    "s_8832904a23bd30": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "adff1223-945e-4283-b884-9085f98ded0b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}

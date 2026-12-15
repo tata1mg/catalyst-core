@@ -1,0 +1,25 @@
+.github/workflows/node.js.yml
+  s_0dc0445255705d::t_b5cf81f8bfca9a 1625-1627
+docs/config/config_template.json
+  s_0dc0445255705d::t_896f2ead98e2e5 9-10
+docs/scripts/smoke-sri.mjs
+  s_0dc0445255705d::t_9143752146afd3 1-97
+docs/server/contentSecurityPolicy.test.js
+  s_0dc0445255705d::t_1df65749d26c96 3,27-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b953af0adb960bed554ebe8bc53f3c0eca62e542",
+  "prompts": {},
+  "sessions": {
+    "s_0dc0445255705d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "00651328-8482-422d-8a20-347032de2559",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
