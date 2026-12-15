@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import { contentSecurityPolicy } from './contentSecurityPolicy.js'
 
 const directive = (policy, name) =>
@@ -22,4 +23,12 @@ test('without a nonce, inline scripts and styles are allowed instead of blocking
     const policy = contentSecurityPolicy(undefined, "'sha256-xyz'")
     assert.match(directive(policy, 'script-src'), /'unsafe-inline'/)
     assert.match(directive(policy, 'style-src'), /'unsafe-inline'/)
+})
+
+test('config template enables both CSP nonces and Subresource Integrity by default', () => {
+    const template = JSON.parse(
+        fs.readFileSync(new URL('../config/config_template.json', import.meta.url), 'utf8')
+    )
+    assert.equal(template.CSP_NONCE_ENABLE, true)
+    assert.equal(template.SCRIPT_INTEGRITY_ENABLE, true)
 })
