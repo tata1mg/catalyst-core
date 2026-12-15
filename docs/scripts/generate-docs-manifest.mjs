@@ -270,6 +270,9 @@ const releasePages = (version) => {
     const releases = JSON.parse(fs.readFileSync(RELEASES_FILE, 'utf8'))
     const changelog = fs.readFileSync(CHANGELOG, 'utf8')
     const pages = releases.map((release) => {
+        if (release.video && !release.poster?.trim()) {
+            throw new Error(`Release film is missing a poster: ${RELEASES_BASE}/${release.version}`)
+        }
         const { raw, story } = releaseBody(changelog, release.version)
         const title = `Catalyst ${release.version}`
         return {
@@ -629,14 +632,12 @@ const makeReleasePage = (manifestIndex, Content) => {
     const meta = manifest[manifestIndex]
     const Page = () => <ReleasePage meta={meta} Content={Content} />
     Page.displayName = "ReleasePage_" + manifestIndex
-    const hasFilm = Boolean(meta.release.video && meta.release.poster)
+    const hasFilm = Boolean(meta.release.video)
     Page.setMetaData = () => [
         <title key="title">{"What's new in " + meta.title}</title>,
         <meta key="description" name="description" content={meta.description} />,
         ...(hasFilm
             ? [
-                  <meta key="og:image" property="og:image" content={SITE_URL + meta.release.poster} />,
-                  <meta key="og:video" property="og:video" content={meta.release.video} />,
                   <script key="ld-json" type="application/ld+json">{JSON.stringify(releaseVideoObject(meta.release, meta.title, SITE_URL + encodeURI(meta.canonical || meta.url), SITE_URL))}</script>,
               ]
             : []),
@@ -691,7 +692,7 @@ const emitSeoFiles = (pages) => {
     // Release films, so the sitemap says which page each video belongs to.
     const films = new Map(
         pages
-            .filter((page) => page.kind === 'release' && page.release?.video && page.release?.poster)
+            .filter((page) => page.kind === 'release' && page.release?.video)
             .map((page) => [page.url, page])
     )
     const videoXml = (page) =>
