@@ -185,6 +185,11 @@ Run these commands from `examples/error-catalog`. The default pair is Vite
 before installing or syncing. Use `npm run toolchain:vite6` to switch back.
 Both runners print the versions they test. CI runs both pairs.
 
+On Vite 6, `BUNDLE-001` through `BUNDLE-004` assert the legacy `BUNDLE-000`
+wrapper, and `PROCESS-003` asserts the uncoded offline manifest error. Vite 6
+keeps that output by design. On Vite 8, all five assert their specific coded
+diagnostics.
+
 ```bash
 # After choosing a pair: install, then sync the local framework packages.
 npm install

@@ -25,10 +25,25 @@ function manifestKey(key, appRoot) {
     return appRelative(key, appRoot)
 }
 
+const BUCKETS = ["essential", "ssrTrue", "ssrFalse", "orphan"]
+
+// Every chunk an entry loads, directly or through another chunk. ChunkExtractor follows
+// `imports` recursively, so this is what reaches the page. Rollup also lists some of these
+// directly (hoistTransitiveImports); Rolldown does not.
+function staticClosure(manifest, entry, seen = new Set()) {
+    for (const key of entry.imports ?? []) {
+        if (seen.has(key)) continue
+        seen.add(key)
+        const imported = BUCKETS.map((bucket) => manifest[bucket]?.[key]).find(Boolean)
+        if (imported) staticClosure(manifest, imported, seen)
+    }
+    return seen
+}
+
 function groupEntries(manifest, appRoot, vite8) {
     const entries = new Map()
     let ignoredRuntimeKeys = 0
-    for (const bucket of ["essential", "ssrTrue", "ssrFalse", "orphan"]) {
+    for (const bucket of BUCKETS) {
         const category = bucket.startsWith("ssr") ? "ssr" : bucket
         for (const [key, entry] of Object.entries(manifest[bucket] ?? {})) {
             // Match ChunkExtractor's ssrTrue[key] || ssrFalse[key] lookup.
@@ -45,7 +60,7 @@ function groupEntries(manifest, appRoot, vite8) {
                 isDynamicEntry: entry.isDynamicEntry,
                 // The two engines can list the same imports in different orders. Keep CSS order:
                 // ChunkExtractor emits it in that order. Compare each CSS list separately.
-                imports: (entry.imports ?? [])
+                imports: [...staticClosure(manifest, entry)]
                     .filter((key) => !vite8 || !ROLLDOWN_RUNTIME.test(key))
                     .map((key) => manifestKey(key, appRoot))
                     .sort(),

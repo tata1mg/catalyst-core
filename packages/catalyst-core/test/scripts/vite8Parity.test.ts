@@ -75,6 +75,27 @@ describe("Vite 8 engine parity", () => {
         expect(compareManifests(vite8, manifest()).differences).not.toEqual([])
     })
 
+    it("compares the chunks an entry loads, not how each engine lists them", () => {
+        const withApp = (m: ReturnType<typeof manifest>, routeImports: string[]) => {
+            m.essential["_app-Abcdef_0.js"] = {
+                file: "client/assets/app-Abcdef_0.js",
+                name: "app",
+                imports: ["_vendor-Abcdef_0.js"],
+                allCss: [],
+            }
+            m.ssrTrue[ROUTE].imports = routeImports
+            return m
+        }
+        // Rollup hoists the vendor import into the route; Rolldown reaches it through app.
+        const vite6 = withApp(manifest(), ["_app-Abcdef_0.js", "_vendor-Abcdef_0.js"])
+        const vite8 = withApp(manifest(), ["_app-Abcdef_0.js"])
+        expect(compareManifests(vite6, vite8).differences).toEqual([])
+
+        // A chunk the route no longer loads at all is still a difference.
+        vite8.essential["_app-Abcdef_0.js"].imports = []
+        expect(compareManifests(vite6, vite8).differences.join("\n")).toContain(`${ROUTE}.imports:`)
+    })
+
     it("rebases an absolute alias without hiding its removal", () => {
         const vite6 = manifest()
         const vite8 = manifest()

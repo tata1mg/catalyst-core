@@ -322,10 +322,18 @@ function isCjsSourceVite6(source, filePath) {
     }
 }
 
+// Probe only names present in the source that the legacy regexes missed.
+function hasOwnTopLevelName(source, filePath, name) {
+    return source.includes(name) && ownTopLevelNames(source, filePath, [name]).has(name)
+}
+
 // Vite 6: shim __dirname and __filename unless the source declares them.
-const createDirnameShimVite6 = (source) => {
-    const hasFilename = /\b(?:const|let|var)\s+__filename\b/.test(source)
-    const hasDirname = /\b(?:const|let|var)\s+__dirname\b/.test(source)
+const createDirnameShimVite6 = (source, filePath) => {
+    const hasFilename =
+        /\b(?:const|let|var)\s+__filename\b/.test(source) ||
+        hasOwnTopLevelName(source, filePath, "__filename")
+    const hasDirname =
+        /\b(?:const|let|var)\s+__dirname\b/.test(source) || hasOwnTopLevelName(source, filePath, "__dirname")
     if (hasFilename && hasDirname) return ""
 
     return [
@@ -339,9 +347,10 @@ const createDirnameShimVite6 = (source) => {
 }
 
 // Vite 6: shim require unless the source declares it.
-const createRequireShimVite6 = (source) => {
+const createRequireShimVite6 = (source, filePath) => {
     if (!REQUIRE_CALL_PATTERN.test(source)) return ""
     if (/\b(?:const|let|var)\s+require\b/.test(source) || /\bfunction\s+require\b/.test(source)) return ""
+    if (hasOwnTopLevelName(source, filePath, "require")) return ""
 
     return [
         `import { createRequire as __node_loader_createRequire } from "module";`,
@@ -443,8 +452,8 @@ function analyzeAppSource(source, filePath) {
     if (!VITE8) {
         return {
             cjs: isCjsSourceVite6(source, filePath),
-            requireShim: createRequireShimVite6(source),
-            dirnameShim: createDirnameShimVite6(source),
+            requireShim: createRequireShimVite6(source, filePath),
+            dirnameShim: createDirnameShimVite6(source, filePath),
         }
     }
     const own = ownTopLevelNames(source, filePath, ["__filename", "__dirname", "require"])

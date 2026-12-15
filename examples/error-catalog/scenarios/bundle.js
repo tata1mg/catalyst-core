@@ -60,6 +60,9 @@ export const bundleScenarios = [
                 "Home.jsx:1",
             ],
             exitNonZero: true,
+            vite6: {
+                inOutput: ["BUNDLE-000", "/errors/BUNDLE/BUNDLE-000.md", "is not exported by", "Home.jsx"],
+            },
         },
     },
     {
@@ -85,6 +88,14 @@ export const bundleScenarios = [
                 "Home.jsx:1",
             ],
             exitNonZero: true,
+            vite6: {
+                inOutput: [
+                    "BUNDLE-000",
+                    "/errors/BUNDLE/BUNDLE-000.md",
+                    'Rollup failed to resolve import "no-such-package-xyz"',
+                    "Home.jsx",
+                ],
+            },
         },
     },
     {
@@ -93,7 +104,7 @@ export const bundleScenarios = [
         tier: "build",
         kind: "build",
         break: (appDir) => {
-            // Keep EOF on the same line as the JSX so both parsers point to line 1.
+            // Keep the malformed JSX and EOF on line 1 for the Vite 8 location check.
             writeHome(appDir, "export default function Home() { return <div> }")
         },
         run: RUN_BUILD,
@@ -106,6 +117,14 @@ export const bundleScenarios = [
                 "Home.jsx:1",
             ],
             exitNonZero: true,
+            vite6: {
+                inOutput: [
+                    "BUNDLE-000",
+                    "/errors/BUNDLE/BUNDLE-000.md",
+                    "Unexpected end of file before a closing",
+                    "Home.jsx",
+                ],
+            },
         },
     },
     {
@@ -130,6 +149,16 @@ export const bundleScenarios = [
                 "Broken.scss:2",
             ],
             exitNonZero: true,
+            vite6: {
+                // Match the Sass file whether or not it has a .module suffix.
+                inOutput: [
+                    "BUNDLE-000",
+                    "/errors/BUNDLE/BUNDLE-000.md",
+                    "Undefined variable.",
+                    "App/Broken",
+                    ".scss",
+                ],
+            },
         },
     },
 ]

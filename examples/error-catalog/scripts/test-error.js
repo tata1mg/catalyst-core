@@ -5,7 +5,9 @@ import { spawn, execSync } from "child_process"
 import { fileURLToPath } from "url"
 import pc from "ansis"
 import { scenarios, LEDGER } from "../scenarios/index.js"
-import { printToolchain } from "./toolchain.js"
+import { printToolchain, scenarioForVite } from "./toolchain.js"
+
+const PLAIN_OUTPUT = { NO_COLOR: "1", FORCE_COLOR: "0" }
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -141,7 +143,7 @@ async function executeCliStartup(scen) {
         const child = spawn(binInfo.cmd, cmdArgs, {
             cwd: appDir,
             detached: true,
-            env: { ...process.env, CATALYST_OUTPUT_MODE: "default" },
+            env: { ...process.env, ...PLAIN_OUTPUT, CATALYST_OUTPUT_MODE: "default" },
         })
 
         let output = ""
@@ -218,6 +220,7 @@ async function executeHttp(scen) {
             detached: true,
             env: {
                 ...process.env,
+                ...PLAIN_OUTPUT,
                 src_path: appDir,
                 APPLICATION: "error-catalog",
                 NODE_ENV: "development",
@@ -319,7 +322,7 @@ async function executeBuild(scen) {
 
         const child = spawn(binInfo.cmd, cmdArgs, {
             cwd: appDir,
-            env: { ...process.env, PWD: appDir, CATALYST_OUTPUT_MODE: "default" },
+            env: { ...process.env, ...PLAIN_OUTPUT, PWD: appDir, CATALYST_OUTPUT_MODE: "default" },
         })
 
         child.stdout?.on("data", (chunk) => { output += chunk.toString() })
@@ -372,7 +375,12 @@ exit 0
         const child = spawn(process.execPath, [cliPath, ...scen.cliArgs], {
             cwd: tmpDir,
             stdio: ["ignore", "pipe", "pipe"],
-            env: { ...process.env, PATH: `${tmpDir}:${process.env.PATH}`, CATALYST_OUTPUT_MODE: "default" },
+            env: {
+                ...process.env,
+                ...PLAIN_OUTPUT,
+                PATH: `${tmpDir}:${process.env.PATH}`,
+                CATALYST_OUTPUT_MODE: "default",
+            },
         })
 
         child.stdout?.on("data", (chunk) => { output += chunk.toString() })
@@ -423,9 +431,9 @@ async function main() {
             stdio: "inherit",
         })
     }
-    await printToolchain(appDir)
+    const { major: viteMajor } = await printToolchain(appDir)
 
-    const scenarioMap = new Map(scenarios.map((s) => [s.code, s]))
+    const scenarioMap = new Map(scenarios.map((s) => [s.code, scenarioForVite(s, viteMajor)]))
     const selectedCodes = allCodes.filter((code) => {
         const category = allErrorsJson[code]?.category || code.split("-")[0]
         return (!onlyCode || code === onlyCode) && (!filterCategory || category === filterCategory)

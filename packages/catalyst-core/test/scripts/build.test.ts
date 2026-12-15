@@ -881,3 +881,66 @@ describe("catalyst build success on Vite 8", () => {
         expect(spawned.map(({ env }) => env.BUILD_OUTPUT_PATH)).toEqual(["outX", "outX", "outX"])
     })
 })
+
+describe("catalyst build manifest failures on Vite 8", () => {
+    beforeEach(() => {
+        toolchain.major = 8
+    })
+
+    it("reports the original manifest spawn error after close", async () => {
+        const spawnError = Object.assign(new Error("spawn node ENOENT"), { code: "ENOENT" })
+        steps.manifest = { output: "", code: 0, spawnError }
+
+        expect(await runBuild()).toBe(1)
+        expect(lifecycle).toContain("manifest:close")
+        expect(spawnError).toMatchObject({ code: "ENOENT", label: "Offline manifest step", output: "" })
+        const text = plain(stderr)
+        expect(text).toContain("error PROCESS-003  offline manifest")
+        expect(text).toContain("spawn node ENOENT")
+    })
+
+    it.each([
+        {
+            message: { type: "progress" },
+            output: "",
+            detail: "Offline manifest step exited without a result",
+        },
+        {
+            message: { type: "offline-manifest", routes: {} },
+            output: "No route list was returned\n",
+            detail: "No route list was returned",
+        },
+    ])("rejects exit 0 without a usable manifest ($message.type)", async ({ message, output, detail }) => {
+        const buildDir = path.join(appDir, "build")
+        steps.client.run = () => mkdirSync(buildDir)
+        steps.manifest = {
+            output,
+            code: 0,
+            // Simulate an untrusted IPC payload, not the mock's default valid result.
+            message: { buildDir, ...message } as unknown as Step["message"],
+        }
+
+        expect(await runBuild()).toBe(1)
+        const text = plain(stderr)
+        expect(text).toContain("error PROCESS-003  offline manifest")
+        expect(text).toContain(detail)
+        expect(existsSync(buildDir)).toBe(false)
+    })
+
+    it("writes the manifest child's complete transcript to stderr under --verbose", async () => {
+        const output = [
+            "Loading app routes",
+            "Failed to generate Catalyst offline manifest: Error: boom in getRoutes",
+            `    at getRoutes (${appDir}/src/js/routes/utils.js:4:2)`,
+        ]
+        steps.manifest = { output: output.join("\n") + "\n", code: 1 }
+
+        expect(await runBuild(["--verbose"])).toBe(1)
+        const [summary, full] = plain(stderr).split("  Full output:\n")
+        expect(summary).toContain("error PROCESS-003  offline manifest")
+        expect(summary).toContain("Error: boom in getRoutes")
+        expect(summary).not.toContain(output[0])
+        expect(summary.trimEnd().split("\n").at(-1)).toBe(`  PROCESS-003  ·  ${getDocUrl("PROCESS-003")}`)
+        expect(full).toBe(output.map((line) => `  │ ${line}`).join("\n") + "\n\n")
+    })
+})

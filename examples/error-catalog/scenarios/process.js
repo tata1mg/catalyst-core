@@ -70,6 +70,9 @@ export const processScenarios = [
                 "utils.js:5",
             ],
             exitNonZero: true,
+            vite6: {
+                inOutput: ["Generating the offline manifest failed", "boom in getRoutes"],
+            },
         },
     },
 ]

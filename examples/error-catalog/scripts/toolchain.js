@@ -19,4 +19,10 @@ export async function printToolchain(appDir) {
     console.log(
         `Toolchain: Vite ${vite.version} (${vite.major === 8 ? "Rolldown" : "Rollup"}), @vitejs/plugin-react ${plugin.version}`
     )
+    return { major: vite.major, version: vite.version }
+}
+
+export function scenarioForVite(scen, viteMajor) {
+    const { expect } = scen
+    return viteMajor === 6 && expect?.vite6 ? { ...scen, expect: { ...expect, ...expect.vite6 } } : scen
 }

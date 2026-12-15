@@ -5,7 +5,9 @@ import os from "os"
 import { spawn, execSync } from "child_process"
 import { fileURLToPath } from "url"
 import scenarios, { LEDGER } from "../scenarios/index.js"
-import { printToolchain } from "../scripts/toolchain.js"
+import { printToolchain, scenarioForVite } from "../scripts/toolchain.js"
+
+const PLAIN_OUTPUT = { NO_COLOR: "1", FORCE_COLOR: "0" }
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -120,7 +122,7 @@ async function executeCliStartup(scen: any): Promise<{ passed: boolean; output: 
         const child = spawn(binInfo.cmd, cmdArgs, {
             cwd: appDir,
             detached: true,
-            env: { ...process.env, CATALYST_OUTPUT_MODE: "default" },
+            env: { ...process.env, ...PLAIN_OUTPUT, CATALYST_OUTPUT_MODE: "default" },
         })
 
         let output = ""
@@ -196,6 +198,7 @@ async function executeHttp(scen: any): Promise<{ passed: boolean; output: string
             detached: true,
             env: {
                 ...process.env,
+                ...PLAIN_OUTPUT,
                 src_path: appDir,
                 APPLICATION: "error-catalog",
                 NODE_ENV: "development",
@@ -286,7 +289,7 @@ async function executeBuild(scen: any): Promise<{ passed: boolean; output: strin
 
         const child = spawn(binInfo.cmd, cmdArgs, {
             cwd: appDir,
-            env: { ...process.env, PWD: appDir, CATALYST_OUTPUT_MODE: "default" },
+            env: { ...process.env, ...PLAIN_OUTPUT, PWD: appDir, CATALYST_OUTPUT_MODE: "default" },
         })
 
         child.stdout?.on("data", (chunk: Buffer) => { output += chunk.toString() })
@@ -339,7 +342,12 @@ exit 0
         const child = spawn(process.execPath, [cliPath, ...scen.cliArgs], {
             cwd: tmpDir,
             stdio: ["ignore", "pipe", "pipe"],
-            env: { ...process.env, PATH: `${tmpDir}:${process.env.PATH}`, CATALYST_OUTPUT_MODE: "default" },
+            env: {
+                ...process.env,
+                ...PLAIN_OUTPUT,
+                PATH: `${tmpDir}:${process.env.PATH}`,
+                CATALYST_OUTPUT_MODE: "default",
+            },
         })
 
         child.stdout?.on("data", (chunk: Buffer) => { output += chunk.toString() })
@@ -360,9 +368,12 @@ exit 0
 }
 
 describe("Error Catalog Contract Fixtures", () => {
+    let viteMajor: number
+
     beforeAll(async () => {
         baselineSnapshot = snapshotApp()
-        await printToolchain(appDir)
+        const toolchain = await printToolchain(appDir)
+        viteMajor = toolchain.major
     })
 
     afterEach(() => {
@@ -384,15 +395,16 @@ describe("Error Catalog Contract Fixtures", () => {
         } else {
             it(`${scen.code}: ${scen.title}`, async () => {
                 if (typeof scen.break === "function") scen.break(appDir)
+                const scenario = scenarioForVite(scen, viteMajor)
                 let res = { passed: false, output: "" }
                 if (kind === "cli-startup") {
-                    res = await executeCliStartup(scen)
+                    res = await executeCliStartup(scenario)
                 } else if (kind === "http") {
-                    res = await executeHttp(scen)
+                    res = await executeHttp(scenario)
                 } else if (kind === "build" || kind === "build-native") {
-                    res = await executeBuild(scen)
+                    res = await executeBuild(scenario)
                 } else if (kind === "cca-cli") {
-                    res = await executeCcaCli(scen)
+                    res = await executeCcaCli(scenario)
                 }
                 if (typeof scen.restore === "function") scen.restore(appDir)
                 expect(res.passed, `Expected ${scen.code} to match expect criteria. Output:\n${res.output}`).toBe(true)
