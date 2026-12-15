@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+#
+# CodeRabbit reviews at most 150 files per pull request. Generated and vendored
+# content is excluded so reviews cover what people actually write.
+language: en-US
+reviews:
+  path_filters:
+    # Vendored 0.x docs archive, pinned to a commit in docs/versions.json.
+    - "!docs/versions/**"
+    # Rebuilt by `npm run docs:generate`.
+    - "!docs/src/js/generated/**"
+    - "!docs/public/**"
+    # Lockfiles and binary assets carry nothing to review.
+    - "!**/package-lock.json"
+    - "!**/*.png"
+    - "!**/*.jpg"
+    - "!**/*.webmanifest"
