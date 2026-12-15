@@ -1,0 +1,39 @@
+packages/catalyst-core/src/errors/index.js
+  s_4cc0f3d36bfd35::t_579b8f6534342d 12-15,18,35-36,67-68,103-104,119-120,255-256
+packages/catalyst-core/src/index.tsx
+  s_4cc0f3d36bfd35::t_0640c3c0c8def7 1-6,13,15-18,20,22
+packages/catalyst-core/src/logger.js
+  s_4cc0f3d36bfd35::t_4ab58d5d2662a1 136
+packages/catalyst-core/src/native/bridge/WebBridge.ts
+  s_4cc0f3d36bfd35::t_46dcb28dc13d4a 588
+packages/catalyst-core/src/router/ClientRouter.ts
+  s_4cc0f3d36bfd35::t_546c55d1ff3981 15
+packages/catalyst-core/src/webmcp/shim-entry.js
+  s_4cc0f3d36bfd35::t_4d42a213e35034 7-8
+packages/catalyst-core/src/native/bridge/hooks/index.ts
+  s_4cc0f3d36bfd35::t_801dd62bd98186 1,3,5-9,11,13,15-18,20-24,30,32,34,36,38,40
+packages/catalyst-core/src/otel.js
+  s_4cc0f3d36bfd35::t_38dadb2a26d9e5 764,795,849,924
+packages/catalyst-core/src/sentry.js
+  s_4cc0f3d36bfd35::t_cd8cccb725a567 31,80,85,90,95,125
+packages/catalyst-core/src/server/utils/validator.ts
+  s_4cc0f3d36bfd35::t_4fd47ed2bcbf76 164-174
+packages/catalyst-core/src/webmcp/index.js
+  s_4cc0f3d36bfd35::t_09ce59f41d396a 35,37,39-42,44-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "92557608dcba79d4c7fc3dc651dafe7f49148888",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

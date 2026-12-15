@@ -1,0 +1,43 @@
+docs/src/js/containers/Releases/Story.scss
+  s_4cc0f3d36bfd35::t_dcbba449c741e3 422
+  s_4cc0f3d36bfd35::t_ea80f137521e35 231
+docs/src/js/components/OnboardingVideo.scss
+  s_4cc0f3d36bfd35::t_dcbba449c741e3 89
+docs/src/js/containers/Landing/Landing.scss
+  s_4cc0f3d36bfd35::t_dcbba449c741e3 249
+  s_4cc0f3d36bfd35::t_1bbfeece9dc34a 665,669,675-679,683-686,764-771
+docs/src/js/containers/Showcase/Showcase.scss
+  s_4cc0f3d36bfd35::t_dcbba449c741e3 169
+docs/src/js/containers/shared/appKit.scss
+  s_4cc0f3d36bfd35::t_dcbba449c741e3 156
+docs/src/js/containers/Releases/storyComponents.js
+  s_4cc0f3d36bfd35::t_cdef894e842c3d 74-75,77
+docs/src/js/containers/Landing/Landing.js
+  s_4cc0f3d36bfd35::t_9b2c60b5651fe6 283-286,292-295,309,321
+docs/src/js/components/Navbar.js
+  s_4cc0f3d36bfd35::t_4d19f1ba6a7758 153-156,162-165
+docs/src/js/containers/Releases/ReleasePage.js
+  s_4cc0f3d36bfd35::t_7d8ea8ab9e5e3f 87
+docs/src/js/containers/Releases/Releases.scss
+  s_4cc0f3d36bfd35::t_bd059425ddfdab 350
+docs/src/js/containers/Releases/ReleasesIndex.js
+  s_4cc0f3d36bfd35::t_5cbacf5a1fb380 66-67,69
+docs/src/static/css/base/docs.scss
+  s_4cc0f3d36bfd35::t_e64c8d03347178 43-46,118-119,249,1303,1314,1327,1346
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3102ffee02e2ec8436192eb42176bf4493ec8d0f",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

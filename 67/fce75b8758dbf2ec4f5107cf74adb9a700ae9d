@@ -1,0 +1,21 @@
+"docs/content/02-Guides and Tutorials/02-First Universal App/03-Configuration.mdx"
+  s_4cc0f3d36bfd35::t_667c05c19683ff 432
+"docs/content/02-Guides and Tutorials/09-Adding-Express-Middlewares.md"
+  s_4cc0f3d36bfd35::t_6ec8a823bd29ce 95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "67fce75b8758dbf2ec4f5107cf74adb9a700ae9d",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

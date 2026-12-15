@@ -1,0 +1,29 @@
+.github/workflows/docs-lighthouse-prod.yml
+  s_4cc0f3d36bfd35::t_deb33afdc9eeba 1-40
+.github/workflows/node.js.yml
+  s_4cc0f3d36bfd35::t_8ad8e45c7841ad 1629-1644
+docs/README.md
+  s_4cc0f3d36bfd35::t_35fa5786abdcd5 138-173
+docs/lighthouse-baseline.json
+  s_4cc0f3d36bfd35::t_359531a8147c4a 1-83
+docs/lighthouserc.cjs
+  s_4cc0f3d36bfd35::t_f85893e747eb5a 1-25
+docs/scripts/check-lighthouse-baseline.mjs
+  s_4cc0f3d36bfd35::t_8573598dc336c5 1-77
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ddc2a4e471bede378b60c357e7281ffbf453f2b2",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
