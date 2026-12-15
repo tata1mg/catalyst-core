@@ -1,0 +1,101 @@
+packages/create-catalyst-app/templates/rtk-ts/package.json
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 34
+packages/catalyst-core/src/web-router/components/Split.server.test.jsx
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 10-11,13,54-98
+  s_0e7335a9014d55::t_0ea03fe2ecfe68 99
+docs/content/01-Introduction/01-What-is-Catalyst.md
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 2,4
+docs/Dockerfile
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 39-41,48-49
+packages/create-catalyst-app/.npmrc
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 2
+packages/create-catalyst-app/templates/none-ts/package.json
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 31
+docs/src/static/css/base/docs.scss
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 1188-1189,1201-1202,1215-1233,1264-1274,1276
+  s_0e7335a9014d55::t_55b1a2d43342cd 1275,1277
+docs/content/16-CLI.md
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 2,4
+docs/src/js/containers/Releases/ReleasesIndex.js
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 4,116-130
+.release-meta.json
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 2,4-5
+packages/create-catalyst-app/templates/redux-js/package.json
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 33
+docs/content/08-Deployment/02-Universal-App-Deployment.md
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 2-3,6
+docs/content/15-MCP.md
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 2,4
+docs/scripts/generate-docs-manifest.mjs
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 273-275,342,559,576-590,611,635,639-643,690-711,715,717-721
+"docs/content/02-Guides and Tutorials/15-Ship-React-Web-App.md"
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 1-88
+docs/scripts/check-video-metadata.test.mjs
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 1-115
+docs/src/js/containers/Landing/Landing.js
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 361,366
+packages/catalyst-core/src/web-router/components/Split.tsx
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 152-160,243
+docs/src/js/components/docs/site/VideoLinkGrid.js
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 4,19,21-30,32-34,36-41,43-45,47-48,50-51,53-55,57-58,68-69
+"docs/content/02-Guides and Tutorials/05-iOS-Emulator-Setup.md"
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 2,4
+docs/README.md
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 74-90
+packages/catalyst-core/package.json
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 3
+docs/server/server.js
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 30,56,126-138
+  s_0e7335a9014d55::t_61f72837bfca32 139
+.npmrc
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 2
+packages/create-catalyst-app/templates/rtk-js/package.json
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 33
+docs/content/01-Introduction/02-Features.md
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 2,4
+docs/release-pages.json
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 3-15,27-28,41-42,55-56,69-70,83-84
+  s_0e7335a9014d55::t_029c35f9893e3b 2
+packages/catalyst-core/changelog.md
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 20-25
+docs/package.json
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 8,53-56
+docs/content/01-Introduction/03-What-is-Universal-App.md
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 2,4,70-71
+packages/create-catalyst-app/templates/redux-ts/package.json
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 34
+packages/create-catalyst-app/package.json
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 4
+docs/release-stories/1.3.4.mdx
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 1-73
+packages/create-catalyst-app/templates/none-js/package.json
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 30
+docs/content/01-Introduction/04-Getting-Started.md
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 2,4
+"docs/content/02-Guides and Tutorials/04-Android-Emulator-Setup.md"
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 2,4
+docs/src/js/containers/Releases/releaseData.js
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 37-53
+docs/content/19-Community.mdx
+  s_0e7335a9014d55::t_8b37e0c5cb54f2 7-37,44,46,51-53,57-59,63-65,70-71,75-77,82-83
+docs/package-lock.json
+  s_0e7335a9014d55::t_b1e67f75698e3e 842-848,4356-4358,4360,4362-4364,4367,4386-4425,6886-6895,7304-7330
+package-lock.json
+  s_0e7335a9014d55::t_4599a2fac0e512 13485,14156
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e171b26dd2b811db95391e1c033f87c32449efc0",
+  "prompts": {},
+  "sessions": {
+    "s_0e7335a9014d55": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "437db492-0ef6-4069-861e-782b329ba73a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}
