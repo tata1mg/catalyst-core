@@ -96,7 +96,7 @@
 
     "collect_rules": [
         "Write ONE collect function from the metric definitions and use it unchanged for every run, route and profile.",
-        "Return exactly these keys: ttfb, fcp, lcp, cls, tbt, js_kb, transfer_kb, requests. Use null when a value is unavailable.",
+        "Return the report_shape metrics: ttfb, fcp, lcp, cls, tbt, js_kb, transfer_kb, requests are required; add inp and lcp_phases when you can. Use null when a value is unavailable.",
         "Collect after the page is idle (no network for 2 s), and before any user input."
     ],
 

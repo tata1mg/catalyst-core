@@ -82,7 +82,8 @@ async function planStage(args, ctx) {
     // Expand routes: "all" = every static route; dynamic routes need sample values.
     let requested = args.routes
     if (requested === "all" || requested == null) {
-        requested = ctx.routes.map((r) => r.path).filter((p) => !p.includes(":"))
+        // dynamic (:id) and catch-all (*) routes are not measurable URLs.
+        requested = ctx.routes.map((r) => r.path).filter((p) => !p.includes(":") && !p.includes("*"))
         if (!requested.length) requested = ["/"]
     } else if (typeof requested === "string") {
         requested = [requested]
@@ -92,7 +93,7 @@ async function planStage(args, ctx) {
     const targets = []
     for (const r of requested) {
         const filled = fillParams(r, (args.route_params || {})[r])
-        if (filled.includes(":")) needsSampleValues.push(r)
+        if (filled.includes(":") || filled.includes("*")) needsSampleValues.push(r)
         else targets.push({ route: r, path: filled })
     }
 
@@ -188,7 +189,8 @@ function factsFor(report, ctx, siblings) {
     )
     return {
         route: route ? route.path : null,
-        component_file: route ? route.componentFile : null,
+        // at a layout's own path the page is its index child (same rule as plan_browser_debug).
+        component_file: route ? (route.indexComponentFile && route.path === pathname ? route.indexComponentFile : route.componentFile) : null,
         route_uses_split: route ? routeUsesSplit(ctx, route.path) : null,
         lab_lcp_good: lab ? rate("lcp", lab.metrics.lcp, thresholds()) === "good" : null,
     }
@@ -247,12 +249,26 @@ function analyzeStage(args, ctx) {
         }
         if (report.kind === "field") notes.push(`${report.url || "report"}: field data (real users, 75th percentile).`)
         for (const n of report.notes || []) notes.push(n)
+        // The report's own largest assets answer "which scripts?" so the agent isn't asked again.
+        const assets = Array.isArray(report.largest_assets) ? report.largest_assets : []
+        if (assets.length) {
+            for (const f of findings) {
+                if (["js_kb", "transfer_kb", "requests"].includes(f.metric)) {
+                    f.evidence = { largest_assets: assets.slice(0, 5) }
+                    f.evidence_needed = null
+                }
+            }
+        }
+        // findings: [] must not read as "clean" when nothing was measured.
+        const measured = Object.keys(ratings).length > 0
+        if (!measured) notes.push(`${report.url || "report"}: no core metric has a value, so there is nothing to rate. This is an incomplete measurement, not a clean result.`)
         return {
             source: report.source,
             kind: report.kind,
             build: report.build,
             url: report.url,
             profile: report.profile,
+            status: measured ? "measured" : "no_metrics",
             ratings,
             facts,
             findings,
@@ -288,7 +304,20 @@ function analyzeStage(args, ctx) {
                     )
                     continue
                 }
-                deltaOut.push({ url: after.url, profile: after.profile, kind: after.kind, metrics: delta(b, after, thresholds()) })
+                // Different tools measure differently (throttling, device, cache), so a delta
+                // across them is descriptive, not proof of a change.
+                const caveats = []
+                if (b.source !== after.source) caveats.push(`different tools (${b.source} vs ${after.source})`)
+                if ((b.build || "unknown") !== (after.build || "unknown")) caveats.push(`different builds (${b.build} vs ${after.build})`)
+                if (!after.profile) caveats.push("profile unknown")
+                deltaOut.push({
+                    url: after.url,
+                    profile: after.profile,
+                    kind: after.kind,
+                    comparable: caveats.length === 0,
+                    caveat: caveats.length ? `Not a like-for-like comparison: ${caveats.join("; ")}. Treat the change as descriptive, not as proof of an improvement.` : null,
+                    metrics: delta(b, after, thresholds()),
+                })
             }
         }
     }

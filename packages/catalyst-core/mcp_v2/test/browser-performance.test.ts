@@ -353,3 +353,59 @@ describe("classifyIntent", () => {
         expect(classifyIntent("what is the LCP of my page?").primary).toBe("performance")
     })
 })
+
+// ── Found by Codex's trial run ───────────────────────────────────────────────
+
+describe("trial findings", () => {
+    const root = tmpProject({
+        "config/config.json": JSON.stringify({ NODE_SERVER_PORT: 3005 }),
+        "package.json": JSON.stringify({ name: "app", version: "1.0.0", _moduleAliases: { "@containers": "src/js/containers" } }),
+        "src/js/containers/Landing.js": "x",
+        "src/js/layouts/Layout.js": "x",
+        "src/js/routes/index.js": `
+import Layout from "../layouts/Layout"
+import Landing from "@containers/Landing"
+const routes = [{ path: "/", component: Layout, children: [{ index: true, component: Landing }] }, { path: "*", component: Landing }]
+export default routes`,
+    })
+    beforeAll(() => perf.init({ dir: root }))
+    const call = (a: any) => perf.handle_performance_check({ project_path: root, ...a })
+
+    it("the plan never emits a catch-all (*) URL", async () => {
+        const out = await call({})
+        expect(out.plan.map((p: any) => p.url).join(" ")).not.toMatch(/\*/)
+    })
+
+    it("an all-null report is flagged as incomplete, not clean", async () => {
+        const out = await call({ report: { kind: "lab", url: "http://localhost:3005/", metrics: { ttfb: null } } })
+        expect(out.results[0].status).toBe("no_metrics")
+        expect(out.notes.join(" ")).toMatch(/incomplete measurement/)
+    })
+
+    it("facts name the index child at a layout's own path", async () => {
+        const out = await call({ report: { kind: "lab", url: "http://localhost:3005/", metrics: { lcp: 900 } } })
+        expect(out.results[0].facts.component_file).toBe("src/js/containers/Landing.js")
+    })
+
+    it("marks a cross-tool delta as not comparable", async () => {
+        const mk = (source: string, lcp: number) => ({ source, kind: "lab", build: "prod", url: "http://localhost:3005/", profile: "mobile", metrics: { lcp } })
+        const out = await call({ report: mk("lighthouse", 1000), compare_with: mk("wpt", 2000) })
+        expect(out.delta[0].comparable).toBe(false)
+        expect(out.delta[0].caveat).toMatch(/different tools/)
+        const same = await call({ report: mk("wpt", 1000), compare_with: mk("wpt", 2000) })
+        expect(same.delta[0].comparable).toBe(true)
+    })
+
+    it("uses the report's own largest assets instead of asking for them", async () => {
+        const out = await call({
+            report: {
+                kind: "lab", build: "prod", url: "http://localhost:3005/", profile: "mobile",
+                metrics: { js_kb: 900, lcp: 1000 },
+                largest_assets: [{ url: "https://x/app.js", type: "script", kb: 600 }],
+            },
+        })
+        const f = out.results[0].findings.find((x: any) => x.metric === "js_kb")
+        expect(f.evidence.largest_assets[0].url).toBe("https://x/app.js")
+        expect(f.evidence_needed).toBeNull()
+    })
+})
