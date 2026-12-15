@@ -28,7 +28,10 @@ jobs:
                   cache: npm
             - run: npm ci --ignore-scripts
             - run: node docs/scripts/check-public-docs.mjs
-            - run: node --test docs/scripts/check-public-docs.test.mjs
+            - name: Report documentation tag coverage
+              continue-on-error: true
+              run: node docs/scripts/docs-coverage.mjs --summary
+            - run: node --test docs/scripts/check-public-docs.test.mjs docs/scripts/docs-coverage.test.mjs
 
     # Single source of truth for "what changed" -- every other job reads
     # this job's outputs via `if:` instead of re-diffing itself. Job-level

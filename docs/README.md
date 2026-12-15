@@ -192,3 +192,17 @@ catalyst-core (the same environment every PR is checked in); budgets carry 10%
 headroom. A build on your machine uses the pinned npm catalyst-core, so its
 bundle sizes differ from CI and are not comparable. Production starts
 with floors and can record score references after a passing production run.
+
+## Tag coverage
+
+Run `node docs/scripts/docs-coverage.mjs` from the repo root to see how many
+public items have a mapped page and an attached `@docs` tag. The report also
+shows how many functions each page documents. Contract exclusions do not count
+as untagged. CLI commands, configuration, and package entry points are reported
+separately because they have no declaration to tag today.
+
+To increase coverage, add `/** @docs <id> */` above the exported declaration
+using its public-surface contract ID. Run
+`node docs/scripts/docs-coverage.mjs --update` locally and commit the updated
+baseline. The docs tests enforce the existing minimum per kind. Individual
+untagged items can still be documented. Use `--json` for the complete report.
