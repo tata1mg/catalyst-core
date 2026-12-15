@@ -1,0 +1,222 @@
+docs/content/16-CLI.md
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 61-72
+packages/catalyst-core/test/types/split.test.ts
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-14
+packages/create-catalyst-app/templates/redux-ts/client/index.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 5,18-24
+docs/package.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 30-31
+packages/catalyst-core/src/server/renderer/ppr.ts
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-357
+packages/create-catalyst-app/templates/rtk-js/client/index.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 5,18-24
+packages/catalyst-core/src/web-router/components/Split.tsx
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 39-46,56-72,119-120,128-130,180-184,186-197,200,214-218,221-227,232-242,244,302
+packages/catalyst-core/mcp_v2/test/config.test.ts
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 404-448
+packages/catalyst-core/src/router/ClientRouter.ts
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 4,13
+packages/catalyst-core/test/server/fixtures/template/src/js/routes/index.jsx
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-5,76-228,231-241
+packages/catalyst-core/test/server/handler.test.ts
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 141-207
+examples/catalyst-core-test/package.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 21-22
+examples/error-catalog/scenarios/bundle.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 25-49
+packages/create-catalyst-app/templates/rtk-js/package.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 33-35
+"docs/content/09-Core Concepts/07-Rendering-Modes.md"
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-173
+docs/release-stories/1.4.0.mdx
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-97
+"docs/content/11-API Reference/04-SSR-Lifecycle.md"
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 24,77-88
+  s_4cc0f3d36bfd35::t_51d3c874f0520d 89
+"docs/content/11-API Reference/03-File-Conventions.md"
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 156-157
+packages/catalyst-core/src/vite/stable-chunk-names-plugin.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-477
+packages/catalyst-core/src/cli/buildErrors.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 52-54,57-58
+packages/catalyst-core/test/server/ChunkExtractor.test.ts
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 25-26,76,83,95-174
+packages/catalyst-core/test/server/ppr.test.ts
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-368
+packages/catalyst-core/src/web-router/components/RouterDataProvider.test.jsx
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 357-564
+packages/catalyst-core/src/scripts/build.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 10,128-249,292-308,313-317,320
+packages/create-catalyst-app/package.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 4
+packages/create-catalyst-app/templates/none-ts/client/index.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 4,15-19
+packages/create-catalyst-app/templates/redux-js/client/index.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 5,18-24
+docs/contracts/public-surface.json
+  s_4cc0f3d36bfd35::t_c6bd616046c415 1408,1416,1424,1432,1440,1448,1456
+  s_4cc0f3d36bfd35::t_6d0ee3b7c31537 1402-1407,1409-1415,1417-1423,1425-1431,1433-1439,1441-1447,1449-1455,1457
+packages/catalyst-core/test/vite/stableChunkNamesPlugin.test.ts
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-395
+packages/catalyst-core/test/scripts/build.test.ts
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 114-252,262
+packages/catalyst-core/test/vite/routeFetcherHmrPlugin.test.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-679
+docs/content/08-Deployment/01-Deployment.md
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 59-91
+  s_4cc0f3d36bfd35::t_378f8ef66f642c 92
+.release-meta.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 2,4-5
+packages/catalyst-core/src/vite/vite.config.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 5,463
+packages/catalyst-core/src/server/renderer/document/Body.tsx
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-2,17-19,32,35-37,57-62,67-69
+packages/catalyst-core/src/web-router/components/DataFetcher.tsx
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-139
+packages/catalyst-core/package.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 3,81,95-96,131-132,145-146
+examples/webmcpcooldemo/package.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 29-30
+examples/catalyst-core-test/client/index.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 4,15-19
+examples/catalyst-core-test/tests/main.spec.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 50-74
+packages/catalyst-core/src/web-router/components/SsrRequestContext.tsx
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 10-11
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1359,1380,1383-1393,1402,1405-1414,1998-2139
+packages/catalyst-core/src/vite/vite.config.client.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 9,27-30
+packages/catalyst-core/src/index.tsx
+  s_4cc0f3d36bfd35::t_a9092f2bec5632 24-29,31-34
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 30,35
+packages/catalyst-core/src/server/renderer/extract.ts
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 127-187
+  s_4cc0f3d36bfd35::t_d3143e6f65300f 126
+"docs/content/07-Lazy Loading/01-Code-Splitting.md"
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 67-93
+  s_4cc0f3d36bfd35::t_716986cd886eef 94
+packages/create-catalyst-app/templates/none-js/client/index.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 4,15-19
+packages/catalyst-core/src/server/renderer/ChunkExtractor.ts
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 19-34,47-49,52,120-122,124,126-128,140-157,171-178,180,182-183,188,190,192-193
+packages/catalyst-core/src/server/utils/validator.ts
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 186
+  s_4cc0f3d36bfd35::t_a9092f2bec5632 174
+examples/catalyst-core-test/src/js/pages/PPRPage/PPRPage.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-27
+packages/catalyst-core/src/web-router/components/Split.server.test.jsx
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 99-108
+packages/catalyst-core/src/web-router/components/Split.test.jsx
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 168-309
+packages/create-catalyst-app/templates/none-ts/package.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 31-33
+docs/content/12-Migration/02-Version-Upgrades.md
+  s_4cc0f3d36bfd35::t_1445bcb163ee2d 4
+  s_4cc0f3d36bfd35::t_140dd691f4e05b 13
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 15-37
+  s_4cc0f3d36bfd35::t_494e3236272a92 14
+errors/BUNDLE/BUNDLE-001.md
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-15
+examples/error-catalog/package.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 30-31
+packages/create-catalyst-app/templates/redux-js/package.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 33-35
+packages/catalyst-core/test/server/handler.assets.test.ts
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1,33,52-68,107-113,155,480-814
+  s_4cc0f3d36bfd35::t_bfc86c96bcd774 815
+packages/catalyst-core/test/server/pprReactContract.test.ts
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-72
+packages/catalyst-core/test/vite/stableChunkNamesBuild.test.ts
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-399
+packages/create-catalyst-app/templates/none-js/package.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 30-32
+examples/webmcp-poc/package.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 34-35
+packages/catalyst-core/changelog.md
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 3-19
+examples/catalyst-core-test/src/js/routes/index.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 18-25,43-45
+  s_4cc0f3d36bfd35::t_3323f7b7293606 46
+examples/test-video-hook-poc/package.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 34-35
+packages/catalyst-core/src/web-router/components/DataFetcher.test.jsx
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-155
+packages/catalyst-core/src/web-router/components/RouterDataProvider.tsx
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 179-182,242-252,255-263,270,280,324-328,337,342-383
+  s_4cc0f3d36bfd35::t_a563e9d7be4923 384
+packages/catalyst-core/test/server/extract.test.ts
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1,4-5,22,25,100,105,166,171-216
+  s_4cc0f3d36bfd35::t_591cb9c01dd4fd 217
+packages/catalyst-core/test/cli/buildErrors.test.ts
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 119-150
+packages/create-catalyst-app/templates/redux-ts/package.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 34-36
+packages/catalyst-core/src/vite/routeFetcherHmrPlugin.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-361
+docs/release-pages.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 3-15
+  s_4cc0f3d36bfd35::t_173273e4975358 2
+packages/catalyst-core/mcp_v2/tools/config.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 723-762
+packages/catalyst-core/test/server/handler.ppr.test.ts
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-980
+errors/BUNDLE/BUNDLE-002.md
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-15
+packages/create-catalyst-app/templates/rtk-ts/package.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 34-36
+docs/content/12-Migration/05-1.3.4-to-1.4.0.md
+  s_4cc0f3d36bfd35::t_140dd691f4e05b 1-3,5-57
+  s_4cc0f3d36bfd35::t_14f819ae7db1ea 4
+packages/catalyst-core/src/server/renderer/handler.tsx
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 10-12,34-35,37-58,68-74,220-224,234-245,269-317,331-409,415,426-499,516-526,528-535,540-550,554-556,560-562,569-570,573,588-672,676-677,680-681,686,689,710,719,737,779-1363,1365-1366,1388-1396,1438-1443,1474-1476,1487-1534,1566,1583,1604,1627
+packages/catalyst-core/test/server/handler.runInParallel.test.ts
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 62-66
+packages/catalyst-core/src/errors/registry.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 31-32,274-289
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 68-83
+  s_4cc0f3d36bfd35::t_1445bcb163ee2d 38-39
+  s_4cc0f3d36bfd35::t_95eb8da564b015 84
+packages/create-catalyst-app/templates/rtk-ts/client/index.js
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 5,18-24
+package.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 39-41
+packages/catalyst-core/context.md
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 4,15-16,81-86,141-145,204-208,211,257-271,389-390,392-395,477-481
+  s_4cc0f3d36bfd35::t_0ce437a4ce0d4d 482
+examples/useai/package.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 38-39
+docs/content/04-Data-Fetching.md
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 178-188
+packages/catalyst-core/src/web-router/components/PPR.test.jsx
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-162
+errors/index.json
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 177-190
+packages/catalyst-core/src/web-router/components/PPR.tsx
+  s_4cc0f3d36bfd35::t_4da350808bd2e0 1-96
+docs/contracts/tag-coverage-baseline.json
+  s_4cc0f3d36bfd35::t_76179dde60304c 3-4
+docs/package-lock.json
+  s_4cc0f3d36bfd35::t_8ca9d22b52ba30 14-15,2583-2603,2613-2618,7562-7564,7571-7573,7576,7579,8223-8225
+examples/catalyst-core-test/config/config.json
+  s_4cc0f3d36bfd35::t_aa3605b020807c 9
+package-lock.json
+  s_4cc0f3d36bfd35::t_6223ece19176bc 11066-11068,11075-11078,11081,11084,11715-11718,13454,13464,13506-13507,13517-13518,14059
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fbf2d255b73d5066b68bdf295d11aaa308d79784",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
