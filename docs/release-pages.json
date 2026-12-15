@@ -8,8 +8,8 @@
         "video": "https://github.com/tata1mg/catalyst-core/releases/download/catalyst-core%401.4.0/catalyst-core-1.4.0.mp4",
         "poster": "/img/releases/1.4.0.jpg",
         "notes": [
-            "`Home.renderMode = \"ppr\"` sends the shell from cache. Fetchers stay as they are.",
-            "`CLOUDFLARE_EARLY_HINTS_ENABLE` lets the CDN start script downloads with a `103`."
+            "`Board.renderMode = \"ppr\"` on the route. First content at 0.06 s, where streaming took 1.31 s.",
+            "One page changed: 2 files renamed, not 29, with `STABLE_CHUNK_NAMES_ENABLE`."
         ]
     },
     {
