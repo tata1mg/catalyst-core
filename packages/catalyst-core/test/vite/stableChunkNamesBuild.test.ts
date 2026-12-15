@@ -88,7 +88,11 @@ function writeApp(dir: string, edits: Edits = {}) {
 
 async function buildApp(
     dir: string,
-    { on, extraPlugins = [] as any[] }: { on: boolean; extraPlugins?: any[] }
+    {
+        on,
+        strict = false,
+        extraPlugins = [] as any[],
+    }: { on: boolean; strict?: boolean; extraPlugins?: any[] }
 ) {
     const warnings: string[] = []
     await build({
@@ -106,7 +110,7 @@ async function buildApp(
             hasErrorLogged: () => false,
             hasWarned: false,
         },
-        plugins: [...(on ? [stableChunkNamesPlugin({ root: dir })] : []), ...extraPlugins],
+        plugins: [...(on ? [stableChunkNamesPlugin({ root: dir, strict })] : []), ...extraPlugins],
         build: {
             outDir: path.join(dir, "build"),
             emptyOutDir: true,
@@ -373,7 +377,7 @@ describe("stable-chunk-names plugin build environment", () => {
         expect(fs.readFileSync(path.join(dir, "build", main), "utf8")).toContain("__ccCM")
     }, 60_000)
 
-    it("leaves an app with no hub (fewer than 20 importers) byte-identical", async () => {
+    it("leaves an app with no hub (fewer than 20 importers) byte-identical, strict mode included", async () => {
         const dir = appDir("small")
         // only 2 pages import app, none import ui
         for (let i = 0; i < PAGES; i++)
@@ -388,5 +392,8 @@ describe("stable-chunk-names plugin build environment", () => {
         const offBuild = await buildApp(dir, { on: false })
         const onBuild = await buildApp(dir, { on: true })
         expect(onBuild.files).toEqual(offBuild.files)
+        // nothing to rewrite is not a failure, even in strict mode
+        const strictBuild = await buildApp(dir, { on: true, strict: true })
+        expect(strictBuild.files).toEqual(offBuild.files)
     }, 60_000)
 })
