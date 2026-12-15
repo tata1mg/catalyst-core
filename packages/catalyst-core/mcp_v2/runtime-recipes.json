@@ -94,6 +94,23 @@
             "verify": "Re-measure; LCP < 2500 ms."
         },
         {
+            "id": "third-party-js",
+            "when": { "all": [{ "metric": "third_party_js_kb", "gt": 150 }] },
+            "metric": "third_party_js_kb",
+            "severity": "needs-improvement",
+            "likely_cause": "Tag managers, analytics and pixels add JavaScript that is not your app code. Splitting your own bundle will not reduce it.",
+            "evidence_needed": { "or": "The scripts marked third_party in largest_assets." },
+            "catalyst_fix": {
+                "current": [
+                    "Load tag managers and pixels after the page is interactive (async/defer, or on first interaction).",
+                    "Remove tags nobody uses; each container adds its own scripts.",
+                    "Check js_kb first-party vs third-party before splitting your own bundle."
+                ],
+                "legacy": ["Load tag managers and pixels after the page is interactive, and remove unused tags."]
+            },
+            "verify": "Re-measure; third_party_js_kb < 150 KB and total js_kb < 350 KB."
+        },
+        {
             "id": "lcp-slow-no-dominant-phase",
             "when": {
                 "all": [

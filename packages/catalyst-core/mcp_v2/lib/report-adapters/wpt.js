@@ -1,4 +1,5 @@
 "use strict"
+const { isThirdParty } = require("./party")
 
 /**
  * WebPageTest JSON → normalized report (kind: "lab").
@@ -85,6 +86,9 @@ function fromWpt(json, opts = {}) {
             // lab runs have no INP; field INP is under data.CrUX.
             inp: null,
             js_kb: requests ? Math.round(requests.filter((r) => r.req_type === "Script").reduce((s, r) => s + size(r), 0) / 1024) : null,
+            third_party_js_kb: requests
+                ? Math.round(requests.filter((r) => r.req_type === "Script" && isThirdParty(r.url, url)).reduce((s, r) => s + size(r), 0) / 1024)
+                : null,
             transfer_kb: bytesIn == null ? null : Math.round(bytesIn / 1024),
             requests: requests ? requests.length : null,
             ...(si == null ? {} : { speed_index: si }),
@@ -93,7 +97,7 @@ function fromWpt(json, opts = {}) {
             ? [...requests]
                   .sort((a, b) => size(b) - size(a))
                   .slice(0, 5)
-                  .map((r) => ({ url: r.url, type: String(r.req_type || "").toLowerCase(), kb: Math.round(size(r) / 1024) }))
+                  .map((r) => ({ url: r.url, type: String(r.req_type || "").toLowerCase(), kb: Math.round(size(r) / 1024), third_party: isThirdParty(r.url, url) }))
             : [],
         notes: [
             ...notes,

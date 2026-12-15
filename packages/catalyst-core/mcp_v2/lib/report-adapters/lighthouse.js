@@ -1,4 +1,5 @@
 "use strict"
+const { isThirdParty } = require("./party")
 
 /**
  * Lighthouse JSON (LHR) → normalized report.
@@ -71,6 +72,7 @@ function fromLighthouse(lhr, opts = {}) {
 
     const items = (audits[AUDITS.network] && audits[AUDITS.network].details && audits[AUDITS.network].details.items) || null
     let jsKb = null
+    let thirdPartyJsKb = null
     let requests = null
     let largest = []
     if (items) {
@@ -78,10 +80,21 @@ function fromLighthouse(lhr, opts = {}) {
         jsKb = Math.round(
             items.filter((i) => i.resourceType === "Script").reduce((s, i) => s + (i.transferSize || 0), 0) / 1024
         )
+        const pageUrl = lhr.finalDisplayedUrl || lhr.finalUrl || lhr.requestedUrl || null
+        thirdPartyJsKb = Math.round(
+            items
+                .filter((i) => i.resourceType === "Script" && isThirdParty(i.url, pageUrl))
+                .reduce((s, i) => s + (i.transferSize || 0), 0) / 1024
+        )
         largest = [...items]
             .sort((a, b) => (b.transferSize || 0) - (a.transferSize || 0))
             .slice(0, 5)
-            .map((i) => ({ url: i.url, type: String(i.resourceType || "").toLowerCase(), kb: Math.round((i.transferSize || 0) / 1024) }))
+            .map((i) => ({
+                url: i.url,
+                type: String(i.resourceType || "").toLowerCase(),
+                kb: Math.round((i.transferSize || 0) / 1024),
+                third_party: isThirdParty(i.url, pageUrl),
+            }))
     } else {
         notes.push("network-requests audit missing: js_kb, requests and largest_assets are null.")
     }
@@ -128,6 +141,7 @@ function fromLighthouse(lhr, opts = {}) {
             tbt: num(audits[AUDITS.tbt]),
             inp: null,
             js_kb: jsKb,
+            third_party_js_kb: thirdPartyJsKb,
             transfer_kb: bytes == null ? null : Math.round(bytes / 1024),
             requests,
         },

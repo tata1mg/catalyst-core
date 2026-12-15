@@ -318,9 +318,13 @@ function staticFindings(ctx, target, elementHint) {
         }
     }
 
+    // Always present: playbook code_steps point at it. Empty without an element_hint.
+    findings.candidate_files = []
     if (elementHint) {
         const escaped = String(elementHint).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
         findings.candidate_files = h.grepSrc(new RegExp(escaped, "i")).slice(0, 10)
+    } else {
+        findings.candidate_files_note = "No element_hint given, so no files were searched. Pass element_hint (the widget or button name) to fill candidate_files."
     }
     return findings
 }

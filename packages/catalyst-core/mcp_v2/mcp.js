@@ -787,7 +787,7 @@ const TOOLS = [
     {
         name: "plan_browser_debug",
         description:
-            "Use when something is visibly wrong in the RUNNING app: a widget is empty or shows 'undefined', console errors, hydration warnings, a blank page, a click that does nothing, works on refresh but not after navigating, broken layout, or a slow page. Also when the developer pastes a localhost URL or a runtime error. Returns a Catalyst-specific debugging playbook: directions for collecting browser evidence (Chrome DevTools MCP preferred; the app's get_runtime_snapshot WebMCP tool first if exposed), project facts (route, component file, dev-server state), static findings from source, code steps and verify checks. Not for performance numbers — use performance_check.",
+            "Use when something is visibly wrong in the RUNNING app: a widget is empty or shows 'undefined', console errors, hydration warnings, a blank page, a click that does nothing, works on refresh but not after navigating, or a broken layout. For a slow page call performance_check first (numbers), then this tool with the SLOW_PAGE playbook if the numbers do not explain it. Also when the developer pastes a localhost URL or a runtime error. Returns a Catalyst-specific debugging playbook: directions for collecting browser evidence (Chrome DevTools MCP preferred; the app's get_runtime_snapshot WebMCP tool first if exposed), project facts (route, component file, dev-server state), static findings from source, code steps and verify checks. Not for performance numbers — use performance_check.",
         inputSchema: {
             type: "object",
             properties: {

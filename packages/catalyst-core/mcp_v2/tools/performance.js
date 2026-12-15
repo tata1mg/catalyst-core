@@ -105,6 +105,9 @@ async function planStage(args, ctx) {
     else if (probe.mode === "dev") {
         checks.build = "dev"
         checks.warnings.push(_protocol.build_check.dev_warning)
+        checks.warnings.push(
+            "Dev servers ship hundreds of unbundled modules: apply CPU throttling only. Slow 4G network throttling can make the page load time out."
+        )
     } else checks.build = "prod"
 
     const plan = []
@@ -126,7 +129,7 @@ async function planStage(args, ctx) {
         label: args.label || null,
         checks,
         requires: _requires,
-        protocol: { collect_rules: _protocol.collect_rules, observer_note: _protocol.observer_note, budgets_note: _protocol.budgets_note },
+        protocol: { collect_rules: _protocol.collect_rules, chrome_devtools_notes: _protocol.chrome_devtools_notes, observer_note: _protocol.observer_note, budgets_note: _protocol.budgets_note },
         metrics: _protocol.metrics,
         plan,
         needs_sample_values: needsSampleValues,
@@ -173,10 +176,11 @@ function isLocalUrl(u, ctx) {
 }
 
 /** project facts that recipes can use (`fact` conditions). */
-function factsFor(report, ctx, siblings) {
-    const pathname = pathnameOf(report.url)
-    // A report for another site must not be attributed to this project's routes.
-    const match = pathname && isLocalUrl(report.url, ctx) ? matchRoute(pathname, ctx.routes) : null
+function factsFor(report, ctx, siblings, explicitRoute) {
+    const pathname = explicitRoute || pathnameOf(report.url)
+    // A report for another site is not attributed to this project's routes, unless the
+    // caller names the project route it belongs to (`route`), e.g. a deployed-site report.
+    const match = pathname && (explicitRoute || isLocalUrl(report.url, ctx)) ? matchRoute(pathname, ctx.routes) : null
     const route = match ? match.route : null
     // The lab report must be for the same page as the field report.
     const lab = siblings.find(
@@ -240,7 +244,7 @@ function analyzeStage(args, ctx) {
 
     const notes = []
     const results = reports.map((report) => {
-        const facts = factsFor(report, ctx, reports)
+        const facts = factsFor(report, ctx, reports, args.route ? String(args.route) : null)
         const findings = runRecipes(report, _recipes, thresholds(), facts, ctx.generation)
         const ratings = {}
         for (const k of [...CORE_METRICS, "inp"]) {
@@ -254,11 +258,26 @@ function analyzeStage(args, ctx) {
         if (assets.length) {
             for (const f of findings) {
                 if (["js_kb", "transfer_kb", "requests"].includes(f.metric)) {
-                    f.evidence = { largest_assets: assets.slice(0, 5) }
+                    // a JS finding lists scripts only (not images or <link> preloads)
+                    const scripts = assets.filter((a) => a.type === "script")
+                    const pick = f.metric === "js_kb" && scripts.length ? scripts : assets
+                    f.evidence = { largest_assets: pick.slice(0, 5) }
                     f.evidence_needed = null
                 }
             }
         }
+        // A rated-poor metric with no finding must say why, not just look fine.
+        const covered = new Set(findings.map((f) => f.metric).filter(Boolean))
+        const unexplained = Object.entries(ratings)
+            .filter(([k, v]) => v.rating !== "good" && !covered.has(k))
+            .map(([k, v]) => ({
+                metric: k,
+                rating: v.rating,
+                reason:
+                    report.build === "dev"
+                        ? "Timing and size findings are skipped on a dev build. Re-measure on a production build (npm run build && npm run serve)."
+                        : "No recipe covers this value yet.",
+            }))
         // findings: [] must not read as "clean" when nothing was measured.
         const measured = Object.keys(ratings).length > 0
         if (!measured) notes.push(`${report.url || "report"}: no core metric has a value, so there is nothing to rate. This is an incomplete measurement, not a clean result.`)
@@ -272,6 +291,7 @@ function analyzeStage(args, ctx) {
             ratings,
             facts,
             findings,
+            unexplained,
             missing_metrics: missingMetrics(report),
         }
     })

@@ -94,6 +94,12 @@
 
     "budgets_note": "js_kb, transfer_kb and requests thresholds are project budgets (defaults shown). Teams can change them here.",
 
+    "chrome_devtools_notes": [
+        "chrome-devtools-mcp's lighthouse_audit has no Performance category, so its report cannot feed performance_check. Get timings from performance_start_trace and the remaining metrics from evaluate_script.",
+        "performance_start_trace gives ttfb, fcp, lcp and the LCP phases. tbt, js_kb, transfer_kb and requests come from your collect function (evaluate_script).",
+        "lighthouse_audit writes its report to the OS temp directory; copy the file inside project_path before passing it as report_path.",
+        "Start the server with `npx -y chrome-devtools-mcp@latest --headless --isolated`; if npx times out on first run, install the package once and call it directly."
+    ],
     "collect_rules": [
         "Write ONE collect function from the metric definitions and use it unchanged for every run, route and profile.",
         "Return the report_shape metrics: ttfb, fcp, lcp, cls, tbt, js_kb, transfer_kb, requests are required; add inp and lcp_phases when you can. Use null when a value is unavailable.",
@@ -128,7 +134,6 @@
             "transfer_kb": null,
             "requests": null
         },
-        "largest_assets": [{ "url": "", "type": "", "kb": null }],
-        "raw_runs": []
+        "largest_assets": [{ "url": "", "type": "", "kb": null }]
     }
 }

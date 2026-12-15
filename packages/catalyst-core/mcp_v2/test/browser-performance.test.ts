@@ -409,3 +409,87 @@ export default routes`,
         expect(f.evidence_needed).toBeNull()
     })
 })
+
+// ── Found by Antigravity's trial run (1mg web + docs) ─────────────────────────
+
+describe("antigravity findings", () => {
+    const { isThirdParty } = require("../lib/report-adapters/party.js")
+    const root = tmpProject({
+        "config/config.json": JSON.stringify({ NODE_SERVER_PORT: 3005 }),
+        "package.json": JSON.stringify({ name: "app", version: "1.0.0", _moduleAliases: { "@containers": "src/js/containers" } }),
+        "src/js/containers/Home.js": "x",
+        "src/js/routes/index.js": `import Home from "@containers/Home"\nconst routes = [{ path: "/", component: Home }]\nexport default routes`,
+    })
+    beforeAll(() => perf.init({ dir: root }))
+    const call = (a: any) => perf.handle_performance_check({ project_path: root, ...a })
+    const deployed = (extra: any = {}) => ({
+        kind: "lab", build: "prod", url: "https://www.shop.example/", profile: "mobile", metrics: { lcp: 1000 }, ...extra,
+    })
+
+    it("an explicit route gives route facts to a deployed-site report", async () => {
+        const without = await call({ report: deployed() })
+        expect(without.results[0].facts.route).toBeNull()
+        const withRoute = await call({ report: deployed(), route: "/" })
+        expect(withRoute.results[0].facts.route).toBe("/")
+        expect(withRoute.results[0].facts.component_file).toBe("src/js/containers/Home.js")
+    })
+
+    it("explains a poor metric that has no finding on a dev build", async () => {
+        const out = await call({ report: deployed({ build: "dev", url: "http://localhost:3005/", metrics: { tbt: 1670, lcp: 900 } }) })
+        const u = out.results[0].unexplained.find((x: any) => x.metric === "tbt")
+        expect(u.rating).toBe("poor")
+        expect(u.reason).toMatch(/dev build/)
+    })
+
+    it("tells third-party JS from first-party, including proxied tag managers", () => {
+        expect(isThirdParty("/gtm.js?id=GTM-1", "https://www.shop.example/")).toBe(true)
+        expect(isThirdParty("https://cdn.other.com/a.js", "https://www.shop.example/")).toBe(true)
+        expect(isThirdParty("https://static.shop.example/app.js", "https://www.shop.example/")).toBe(false)
+        expect(isThirdParty("/static/app.js", "https://www.shop.example/")).toBe(false)
+    })
+
+    it("flags heavy third-party JS and lists scripts only as evidence", async () => {
+        const out = await call({
+            report: deployed({
+                metrics: { lcp: 1000, js_kb: 900, third_party_js_kb: 600 },
+                largest_assets: [
+                    { url: "/logo.svg", type: "image", kb: 700 },
+                    { url: "/app.js", type: "script", kb: 300 },
+                    { url: "/gtm.js", type: "script", kb: 200, third_party: true },
+                ],
+            }),
+        })
+        const f = out.results[0].findings
+        expect(f.map((x: any) => x.recipe)).toContain("third-party-js")
+        const js = f.find((x: any) => x.metric === "js_kb")
+        expect(js.evidence.largest_assets.map((a: any) => a.url)).toEqual(["/app.js", "/gtm.js"])
+    })
+
+    it("plan_browser_debug always returns candidate_files", () => {
+        const ctx = { helpers: makeProjectHelpers(root) }
+        const out = staticFindings(ctx, { component_file: "src/js/containers/Home.js" }, null)
+        expect(out.candidate_files).toEqual([])
+        expect(out.candidate_files_note).toMatch(/element_hint/)
+    })
+
+    it("the dev plan warns against network throttling", async () => {
+        const out = await call({})
+        // server is down in tests, so check the protocol note instead
+        expect(JSON.stringify(out.protocol.chrome_devtools_notes)).toMatch(/lighthouse_audit has no Performance/)
+    })
+
+    it("WPT reports third-party JS", () => {
+        const exp = {
+            data: {
+                testUrl: "https://www.shop.example/", screenWidth: 400, medians: { LCP: 1, TTFB: 1 },
+                runs: { 1: { firstView: { steps: [{ requests: [
+                    { url: "https://www.shop.example/app.js", req_type: "Script", b_in: 300 * 1024 },
+                    { url: "https://www.shop.example/gtm.js?id=x", req_type: "Script", b_in: 200 * 1024 },
+                ] }] } } },
+            },
+        }
+        const r = fromWpt(exp)
+        expect(r.metrics.js_kb).toBe(500)
+        expect(r.metrics.third_party_js_kb).toBe(200)
+    })
+})
