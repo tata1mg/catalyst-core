@@ -6,6 +6,7 @@
 
 - Vite 8. `catalyst build` and `start` run on Vite 8, with Rolldown and Oxc, when the app installs it: declare `vite@^8.4.2` and `@vitejs/plugin-react@^6.3.1` in your app's `devDependencies` in place of `vite@^6.4.5` and `@vitejs/plugin-react@^4.4.1`, run `npm install` and rebuild before `catalyst serve`. There is no flag or environment variable, and going back is the same edit and a rebuild. Vite 8 caches under `node_modules/.vite8`, apart from Vite 6's `node_modules/.vite`. See the CLI reference.
 - Vite 8 migration safety. Run `catalyst migrate check` for a read-only scan before upgrading. Successful Vite 8 builds show ignored or deprecated config warnings from Vite and Rolldown with migration hints where available. Vite 6 build and dev behavior is unchanged.
+- Stable chunk names (`STABLE_CHUNK_NAMES_ENABLE`) work on Vite 6 only for now. On Vite 8 the build leaves every shared chunk as Vite emits it and warns, which is the same output as without the setting. `STABLE_CHUNK_NAMES_STRICT` fails that build. An app with no shared chunk builds as usual on both.
 
 ### Changed
 

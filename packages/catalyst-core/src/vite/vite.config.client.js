@@ -97,7 +97,8 @@ const createClientConfig = async () => {
                 publicPath: `${process.env.PUBLIC_STATIC_ASSET_URL}${process.env.PUBLIC_STATIC_ASSET_PATH}/client/assets/`,
             }),
             injectCacheKeyPlugin(),
-            // Keeps a chunk's file name unchanged across builds when its own code is unchanged.
+            // Keeps a chunk's file name unchanged across builds when its own code is unchanged. Vite 6 only:
+            // on Vite 8 the plugin leaves every shared chunk as it is, and says so.
             ...(isStableChunkNamesEnabled(process.env.STABLE_CHUNK_NAMES_ENABLE)
                 ? [stableChunkNamesPlugin()]
                 : []),

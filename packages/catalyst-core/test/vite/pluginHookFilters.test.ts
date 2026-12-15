@@ -18,7 +18,10 @@ function propertyName(property: ObjectExpression["properties"][number]) {
 
 it("filters Catalyst's per-module plugin hooks for Vite 8", () => {
     const dir = new URL("../../src/vite/", import.meta.url)
-    const sources = readdirSync(dir).filter((file) => /(?:-plugin|^vite\.config(?:\.[^.]+)?)\.js$/.test(file))
+    // Files named *-plugin.js or *Plugin.js (the dev-only routeFetcherHmrPlugin.js is one) and the Vite configs.
+    const sources = readdirSync(dir).filter((file) =>
+        /(?:-plugin|Plugin|^vite\.config(?:\.[^.]+)?)\.js$/.test(file)
+    )
     const missing: string[] = []
     const usedExceptions = new Set<string>()
     let found = 0
