@@ -4,7 +4,7 @@ import { useParams, Link } from 'react-router'
 import DocsSidebar from './DocsSidebar'
 import ErrorsUnavailable from './ErrorsUnavailable'
 import { loadErrorsCatalog, githubBlobUrlFor } from '../../data/errorsCatalog'
-import { resolveErrorRequest, errorPageMeta, lookupEntry } from '../../data/errorsRoute'
+import { resolveErrorRequest, errorPageMeta, lookupEntry, isCrawler } from '../../data/errorsRoute'
 
 /**
  * One error code's page — `/errors/:category/:code`.
@@ -84,7 +84,27 @@ const ErrorPage = () => {
                 </nav>
 
                 <article className="doc-article markdown-body">
-                    {unavailable ? (
+                    {data?.botFallback ? (
+                        <>
+                            <div className="error-page-header">
+                                <h1>{code}</h1>
+                                <span className="error-category-badge">{category}</span>
+                            </div>
+                            <p className="error-headline">
+                                Catalyst error code {code} in the {category} category.
+                            </p>
+                            <p>
+                                The description, details and suggested action for
+                                this code are maintained in the Catalyst repository
+                                on GitHub and are shown here once they load.
+                            </p>
+                            <p className="error-source-link">
+                                <a href={githubBlobUrlFor(category, code)}>
+                                    Read {code} on GitHub
+                                </a>
+                            </p>
+                        </>
+                    ) : unavailable ? (
                         <ErrorsUnavailable
                             code={code}
                             category={category}
@@ -169,10 +189,18 @@ const httpError = (status_code, reason, code) =>
 // Direct hits (search engines, links printed in a terminal): unknown codes are
 // a real 404, the catalog being unreachable is a 503, and a wrong-case URL is a
 // permanent redirect, so none of them is an indexable 200 duplicate.
-const serverFetchData = async ({ params, res } = {}) => {
+const serverFetchData = async ({ params, req, res } = {}) => {
     const code = params?.code
     const loaded = await loadErrorsCatalog()
-    if (!loaded.ok) throw httpError(503, loaded.reason, code)
+    if (!loaded.ok) {
+        // A crawler that lands during a GitHub outage gets a small page that
+        // points at the source on GitHub, not the "unavailable" 503 shell that
+        // Search Console reports as a soft 404. People still get the 503.
+        if (isCrawler(req?.headers?.['user-agent'])) {
+            return { ok: false, botFallback: true, category: params?.category, code }
+        }
+        throw httpError(503, loaded.reason, code)
+    }
     const resolved = resolveErrorRequest(loaded.data, params)
     if (resolved.kind === 'redirect') {
         res.redirect(301, resolved.to)

@@ -98,3 +98,14 @@ export function errorPageMeta(code, entry) {
         ),
     }
 }
+
+/**
+ * Search-engine and link-preview crawlers. They get a different page than
+ * people when the live catalog is unreachable (see ErrorPage), so the check is
+ * kept narrow: only well-known crawler tokens.
+ */
+export function isCrawler(userAgent) {
+    return /googlebot|bingbot|duckduckbot|baiduspider|yandexbot|applebot|slurp|facebookexternalhit|twitterbot|linkedinbot|slackbot|google-inspectiontool|storebot-google|googleother|bot\b|crawler|spider/i.test(
+        String(userAgent ?? '')
+    )
+}
