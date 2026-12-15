@@ -33,7 +33,10 @@ import { setTimeout as sleep } from "node:timers/promises"
 
 const [, , major, logPath] = process.argv
 const port = 3005
-const url = `http://localhost:${port}/`
+// Bind and fetch one explicit address. With "localhost" the server and fetch resolve the name
+// separately; in the CI container the server logged Ready but no fetch reached it for 30 seconds.
+const host = "127.0.0.1"
+const url = `http://${host}:${port}/`
 const interrupted = new AbortController()
 for (const signal of ["SIGHUP", "SIGINT", "SIGTERM"]) {
     process.once(signal, () => interrupted.abort(new Error(`Interrupted by ${signal}`)))
@@ -73,7 +76,7 @@ try {
     interrupted.signal.throwIfAborted()
 
     const log = openSync(logPath, "w")
-    const server = spawn("./node_modules/.bin/catalyst", ["serve"], {
+    const server = spawn("./node_modules/.bin/catalyst", ["serve", `NODE_SERVER_HOSTNAME=${host}`], {
         detached: true,
         stdio: ["ignore", log, log],
     })
@@ -84,15 +87,20 @@ try {
         await once(server, "spawn")
         const signal = AbortSignal.any([interrupted.signal, AbortSignal.timeout(30_000)])
         let response
+        let lastError
         while (!signal.aborted && server.exitCode === null && server.signalCode === null) {
-            response = await fetch(url, { redirect: "manual", signal }).catch(() => null)
+            response = await fetch(url, { redirect: "manual", signal }).catch((error) => {
+                lastError = error
+                return null
+            })
             if (response) break
             await sleep(250)
         }
         interrupted.signal.throwIfAborted()
         if (!response) {
             const reason = signal.aborted ? "did not answer within 30 seconds" : "stopped before answering"
-            throw new Error(`catalyst serve ${reason}: GET ${url}`)
+            const last = lastError ? ` (last error: ${lastError.cause?.message ?? lastError.message})` : ""
+            throw new Error(`catalyst serve ${reason}: GET ${url}${last}`)
         }
         await response.arrayBuffer()
         const result = `GET ${url} returned HTTP ${response.status}`

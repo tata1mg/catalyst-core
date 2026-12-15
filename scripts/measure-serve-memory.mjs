@@ -178,13 +178,19 @@ function stopGroup(pid) {
 async function measureStart(cwd, interrupted) {
     const port = await freePort()
     interrupted.throwIfAborted()
-    const url = `http://localhost:${port}/`
-    const server = spawn("./node_modules/.bin/catalyst", ["serve", `NODE_SERVER_PORT=${port}`], {
-        cwd,
-        env: { ...process.env, PWD: cwd },
-        detached: true,
-        stdio: ["ignore", "pipe", "pipe"],
-    })
+    // One explicit address for both the bind and the fetch; see the eval probe in test-catalyst-core.sh.
+    const host = "127.0.0.1"
+    const url = `http://${host}:${port}/`
+    const server = spawn(
+        "./node_modules/.bin/catalyst",
+        ["serve", `NODE_SERVER_PORT=${port}`, `NODE_SERVER_HOSTNAME=${host}`],
+        {
+            cwd,
+            env: { ...process.env, PWD: cwd },
+            detached: true,
+            stdio: ["ignore", "pipe", "pipe"],
+        }
+    )
     const stopped = new Promise((resolve) => server.once("close", resolve))
     let output = ""
     for (const stream of [server.stdout, server.stderr]) {
@@ -196,13 +202,22 @@ async function measureStart(cwd, interrupted) {
         await once(server, "spawn")
         const readiness = AbortSignal.any([interrupted, AbortSignal.timeout(30_000)])
         let status
+        let lastError
         while (!readiness.aborted && server.exitCode === null && server.signalCode === null) {
-            status = await request(url, readiness).catch(() => undefined)
+            status = await request(url, readiness).catch((error) => {
+                lastError = error
+                return undefined
+            })
             if (status === 200) break
             await sleep(150, undefined, { signal: interrupted })
         }
-        if (status !== 200)
-            throw new Error(`GET ${url} did not return 200 (last status: ${status ?? "none"})`)
+        if (status !== 200) {
+            const last =
+                status === undefined && lastError
+                    ? `; last error: ${lastError.cause?.message ?? lastError.message}`
+                    : ""
+            throw new Error(`GET ${url} did not return 200 (last status: ${status ?? "none"}${last})`)
+        }
         for (let i = 0; i < WARM_REQUESTS; i++) {
             const status = await request(url, AbortSignal.any([interrupted, AbortSignal.timeout(5000)]))
             if (status !== 200) throw new Error(`Warm GET ${url} #${i + 1} returned ${status}; expected 200`)
