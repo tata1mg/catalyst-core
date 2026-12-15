@@ -18,6 +18,14 @@ vi.mock("../../src/vite/toolchain.js", () => {
     }
 })
 
+// vite.config.js imports the route fetcher HMR plugin, but this test only reads
+// the resolve block. Loading the real plugin here would count its 162 lines in
+// vitest coverage while it is only exercised by its own node:test file, which
+// the coverage run does not execute.
+vi.mock("../../src/vite/routeFetcherHmrPlugin.js", () => ({
+    routeFetcherHmrPlugin: () => ({ name: "route-fetcher-hmr-stub" }),
+}))
+
 let app = ""
 const previousSrcPath = process.env.src_path
 
