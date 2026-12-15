@@ -1,6 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router'
 import ReleaseVideo from './ReleaseVideo'
+import ReleaseTitleCard from './ReleaseTitleCard'
 import { RELEASES, LATEST_RELEASE, formatDate, releaseVideoObject } from './releaseData'
 import styles from './Releases.scss'
 
@@ -56,27 +57,13 @@ const ReleasesIndex = () => {
                             Earlier releases
                         </h2>
                         <ul className={styles.grid}>
-                            {earlier.map((page) => (
+                            {earlier.map((page, index) => (
                                 <li key={page.url}>
                                     <Link to={page.url} className={styles.card}>
-                                        {page.release.poster ? (
-                                            <img
-                                                src={page.release.poster}
-                                                alt=""
-                                                width="1280"
-                                                height="720"
-                                                loading="lazy"
-                                                decoding="async"
-                                                className={styles.cardPoster}
-                                            />
-                                        ) : (
-                                            <span
-                                                className={`${styles.cardPoster} ${styles.cardPosterEmpty}`}
-                                                aria-hidden="true"
-                                            >
-                                                v{page.release.version}
-                                            </span>
-                                        )}
+                                        <ReleaseTitleCard
+                                            version={page.release.version}
+                                            previousVersion={earlier[index + 1]?.release.version}
+                                        />
                                         <span className={styles.cardBody}>
                                             <span className={styles.cardTitle}>
                                                 Catalyst {page.release.version}
