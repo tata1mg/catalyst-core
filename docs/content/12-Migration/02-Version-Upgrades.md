@@ -12,6 +12,30 @@ id: 0.0.1-beta.4
 
 Run [`catalyst migrate check`](../16-CLI.md#catalyst-migrate-check) from the app root before switching to the Vite 8 pair. See [Vite Customization: Vite 6 to 8](../02-Guides%20and%20Tutorials/12-Vite-Customization.md#vite-6-to-8) for the patterns to fix and an example plugin that works on both majors. After switching, run `catalyst build` to catch Vite 8 warnings from plugins the static scan can't see.
 
+## Upgrading From 1.3.x To 1.4.0
+
+`react` and `react-dom` are now peer dependencies of `catalyst-core` (`^19.0.0`), so the app's own React is the copy everything uses. Keep both in the app's `dependencies`. Apps that stay on React 19.0 or 19.1 need no other change.
+
+To use partial prerendering (`renderMode = "ppr"`), move to React 19.2, which has the APIs PPR resumes with:
+
+```bash
+npm install react@19.2.9 react-dom@19.2.9
+```
+
+Then wrap the hydrated root in `client/index.js` in `<PPRHydrationBoundary>`. It renders its children as they are on a non-PPR response:
+
+```jsx title="client/index.js"
+import { hydrationReady, PPRHydrationBoundary } from "catalyst-core"
+
+hydrateRoot(container, <PPRHydrationBoundary>{Application}</PPRHydrationBoundary>)
+```
+
+With `PPR_ENABLE` on and React older than 19.2, PPR routes render on the streaming path and the server logs one error that says so.
+
+Everything else in 1.4.0 is off until it is turned on in `config/config.json`: partial prerendering (`PPR_ENABLE`), the Early Hints header (`CLOUDFLARE_EARLY_HINTS_ENABLE`), preloads for static imports (`PRELOAD_STATIC_IMPORTS_ENABLE`) and stable chunk names (`STABLE_CHUNK_NAMES_ENABLE`). The static page cache applies only to a route that sets `renderMode = "static"`. See [Rendering Modes](/content/Core%20Concepts/rendering-modes) and [Deployment](/content/Deployment/catalyst-app-deployment).
+
+A failed build now reports a missing export as `BUNDLE-001` and an unresolved import as `BUNDLE-002`, where both were `BUNDLE-000` before. Update any script that matches on the code.
+
 ## Upgrading From 1.3.2 To 1.3.3
 
 `1.3.3` lets web content in the universal app record audio, and makes `<input type="file">` work on Android. A web-only app has nothing to change.

@@ -30,7 +30,7 @@ Run `catalyst --help` for the full list, or `catalyst --version` to print the in
 
 From `1.0.2`, every command prints output in the same shape: a short header, one line per step with its timing, and a final result line that names the next command to run. When something fails, the command prints a diagnostic on stderr and exits non-zero. A diagnostic includes the error code and a link to the [error reference](/errors), plus the file, line, code frame and hint when available.
 
-On Vite 6 (Rollup) and Vite 8 (Rolldown), a production build reports distinct causes separately: missing exports (`BUNDLE-001`), unresolved imports (`BUNDLE-002`), syntax or transform errors (`BUNDLE-003`), and plugin errors such as Sass failures (`BUNDLE-004`). `BUNDLE-000` is the fallback for an unrecognized upstream failure. If both bundles succeed but the offline manifest fails, the build reports `PROCESS-003` with the original cause.
+A production build reports distinct causes separately. On Vite 6 (Rollup) and Vite 8 (Rolldown) alike: missing exports (`BUNDLE-001`) and unresolved imports (`BUNDLE-002`). On Vite 8 only: syntax or transform errors (`BUNDLE-003`) and plugin errors such as Sass failures (`BUNDLE-004`). `BUNDLE-000` is the fallback for an unrecognized upstream failure. See [Build errors](#build-errors). If both bundles succeed but the offline manifest fails, the build reports `PROCESS-003` with the original cause.
 
 Two options add detail to any command:
 
@@ -42,6 +42,20 @@ Two options add detail to any command:
 Through npm scripts, pass the option after `--`, for example `npm run build -- --verbose`. You can also set `CATALYST_OUTPUT_MODE=verbose` or `CATALYST_OUTPUT_MODE=debug` in the environment.
 
 `catalyst serve` is the exception to the formatted output. Once the production server is up, everything the app writes reaches stdout and stderr unchanged, so log shippers such as PM2, Docker or Datadog read the app's own lines.
+
+### Build errors
+
+A failed `catalyst build` prints the bundler's own message under an error code, with a link to that code's page:
+
+| Code | Meaning | What the output shows |
+|------|---------|-----------------------|
+| `BUNDLE-001` | An import names something its module does not export | The file, the line and a code frame pointing at the name |
+| `BUNDLE-002` | An import could not be resolved: a wrong path, a missing alias, or a package that is not installed | The file, the line and a code frame pointing at the import |
+| `BUNDLE-003` | A source file could not be parsed or transformed. Vite 8 only | The file, and the line and code frame when the bundler names them |
+| `BUNDLE-004` | A Vite plugin reported an error, such as a Sass failure. Vite 8 only | The file, and the line and code frame when the bundler names them |
+| `BUNDLE-000` | Any other bundler error | The bundler's message as it is |
+
+`BUNDLE-001` and `BUNDLE-002` are new in `1.4.0`. Before it, both cases were reported as `BUNDLE-000`. Every code has a page under [`errors/`](https://github.com/tata1mg/catalyst-core/tree/main/errors) in the repository, and the [MCP](/content/mcp-integration) `debug_issue` tool looks codes up there.
 
 ## Choosing Vite
 

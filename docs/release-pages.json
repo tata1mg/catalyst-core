@@ -1,5 +1,19 @@
 [
     {
+        "version": "1.4.0",
+        "date": "2026-12-15",
+        "headline": "The page starts before the data is ready.",
+        "summary": "Partial prerendering sends a cached shell before route data is fetched, a static mode caches whole pages, Early Hints start script downloads at the CDN, and shared chunks keep their names across releases. Everything is opt-in.",
+        "tag": "catalyst-core@1.4.0",
+        "video": "https://github.com/tata1mg/catalyst-core/releases/download/catalyst-core%401.4.0/catalyst-core-1.4.0.mp4",
+        "poster": "/img/releases/1.4.0.jpg",
+        "notes": [
+            "`Board.renderMode = \"ppr\"` on the route. First content at 0.06 s, where streaming took 1.31 s.",
+            "One page changed: 2 files renamed, not 29, with `STABLE_CHUNK_NAMES_ENABLE`."
+        ],
+        "videoSeconds": 36
+    },
+    {
         "version": "1.3.4",
         "date": "2026-12-11",
         "headline": "Record audio. Pick files. SEO tags on the first request.",

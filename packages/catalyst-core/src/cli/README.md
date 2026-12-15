@@ -97,9 +97,11 @@ Codes come from the error registry, not from here. This layer decides only how
 one looks: dim, beside the `error` label, ahead of the scope.
 
 Vite 6 (Rollup) and Vite 8 (Rolldown) failures use the same codes for missing
-exports, unresolved imports, syntax or transform errors, and plugin errors
-(`BUNDLE-001` through `BUNDLE-004`). `BUNDLE-000` is only for an unrecognized
-bundler failure. `PROCESS-003` reports a failed offline manifest step separately.
+exports (`BUNDLE-001`) and unresolved imports (`BUNDLE-002`). Only Vite 8 also
+names syntax or transform errors (`BUNDLE-003`) and plugin errors
+(`BUNDLE-004`); on Vite 6 those stay `BUNDLE-000`, which is also the fallback
+for any unrecognized bundler failure. `PROCESS-003` reports a failed offline
+manifest step separately.
 
 Advice has a precedence. A specific code carries an authored `suggestedAction`,
 which beats a pattern guess from `hints.js`. The fallback codes (`BUNDLE-000`,

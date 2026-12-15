@@ -1,7 +1,7 @@
 {
-  "branch": "fix/split-ssr-first-render",
+  "branch": "release/1.4.0",
   "packages": {
-    "catalyst-core": "1.3.4",
-    "create-catalyst-app": "1.3.4"
+    "catalyst-core": "1.4.0",
+    "create-catalyst-app": "1.4.0"
   }
 }

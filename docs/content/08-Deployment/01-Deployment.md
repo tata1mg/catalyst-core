@@ -58,6 +58,40 @@ NODE_ENV=production BUILD_ENV=production pm2-runtime ./ecosystem.config.js --wai
 - memory limits
 - timeouts
 
+## Early Hints
+
+From `1.4.0`, Catalyst can tell a CDN which scripts a page needs, so the browser starts downloading them while the server is still rendering. Turn it on in `config/config.json`:
+
+```json
+{
+    "CLOUDFLARE_EARLY_HINTS_ENABLE": true,
+    "EARLY_HINTS_LINKS": [{ "url": "https://cdn.example.com", "rel": "preconnect" }]
+}
+```
+
+Every `2xx` page response then carries a `Link` header with the page's scripts, the entries of `EARLY_HINTS_LINKS` and the entries the `getEarlyHintLinks` hook returns. A CDN with Early Hints, Cloudflare for example, learns the header from one response and sends it as a `103 Early Hints` to later visitors of the same URL. Early Hints also has to be enabled on the CDN. Without a CDN in front, the header is harmless: browsers treat it as an ordinary preload.
+
+Things to know:
+
+- The CDN replays the header to every visitor of the URL, so nothing in it may depend on the user, session or cookies.
+- The value must be the JSON boolean `true`. The string `"true"` leaves it off.
+- Catalyst waits for `getEarlyHintLinks` on every page request. Keep it synchronous, built from values already in memory.
+- With `SCRIPT_INTEGRITY_ENABLE` on, script entries carry the scripts' `integrity` hashes, so the browser can use them.
+
+The settings are listed under [Early Hints](/content/API%20Reference/configuration-api#early-hints) in the configuration reference, and the hook under [Early Hints links](/content/API%20Reference/ssr-lifecycle#early-hints-links).
+
+## Stable Chunk Names
+
+By default a change to one lazily loaded page renames the shared chunks that load it and every chunk that imports them, so a returning visitor downloads most of the app again after a release. `STABLE_CHUNK_NAMES_ENABLE` (from `1.4.0`) keeps the names of chunks whose code did not change:
+
+```json
+{
+    "STABLE_CHUNK_NAMES_ENABLE": true
+}
+```
+
+It acts on a shared chunk that 20 or more chunks import statically, which in practice means an app with 20 or more lazily loaded pages and widgets. A smaller app builds exactly as before. Add `STABLE_CHUNK_NAMES_STRICT: true` in CI to fail the build when a shared chunk could not be rewritten, instead of only warning. Rebuild after changing either setting. See [Configuration](/content/API%20Reference/configuration-api).
+
 ## Pre-Deploy Checklist
 
 - confirm production config values

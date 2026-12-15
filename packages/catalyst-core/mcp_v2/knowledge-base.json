@@ -1322,7 +1322,7 @@
     {
         "section": "build_system",
         "title": "Catalyst 0.3.x CLI Commands",
-        "content": "Current web commands are catalyst start, catalyst build, catalyst serve, and catalyst serve:inspect. devBuild and devServe are legacy 0.2.x commands and are not accepted by the 0.3.x CLI. Native commands are buildApp:android and buildApp:ios (template scripts from 1.2.0: android, ios, android:release, ios:release; npm run android / npm run ios install what is missing after asking, start the dev server and run the app; apps created before 1.2.0 run npm run buildApp:<platform>, and npm run buildApp:<platform> -- --release for a store build; flags --release, --device, --url, --yes, --accept-licenses; nothing is prompted without a TTY or with CI set, NATIVE-005 names the missing flag), credentials:export <android|ios>, and the install-only setupEmulator:android and setupEmulator:ios. catalyst-core 1.0.2 OUTPUT: every command prints a short header, one line per step with timing, and a diagnostic for each reported cause on failure. Flags: --verbose shows every step and, on failure, the full tool output (bundler, Gradle); --debug also prints stacks and the environment. Child processes inherit the mode through CATALYST_OUTPUT_MODE=verbose|debug. The default failure output includes the registry code and docs link; use explain_error for a Catalyst code. On Vite 6 (Rollup) and Vite 8 (Rolldown), builds report missing exports (BUNDLE-001), unresolved imports (BUNDLE-002), syntax or transform errors (BUNDLE-003), and plugin errors (BUNDLE-004), with a file, line and hint when available. BUNDLE-000 is the fallback; PROCESS-003 is an offline manifest failure. Build and start require the app to declare Vite and check the installed pair: vite@^6.4.5 with @vitejs/plugin-react@^4.4.1 or vite@^8.4.2 with @vitejs/plugin-react@^6.3.1. Toolchain checks report PREFLIGHT-031 through PREFLIGHT-036. catalyst serve (1.0.2+) exits when there is no build in BUILD_OUTPUT_PATH and refuses a stale build with PREFLIGHT-022 when PUBLIC_STATIC_ASSET_URL, PUBLIC_STATIC_ASSET_PATH or a CLIENT_ENV_VARIABLES value in config/config.json changed after catalyst build (the build records them in <BUILD_OUTPUT_PATH>/.catalyst-build.json; a build from an older version has no record, so serve warns and skips the check until you rebuild). Fix: run catalyst build again, then catalyst serve. catalyst serve passes the app's own stdout/stderr through unchanged, so JSON log shippers keep working. Scripts that parsed the old CLI text output must be updated.",
+        "content": "Current web commands are catalyst start, catalyst build, catalyst serve, and catalyst serve:inspect. devBuild and devServe are legacy 0.2.x commands and are not accepted by the 0.3.x CLI. Native commands are buildApp:android and buildApp:ios (template scripts from 1.2.0: android, ios, android:release, ios:release; npm run android / npm run ios install what is missing after asking, start the dev server and run the app; apps created before 1.2.0 run npm run buildApp:<platform>, and npm run buildApp:<platform> -- --release for a store build; flags --release, --device, --url, --yes, --accept-licenses; nothing is prompted without a TTY or with CI set, NATIVE-005 names the missing flag), credentials:export <android|ios>, and the install-only setupEmulator:android and setupEmulator:ios. catalyst-core 1.0.2 OUTPUT: every command prints a short header, one line per step with timing, and a diagnostic for each reported cause on failure. Flags: --verbose shows every step and, on failure, the full tool output (bundler, Gradle); --debug also prints stacks and the environment. Child processes inherit the mode through CATALYST_OUTPUT_MODE=verbose|debug. The default failure output includes the registry code and docs link; use explain_error for a Catalyst code. On Vite 6 (Rollup) and Vite 8 (Rolldown), builds report missing exports (BUNDLE-001) and unresolved imports (BUNDLE-002), and on Vite 8 also syntax or transform errors (BUNDLE-003) and plugin errors (BUNDLE-004), with a file, line and hint when available. BUNDLE-000 is the fallback; PROCESS-003 is an offline manifest failure. Build and start require the app to declare Vite and check the installed pair: vite@^6.4.5 with @vitejs/plugin-react@^4.4.1 or vite@^8.4.2 with @vitejs/plugin-react@^6.3.1. Toolchain checks report PREFLIGHT-031 through PREFLIGHT-036. catalyst serve (1.0.2+) exits when there is no build in BUILD_OUTPUT_PATH and refuses a stale build with PREFLIGHT-022 when PUBLIC_STATIC_ASSET_URL, PUBLIC_STATIC_ASSET_PATH or a CLIENT_ENV_VARIABLES value in config/config.json changed after catalyst build (the build records them in <BUILD_OUTPUT_PATH>/.catalyst-build.json; a build from an older version has no record, so serve warns and skips the check until you rebuild). Fix: run catalyst build again, then catalyst serve. catalyst serve passes the app's own stdout/stderr through unchanged, so JSON log shippers keep working. Scripts that parsed the old CLI text output must be updated.",
         "layer": "Build",
         "source": "static",
         "tags": [
@@ -1356,7 +1356,7 @@
     {
         "section": "routing",
         "title": "Catalyst 0.3.x Integrated Router",
-        "content": "Catalyst 0.3.x removes the @tata1mg/router package dependency. As of 1.0.0 (the API freeze), catalyst-core does NOT re-export React Router. Its root entry exported exactly eight names in 1.0.0: RouterDataProvider, useCurrentRouteData, useRouterData, MetaTag, split, hydrationReady, Head, Body. 1.0.2 adds a ninth, useRouterState (returns { location, params, navigate, matchedRoutes } through Catalyst's router context; used by catalyst-core/webmcp; throws outside RouterDataProvider). App components should still use react-router's useLocation/useParams/useNavigate. There is no default export (split was previously also the default). React Router is a peerDependency (^7.18.2): install react-router in the application and import Outlet, Link, useParams, useNavigate, useLocation, Navigate and every other router name from 'react-router' directly. Import RouterProvider in client/index.js from 'react-router/dom', which passes React DOM's flushSync to the router. Metadata utilities (getMetaData, mergeHeadElements, deleteHeadTagsByDataAttribute), RouterContext, serverDataFetcher and useNavigateWithTransition are no longer public. Existing route arrays and preparedRoutes structure remain unchanged. Keeping both router packages can create duplicate runtime contracts and invalid React element errors.",
+        "content": "Catalyst 0.3.x removes the @tata1mg/router package dependency. As of 1.0.0 (the API freeze), catalyst-core does NOT re-export React Router. Its root entry exported exactly eight names in 1.0.0: RouterDataProvider, useCurrentRouteData, useRouterData, MetaTag, split, hydrationReady, Head, Body. 1.0.2 adds a ninth, useRouterState (returns { location, params, navigate, matchedRoutes } through Catalyst's router context; used by catalyst-core/webmcp; throws outside RouterDataProvider). App components should still use react-router's useLocation/useParams/useNavigate. There is no default export (split was previously also the default). React Router is a peerDependency (^7.18.2): install react-router in the application and import Outlet, Link, useParams, useNavigate, useLocation, Navigate and every other router name from 'react-router' directly. Import RouterProvider in client/index.js from 'react-router/dom', which passes React DOM's flushSync to the router. Metadata utilities (getMetaData, mergeHeadElements, deleteHeadTagsByDataAttribute), RouterContext, serverDataFetcher and useNavigateWithTransition are no longer public. Existing route arrays and preparedRoutes structure remain unchanged. Keeping both router packages can create duplicate runtime contracts and invalid React element errors.\n\n1.4.0 adds six more root exports for partial prerendering: PPRHydrationBoundary, PPRDynamic, usePPRRouteData, clearPPRCache, usePPRPhase, useIsPPRShell. See 'Partial Prerendering — renderMode \"ppr\" (1.4.0+)'.",
         "layer": "Runtime",
         "source": "static",
         "tags": [
@@ -1377,10 +1377,20 @@
     {
         "section": "code_splitting",
         "title": "Catalyst 0.3.x split and hydrationReady",
-        "content": "Use split(() => import('./Page'), options) from catalyst-core instead of @loadable/component. split supports SSR-aware lazy rendering, fallback, cache-key asset extraction, visibility loading, rootOptions, onVisible, and route component statics. Client hydration must await hydrationReady() before hydrateRoot so SSR-rendered split modules are synchronously available on the first client render. The Vite cache-key plugin injects source-based cache keys used by SSR asset extraction.",
+        "content": "Use split(() => import('./Page'), options) from catalyst-core instead of @loadable/component. split supports SSR-aware lazy rendering, fallback, cache-key asset extraction, visibility loading, rootOptions, onVisible, and route component statics. Client hydration must await hydrationReady() before hydrateRoot so SSR-rendered split modules are synchronously available on the first client render. The Vite cache-key plugin injects source-based cache keys used by SSR asset extraction.\n\nWHERE STATICS GO ON A split() ROUTE: split() returns a wrapper and the page's module loads later. serverFetcher and clientFetcher must be set on the page component in its own file: fetchers are read from the loaded module, and one set only on the wrapper never runs. setMetaData may be on the page component or on the wrapper; the module's wins when it has one. renderMode, pprFallback and pprLearnPreloads (1.4.0+) go on the wrapper, because the server reads them before the module has loaded.",
         "layer": "Runtime",
         "source": "static",
-        "tags": ["0.3.x", "split", "hydrationReady", "suspense", "vite", "ssr"],
+        "tags": [
+            "0.3.x",
+            "split",
+            "hydrationReady",
+            "suspense",
+            "vite",
+            "ssr",
+            "wrapper",
+            "statics",
+            "renderMode"
+        ],
         "github_files": [
             "packages/catalyst-core/src/web-router/components/Split.jsx",
             "packages/catalyst-core/src/vite/inject-cache-key-plugin.js"
@@ -1389,10 +1399,19 @@
     {
         "section": "dependencies",
         "title": "Catalyst 0.3.x React Runtime Contract",
-        "content": "Catalyst 0.3.x requires application dependencies react and react-dom to be pinned exactly to 19.0.0. Do not use caret or tilde ranges. Remove @tata1mg/router and @loadable/component. After upgrading, npm ls react react-dom should show one compatible React runtime; duplicate React 18/19 trees can cause invalid React child, invalid hook call, or hydration errors.",
+        "content": "Catalyst 0.3.x requires application dependencies react and react-dom to be pinned exactly to 19.0.0. Do not use caret or tilde ranges. Remove @tata1mg/router and @loadable/component. After upgrading, npm ls react react-dom should show one compatible React runtime; duplicate React 18/19 trees can cause invalid React child, invalid hook call, or hydration errors.\n\nFROM 1.4.0: react and react-dom are peer dependencies of catalyst-core (^19.0.0), so the app's own copy is the only one and the exact 19.0.0 pin no longer applies. Keep both in the app's dependencies. Any React 19 works; partial prerendering (renderMode \"ppr\") needs 19.2 or newer, and new apps are created with 19.2.9. See 'Upgrading catalyst-core 1.3.x to 1.4.0'.",
         "layer": "Build",
         "source": "static",
-        "tags": ["0.3.x", "react", "react-dom", "19.0.0", "dependencies"],
+        "tags": [
+            "0.3.x",
+            "react",
+            "react-dom",
+            "19.0.0",
+            "dependencies",
+            "1.4.0",
+            "peerDependencies",
+            "19.2"
+        ],
         "github_files": [
             "packages/catalyst-core/package.json",
             "packages/create-catalyst-app/templates/none-js/package.json"
@@ -1975,6 +1994,148 @@
         "github_files": [
             "packages/catalyst-core/changelog.md",
             "docs/content/12-Migration/02-Version-Upgrades.md"
+        ]
+    },
+    {
+        "section": "rendering",
+        "title": "Rendering Modes — streaming, ppr, static (1.4.0+)",
+        "content": "A route picks how the server renders it with a static on its component: Component.renderMode. Unset means streaming, which is what every release before 1.4.0 did.\n\nSTREAMING (default): the server runs App.serverSideFunction and the route's serverFetcher, then streams the page. Every response is rendered for its own request. Use it for any page whose head, status code or redirect depends on route data.\n\nPPR (renderMode = \"ppr\", needs PPR_ENABLE: true and React 19.2): the document and a skeleton are prerendered once and replayed from memory right after App.serverSideFunction, before route data is fetched; the app streams in when the data is ready. Use it for pages where a fast first byte matters and the skeleton is the same for every visitor.\n\nSTATIC (renderMode = \"static\", no flag): the whole page is rendered once and the bytes replayed to every later visitor of that URL. Use it only for pages identical for everyone.\n\nON A split() ROUTE set renderMode on the wrapper in the routes file, not only inside the page module: the server reads it before the module loads.\n\nCHECKING WHICH PATH RAN: the response header x-rendering-mode is ppr-miss or ppr-hit on PPR, static-cache-miss or static-cache-hit on static, and absent on streaming.\n\nBots always take the streaming path on PPR routes, and get every meta tag in head and real status codes.",
+        "layer": "Server",
+        "source": "static",
+        "tags": ["rendering", "renderMode", "streaming", "ppr", "static", "x-rendering-mode", "1.4.0"],
+        "github_files": [
+            "docs/content/09-Core Concepts/07-Rendering-Modes.md",
+            "packages/catalyst-core/src/server/renderer/handler.tsx"
+        ]
+    },
+    {
+        "section": "rendering",
+        "title": "Partial Prerendering — renderMode \"ppr\" (1.4.0+)",
+        "content": "SETUP, all four are needed:\n1. react and react-dom 19.2 or newer in the app (npm install react@19.2.9 react-dom@19.2.9). On an older React, PPR routes render on the streaming path and the server logs one error.\n2. PPR_ENABLE: true in config/config.json.\n3. On the route: Home.renderMode = \"ppr\" and optionally Home.pprFallback = <HomeSkeleton />. On a split() route set both on the wrapper.\n4. In client/index.js wrap the hydrated root: import { PPRHydrationBoundary } from \"catalyst-core\"; hydrateRoot(container, <PPRHydrationBoundary>{Application}</PPRHydrationBoundary>). Without it the browser console shows an error naming the fix. New apps from create-catalyst-app already have it.\n\nWHAT A RESPONSE IS: a shell (document head, inlined CSS, preloads, pprFallback) prerendered once per pathname plus getPPRShellKey and replayed from an in-memory cache; then the app, rendered with this request's serverFetcher data; then a trailer with __INITIAL_STATE__, router data and late cookies or redirects. Existing fetchers work unchanged.\n\nRULES THAT FOLLOW FROM THE SHARED SHELL:\n- Per-request markup in a custom Document (CSRF inputs, per-user scripts) must be wrapped in <PPRDynamic>.\n- The shell's <title> comes from setMetaData called with no route data, so return a generic title when data is missing. Other setMetaData tags (description, canonical, Open Graph) arrive in the body on a PPR response. A route whose head must be complete for non-bot clients should stay on streaming.\n- Status and headers go out with the shell. A status or redirect decided in onRouteMatch or App.serverSideFunction is a real HTTP one. One decided in a serverFetcher is sent as 200 and replayed in the browser (window.__STATUS_CODE__, client redirect). Pages that need a real 301, 302, 404 or 410 from fetcher data should stay on streaming.\n\nHOOKS in server/index.js (optional): getPPRShellKey({ req, res, store, matches }) returns a string added to the shell cache key for anything the shell markup depends on (language, platform); returning null or false sends the request down the streaming path. getPPRPreloadKey({ req, res, store }) keys learned image preloads. beforePPRFlush({ req, res, store }) is the last point to set headers or cookies before the shell is written; synchronous, not awaited.\n\nEXPORTS from catalyst-core: PPRHydrationBoundary, PPRDynamic, usePPRRouteData(fetcher) (reads data with React use(); keyed by path and query, so call it once per route), clearPPRCache() (browser: drop that data so the next render fetches again), usePPRPhase() (\"prerender\", \"resume\" or null), useIsPPRShell().\n\nLEARNED IMAGE PRELOADS: Component.pprLearnPreloads = true puts the route's priority image preload in the shared head once two responses agree. Opt in only when that image is the same for every visitor; never on a route whose priority image is an avatar or personalised banner.\n\nCONFIG: PPR_ENABLE (false), PPR_SHELL_CACHE_MAX (50), PPR_SHELL_BUILDS_MAX (8), PPR_RESUME_TIMEOUT_MS (15000; on timeout the rest renders on the client), PPR_PRERENDER_SETTLE_MS (50), PPR_PROGRESSIVE_CHUNK_SIZE, PPR_LEARN_PRELOADS (on; false turns learned preloads off everywhere), PPR_REVEAL_THROTTLE (off).\n\nSTREAMING PATH INSTEAD: bots, requests with X-Safe-Area-* headers (the native app), getPPRShellKey returning null, a shell that could not be built, PPR_ENABLE off, React older than 19.2.",
+        "layer": "Server",
+        "source": "static",
+        "tags": [
+            "ppr",
+            "PPR_ENABLE",
+            "pprFallback",
+            "PPRHydrationBoundary",
+            "PPRDynamic",
+            "usePPRRouteData",
+            "getPPRShellKey",
+            "beforePPRFlush",
+            "1.4.0"
+        ],
+        "github_files": [
+            "docs/content/09-Core Concepts/07-Rendering-Modes.md",
+            "packages/catalyst-core/src/web-router/components/PPR.tsx",
+            "packages/catalyst-core/src/server/renderer/handler.tsx"
+        ]
+    },
+    {
+        "section": "rendering",
+        "title": "Static Page Cache — renderMode \"static\" (1.4.0+)",
+        "content": "Component.renderMode = \"static\" renders the whole page once, serverFetcher data included, and replays the same bytes to every later request for that URL (pathname plus sorted query string), bots included. No config flag. On a split() route set it on the wrapper.\n\nONLY FOR PAGES IDENTICAL FOR EVERYONE: the first request's HTML and store state go to every later visitor. Nothing on the page may depend on the user, session, cookies, auth headers, locale, device, user agent or an A/B bucket. Do not suggest it for logged-in pages, carts, prices that vary by user, or anything personalised.\n\nSTILL RUNS PER REQUEST: App.serverSideFunction, so its redirects, auth checks and cookies apply. What it puts in the store is rendered only for the request that fills the cache.\n\nNOT CACHED, RENDERED FRESH: requests with a CSP nonce (every request when CSP_NONCE_ENABLE is on) and requests with native safe-area headers. A render in which a part of the page failed is not cached.\n\nLIMITS in config/config.json: STATIC_PAGE_CACHE_MAX pages (50), STATIC_PAGE_CACHE_MAX_BYTES of HTML (64 MiB, least recently used evicted first), STATIC_PAGE_CACHE_TTL_MS (unset: a page stays until evicted or the server restarts). The cache is in memory, per server process, and cleared on restart or redeploy. There is no API to purge one page.\n\nIN DEVELOPMENT append ?__refresh_static_cache to re-render one request. It is ignored in production.",
+        "layer": "Server",
+        "source": "static",
+        "tags": [
+            "static",
+            "renderMode",
+            "STATIC_PAGE_CACHE_MAX",
+            "STATIC_PAGE_CACHE_TTL_MS",
+            "full-page cache",
+            "1.4.0"
+        ],
+        "github_files": ["docs/content/09-Core Concepts/07-Rendering-Modes.md"]
+    },
+    {
+        "section": "rendering",
+        "title": "Early Hints — CLOUDFLARE_EARLY_HINTS_ENABLE (1.4.0+)",
+        "content": "CLOUDFLARE_EARLY_HINTS_ENABLE: true in config/config.json (default false) adds a Link header to every 2xx page response, listing the route's scripts and app-supplied entries. A CDN with Early Hints (Cloudflare, for example; it must be enabled there too) learns the header and replays it as a 103 Early Hints to later visitors of the same URL, so the browser downloads scripts while the server renders. Redirects and error pages do not get the header. Catalyst does not send the 103 itself.\n\nGOTCHA: only the JSON boolean true turns it on. The string \"true\" leaves it off without a message. The same holds for PRELOAD_STATIC_IMPORTS_ENABLE.\n\nADDING ENTRIES: EARLY_HINTS_LINKS in config is an array of { url, rel: \"preconnect\" | \"preload\", as?, type?, crossorigin?, fetchPriority? } for fixed entries. For URLs that change per release or route, export getEarlyHintLinks({ req, res, matches }) from server/index.js returning the same shape. Catalyst waits for this hook on every page request before fetchers start, so keep it synchronous and built from memory. If it throws or returns a non-array it adds nothing.\n\nNEVER PER USER: the CDN replays the header to everyone, so no entry may come from the user, session, cookies, A/B bucket or device.\n\nORDER AND BUDGET: route scripts, EARLY_HINTS_LINKS, getEarlyHintLinks entries, the route's static imports, then split() chunks learned from earlier renders at low priority (EARLY_HINTS_MAX_DEFERRED_LINKS, default 10). EARLY_HINTS_MAX_LINK_BYTES (4096) caps the header; an entry that does not fit is skipped.\n\nWITH SCRIPT_INTEGRITY_ENABLE: script entries carry the scripts' integrity hashes so the browser can use them. Do not preload a script that has an integrity attribute from EARLY_HINTS_LINKS or the hook; preconnect to its origin instead, or the browser downloads it twice.\n\nPRELOAD_STATIC_IMPORTS_ENABLE: true (default false, independent of Early Hints) also renders <link rel=\"modulepreload\"> in the head for the route's static imports.",
+        "layer": "Server",
+        "source": "static",
+        "tags": [
+            "early hints",
+            "103",
+            "Link header",
+            "CLOUDFLARE_EARLY_HINTS_ENABLE",
+            "EARLY_HINTS_LINKS",
+            "getEarlyHintLinks",
+            "PRELOAD_STATIC_IMPORTS_ENABLE",
+            "cdn",
+            "1.4.0"
+        ],
+        "github_files": [
+            "docs/content/11-API Reference/02-Configuration.mdx",
+            "docs/content/11-API Reference/04-SSR-Lifecycle.md",
+            "docs/content/08-Deployment/01-Deployment.md"
+        ]
+    },
+    {
+        "section": "build_system",
+        "title": "Stable Chunk Names — STABLE_CHUNK_NAMES_ENABLE (1.4.0+)",
+        "content": "STABLE_CHUNK_NAMES_ENABLE: true in config/config.json (default false) stops a change to one lazily loaded page or widget from renaming the shared chunks that load it (such as app) and every chunk that imports them. Returning visitors then keep those files in their browser cache after a release.\n\nWHO IT HELPS: it acts on a shared chunk that 20 or more chunks import statically, in practice an app with 20 or more lazily loaded pages and widgets. An app with no such chunk builds exactly as before, so turning it on there changes nothing.\n\nSTABLE_CHUNK_NAMES_STRICT: true fails the build when a shared chunk could not be rewritten, or when the app has shared chunks and none was rewritten, instead of only warning. Meant for CI.\n\nRebuild after changing either setting. Production builds only.",
+        "layer": "Build",
+        "source": "static",
+        "tags": [
+            "STABLE_CHUNK_NAMES_ENABLE",
+            "STABLE_CHUNK_NAMES_STRICT",
+            "chunks",
+            "cache",
+            "hash",
+            "vite",
+            "1.4.0"
+        ],
+        "github_files": [
+            "docs/content/11-API Reference/02-Configuration.mdx",
+            "packages/catalyst-core/src/vite/stable-chunk-names-plugin.js"
+        ]
+    },
+    {
+        "section": "data_fetching",
+        "title": "Fetcher edits in development (1.4.0+)",
+        "content": "From 1.4.0 the dev server (catalyst start) applies an edit to the fetcher of a page loaded with split() without a restart. An edit to a page's JSX hot-updates the component and keeps the route data on screen; no fetcher runs again. An edit to a clientFetcher runs the new fetcher and shows its data without reloading the page. An edit to a serverFetcher reloads the page when its data is on screen, so the server runs the new one. An edit to a fetcher of a page that is not on screen applies on the next visit. Development only; production builds are not affected.",
+        "layer": "Build",
+        "source": "static",
+        "tags": ["hmr", "hot reload", "fetcher", "clientFetcher", "serverFetcher", "dev", "1.4.0"],
+        "github_files": ["docs/content/04-Data-Fetching.md"]
+    },
+    {
+        "section": "known_errors",
+        "title": "BUNDLE-001 import names something its module does not export (1.4.0)",
+        "content": "Symptom: catalyst build fails with BUNDLE-001 Build failed, an import names something its module does not export, with a file, a line and a code frame pointing at the name. Cause: a named import that the target module does not export, often after a dependency changed version or renamed an export, or a typo in the name. Fix: open the file and line the error names, check what the module actually exports, and correct the import name or install a dependency version that exports it. Before 1.4.0 this failure was reported as BUNDLE-000 with less detail.",
+        "layer": "Build",
+        "source": "static",
+        "tags": ["BUNDLE-001", "build", "missing export", "import", "vite", "rollup", "1.4.0"],
+        "github_files": ["errors/BUNDLE/BUNDLE-001.md"]
+    },
+    {
+        "section": "known_errors",
+        "title": "BUNDLE-002 import could not be resolved (1.4.0)",
+        "content": "Symptom: catalyst build fails with BUNDLE-002 and a code frame pointing at an import that could not be resolved. Cause: the import path is wrong, the alias is not in _moduleAliases in package.json, or the package is not installed. Fix: correct the path or alias the error names, or install the missing package and rebuild. Before 1.4.0 this failure was reported as BUNDLE-000.",
+        "layer": "Build",
+        "source": "static",
+        "tags": [
+            "BUNDLE-002",
+            "build",
+            "unresolved import",
+            "module not found",
+            "alias",
+            "vite",
+            "rollup",
+            "1.4.0"
+        ],
+        "github_files": ["errors/BUNDLE/BUNDLE-002.md"]
+    },
+    {
+        "section": "version_migration",
+        "title": "Upgrading catalyst-core 1.3.x to 1.4.0",
+        "content": "1.4.0 has no breaking changes to the public API. Every new feature is off until it is turned on. Read the installed catalyst-core version from package.json first.\n\n1. DEPENDENCIES: set catalyst-core to 1.4.0 and reinstall. react and react-dom are now peer dependencies of catalyst-core (^19.0.0) instead of exact dependencies, so the app's own copy is the only one. Keep both in the app's dependencies. An app on React 19.0.0 keeps working unchanged. After installing, npm ls react react-dom should show one copy.\n\n2. ONLY FOR PARTIAL PRERENDERING: npm install react@19.2.9 react-dom@19.2.9, then wrap the hydrated root in client/index.js in <PPRHydrationBoundary> (import from catalyst-core). It renders its children unchanged on a non-PPR response, so adding it is safe either way.\n\n3. BEHAVIOUR CHANGE: a failed build reports a missing export as BUNDLE-001 and an unresolved import as BUNDLE-002. Both were BUNDLE-000. Update scripts that match on the code.\n\n4. NEW, ALL OPT-IN: partial prerendering (PPR_ENABLE plus renderMode \"ppr\"), static page cache (renderMode \"static\"), Early Hints (CLOUDFLARE_EARLY_HINTS_ENABLE), PRELOAD_STATIC_IMPORTS_ENABLE, stable chunk names (STABLE_CHUNK_NAMES_ENABLE). See the entries with those names. Do not turn any of them on as part of an upgrade unless the user asks.\n\n5. DEVELOPMENT: fetcher edits apply without a restart. No action.\n\n6. NATIVE APPS: no native change in 1.4.0; no rebuild needed for it.",
+        "layer": "Framework",
+        "source": "static",
+        "tags": ["1.4.0", "upgrade", "migration", "react", "peerDependencies", "ppr", "early hints"],
+        "github_files": [
+            "docs/content/12-Migration/02-Version-Upgrades.md",
+            "packages/catalyst-core/changelog.md"
         ]
     }
 ]

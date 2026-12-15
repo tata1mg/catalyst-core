@@ -60,8 +60,15 @@ export const bundleScenarios = [
                 "Home.jsx:1",
             ],
             exitNonZero: true,
+            // Vite 6 reports the same code, with its own message and location.
             vite6: {
-                inOutput: ["BUNDLE-000", "/errors/BUNDLE/BUNDLE-000.md", "is not exported by", "Home.jsx"],
+                inOutput: [
+                    "BUNDLE-001",
+                    "/errors/BUNDLE/BUNDLE-001.md",
+                    "is not exported by",
+                    "Check the module's exports and update the import name",
+                    "Home.jsx:1",
+                ],
             },
         },
     },
@@ -88,12 +95,14 @@ export const bundleScenarios = [
                 "Home.jsx:1",
             ],
             exitNonZero: true,
+            // Vite 6 reports the same code, with its own message and location.
             vite6: {
                 inOutput: [
-                    "BUNDLE-000",
-                    "/errors/BUNDLE/BUNDLE-000.md",
+                    "BUNDLE-002",
+                    "/errors/BUNDLE/BUNDLE-002.md",
                     'Rollup failed to resolve import "no-such-package-xyz"',
-                    "Home.jsx",
+                    "npm install no-such-package-xyz",
+                    "Home.jsx:1",
                 ],
             },
         },

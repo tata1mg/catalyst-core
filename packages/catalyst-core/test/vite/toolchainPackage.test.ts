@@ -87,6 +87,8 @@ describe("catalyst-core's package.json", () => {
         expect(Object.keys(pkg.peerDependencies).sort()).toEqual([
             "@types/react",
             "@vitejs/plugin-react",
+            "react",
+            "react-dom",
             "react-router",
             "vite",
         ])

@@ -124,6 +124,68 @@ export const generateModulePreloadLinkElements = (
     )
 
 /**
+ * `Link` header values preloading JS, for a CDN to replay as a 103 Early Hint. `crossorigin` matches
+ * the module scripts' CORS mode so the response is reused; Chrome ignores `modulepreload` in a 103.
+ * With SCRIPT_INTEGRITY_ENABLE the script tags carry `integrity`, and the browser only uses a preload
+ * whose integrity matches, so each entry carries the same hash.
+ * @param {object} [integrityManifest] - SRI hashes keyed by URL, set when SCRIPT_INTEGRITY_ENABLE is on.
+ */
+export const generateLinkHeader = (
+    jsUrls: string[] = [],
+    fetchPriority?: "high" | "low",
+    integrityManifest: any = {}
+) =>
+    [...new Set(jsUrls)].map((url) => {
+        const parts = [`<${url}>`, "rel=preload", "as=script", "crossorigin"]
+        if (fetchPriority) parts.push(`fetchpriority=${fetchPriority}`)
+        const sri = getIntegrityAttributes(url, integrityManifest)
+        if (sri) parts.push(`integrity="${sri.integrity}"`)
+        return parts.join("; ")
+    })
+
+export type EarlyHintLink = {
+    url: string
+    rel: "preconnect" | "preload"
+    as?: string
+    type?: string
+    crossorigin?: boolean
+    fetchPriority?: "high" | "low"
+}
+
+// App-supplied entries must be visible ASCII without <, > or ": Node throws ERR_INVALID_CHAR on other
+// header values, which would fail the render. Others are dropped with one warning per URL.
+const HEADER_SAFE = /^[\x21-\x7e]+$/
+const isHeaderSafe = (value: unknown) =>
+    value === undefined || (typeof value === "string" && HEADER_SAFE.test(value) && !/[<>"]/.test(value))
+const warnedUnsafeLinks = new Set<string>()
+const isSafeEarlyHintLink = (link: EarlyHintLink) => {
+    if (isHeaderSafe(link.url) && isHeaderSafe(link.as) && isHeaderSafe(link.type)) return true
+    const key = String(link.url)
+    if (!warnedUnsafeLinks.has(key) && warnedUnsafeLinks.size < 100) {
+        warnedUnsafeLinks.add(key)
+        console.warn(
+            `[catalyst] Early Hints: skipped ${JSON.stringify(key)}. url, as and type must be visible ASCII ` +
+                'without <, > or ", so percent-encode non-ASCII paths.'
+        )
+    }
+    return false
+}
+
+/** `Link` header values for the app's preconnect/preload entries (EARLY_HINTS_LINKS, getEarlyHintLinks). */
+export const generateCustomLinkHeader = (links: EarlyHintLink[] = []) =>
+    links
+        .filter((link) => link?.url && (link.rel === "preload" || link.rel === "preconnect"))
+        .filter(isSafeEarlyHintLink)
+        .map((link) => {
+            const parts = [`<${link.url}>`, `rel=${link.rel}`]
+            if (link.as) parts.push(`as=${link.as}`)
+            if (link.type) parts.push(`type="${link.type}"`)
+            if (link.crossorigin) parts.push("crossorigin")
+            if (link.fetchPriority) parts.push(`fetchpriority=${link.fetchPriority}`)
+            return parts.join("; ")
+        })
+
+/**
  * Read CSS files from disk and return concatenated CSS string for inlining.
  * @param {string[]} cssPaths - Relative CSS paths (from manifest).
  * @param {string} basePath  - Build output directory on disk.

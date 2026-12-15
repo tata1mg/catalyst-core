@@ -216,6 +216,145 @@ afterEach(() => {
 })
 
 describe("catalyst build failure output", () => {
+    it("classifies extracted bundle causes", async () => {
+        steps.client = { output: "unknown failure", code: 1 }
+        await runBuild()
+        const { bundleCodeFor } = await import("../../src/scripts/build.js")
+        expect(bundleCodeFor('"Link" is not exported by "core"')).toBe("BUNDLE-001")
+        for (const message of [
+            'Could not resolve "./missing"',
+            'Failed to resolve import "@api/client" from "src/App.js"',
+            'Failed to resolve entry for package "lodash"',
+            '[vite]: Rollup failed to resolve import "not-a-real-pkg" from "/abs/app/src/Home.js".',
+            '[vite]: Rolldown failed to resolve import "not-a-real-pkg" from "/abs/app/src/Home.js".',
+        ]) {
+            expect(bundleCodeFor(message)).toBe("BUNDLE-002")
+        }
+        // A plugin's ENOENT on a non-import file also reads "Could not load".
+        expect(bundleCodeFor("Could not load /app/module.js")).toBe("BUNDLE-000")
+        expect(bundleCodeFor("Unexpected token")).toBe("BUNDLE-000")
+        expect(bundleCodeFor('"x" is fine')).toBe("BUNDLE-000")
+    })
+
+    it("shows a missing export's code, docs, location, frame and registry hint once", async () => {
+        mkdirSync(path.join(appDir, "src"))
+        writeFileSync(path.join(appDir, "src", "Header.js"), 'import { Link } from "core"\n')
+        const output = '../../src/Header.js (1:9): "Link" is not exported by "core", imported by "../../src/Header.js".'
+        steps.server = { output, code: 1 }
+        steps.client = { output, code: 1 }
+
+        expect(await runBuild()).toBe(1)
+        const text = plain(stderr)
+        expect(text).toContain("error BUNDLE-001  server + client bundle")
+        expect(text).toContain("errors/BUNDLE/BUNDLE-001.md")
+        expect(text).toContain('"Link" is not exported by "core"')
+        expect(text).toContain("at src/Header.js:1:10")
+        expect(text).toMatch(/>\s+1 │ import \{ Link \}/)
+        expect(text).toContain("^")
+        expect(text).toContain("Check the module's exports")
+        expect(text.match(/error BUNDLE-001/g)).toHaveLength(1)
+        expect(text).not.toContain("BUNDLE-000")
+    })
+
+    it("shows an unresolved import's code, docs, location, code frame and registry hint", async () => {
+        mkdirSync(path.join(appDir, "src"))
+        writeFileSync(
+            path.join(appDir, "src", "App.js"),
+            [
+                '// import ignored from "./missing"',
+                'const label = "./missing"',
+                'import missing from "./missing"',
+                "export default missing",
+            ].join("\n") + "\n"
+        )
+        steps.client = {
+            output: 'Could not resolve "./missing" from "../../src/App.js"',
+            code: 1,
+        }
+        expect(await runBuild()).toBe(1)
+        const text = plain(stderr)
+        expect(text).toContain("error BUNDLE-002")
+        expect(text).toContain("errors/BUNDLE/BUNDLE-002.md")
+        expect(text).toContain("at src/App.js:3:21")
+        expect(text).toMatch(/>\s+3 │ import missing from "\.\/missing"/)
+        expect(text).toContain("^")
+        expect(text).toContain("Check the import path and package.json _moduleAliases")
+        expect(text).not.toContain("BUNDLE-000")
+    })
+
+    it("locates single-quoted, re-export and dynamic unresolved imports even after JSX apostrophes", async () => {
+        mkdirSync(path.join(appDir, "src"))
+        writeFileSync(
+            path.join(appDir, "src", "Dynamic.js"),
+            [
+                "/* import commented from './gone' */",
+                'const escaped = "quote: \\" // not a comment"',
+                "export const Msg = () => <p>Don't break</p>",
+                "export const load = () => import('./gone')",
+            ].join("\n") + "\n"
+        )
+        steps.client = {
+            output: 'Could not resolve "./gone" from "../../src/Dynamic.js"',
+            code: 1,
+        }
+        expect(await runBuild()).toBe(1)
+        const text = plain(stderr)
+        expect(text).toContain("error BUNDLE-002")
+        expect(text).toContain("at src/Dynamic.js:4:34")
+        expect(text).toMatch(/>\s+4 │ export const load = \(\) => import\('\.\/gone'\)/)
+    })
+
+    it("resolves Rollup relative paths rooted at catalyst-core when outside node_modules", async () => {
+        mkdirSync(path.join(appDir, "src"))
+        const appFile = path.join(appDir, "src", "Linked.js")
+        writeFileSync(appFile, 'import nope from "./missing-linked"\nexport default nope\n')
+        const catalystRoot = path.resolve(import.meta.dirname, "../..")
+        const relFromCatalyst = path.relative(catalystRoot, appFile)
+        steps.client = {
+            output: `Could not resolve "./missing-linked" from "${relFromCatalyst}"`,
+            code: 1,
+        }
+        expect(await runBuild()).toBe(1)
+        const text = plain(stderr)
+        expect(text).toContain("error BUNDLE-002")
+        expect(text).toContain("at src/Linked.js:1:18")
+        expect(text).toMatch(/>\s+1 │ import nope from "\.\/missing-linked"/)
+    })
+
+    it("reports an uninstalled package as BUNDLE-002 with its location, code frame and install hint", async () => {
+        mkdirSync(path.join(appDir, "src", "js", "containers", "Home"), { recursive: true })
+        writeFileSync(
+            path.join(appDir, "src", "js", "containers", "Home", "Home.js"),
+            'import React from "react"\nimport foo from "not-a-real-pkg"\nexport default foo\n'
+        )
+        const output = [
+            "✗ Build failed in 263ms",
+            "error during build:",
+            `[vite]: Rollup failed to resolve import "not-a-real-pkg" from "${appDir}/src/js/containers/Home/Home.js".`,
+            "This is most likely unintended because it can break your application at runtime.",
+            "    at viteLog (file:///abs/app/node_modules/vite/dist/node/chunks/dep.js:46345:15)",
+            "",
+        ].join("\n")
+        steps.server = { output, code: 1 }
+        steps.client = { output, code: 1 }
+
+        expect(await runBuild()).toBe(1)
+        const text = plain(stderr)
+        expect(text).toContain("error BUNDLE-002  server + client bundle")
+        expect(text).toContain("errors/BUNDLE/BUNDLE-002.md")
+        expect(text).toContain("at src/js/containers/Home/Home.js:2:17")
+        expect(text).toMatch(/>\s+2 │ import foo from "not-a-real-pkg"/)
+        expect(text).toContain("npm install not-a-real-pkg")
+        expect(text).not.toContain("BUNDLE-000")
+    })
+
+    it("prefers the specific import hint to the registry fallback", async () => {
+        steps.client = { output: 'Failed to resolve import "@api/client" from "src/App.js"', code: 1 }
+        expect(await runBuild()).toBe(1)
+        expect(plain(stderr)).toContain("@api is not an alias in package.json _moduleAliases")
+        expect(plain(stderr)).toContain("errors/BUNDLE/BUNDLE-002.md")
+    })
+
     it("reports both bundles when only one bundle's error is recognised", async () => {
         steps.server = { output: "src/js/App.js:3:10: ERROR: Expected ';' but found 'x'\n", code: 1 }
         steps.client = { output: "something the patterns do not know\n", code: 1 }
@@ -225,6 +364,7 @@ describe("catalyst build failure output", () => {
         expect(text).toMatch(/Expected ';' but found 'x'/)
         expect(text).toMatch(/The client bundle failed/)
         expect(text).toMatch(/something the patterns do not know/)
+        expect(text.match(/error BUNDLE-000/g)).toHaveLength(2)
         expect(text).toMatch(/Run with --verbose for the full bundler output/)
     })
 
@@ -366,21 +506,23 @@ describe("catalyst build failure output", () => {
 })
 
 describe("catalyst build from Vite 6 captures", () => {
-    it.each(bundlerCases)(
-        "keeps the BUNDLE-000 report it had before Vite 8 support for $scenario",
-        async (scenario) => {
-            const output = loadBundlerFixture(6, scenario.scenario, appDir)
-            steps.server = { output, code: 1 }
-            steps.client = { output, code: 1 }
+    // Vite 6 reports what it did before Vite 8 support: missing exports (BUNDLE-001) and
+    // unresolved imports (BUNDLE-002) are classified, everything else stays BUNDLE-000.
+    // BUNDLE-003 and BUNDLE-004 exist only on Vite 8.
+    it.each(bundlerCases)("keeps the report it had before Vite 8 support for $scenario", async (scenario) => {
+        const output = loadBundlerFixture(6, scenario.scenario, appDir)
+        steps.server = { output, code: 1 }
+        steps.client = { output, code: 1 }
 
-            expect(await runBuild()).toBe(1)
-            const statusLines = plain(stderr)
-                .split("\n")
-                .filter((line) => line.startsWith("  error "))
-            expect(statusLines.length).toBeGreaterThan(0)
-            for (const line of statusLines) expect(line).toMatch(/^ {2}error BUNDLE-000 /)
-        }
-    )
+        expect(await runBuild()).toBe(1)
+        const statusLines = plain(stderr)
+            .split("\n")
+            .filter((line) => line.startsWith("  error "))
+        expect(statusLines.length).toBeGreaterThan(0)
+        const expected =
+            scenario.code === "BUNDLE-001" || scenario.code === "BUNDLE-002" ? scenario.code : "BUNDLE-000"
+        for (const line of statusLines) expect(line).toMatch(new RegExp(`^ {2}error ${expected} `))
+    })
 })
 
 describe.each([8] as const)("catalyst build from Vite %i captures", (major) => {
