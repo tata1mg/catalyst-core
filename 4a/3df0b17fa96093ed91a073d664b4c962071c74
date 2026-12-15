@@ -1,0 +1,21 @@
+.coderabbit.yaml
+  s_4cc0f3d36bfd35::t_e579eaba9e21dd 1-17
+.gitattributes
+  s_4cc0f3d36bfd35::t_d8ecdc22178b51 1-2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4a3df0b17fa96093ed91a073d664b4c962071c74",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

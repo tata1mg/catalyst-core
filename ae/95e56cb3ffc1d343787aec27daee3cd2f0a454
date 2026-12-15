@@ -1,0 +1,39 @@
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/08-asset-loading.md"
+  s_d39d52c4e99649::t_606d35210a262b 20
+docs/content/03-Routing/03-Router-Data-Provider.md
+  s_d39d52c4e99649::t_1a0f65ead39a45 32-44,57,99-100
+"docs/content/09-Core Concepts/03-Lifecycle.md"
+  s_d39d52c4e99649::t_0894f93dafddfd 25
+"docs/content/09-Core Concepts/04-Asset-Caching-in-Catalyst.md"
+  s_d39d52c4e99649::t_c3b2299bcaf4ff 37
+"docs/content/11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md"
+  s_d39d52c4e99649::t_8335e5165a96f8 147,162-165,171
+"docs/content/11-API Reference/01-Hooks/04-Notifications-Auth-and-Intent-Hooks.md"
+  s_d39d52c4e99649::t_5c82afdd6737fe 77
+"docs/content/11-API Reference/01-Hooks/05-AI-Hooks.md"
+  s_d39d52c4e99649::t_5031ce4ba092d5 21-22,25-26
+docs/content/12-Migration/01-NextJS-to-Catalyst.md
+  s_d39d52c4e99649::t_a03f7db59b257d 466-471,473-474,477-478
+docs/content/12-Migration/02-Version-Upgrades.md
+  s_d39d52c4e99649::t_78bae97ba34d3f 110
+docs/content/12-Migration/04-1.3.3-to-1.3.4.md
+  s_d39d52c4e99649::t_2039007e028169 58,61-64,69
+"docs/content/14-Best Practices/07-Universal-App.md"
+  s_d39d52c4e99649::t_e5c29f71600156 49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ae95e56cb3ffc1d343787aec27daee3cd2f0a454",
+  "prompts": {},
+  "sessions": {
+    "s_d39d52c4e99649": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "06848966-575f-45ce-90bc-3b33a0e8a2e2",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
