@@ -1,0 +1,19 @@
+docs/scripts/generate-docs-manifest.mjs
+  s_4cc0f3d36bfd35::t_efd31f1c9d739f 273-275,635,695
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "68c9fae01ab6c934e115030f67fb28b69f1cb505",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

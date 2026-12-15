@@ -1,0 +1,21 @@
+docs/lighthouse-baseline.json
+  s_4cc0f3d36bfd35::t_f9dadad26c9caf 17,22-23,27,32-33,37,42-43,47,52-53,57,62-63
+docs/README.md
+  s_4cc0f3d36bfd35::t_570dd3bd787ace 171-175
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "27152ae53e45c9ff3e0ca36fdd7cbf86bcc3cb9f",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

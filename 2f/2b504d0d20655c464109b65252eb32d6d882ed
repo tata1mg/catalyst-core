@@ -1,0 +1,14 @@
+packages/catalyst-core/src/server/renderer/handler.tsx
+  h_83a1406b041db4 441-442
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2f2b504d0d20655c464109b65252eb32d6d882ed",
+  "prompts": {},
+  "humans": {
+    "h_83a1406b041db4": {
+      "author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}

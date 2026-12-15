@@ -1,0 +1,56 @@
+packages/catalyst-core/test/scripts/start.test.ts
+  s_e215584470e91e::t_2928a74fe86594 2,15,19,56-57,66,106-127
+packages/catalyst-core/test/vite/viteConfigResolve.test.ts
+  s_e215584470e91e::t_1313f99bd09ca3 1-54
+"docs/content/02-Guides and Tutorials/14-Module-Aliases.md"
+  s_e215584470e91e::t_498d6cb80a9942 46-65
+packages/catalyst-core/src/scripts/generateOfflineManifest.js
+  s_e215584470e91e::t_29f6c2b4e840d3 85-87,89
+packages/catalyst-core/src/cli/buildErrors.js
+  s_e215584470e91e::t_e3c23b3b90b0db 46-58,70,75-80,84-85,90,113,115,122-177
+  s_e215584470e91e::t_03b5e2e130fb3d 74
+  s_e215584470e91e::t_b3b27a601055cc 178
+packages/catalyst-core/test/scripts/build.test.ts
+  s_e215584470e91e::t_b65e20a42139c7 2-11,175-176
+  s_e215584470e91e::t_5671d221faba92 522-523,525-526,530-533
+  s_e215584470e91e::t_23e3c9bb7c3d48 432-441,443-447
+  s_e215584470e91e::t_95773aca5e737b 524,534
+  s_e215584470e91e::t_c86bb3b717a91d 429-431,442,448
+  s_e215584470e91e::t_5070963e7fc475 217,222-235,243-272,288,313-331,499-521,527-529,535
+  s_e215584470e91e::t_0c04e9c11bccae 536
+packages/catalyst-core/src/scripts/build.js
+  s_e215584470e91e::t_03b5e2e130fb3d 183,560,620-623
+  s_e215584470e91e::t_c1ce63d4091be5 184-249,554-559,564-569,615,624-633
+  s_e215584470e91e::t_4e077df93fa76a 451-452
+packages/catalyst-core/test/scripts/generateOfflineManifestInProcess.test.ts
+  s_e215584470e91e::t_dba5d74b952130 131-144
+packages/catalyst-core/src/vite/vite.config.js
+  s_e215584470e91e::t_c6b2f5ad647eae 522-526
+packages/catalyst-core/test/cli/buildErrors.test.ts
+  s_e215584470e91e::t_14f571843ed151 93-217,255,259,269,370
+  s_e215584470e91e::t_03b5e2e130fb3d 92
+  s_e215584470e91e::t_5070963e7fc475 221-250
+  s_e215584470e91e::t_d2536fb1a2b95f 251
+packages/catalyst-core/src/cli/migratePatterns.js
+  s_e215584470e91e::t_b0b3e1434bb165 40
+packages/catalyst-core/src/scripts/start.js
+  s_e215584470e91e::t_9f9b787e839269 36-38
+  s_e215584470e91e::t_44d2c55512ad04 78
+  s_e215584470e91e::t_e0b0b4f2d5a296 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9c937a758c890df80269c7461a3b11448a790cfc",
+  "prompts": {},
+  "sessions": {
+    "s_e215584470e91e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2dd1ee82-3b98-4a69-8d01-e4901a1e8d19",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}

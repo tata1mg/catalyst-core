@@ -1,0 +1,38 @@
+docs/content/16-CLI.md
+  s_4cc0f3d36bfd35::t_7423a9909764ce 2,4
+docs/content/15-MCP.md
+  s_4cc0f3d36bfd35::t_7423a9909764ce 2,4
+docs/content/01-Introduction/01-What-is-Catalyst.md
+  s_4cc0f3d36bfd35::t_7423a9909764ce 2,4
+"docs/content/02-Guides and Tutorials/05-iOS-Emulator-Setup.md"
+  s_4cc0f3d36bfd35::t_7423a9909764ce 2,4
+docs/src/js/containers/Landing/Landing.js
+  s_4cc0f3d36bfd35::t_7423a9909764ce 361,366
+docs/content/01-Introduction/03-What-is-Universal-App.md
+  s_4cc0f3d36bfd35::t_7423a9909764ce 2,4
+"docs/content/02-Guides and Tutorials/04-Android-Emulator-Setup.md"
+  s_4cc0f3d36bfd35::t_7423a9909764ce 2,4
+docs/content/01-Introduction/04-Getting-Started.md
+  s_4cc0f3d36bfd35::t_7423a9909764ce 2,4
+docs/content/01-Introduction/02-Features.md
+  s_4cc0f3d36bfd35::t_7423a9909764ce 2,4
+docs/content/08-Deployment/02-Universal-App-Deployment.md
+  s_4cc0f3d36bfd35::t_7423a9909764ce 2,6
+  s_4cc0f3d36bfd35::t_8245d460485e55 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3ef2fa147f2e40707787d017feb188366371c0e7",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

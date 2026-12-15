@@ -1,0 +1,21 @@
+docs/contracts/gate-baseline.json
+  s_4cc0f3d36bfd35::t_32941d51431a6e 52
+docs/contracts/public-surface.json
+  s_4cc0f3d36bfd35::t_32941d51431a6e 11-18,43-58,75-82,107-114,119,123-130,135,143,151,159,167,171-178,183,191,195-202,207,215,227-242,247,251-266,291-330,339-362,371-378,383,387-394,403-410,415,423,431,435-482,491-498,515-522,527,531-554,559,567,571-610,615,623,630-631,766,774,782,787-810,814,822,830,838,846,854,862,870,878,886,894,902,910,918,926
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a7e8aa5cdb2245165ad8e67dd6cc1f5b013c42aa",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

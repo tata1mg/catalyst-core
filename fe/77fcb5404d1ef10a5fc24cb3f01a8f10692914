@@ -1,0 +1,39 @@
+"docs/content/02-Guides and Tutorials/06-Observability.md"
+  s_e8f73719a6974d::t_f41ab904328b1b 114
+"docs/content/02-Guides and Tutorials/07-Sentry.md"
+  s_e8f73719a6974d::t_6fdcfabf8aad3d 58,151
+docs/content/03-Routing/03-Router-Data-Provider.md
+  s_e8f73719a6974d::t_e841d0308805a7 61
+"docs/content/09-Core Concepts/05-Route-Offline-Snapshots.md"
+  s_e8f73719a6974d::t_f100ab64dfa6ca 147
+"docs/content/11-API Reference/01-Hooks/01-Route-Hooks.md"
+  s_e8f73719a6974d::t_3b5e7d4826e0a3 40-41
+"docs/content/11-API Reference/01-Hooks/02-Media-and-Files-Hooks.md"
+  s_e8f73719a6974d::t_8f4a589183108c 149-150
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_e8f73719a6974d::t_f69983bd9e0a68 76
+"docs/content/11-API Reference/05-Error-API.md"
+  s_e8f73719a6974d::t_e4c9440d374b57 22,43
+docs/content/12-Migration/04-1.3.3-to-1.3.4.md
+  s_e8f73719a6974d::t_68e6bcd9349ab2 30,58,60-61,65-66,71-80,88-89
+docs/content/16-CLI.md
+  s_e8f73719a6974d::t_8db719cf8f423e 32,47,127
+docs/content/20-WebMCP.md
+  s_e8f73719a6974d::t_d6af3a0de437e7 18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fe77fcb5404d1ef10a5fc24cb3f01a8f10692914",
+  "prompts": {},
+  "sessions": {
+    "s_e8f73719a6974d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4b2a0866-8c51-4427-97f8-1ff7f388b965",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+packages/catalyst-core/src/vite/vite.config.client.js
+  s_456a42b8285c88::t_8cf4bb43e01720 9,27-30
+packages/catalyst-core/test/vite/stableChunkNamesPlugin.test.ts
+  s_456a42b8285c88::t_8cf4bb43e01720 1-395
+packages/catalyst-core/package.json
+  s_456a42b8285c88::t_8cf4bb43e01720 81
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_456a42b8285c88::t_8cf4bb43e01720 36-37
+packages/catalyst-core/src/vite/stable-chunk-names-plugin.js
+  s_456a42b8285c88::t_8cf4bb43e01720 1-476
+packages/catalyst-core/test/vite/stableChunkNamesBuild.test.ts
+  s_456a42b8285c88::t_8cf4bb43e01720 1-392
+package-lock.json
+  s_456a42b8285c88::t_1508601ff5ee36 13464
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5385b86a63790a07e5c678d320ad44076455e493",
+  "prompts": {},
+  "sessions": {
+    "s_456a42b8285c88": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3544fe82-dd04-47a0-8787-397a1f9e30c2",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

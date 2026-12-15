@@ -1,0 +1,23 @@
+docs/Dockerfile
+  s_9c84f9315e2a2b::t_799c5ffcae7ae2 39-41,48-49
+docs/package-lock.json
+  s_9c84f9315e2a2b::t_bbe06bfaad873d 840-846,4354-4356,4358,4360-4362,4365,4384-4423,6884-6893,7302-7328
+docs/package.json
+  s_9c84f9315e2a2b::t_979df708326d5e 51-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "307ae340af320e5db402230f4e01b7da0c9d09bf",
+  "prompts": {},
+  "sessions": {
+    "s_9c84f9315e2a2b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4a6afcce-b8f5-4b0c-afc2-0791129ae73b",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

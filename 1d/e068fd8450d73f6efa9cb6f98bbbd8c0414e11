@@ -1,0 +1,21 @@
+.npmrc
+  s_9c84f9315e2a2b::t_a8cd2da81b0442 2
+packages/create-catalyst-app/.npmrc
+  s_9c84f9315e2a2b::t_f760c00dc59d7e 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1de068fd8450d73f6efa9cb6f98bbbd8c0414e11",
+  "prompts": {},
+  "sessions": {
+    "s_9c84f9315e2a2b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4a6afcce-b8f5-4b0c-afc2-0791129ae73b",
+        "model": "unknown"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

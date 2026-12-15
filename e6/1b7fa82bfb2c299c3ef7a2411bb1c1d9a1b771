@@ -1,0 +1,47 @@
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/04-Configuration.mdx"
+  s_35e2701eeab6cb::t_6ef09b9db5ed64 151,194-195,206
+"docs/content/02-Guides and Tutorials/02-First Universal App/03-Configuration.mdx"
+  s_35e2701eeab6cb::t_8296765e65d415 369,413-414,426,460,475
+"docs/content/02-Guides and Tutorials/02-First Universal App/04-Offline-Support.md"
+  s_35e2701eeab6cb::t_99ef839a366b5c 25
+"docs/content/02-Guides and Tutorials/10-Customising-Shell.md"
+  s_35e2701eeab6cb::t_bfa24b03ce917a 83,86-89,91-101,104-105
+"docs/content/02-Guides and Tutorials/14-Module-Aliases.md"
+  s_35e2701eeab6cb::t_a7ee2fa35b1dac 42,45-46
+docs/content/03-Routing/03-Router-Data-Provider.md
+  s_35e2701eeab6cb::t_baa2564827cb79 52,77-103
+docs/content/04-Data-Fetching.md
+  s_35e2701eeab6cb::t_aa5ee4b1880746 136
+"docs/content/07-Lazy Loading/02-Suspense.md"
+  s_35e2701eeab6cb::t_0a410e7c5d2172 164
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_35e2701eeab6cb::t_505860f114567f 151,161
+docs/content/12-Migration/03-React-App-to-Catalyst.md
+  s_35e2701eeab6cb::t_c399eb2e45ad2b 119,125
+"docs/content/14-Best Practices/07-Universal-App.md"
+  s_35e2701eeab6cb::t_fb3c44dd3f3a0e 16
+docs/content/15-MCP.md
+  s_35e2701eeab6cb::t_f2c5028c307a8d 30
+docs/content/18-Contribute.md
+  s_35e2701eeab6cb::t_cdc9a404eb981f 22-23,41
+docs/content/20-WebMCP.md
+  s_35e2701eeab6cb::t_48970a90a997e1 18
+docs/src/js/components/docs/site/data/configExamples.js
+  s_35e2701eeab6cb::t_7304f37d509c8b 19,61,76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e61b7fa82bfb2c299c3ef7a2411bb1c1d9a1b771",
+  "prompts": {},
+  "sessions": {
+    "s_35e2701eeab6cb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f6bf2f24-1a5a-4f29-801d-6a1d5e4c95f8",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

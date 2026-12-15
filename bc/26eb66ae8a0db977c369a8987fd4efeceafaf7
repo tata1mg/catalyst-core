@@ -1,0 +1,25 @@
+docs/src/js/components/docs/site/VideoLinkGrid.js
+  s_4cc0f3d36bfd35::t_a1e9f504d4d51c 4,21-30,32-34,36-41,43-45,47-48,51-53,55-56
+docs/scripts/generate-docs-manifest.mjs
+  s_4cc0f3d36bfd35::t_a1e9f504d4d51c 582
+docs/server/server.js
+  s_4cc0f3d36bfd35::t_a1e9f504d4d51c 30,56
+docs/src/static/css/base/docs.scss
+  s_4cc0f3d36bfd35::t_a1e9f504d4d51c 1222-1240
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bc26eb66ae8a0db977c369a8987fd4efeceafaf7",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

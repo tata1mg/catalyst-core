@@ -1,0 +1,20 @@
+packages/catalyst-core/test/cli/migratePatternsGaps.test.ts
+  h_0113b381db1609 1-129
+packages/catalyst-core/test/scripts/generateOfflineManifestInProcess.test.ts
+  h_0113b381db1609 1-180
+packages/catalyst-core/test/scripts/vite8Parity.test.ts
+  h_0113b381db1609 221-241,252-297
+scripts/measure-serve-memory.mjs
+  h_0113b381db1609 6,8,28,101-133,135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "000e4d1e876f31c833bae8e8c7c1cb773eead868",
+  "prompts": {},
+  "humans": {
+    "h_0113b381db1609": {
+      "author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}

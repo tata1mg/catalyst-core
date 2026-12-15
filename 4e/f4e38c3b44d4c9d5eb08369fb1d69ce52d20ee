@@ -1,0 +1,21 @@
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_4cc0f3d36bfd35::t_cac17f2e9fdbee 4,13,17,19,21-28,30-32,36-45,49,60,62,64,68,72,76-90,94-117,121-141,158-159,161,163,167-173,175,177,179,181-186,188-190,205-206,208,210-226,230-234
+docs/content/16-CLI.md
+  s_4cc0f3d36bfd35::t_133d892e857715 4,12,16,21-26,28,32,34,38-39,41,43-58,62,82-90,92-94,98-104,106,108,112-115,117,121-122,124,126-128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4ef4e38c3b44d4c9d5eb08369fb1d69ce52d20ee",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
