@@ -1,0 +1,51 @@
+packages/catalyst-core/src/server/renderer/document/Body.tsx
+  s_8832904a23bd30::t_eb08e0905cb008 36-37
+  s_8832904a23bd30::t_03dbfa094ee144 1-2,18-19,35,57
+packages/catalyst-core/src/server/renderer/handler.tsx
+  s_8832904a23bd30::t_00a60a936e3742 1202-1203,1205
+  s_8832904a23bd30::t_a554ef3932142d 389-398,1093-1095
+  s_8832904a23bd30::t_1198b2ad53e04b 841-842,848,851-854
+  s_8832904a23bd30::t_1ec1a4769124e0 381-386,529,542
+  s_8832904a23bd30::t_3871301bf9b4cb 1298-1300,1304-1305,1310-1313,1357-1358
+  s_8832904a23bd30::t_16cfd50cea525d 840,843,846-847,849-850,881-883
+  s_8832904a23bd30::t_20d0680a53e5e8 73,1226
+packages/catalyst-core/src/web-router/components/DataFetcher.test.jsx
+  s_8832904a23bd30::t_7cc18de75b9011 110-129
+packages/catalyst-core/changelog.md
+  s_8832904a23bd30::t_695085e833a6f2 10
+packages/catalyst-core/test/server/fixtures/template/src/js/routes/index.jsx
+  s_8832904a23bd30::t_861189b6538934 1,91,167-214,236-239
+  s_8832904a23bd30::t_d39733e6edda0d 157-166,235
+packages/catalyst-core/src/web-router/components/DataFetcher.tsx
+  s_8832904a23bd30::t_20d0680a53e5e8 18-19,25-32,115
+packages/catalyst-core/src/server/renderer/ppr.ts
+  s_8832904a23bd30::t_00a60a936e3742 300-304
+"docs/content/09-Core Concepts/07-Rendering-Modes.md"
+  s_8832904a23bd30::t_75ceee3694f3d3 83,86-94,105-112,116,118
+packages/catalyst-core/test/server/handler.ppr.test.ts
+  s_8832904a23bd30::t_12aff6861efd00 837-842,846-847,868,875,893,909,929,959,967,979-980
+  s_8832904a23bd30::t_f8197c83653136 896-900,923-925
+  s_8832904a23bd30::t_3ea5d89a7b5d7f 974,977
+  s_8832904a23bd30::t_d39733e6edda0d 445-446,449-453,850-851,857-858,945-957
+  s_8832904a23bd30::t_5e5a8c2a97b238 843-845,848-849,852-856,859-867,869-874,876-892,894-895,901-908,910-922,926-928,930-941,944,958,960-966,968-973,975-976,978
+  s_8832904a23bd30::t_1ec1a4769124e0 942-943
+packages/catalyst-core/src/web-router/components/Split.tsx
+  s_8832904a23bd30::t_00a60a936e3742 46
+  s_8832904a23bd30::t_03dbfa094ee144 45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8770f82db96fecf72cccac5ddca3cde5b9839002",
+  "prompts": {},
+  "sessions": {
+    "s_8832904a23bd30": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "adff1223-945e-4283-b884-9085f98ded0b",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}
