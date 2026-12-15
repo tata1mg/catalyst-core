@@ -9,8 +9,13 @@ import pc from "ansis"
  */
 import { ERROR_CODES, getDefinition, getDocUrl } from "./registry.js"
 
+/**
+ * @docs export:catalyst-core/errors:ERROR_CODES
+ * @docs export:catalyst-core/errors:getDocUrl
+ */
 export { ERROR_CODES, getDocUrl }
 
+/** @docs export:catalyst-core/errors:CatalystError */
 export class CatalystError extends Error {
     constructor(code, { message, details, suggestedAction, category, docUrl, cause } = {}) {
         super(message)
@@ -27,6 +32,8 @@ export class CatalystError extends Error {
 /**
  * Create a CatalystError for a code we own, using registry.js defaults
  * unless overridden.
+ *
+ * @docs export:catalyst-core/errors:createError
  */
 export function createError(code, overrides = {}) {
     const def = getDefinition(code)
@@ -57,6 +64,8 @@ const STAGE_UPSTREAM_NAME = {
  * its own code/message. We do not replace or reinterpret it — we attach a
  * generic per-stage wrapper code and preserve the original as `cause`, so
  * the upstream code/message is always what gets shown to the user.
+ *
+ * @docs export:catalyst-core/errors:wrapForeignError
  */
 export function wrapForeignError(stage, err) {
     const code = STAGE_WRAPPER_CODE[stage]
@@ -91,6 +100,8 @@ const SSR_STAGE_CODE = {
  * So, like the BUNDLE/IOS/ANDROID wrappers, we never reinterpret it: we
  * attach a stage-specific code that identifies *where* in the SSR pipeline
  * the failure happened, and preserve the original error as `cause`.
+ *
+ * @docs export:catalyst-core/errors:wrapSSRError
  */
 export function wrapSSRError(stage, err) {
     const code = SSR_STAGE_CODE[stage]
@@ -105,6 +116,8 @@ export function wrapSSRError(stage, err) {
  * wrapForeignError (build toolchains, which carry a named err.code), provider
  * failures are an HTTP status + response body — we preserve both verbatim
  * as `cause` rather than reinterpreting them.
+ *
+ * @docs export:catalyst-core/errors:wrapProviderError
  */
 export function wrapProviderError(provider, status, bodyText) {
     const cause = new Error(`${provider} API error (${status}): ${bodyText}`)
@@ -239,6 +252,8 @@ function formatDebug(err, env) {
  * `env` (debug mode only) is gathered by the caller, not here — keeps this
  * module free of os/process imports so it stays safe to bundle into the
  * browser regardless of which mode a Node caller happens to request.
+ *
+ * @docs export:catalyst-core/errors:formatError
  */
 export function formatError(err, mode = "default", env) {
     if (mode === "debug") return formatDebug(err, env)

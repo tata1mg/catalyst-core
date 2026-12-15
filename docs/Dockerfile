@@ -69,6 +69,7 @@ RUN npm --prefix docs ci
 
 COPY docs ./docs
 COPY packages/catalyst-core/changelog.md ./packages/catalyst-core/changelog.md
+COPY errors ./errors
 
 WORKDIR /opt/1mg/web/docs
 

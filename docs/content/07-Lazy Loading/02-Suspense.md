@@ -6,251 +6,160 @@ id: suspense
 description: "Use Suspense and split() in Catalyst 1.x for lazy components with per-component SSR control, streaming and asset deduplication."
 ---
 
-Catalyst `1.x` provides Suspense support with SSR asset management powered by Vite. Legacy
-Catalyst `0.2.x` applications should continue using their `@loadable/component` integration until
-they upgrade.
-
-## Installation
-
-```bash
-npm install catalyst-core@1.3.3 react@19.0.0 react-dom@19.0.0 react-router@^7.18.2
-```
-
-## Overview
-
-Catalyst's Suspense implementation runs on Vite's build pipeline and provides:
+Catalyst `1.x` integrates React Suspense streaming with Vite's build pipeline:
 
 - **Smart Code Splitting**: Automatic asset categorization (essential, SSR-enabled, SSR-disabled)
-- **Per-Component SSR Control**: Fine-grained control over server-side rendering
-- **Intelligent Asset Loading**: Essential assets load first, non-essential assets load progressively
-- **Streaming SSR**: Non-blocking server-side rendering with progressive enhancement
-- **Automatic Asset Deduplication**: Prevents loading duplicate resources
+- **Per-Component SSR Control**: Opt components in or out of SSR via `ssr`
+- **Streaming SSR & Bot Support**: Non-blocking streaming for browsers plus full server rendering for detected bots
+- **Automatic Asset Deduplication**: Shared chunks are emitted once per document
 
-## The `split()` Function
+For the `split()` signature, `hydrationReady()`, and `onVisible` intersection-observer behavior, see [Code Splitting with split()](/content/07-Lazy%20Loading/01-Code-Splitting.md).
 
-Use the `split()` function instead of `React.lazy()` for enhanced SSR compatibility and asset management:
+## The `split()` Pattern vs `React.lazy()`
 
-### Basic Usage
+Use `split()` from `"catalyst-core"` instead of `React.lazy()` when a lazy component needs SSR HTML, stylesheet extraction, or `<head>` metadata (`setMetaData`):
 
 ```js
-import { split } from "catalyst-core"
+import { split } from "catalyst-core";
 
-// Basic split with SSR enabled (default)
-const LazyComponent = split(() => import("./LazyComponent"))
+const LazyComponent = split(() => import("./LazyComponent"));
 
-// With custom fallback
-const LazyComponent = split(() => import("./LazyComponent"), {
-    fallback: <div>Loading component...</div>
-})
+const LazyWithFallback = split(() => import("./LazyComponent"), {
+  fallback: <div>Loading component...</div>,
+});
 
-// Usage in component
-const Home = () => {
-    return (
-        <div>
-            <LazyComponent />
-        </div>
-    )
-}
+const Home = () => (
+  <div>
+    <LazyComponent />
+    <LazyWithFallback />
+  </div>
+);
 ```
 
-### SSR Control
-
-Control whether components render on the server using the `ssr` flag:
+### Per-Component SSR Control
 
 ```js
-// Component renders on server (default)
+import { split } from "catalyst-core";
+
+// Renders on the server (default)
 const ServerRenderedComponent = split(() => import("./ServerComponent"), {
-    ssr: true,
-    fallback: <div>Loading...</div>
-})
+  ssr: true,
+  fallback: <div>Loading...</div>,
+});
 
-// Component only renders on client
+// Client-only unless the request is classified as a bot
 const ClientOnlyComponent = split(() => import("./ClientComponent"), {
-    ssr: false,
-    fallback: <div>Client-side only component loading...</div>
-})
+  ssr: false,
+  fallback: <div>Client-side only component loading...</div>,
+});
 ```
 
-### Real-World Examples
-
-**Dashboard with Mixed SSR Strategy:**
+### Real-World Dashboard Example
 
 ```js
-import { split } from "catalyst-core"
+import { split } from "catalyst-core";
 
-// Critical above-the-fold content - SSR enabled
 const DashboardHeader = split(() => import("./DashboardHeader"), {
-    ssr: true,
-    fallback: <div className="header-skeleton">Loading header...</div>
-})
+  ssr: true,
+  fallback: <div className="header-skeleton">Loading header...</div>,
+});
 
-// Interactive widgets - client-side only for better performance
 const InteractiveChart = split(() => import("./InteractiveChart"), {
-    ssr: false,
-    fallback: <div className="chart-skeleton">Loading chart...</div>
-})
+  ssr: false,
+  fallback: <div className="chart-skeleton">Loading chart...</div>,
+});
 
-// Settings modal - client-only, loads when it scrolls into view
 const SettingsModal = split(() => import("./SettingsModal"), {
-    ssr: false,
-    fallback: null // No fallback needed for modals
-})
+  ssr: false,
+  fallback: null,
+});
 
-const Dashboard = () => {
-    return (
-        <div>
-            <DashboardHeader />
-            <div className="content">
-                <InteractiveChart />
-                {/* With ssr: false, SettingsModal loads when it scrolls into view (IntersectionObserver) */}
-                <SettingsModal />
-            </div>
-        </div>
-    )
-}
+const Dashboard = () => (
+  <div>
+    <DashboardHeader />
+    <div className="content">
+      <InteractiveChart />
+      <SettingsModal />
+    </div>
+  </div>
+);
 ```
 
-## Asset Management
+## Migration from `React.lazy`
 
-Catalyst automatically categorizes your assets based on how you use `split()`:
-
-### Asset Categories
-
-1. **Essential Assets**: Core app functionality, entry points, shared utilities
-2. **SSR-Enabled Assets**: Components with `ssr: true` that load during server rendering
-3. **SSR-Disabled Assets**: Components with `ssr: false` that load only on the client
-
-### Loading Strategy
+### Before (`React.lazy`)
 
 ```js
-// This happens automatically:
-// 1. Essential assets load immediately
-// 2. SSR-enabled assets load during server rendering
-// 3. SSR-disabled assets load progressively on client
-```
+import React, { Suspense, lazy } from "react";
 
-## Migration from React.lazy
-
-If you're upgrading from standard `React.lazy`, here's how to migrate:
-
-### Before (React.lazy)
-
-```js
-import React, { Suspense, lazy } from "react"
-
-const LazyComponent = lazy(() => import("./LazyComponent"))
+const LazyComponent = lazy(() => import("./LazyComponent"));
 
 const App = () => (
-    <Suspense fallback={<div>Loading...</div>}>
-        <LazyComponent />
-    </Suspense>
-)
+  <Suspense fallback={<div>Loading...</div>}>
+    <LazyComponent />
+  </Suspense>
+);
 ```
 
-### After (Catalyst split)
+### After (`split()`)
 
 ```js
-import { split } from "catalyst-core"
+import { split } from "catalyst-core";
 
 const LazyComponent = split(() => import("./LazyComponent"), {
-    ssr: true, // or false based on your needs
-    fallback: <div>Loading...</div>
-})
+  ssr: true,
+  fallback: <div>Loading...</div>,
+});
 
-const App = () => <LazyComponent />
+const App = () => <LazyComponent />;
 ```
 
-## Advanced Patterns
+## Bots, First-Request `<head>` Metadata, and Progressive Enhancement
 
-### SSR for Search Engine Bots
-
-Components with `ssr: false` are rendered on the server anyway when the request comes from a known search-engine bot, so crawlers see the full content while regular visitors get the client-only behavior. You do not need any user-agent logic in your code.
-
-### Progressive Enhancement
+- **Crawler support**: Components marked `ssr: false` still server-render when Catalyst detects search-engine, AI crawler, or monitoring bots (`isBot`).
+- **First-request SSR shell (`1.3.4+`)**: `split()` route components resolve synchronously once loaded, keeping `setMetaData` tags in `<head>` on the initial cold server request as well as subsequent requests.
 
 ```js
-// Base functionality loads with SSR
-const BaseArticle = split(() => import("./BaseArticle"), {
-    ssr: true,
-    fallback: <div>Loading article...</div>
-})
+import { split } from "catalyst-core";
 
-// Enhanced features load client-side
+const BaseArticle = split(() => import("./BaseArticle"), {
+  ssr: true,
+  fallback: <div>Loading article...</div>,
+});
+
 const ArticleInteractions = split(() => import("./ArticleInteractions"), {
-    ssr: false,
-    fallback: null
-})
+  ssr: false,
+  fallback: null,
+});
 
 const ArticlePage = () => (
-    <div>
-        <BaseArticle />
-        <ArticleInteractions />
+  <div>
+    <BaseArticle />
+    <ArticleInteractions />
+  </div>
+);
+```
+
+## Best Practices for Fallbacks
+
+```js
+import { split } from "catalyst-core";
+
+const BasicFallbackPanel = split(() => import("./Panel"), {
+  fallback: <div className="skeleton">Loading content...</div>,
+});
+
+const StructuredFallbackPanel = split(() => import("./ArticleBody"), {
+  fallback: (
+    <div className="article-skeleton">
+      <div className="title-skeleton" />
+      <div className="content-skeleton" />
     </div>
-)
-```
-
-## Best Practices
-
-### 1. SSR Strategy
-
-- **Enable SSR** for above-the-fold content and SEO-critical components
-- **Disable SSR** for highly interactive widgets, client-dependent features
-- **Use progressive enhancement** by layering client-only features over SSR base content
-
-### 2. Fallback Design
-
-```js
-// Good: Meaningful loading states
-const Component = split(() => import("./Component"), {
-    fallback: <div className="skeleton">Loading content...</div>
-})
-
-// Better: Match expected content structure
-const Component = split(() => import("./Component"), {
-    fallback: (
-        <div className="article-skeleton">
-            <div className="title-skeleton" />
-            <div className="content-skeleton" />
-        </div>
-    )
-})
-```
-
-### 3. Performance Optimization
-
-```js
-// Group related components to reduce chunk fragmentation
-const UserProfile = split(() => import("./user/UserProfile"))
-const UserSettings = split(() => import("./user/UserSettings"))
-const UserActivity = split(() => import("./user/UserActivity"))
+  ),
+});
 ```
 
 ## Troubleshooting
 
-### Components Not Loading on Server
-
-If your component depends on `clientFetcher` data and fails on the server:
-
-```js
-const DataDependentComponent = split(() => import("./DataComponent"), {
-    ssr: false, // Disable SSR for client-data dependent components
-    fallback: <div>Loading data-driven content...</div>
-})
-```
-
-### Asset Loading Issues
-
-The build system automatically handles asset categorization. If you experience issues:
-
-1. Check that imports use relative paths or configured aliases
-2. Ensure components are properly exported as default exports
-
-## Build System Integration
-
-Catalyst's Suspense features integrate with Vite's build system:
-
-- **Manifest Categorization Plugin**: Automatically categorizes assets during build
-- **Cache Key Injection Plugin**: Optimizes asset tracking and loading
-- **ChunkExtractor**: Intelligently manages asset dependencies during SSR
-
-This integration ensures optimal performance without manual configuration.
+- If a split component accesses browser-only globals (`window`, `document`), setting `ssr: false` still renders it on the server for crawler (`isBot`) requests — guard browser-global access during render as well as at module top-level (or move it into a client-only `useEffect`).
+- Ensure lazy modules use `export default` and static imports use configured aliases from `_moduleAliases`.

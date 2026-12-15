@@ -1,0 +1,40 @@
+name: Docs Lighthouse production monitor
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: docs
+    env:
+      LHCI_TARGET: prod
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: '22'
+      - name: Collect and check Lighthouse reports
+        run: |
+          npx --yes --package=@lhci/cli@0.15.1 lhci collect
+          status=0
+          npx --yes --package=@lhci/cli@0.15.1 lhci assert || status=1
+          node scripts/check-lighthouse-baseline.mjs || status=1
+          exit "$status"
+      - name: Upload production Lighthouse reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: docs-lighthouse-production
+          path: |
+            docs/.lighthouseci/lhr-*.html
+            docs/.lighthouseci/lhr-*.json
+          include-hidden-files: true

@@ -18,7 +18,7 @@ Add `clientFetcher` to enable smooth client-side navigation.
 - `serverFetcher` runs during SSR (first page load, hard refresh)
 - `clientFetcher` runs during client-side navigation (clicking links)
 
-Without `clientFetcher`, navigation triggers a full page reload to run `serverFetcher`.
+Without `clientFetcher`, client-side navigation still happens without reloading the page, but the route receives no fetched data (`data` is `null`) until a hard refresh runs `serverFetcher`.
 
 ---
 

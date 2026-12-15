@@ -26,8 +26,8 @@ Upon successful installation, you will see the following prompts in your termina
 * What is your project description?
 * Would you like to use TypeScript?
 * Would you like to use Tailwind CSS?
-* Would you like to set up an MCP server?
 * Choose state management (None, Redux or Redux Toolkit)
+* Would you like to set up an MCP server?
 
 Once the packages are installed, move into the new project folder and start the development server with the following command:
 
@@ -49,4 +49,4 @@ Catalyst comes with built-in support for:
 
 All these options can be configured when creating an app using `create-catalyst-app` and choosing these options during the setup process.
 
-When you choose the MCP option, a local `mcp.js` file is created and can be linked to any MCP supporting client like Claude Desktop, Cursor, or Deputy Dev.
+When you choose the MCP option, Catalyst configures `node_modules/catalyst-core/mcp_v2/mcp.js` inside your project and prints the entry to add to MCP clients like Claude Desktop, Cursor, or Deputy Dev (see [MCP Integration](/content/mcp-integration)).
