@@ -141,6 +141,7 @@ const realPath = (p) => {
     try {
         return fs.realpathSync(p)
     } catch {
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - build-time only: p is a file path from the build's own output and module graph, never request input.
         return path.resolve(p)
     }
 }

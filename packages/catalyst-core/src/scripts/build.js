@@ -214,6 +214,7 @@ function locateImport(filePath, message) {
     }
 
     const cleaned = stripCommentsPreserveOffsets(source)
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp - build-time only: specifier comes from the bundler's own error message, is escaped with escapeRegExp, and the pattern runs once over one source file.
     const pattern = new RegExp(
         `(?:\\b(?:from|import)\\s+|\\b(?:import|require)\\s*\\(\\s*|@(?:import|use|forward)\\s+(?:url\\s*\\(\\s*)?)(["'])${escapeRegExp(specifier)}\\1`
     )

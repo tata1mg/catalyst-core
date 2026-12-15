@@ -1267,6 +1267,7 @@ const _renderMarkUpPPR = async ({ req, res, store, allMatches, cachedRoutes, wai
                             `window.__INITIAL_STATE__=${serializeForScript(store.getState())};` +
                             `window.__STATUS_CODE__=${Number(statusCode) || 200};` +
                             `window.__ROUTER_INITIAL_DATA__=${serializeForScript(fetcherData)};` +
+                            // nosemgrep: javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag - renderedKeys are internal bundler component-module keys tracked by ChunkExtractor, never request input, and are serialized for a script.
                             `window.__SSR_RENDERED_COMPONENTS__=new Set(${serializeForScript(renderedKeys)});</script>`
                     )
                     this.push(routeCacheScript(requestCache, req, nonceAttr))
