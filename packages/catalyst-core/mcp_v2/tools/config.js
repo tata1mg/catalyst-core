@@ -726,10 +726,9 @@ const BOOLEAN_ONLY_FLAGS = ["CLOUDFLARE_EARLY_HINTS_ENABLE", "PRELOAD_STATIC_IMP
 /** The version of a package installed in the app, or null. */
 function _installedVersion(root, name) {
     try {
-        return (
-            JSON.parse(fs.readFileSync(path.join(root, "node_modules", name, "package.json"), "utf8"))
-                .version || null
-        )
+        // Resolved the way Node would from the app, so a hoisted workspace install is found too.
+        const file = require.resolve(`${name}/package.json`, { paths: [root] })
+        return JSON.parse(fs.readFileSync(file, "utf8")).version || null
     } catch {
         return null
     }
@@ -749,7 +748,7 @@ function _checkRenderingSettings(root, config, warnings) {
     if (config.PPR_ENABLE === true || config.PPR_ENABLE === "true") {
         const react = _installedVersion(root, "react-dom")
         const [major, minor] = (react || "").split(".").map(Number)
-        if (react && (major < 19 || (major === 19 && minor < 2))) {
+        if (Number.isFinite(major) && Number.isFinite(minor) && (major < 19 || (major === 19 && minor < 2))) {
             warnings.push({
                 field: "PPR_ENABLE",
                 severity: "warning",

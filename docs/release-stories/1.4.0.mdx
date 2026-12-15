@@ -33,7 +33,9 @@ Home.pprFallback = <HomeSkeleton />
 ```jsx
 import { hydrationReady, PPRHydrationBoundary } from "catalyst-core"
 
-hydrateRoot(container, <PPRHydrationBoundary>{Application}</PPRHydrationBoundary>)
+hydrationReady().then(() => {
+    hydrateRoot(container, <PPRHydrationBoundary>{Application}</PPRHydrationBoundary>)
+})
 ```
 
 </Snippet>

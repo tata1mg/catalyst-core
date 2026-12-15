@@ -208,7 +208,7 @@ export const getPPRPreloadKey = ({ req, res, store }) => "" // what changes imag
 export const beforePPRFlush = ({ req, res, store }) => {} // last point to set headers/cookies on a PPR response; not awaited
 ```
 
-- Request hooks are not awaited: keep them synchronous. Use `req.originalUrl` (`req.path` is `/` inside hooks). Sending a response ends the request
+- Request hooks are not awaited: keep them synchronous. The one exception is `getEarlyHintLinks`, which is awaited (1.4.0+). Use `req.originalUrl` (`req.path` is `/` inside hooks). Sending a response ends the request
 - `onServerError` is read but never called in practice (Express 4 never passes an error to `listen`)
 - A throwing hook is logged and skipped: PROCESS-001 (preServerInit), PROCESS-002 (request hooks)
 - A `server/index.js` that exists but fails to import stops startup with the import error (1.3.0+); before 1.3.0 it was skipped. From 1.1.0 to 1.2.1 an import of a `_moduleAliases` alias in it failed this way, so `preServerInit` never ran

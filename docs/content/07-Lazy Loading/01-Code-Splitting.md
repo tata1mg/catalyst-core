@@ -75,12 +75,17 @@ with `split()`.
 | `renderMode`, `pprFallback`, `pprLearnPreloads` | The wrapper | The server reads them before the module has loaded. See [Rendering Modes](/content/Core%20Concepts/rendering-modes) |
 
 ```jsx title="src/js/routes/index.js"
+import { split } from "catalyst-core"
+import ProductSkeleton from "@containers/Product/ProductSkeleton"
+
 const Product = split(() => import("@containers/Product/Product"))
 Product.renderMode = "ppr"
 Product.pprFallback = <ProductSkeleton />
 ```
 
 ```jsx title="src/js/containers/Product/Product.js"
+const Product = () => <main>...</main>
+
 Product.serverFetcher = async ({ params }) => getProduct(params.id)
 Product.setMetaData = (routeData, route) => [<title key="title">{route?.data?.name}</title>]
 

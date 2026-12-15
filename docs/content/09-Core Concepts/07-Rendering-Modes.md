@@ -123,7 +123,7 @@ Components can also read data with `usePPRRouteData(fetcher)` (React `use()`). I
 | --- | --- |
 | `usePPRPhase()` | `"prerender"` while the server builds the shared shell, `"resume"` while it renders a request on a PPR route, and `null` on the streaming path and in the browser |
 | `useIsPPRShell()` | `true` only while the server builds the shared shell. Use it to leave per-request markup out of the shell |
-| `clearPPRCache()` | Browser only. Drops the data `usePPRRouteData` has cached, for example after a mutation, so the next render fetches again |
+| `clearPPRCache()` | Browser only. Drops the data `usePPRRouteData` has cached, so the next render fetches again. Call it after a mutation, and when the signed-in user changes without a full page load, because the data is cached by URL |
 
 All three are imported from `catalyst-core`.
 
