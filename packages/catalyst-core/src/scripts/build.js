@@ -7,6 +7,7 @@ import { readFileSync, readdirSync, existsSync, rmSync } from "fs"
 import { gzipSync } from "zlib"
 import { createRequire } from "module"
 import { getDocUrl, ERROR_CODES } from "../errors/index.js"
+import { getDefinition } from "../errors/registry.js"
 import { runStaticPreflightOrExit, writeBuildInfo } from "./preflight.js"
 
 // Fail fast on a misconfigured app (missing/invalid config.json, package.json,
@@ -124,9 +125,129 @@ function fencedTail(output, lines = 8) {
         : ""
 }
 
+export function bundleCodeFor(message) {
+    if (/^"[^"]+" is not exported by "[^"]+"/.test(message)) {
+        return ERROR_CODES.BUNDLE_MISSING_EXPORT
+    }
+    if (
+        /^(?:\[[^\]]*\]:?\s*)*(?:(?:Rollup|Rolldown)\s+)?(?:Could not resolve\b|Failed to resolve (?:import|entry)\b)/i.test(
+            message
+        )
+    ) {
+        return ERROR_CODES.BUNDLE_UNRESOLVED_IMPORT
+    }
+    return ERROR_CODES.BUNDLE_UPSTREAM_ERROR
+}
+
+const UNRESOLVED_SPECIFIER = /(?:Could not resolve|Failed to resolve import)\s+["']([^"']+)["']/i
+const FROM_FILE = /\bfrom\s+["']([^"']+)["']\.?$/
+const catalystRoot = path.resolve(__dirname, "../../")
+
+function escapeRegExp(text) {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+}
+
+/**
+ * Strip JS/CSS comments while keeping string literals and exact character
+ * offsets intact so line/column calculations map straight back to the source.
+ * Quote state resets per line so an apostrophe inside JSX text cannot bleed
+ * into later lines.
+ */
+function stripCommentsPreserveOffsets(source) {
+    const lines = source.split("\n")
+    let inBlock = false
+    return lines
+        .map((line) => {
+            let out = ""
+            let quote = null
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i]
+                const next = line[i + 1]
+                if (inBlock) {
+                    if (ch === "*" && next === "/") {
+                        out += "  "
+                        i++
+                        inBlock = false
+                    } else {
+                        out += " "
+                    }
+                } else if (quote) {
+                    out += ch
+                    if (ch === "\\" && next != null) {
+                        out += next
+                        i++
+                    } else if (ch === quote) {
+                        quote = null
+                    }
+                } else if (ch === "/" && next === "/") {
+                    out += " ".repeat(line.length - i)
+                    break
+                } else if (ch === "/" && next === "*") {
+                    out += "  "
+                    i++
+                    inBlock = true
+                } else {
+                    if (ch === '"' || ch === "'" || ch === "`") quote = ch
+                    out += ch
+                }
+            }
+            return out
+        })
+        .join("\n")
+}
+
+/**
+ * Rollup's UNRESOLVED_IMPORT errors name the importing file and specifier,
+ * without a line or column. Find the offending import in the file so the
+ * diagnostic can show a location and code frame. Returns 1-based line/column.
+ */
+function locateImport(filePath, message) {
+    const specMatch = UNRESOLVED_SPECIFIER.exec(message)
+    if (!specMatch) return null
+    const specifier = specMatch[1]
+
+    let source
+    try {
+        source = readFileSync(filePath, "utf8")
+    } catch (error) {
+        return null
+    }
+
+    const cleaned = stripCommentsPreserveOffsets(source)
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp - build-time only: specifier comes from the bundler's own error message, is escaped with escapeRegExp, and the pattern runs once over one source file.
+    const pattern = new RegExp(
+        `(?:\\b(?:from|import)\\s+|\\b(?:import|require)\\s*\\(\\s*|@(?:import|use|forward)\\s+(?:url\\s*\\(\\s*)?)(["'])${escapeRegExp(specifier)}\\1`
+    )
+    const match = pattern.exec(cleaned)
+    if (!match) return null
+
+    const offset = match.index + match[0].length - (specifier.length + 2)
+    const before = source.slice(0, offset)
+    const lastNewline = before.lastIndexOf("\n")
+    const line = before.split("\n").length
+    // codeFrame() expands tabs to 4 spaces when printing the line, so measure
+    // the column against the expanded prefix for an aligned caret.
+    const linePrefix = source.slice(lastNewline + 1, offset).replace(/\t/g, "    ")
+    return { line, column: linePrefix.length + 1 }
+}
+
+function resolveCauseFile(rawFile, cwd) {
+    if (!rawFile) return undefined
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - rawFile is a build-tool diagnostic path, only used to display a location.
+    const fromCwd = path.resolve(cwd, rawFile.replace(/^(\.\.\/)+/, ""))
+    if (existsSync(fromCwd)) return fromCwd
+    // Vite runs with cwd = catalystRoot; when catalyst-core is linked outside
+    // the app (e.g. a monorepo or pnpm store), Rollup's relative path walks
+    // up from catalystRoot rather than node_modules/catalyst-core.
+    if (rawFile.startsWith("../")) {
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - rawFile is a build-tool diagnostic path, only used to display a location.
+        const fromCatalyst = path.resolve(catalystRoot, rawFile)
+        if (existsSync(fromCatalyst)) return fromCatalyst
+    }
+    return fromCwd
+}
+
 function reportBundleFailures(failures, cwd, mode = "default") {
-    // Every bundle failure is the registry's upstream wrapper: its code and
-    // docs head each block, as they did before the extracted-error view.
     const code = ERROR_CODES.BUNDLE_UPSTREAM_ERROR
     const docs = getDocUrl(code)
     const byCause = new Map()
@@ -168,22 +289,35 @@ function reportBundleFailures(failures, cwd, mode = "default") {
     // uses: message, location, the source around it, and a hint when the
     // cause is one we understand.
     const recognisedReport = [...byCause.values()]
-        .map((cause) =>
-            diagnostic({
+        .map((cause) => {
+            const code = bundleCodeFor(cause.message)
+            const rawFile =
+                cause.file ||
+                (code === ERROR_CODES.BUNDLE_UNRESOLVED_IMPORT ? FROM_FILE.exec(cause.message)?.[1] : undefined)
+            const file = resolveCauseFile(rawFile, cwd)
+            let line = cause.line
+            // esbuild and Rollup report columns 0-based; the frame's caret is 1-based.
+            let column = cause.column != null ? cause.column + 1 : undefined
+            if (file && line == null && code === ERROR_CODES.BUNDLE_UNRESOLVED_IMPORT) {
+                const located = locateImport(file, cause.message)
+                if (located) {
+                    line = located.line
+                    column = located.column
+                }
+            }
+            return diagnostic({
                 message: shortenPaths(cause.message, cwd),
                 details: cause.details ? shortenPaths(cause.details, cwd) : undefined,
                 code,
                 scope: `${cause.bundles.join(" + ")} bundle`,
-                // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - cause.file is a build-tool diagnostic path, only used to display a location.
-                file: cause.file ? path.resolve(cwd, cause.file.replace(/^(\.\.\/)+/, "")) : undefined,
-                line: cause.line,
-                // esbuild reports columns 0-based; the frame's caret is 1-based.
-                column: cause.column != null ? cause.column + 1 : undefined,
-                hint: hintFor(cause.message)?.hint,
-                docs,
+                file,
+                line,
+                column,
+                hint: hintFor(cause.message)?.hint || getDefinition(code).suggestedAction,
+                docs: getDocUrl(code),
                 cwd,
             })
-        )
+        })
         .join("")
 
     return recognisedReport + unrecognisedReport
