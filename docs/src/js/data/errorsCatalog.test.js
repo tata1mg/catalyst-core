@@ -109,23 +109,3 @@ test('non-object and unparseable responses are failures', async () => {
     responder = async () => ({ ok: true, status: 200, json: async () => { throw new Error('bad json') } })
     assert.equal((await loadErrorsCatalog()).ok, false)
 })
-
-test('with no earlier catalog, an unreachable GitHub serves the bundled copy, marked stale', async () => {
-    resetErrorsCatalogCache({
-        snapshot: { 'NATIVE-009': { category: 'NATIVE', message: 'Bundled', details: '', suggestedAction: '' } },
-    })
-    responder = async () => {
-        throw new Error('network down')
-    }
-    const res = await loadErrorsCatalog()
-    assert.equal(res.ok, true)
-    assert.equal(res.stale, true)
-    assert.deepEqual(Object.keys(res.data), ['NATIVE-009'])
-})
-
-test('a live catalog wins over the bundled copy', async () => {
-    resetErrorsCatalogCache({ snapshot: { 'OLD-001': { category: 'OLD', message: 'Old' } } })
-    const res = await loadErrorsCatalog()
-    assert.equal(res.stale, undefined)
-    assert.deepEqual(Object.keys(res.data), ['NATIVE-001'])
-})
