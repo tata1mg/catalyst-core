@@ -270,6 +270,9 @@ const releasePages = (version) => {
     const releases = JSON.parse(fs.readFileSync(RELEASES_FILE, 'utf8'))
     const changelog = fs.readFileSync(CHANGELOG, 'utf8')
     const pages = releases.map((release) => {
+        if (release.video && !release.poster?.trim()) {
+            throw new Error(`Release film is missing a poster: ${RELEASES_BASE}/${release.version}`)
+        }
         const { raw, story } = releaseBody(changelog, release.version)
         const title = `Catalyst ${release.version}`
         return {
@@ -336,6 +339,7 @@ const buildPages = (contentRoot, urlBase, version) => {
             title,
             sidebarLabel: frontmatter.sidebar_label || title,
             description: frontmatter.description || plain.slice(0, 160),
+            ...(Array.isArray(frontmatter.videos) ? { videos: frontmatter.videos } : {}),
             categories,
             orderKey: orderKeyFor(relPath, frontmatter),
             toc: extractToc(content),
@@ -552,6 +556,7 @@ const emit = async (pages, versions) => {
 import React from "react"
 import DocPage from "../components/docs/DocPage"
 import ReleasePage from "../containers/Releases/ReleasePage"
+import { releaseVideoObject } from "../containers/Releases/releaseData"
 import manifest from "./docsManifest.json"
 ${importLines}
 
@@ -568,6 +573,21 @@ const structuredData = (meta) => {
         })),
         { name: meta.sidebarLabel || meta.title, item: url },
     ]
+    // Talks listed in a page's frontmatter (videos): one VideoObject each, so
+    // search engines get the title, date, length and description of every talk.
+    const talks = (meta.videos || []).map((video) => ({
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        name: video.name,
+        description: video.description,
+        thumbnailUrl: [SITE_URL + "/img/talks/" + video.id + ".jpg"],
+        uploadDate: video.uploadDate,
+        duration: video.duration,
+        embedUrl: "https://www.youtube-nocookie.com/embed/" + video.id,
+        url: "https://www.youtube.com/watch?v=" + video.id,
+        author: { "@type": "Person", name: video.speaker },
+        inLanguage: "en",
+    }))
     return JSON.stringify([
         {
             "@context": "https://schema.org",
@@ -588,6 +608,7 @@ const structuredData = (meta) => {
                 ...(crumb.item ? { item: crumb.item } : {}),
             })),
         },
+        ...talks,
     ])
 }
 
@@ -611,9 +632,15 @@ const makeReleasePage = (manifestIndex, Content) => {
     const meta = manifest[manifestIndex]
     const Page = () => <ReleasePage meta={meta} Content={Content} />
     Page.displayName = "ReleasePage_" + manifestIndex
+    const hasFilm = Boolean(meta.release.video)
     Page.setMetaData = () => [
         <title key="title">{"What's new in " + meta.title}</title>,
         <meta key="description" name="description" content={meta.description} />,
+        ...(hasFilm
+            ? [
+                  <script key="ld-json" type="application/ld+json">{JSON.stringify(releaseVideoObject(meta.release, meta.title, SITE_URL + encodeURI(meta.canonical || meta.url), SITE_URL))}</script>,
+              ]
+            : []),
     ]
     return Page
 }
@@ -660,16 +687,38 @@ const emitSeoFiles = (pages) => {
     addTo('Releases', RELEASES_BASE)
     for (const page of pages) addTo(page.categories?.[0] ?? 'General', page.url)
 
+    const esc = (text) =>
+        String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    // Release films, so the sitemap says which page each video belongs to.
+    const films = new Map(
+        pages
+            .filter((page) => page.kind === 'release' && page.release?.video)
+            .map((page) => [page.url, page])
+    )
+    const videoXml = (page) =>
+        [
+            `        <video:video>`,
+            `            <video:thumbnail_loc>${esc(siteUrl + page.release.poster)}</video:thumbnail_loc>`,
+            `            <video:title>${esc(page.title + ' release film')}</video:title>`,
+            `            <video:description>${esc(page.release.summary || page.description)}</video:description>`,
+            `            <video:content_loc>${esc(page.release.video)}</video:content_loc>`,
+            ...(page.release.videoSeconds
+                ? [`            <video:duration>${page.release.videoSeconds}</video:duration>`]
+                : []),
+            `            <video:publication_date>${esc(page.release.date)}</video:publication_date>`,
+            `        </video:video>`,
+        ].join('\n')
+
     const xmlFor = (urls) =>
         [
             `<?xml version="1.0" encoding="UTF-8"?>`,
-            `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
+            `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">`,
             ...urls.map((url) => {
-                const escaped = `${siteUrl}${url === '/' ? '' : encodeURI(url)}`
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                return `    <url><loc>${escaped || siteUrl}</loc></url>`
+                const escaped = esc(`${siteUrl}${url === '/' ? '' : encodeURI(url)}`)
+                const film = films.get(url)
+                return film
+                    ? `    <url>\n        <loc>${escaped}</loc>\n${videoXml(film)}\n    </url>`
+                    : `    <url><loc>${escaped || siteUrl}</loc></url>`
             }),
             `</urlset>`,
             '',

@@ -1185,8 +1185,8 @@ body {
 
 .video-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+    gap: 24px;
     margin: 16px 0;
 }
 
@@ -1198,25 +1198,37 @@ body {
 }
 
 .video-card {
-    display: block;
+    display: flex;
+    flex-direction: column;
     border: 1px solid var(--hub-border);
     border-radius: var(--radius-lg);
     overflow: hidden;
     text-decoration: none;
     background: var(--hub-card-background);
-    transition:
-        transform var(--dur-med) var(--ease),
-        box-shadow var(--dur-med) var(--ease);
-
-    &:hover {
-        transform: translateY(-4px);
-        box-shadow: var(--hub-shadow-2);
-    }
 }
 
 .video-thumbnail-wrap {
     position: relative;
     display: block;
+}
+
+.video-frame-wrap {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+}
+
+.video-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.video-card-meta a {
+    color: inherit;
+    text-decoration: underline;
 }
 
 .video-thumbnail {
@@ -1246,6 +1258,20 @@ body {
 .video-card-title {
     margin: 0 0 6px;
     font-size: var(--text-base);
+    color: var(--hub-text);
+}
+
+.video-card-speaker {
+    margin: 0 0 8px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--hub-text-muted);
+}
+
+.video-card-description {
+    margin: 0 0 10px;
+    font-size: var(--text-sm);
+    line-height: 1.5;
     color: var(--hub-text);
 }
 
