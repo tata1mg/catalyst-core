@@ -6,6 +6,7 @@ import expressStaticGzip from 'express-static-gzip'
 import { legacyRedirect } from './legacyRedirects.js'
 import { registerArchivedRedirects } from './archivedPages.js'
 import { createSitemapHandlers } from './sitemaps.js'
+import { htmlCacheControl } from './htmlCacheControl.js'
 import { loadErrorsCatalog } from '../src/js/data/errorsCatalog'
 import { contentSecurityPolicy } from './contentSecurityPolicy.js'
 import { BOOTSTRAP_SNIPPET } from '../src/js/components/DocumentBootstrap.js'
@@ -61,6 +62,7 @@ const BOOTSTRAP_HASH = `'sha256-${crypto
 export function addMiddlewares(app) {
     app.disable('x-powered-by')
     app.use(securityHeaders)
+    app.use(htmlCacheControl)
 
     // The Docusaurus site this replaced was mounted under /public_docs (and a
     // private twin under /private_docs), and every indexed URL carries that
