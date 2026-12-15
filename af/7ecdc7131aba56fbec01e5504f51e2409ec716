@@ -1,0 +1,19 @@
+"docs/content/09-Core Concepts/07-Rendering-Modes.md"
+  s_456a42b8285c88::t_2e0774f11bb6ea 105-106,161
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "af7ecdc7131aba56fbec01e5504f51e2409ec716",
+  "prompts": {},
+  "sessions": {
+    "s_456a42b8285c88": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3544fe82-dd04-47a0-8787-397a1f9e30c2",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
