@@ -1,7 +1,7 @@
 # Catalyst Core — Claude Context Reference
 
 > Machine-first. Dense. No prose filler. Read this when MCP is unavailable.
-> Source: https://github.com/tata1mg/catalyst-core | Version: 1.3.3
+> Source: https://github.com/tata1mg/catalyst-core | Version: 1.4.0
 
 ---
 
@@ -12,7 +12,8 @@ React SSR framework + universal native app builder (Android/iOS via WebView).
 
 Key exports from `catalyst-core` package:
 
-- `catalyst-core` — SSR engine. Exports exactly eight names: `RouterDataProvider`, `useCurrentRouteData`, `useRouterData`, `MetaTag`, `split`, `hydrationReady`, `Head`, `Body`. No default export.
+- `catalyst-core` — SSR engine. Exports `RouterDataProvider`, `useCurrentRouteData`, `useRouterData`, `useRouterState` (1.0.2+), `MetaTag`, `split`, `hydrationReady`, `Head`, `Body`, and from 1.4.0 the PPR names `PPRHydrationBoundary`, `PPRDynamic`, `usePPRRouteData`, `clearPPRCache`, `usePPRPhase`, `useIsPPRShell`. No default export.
+- `react`, `react-dom` — peer dependencies from 1.4.0 (`^19.0.0`; exact `19.0.0` dependencies before). The app's own copy is the only one. PPR needs 19.2+
 - `react-router` — peer dependency (`^7.18.2`). `Outlet`, `Link`, `useNavigate`, `useParams` and all other router names are imported from here, not from `catalyst-core`. The one exception is `RouterProvider`, which `client/index.js` imports from `react-router/dom`, the DOM build that wires React DOM's `flushSync` into the router.
 - `catalyst-core/hooks` — native bridge hooks: `useCamera`, `useFilePicker`, `useHapticFeedback`, `useDeviceInfo`, `useIntent`
 - `catalyst-core/WebBridge` — low-level WebBridge (JS↔native), prefer hooks over this
@@ -77,6 +78,12 @@ Key exports from `catalyst-core` package:
     "SCRIPT_INTEGRITY_ENABLE": false,
     "OFFLINE_SNAPSHOTS_ENABLE": true,
 
+    "PPR_ENABLE": false,
+    "CLOUDFLARE_EARLY_HINTS_ENABLE": false,
+    "EARLY_HINTS_LINKS": [],
+    "PRELOAD_STATIC_IMPORTS_ENABLE": false,
+    "STABLE_CHUNK_NAMES_ENABLE": false,
+
     "WEBVIEW_CONFIG": {
         "appId": "com.yourcompany.myapp",
         "appName": "MyApp",
@@ -131,6 +138,11 @@ Key exports from `catalyst-core` package:
 - `location.enabled: true` (1.3.0+): adds the Android location permissions and the WebView geolocation prompt, and `NSLocationWhenInUseUsageDescription` on iOS (`location.usageDescription` sets the text). Off → `navigator.geolocation` requests in the app are denied
 - Camera and microphone (1.3.3+, no config): every app declares both; `getUserMedia` in the app prompts for the runtime permission on Android and shows the iOS prompt. Needs a secure page (HTTPS or localhost), so it fails in a debug build on a physical iPhone, which loads the dev server over http
 - `<input type="file">` (1.3.3+, no config): opens the system file picker on Android, filtered by MIME types in `accept` (any extension in `accept` → all files); `capture` is ignored on Android
+- `PPR_ENABLE: true` (1.4.0+): turns on partial prerendering for routes with `renderMode = "ppr"`. Needs React 19.2+ and `<PPRHydrationBoundary>` around the hydrated root; on an older React those routes stream as before and the server logs one error. Tuning: `PPR_SHELL_CACHE_MAX` (50), `PPR_SHELL_BUILDS_MAX` (8), `PPR_RESUME_TIMEOUT_MS` (15000), `PPR_LEARN_PRELOADS` (on)
+- Static page cache (1.4.0+, no flag; per route with `renderMode = "static"`): `STATIC_PAGE_CACHE_MAX` (50 pages), `STATIC_PAGE_CACHE_MAX_BYTES` (64 MiB), `STATIC_PAGE_CACHE_TTL_MS` (unset → until evicted or restart). In memory, per process
+- `CLOUDFLARE_EARLY_HINTS_ENABLE: true` (1.4.0+): every 2xx page response carries a `Link` header with the route's scripts, `EARLY_HINTS_LINKS` entries (`{ url, rel: "preconnect" | "preload", as?, type?, crossorigin?, fetchPriority? }`) and `getEarlyHintLinks` entries, for a CDN to replay as a `103`. Only the JSON boolean `true` turns it on; `"true"` leaves it off. Nothing in it may be per user. Budget: `EARLY_HINTS_MAX_LINK_BYTES` (4096), `EARLY_HINTS_MAX_DEFERRED_LINKS` (10)
+- `PRELOAD_STATIC_IMPORTS_ENABLE: true` (1.4.0+): renders `<link rel="modulepreload">` in the head for the route's static imports. Boolean only
+- `STABLE_CHUNK_NAMES_ENABLE: true` (1.4.0+): a change to one lazy page no longer renames shared chunks and their importers, so returning visitors keep them cached. Acts only on a shared chunk with 20+ static importers; smaller apps build as before. `STABLE_CHUNK_NAMES_STRICT: true` fails the build instead of warning. Rebuild after changing
 
 ---
 
@@ -189,6 +201,11 @@ export const onFetcherSuccess = ({ req, res, store }) => {} // route serverFetch
 export const onFetcherError = ({ req, res, store, error }) => {} // route data or page prep (metadata, assets) failed
 export const onRenderError = ({ req, res, store, error }) => {} // React server render failed
 export const onRequestError = ({ req, res, error }) => {} // anything else in the request threw
+// 1.4.0+, all optional:
+export const getEarlyHintLinks = ({ req, res, matches }) => [] // extra Link header entries; awaited on every page request, keep it synchronous
+export const getPPRShellKey = ({ req, res, store, matches }) => "" // what the PPR shell varies by (language, platform); null → streaming
+export const getPPRPreloadKey = ({ req, res, store }) => "" // what changes image URLs but not the shell
+export const beforePPRFlush = ({ req, res, store }) => {} // last point to set headers/cookies on a PPR response; not awaited
 ```
 
 - Request hooks are not awaited: keep them synchronous. Use `req.originalUrl` (`req.path` is `/` inside hooks). Sending a response ends the request
@@ -236,6 +253,21 @@ App.serverSideFunction = ({ store, req, res }) => new Promise((resolve) => resol
 
 export default App
 ```
+
+**Rendering mode per route (1.4.0+):**
+
+```js
+Home.renderMode = "ppr" // shell from cache, app streamed in; needs PPR_ENABLE + React 19.2
+Home.pprFallback = <HomeSkeleton /> // what the shell shows until the app arrives
+Pricing.renderMode = "static" // whole page rendered once, replayed to everyone
+```
+
+- Unset → streaming, as before 1.4.0. Response header `x-rendering-mode`: `ppr-hit` / `ppr-miss` / `static-cache-hit` / `static-cache-miss`, absent on streaming
+- `"static"` only for pages identical for every visitor: never for anything that depends on user, session, cookies, locale, device or an A/B bucket. `App.serverSideFunction` still runs per request
+- `"ppr"`: status and redirects decided in a `serverFetcher` are sent as `200` and replayed in the browser; decide real `301`/`404` in `onRouteMatch` or `App.serverSideFunction`, or keep the route on streaming. Only the title is in `<head>`; other `setMetaData` tags arrive in the body. Bots always get the streaming path
+- Per-request markup in a custom Document (CSRF input, per-user script) on a PPR route goes inside `<PPRDynamic>`
+- `Component.pprLearnPreloads = true`: preload the route's priority image from the shared head. Only when that image is the same for every visitor
+- On a `split()` route: `renderMode`, `pprFallback`, `pprLearnPreloads` go on the wrapper in the routes file; `serverFetcher` / `clientFetcher` go on the page component in its own file (on the wrapper they never run); `setMetaData` works on either
 
 **Navigation:**
 
@@ -354,13 +386,13 @@ const info = await getDeviceInfo()
 
 ### Tier 3 — Enhancements (feature-gated, only if feature is used)
 
-| ID                    | Task                               | Trigger                                     | Correct pattern |
-| --------------------- | ---------------------------------- | ------------------------------------------- | --------------- |
+| ID                    | Task                                 | Trigger                                     | Correct pattern |
+| --------------------- | ------------------------------------ | ------------------------------------------- | --------------- |
 | T17a_USE_FILEPICKER   | `<input type="file">` found (<1.3.3) | useFilePicker from catalyst-core/hooks      |
-| T17b_USE_CAMERA       | `<input capture>` found            | useCamera from catalyst-core/hooks          |
-| T18_USE_HAPTIC        | navigator.vibrate() found          | useHapticFeedback from catalyst-core/hooks  |
-| T19_USE_NOTIFICATIONS | push notification code found       | notifications.enabled=true + Firebase files |
-| T20_USE_DEVICE_INFO   | navigator.userAgent sniffing found | window.**PLATFORM**                         |
+| T17b_USE_CAMERA       | `<input capture>` found              | useCamera from catalyst-core/hooks          |
+| T18_USE_HAPTIC        | navigator.vibrate() found            | useHapticFeedback from catalyst-core/hooks  |
+| T19_USE_NOTIFICATIONS | push notification code found         | notifications.enabled=true + Firebase files |
+| T20_USE_DEVICE_INFO   | navigator.userAgent sniffing found   | window.**PLATFORM**                         |
 
 **depends_on graph:**
 
@@ -441,6 +473,12 @@ Older apps have `buildApp:android` / `buildApp:ios` scripts: same commands.
 ## 9. Known Errors & Debugging
 
 Use MCP `debug_issue` with symptom text. Matches via keyword scoring against known_errors table.
+
+### Build errors (1.4.0+):
+
+- BUNDLE-001: an import names something its module does not export. Fix the name at the file and line shown, or install a dependency version that exports it
+- BUNDLE-002: an import could not be resolved (wrong path, alias missing from `_moduleAliases`, package not installed)
+- BUNDLE-000: any other bundler error. Before 1.4.0 the two above were also BUNDLE-000
 
 ### Most common native build errors:
 

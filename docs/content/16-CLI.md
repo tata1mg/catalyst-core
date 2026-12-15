@@ -41,6 +41,18 @@ Through npm scripts, pass the option after `--`, for example `npm run build -- -
 
 `catalyst serve` is the exception to the formatted output. Once the production server is up, everything the app writes reaches stdout and stderr unchanged, so log shippers such as PM2, Docker or Datadog read the app's own lines.
 
+### Build errors
+
+A failed `catalyst build` prints the bundler's own message under an error code, with a link to that code's page:
+
+| Code | Meaning | What the output shows |
+|------|---------|-----------------------|
+| `BUNDLE-001` | An import names something its module does not export | The file, the line and a code frame pointing at the name |
+| `BUNDLE-002` | An import could not be resolved: a wrong path, a missing alias, or a package that is not installed | The file, the line and a code frame pointing at the import |
+| `BUNDLE-000` | Any other bundler error | The bundler's message as it is |
+
+`BUNDLE-001` and `BUNDLE-002` are new in `1.4.0`. Before it, both cases were reported as `BUNDLE-000`. Every code has a page under [`errors/`](https://github.com/tata1mg/catalyst-core/tree/main/errors) in the repository, and the [MCP](/content/mcp-integration) `debug_issue` tool looks codes up there.
+
 ## Typical npm Scripts
 
 Most apps wrap the CLI in package scripts:

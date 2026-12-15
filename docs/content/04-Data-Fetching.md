@@ -173,6 +173,17 @@ useEffect(() => {
 
 ---
 
+## Editing Fetchers In Development
+
+From `1.4.0`, the dev server applies an edit to the fetcher of a page loaded with `split()` without a restart:
+
+- An edit to a page's JSX hot-updates the component. The route data on screen stays, and no fetcher runs again.
+- An edit to a `clientFetcher` runs the new fetcher and shows its data, without reloading the page.
+- An edit to a `serverFetcher` reloads the page when its data is on screen, so the server runs the new one.
+- An edit to a fetcher of a page that is not on screen applies the next time the page is visited.
+
+This is a development feature. A production build is not affected.
+
 ## Server Fetcher Security
 
 `serverFetcher` runs on the server during SSR, but it is attached to the page component as a static property, so do not assume its body is stripped from the client bundle. Treat page files as public code:

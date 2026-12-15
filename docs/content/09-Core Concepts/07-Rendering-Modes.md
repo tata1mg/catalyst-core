@@ -117,6 +117,16 @@ Components can also read data with `usePPRRouteData(fetcher)` (React `use()`). I
 
 **Caveat:** the cache is keyed by URL, not per call site. If a route calls it more than once with different fetchers, the second call reuses the first call's result. Fetch everything the route needs in a single call.
 
+### Other PPR helpers
+
+| Export | Use |
+| --- | --- |
+| `usePPRPhase()` | `"prerender"` while the server builds the shared shell, `"resume"` while it renders a request on a PPR route, and `null` on the streaming path and in the browser |
+| `useIsPPRShell()` | `true` only while the server builds the shared shell. Use it to leave per-request markup out of the shell |
+| `clearPPRCache()` | Browser only. Drops the data `usePPRRouteData` has cached, for example after a mutation, so the next render fetches again |
+
+All three are imported from `catalyst-core`.
+
 ## Static (full-page cache)
 
 For content that's genuinely identical for every visitor — marketing pages, pricing, docs — opt a route into full-page caching by setting `renderMode` on its component:
