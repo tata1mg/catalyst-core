@@ -103,16 +103,16 @@ function runBuildStep(args, options, label = "Build step") {
     })
 }
 
-/** Routes flagged `offline: true`, read from the manifest the generator just wrote. */
+/**
+ * Routes flagged `offline: true`, read from the manifest the generator just
+ * wrote. An unreadable manifest fails the build: counting it as zero would
+ * leave the service worker out of the client bundle without a word.
+ */
 function countOfflineRoutes(buildOutputPath) {
-    try {
-        const manifest = JSON.parse(
-            readFileSync(path.join(buildOutputPath, "catalyst-offline-manifest.json"), "utf-8")
-        )
-        return manifest.routes.length
-    } catch {
-        return 0
-    }
+    const manifest = JSON.parse(
+        readFileSync(path.join(buildOutputPath, "catalyst-offline-manifest.json"), "utf-8")
+    )
+    return manifest.routes.length
 }
 
 /**

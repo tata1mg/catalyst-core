@@ -22,6 +22,8 @@ vi.mock("../../src/scripts/preflight.js", () => ({
 // `spawnError` makes the step fail to start at all; `run` stands in for what
 // the step writes to disk.
 type Step = { output: string; code: number; spawnError?: Error; run?: () => void }
+// Each spawned step in order, with the env it was given.
+let spawned: { name: string; env: Record<string, string> }[] = []
 const steps: Record<"server" | "client" | "manifest", Step> = {
     server: { output: "", code: 0 },
     client: { output: "", code: 0 },
@@ -30,7 +32,7 @@ const steps: Record<"server" | "client" | "manifest", Step> = {
 
 vi.mock("child_process", async (importOriginal) => {
     const actual = await importOriginal<typeof import("child_process")>()
-    const spawn = (_cmd: string, args: string[]) => {
+    const spawn = (_cmd: string, args: string[], options: { env: Record<string, string> }) => {
         const name = args.includes("--ssr")
             ? "server"
             : args.some((arg) => arg.includes("generateOfflineManifest"))
@@ -41,6 +43,7 @@ vi.mock("child_process", async (importOriginal) => {
             stderr: new PassThrough(),
         })
         const step = steps[name]
+        spawned.push({ name, env: options.env })
         setImmediate(() => {
             if (step.spawnError) return child.emit("error", step.spawnError)
             step.run?.()
@@ -101,7 +104,15 @@ beforeEach(() => {
     })
     vi.spyOn(console, "error").mockImplementation(() => {})
     for (const name of Object.keys(steps) as (keyof typeof steps)[]) steps[name] = { output: "", code: 0 }
+    steps.manifest.run = () => writeManifest([])
+    spawned = []
 })
+
+// What the real manifest step leaves for the build to read.
+function writeManifest(routes: object[]) {
+    mkdirSync(path.join(appDir, "build"), { recursive: true })
+    writeFileSync(path.join(appDir, "build", "catalyst-offline-manifest.json"), JSON.stringify({ routes }))
+}
 
 afterEach(() => {
     vi.restoreAllMocks()
@@ -343,6 +354,14 @@ describe("catalyst build success output", () => {
         expect(text).toMatch(/└ app\.js/)
         expect(text).toMatch(/2 files, 2 B/)
         expect(text).not.toMatch(/Cleaned previous output/)
+    })
+
+    it("gives the client bundle the offline route count from the manifest", async () => {
+        steps.manifest.run = () => writeManifest([{ pattern: "/", regex: "^/$" }])
+        await runSuccessfulBuild()
+        const names = spawned.map((step) => step.name)
+        expect(names.indexOf("manifest")).toBeLessThan(names.indexOf("client"))
+        expect(spawned.find((step) => step.name === "client")?.env.CATALYST_OFFLINE_ROUTE_COUNT).toBe("1")
     })
 
     it("prints no asset table when the build wrote nothing", async () => {

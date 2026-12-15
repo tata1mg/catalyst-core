@@ -11,7 +11,8 @@ const ROUTE_CACHE = `${CACHE_PREFIX}-routes-${buildId}`
 const ASSET_CACHE = `${CACHE_PREFIX}-assets-${buildId}`
 // Only the build's own assets are cached. Anything else (analytics tags,
 // third-party images) goes straight to the network.
-const ASSET_PREFIX = new URL(assetBase, self.location.origin).href
+// Ends in a slash, as Vite's `base` does, so "/assets" does not match "/assets2/".
+const ASSET_PREFIX = new URL(assetBase, self.location.origin).href.replace(/\/?$/, "/")
 
 const routeRegexes = routes.flatMap((route) => {
     try {
