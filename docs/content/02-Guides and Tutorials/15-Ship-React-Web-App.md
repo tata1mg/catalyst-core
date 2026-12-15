@@ -8,7 +8,7 @@ id: ship-react-web-app
 
 # Ship a React Web App to iOS and Android
 
-Catalyst builds an Android and iOS app around your existing Catalyst React SSR site from the terminal. Android builds do not require Android Studio, and on macOS iOS builds require Xcode 26 or newer to be installed without needing to open it.
+Catalyst builds an Android and iOS app around your existing Catalyst React SSR site from the terminal. Android builds do not require Android Studio, and iOS builds require Xcode on macOS. Once Apple signing is configured, the CLI can archive and export the iOS release without opening Xcode.
 
 ## Quick Verdict
 
@@ -28,16 +28,12 @@ If you are moving an existing React SPA onto Catalyst rather than starting fresh
 
 ### Build Requirements by Platform
 
-Android and iOS use separate CLI commands (`npm run android` and `npm run ios`):
-
-- **Android (macOS or Linux):** Android Studio is not required. Running `npm run android` checks for JDK 17 to 23, downloads the Android command-line tools (`platform-tools`, `platforms;android-36`, `build-tools;36.0.0`, and `emulator`) if missing, creates an API 36 emulator (`catalyst-api36`), and installs the debug build. Plan for about 10 GB of free disk space.
-- **iOS (macOS only):** A full **Xcode 26 or newer** must be installed (Command Line Tools alone are not enough), though you never need to open Xcode. Running `npm run ios` checks `xcode-select`, runs first-launch setup, downloads an iOS simulator runtime if none exists, creates a simulator if needed, and launches the app.
+- Android uses the command-line toolchain. See [Android Emulator Setup](/content/Guides%20and%20Tutorials/android-emulator-setup).
+- iOS builds run on macOS with Xcode installed. See [iOS Simulator Setup](/content/Guides%20and%20Tutorials/ios-emulator-setup).
 
 ## Walkthrough: From New App to Both Debug Builds
 
-Prerequisite: Node.js `22.12` or later on macOS or Linux (macOS is required for iOS builds).
-
-### 1. Create the app and start the web server
+### 1. Create the app and verify it in a browser
 
 ```bash
 npx create-catalyst-app@latest
@@ -45,44 +41,22 @@ cd my-app
 npm run start
 ```
 
-Open `http://localhost:3005` to verify the SSR web app. Every new app already includes `appId` and `appName` in `config/config.json`, a placeholder `public/icon.png`, and the `android`, `ios`, `android:release`, and `ios:release` scripts.
+Open the URL printed by the dev server to verify the SSR web app. Leave the server running and use a second terminal in the project directory for the native commands.
 
-### 2. Run the Android debug build
+### 2. Run the Android and iOS debug builds
 
-```bash
-npm run android
-```
+Run `npm run android` for Android and, on macOS, `npm run ios` for iOS. See [Running Universal Apps](/content/Guides%20and%20Tutorials/First%20Universal%20App/RunUniversalApp) for simulator and device options.
 
-Accept the prompts (or pass `-- --yes --accept-licenses` in CI). Catalyst installs any missing JDK, Android SDK, and emulator components, starts the dev server if nothing is listening on `NODE_SERVER_PORT`, and opens the app. Pass `-- --device` to target a USB phone instead. Each debug run writes an APK to `build-output/android/debug/`.
+### 3. Configure and build store releases
 
-### 3. Run the iOS debug build (macOS)
+1. Replace the placeholder app ID and icon in the generated project. See [Universal App Deployment](/content/Deployment/universal-app-deployment) for the release configuration and platform requirements.
+2. Deploy the SSR app over HTTPS and set `WEBVIEW_CONFIG.url` to its HTTPS origin.
+3. Enable `WEBVIEW_CONFIG.accessControl.enabled` and set `allowedUrls` to explicit HTTPS URL prefixes for the application and any API or asset hosts the WebView needs. Use entries such as `https://app.example.com/*`, with a slash after the host. The matcher treats bare text and patterns surrounded by asterisks as substring rules. See the [configuration reference](/content/API%20Reference/configuration-api).
+4. Configure release signing before building. For iOS, enroll in the Apple Developer Program and follow [Set up signing](/content/Deployment/ios-production-release#2-set-up-signing) to choose an App Store profile, an App Store Connect API key, a certificate and profile, or an Apple account signed in to Xcode.
 
-```bash
-npm run ios
-```
+Run `npm run android:release` and, on macOS, `npm run ios:release`. See [Universal App Deployment](/content/Deployment/universal-app-deployment) for artifacts, store upload, and CI flags.
 
-Catalyst finishes Xcode setup if needed, ensures a simulator runtime and iPhone simulator exist, builds the app, and opens it in the iOS Simulator (or on a connected iPhone with `-- --device`).
-
-### 4. Package store releases from the terminal
-
-Before shipping to stores:
-
-1. Replace the placeholder `com.example.` `appId` in `config/config.json` with your own bundle/application ID.
-2. Deploy your web app over HTTPS and set `WEBVIEW_CONFIG.url` to that `https://` origin.
-3. Replace `public/icon.png` with an opaque PNG of at least `1024x1024` pixels.
-4. For iPhone-only apps, set `WEBVIEW_CONFIG.ios.deviceFamily` to `"iphone"` before the first App Store release.
-
-Then build both store packages from the terminal:
-
-```bash
-npm run android:release
-npm run ios:release
-```
-
-- `npm run android:release` outputs `<App>.aab`, a matching signed `<App>.apk`, and `upload_certificate.pem` to `build-output/android/<version>-<build>/`.
-- `npm run ios:release` archives, signs, and exports `<App>.ipa` and zipped dSYMs to `build-output/ios/<version>-<build>/`.
-
-Uploading to Google Play Console and App Store Connect (via Apple's Transporter app) is manual. For CI pipelines, export signing bundles with `npx catalyst credentials:export android` and `npx catalyst credentials:export ios` and pass `-- --yes --accept-licenses`.
+If CI needs a signing bundle, run the applicable `npx catalyst credentials:export android` or `npx catalyst credentials:export ios` command locally after signing is configured. Its stdout contains the complete signing archive. Save it as the masked `CATALYST_ANDROID_CREDENTIALS` or `CATALYST_IOS_CREDENTIALS` CI secret and keep it out of commits and logs.
 
 ## Neutral Comparison: Catalyst vs Capacitor vs React Native
 
@@ -91,7 +65,7 @@ Uploading to Google Play Console and App Store Connect (via Apple's Transporter 
 | **UI reuse** | One React SSR codebase rendered in browser and mobile WebView shells. | Any web framework (React, Vue, Angular, vanilla) rendered in system WebViews (`WKWebView` / Android `WebView`). | React components compiled to native platform views (`UIView` / Android views); browser targets use separate renderers such as React Native for Web. |
 | **Native integration** | Built-in `WebBridge` and hooks for camera, files, haptics, notifications, and network status; native projects live inside `catalyst-core`. | Official and community plugins over an async JS-to-native bridge, with editable native Swift/Kotlin code in `ios/` and `android/`. | JSI, Turbo Modules, and Fabric ViewManagers exposing custom native platform APIs and views directly. |
 | **Hosting** | Loads your hosted HTTPS SSR server (`WEBVIEW_CONFIG.url`) in release builds, with `public/offline.html` and optional route HTML snapshots. | Typically bundles built web assets inside the native app and syncs with `npx cap sync`. | Ships JS bundle natively inside the app package; API data fetched over network or stored locally. |
-| **Build requirements** | Separate CLI scripts (`npm run android`, `npm run ios`). No Android Studio needed; macOS requires Xcode 26+ installed (never opened). | CLI plus the native IDEs (`npx cap open android` for Android Studio, `npx cap open ios` for Xcode). Check the Capacitor docs for the current iOS dependency setup. | Node, a JDK, Android Studio with the Android SDK, and Xcode on macOS for iOS. See the React Native setup guide for the current list. |
+| **Build requirements** | Separate CLI scripts (`npm run android`, `npm run ios`). No Android Studio needed; iOS requires Xcode on macOS. | CLI plus the native IDEs (`npx cap open android` for Android Studio, `npx cap open ios` for Xcode). Check the Capacitor docs for the current iOS dependency setup. | Node, a JDK, Android Studio with the Android SDK, and Xcode on macOS for iOS. See the React Native setup guide for the current list. |
 
 ## When Not to Use Catalyst
 
