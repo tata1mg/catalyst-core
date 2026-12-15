@@ -1,0 +1,36 @@
+packages/catalyst-core/mcp_v2/mcp.js
+  s_212616f9d48ba3::t_d1574d99ac0454 790
+packages/catalyst-core/mcp_v2/benchmark-protocol.json
+  s_212616f9d48ba3::t_d1574d99ac0454 97-102,137
+packages/catalyst-core/mcp_v2/tools/performance.js
+  s_212616f9d48ba3::t_4e861f6a3e3cbc 108-110,179-183,247,261-264,269-280,294
+  s_212616f9d48ba3::t_d1574d99ac0454 132
+packages/catalyst-core/mcp_v2/lib/browser-context.js
+  s_212616f9d48ba3::t_4e861f6a3e3cbc 321-322,326-327
+packages/catalyst-core/mcp_v2/lib/report-adapters/lighthouse.js
+  s_212616f9d48ba3::t_1fb66bb8ac2325 2,75,83-88,92-97,144
+packages/catalyst-core/mcp_v2/lib/report-adapters/party.js
+  s_212616f9d48ba3::t_38e76ef67b95b5 1-31
+packages/catalyst-core/mcp_v2/lib/report-adapters/wpt.js
+  s_212616f9d48ba3::t_39210b30fc4146 2,89-91,100
+packages/catalyst-core/mcp_v2/runtime-recipes.json
+  s_212616f9d48ba3::t_4a9448b78e2cd3 96-112
+packages/catalyst-core/mcp_v2/test/browser-performance.test.ts
+  s_212616f9d48ba3::t_4f510bd3129fc0 412-495
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "39abb278acab7f6eb86923f26172187eff98571c",
+  "prompts": {},
+  "sessions": {
+    "s_212616f9d48ba3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "032a63f7-2e04-4fcf-99fa-df66531cea9e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
