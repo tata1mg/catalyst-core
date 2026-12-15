@@ -171,6 +171,7 @@ const safeCallNamed = async (hookName, fn, ...args) => {
  * @docs server-hook:onAppServerSideError
  * @docs server-hook:onRenderError
  * @docs server-hook:onRequestError
+ * @docs server-hook:getEarlyHintLinks
  */
 const SERVER_HOOK_NAMES = [
     "preServerInit",
@@ -182,6 +183,7 @@ const SERVER_HOOK_NAMES = [
     "onAppServerSideError",
     "onRenderError",
     "onRequestError",
+    "getEarlyHintLinks",
 ]
 
 /**

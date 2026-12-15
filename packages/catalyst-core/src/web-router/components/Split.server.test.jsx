@@ -96,4 +96,14 @@ describe("split() route (server, first render)", () => {
         expect(html).not.toContain('<template id="B:')
         expect(html).toContain("<p>page content</p>")
     })
+
+    it("preserves setMetaData attached to the split() wrapper after load() when the module defines none", async () => {
+        const Page = () => <p>page content</p>
+        const Route = split(() => Promise.resolve({ default: Page }), { ssr: true })
+        const setMetaData = () => [<title key="title">From wrapper</title>]
+        Route.setMetaData = setMetaData
+
+        await Route.load()
+        expect(Route.setMetaData).toBe(setMetaData)
+    })
 })

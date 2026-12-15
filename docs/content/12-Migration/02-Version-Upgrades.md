@@ -1,7 +1,7 @@
 ---
 title: "Catalyst Version Upgrades Index"
 sidebar_label: "Version Upgrades"
-description: "Index of Catalyst 1.x version upgrade notes from 0.3.x through 1.3.4, covering release behavior changes, breaking checks, and 0.x archive links."
+description: "Index of Catalyst 1.x version upgrade notes from 0.3.x through 1.4.0, covering release behavior changes, breaking checks, and 0.x archive links."
 slug: version-upgrades
 id: version-upgrades
 ---
@@ -10,7 +10,31 @@ id: version-upgrades
 
 Follow the release notes below when upgrading across `1.x` versions. Legacy `0.0.1-beta.4` and webpack-era guides remain available in the [0.x docs archive](/v/0/).
 
-- **Latest release**: [Upgrading from 1.3.3 to 1.3.4](/content/12-Migration/04-1.3.3-to-1.3.4.md) (`split()` first-request SSR shell and `<head>` metadata fix).
+- **Latest release**: [Upgrading from 1.3.x to 1.4.0](/content/12-Migration/05-1.3.4-to-1.4.0.md) (`react` and `react-dom` become peer dependencies; partial prerendering, Early Hints and stable chunk names are opt-in). The previous release is covered in [Upgrading from 1.3.3 to 1.3.4](/content/12-Migration/04-1.3.3-to-1.3.4.md).
+
+## Upgrading From 1.3.x To 1.4.0
+
+`react` and `react-dom` are now peer dependencies of `catalyst-core` (`^19.0.0`), so the app's own React is the copy everything uses. Keep both in the app's `dependencies`. Apps that stay on React 19.0 or 19.1 need no other change.
+
+To use partial prerendering (`renderMode = "ppr"`), move to React 19.2, which has the APIs PPR resumes with:
+
+```bash
+npm install react@19.2.9 react-dom@19.2.9
+```
+
+Then wrap the hydrated root in `client/index.js` in `<PPRHydrationBoundary>`. It renders its children as they are on a non-PPR response:
+
+```jsx title="client/index.js"
+import { hydrationReady, PPRHydrationBoundary } from "catalyst-core"
+
+hydrateRoot(container, <PPRHydrationBoundary>{Application}</PPRHydrationBoundary>)
+```
+
+With `PPR_ENABLE` on and React older than 19.2, PPR routes render on the streaming path and the server logs one error that says so.
+
+Everything else in 1.4.0 is off until it is turned on in `config/config.json`: partial prerendering (`PPR_ENABLE`), the Early Hints header (`CLOUDFLARE_EARLY_HINTS_ENABLE`), preloads for static imports (`PRELOAD_STATIC_IMPORTS_ENABLE`) and stable chunk names (`STABLE_CHUNK_NAMES_ENABLE`). The static page cache applies only to a route that sets `renderMode = "static"`. See [Rendering Modes](/content/Core%20Concepts/rendering-modes) and [Deployment](/content/Deployment/catalyst-app-deployment).
+
+A failed build now reports a missing export as `BUNDLE-001` and an unresolved import as `BUNDLE-002`, where both were `BUNDLE-000` before. Update any script that matches on the code.
 
 ---
 

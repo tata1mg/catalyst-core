@@ -58,6 +58,18 @@ catalyst serve NODE_SERVER_HOSTNAME=0.0.0.0 NODE_SERVER_PORT=8080
 
 Values passed this way override entries in `config/config.json` that scripts read on `process.env` (such as `NODE_SERVER_PORT`, `NODE_SERVER_HOSTNAME`, or `CLIENT_ENV_VARIABLES` keys), and are checked by `catalyst serve` preflight against the built `.catalyst-build.json` fingerprint. Boolean CLI switches use `--flag` syntax (`--verbose`, `--debug`, `--release`, `--device`, `--yes`, `--accept-licenses`) rather than `KEY=value`. A `KEY=value` argument is split at its first `=` sign and any later `=` is cut off, and an argument with an empty value (`KEY=`) is ignored, so pass values that contain `=` through `config/config.json` instead. Any Node runtime arguments placed *before* the command name (for example `catalyst --max-old-space-size=4096 build`) are forwarded directly to the `node` binary.
 
+### Build errors
+
+A failed `catalyst build` prints the bundler's own message under an error code, with a link to that code's page:
+
+| Code | Meaning | What the output shows |
+|------|---------|-----------------------|
+| `BUNDLE-001` | An import names something its module does not export | The file, the line and a code frame pointing at the name |
+| `BUNDLE-002` | An import could not be resolved: a wrong path, a missing alias, or a package that is not installed | The file, the line and a code frame pointing at the import |
+| `BUNDLE-000` | Any other bundler error | The bundler's message as it is |
+
+`BUNDLE-001` and `BUNDLE-002` are new in `1.4.0`. Before it, both cases were reported as `BUNDLE-000`. Every code has a page under [`errors/`](https://github.com/tata1mg/catalyst-core/tree/main/errors) in the repository, and the [MCP](/content/mcp-integration) `debug_issue` tool looks codes up there.
+
 ## Typical npm Scripts
 
 Generated applications wrap web and native commands in `package.json`:

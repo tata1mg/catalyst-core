@@ -21,3 +21,15 @@ export { split, hydrationReady } from "./web-router/components/Split.jsx"
 export { Head } from "./server/renderer/document/Head.jsx"
 /** @docs export:catalyst-core:Body */
 export { Body } from "./server/renderer/document/Body.jsx"
+/**
+ * @docs export:catalyst-core:PPRDynamic
+ * @docs export:catalyst-core:PPRHydrationBoundary
+ * @docs export:catalyst-core:usePPRPhase
+ * @docs export:catalyst-core:useIsPPRShell
+ */
+export { PPRDynamic, PPRHydrationBoundary, usePPRPhase, useIsPPRShell } from "./web-router/components/PPR.jsx"
+/**
+ * @docs export:catalyst-core:usePPRRouteData
+ * @docs export:catalyst-core:clearPPRCache
+ */
+export { usePPRRouteData, clearPPRCache } from "./web-router/components/DataFetcher.jsx"

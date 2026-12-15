@@ -1399,6 +1399,62 @@
       "anchor": "server-hooks",
       "changeType": "patch",
       "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:PPRDynamic",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:PPRDynamic",
+      "page": "09-Core Concepts/07-Rendering-Modes.md",
+      "anchor": "partial-prerendering-ppr",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:PPRHydrationBoundary",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:PPRHydrationBoundary",
+      "page": "09-Core Concepts/07-Rendering-Modes.md",
+      "anchor": "partial-prerendering-ppr",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:usePPRRouteData",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:usePPRRouteData",
+      "page": "09-Core Concepts/07-Rendering-Modes.md",
+      "anchor": "usepprroutedata",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:usePPRPhase",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:usePPRPhase",
+      "page": "09-Core Concepts/07-Rendering-Modes.md",
+      "anchor": "other-ppr-helpers",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:useIsPPRShell",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:useIsPPRShell",
+      "page": "09-Core Concepts/07-Rendering-Modes.md",
+      "anchor": "other-ppr-helpers",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:clearPPRCache",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:clearPPRCache",
+      "page": "09-Core Concepts/07-Rendering-Modes.md",
+      "anchor": "other-ppr-helpers",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "server-hook:getEarlyHintLinks",
+      "source": "packages/catalyst-core/src/server/utils/validator.ts#getEarlyHintLinks",
+      "page": "11-API Reference/04-SSR-Lifecycle.md",
+      "anchor": "early-hints-links",
+      "changeType": "minor",
+      "verification": "reference check"
     }
   ],
   "ignored": [
