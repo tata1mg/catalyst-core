@@ -107,11 +107,13 @@ Catalyst MCP only reads your source. To debug the **running** app it works with 
 ```json
 {
   "mcpServers": {
-    "catalyst": { "command": "node", "args": ["node_modules/catalyst-core/mcp_v2/mcp.js"] },
+    "catalyst": { "command": "node", "args": ["/absolute/path/to/your-app/node_modules/catalyst-core/mcp_v2/mcp.js"] },
     "chrome-devtools": { "command": "npx", "args": ["-y", "chrome-devtools-mcp@latest"] }
   }
 }
 ```
+
+Use an absolute path for the Catalyst server: clients such as Claude Desktop start servers from their own working directory, so a relative `node_modules/...` path does not resolve.
 
 Without Chrome DevTools MCP the agent gives you the same directions to follow by hand in DevTools.
 
@@ -120,12 +122,12 @@ Without Chrome DevTools MCP the agent gives you the same directions to follow by
 - "The Top deals widget on the homepage is not populating"
 - "Some error is coming on http://localhost:3005/products?cat=shoes"
 
-**`performance_check`** — numbers and what to fix. Call it without a report to get a measuring plan; call it with `report` (what the agent measured) or `report_path` (a Lighthouse or PageSpeed Insights JSON) to get ranked, Catalyst-specific findings. Pass `compare_with` for a before/after comparison. Measure a production build (`npm run build && npm run serve`); dev numbers are flagged.
+**`performance_check`** — numbers and what to fix. Call it without a report to get a measuring plan; call it with `report` (what the agent measured) or `report_path` (a Lighthouse, PageSpeed Insights or WebPageTest JSON) to get ranked, Catalyst-specific findings. Pass `compare_with` for a before/after comparison. Measure a production build (`npm run build && npm run serve`); dev numbers are flagged.
 
 - "Performance report for the homepage and /products, mobile and desktop"
 - "Here's our Lighthouse report ./reports/home-lh.json, why is LCP poor?"
 
-WebPageTest reports are not supported yet.
+`report_path` must point to a `.json` file inside your project (under 20 MB); files elsewhere on disk are refused. WebPageTest support covers the current export (`data.medians` + `data.runs`); the older `jsonResult.php` shape is refused with a message.
 
 **`get_runtime_snapshot` (WebMCP, dev builds only)** — when your app mounts `WebMcpProvider`, dev builds register this tool. It returns the page's route-data keys, whether each fetch failed, the shape of the data (never values) and Web Vitals in one call, so the agent doesn't have to dig through `window.__ROUTER_INITIAL_DATA__`. Chrome DevTools MCP's WebMCP support is experimental and behind a flag; everything works without it.
 

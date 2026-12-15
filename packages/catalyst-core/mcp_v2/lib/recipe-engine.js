@@ -6,7 +6,7 @@
  *   normalized report + facts ─▶ match runtime-recipes.json ─▶ rank ─▶ findings
  *
  * Conditions are plain data (no scripts):
- *   { all: [...] } | { any: [...] }
+ *   { all: [...] } | { any: [...] } | { not: cond }
  *   { metric: "lcp" | "lcp_phases.load_delay", gt | gte | lt | lte: n }
  *   { build: "dev" } | { not_build: "dev" } | { kind: "field" }
  *   { fact: "route_uses_split", eq | ne: value }
@@ -25,6 +25,7 @@ function evalCondition(cond, report, facts) {
     if (!cond || typeof cond !== "object") return false
     if (Array.isArray(cond.all)) return cond.all.every((c) => evalCondition(c, report, facts))
     if (Array.isArray(cond.any)) return cond.any.some((c) => evalCondition(c, report, facts))
+    if (cond.not) return !evalCondition(cond.not, report, facts)
     if (cond.metric) {
         const v = getPath(report.metrics || {}, cond.metric)
         if (typeof v !== "number") return false

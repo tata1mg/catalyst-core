@@ -81,11 +81,10 @@ function buildProjectContext(root, projectInfo) {
  */
 function parseRoutes(text, aliases, helpers) {
     if (!text) return []
+    const unresolvedSpreads = []
     const imports = {}
-    for (const m of text.matchAll(/import\s+(\w+)\s+from\s+["']([^"']+)["']/g)) imports[m[1]] = m[2]
-    for (const m of text.matchAll(/const\s+(\w+)\s*=\s*\w+\(\s*\(\)\s*=>\s*import\(\s*["']([^"']+)["']\s*\)/g)) {
-        imports[m[1]] = m[2]
-    }
+    collectImports(text, imports, "src/js/routes")
+    text = inlineSpreads(text, "src/js/routes", aliases, helpers, imports, unresolvedSpreads, 0)
 
     const routes = []
     // Nested routes: a relative child path ("deals") is joined to the most recent route
@@ -99,12 +98,19 @@ function parseRoutes(text, aliases, helpers) {
         const componentName = comp ? comp[1] : null
         const spec = componentName ? imports[componentName] : null
         const raw = m[1]
+        // `{ index: true, component: X }` child: the page rendered at the parent's own path.
+        const indexChild = body.match(/\{[^{}]*\bindex:\s*true\b[^{}]*\}/)
+        const indexComp = indexChild ? indexChild[0].match(/component:\s*(\w+)/) : null
+        const indexName = indexComp ? indexComp[1] : null
+        const indexSpec = indexName ? imports[indexName] : null
         const isRelative = !raw.startsWith("/")
         const fullPath = isRelative && parent ? `${parent.path.replace(/\/$/, "")}/${raw}` : raw
         const route = {
             path: fullPath,
             componentName,
             componentFile: spec ? resolveModuleFile(spec, aliases, helpers) : null,
+            indexComponentName: indexName,
+            indexComponentFile: indexSpec ? resolveModuleFile(indexSpec, aliases, helpers) : null,
             hasChildren: /children\s*:/.test(body),
             parentPath: isRelative && parent ? parent.path : null,
         }
@@ -112,7 +118,55 @@ function parseRoutes(text, aliases, helpers) {
         if (route.hasChildren) parent = route
         else if (!isRelative) parent = null
     }
+    routes.unresolvedSpreads = unresolvedSpreads
     return routes
+}
+
+/** record `import X from "spec"` and `const X = split(() => import("spec"))`; relative specs become project-relative. */
+function collectImports(text, imports, baseDir) {
+    const rel = (spec) => (spec.startsWith(".") ? "./" + path.posix.join(baseDir, spec) : spec)
+    for (const m of text.matchAll(/import\s+(\w+)\s+from\s+["']([^"']+)["']/g)) imports[m[1]] = rel(m[2])
+    for (const m of text.matchAll(/const\s+(\w+)\s*=\s*\w+\(\s*\(\)\s*=>\s*import\(\s*["']([^"']+)["']\s*\)/g)) {
+        imports[m[1]] = rel(m[2])
+    }
+}
+
+/** the text between the first `[` after `export default` / `const name =` and its matching `]`. */
+function arrayLiteral(text, name) {
+    const start = new RegExp(`(?:export\\s+default|(?:const|let|var)\\s+${name}\\s*=)\\s*\\[`).exec(text)
+    let from = start ? start.index + start[0].length - 1 : text.indexOf("[")
+    if (from < 0) return null
+    let depth = 0
+    for (let i = from; i < text.length; i++) {
+        if (text[i] === "[") depth++
+        else if (text[i] === "]" && --depth === 0) return text.slice(from + 1, i)
+    }
+    return null
+}
+
+/**
+ * Replace `...name` (an imported route array) with that file's array contents so the
+ * regex parser sees one flat table. Follows spreads up to 3 files deep. Names whose
+ * file can't be read (a generated file that doesn't exist yet) are listed in `unresolved`.
+ */
+function inlineSpreads(text, baseDir, aliases, helpers, imports, unresolved, depth) {
+    return text.replace(/\.\.\.\s*(\w+)\s*(?=[,\]\n])/g, (all, name) => {
+        const spec = imports[name]
+        if (!spec || depth >= 3) {
+            if (spec == null) return all
+            unresolved.push(name)
+            return ""
+        }
+        const file = resolveModuleFile(spec, aliases, helpers)
+        const body = file ? helpers.readText(file) : null
+        const inner = body ? arrayLiteral(body, name) : null
+        if (inner == null) {
+            unresolved.push(name)
+            return ""
+        }
+        collectImports(body, imports, path.posix.dirname(file))
+        return inlineSpreads(inner, path.posix.dirname(file), aliases, helpers, imports, unresolved, depth + 1)
+    })
 }
 
 /** resolve an import specifier through `_moduleAliases` to a file. */
@@ -124,7 +178,9 @@ function resolveModuleFile(spec, aliases, helpers) {
             break
         }
     }
-    if (!rel && spec.startsWith(".")) rel = path.posix.join("src/js/routes", spec)
+    // "./src/js/…" = already project-relative (collectImports); "./x" is relative to the routes dir.
+    if (!rel && spec.startsWith("./src/")) rel = spec.slice(2)
+    else if (!rel && spec.startsWith(".")) rel = path.posix.join("src/js/routes", spec)
     if (!rel) return null
     for (const ext of SOURCE_EXTENSIONS) {
         if (helpers.fileExists(rel + ext)) return rel + ext
@@ -186,7 +242,8 @@ function resolveTarget({ url, route } = {}, ctx) {
         }
     } else if (route) {
         const r = String(route).trim()
-        pathname = ROUTE_ALIASES[r.toLowerCase()] || (r.startsWith("/") ? r : `/${r}`)
+        const alias = Object.prototype.hasOwnProperty.call(ROUTE_ALIASES, r.toLowerCase()) ? ROUTE_ALIASES[r.toLowerCase()] : null
+        pathname = alias || (r.startsWith("/") ? r : `/${r}`)
         fullUrl = ctx.baseUrl + pathname
     } else {
         pathname = "/"
@@ -195,13 +252,17 @@ function resolveTarget({ url, route } = {}, ctx) {
     }
 
     const match = matchRoute(pathname, ctx.routes)
+    // At a layout route's own path the page is its `index: true` child, not the layout.
+    const route0 = match ? match.route : null
+    const useIndex = Boolean(route0 && route0.indexComponentFile && route0.path === pathname)
     const result = {
         url: fullUrl,
         pathname,
         search,
         route: match ? match.route.path : null,
         route_match: match ? match.how : "none",
-        component_file: match ? match.route.componentFile : null,
+        component_file: match ? (useIndex ? route0.indexComponentFile : route0.componentFile) : null,
+        layout_file: useIndex ? route0.componentFile : null,
         // generateRouteKey runs pathname and query through sanitize-html, so `&` is `&amp;` in keys.
         route_key_hint: `${match && match.route.hasChildren ? "index" : ""}${escapeKey(pathname)}${escapeKey(search)}`,
         read_only: readOnly,
@@ -215,6 +276,12 @@ function resolveTarget({ url, route } = {}, ctx) {
     }
     if (!match) {
         notes.push("Path not found in src/js/routes/index.js.")
+        const spreads = (ctx.routes && ctx.routes.unresolvedSpreads) || []
+        if (spreads.length) {
+            notes.push(
+                `The route table spreads ${spreads.join(", ")} from files that could not be read (generated files may need a build first), so the path may live there.`
+            )
+        }
         result.route_candidates = ctx.routes.map((r) => r.path).slice(0, 20)
     }
     return result
@@ -237,7 +304,8 @@ function staticFindings(ctx, target, elementHint) {
         for (const m of text.matchAll(/const\s*\{([^}]*)\}\s*=\s*useCurrentRouteData\(\)/g)) {
             for (const raw of m[1].split(",")) {
                 const key = raw.split(":")[0].split("=")[0].trim()
-                if (key && !ROUTE_DATA_FIELDS.has(key)) wrong.push(key)
+                // `...rest` collects the remaining fields; it is valid, not a key.
+                if (key && !key.startsWith("...") && !ROUTE_DATA_FIELDS.has(key)) wrong.push(key)
             }
         }
         findings.route_data_usage = {

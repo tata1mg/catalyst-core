@@ -55,12 +55,20 @@ function choosePlaybook({ playbook, error_text, query }, data) {
         }
     }
 
-    const text = `${query || ""} ${error_text || ""}`.toLowerCase()
+    // URLs and route paths name a page, not a symptom ("/errors" is not an error), so drop them.
+    const text = `${query || ""} ${error_text || ""}`
+        .replace(/https?:\/\/\S+/gi, " ")
+        .replace(/(^|\s)\/[^\s,;)]*/g, " ")
+        .toLowerCase()
     let best = null
     let bestScore = 0
     for (const p of data.playbooks) {
         if (p.id === "TRIAGE") continue
-        const score = (p.match || []).filter((k) => text.includes(k.toLowerCase())).length
+        // Specific symptom phrases (`match_strong`) count 3; generic words count 1.
+        const strong = new Set((p.match_strong || []).map((k) => k.toLowerCase()))
+        const score = (p.match || [])
+            .filter((k) => text.includes(k.toLowerCase()))
+            .reduce((s, k) => s + (strong.has(k.toLowerCase()) ? 3 : 1), 0)
         if (score > bestScore) {
             best = p
             bestScore = score
@@ -150,4 +158,4 @@ async function handle_plan_browser_debug(args = {}) {
     }
 }
 
-module.exports = { init, handle_plan_browser_debug }
+module.exports = { init, handle_plan_browser_debug, choosePlaybook }

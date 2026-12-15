@@ -18,7 +18,7 @@ function detectFormat(json) {
     if (!json || typeof json !== "object") return "unknown"
     if (json.lighthouseVersion && json.audits) return "lighthouse"
     if (json.lighthouseResult || json.loadingExperience) return "psi"
-    if (json.data && (json.data.median || json.data.runs)) return "wpt"
+    if (json.data && (json.data.medians || json.data.median || json.data.runs)) return "wpt"
     if (json.metrics && typeof json.metrics === "object") return "normalized"
     return "unknown"
 }
@@ -49,23 +49,44 @@ function toNormalized(json, opts = {}) {
     }
 }
 
+/** is `child` the same path as `parent` or inside it? */
+function isInside(parent, child) {
+    const rel = path.relative(parent, child)
+    return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel))
+}
+
 /**
  * read a report file. Relative paths resolve against the project
- * root. Read-only; rejects non-.json files and files over 20 MB.
+ * root. Read-only; rejects non-.json files, files over 20 MB, and any file outside
+ * the project root (the caller is an LLM agent, so a prompt-injected path such as
+ * ../../.aws/credentials.json must not be readable). Symlinks are resolved first.
  */
 function readReportFile(reportPath, root, opts = {}) {
-    const abs = path.isAbsolute(reportPath) ? reportPath : path.resolve(root || process.cwd(), reportPath)
+    const base = root || process.cwd()
+    const abs = path.isAbsolute(reportPath) ? reportPath : path.resolve(base, reportPath)
     if (path.extname(abs).toLowerCase() !== ".json") return { error: `Only .json report files are supported: ${reportPath}` }
-    let stat
+    let real
+    let realBase
     try {
-        stat = fs.statSync(abs)
+        real = fs.realpathSync(abs)
+        realBase = fs.realpathSync(base)
     } catch {
         return { error: `Report file not found: ${reportPath}` }
     }
+    if (!isInside(realBase, real)) {
+        return { error: `Report file must be inside the project root. Copy it into the project and pass that path: ${reportPath}` }
+    }
+    let stat
+    try {
+        stat = fs.statSync(real)
+    } catch {
+        return { error: `Report file not found: ${reportPath}` }
+    }
+    if (!stat.isFile()) return { error: `Not a file: ${reportPath}` }
     if (stat.size > MAX_REPORT_BYTES) return { error: `Report file is larger than 20 MB: ${reportPath}` }
     let json
     try {
-        json = JSON.parse(fs.readFileSync(abs, "utf8"))
+        json = JSON.parse(fs.readFileSync(real, "utf8"))
     } catch (e) {
         return { error: `Report file is not valid JSON: ${e.message}` }
     }

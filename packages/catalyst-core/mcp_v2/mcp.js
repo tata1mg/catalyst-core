@@ -186,6 +186,11 @@ const RUNTIME_SCOPE_SIGNALS =
 // The model already chose these tools, so the out-of-scope gate never rejects them.
 const GATE_EXEMPT_TOOLS = new Set(["plan_browser_debug", "performance_check"])
 
+// "What is LCP?" asks for an explanation; it must not get a measuring plan. A question
+// stays with guidance unless it also points at something to measure or analyse.
+const EXPLAIN_QUESTION = /^\s*(what\s+(is|are|does)|explain|how\s+does)\b/i
+const MEASURE_SIGNALS = /\b(report|results?|benchmark\w*|measure|compare|analy[sz]e|audit|score|my|our|this|attached|slow)\b|\.json\b|https?:\/\//i
+
 function classifyIntent(query) {
     const intents = []
     for (const [intent, pattern] of Object.entries(INTENT_PATTERNS)) {
@@ -195,6 +200,15 @@ function classifyIntent(query) {
     if (intents[0] === "guidance" && intents.includes("browser") && !CONCEPTUAL_QUERY.test(query)) {
         intents.splice(intents.indexOf("browser"), 1)
         intents.unshift("browser")
+    }
+    if (
+        intents[0] === "performance" &&
+        intents.includes("guidance") &&
+        EXPLAIN_QUESTION.test(query) &&
+        !MEASURE_SIGNALS.test(query)
+    ) {
+        intents.splice(intents.indexOf("guidance"), 1)
+        intents.unshift("guidance")
     }
     const primary = intents[0] || "unknown"
     return {

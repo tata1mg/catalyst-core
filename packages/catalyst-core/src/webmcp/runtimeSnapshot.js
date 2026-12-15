@@ -44,7 +44,8 @@ export function describeShape(value, depth = 0) {
         const inner = describeShape(value[0], depth + 1)
         return `array(${value.length})<${typeof inner === "string" ? inner : inline(inner)}>`
     }
-    const out = {}
+    // no prototype: a `__proto__` key in the data must stay an ordinary key.
+    const out = Object.create(null)
     const keys = Object.keys(value)
     for (const k of keys.slice(0, MAX_KEYS)) out[k] = describeShape(value[k], depth + 1)
     if (keys.length > MAX_KEYS) out["…"] = `${keys.length - MAX_KEYS} more keys`
@@ -61,7 +62,9 @@ function inline(shape) {
 
 /**
  * Start Web Vitals observers (buffered: true, so entries from before the provider
- * mounted are kept). Returns a getter. Missing entry types (older browsers) give null.
+ * mounted are kept). Returns a getter with a `stop()` that disconnects every observer
+ * (call it on unmount, or remounting leaves old observers running). Missing entry
+ * types (older browsers) give null.
  *   ttfb  navigation entry responseStart
  *   fcp   paint entry 'first-contentful-paint'
  *   lcp   last 'largest-contentful-paint' entry
@@ -70,7 +73,20 @@ function inline(shape) {
  */
 export function startVitals() {
     const v = { ttfb: null, fcp: null, lcp: null, cls: null, inp: null }
-    if (typeof window === "undefined" || typeof PerformanceObserver === "undefined") return () => ({ ...v })
+    // CLS is summed unrounded and rounded only when read, so many tiny shifts still add up.
+    let clsSum = null
+    const observers = []
+    const read = () => ({ ...v, cls: clsSum == null ? null : Math.round(clsSum * 1000) / 1000 })
+    read.stop = () => {
+        for (const po of observers.splice(0)) {
+            try {
+                po.disconnect()
+            } catch {
+                /* already disconnected */
+            }
+        }
+    }
+    if (typeof window === "undefined" || typeof PerformanceObserver === "undefined") return read
 
     try {
         const nav = performance.getEntriesByType("navigation")[0]
@@ -83,6 +99,7 @@ export function startVitals() {
         try {
             const po = new PerformanceObserver((list) => onEntries(list.getEntries()))
             po.observe({ type, buffered: true, ...extra })
+            observers.push(po)
         } catch {
             /* entry type not supported in this browser */
         }
@@ -96,7 +113,7 @@ export function startVitals() {
         if (last) v.lcp = Math.round(last.startTime)
     })
     observe("layout-shift", (entries) => {
-        for (const e of entries) if (!e.hadRecentInput) v.cls = Math.round(((v.cls || 0) + e.value) * 1000) / 1000
+        for (const e of entries) if (!e.hadRecentInput) clsSum = (clsSum || 0) + e.value
     })
     observe(
         "event",
@@ -106,7 +123,7 @@ export function startVitals() {
         { durationThreshold: 40 }
     )
 
-    return () => ({ ...v })
+    return read
 }
 
 /**

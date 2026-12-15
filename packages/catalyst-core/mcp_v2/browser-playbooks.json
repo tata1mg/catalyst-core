@@ -29,7 +29,7 @@
             {
                 "symptom": "get_runtime_snapshot is not in the browser tools list.",
                 "cause": "Chrome DevTools MCP's WebMCP support is experimental: it needs Chrome 150+ started with --enable-features=WebMCP and the server started with --categoryExperimentalWebmcp. It is also only registered in dev builds.",
-                "fix": "Call it from a read-only page script instead: document.modelContext.executeTool('get_runtime_snapshot', {}). If that is missing too, the page is a production build or doesn't use WebMcpProvider; follow the normal directions."
+                "fix": "Call it from a read-only page script instead: const tool = (await document.modelContext.getTools()).find((t) => t.name === 'get_runtime_snapshot'); then document.modelContext.executeTool(tool, {}). Current WebMCP takes the tool object from getTools(); the catalyst-core shim also accepts the name string. If that is missing too, the page is a production build or doesn't use WebMcpProvider; follow the normal directions."
             }
         ]
     },
@@ -160,7 +160,8 @@
             "id": "DATA_NOT_LOADING",
             "title": "The page has no data",
             "use_when": "The whole page has no data; API failing; CORS error; spinner forever.",
-            "match": ["no data", "api", "cors", "spinner", "loading forever", "stuck on loading", "stuck loading", "keeps loading", "never loads","500", "failed to fetch", "network"],
+            "match": ["no data", "api", "cors", "spinner", "loading forever", "stuck on loading", "stuck loading", "keeps loading", "never loads","500", "failed to fetch", "network", "not loading", "data not loading", "serverfetcher", "clientfetcher"],
+            "match_strong": ["not loading", "data not loading", "serverfetcher", "clientfetcher", "loading forever", "stuck on loading", "stuck loading", "keeps loading", "never loads", "failed to fetch"],
             "goal": "Find whether the server fetch, the client fetch or the API itself fails.",
             "directions": [
                 {

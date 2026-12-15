@@ -1820,7 +1820,7 @@
     {
         "section": "observability",
         "title": "Analysing Lighthouse / PageSpeed Insights / WebPageTest reports",
-        "content": "performance_check analyses existing reports: pass report_path (a Lighthouse JSON or PageSpeed Insights API JSON) and it returns ranked Catalyst-specific findings (likely cause, fix for this Catalyst generation, files), next evidence and a re-measure step. PSI responses give both lab and field (real users, p75) data. WebPageTest support needs a real exported sample first. Pass compare_with (a path or an earlier report) for a before/after delta.",
+        "content": "performance_check analyses existing reports: pass report_path (a Lighthouse JSON, PageSpeed Insights API JSON or WebPageTest export, as a .json file inside the project) and it returns ranked Catalyst-specific findings (likely cause, fix for this Catalyst generation, files), next evidence and a re-measure step. PSI responses give both lab and field (real users, p75) data. WebPageTest: the export with data.medians and data.runs is supported; the older jsonResult.php shape is not. Pass compare_with (a path or an earlier report) for a before/after delta.",
         "layer": "Observability",
         "source": "static",
         "tags": [

@@ -1,0 +1,349 @@
+// Tier 1 tests for plan_browser_debug and performance_check (PR #687): report
+// sandboxing, adapters, compare_with, recipes, route parsing, playbook choice, intent.
+const fs = require("fs")
+const os = require("os")
+const path = require("path")
+
+const { readReportFile, detectFormat, toNormalized } = require("../lib/report-adapters/detect.js")
+const { fromLighthouse } = require("../lib/report-adapters/lighthouse.js")
+const { fromPsi } = require("../lib/report-adapters/psi.js")
+const { fromWpt } = require("../lib/report-adapters/wpt.js")
+const { evalCondition } = require("../lib/recipe-engine.js")
+const perf = require("../tools/performance.js")
+const { choosePlaybook } = require("../tools/browser.js")
+const { parseRoutes, resolveTarget, staticFindings, buildProjectContext } = require("../lib/browser-context.js")
+const { makeProjectHelpers } = require("../lib/helpers.js")
+
+function tmpProject(files: Record<string, string>) {
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "mcp687-")))
+    for (const [rel, text] of Object.entries(files)) {
+        fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true })
+        fs.writeFileSync(path.join(root, rel), text)
+    }
+    return root
+}
+
+// ── report_path sandbox ──────────────────────────────────────────────────────
+
+describe("readReportFile", () => {
+    const report = JSON.stringify({ metrics: { lcp: 1000 } })
+
+    it("reads a .json report inside the project root", () => {
+        const root = tmpProject({ "reports/a.json": report })
+        expect(readReportFile("reports/a.json", root).reports[0].metrics.lcp).toBe(1000)
+    })
+
+    it("rejects ../ escapes and absolute paths outside the root", () => {
+        const root = tmpProject({ "a.json": report })
+        const outside = tmpProject({ "secret.json": report })
+        expect(readReportFile(path.relative(root, path.join(outside, "secret.json")), root).error).toMatch(/inside the project root/)
+        expect(readReportFile(path.join(outside, "secret.json"), root).error).toMatch(/inside the project root/)
+    })
+
+    it("rejects a symlink that points outside the root", () => {
+        const root = tmpProject({})
+        const outside = tmpProject({ "secret.json": report })
+        fs.symlinkSync(path.join(outside, "secret.json"), path.join(root, "link.json"))
+        expect(readReportFile("link.json", root).error).toMatch(/inside the project root/)
+    })
+
+    it("rejects non-json files and missing files", () => {
+        const root = tmpProject({ "a.txt": "x" })
+        expect(readReportFile("a.txt", root).error).toMatch(/\.json/)
+        expect(readReportFile("nope.json", root).error).toMatch(/not found/)
+    })
+})
+
+// ── Lighthouse TTFB ──────────────────────────────────────────────────────────
+
+describe("fromLighthouse ttfb", () => {
+    const lhr = (extra = {}) => ({
+        lighthouseVersion: "13.0.0",
+        finalUrl: "https://shop.example/",
+        configSettings: { formFactor: "mobile" },
+        audits: {
+            "server-response-time": { numericValue: 200 },
+            "largest-contentful-paint": { numericValue: 3000 },
+            ...extra,
+        },
+    })
+
+    it("uses the navigation TTFB from the LCP breakdown, not server-response-time", () => {
+        const r = fromLighthouse(
+            lhr({
+                "lcp-breakdown-insight": {
+                    details: { items: [{ items: [{ subpart: "timeToFirstByte", duration: 2200 }] }] },
+                },
+            })
+        )
+        expect(r.metrics.ttfb).toBe(2200)
+    })
+
+    it("falls back to server-response-time with a note when there is no breakdown", () => {
+        const r = fromLighthouse(lhr())
+        expect(r.metrics.ttfb).toBe(200)
+        expect(r.notes.join(" ")).toMatch(/excludes redirects/)
+    })
+})
+
+// ── WebPageTest ──────────────────────────────────────────────────────────────
+
+describe("fromWpt", () => {
+    const step = (o = {}) => ({
+        TTFB: 400,
+        firstContentfulPaint: 900,
+        LargestContentfulPaint: 2800,
+        CumulativeLayoutShift: 0.05,
+        TotalBlockingTime: 150,
+        SpeedIndex: 2000,
+        bytesIn: 2048 * 1024,
+        requests: [
+            { url: "https://x/app.js", req_type: "Script", b_in: 512 * 1024 },
+            { url: "https://x/a.png", req_type: "Image", b_in: 100 * 1024 },
+        ],
+        ...o,
+    })
+    const exportJson = (steps: any[]) => ({
+        data: {
+            screenWidth: 412,
+            medians: { TTFB: 1, FCP: 1, LCP: 2, CLS: 1, TBT: 1, SI: 1 },
+            runs: { 1: { firstView: { steps: [steps[0]] } }, 2: { firstView: { steps: [steps[1]] } } },
+        },
+    })
+
+    it("is detected from data.medians + data.runs", () => {
+        expect(detectFormat(exportJson([step(), step()]))).toBe("wpt")
+    })
+
+    it("reads each metric from the run that medians points at", () => {
+        const r = fromWpt(exportJson([step({ TTFB: 400 }), step({ LargestContentfulPaint: 3300 })]), { build: "prod" })
+        expect(r.kind).toBe("lab")
+        expect(r.build).toBe("prod")
+        expect(r.profile).toBe("mobile")
+        expect(r.metrics.ttfb).toBe(400)
+        expect(r.metrics.lcp).toBe(3300)
+        expect(r.metrics.js_kb).toBe(512)
+        expect(r.metrics.requests).toBe(2)
+        expect(r.metrics.transfer_kb).toBe(2048)
+        expect(r.largest_assets[0].url).toBe("https://x/app.js")
+        expect(r.metrics.speed_index).toBe(2000)
+    })
+
+    it("refuses the classic jsonResult.php shape instead of guessing", () => {
+        expect(fromWpt({ data: { median: { firstView: {} } } }).error).toMatch(/classic/)
+        expect(toNormalized({ data: { median: { firstView: {} } } }).error).toMatch(/classic/)
+    })
+})
+
+// ── PSI build override ───────────────────────────────────────────────────────
+
+describe("performance_check analyze stage", () => {
+    const root = tmpProject({
+        "config/config.json": JSON.stringify({ NODE_SERVER_PORT: 3005 }),
+        "package.json": JSON.stringify({ name: "app", version: "1.0.0" }),
+        "src/js/routes/index.js": `
+import Home from "@containers/Home"
+import Product from "@containers/Product"
+const routes = [{ path: "/", component: Home }, { path: "/product", component: Product }]
+export default routes`,
+    })
+
+    beforeAll(() => perf.init({ dir: root }))
+
+    const lab = (url: string, lcp: number, extra = {}) => ({
+        source: "t", kind: "lab", build: "prod", url, profile: "mobile", metrics: { lcp, lcp_phases: null }, ...extra,
+    })
+    const call = (args: any) => perf.handle_performance_check({ project_path: root, ...args })
+
+    it("build:'dev' only changes lab reports, never field data", async () => {
+        const out = await call({
+            report: [
+                lab("http://localhost:3005/", 1000, { build: "unknown" }),
+                { source: "psi", kind: "field", build: "prod", url: "https://shop.example/", metrics: { lcp: 3000 } },
+            ],
+            build: "dev",
+        })
+        expect(out.results.find((r: any) => r.kind === "lab").build).toBe("dev")
+        expect(out.results.find((r: any) => r.kind === "field").build).toBe("prod")
+    })
+
+    it("does not pair a home report with a product report in compare_with", async () => {
+        const out = await call({
+            report: lab("http://localhost:3005/product", 3000),
+            compare_with: lab("http://localhost:3005/", 1000),
+        })
+        expect(out.delta).toEqual([])
+        expect(out.notes.join(" ")).toMatch(/no earlier lab report/)
+    })
+
+    it("pairs the same page and profile", async () => {
+        const out = await call({
+            report: lab("http://localhost:3005/product", 2000),
+            compare_with: [lab("http://localhost:3005/", 1000), lab("http://localhost:3005/product", 3000)],
+        })
+        expect(out.delta[0].metrics.lcp).toMatchObject({ before: 3000, after: 2000, direction: "improved" })
+    })
+
+    it("pickBefore refuses an ambiguous match", () => {
+        const a = lab("http://x/a", 1)
+        const b = lab("http://x/b", 1)
+        expect(perf.pickBefore([a, b], { ...lab(null as any, 1), url: null })).toBeNull()
+    })
+
+    it("a good lab LCP on / does not make /product's field data look lab-good", async () => {
+        const out = await call({
+            report: [
+                { source: "psi", kind: "field", build: "prod", url: "http://localhost:3005/product", metrics: { lcp: 4500 } },
+                lab("http://localhost:3005/", 900),
+            ],
+        })
+        const field = out.results.find((r: any) => r.kind === "field")
+        expect(field.facts.lab_lcp_good).toBeNull()
+        expect(field.findings.map((f: any) => f.recipe)).not.toContain("field-vs-lab-gap")
+    })
+
+    it("a report for another site gets no route facts from this project", async () => {
+        const out = await call({ report: lab("https://other.example/", 1000, { metrics: { js_kb: 900, lcp: 1000 } }) })
+        expect(out.results[0].facts.route).toBeNull()
+        expect(out.results[0].findings.map((f: any) => f.recipe)).not.toContain("large-js-no-split")
+    })
+
+    it("reports a finding for JS between 350 and 700 KB", async () => {
+        const out = await call({ report: lab("http://localhost:3005/product", 1000, { metrics: { js_kb: 532, lcp: 1000 } }) })
+        const f = out.results[0].findings.find((x: any) => x.recipe.startsWith("large-js"))
+        expect(f).toBeTruthy()
+        expect(f.severity).toBe("needs-improvement")
+    })
+
+    it("gives a finding for a poor LCP with no dominant phase", async () => {
+        const out = await call({
+            report: lab("http://localhost:3005/", 5100, {
+                metrics: { lcp: 5100, lcp_phases: { ttfb: 700, load_delay: 600, load_time: 700, render_delay: 700 } },
+            }),
+        })
+        expect(out.results[0].findings.map((f: any) => f.recipe)).toContain("lcp-slow-no-dominant-phase")
+    })
+
+    it("report_path outside the project root is refused", async () => {
+        const out = await call({ report_path: "/etc/hosts.json" })
+        expect(out.error).toMatch(/inside the project root|not found/)
+    })
+})
+
+describe("evalCondition not", () => {
+    it("negates a nested condition", () => {
+        const r = { metrics: { lcp: 3000 } }
+        expect(evalCondition({ not: { metric: "lcp", gt: 5000 } }, r, {})).toBe(true)
+        expect(evalCondition({ not: { metric: "lcp", gt: 1000 } }, r, {})).toBe(false)
+    })
+})
+
+// ── Route parsing and targets ────────────────────────────────────────────────
+
+describe("parseRoutes", () => {
+    const base = {
+        "package.json": JSON.stringify({ _moduleAliases: { "@containers": "src/js/containers" } }),
+        "src/js/containers/Landing.js": "x",
+        "src/js/layouts/DocsLayout.js": "x",
+        "src/js/containers/Guide.js": "x",
+        "src/js/routes/index.js": `
+import DocsLayout from "../layouts/DocsLayout"
+import Landing from "@containers/Landing"
+import guideRoutes from "../generated/guideRoutes"
+const routes = [
+  { path: "/", component: DocsLayout, children: [{ index: true, component: Landing }] },
+  ...guideRoutes,
+]
+export default routes`,
+    }
+
+    it("follows a spread array imported from another file", () => {
+        const root = tmpProject({
+            ...base,
+            "src/js/generated/guideRoutes.js": `import Guide from "@containers/Guide"\nexport default [{ path: "/content/guide", component: Guide }]`,
+        })
+        const ctx = buildProjectContext(root, {})
+        const guide = ctx.routes.find((r: any) => r.path === "/content/guide")
+        expect(guide.componentFile).toBe("src/js/containers/Guide.js")
+        expect(ctx.routes.unresolvedSpreads).toEqual([])
+        expect(resolveTarget({ url: "http://localhost:3005/content/guide" }, ctx).component_file).toBe("src/js/containers/Guide.js")
+    })
+
+    it("says so when a spread file can't be read", () => {
+        const ctx = buildProjectContext(tmpProject(base), {})
+        expect(ctx.routes.unresolvedSpreads).toEqual(["guideRoutes"])
+        const t = resolveTarget({ url: "http://localhost:3005/content/guide" }, ctx)
+        expect(t.route).toBeNull()
+        expect(t.notes.join(" ")).toMatch(/guideRoutes/)
+    })
+
+    it("resolves the index child, not the layout, at the layout's own path", () => {
+        const ctx = buildProjectContext(tmpProject(base), {})
+        const t = resolveTarget({ url: "http://localhost:3005/" }, ctx)
+        expect(t.component_file).toBe("src/js/containers/Landing.js")
+        expect(t.layout_file).toBe("src/js/layouts/DocsLayout.js")
+    })
+
+    it("treats a route alias lookup as own-property only", () => {
+        const ctx = buildProjectContext(tmpProject(base), {})
+        const t = resolveTarget({ route: "constructor" }, ctx)
+        expect(t.pathname).toBe("/constructor")
+        expect(typeof t.pathname).toBe("string")
+    })
+})
+
+describe("staticFindings", () => {
+    it("does not flag a ...rest element of useCurrentRouteData()", () => {
+        const root = tmpProject({
+            "p.js": "const { data, ...rest } = useCurrentRouteData()\nconst { items } = useCurrentRouteData()",
+        })
+        const ctx = { helpers: makeProjectHelpers(root) }
+        const out = staticFindings(ctx, { component_file: "p.js" }, null)
+        expect(out.route_data_usage.invalid_keys).toEqual(["items"])
+    })
+})
+
+// ── Playbook choice ──────────────────────────────────────────────────────────
+
+describe("choosePlaybook", () => {
+    const data = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "browser-playbooks.json"), "utf8"))
+
+    it("sends a serverFetcher data problem to DATA_NOT_LOADING, not CONSOLE_ERRORS", () => {
+        const { pb } = choosePlaybook({ query: "data not loading on /errors after serverFetcher fails" }, data)
+        expect(pb.id).toBe("DATA_NOT_LOADING")
+    })
+
+    it("ignores URL and path text when scoring the symptom", () => {
+        const { pb } = choosePlaybook({ query: "page at https://localhost:3005/errors looks weird, /errors/foo" }, data)
+        expect(pb.id).not.toBe("CONSOLE_ERRORS")
+    })
+
+    it("still picks CONSOLE_ERRORS for a console error", () => {
+        expect(choosePlaybook({ query: "console error on the cart page" }, data).pb.id).toBe("CONSOLE_ERRORS")
+    })
+
+    it("the runtime snapshot fallback passes the tool object from getTools()", () => {
+        expect(JSON.stringify(data)).toMatch(/getTools\(\)/)
+        expect(JSON.stringify(data)).not.toMatch(/executeTool\('get_runtime_snapshot'/)
+    })
+})
+
+// ── Intent classification (lives in mcp.js, which starts the server on require) ─
+
+describe("classifyIntent", () => {
+    const src = fs.readFileSync(path.join(__dirname, "..", "mcp.js"), "utf8")
+    const start = src.indexOf("const INTENT_PATTERNS")
+    const end = src.indexOf("// ── Tool definitions")
+    const classifyIntent = new Function(`${src.slice(start, end)}; return classifyIntent`)()
+
+    it("'What is LCP?' is an explanation, not a measuring plan", () => {
+        expect(classifyIntent("What is LCP?").primary).toBe("guidance")
+        expect(classifyIntent("explain web vitals").primary).toBe("guidance")
+    })
+
+    it("measuring and report requests stay performance", () => {
+        expect(classifyIntent("compare performance after the refactor").primary).toBe("performance")
+        expect(classifyIntent("analyze this lighthouse report").primary).toBe("performance")
+        expect(classifyIntent("what is the LCP of my page?").primary).toBe("performance")
+    })
+})

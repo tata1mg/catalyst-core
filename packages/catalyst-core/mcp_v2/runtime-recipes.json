@@ -32,7 +32,7 @@
         },
         {
             "id": "large-js-no-split",
-            "when": { "all": [{ "metric": "js_kb", "gt": 700 }, { "fact": "route_uses_split", "eq": false }] },
+            "when": { "all": [{ "metric": "js_kb", "gt": 350 }, { "fact": "route_uses_split", "eq": false }] },
             "metric": "js_kb",
             "likely_cause": "The route's component is imported directly, so its code ships in the main bundle.",
             "evidence_needed": { "or": "The largest scripts list (largest_assets)." },
@@ -44,7 +44,7 @@
         },
         {
             "id": "large-js",
-            "when": { "all": [{ "metric": "js_kb", "gt": 700 }, { "fact": "route_uses_split", "ne": false }] },
+            "when": { "all": [{ "metric": "js_kb", "gt": 350 }, { "fact": "route_uses_split", "ne": false }] },
             "metric": "js_kb",
             "likely_cause": "Large dependencies or shared code in the initial bundle.",
             "evidence_needed": { "or": "The largest scripts list (largest_assets)." },
@@ -90,6 +90,37 @@
             "catalyst_fix": {
                 "current": ["Fetch the data for the LCP element in serverFetcher so it is in the SSR HTML."],
                 "legacy": ["Fetch the data for the LCP element in serverFetcher so it is in the SSR HTML."]
+            },
+            "verify": "Re-measure; LCP < 2500 ms."
+        },
+        {
+            "id": "lcp-slow-no-dominant-phase",
+            "when": {
+                "all": [
+                    { "metric": "lcp", "gt": 2500 },
+                    {
+                        "not": {
+                            "any": [
+                                { "metric": "lcp_phases.load_delay", "gt": 800 },
+                                { "metric": "lcp_phases.load_time", "gt": 800 },
+                                { "metric": "lcp_phases.render_delay", "gt": 800 }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "metric": "lcp",
+            "likely_cause": "LCP is over budget but no single phase is over 800 ms, or the report has no LCP phase breakdown. The time is spread across server response, resource discovery, download and render.",
+            "evidence_needed": {
+                "or": "The four LCP phases (TTFB, load delay, load time, render delay) from a performance trace or a Lighthouse 13 report."
+            },
+            "catalyst_fix": {
+                "current": [
+                    "Check TTFB first: a slow serverFetcher delays every later phase.",
+                    "Render the LCP element in the server HTML and preload its resource.",
+                    "Cut the initial JS so render is not blocked."
+                ],
+                "legacy": ["Check TTFB first, render the LCP element in the server HTML and preload its resource."]
             },
             "verify": "Re-measure; LCP < 2500 ms."
         },

@@ -167,14 +167,17 @@ export function WebMcpProvider({ children, routes, filterNavigable }) {
         // inside the NODE_ENV check so it isn't in production bundles. Registered as an
         // app-lifetime tool like the framework tools above, and unregistered on unmount.
         let disposed = false
+        let stopVitals = null
         if (process.env.NODE_ENV === "development") {
             import("./runtimeSnapshot.js")
                 .then(({ runtimeSnapshotTool, startVitals }) => {
                     if (disposed) return
+                    const vitals = startVitals()
+                    stopVitals = vitals.stop
                     const spec = runtimeSnapshotTool(
                         () => routeFactsRef.current,
                         () => routeDataRef.current,
-                        startVitals(),
+                        vitals,
                         generateRouteKey
                     )
                     const key = newOwnerKey()
@@ -193,6 +196,7 @@ export function WebMcpProvider({ children, routes, filterNavigable }) {
         return () => {
             // stop a pending dynamic import from registering after unmount.
             disposed = true
+            if (stopVitals) stopVitals()
             owners.forEach(unregisterTool)
         }
         // navigate identity is stable for the life of the router; flatRoutes

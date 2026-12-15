@@ -161,12 +161,31 @@ function pathnameOf(u) {
     }
 }
 
+/** does this URL point at the local project (relative paths count)? */
+function isLocalUrl(u, ctx) {
+    if (!u) return true
+    try {
+        return ctx.localHosts.has(new URL(u).hostname)
+    } catch {
+        return u.startsWith("/")
+    }
+}
+
 /** project facts that recipes can use (`fact` conditions). */
 function factsFor(report, ctx, siblings) {
     const pathname = pathnameOf(report.url)
-    const match = pathname ? matchRoute(pathname, ctx.routes) : null
+    // A report for another site must not be attributed to this project's routes.
+    const match = pathname && isLocalUrl(report.url, ctx) ? matchRoute(pathname, ctx.routes) : null
     const route = match ? match.route : null
-    const lab = siblings.find((r) => r !== report && r.kind === "lab" && typeof (r.metrics || {}).lcp === "number")
+    // The lab report must be for the same page as the field report.
+    const lab = siblings.find(
+        (r) =>
+            r !== report &&
+            r.kind === "lab" &&
+            typeof (r.metrics || {}).lcp === "number" &&
+            pathname != null &&
+            pathnameOf(r.url) === pathname
+    )
     return {
         route: route ? route.path : null,
         component_file: route ? route.componentFile : null,
@@ -175,14 +194,33 @@ function factsFor(report, ctx, siblings) {
     }
 }
 
+/**
+ * the earlier report to compare `after` with: same kind, same profile and the same
+ * page. When either side has no URL, a single candidate of the same kind and profile
+ * is accepted; anything ambiguous returns null rather than pairing unrelated pages.
+ */
+function pickBefore(candidates, after) {
+    const sameKind = candidates.filter((x) => x.kind === after.kind && x.profile === after.profile)
+    const wanted = pathnameOf(after.url)
+    if (wanted != null) {
+        const same = sameKind.filter((x) => pathnameOf(x.url) === wanted)
+        if (same.length) return same[0]
+        const noUrl = sameKind.filter((x) => pathnameOf(x.url) == null)
+        return noUrl.length === 1 ? noUrl[0] : null
+    }
+    return sameKind.length === 1 ? sameKind[0] : null
+}
+
 function analyzeStage(args, ctx) {
     const opts = { build: args.build }
     const loaded = loadReports(args.report_path != null ? args.report_path : args.report, ctx, opts)
     if (loaded.error) return { stage: "analyze", error: loaded.error }
 
+    // `build` describes how the LAB run was served. Field data is always real users
+    // on the deployed site, so an override never changes it.
     const reports = loaded.reports.map((r) => ({
         ...r,
-        build: args.build || r.build || "unknown",
+        build: r.kind === "field" ? r.build || "prod" : args.build || r.build || "unknown",
         url: r.url || args.url || (args.route ? ctx.baseUrl + args.route : null),
         metrics: { ...(r.metrics || {}) },
     }))
@@ -230,11 +268,17 @@ function analyzeStage(args, ctx) {
         const before = loadReports(args.compare_with, ctx, opts)
         if (before.error) notes.push(`compare_with ignored: ${before.error}`)
         else {
-            deltaOut = reports.map((after) => {
-                const b =
-                    before.reports.find((x) => x.kind === after.kind && x.profile === after.profile) || before.reports[0]
-                return { url: after.url, profile: after.profile, kind: after.kind, metrics: delta(b, after, thresholds()) }
-            })
+            deltaOut = []
+            for (const after of reports) {
+                const b = pickBefore(before.reports, after)
+                if (!b) {
+                    notes.push(
+                        `compare_with: no earlier ${after.kind} report for ${after.url || "this page"}${after.profile ? ` (${after.profile})` : ""}; no delta.`
+                    )
+                    continue
+                }
+                deltaOut.push({ url: after.url, profile: after.profile, kind: after.kind, metrics: delta(b, after, thresholds()) })
+            }
         }
     }
 
@@ -255,4 +299,4 @@ function analyzeStage(args, ctx) {
     }
 }
 
-module.exports = { init, handle_performance_check }
+module.exports = { init, handle_performance_check, pickBefore }
