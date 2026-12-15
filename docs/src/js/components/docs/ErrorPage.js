@@ -74,7 +74,7 @@ const ErrorPage = () => {
                 onClose={() => setSidebarOpen(false)}
             />
 
-            <div className="doc-main">
+            <main className="doc-main">
                 <nav className="doc-breadcrumbs" aria-label="Breadcrumbs">
                     <Link to="/">Home</Link>
                     <span> › </span>
@@ -130,7 +130,7 @@ const ErrorPage = () => {
                         </>
                     )}
                 </article>
-            </div>
+            </main>
         </div>
     )
 }
