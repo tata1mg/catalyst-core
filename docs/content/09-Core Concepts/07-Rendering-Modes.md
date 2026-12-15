@@ -102,6 +102,8 @@ Bots, requests with native safe-area headers (`X-Safe-Area-*`), `getPPRShellKey`
 | `onRouteMatch` or `App.serverSideFunction` (runs before the shell) | A real HTTP status and `Location` header, as on the streaming path |
 | A `serverFetcher`, or anything else after the shell is written | Status `200`. A redirect is replayed in the browser from the trailer (see above), so clients that don't run JavaScript don't follow it; a failure renders the app's error state, with the real code in `window.__STATUS_CODE__` |
 
+Cookies follow the same rule. One set or cleared after the shell is written is replayed by a script in the browser, which cannot touch an `httpOnly` cookie, so set and clear session cookies (a logout, for example) in `onRouteMatch` or `App.serverSideFunction`.
+
 Anything that must be a real `301`, `302`, `404` or `410` for caches and crawlers (a moved or removed product, for example) has to be decided in `onRouteMatch` or `App.serverSideFunction`, or the route should stay on streaming. Bots always take the streaming path, so they get the real codes either way.
 
 **Meta tags on PPR responses.** The `<head>` goes out with the shell, which every visitor shares, so it can't hold tags built from this request's data:
@@ -116,6 +118,16 @@ Bots take the streaming path and get every tag in the `<head>`. A route whose `<
 Components can also read data with `usePPRRouteData(fetcher)` (React `use()`). It suspends without calling the fetcher while the shell is prerendered, caches per request on the server (never across users), and seeds the client from `window.cachedData` so hydration does not refetch. It works on the streaming path too. Results are keyed by path and query (the query sorted), so a client navigation from `?q=a` to `?q=b` fetches again.
 
 **Caveat:** the cache is keyed by URL, not per call site. If a route calls it more than once with different fetchers, the second call reuses the first call's result. Fetch everything the route needs in a single call.
+
+### Other PPR helpers
+
+| Export | Use |
+| --- | --- |
+| `usePPRPhase()` | `"prerender"` while the server builds the shared shell, `"resume"` while it renders a request on a PPR route, and `null` on the streaming path and in the browser |
+| `useIsPPRShell()` | `true` only while the server builds the shared shell. Use it to leave per-request markup out of the shell |
+| `clearPPRCache()` | Browser only. Drops the data `usePPRRouteData` has cached, so the next render fetches again. Call it after a mutation, and when the signed-in user changes without a full page load, because the data is cached by URL |
+
+All three are imported from `catalyst-core`.
 
 ## Static (full-page cache)
 
@@ -146,7 +158,7 @@ StaticDemo.renderMode = "static"
 
 **Refreshing the cache during development:** append `?__refresh_static_cache` to the URL to force one request to bypass the cache and re-render (which also repopulates that route's cache entry with the new output). This only works when `NODE_ENV !== "production"` — in production the query param is ignored and the cached page is always served, since a client-controlled way to force a full re-render would defeat the point of the cache.
 
-The cache is in-process and per-server, bounded by `STATIC_PAGE_CACHE_MAX` pages (default 50) and `STATIC_PAGE_CACHE_MAX_BYTES` of HTML (default 64 MiB; least recently used pages are evicted first, a page larger than the whole budget is not cached, and a negative value means no byte budget). Set `STATIC_PAGE_CACHE_TTL_MS` to render a page again on the first request after it is that old; unset, a page stays until it is evicted. It's cleared on restart/redeploy, and (like the PPR shell cache) isn't currently exposed as a public API for a consuming app to clear programmatically at runtime.
+The cache is in-process and per-server, bounded by `STATIC_PAGE_CACHE_MAX` pages (default 50) and `STATIC_PAGE_CACHE_MAX_BYTES` of HTML (default 64 MiB; least recently used pages are evicted first, a page larger than the whole budget is not cached). Set `STATIC_PAGE_CACHE_TTL_MS` to render a page again on the first request after it is that old; unset, a page stays until it is evicted. It's cleared on restart/redeploy, and (like the PPR shell cache) isn't currently exposed as a public API for a consuming app to clear programmatically at runtime.
 
 ## x-rendering-mode reference
 
