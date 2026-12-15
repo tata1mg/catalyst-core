@@ -1,0 +1,21 @@
+docs/package.json
+  s_4cc0f3d36bfd35::t_133ef64cfd19a7 8
+docs/scripts/check-hydration-safety.test.mjs
+  s_4cc0f3d36bfd35::t_0ed8eacebec13d 1-145
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a6c0bc164cfbd3da77e8269baaf535d0f6dd91a1",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

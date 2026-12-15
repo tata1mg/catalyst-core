@@ -1,0 +1,21 @@
+docs/package.json
+  s_4cc0f3d36bfd35::t_4f15f8bacc33af 8
+.husky/pre-commit
+  s_4cc0f3d36bfd35::t_4f15f8bacc33af 15-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d0d613ebea5ae01796f0076b0a165a7348ae1342",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

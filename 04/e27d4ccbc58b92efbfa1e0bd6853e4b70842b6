@@ -1,0 +1,19 @@
+docs/contracts/public-surface.json
+  s_4cc0f3d36bfd35::t_58394b785d4334 12-13,15-31,44-47,52-55,60-63,68-85,99-482,491-514,524-525,527-663,668-673
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "04e27d4ccbc58b92efbfa1e0bd6853e4b70842b6",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

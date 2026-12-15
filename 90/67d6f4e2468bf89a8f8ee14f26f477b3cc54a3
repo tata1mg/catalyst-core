@@ -1,0 +1,41 @@
+packages/catalyst-core/src/scripts/generateOfflineManifest.js
+  s_96d285289b13d6::t_7caba8a5e7296c 100-104,107,110,113-125
+packages/catalyst-core/context.md
+  s_96d285289b13d6::t_30a7ed15a47129 131
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_96d285289b13d6::t_ccd35a47c5d506 1404
+packages/catalyst-core/src/offline/registerServiceWorker.js
+  s_96d285289b13d6::t_d822901966f333 20-22
+  s_96d285289b13d6::t_e341210d4635e8 43
+  s_96d285289b13d6::t_a9dd439e4d2730 8-19,23-27,37-42
+packages/catalyst-core/src/scripts/build.js
+  s_96d285289b13d6::t_7caba8a5e7296c 106-117,330-367,385-392
+packages/catalyst-core/src/offline/catalyst-sw.js
+  s_96d285289b13d6::t_a9dd439e4d2730 2-6,9-23,37-43,54-55,59-63,69,77-83,87-88,92-93,97-98,102-104,108-109
+docs/content/08-Deployment/01-Deployment.md
+  s_96d285289b13d6::t_30a7ed15a47129 26
+packages/catalyst-core/changelog.md
+  s_96d285289b13d6::t_30a7ed15a47129 10
+packages/catalyst-core/src/vite/vite.config.js
+  s_96d285289b13d6::t_7caba8a5e7296c 206-207,210-211
+"docs/content/09-Core Concepts/05-Route-Offline-Snapshots.md"
+  s_96d285289b13d6::t_30a7ed15a47129 59-60,71-73,79-80,92-95,98-99,111-115
+packages/catalyst-core/test/scripts/build.test.ts
+  s_96d285289b13d6::t_58eb70b26167b6 313,332
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "9067d6f4e2468bf89a8f8ee14f26f477b3cc54a3",
+  "prompts": {},
+  "sessions": {
+    "s_96d285289b13d6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d62d0ea3-52d5-4e69-a813-c000b102e7e1",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

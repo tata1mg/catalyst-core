@@ -1,0 +1,29 @@
+docs/server/contentSecurityPolicy.test.js
+  s_4cc0f3d36bfd35::t_2ddc2c1aa85012 1-11,13-21,23-25
+  s_4cc0f3d36bfd35::t_cfdd8e413b57b0 12,22
+docs/package.json
+  s_4cc0f3d36bfd35::t_09823e86fe2ed3 8
+docs/server/contentSecurityPolicy.js
+  s_4cc0f3d36bfd35::t_cfdd8e413b57b0 27,31
+  s_4cc0f3d36bfd35::t_2ddc2c1aa85012 1-26,28-30,32-42
+docs/server/server.js
+  s_4cc0f3d36bfd35::t_2ddc2c1aa85012 10
+  s_4cc0f3d36bfd35::t_cfdd8e413b57b0 48,54-59
+  s_4cc0f3d36bfd35::t_f7e46e723a42fa 60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "74b493e99ecf31066acb1a70fea0a7de3c336015",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

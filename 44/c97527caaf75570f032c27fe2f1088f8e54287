@@ -1,0 +1,22 @@
+docs/content/19-Community.mdx
+  s_4cc0f3d36bfd35::t_77e58333c7c36a 7-37,72,84
+docs/scripts/generate-docs-manifest.mjs
+  s_4cc0f3d36bfd35::t_d9c99b4a6a5591 572
+  s_4cc0f3d36bfd35::t_77e58333c7c36a 339,573-586,607
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "44c97527caaf75570f032c27fe2f1088f8e54287",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
