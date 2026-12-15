@@ -121,6 +121,20 @@ export function addMiddlewares(app) {
         res.redirect(301, '/content/changelog')
     })
 
+    // These versions had a plain page once; each now goes to the film page
+    // that announced it.
+    const RETIRED_RELEASE_PAGES = {
+        '1.3.1': '1.3.2',
+        '1.3.0': '1.3.2',
+        '1.2.0': '1.2.1',
+        '1.0.2': '1.1.0',
+    }
+    for (const [from, to] of Object.entries(RETIRED_RELEASE_PAGES)) {
+        app.get([`/releases/${from}`, `/releases/${from}/`], (req, res) => {
+            res.redirect(301, `/releases/${to}`)
+        })
+    }
+
     // Pages the old docs platform shipped that this site does not: admin
     // surfaces, and two Docusaurus starter pages that were never real content.
     // They are all in the live sitemap, so answer deliberately (410 Gone)
