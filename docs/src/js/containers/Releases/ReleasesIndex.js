@@ -1,7 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router'
 import ReleaseVideo from './ReleaseVideo'
-import { RELEASES, LATEST_RELEASE, formatDate } from './releaseData'
+import { RELEASES, LATEST_RELEASE, formatDate, releaseVideoObject } from './releaseData'
 import styles from './Releases.scss'
 
 /** /releases: the latest release with its film up front, then the rest. */
@@ -116,6 +116,21 @@ ReleasesIndex.setMetaData = () => [
         name="description"
         content="What each version of Catalyst ships, with the release film for each one."
     />,
+    // The page plays the latest film in its featured slot.
+    ...(LATEST_RELEASE?.release?.video
+        ? [
+              <script key="ld-json" type="application/ld+json">
+                  {JSON.stringify(
+                      releaseVideoObject(
+                          LATEST_RELEASE.release,
+                          LATEST_RELEASE.title,
+                          'https://catalyst.1mg.com/releases',
+                          'https://catalyst.1mg.com'
+                      )
+                  )}
+              </script>,
+          ]
+        : []),
 ]
 
 export default ReleasesIndex

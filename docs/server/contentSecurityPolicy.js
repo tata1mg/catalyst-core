@@ -17,6 +17,7 @@
 //                                                release films (release-pages.json;
 //                                                /releases/download redirects to
 //                                                release-assets.*)
+//   frame-src   www.youtube-nocookie.com        embedded talks (VideoLinkGrid)
 //   connect-src raw.githubusercontent.com        error catalogue (data/errorsSource.js)
 //               cloudflareinsights.com           Cloudflare Web Analytics beacon
 //   script-src  static.cloudflareinsights.com    Cloudflare Web Analytics script,
@@ -33,6 +34,7 @@ export const contentSecurityPolicy = (nonce, bootstrapHash) =>
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: https://onemg.gumlet.io https://img.youtube.com https://placehold.co https://github.com https://avatars.githubusercontent.com",
         "media-src 'self' https://github.com https://release-assets.githubusercontent.com",
+        "frame-src https://www.youtube-nocookie.com",
         "font-src 'self' data:",
         "connect-src 'self' https://raw.githubusercontent.com https://cloudflareinsights.com",
         "object-src 'none'",

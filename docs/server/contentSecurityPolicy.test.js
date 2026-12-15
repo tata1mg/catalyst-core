@@ -32,3 +32,10 @@ test('config template enables both CSP nonces and Subresource Integrity by defau
     assert.equal(template.CSP_NONCE_ENABLE, true)
     assert.equal(template.SCRIPT_INTEGRITY_ENABLE, true)
 })
+
+test('embedded talks keep working: youtube-nocookie is an allowed frame source', () => {
+    for (const nonce of ['abc123', undefined]) {
+        const policy = contentSecurityPolicy(nonce, "'sha256-xyz'")
+        assert.match(directive(policy, 'frame-src'), /https:\/\/www\.youtube-nocookie\.com/)
+    }
+})
