@@ -71,6 +71,10 @@ const dbMissing = !fs.existsSync(DB_PATH)
 const dbEmpty = !dbMissing && fs.statSync(DB_PATH).size === 0
 
 if (dbMissing || dbEmpty) {
+    // stdout is the JSON-RPC channel: setup's progress output must go to stderr or a
+    // strict client sees non-protocol lines before the first response.
+    // (setup.js keeps logging after require() returns, so this is not restored.)
+    console.log = (...a) => console.error(...a)
     try {
         require("./setup")
     } catch (setupErr) {
