@@ -168,6 +168,9 @@ for local inspection. To record sustained improvements, collect a fresh set of
 reports for the intended target and run
 `node scripts/check-lighthouse-baseline.mjs --update`. This raises reference
 scores while preserving floors and transfer budgets. Review and commit the
-baseline diff in a PR. The initial local reference uses one measured report per
-route. New checks and updates use the median of three runs. Production starts
+baseline diff in a PR. The local reference and transfer budgets come from the
+median of three runs in the CI docs job, which builds against this repo's
+catalyst-core (the same environment every PR is checked in); budgets carry 10%
+headroom. A build on your machine uses the pinned npm catalyst-core, so its
+bundle sizes differ from CI and are not comparable. Production starts
 with floors and can record score references after a passing production run.

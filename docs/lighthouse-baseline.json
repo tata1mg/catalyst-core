@@ -14,53 +14,53 @@
     "routes": {
       "/": {
         "scores": {
-          "performance": 0.74,
-          "accessibility": 1,
-          "best-practices": 1,
-          "seo": 1
-        },
-        "maxLargestJsBytes": 498861,
-        "maxTotalBytes": 834194
-      },
-      "/releases": {
-        "scores": {
-          "performance": 0.68,
-          "accessibility": 1,
-          "best-practices": 1,
-          "seo": 1
-        },
-        "maxLargestJsBytes": 498861,
-        "maxTotalBytes": 1227629
-      },
-      "/releases/1.3.4": {
-        "scores": {
           "performance": 0.71,
           "accessibility": 1,
           "best-practices": 1,
           "seo": 1
         },
-        "maxLargestJsBytes": 498861,
-        "maxTotalBytes": 901101
+        "maxLargestJsBytes": 584197,
+        "maxTotalBytes": 920931
+      },
+      "/releases": {
+        "scores": {
+          "performance": 0.88,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "maxLargestJsBytes": 584197,
+        "maxTotalBytes": 1314840
+      },
+      "/releases/1.3.4": {
+        "scores": {
+          "performance": 0.78,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "maxLargestJsBytes": 584197,
+        "maxTotalBytes": 987929
       },
       "/content/Introduction/why-catalyst": {
         "scores": {
-          "performance": 0.75,
+          "performance": 0.99,
           "accessibility": 1,
           "best-practices": 1,
           "seo": 1
         },
-        "maxLargestJsBytes": 498861,
-        "maxTotalBytes": 834298
+        "maxLargestJsBytes": 584197,
+        "maxTotalBytes": 921023
       },
       "/content/API%20Reference/hooks": {
         "scores": {
-          "performance": 0.75,
+          "performance": 0.99,
           "accessibility": 1,
           "best-practices": 1,
           "seo": 1
         },
-        "maxLargestJsBytes": 498861,
-        "maxTotalBytes": 836884
+        "maxLargestJsBytes": 584197,
+        "maxTotalBytes": 923550
       }
     }
   },
