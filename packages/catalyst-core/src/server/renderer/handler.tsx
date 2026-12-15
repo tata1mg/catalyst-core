@@ -317,12 +317,14 @@ const getCriticalHintLinks = (allMatches: any) => {
         extractor.preloadRouteCss(allMatches)
         const { js, scripts } = extractor.getCriticalAssets()
         const roots = new Set(scripts)
+        const integrityManifest = getIntegrityManifest()
         hint = {
             js,
-            rootLinks: generateLinkHeader(scripts, "high"),
+            rootLinks: generateLinkHeader(scripts, "high", integrityManifest),
             depLinks: generateLinkHeader(
                 js.filter((url: string) => !roots.has(url)),
-                "high"
+                "high",
+                integrityManifest
             ),
         }
         criticalHintCache.set(key, hint)
@@ -340,9 +342,37 @@ const getEarlyHintLinks = async (req: any, res: any, allMatches: any) => {
             ...staticHintLinks,
             ...generateCustomLinkHeader(Array.isArray(appLinks) ? appLinks : []),
             ...critical.depLinks,
-            ...generateLinkHeader(capDeferredHints(deferredJs), "low"),
+            ...generateLinkHeader(capDeferredHints(deferredJs), "low", getIntegrityManifest()),
         ]),
     ])
+}
+
+// Adds the Link header when the response starts, whichever render path writes it (streaming, or
+// a cached or prerendered page written with res.end), and only on a 2xx: a redirect or an error page
+// has no use for the page's hints, and a CDN would replay them for the URL.
+const setEarlyHintLinkHeader = (res: any, links: string[]) => {
+    const append = () => {
+        // only a hint: a value Node rejects must not fail the page
+        try {
+            res.append("link", links.join(", "))
+        } catch (error: any) {
+            console.warn(`[catalyst] Early Hints: Link header skipped: ${error?.message || error}`)
+        }
+    }
+    const writeHead = res.writeHead
+    if (typeof writeHead !== "function") {
+        append()
+        return
+    }
+    let done = false
+    res.writeHead = function (this: any, ...args: any[]) {
+        if (!done) {
+            done = true
+            const status = typeof args[0] === "number" ? args[0] : res.statusCode
+            if (status >= 200 && status < 300 && !res.headersSent) append()
+        }
+        return writeHead.apply(this, args)
+    }
 }
 
 // ── JSX tree ───────────────────────────────────────────────────────────
@@ -494,14 +524,6 @@ const _renderMarkUp = async (
     try {
         res.set({ "content-type": "text/html; charset=utf-8" })
         res.status(status)
-        if (res.locals?.earlyHintLinks) {
-            // only a hint: a value Node rejects must not fail the page
-            try {
-                res.append("link", res.locals.earlyHintLinks.join(", "))
-            } catch (error: any) {
-                console.warn(`[catalyst] Early Hints: Link header skipped: ${error?.message || error}`)
-            }
-        }
 
         return new Promise<void>((resolve, reject) => {
             // Single completion path: React's pipe() auto-ends `tail`, and
@@ -656,8 +678,8 @@ async function _handler(req: any, res: any) {
 
         if (CLOUDFLARE_EARLY_HINTS_ENABLE) {
             const earlyHintLinks = await getEarlyHintLinks(req, res, allMatches)
-            if (earlyHintLinks.length && res.locals) res.locals.earlyHintLinks = earlyHintLinks
             if (res.headersSent) return
+            if (earlyHintLinks.length) setEarlyHintLinkHeader(res, earlyHintLinks)
         }
 
         const parallelWork: Promise<{ error: any } | null>[] = []
