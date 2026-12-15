@@ -1,0 +1,25 @@
+docs/src/js/data/errorsCatalog.test.js
+  s_4cc0f3d36bfd35::t_d249de12674ca5 112-131
+docs/server/server.js
+  s_4cc0f3d36bfd35::t_797f79747a2bd4 80-84
+docs/src/js/data/errorsCatalog.js
+  s_4cc0f3d36bfd35::t_d249de12674ca5 23-24,29,43-45,52-53,115-121
+docs/scripts/generate-docs-manifest.mjs
+  s_4cc0f3d36bfd35::t_d249de12674ca5 488-499,502
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "10319c7ae410cfc1ab2b79c986bfbdf78102d582",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
