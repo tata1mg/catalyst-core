@@ -1,0 +1,27 @@
+docs/src/js/components/docs/ErrorPage.js
+  s_4cc0f3d36bfd35::t_6c39f7d461050b 7,87-107,192,195-203
+docs/src/js/data/errorsRoute.test.js
+  s_4cc0f3d36bfd35::t_a36e826335f00a 3
+  s_4cc0f3d36bfd35::t_6c39f7d461050b 98-103
+  s_4cc0f3d36bfd35::t_a94749032ddfc0 104
+docs/src/js/data/errorsRoute.js
+  s_4cc0f3d36bfd35::t_6c39f7d461050b 101-111
+docs/server/server.js
+  s_4cc0f3d36bfd35::t_ed8bfa773db41f 80-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b0ee5fd692988a59cbd0f3f86e8496e66ad7f4eb",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
