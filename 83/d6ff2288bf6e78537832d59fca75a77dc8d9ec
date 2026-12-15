@@ -1,0 +1,24 @@
+docs/server/archivedPages.js
+  s_4cc0f3d36bfd35::t_eb40b6abcca8c7 28-39
+docs/server/archivedPages.test.js
+  s_4cc0f3d36bfd35::t_9078c6a2fa1d22 62-64,66,68-84
+  s_4cc0f3d36bfd35::t_eb40b6abcca8c7 65,67
+docs/server/server.js
+  s_4cc0f3d36bfd35::t_eb40b6abcca8c7 7,115
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "83d6ff2288bf6e78537832d59fca75a77dc8d9ec",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

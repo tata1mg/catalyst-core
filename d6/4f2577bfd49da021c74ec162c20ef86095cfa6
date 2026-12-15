@@ -1,0 +1,31 @@
+.github/workflows/node.js.yml
+  s_4cc0f3d36bfd35::t_929dc7b16c8cb5 10-32
+.husky/pre-commit
+  s_4cc0f3d36bfd35::t_da8ada44314add 10-15
+docs/contracts/gate-baseline.json
+  s_4cc0f3d36bfd35::t_fcb4978b6de12d 1-204
+docs/contracts/public-surface.json
+  s_4cc0f3d36bfd35::t_d300689f9a689c 1-93
+docs/scripts/check-public-docs.mjs
+  s_4cc0f3d36bfd35::t_8fb5ce0168bc77 1-209
+docs/scripts/check-public-docs.test.mjs
+  s_4cc0f3d36bfd35::t_fc7cc2f942f884 1-40
+docs/scripts/public-surface.mjs
+  s_4cc0f3d36bfd35::t_6a2614bbce0097 1-156
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d64f2577bfd49da021c74ec162c20ef86095cfa6",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+docs/src/js/containers/Releases/releaseData.js
+  s_4cc0f3d36bfd35::t_f2eefb57beadc6 37-53
+docs/src/js/components/docs/site/VideoLinkGrid.js
+  s_4cc0f3d36bfd35::t_79dd0127980f6b 19,50-51,54,68-69
+docs/src/static/css/base/docs.scss
+  s_4cc0f3d36bfd35::t_79dd0127980f6b 1188-1189,1201-1202,1264-1274,1276
+  s_4cc0f3d36bfd35::t_b27acb26f7ba34 1275,1277
+docs/src/js/containers/Releases/ReleasesIndex.js
+  s_4cc0f3d36bfd35::t_f2eefb57beadc6 116-130
+  s_4cc0f3d36bfd35::t_86261f94f201b5 4
+docs/content/19-Community.mdx
+  s_4cc0f3d36bfd35::t_79dd0127980f6b 44,46,51-53,58-59,63-65,70-71,76-77,82-83
+docs/scripts/generate-docs-manifest.mjs
+  s_4cc0f3d36bfd35::t_f2eefb57beadc6 556,640,704-706
+docs/release-pages.json
+  s_4cc0f3d36bfd35::t_f2eefb57beadc6 13-14,27-28,41-42,55-56,69-70,83-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "dd926c2a3c8ee534cec97e096a167982c8d4c976",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

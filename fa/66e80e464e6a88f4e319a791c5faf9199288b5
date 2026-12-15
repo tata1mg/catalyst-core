@@ -1,0 +1,31 @@
+docs/scripts/check-pwa-assets.test.mjs
+  s_4cc0f3d36bfd35::t_93c45c8b30e3c5 1-61
+docs/scripts/generate-docs-manifest.mjs
+  s_4cc0f3d36bfd35::t_a2831ed56eebe8 401
+docs/package.json
+  s_4cc0f3d36bfd35::t_93c45c8b30e3c5 8
+docs/buildConfig.js
+  s_4cc0f3d36bfd35::t_036ad2f3cba456 2-13
+docs/server/document.js
+  s_4cc0f3d36bfd35::t_3fc3809a814d3b 47-50
+docs/src/js/containers/Releases/storyComponents.js
+  s_4cc0f3d36bfd35::t_6f61843584177d 38
+docs/static/img/pwa/manifest.webmanifest
+  s_4cc0f3d36bfd35::t_33515e967adaf2 1-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fa66e80e464e6a88f4e319a791c5faf9199288b5",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
