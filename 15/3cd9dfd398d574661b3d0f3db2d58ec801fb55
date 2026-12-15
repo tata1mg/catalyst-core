@@ -1,0 +1,26 @@
+packages/catalyst-core/context.md
+  s_96d285289b13d6::t_286f49c6831ffa 131
+packages/catalyst-core/test/scripts/build.test.ts
+  s_96d285289b13d6::t_286f49c6831ffa 25-26,35,46,107-108,111-116,359-364
+  s_96d285289b13d6::t_249afccc2956e2 365-366
+packages/catalyst-core/src/offline/catalyst-sw.js
+  s_96d285289b13d6::t_286f49c6831ffa 14-15
+packages/catalyst-core/src/scripts/build.js
+  s_96d285289b13d6::t_286f49c6831ffa 106-110,112-115
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "153cd9dfd398d574661b3d0f3db2d58ec801fb55",
+  "prompts": {},
+  "sessions": {
+    "s_96d285289b13d6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d62d0ea3-52d5-4e69-a813-c000b102e7e1",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
