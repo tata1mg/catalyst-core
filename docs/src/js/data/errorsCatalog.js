@@ -20,11 +20,13 @@
  * One cache serves the pages and the sitemaps (server/sitemaps.js). It refreshes
  * at most once per TTL however many requests arrive (concurrent callers share
  * one fetch), backs off briefly after a failure, and keeps serving the last good
- * catalog (`stale: true`) while GitHub is unreachable.
+ * catalog (`stale: true`) while GitHub is unreachable, or the copy bundled at
+ * build time when there has not been one yet.
  */
 
 import { ERRORS_INDEX_RAW_URL, githubBlobUrlFor } from './errorsSource.js'
 import { sanitizeCatalog } from './errorsRoute.js'
+import bundledSnapshot from '../generated/errorsSnapshot.js'
 
 export { githubBlobUrlFor }
 
@@ -38,13 +40,17 @@ const FAILURE_BACKOFF_MS = 30 * 1000
 let cache = { data: null, at: 0 }
 let inflight = null
 let failure = null
+// Build-time copy of the catalog: served (marked stale) only when GitHub fails
+// and there is no earlier good catalog, so an outage never yields an empty page.
+let snapshotData = sanitizeCatalog(bundledSnapshot).catalog
 
 export function rawIndexUrl() {
     return ERRORS_INDEX_RAW_URL
 }
 
 /** Test hook: forget all cached state. */
-export function resetErrorsCatalogCache() {
+export function resetErrorsCatalogCache({ snapshot = null } = {}) {
+    snapshotData = snapshot
     cache = { data: null, at: 0 }
     inflight = null
     failure = null
@@ -106,8 +112,13 @@ export async function loadErrorsCatalog() {
     }
 
     // The last good catalog beats an error page whenever a refresh fails.
-    const staleOr = (res) =>
-        cache.data ? { ok: true, data: cache.data, stale: true } : res
+    const staleOr = (res) => {
+        if (cache.data) return { ok: true, data: cache.data, stale: true }
+        if (snapshotData && Object.keys(snapshotData).length > 0) {
+            return { ok: true, data: snapshotData, stale: true }
+        }
+        return res
+    }
 
     if (failure && now - failure.at < FAILURE_BACKOFF_MS) {
         return staleOr(failure.res)

@@ -77,6 +77,11 @@ export function addMiddlewares(app) {
         res.redirect(301, '/content/Introduction/why-catalyst')
     })
 
+    // Google still has the old Docusaurus configuration page indexed as a 404.
+    app.get(['/docs/configuration', '/docs/configuration/'], (req, res) => {
+        res.redirect(301, '/content/API%20Reference/configuration-api')
+    })
+
     // The changelog page used to be called Releases; /releases is now the
     // release announcements, so the old changelog URL follows the page.
     app.get(['/content/releases', '/content/releases/'], (req, res) => {
