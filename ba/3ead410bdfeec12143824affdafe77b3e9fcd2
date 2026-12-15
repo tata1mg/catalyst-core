@@ -1,0 +1,21 @@
+docs/package.json
+  s_4cc0f3d36bfd35::t_a705dea05c0672 28,30-31
+docs/package-lock.json
+  s_4cc0f3d36bfd35::t_a13d3778b50d09 12,14-15,2542-2544,2554,2574-2575,5611-5619,7545-7547,7554-7556,7559,7562,8206-8208
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ba3ead410bdfeec12143824affdafe77b3e9fcd2",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

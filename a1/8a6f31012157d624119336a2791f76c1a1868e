@@ -1,0 +1,21 @@
+docs/package-lock.json
+  s_456a42b8285c88::t_a7b0a13482489c 14-15,7535-7537,7544-7546,7549,7552,8196-8198
+docs/package.json
+  s_456a42b8285c88::t_7bec37944c11cf 30-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a18a6f31012157d624119336a2791f76c1a1868e",
+  "prompts": {},
+  "sessions": {
+    "s_456a42b8285c88": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3544fe82-dd04-47a0-8787-397a1f9e30c2",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
