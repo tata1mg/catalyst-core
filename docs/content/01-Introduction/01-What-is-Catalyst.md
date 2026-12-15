@@ -1,7 +1,7 @@
 ---
-title: "Why Catalyst: React SSR and Native Framework"
+title: "Catalyst: Universal App Framework for React"
 sidebar_label: "Why Catalyst"
-description: "Catalyst is a React framework for building a server-rendered web app and native mobile apps from one codebase, with SSR, routing and data loading built in."
+description: "Catalyst is a universal app framework: one React codebase ships a server-rendered web app plus native Android and iOS apps, with routing and data loading."
 slug: why-catalyst
 id: why-catalyst
 ---
