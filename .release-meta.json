@@ -1,7 +1,7 @@
 {
-  "branch": "release/1.4.0",
+  "branch": "feat/agent-intent",
   "packages": {
-    "catalyst-core": "1.4.0",
-    "create-catalyst-app": "1.4.0"
+    "catalyst-core": "1.4.1",
+    "create-catalyst-app": "1.4.1"
   }
 }
