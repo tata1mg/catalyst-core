@@ -1,0 +1,23 @@
+packages/catalyst-core/mcp_v2/lib/report-adapters/wpt.js
+  s_212616f9d48ba3::t_0a677079784251 12,33-36,65-66,83
+packages/catalyst-core/mcp_v2/test/browser-performance.test.ts
+  s_212616f9d48ba3::t_53db57dfc0a5de 108,124,189-192
+packages/catalyst-core/mcp_v2/tools/performance.js
+  s_212616f9d48ba3::t_1f06948a320f49 202-212,215,217,219
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9779b0f31ba583a289cf6da682bc14beb33f6b2e",
+  "prompts": {},
+  "sessions": {
+    "s_212616f9d48ba3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "032a63f7-2e04-4fcf-99fa-df66531cea9e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

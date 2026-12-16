@@ -1,0 +1,23 @@
+scripts/test-catalyst-core.sh
+  s_11df1eb6ea4d34::t_140c3a3096b28f 36-39
+  s_11df1eb6ea4d34::t_e8213594c00839 79
+  s_11df1eb6ea4d34::t_049186a9c051ed 90,92-95,102-103
+scripts/measure-serve-memory.mjs
+  s_11df1eb6ea4d34::t_35a7ab75166eaf 181-193,205,207-210,214-220
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f3ff6993b9fd6c6044d489d94b61ce13de0daaf7",
+  "prompts": {},
+  "sessions": {
+    "s_11df1eb6ea4d34": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c7b0ed80-f550-42ea-a774-5f1c5b2333d5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}

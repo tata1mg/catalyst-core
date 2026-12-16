@@ -1,0 +1,53 @@
+docs/scripts/generate-docs-manifest.mjs
+  s_4cc0f3d36bfd35::t_453e3802ef7499 36,60,65-82,508,510-513,825-826,885
+docs/README.md
+  s_4cc0f3d36bfd35::t_453e3802ef7499 40-44
+docs/src/js/components/docs/ErrorPage.js
+  s_4cc0f3d36bfd35::t_453e3802ef7499 1,5,7,58,107-112,115,117,123-126,128,139,144
+docs/src/js/routes/index.js
+  s_4cc0f3d36bfd35::t_453e3802ef7499 89-90
+docs/src/js/data/errorsCatalog.test.js
+  s_4cc0f3d36bfd35::t_453e3802ef7499 2-19
+docs/server/server.js
+  s_4cc0f3d36bfd35::t_453e3802ef7499 130,150
+docs/server/sitemaps.test.js
+  s_4cc0f3d36bfd35::t_453e3802ef7499 69,74,77,79,86,100,113,131
+docs/src/js/data/errorsRoute.js
+  s_4cc0f3d36bfd35::t_453e3802ef7499 5,20
+docs/Dockerfile
+  s_4cc0f3d36bfd35::t_453e3802ef7499 72
+docs/scripts/check-error-catalog-generation.test.mjs
+  s_4cc0f3d36bfd35::t_453e3802ef7499 1-32
+docs/src/js/components/docs/ErrorsIndexPage.js
+  s_4cc0f3d36bfd35::t_453e3802ef7499 1,6-7,60,103-150,153-156,158,160-162,164-174,176-180,182-209,211-213
+docs/src/js/components/docs/DocsSidebar.js
+  s_4cc0f3d36bfd35::t_453e3802ef7499 1,14,157,159-162,195-204,252
+docs/server/sitemaps.js
+  s_4cc0f3d36bfd35::t_453e3802ef7499 3-4,84-86,93,99,110-111,116
+docs/src/static/css/base/docs.scss
+  s_4cc0f3d36bfd35::t_453e3802ef7499 1690
+docs/src/js/data/errorsCatalog.js
+  s_4cc0f3d36bfd35::t_453e3802ef7499 1,3,5
+docs/package.json
+  s_4cc0f3d36bfd35::t_453e3802ef7499 8
+docs/src/js/data/errorsRoute.test.js
+  s_4cc0f3d36bfd35::t_453e3802ef7499 3
+docs/src/js/data/errorsSource.js
+  s_4cc0f3d36bfd35::t_453e3802ef7499 1-3,6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c77e3682311c929ae1fa391c0c561f2568976925",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

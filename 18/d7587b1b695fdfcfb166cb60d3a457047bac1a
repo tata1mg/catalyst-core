@@ -1,0 +1,28 @@
+docs/src/js/containers/Releases/Releases.scss
+  s_4cc0f3d36bfd35::t_5f8739a6083cf1 321,362,365-369,372,376-379,382-387,406-428,481
+docs/README.md
+  s_4cc0f3d36bfd35::t_5f8739a6083cf1 209-216
+docs/src/js/containers/Releases/ReleasesIndex.js
+  s_4cc0f3d36bfd35::t_5f8739a6083cf1 60,65
+docs/src/js/containers/Releases/ReleaseTitleCard.js
+  s_4cc0f3d36bfd35::t_5f8739a6083cf1 4,6-10
+docs/scripts/check-release-cards.test.mjs
+  s_4cc0f3d36bfd35::t_5f8739a6083cf1 4,17-19,28-36,56-59,66-71
+  s_4cc0f3d36bfd35::t_8f56db37a1c409 72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "18d7587b1b695fdfcfb166cb60d3a457047bac1a",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
