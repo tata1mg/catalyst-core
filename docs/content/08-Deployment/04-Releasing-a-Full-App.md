@@ -14,9 +14,10 @@ This page takes a Catalyst app from a working debug build to a first release in 
 
 1. Deploy the web app over HTTPS.
 2. In `config/config.json`, set `WEBVIEW_CONFIG.appId` to your own reverse-DNS id (not `com.example.`), `appName` to the name under the icon, and `url` to the deployed address, for example `https://shop.acme.com`. The id cannot change after the first upload. If you leave the id or `url` unset, the first release in a terminal asks for them and saves your answers.
-3. Set the `version` in `package.json`, for example `1.0.0`.
-4. Replace `public/icon.png` with your icon: square, opaque, at least 1024x1024 pixels.
-5. For iOS, sign in to Xcode with the Apple account that is in your company's developer team: Xcode > Settings > Accounts.
+3. If `WEBVIEW_CONFIG.accessControl.enabled` is `true`, add the deployed address to `allowedUrls`, for example `https://shop.acme.com/*`. A release does not add it for you.
+4. Set the `version` in `package.json`, for example `1.0.0`.
+5. Replace `public/icon.png` with your icon: square, opaque, at least 1024x1024 pixels.
+6. For iOS, sign in to Xcode with the Apple account that is in your company's developer team: Xcode > Settings > Accounts.
 
 See [Universal App Deployment](/content/Deployment/universal-app-deployment#configure-the-app) for what each key does.
 

@@ -228,6 +228,7 @@
     .featureImage {
         display: block;
         width: 100%;
+        height: auto;
         aspect-ratio: 4 / 3;
         object-fit: cover;
         border-radius: 0;
@@ -418,7 +419,7 @@
                 width: 36px;
                 height: 36px;
                 border-radius: var(--radius-full);
-                background: var(--hub-primary);
+                background: var(--hub-primary-fill);
                 color: var(--hub-on-primary);
                 font-weight: 700;
             }

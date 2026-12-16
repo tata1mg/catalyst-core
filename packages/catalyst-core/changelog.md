@@ -1,5 +1,49 @@
 # Changelog
 
+## [1.4.1] - 2026-12-16
+
+This release makes Catalyst easier for AI coding agents to build on. There are no breaking changes to the public API. Three behaviour changes are listed under Changed.
+
+### Added
+
+- Native hooks need no setup call. A hook from `catalyst-core/hooks` starts the web half of the native bridge when it loads, so an app no longer has to call `WebBridge.init()` in `client/index.js`. `WebBridge.init()` still works and still returns `{ bridge, platform, getDeviceInfo }`. Before, a hook used without it did nothing inside the Android or iOS app, and four hooks threw while rendering.
+- `setMetaData` receives the page's own data. It is now called as `setMetaData(routeData, { data, error, isFetching, isFetched, params, location })`, where the second argument is the entry of the route the function belongs to. The first argument, the route-data map, is unchanged.
+- Agent instructions in new apps. `create-catalyst-app` writes a short `AGENTS.md`, and a `CLAUDE.md` that points to it, telling an AI coding agent to ask the Catalyst MCP server before it builds something and to run the build and the linter before it stops. `npx create-catalyst-app catalyst-mcp` writes the same files into an existing app: an `AGENTS.md` that is already there is kept with the Catalyst section added at the end, and an existing `CLAUDE.md` is never changed.
+- WebMCP setup warnings. `catalyst build` and `catalyst start` print `PREFLIGHT-023` when a page uses `useTool` and no file imports `WebMcpProvider`, and `PREFLIGHT-024` when the provider is used and no file imports `installShim`. Both are warnings and do not stop the command.
+- Lint rules in new apps. A plain `<a href>` to a path inside the app and an assignment to `document.title` are reported as errors, with the Catalyst way named in the message. `react/prop-types` is off.
+
+### Changed
+
+- A change to only the query string runs `clientFetcher`. A client-side navigation from `/list?page=1` to `/list?page=2` now loads data for the new URL, cached per path and query string. Before, the page was left with no data. An app that keeps UI state in the query string, such as `?tab=reviews`, now runs the page's `clientFetcher` and the `clientFetcher` of its layout routes on each change, and `isFetching` is true meanwhile.
+- `disableCaching` takes effect after a server render. On a route or in the `RouterDataProvider` config, it now makes `clientFetcher` run on every visit after the first. Before, it was ignored whenever the page had data from the server, so an app that set it will see more requests.
+- MCP server. `query_knowledge` matches a plain question: it searches the question's words where it used to search the whole question as one phrase. Answers for legacy 0.2.x are returned only for upgrade questions, and an answer about a feature carries the setup it needs. The server uses Node's built-in SQLite and needs Node 22.16 or later for it; on Node 22.12 to 22.15 the setup still installs a native module. Setup no longer replaces the bundled knowledge base with the copy on `main`.
+- `create-catalyst-app`: an explicit `-s` is no longer overridden by `-y`, a `-s` with no value reports `CCA-004`, and the value is matched without regard to case.
+
+### Fixes
+
+- `refetch()` from `useCurrentRouteData()` runs `clientFetcher` when the current URL has no stored data yet. Before, it did nothing.
+- Route data for URLs with encoded or repeated query params. The server and the browser now store it under the same key, so such a page uses the server's data and does not fetch again after hydration.
+- A `serverFetcher` that throws now sets the response status on a URL with two or more query params or an encoded path segment. Before, the response was 200.
+- `clientRouter()` passes everything it is given to `preparedRoutes`, so the store reaches `clientFetcher` in the Redux and Redux Toolkit templates. Before, `{ store }` was `undefined` in the browser.
+- `npx create-catalyst-app new-route` registers the new page with `split()`, so its fetchers run, and the Redux and Redux Toolkit files it writes no longer fail on load.
+
+## [1.4.0] - 2026-12-15
+
+### Added
+
+- Partial prerendering (`Component.renderMode = "ppr"`, behind `PPR_ENABLE`) and a static full-page cache (`renderMode = "static"`, bounded by `STATIC_PAGE_CACHE_MAX` / `STATIC_PAGE_CACHE_MAX_BYTES`, optional expiry with `STATIC_PAGE_CACHE_TTL_MS`). See Rendering Modes.
+- PPR learned LCP image preloads are opt-in per route (`Component.pprLearnPreloads = true`), for routes whose priority image is the same for every visitor. `usePPRRouteData` results are keyed by path and query.
+- Early Hints. With `CLOUDFLARE_EARLY_HINTS_ENABLE: true` in `config/config.json`, server-rendered responses carry a `Link` header with the route's scripts and app-supplied preconnect/preload entries (`EARLY_HINTS_LINKS`, the `getEarlyHintLinks` hook in `server/index.js`), so a CDN with Early Hints can replay it as a `103`. The header is added to every 2xx page, whatever path writes it, and not to redirects or error pages. With `SCRIPT_INTEGRITY_ENABLE`, script entries carry the scripts' `integrity` hashes. See Configuration.
+- `PRELOAD_STATIC_IMPORTS_ENABLE` (opt-in, default off): render a route's static imports as `<link rel="modulepreload">` in the head, so the browser fetches them alongside the route chunk instead of after it. Only the route chunk gets a `<script type="module">`. The Early Hints `Link` header always lists them, whatever this flag says.
+- Stable chunk names. With `STABLE_CHUNK_NAMES_ENABLE: true`, a change to one lazily loaded page or widget no longer renames the shared chunks that load it and every chunk that imports them, so returning visitors keep those files in cache after a release. It acts on a shared chunk that 20 or more chunks import statically; an app with no such chunk builds as before. `STABLE_CHUNK_NAMES_STRICT` fails the build when a shared chunk could not be rewritten. See Configuration.
+- Fetcher edits in development. The dev server applies an edit to the fetcher of a page loaded with `split()` without a restart: an edited `clientFetcher` runs again without reloading the page, an edited `serverFetcher` reloads the page when its data is on screen, and an edit to a page's JSX keeps the route data on screen.
+- Build error codes. A failed build reports an import of a name its module does not export as `BUNDLE-001` and an import that could not be resolved, a package that is not installed included, as `BUNDLE-002`, each with the file, the line and a code frame. Both were reported as `BUNDLE-000` before.
+
+### Changed
+
+- `react` and `react-dom` are now peer dependencies (`^19.0.0`) instead of exact dependencies, so an app's own React is the only copy. PPR needs React 19.2 or newer: on an older React, PPR routes render on the streaming path and the server logs one error saying so. New apps are created with React 19.2.9.
+- New apps wrap the hydrated root in `<PPRHydrationBoundary>`. On a PPR response without it, the browser console shows an error naming the fix.
+
 ## [1.3.4] - 2026-12-11
 
 ### Fixes

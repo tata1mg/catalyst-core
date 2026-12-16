@@ -1,5 +1,16 @@
 export default {
-    clientPlugins: [],
+    clientPlugins: [
+        {
+            name: 'docs-client-source-maps',
+            apply: 'build',
+            config: () => ({
+                build: {
+                    sourcemap: true,
+                    rollupOptions: { output: { sourcemapExcludeSources: true } },
+                },
+            }),
+        },
+    ],
     ssrPlugins: [
         // catalyst-core's main entry (RouterDataProvider, useRouterState) and
         // its `catalyst-core/webmcp` subpath both need to see the SAME

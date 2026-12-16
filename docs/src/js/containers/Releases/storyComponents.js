@@ -35,7 +35,7 @@ export const Byline = ({ by, pr }) => (
 )
 
 export const Kicker = ({ children }) => (
-    <p className={styles.kicker}>{children}</p>
+    <div className={styles.kicker}>{children}</div>
 )
 
 export const Section = ({ eyebrow, title, children }) => (
@@ -71,7 +71,10 @@ export const Feature = ({ title, image, code, by, pr, tag, children }) => (
             <img
                 src={image}
                 alt=""
+                width="960"
+                height="720"
                 loading="lazy"
+                decoding="async"
                 className={styles.featureImage}
             />
         ) : (

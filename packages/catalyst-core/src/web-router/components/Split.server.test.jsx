@@ -25,7 +25,7 @@ describe("Split (server)", () => {
         const html = renderToStaticMarkup(
             <Split ssr cacheKey="pages/Widget" fallback={<span>fallback</span>}>
                 <p>real child</p>
-            </Split>,
+            </Split>
         )
 
         expect(addComponent).toHaveBeenCalledWith("pages/Widget")
@@ -36,7 +36,7 @@ describe("Split (server)", () => {
         const html = renderToStaticMarkup(
             <Split ssr cacheKey="pages/NoExtractor">
                 <p>child ok</p>
-            </Split>,
+            </Split>
         )
         expect(html).toContain("child ok")
     })
@@ -45,7 +45,7 @@ describe("Split (server)", () => {
         const html = renderToStaticMarkup(
             <Split ssr={false} cacheKey="pages/Deferred" fallback={<span>loading…</span>}>
                 <p>should not appear</p>
-            </Split>,
+            </Split>
         )
         expect(html).toBe("<div><span>loading…</span></div>")
         expect(html).not.toContain("should not appear")
@@ -95,5 +95,15 @@ describe("split() route (server, first render)", () => {
         // No suspended boundary: the page was not streamed after the shell.
         expect(html).not.toContain('<template id="B:')
         expect(html).toContain("<p>page content</p>")
+    })
+
+    it("preserves setMetaData attached to the split() wrapper after load() when the module defines none", async () => {
+        const Page = () => <p>page content</p>
+        const Route = split(() => Promise.resolve({ default: Page }), { ssr: true })
+        const setMetaData = () => [<title key="title">From wrapper</title>]
+        Route.setMetaData = setMetaData
+
+        await Route.load()
+        expect(Route.setMetaData).toBe(setMetaData)
     })
 })

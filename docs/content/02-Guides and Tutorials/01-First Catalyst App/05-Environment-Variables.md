@@ -35,9 +35,9 @@ All variables in `config.json` are available on the server through `process.env.
 | `PUBLIC_STATIC_ASSET_URL` | `"http://localhost:3005"` | Base URL for assets (use CDN URL in production) |
 | `NODE_ENV` | set by the CLI | `development` for `catalyst start`, `production` for `catalyst serve`. Not set in `config.json` |
 | `API_URL` | `""` | Base URL for API requests |
-| `ENABLE_DEBUG_LOGS` | `true` | Enable debug-level logging |
-| `ENABLE_CONSOLE_LOGGING` | `true` | Enable console output |
 | `CLIENT_ENV_VARIABLES` | `[]` | Variables to expose to client |
+
+Logging is not configured through these variables. Use `configureLogger()` from `catalyst-core/logger` (see [Logging](/content/Guides%20and%20Tutorials/logging)).
 
 ---
 
@@ -58,8 +58,10 @@ By default, variables are server-only. To expose a variable to client-side code,
 // Client-side usage
 const apiUrl = process.env.API_URL;       // "https://api.example.com"
 const analyticsId = process.env.ANALYTICS_ID; // "UA-123456"
-const secret = process.env.SECRET_KEY;    // undefined (not exposed)
+const secret = process.env.SECRET_KEY;    // not exposed: never inlined into the browser bundle
 ```
+
+Client values are inlined at build time by replacing the literal text `process.env.KEY`. Destructuring `process.env` or reading `process.env[key]` does not work in the browser, and a changed value needs a rebuild or a dev server restart.
 
 A shell variable also ends up in the client bundle if its key is listed in `CLIENT_ENV_VARIABLES`, since that list is applied after the shell/`config.json` merge.
 

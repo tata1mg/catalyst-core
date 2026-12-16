@@ -1,5 +1,19 @@
 [
     {
+        "version": "1.4.0",
+        "date": "2026-12-15",
+        "headline": "The page starts before the data is ready.",
+        "summary": "Partial prerendering sends a cached shell before route data is fetched, a static mode caches whole pages, Early Hints start script downloads at the CDN, and shared chunks keep their names across releases. Everything is opt-in.",
+        "tag": "catalyst-core@1.4.0",
+        "video": "https://github.com/tata1mg/catalyst-core/releases/download/catalyst-core%401.4.0/catalyst-core-1.4.0.mp4",
+        "poster": "/img/releases/1.4.0.jpg",
+        "notes": [
+            "`Board.renderMode = \"ppr\"` on the route. First content at 0.06 s, where streaming took 1.31 s.",
+            "One page changed: 2 files renamed, not 29, with `STABLE_CHUNK_NAMES_ENABLE`."
+        ],
+        "videoSeconds": 36
+    },
+    {
         "version": "1.3.4",
         "date": "2026-12-11",
         "headline": "Record audio. Pick files. SEO tags on the first request.",
@@ -10,7 +24,8 @@
         "notes": [
             "`getUserMedia({ audio: true })` works in the app's web content, on Android and iOS. No config.",
             "`<input type=\"file\">` opens the system picker on Android."
-        ]
+        ],
+        "videoSeconds": 36
     },
     {
         "version": "1.3.2",
@@ -23,7 +38,8 @@
         "notes": [
             "`CSP_NONCE_ENABLE` and `SCRIPT_INTEGRITY_ENABLE`. A nonce and a hash on the script tags Catalyst renders.",
             "`runInParallel` in `serverSideFunction`. Your work runs alongside the route fetchers."
-        ]
+        ],
+        "videoSeconds": 32
     },
     {
         "version": "1.2.1",
@@ -36,7 +52,8 @@
         "notes": [
             "`npm run android` and `npm run ios`. The toolchain sets itself up after asking.",
             "`npm run android:release` writes a signed AAB and APK. iOS writes a signed IPA."
-        ]
+        ],
+        "videoSeconds": 34
     },
     {
         "version": "1.1.0",
@@ -49,7 +66,8 @@
         "notes": [
             "Add `public/splashscreen.html`. One file, no network, and the native splash hands over to it.",
             "Ask an agent in plain words. It calls the tools your app registered."
-        ]
+        ],
+        "videoSeconds": 35
     },
     {
         "version": "1.0.1",
@@ -62,7 +80,8 @@
         "notes": [
             "The model runs on the iPhone itself, through LiteRT-LM or Apple Foundation Models.",
             "Insets arrive in CSS pixels. Drop the `devicePixelRatio` maths."
-        ]
+        ],
+        "videoSeconds": 24
     },
     {
         "version": "1.0.0",
@@ -75,6 +94,7 @@
         "notes": [
             "Two years of betas and canaries led here.",
             "Eight names in the root entry. Everything else is internal."
-        ]
+        ],
+        "videoSeconds": 26
     }
 ]

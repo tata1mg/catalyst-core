@@ -33,6 +33,7 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import matter from 'gray-matter'
+import { sanitizeCatalog } from '../src/js/data/errorsRoute.js'
 import { categorySlug } from '../server/sectionSlug.mjs'
 import GithubSlugger from 'github-slugger'
 import { compile } from '@mdx-js/mdx'
@@ -56,9 +57,28 @@ const VERSIONS_FILE = path.resolve(
     process.env.DOCS_VERSIONS || 'versions.json'
 )
 const CHANGELOG = path.resolve(REPO_ROOT, 'packages/catalyst-core/changelog.md')
+const ERRORS_INDEX = path.join(REPO_ROOT, 'errors/index.json')
 const RELEASES_FILE = path.join(APP_ROOT, 'release-pages.json')
 const RELEASE_STORIES_DIR = path.join(APP_ROOT, 'release-stories')
 const RELEASES_BASE = '/releases'
+
+const readErrorCatalog = () => {
+    let data
+    try {
+        data = JSON.parse(fs.readFileSync(ERRORS_INDEX, 'utf8'))
+    } catch (error) {
+        throw new Error(`Cannot read errors/index.json: ${error.message}`, { cause: error })
+    }
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        throw new Error('errors/index.json must be an object keyed by error code.')
+    }
+    const { catalog, dropped } = sanitizeCatalog(data)
+    if (!Object.keys(catalog).length) {
+        throw new Error('errors/index.json has no valid error entries.')
+    }
+    if (dropped) console.warn(`errors/index.json: skipped ${dropped} malformed entries.`)
+    return catalog
+}
 
 const readVersions = () => JSON.parse(fs.readFileSync(VERSIONS_FILE, 'utf8'))
 
@@ -270,6 +290,9 @@ const releasePages = (version) => {
     const releases = JSON.parse(fs.readFileSync(RELEASES_FILE, 'utf8'))
     const changelog = fs.readFileSync(CHANGELOG, 'utf8')
     const pages = releases.map((release) => {
+        if (release.video && !release.poster?.trim()) {
+            throw new Error(`Release film is missing a poster: ${RELEASES_BASE}/${release.version}`)
+        }
         const { raw, story } = releaseBody(changelog, release.version)
         const title = `Catalyst ${release.version}`
         return {
@@ -336,6 +359,7 @@ const buildPages = (contentRoot, urlBase, version) => {
             title,
             sidebarLabel: frontmatter.sidebar_label || title,
             description: frontmatter.description || plain.slice(0, 160),
+            ...(Array.isArray(frontmatter.videos) ? { videos: frontmatter.videos } : {}),
             categories,
             orderKey: orderKeyFor(relPath, frontmatter),
             toc: extractToc(content),
@@ -398,6 +422,7 @@ const IMAGE_EXTENSIONS = new Set([
     '.svg',
     '.webp',
     '.ico',
+    '.webmanifest', // PWA manifest ships beside its icons
 ])
 
 /**
@@ -480,8 +505,12 @@ const compileDoc = async (page) => {
 const compiledFileName = (page, index) =>
     `page-${index}-${page.sourcePath.replace(/\.mdx?$/, '').replace(/[^a-zA-Z0-9]+/g, '_')}.mjs`
 
-const emit = async (pages, versions) => {
+const emit = async (pages, versions, errorCatalog) => {
     fs.mkdirSync(OUT_DIR, { recursive: true })
+    fs.writeFileSync(
+        path.join(OUT_DIR, 'errorsCatalog.js'),
+        `export default ${JSON.stringify(errorCatalog)}\n`
+    )
 
     copyAssets(
         CONTENT_ROOT,
@@ -552,6 +581,7 @@ const emit = async (pages, versions) => {
 import React from "react"
 import DocPage from "../components/docs/DocPage"
 import ReleasePage from "../containers/Releases/ReleasePage"
+import { releaseVideoObject } from "../containers/Releases/releaseData"
 import manifest from "./docsManifest.json"
 ${importLines}
 
@@ -568,6 +598,21 @@ const structuredData = (meta) => {
         })),
         { name: meta.sidebarLabel || meta.title, item: url },
     ]
+    // Talks listed in a page's frontmatter (videos): one VideoObject each, so
+    // search engines get the title, date, length and description of every talk.
+    const talks = (meta.videos || []).map((video) => ({
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        name: video.name,
+        description: video.description,
+        thumbnailUrl: [SITE_URL + "/img/talks/" + video.id + ".jpg"],
+        uploadDate: video.uploadDate,
+        duration: video.duration,
+        embedUrl: "https://www.youtube-nocookie.com/embed/" + video.id,
+        url: "https://www.youtube.com/watch?v=" + video.id,
+        author: { "@type": "Person", name: video.speaker },
+        inLanguage: "en",
+    }))
     return JSON.stringify([
         {
             "@context": "https://schema.org",
@@ -588,6 +633,7 @@ const structuredData = (meta) => {
                 ...(crumb.item ? { item: crumb.item } : {}),
             })),
         },
+        ...talks,
     ])
 }
 
@@ -611,9 +657,15 @@ const makeReleasePage = (manifestIndex, Content) => {
     const meta = manifest[manifestIndex]
     const Page = () => <ReleasePage meta={meta} Content={Content} />
     Page.displayName = "ReleasePage_" + manifestIndex
+    const hasFilm = Boolean(meta.release.video)
     Page.setMetaData = () => [
         <title key="title">{"What's new in " + meta.title}</title>,
         <meta key="description" name="description" content={meta.description} />,
+        ...(hasFilm
+            ? [
+                  <script key="ld-json" type="application/ld+json">{JSON.stringify(releaseVideoObject(meta.release, meta.title, SITE_URL + encodeURI(meta.canonical || meta.url), SITE_URL))}</script>,
+              ]
+            : []),
     ]
     return Page
 }
@@ -660,16 +712,38 @@ const emitSeoFiles = (pages) => {
     addTo('Releases', RELEASES_BASE)
     for (const page of pages) addTo(page.categories?.[0] ?? 'General', page.url)
 
+    const esc = (text) =>
+        String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    // Release films, so the sitemap says which page each video belongs to.
+    const films = new Map(
+        pages
+            .filter((page) => page.kind === 'release' && page.release?.video)
+            .map((page) => [page.url, page])
+    )
+    const videoXml = (page) =>
+        [
+            `        <video:video>`,
+            `            <video:thumbnail_loc>${esc(siteUrl + page.release.poster)}</video:thumbnail_loc>`,
+            `            <video:title>${esc(page.title + ' release film')}</video:title>`,
+            `            <video:description>${esc(page.release.summary || page.description)}</video:description>`,
+            `            <video:content_loc>${esc(page.release.video)}</video:content_loc>`,
+            ...(page.release.videoSeconds
+                ? [`            <video:duration>${page.release.videoSeconds}</video:duration>`]
+                : []),
+            `            <video:publication_date>${esc(page.release.date)}</video:publication_date>`,
+            `        </video:video>`,
+        ].join('\n')
+
     const xmlFor = (urls) =>
         [
             `<?xml version="1.0" encoding="UTF-8"?>`,
-            `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`,
+            `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">`,
             ...urls.map((url) => {
-                const escaped = `${siteUrl}${url === '/' ? '' : encodeURI(url)}`
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                return `    <url><loc>${escaped || siteUrl}</loc></url>`
+                const escaped = esc(`${siteUrl}${url === '/' ? '' : encodeURI(url)}`)
+                const film = films.get(url)
+                return film
+                    ? `    <url>\n        <loc>${escaped}</loc>\n${videoXml(film)}\n    </url>`
+                    : `    <url><loc>${escaped || siteUrl}</loc></url>`
             }),
             `</urlset>`,
             '',
@@ -707,10 +781,24 @@ const emitSeoFiles = (pages) => {
     console.log(`Generated ${manifestOfSections.length} section sitemaps (${total} URLs) + robots.txt`)
 }
 
+const isTracked = (dir) => {
+    const out = execFileSync('git', ['ls-files', '--', dir], {
+        cwd: REPO_ROOT,
+        encoding: 'utf8',
+    })
+    return out.trim().length > 0
+}
+
 /** git archive each non-latest version into versions/<major>/. */
 const exportVersions = () => {
     for (const version of exportedVersions(readVersions())) {
         const dest = versionDir(version)
+        // A version committed to the repo (0.x) is vendored: re-archiving it
+        // would need the ref in git history, which a shallow clone lacks.
+        if (isTracked(dest)) {
+            console.log(`Skipped ${version.label}: vendored in the repo`)
+            continue
+        }
         fs.rmSync(dest, { recursive: true, force: true })
         fs.mkdirSync(dest, { recursive: true })
         // Two calls, no shell: a pipeline hides a bad ref behind tar's status.
@@ -734,6 +822,8 @@ const main = async () => {
         return
     }
 
+    const checkIndex = process.argv.indexOf('--check')
+    const errorCatalog = checkIndex === -1 ? readErrorCatalog() : null
     const versions = readVersions()
     const pages = [
         ...buildPages(CONTENT_ROOT, ROUTE_BASE, latestOf(versions)),
@@ -758,7 +848,6 @@ const main = async () => {
         page.canonical = latestBySource.get(page.sourcePath)?.url ?? page.url
     }
 
-    const checkIndex = process.argv.indexOf('--check')
     if (checkIndex !== -1) {
         const canonicalPath = process.argv[checkIndex + 1]
         const canonical = new Set(
@@ -793,7 +882,7 @@ const main = async () => {
         return
     }
 
-    await emit(pages, versions)
+    await emit(pages, versions, errorCatalog)
 }
 
 await main()

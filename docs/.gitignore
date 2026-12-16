@@ -19,7 +19,8 @@ public/sitemap-sections.json
 public/robots.txt
 
 # Exported by scripts/generate-docs-manifest.mjs --export
-/versions/
+/versions/*
+!/versions/0/
 # Dependencies
 */node_modules
 
@@ -86,3 +87,4 @@ Thumbs.db
 *.wmv
 
 .claude
+.lighthouseci/

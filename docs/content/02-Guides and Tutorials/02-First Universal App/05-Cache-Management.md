@@ -83,44 +83,49 @@ The Android implementation features:
 
 ### iOS Cache Manager
 
-The iOS implementation uses a custom URL protocol :
+The iOS implementation uses a custom `URLProtocol` and `URLCache`:
 
 1. Request Interception:
-   - Intercepts WebView requests matching cache patterns
+   - Intercepts WebView requests matching cache patterns or offline route subresources
    - Handles both HTTP and HTTPS schemes
 
 2. Caching Strategy:
-   - Checks cache before network requests
-   - Supports conditional requests (ETag, Last-Modified)
-   - Automatic cache invalidation
+   - Checks in-memory `resourceCache` before network requests
+   - Serves fresh entries (up to 60 s), triggers background revalidation for stale entries (60–360 s), and refetches expired entries (> 360 s) without sending `ETag` or `Last-Modified` conditional request headers
+   - Configured `URLCache` capacities: 10 MB memory, 50 MB disk
 
 3. Resource Handling:
    - MIME type preservation
-   - Content validation
    - Error handling
 
 ## Cache Lifecycle
 
-The cache implements a sophisticated lifecycle management strategy that balances performance with data freshness:
+Android and iOS use different default freshness and revalidation windows:
 
-### Content States
+### Content States (Android)
 
-1. Fresh Content (< 24 hours)
-   - Content is served directly from cache
-   - No network requests made
-   - Fastest possible response time
+1. Fresh Content (`<= 24 hours`)
+   - Content is served directly from memory or disk cache
+   - No network request is made
 
-2. Stale Content (24-25 hours)
-   - Content is served from cache immediately
-   - Background revalidation is triggered
-   - User sees cached content while fresh data is fetched
-   - Updates cache if content has changed
+2. Stale Content (`24–25 hours`)
+   - Cached response is served immediately
+   - Background revalidation runs with `If-None-Match` (`ETag`) / `If-Modified-Since` (`Last-Modified`) when present
 
-3. Expired Content (> 25 hours)
-   - Cache entry is considered invalid
-   - Fresh content is fetched from network
-   - New cache entry is created
-   - User waits for network response
+3. Expired Content (`> 25 hours`)
+   - Cache entry is discarded
+   - Fresh content is fetched synchronously from the network
+
+### Content States (iOS)
+
+1. Fresh Content (`<= 60 seconds`)
+   - Served immediately from `resourceCache` with no network request
+
+2. Stale Content (`60–360 seconds`, i.e., 60 s fresh + 300 s stale window)
+   - Served immediately while a background fetch refreshes the entry
+
+3. Expired Content (`> 360 seconds`)
+   - Fresh content is fetched from the network and stored in `resourceCache`
 
 This stale-while-revalidate pattern provides:
 - Optimal user experience with immediate responses

@@ -43,3 +43,5 @@ tsconfig.test.json
 babel.native.config.cjs
 dist/native/androidProject/app/src/test/**
 dist/native/androidProject/app/src/androidTest/**
+# SwiftPM build cache: `swift test` in CoreLogic writes it under src/native, and the build copies src/native into dist.
+**/.build/**
