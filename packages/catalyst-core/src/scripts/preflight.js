@@ -1,11 +1,7 @@
-import { readFileSync, writeFileSync } from "fs"
+import { readFileSync, readdirSync, writeFileSync } from "fs"
 import path from "path"
 import { createRequire } from "module"
-import {
-    validateConfigFile,
-    validatePackageJson,
-    validateModuleAlias,
-} from "../server/utils/validator.js"
+import { validateConfigFile, validatePackageJson, validateModuleAlias } from "../server/utils/validator.js"
 import { formatError, createError, ERROR_CODES } from "../errors/index.js"
 import { resolveOutputMode, getDebugEnvInfo } from "./scriptUtils.js"
 
@@ -132,6 +128,125 @@ export function runStaticPreflightOrExit(appDir = process.env.PWD || process.cwd
         console.error(`${GUTTER}${t.dim(`${failures.length} problems found. Fix them and re-run.`)}\n`)
     }
     process.exit(1)
+}
+
+// Setup checks — mistakes that leave the app building and running while a
+// feature silently does nothing. They read the app's source, cannot be exact
+// (the provider could come from a package), and so only warn: the command
+// goes on.
+
+const SOURCE_ROOTS = ["src", "client"]
+const SOURCE_FILE = /\.(?:[cm]?js|jsx|ts|tsx)$/
+const SKIPPED_DIRS = new Set(["node_modules", "build", "dist"])
+
+function sourceFiles(dir, found = []) {
+    let entries
+    try {
+        entries = readdirSync(dir, { withFileTypes: true })
+    } catch {
+        return found
+    }
+    for (const entry of entries) {
+        if (entry.name.startsWith(".")) continue
+        const full = path.join(dir, entry.name)
+        if (entry.isDirectory()) {
+            if (!SKIPPED_DIRS.has(entry.name)) sourceFiles(full, found)
+        } else if (SOURCE_FILE.test(entry.name)) {
+            found.push(full)
+        }
+    }
+    return found
+}
+
+// Comments out, so a commented-out import or a mention in prose is not read
+// as code. Strings are left alone: an import path has no comment marker in it.
+const stripComments = (code) => code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1")
+
+// `import X, * as ns, { a, b as c } from "<module>"`, for one module.
+const importsFrom = (module) =>
+    new RegExp(
+        `import\\s+(?:([\\w$]+)\\s*,?\\s*)?(?:\\*\\s*as\\s+([\\w$]+)|\\{([^}]*)\\})?\\s*from\\s*["']${module}["']`,
+        "g"
+    )
+const WEBMCP = "catalyst-core/webmcp"
+const WEBMCP_SHIM = "catalyst-core/webmcp/shim"
+
+// Which of `names` a file takes from `module`, by any import form.
+function importedNames(code, module, names) {
+    const used = new Set()
+    for (const match of code.matchAll(importsFrom(module))) {
+        const [, , namespace, named] = match
+        for (const name of names) {
+            if (
+                named &&
+                new RegExp(`(?:^|[\\s,])${name}(?:\\s+as\\s+[\\w$]+)?\\s*(?:,|$)`).test(named.trim())
+            ) {
+                used.add(name)
+            }
+            if (namespace && new RegExp(`\\b${namespace}\\.${name}\\b`).test(code)) used.add(name)
+        }
+    }
+    return used
+}
+
+/**
+ * Run the setup checks against an app directory.
+ * @param {string} [appDir]
+ * @returns {import("../errors/index.js").CatalystError[]} warnings (empty = nothing to say)
+ */
+export function runSetupChecks(appDir = process.env.PWD || process.cwd()) {
+    const warnings = []
+    const toolFiles = []
+    let providerMounted = false
+    let shimInstalled = false
+
+    for (const root of SOURCE_ROOTS) {
+        for (const file of sourceFiles(path.join(appDir, root))) {
+            let code
+            try {
+                code = stripComments(readFileSync(file, "utf8"))
+            } catch {
+                continue
+            }
+            if (!code.includes(WEBMCP)) continue
+            const used = importedNames(code, WEBMCP, ["useTool", "WebMcpProvider"])
+            if (used.has("useTool")) toolFiles.push(file)
+            if (used.has("WebMcpProvider")) providerMounted = true
+            if (importedNames(code, WEBMCP_SHIM, ["installShim"]).has("installShim")) shimInstalled = true
+        }
+    }
+
+    if (toolFiles.length && !providerMounted) {
+        const shown = toolFiles.map((file) => path.relative(appDir, file))
+        warnings.push(
+            createError(ERROR_CODES.PREFLIGHT_WEBMCP_PROVIDER_MISSING, {
+                details: `useTool is called in ${shown.join(", ")}, and no file under src/ or client/ imports WebMcpProvider. The tools will not be offered to agents.`,
+            })
+        )
+    } else if (toolFiles.length && !shimInstalled) {
+        // One warning at a time: the provider's fix already names the shim.
+        warnings.push(createError(ERROR_CODES.PREFLIGHT_WEBMCP_SHIM_MISSING))
+    }
+    return warnings
+}
+
+/**
+ * Run the setup checks and print what they found as warnings. Never exits.
+ * @param {string} [appDir]
+ * @returns {number} how many warnings were printed
+ */
+export function reportSetupChecks(appDir = process.env.PWD || process.cwd()) {
+    let warnings
+    try {
+        warnings = runSetupChecks(appDir)
+    } catch {
+        // A check that cannot read the app must not stop a build that works.
+        return 0
+    }
+    for (const warning of warnings) {
+        process.stderr.write(registryFailure(warning, { scope: "setup", level: "warning", cwd: appDir }))
+    }
+    return warnings.length
 }
 
 // Records the config values a build was made with, so `serve` can refuse a

@@ -27,6 +27,21 @@ These commands apply to Catalyst `1.x`:
 
 Run `catalyst --help` (or `-h`) for the full command list, or `catalyst --version` (or `-v`) to print the installed `catalyst-core` version. An unknown command suggests the closest valid command using edit-distance matching.
 
+`catalyst build` and `catalyst start` also check the app's WebMCP setup and print a warning when it is incomplete: [PREFLIGHT-023](/errors/PREFLIGHT/PREFLIGHT-023) when a file calls `useTool` but nothing mounts `WebMcpProvider`, and [PREFLIGHT-024](/errors/PREFLIGHT/PREFLIGHT-024) when `useTool` and the provider are used but no file imports `installShim`. The command continues. See [WebMCP](/content/webmcp).
+
+## create-catalyst-app
+
+`npx create-catalyst-app@latest [folderName]` asks for the project name, a description, JavaScript or TypeScript, Tailwind CSS, state management (None, Redux or Redux Toolkit), and whether to set up the MCP server. The new app includes an `AGENTS.md` for AI coding agents and a `CLAUDE.md` that points to it. It accepts these options and subcommands:
+
+| Option or subcommand | Effect |
+|----------------------|--------|
+| `-y`, `--yes` | Skip the prompts: JavaScript, no Tailwind, no state management unless `-s` gives one, MCP server on. The folder name defaults to `my-app` |
+| `-s`, `--state-management <rtk\|redux\|none>` | Pick the state management template and skip its prompt. Without it the prompt asks, or `-y` picks `none`. Any other value stops with CCA-004 |
+| `catalyst-mcp` | Run from an existing app's root to set up the [Catalyst MCP server](/content/mcp-integration). It also adds `AGENTS.md` and `CLAUDE.md`, appending the Catalyst section to an existing `AGENTS.md` and leaving an existing `CLAUDE.md` unchanged |
+| `new-route` | Run from an app's root to add a page in `src/js/containers/<Name>/` and a route for it. It asks for the app's state management, the route path, and the component name |
+
+`new-route` registers the page in `src/js/routes/index.js` as `split(() => import("@containers/<Name>/<Name>"))`, and imports `split` from `catalyst-core` if the file does not already. Fetchers run only for routes loaded with `split()`, so a `serverFetcher` or `clientFetcher` you add to the page runs without further changes.
+
 ## Terminal Output
 
 Every command except `catalyst serve`, `catalyst plugin` / `catalyst plugins`, and `catalyst credentials:export` uses structured Catalyst output: a short header, timed step lines, and a summary block pointing to the next command. When a step fails, Catalyst prints a diagnostic block on stderr with the error code, source file/line when known, a hint, and a link to the [error reference](/errors), then exits non-zero.

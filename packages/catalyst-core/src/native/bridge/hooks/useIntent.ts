@@ -1,6 +1,7 @@
 /* eslint-disable react-compiler/react-compiler, react-hooks/exhaustive-deps */
 import { useEffect } from "react"
 import nativeBridge from "../utils/NativeBridge.js"
+import WebBridge from "../WebBridge.js"
 import { NATIVE_CALLBACKS } from "../constants/NativeInterfaces.js"
 import { useBaseHook } from "../useBaseHook.js"
 import type { HookProgress, HookState } from "../useBaseHook.js"
@@ -62,9 +63,7 @@ export const useIntent = (): UseIntentResult => {
         }
     }
 
-    if (!window.WebBridge) {
-        throw new Error("WebBridge is not initialized. Call WebBridge.init() first.")
-    }
+    WebBridge.ensureAttached()
 
     useEffect(() => {
         window.WebBridge.register(NATIVE_CALLBACKS.ON_INTENT_SUCCESS, (data) => {

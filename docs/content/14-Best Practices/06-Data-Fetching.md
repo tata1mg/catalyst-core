@@ -14,7 +14,8 @@ Catalyst data fetching is route-driven. Treat `serverFetcher`, `clientFetcher`, 
 
 - Use `serverFetcher` for initial SSR HTML and first-request SEO completeness.
 - Attach `clientFetcher` directly to the route component for client-side transitions and `refetch()` flows (`useCurrentRouteData().data` stays `null` on client navigation if `clientFetcher` is omitted).
-- Pass shared request-scoped dependencies (such as Redux `store`) via `<RouterDataProvider fetcherArgs={{ store }}>`.
+- Pass shared request-scoped dependencies (such as Redux `store`) via `<RouterDataProvider fetcherArgs={{ store }}>`. In the Redux and RTK templates both `serverFetcher` and `clientFetcher` receive `{ store }`.
+- Keep filters and paging that should be shareable in the URL query string. Navigating to the new query (with `Link` or `setSearchParams`) runs `clientFetcher` for it.
 
 ```javascript
 import { useCurrentRouteData } from "catalyst-core";

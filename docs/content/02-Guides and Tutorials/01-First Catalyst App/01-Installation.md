@@ -49,4 +49,4 @@ Catalyst comes with built-in support for:
 
 All these options can be configured when creating an app using `create-catalyst-app` and choosing these options during the setup process.
 
-When you choose the MCP option, Catalyst configures `node_modules/catalyst-core/mcp_v2/mcp.js` inside your project and prints the entry to add to MCP clients like Claude Desktop, Cursor, or Deputy Dev (see [MCP Integration](/content/mcp-integration)).
+When you choose the MCP option, Catalyst configures `node_modules/catalyst-core/mcp_v2/mcp.js` inside your project and prints the entry to add to MCP clients like Claude Desktop, Cursor, or Deputy Dev (see [MCP Integration](/content/mcp-integration)). Every new app also gets an `AGENTS.md`, which tells AI coding agents to use the Catalyst MCP server, and a `CLAUDE.md` that points Claude Code to it.

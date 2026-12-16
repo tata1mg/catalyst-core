@@ -12,6 +12,7 @@ export {
 } from "./web-router/components/RouterDataProvider.jsx"
 /** @docs export:catalyst-core:MetaTag */
 export { MetaTag } from "./web-router/components/MetaTag.jsx"
+export type { SetMetaData, SetMetaDataRoute } from "./web-router/utils/metaDataUtils.jsx"
 /**
  * @docs export:catalyst-core:split
  * @docs export:catalyst-core:hydrationReady

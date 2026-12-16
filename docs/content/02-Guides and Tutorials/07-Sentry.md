@@ -64,7 +64,7 @@ Add a `SENTRY_CONFIG` key to `config/config.json`. Catalyst reads it on both ser
 Initialize Sentry on the client side in your `client/index.js` file:
 
 ```javascript
-// client.js
+// client/index.js
 import Sentry from "catalyst-core/sentry";
 
 Sentry.init();

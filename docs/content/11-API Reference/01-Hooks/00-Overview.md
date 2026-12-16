@@ -14,6 +14,8 @@ Catalyst hooks fall into three import groups:
 - **Native / universal bridge hooks and helpers** (18 exports) exported from `"catalyst-core/hooks"`
 - **Direct WebBridge device info** (`WebBridge.getDeviceInfo()`) exported from `"catalyst-core/WebBridge"`
 
+Loading `catalyst-core/hooks` in the browser attaches the native bridge (`window.WebBridge`), so an app does not need to call `WebBridge.init()` before using a hook. `WebBridge.init()` from `catalyst-core/WebBridge` still works and is optional; call it when you want its return value, `{ bridge, platform, getDeviceInfo }`.
+
 Standard React Router hooks (`useNavigate`, `useParams`, `useLocation`) are re-exported by your `react-router` peer dependency (`^7.18.2`).
 
 ## Family Pages

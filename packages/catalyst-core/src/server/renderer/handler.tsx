@@ -12,7 +12,7 @@ import * as ReactDOMServer from "react-dom/server"
 import { prerenderToNodeStream } from "react-dom/static"
 import { getUserAgentDetails } from "../utils/userAgentUtil.js"
 import { generateNonce, isCspNonceEnabled, isValidNonce } from "../utils/cspNonce.js"
-import { serverDataFetcher } from "../../web-router/components/RouterDataProvider.jsx"
+import { generateRouteKey, serverDataFetcher } from "../../web-router/components/RouterDataProvider.jsx"
 import { getMetaData } from "../../web-router/utils/metaDataUtils.jsx"
 import {
     validateConfigureStore,
@@ -1093,7 +1093,8 @@ const _renderMarkUpPPR = async ({ req, res, store, allMatches, cachedRoutes, wai
     // A split() route gets setMetaData only once its chunk has loaded, and the shell is built before
     // the fetchers (which load it) run: load it first, or the cached shell has no <title>.
     await loadRouteComponents(allMatches)
-    const metaTags = tracedGetMetaData(allMatches, {})
+    // No route data yet; the shell is shared by every query string of this path.
+    const metaTags = tracedGetMetaData(allMatches, {}, { pathname: cacheKey })
 
     // Rebuild the shell when the route has learned new deferred CSS/JS since it was built.
     const deferredRouteKey = getDeferredRouteKey(req, allMatches)
@@ -1553,8 +1554,18 @@ async function _handler(req: any, res: any) {
 
                 if (res.headersSent) return
 
-                const err = fetcherData?.[req.originalUrl]?.error
-                allTags = tracedGetMetaData(allMatches, fetcherData)
+                // The query string as serverDataFetcher keys it (a bare "?" is no query), so
+                // the error lookup and setMetaData find each route's own entry.
+                const url: string = req.originalUrl
+                const queryStart = url.indexOf("?")
+                const search = queryStart === -1 || queryStart === url.length - 1 ? "" : url.slice(queryStart)
+                // Look the page's entry up under the key it was stored with (decoded pathname).
+                const leafMatch = allMatches[allMatches.length - 1]
+                const err = leafMatch ? fetcherData?.[generateRouteKey(leafMatch, search)]?.error : undefined
+                allTags = tracedGetMetaData(allMatches, fetcherData, {
+                    pathname: queryStart === -1 ? url : url.slice(0, queryStart),
+                    search,
+                })
                 const chunkExtractor = collectAssets(req, allMatches)
 
                 if (err) {

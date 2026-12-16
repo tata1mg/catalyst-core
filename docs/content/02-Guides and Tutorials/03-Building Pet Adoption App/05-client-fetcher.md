@@ -106,4 +106,6 @@ Click on breed cards and use the back link. Navigation is now smooth without ful
 | Click `<Link>` | `clientFetcher` |
 | `useNavigate()` | `clientFetcher` |
 
+Fetched data is cached in the browser per URL (path plus query string). `clientFetcher` runs the first time navigation reaches a URL whose data is not loaded yet, including a link that changes only the query string. Going back to a page you already visited, or to the page the server rendered, reuses its data instead of fetching again. Call `refetch()` from `useCurrentRouteData()` when you need fresh data.
+
 Next, we'll add styling to make the app look better.

@@ -174,7 +174,7 @@ const routes = [
 export default routes;
 ```
 
-You can also scaffold a route and its container with `npx create-catalyst-app new-route`.
+You can also scaffold a route and its container with `npx create-catalyst-app new-route`. It registers the page with `split()`, so fetchers you add to it run.
 
 Visit **[http://localhost:3005/about](http://localhost:3005/about)** - your new route works!
 

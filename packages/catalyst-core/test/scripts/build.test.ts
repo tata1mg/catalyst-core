@@ -16,6 +16,7 @@ const theme: typeof themeModule = createRequire(import.meta.url)("../../src/cli/
 // the given output and exiting with the given code.
 vi.mock("../../src/scripts/preflight.js", () => ({
     runStaticPreflightOrExit: () => {},
+    reportSetupChecks: () => 0,
     writeBuildInfo: () => {},
 }))
 

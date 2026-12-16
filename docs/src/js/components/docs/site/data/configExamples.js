@@ -16,7 +16,11 @@ const baseWebviewConfig = {
     },
     accessControl: {
         enabled: true,
-        allowedUrls: ['https://api.example.com/*', 'https://cdn.example.com/*'],
+        allowedUrls: [
+            'https://www.myapp.com/*',
+            'https://api.example.com/*',
+            'https://cdn.example.com/*',
+        ],
     },
     splashScreen: {
         duration: 2000,
@@ -47,7 +51,7 @@ const universalAppConfig = {
         appName: 'My Awesome App',
         android: {
             ...baseWebviewConfig.android,
-            cachePattern: '*.css,*.js',
+            cachePattern: ['*.css', '*.js'],
         },
         ios: {
             ...baseWebviewConfig.ios,
@@ -56,6 +60,7 @@ const universalAppConfig = {
         accessControl: {
             enabled: true,
             allowedUrls: [
+                'https://www.myapp.com/*',
                 'https://api.myapp.com/*',
                 'https://cdn.myapp.com/*',
                 'https://d111111abcdef8.cloudfront.net/*',
@@ -73,7 +78,11 @@ const webviewConfigApi = {
         appInfo: 'android-5Feb2026-v2.1.0',
         accessControl: {
             enabled: true,
-            allowedUrls: ['https://www.yourdomain.com/*', 'http://localhost:*'],
+            allowedUrls: [
+                'https://www.myapp.com/*',
+                'https://www.yourdomain.com/*',
+                'http://localhost:*',
+            ],
         },
         splashScreen: {
             ...baseWebviewConfig.splashScreen,

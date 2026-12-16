@@ -16,7 +16,9 @@ Catalyst provides two fetcher functions for loading data:
 | Fetcher | When it runs |
 |---------|--------------|
 | `serverFetcher` | On initial page load (SSR) |
-| `clientFetcher` | On client-side navigation |
+| `clientFetcher` | On client-side navigation to a path and query string that has no stored data yet, and on the first load of a page that has no `serverFetcher` |
+
+A navigation that changes only the query string, such as `/list?page=1` to `/list?page=2`, runs `clientFetcher` for the new URL, including the `clientFetcher` of a layout route above the page. Results are cached per path and query string, so going back to a URL that was already fetched shows the stored data without running the fetcher again (see [Caching](#caching)).
 
 ---
 
@@ -73,7 +75,7 @@ The first argument differs between the two fetchers.
 | `searchParams` | `URLSearchParams` | Query string parameters |
 | `navigate` | `function` | Navigation function for redirects |
 
-Both fetchers receive `fetcherArgs` from `RouterDataProvider` as the second argument. `clientFetcher` also receives the argument passed to `refetch` as a third argument:
+Both fetchers receive `fetcherArgs` from `RouterDataProvider` as the second argument. `clientFetcher` also receives the argument passed to `refetch` as a third argument. In the Redux and RTK templates, `fetcherArgs` carries `{ store }` in the browser too: `client/index.js` passes the store to `clientRouter()`, which hands everything it is given to `preparedRoutes` (see [RouterDataProvider](/content/Routing/routing/router-data-provider#with-redux-store)):
 
 ```javascript
 HomePage.serverFetcher = async ({ params, searchParams }, { store }) => {
@@ -133,7 +135,7 @@ const Layout = () => {
 };
 ```
 
-> **Error status codes & caching:** If `serverFetcher` rejects with an error carrying `status_code` (for example `err.status_code = 503`), Catalyst renders the SSR error markup with that HTTP status code (defaulting to `404`). Note that when `RouterDataProvider` hydrates with a truthy SSR `initialState`, `shouldFetch` returns `false` before checking `disableCaching`, so revisiting an already-fetched route reuses cached data — call `refetch()` or `clear()` from `useCurrentRouteData()` when you need a fresh client fetch on hydrated routes.
+> **Error status codes & caching:** If `serverFetcher` rejects with an error carrying `status_code` (for example `err.status_code = 503`), Catalyst renders the SSR error markup with that HTTP status code (defaulting to `404`). For `disableCaching`, see [Caching](#caching).
 
 ---
 
@@ -141,7 +143,7 @@ const Layout = () => {
 
 ### Refetch
 
-Re-run the `clientFetcher` with optional arguments:
+Re-run the `clientFetcher` with optional arguments. `refetch` also works when the current URL has no entry yet, for example right after a query-string change:
 
 ```javascript
 const ProductList = () => {
@@ -161,6 +163,12 @@ ProductList.clientFetcher = async ({ params }, { store }, { page = 1 }) => {
 };
 ```
 
+### Caching
+
+`clientFetcher` runs once per path and query string. Coming back to a URL that already has data shows the stored result without running the fetcher. To run it on every visit, set `disableCaching: true` on the route, or pass `config={{ disableCaching: true }}` to `RouterDataProvider` for all routes; the route key wins over the provider config. The first render in the browser still uses the server's data without running `clientFetcher`; `disableCaching` applies from the next navigation on.
+
+For filters and paging that should be shareable or survive a reload, put them in the query string instead (`<Link to="?page=2">`): each query string gets its own `clientFetcher` run and its own stored data, and the server renders the same URL with `serverFetcher`.
+
 ### Clear
 
 Remove cached data for the current route:
@@ -172,6 +180,25 @@ useEffect(() => {
   return () => clear();
 }, []);
 ```
+
+---
+
+## Metadata from Fetched Data
+
+`setMetaData` is a static on the page component, next to the fetchers. Its first argument is the same route-data map that `useRouterData()` returns. Its second argument is the route the function belongs to: `{ data, error, isFetching, isFetched, params, location }`, where `data`, `error` and the two flags come from that route's own entry in the map, `params` are the matched URL params and `location` is `{ pathname, search }`. A parent route's `setMetaData` gets the parent's entry.
+
+```javascript title="src/js/containers/Product/Product.js"
+const Product = () => null;
+
+Product.setMetaData = (routeData, { data: product }) => [
+  <title key="title">{product ? `${product.name} | Shop` : "Shop"}</title>,
+  <meta key="description" name="description" content={product?.summary || ""} />,
+];
+
+export default Product;
+```
+
+`setMetaData` runs on the server for the first HTML, and again in the browser after each navigation, while the data may still be loading. Until the route has an entry, `data` and `error` are `undefined` and both flags are `false`, so handle a missing `data`. See [SEO](/content/Best%20Practices/seo).
 
 ---
 
