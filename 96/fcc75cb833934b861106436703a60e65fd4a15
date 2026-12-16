@@ -1,0 +1,36 @@
+packages/catalyst-core/mcp_v2/tools/build.js
+  s_0e7335a9014d55::t_08c8c7302d16a7 43
+packages/catalyst-core/test/scripts/build.test.ts
+  s_0e7335a9014d55::t_c1f89eb1d78db9 509-515,517-524
+  s_0e7335a9014d55::t_d38fc7befef5bd 525
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_0e7335a9014d55::t_08c8c7302d16a7 1325
+packages/catalyst-core/src/cli/README.md
+  s_0e7335a9014d55::t_08c8c7302d16a7 100-104
+packages/catalyst-core/src/scripts/build.js
+  s_0e7335a9014d55::t_064608324f5d4b 11-16,190-314,357-373,378-382,385,421-425,483
+packages/catalyst-core/test/vite/toolchainPackage.test.ts
+  s_0e7335a9014d55::t_c1f89eb1d78db9 90-91
+docs/content/12-Migration/02-Version-Upgrades.md
+  s_0e7335a9014d55::t_61c0b388cad36d 15-38
+package-lock.json
+  s_0e7335a9014d55::t_8a82b8719123bc 11095-11097,11104-11107,11110,11113,11746-11749,13486,13496,13538-13539,13551-13552,14160
+packages/catalyst-core/package.json
+  s_0e7335a9014d55::t_d1f6aa5602dc36 3,81,95-96,133-134,148-149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "96fcc75cb833934b861106436703a60e65fd4a15",
+  "prompts": {},
+  "sessions": {
+    "s_0e7335a9014d55": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "437db492-0ef6-4069-861e-782b329ba73a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}

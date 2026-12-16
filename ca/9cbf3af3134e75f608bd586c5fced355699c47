@@ -1,0 +1,65 @@
+"docs/content/02-Guides and Tutorials/05-iOS-Emulator-Setup.md"
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 2,4
+docs/content/01-Introduction/03-What-is-Universal-App.md
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 2,4,70-71
+docs/src/js/containers/Releases/releaseData.js
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 37-53
+docs/content/15-MCP.md
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 2,4
+docs/server/contentSecurityPolicy.test.js
+  s_4cc0f3d36bfd35::t_2b2c349ea53f61 35-41
+docs/README.md
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 74-91
+"docs/content/02-Guides and Tutorials/04-Android-Emulator-Setup.md"
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 2,4
+docs/content/01-Introduction/04-Getting-Started.md
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 2,4
+docs/content/01-Introduction/02-Features.md
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 2,4
+docs/content/08-Deployment/02-Universal-App-Deployment.md
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 2-3,6
+docs/content/19-Community.mdx
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 7-37,44,46,51-53,57-59,63-65,70-71,75-77,82-83
+docs/src/js/containers/Landing/Landing.js
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 381,386
+docs/content/16-CLI.md
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 2,4
+docs/scripts/check-video-metadata.test.mjs
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 1-115
+  s_4cc0f3d36bfd35::t_8df0ef9168afc0 116
+docs/src/js/components/docs/site/VideoLinkGrid.js
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 4,19,21-30,32-34,36-41,43-45,47-48,50-51,53-55,57-58,68-69
+docs/src/js/containers/Releases/ReleasesIndex.js
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 4,119-133
+docs/src/static/css/base/docs.scss
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 1191-1192,1204-1205,1218-1236,1267-1277,1279
+  s_4cc0f3d36bfd35::t_e81f017dfd4742 1278,1280
+docs/package.json
+  s_4cc0f3d36bfd35::t_3feffea0036a19 8
+docs/scripts/generate-docs-manifest.mjs
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 273-275,342,560,577-591,612,636,640-644,691-712,716,718-722
+docs/content/01-Introduction/01-What-is-Catalyst.md
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 2,4
+docs/server/contentSecurityPolicy.js
+  s_4cc0f3d36bfd35::t_3feffea0036a19 20,37
+"docs/content/02-Guides and Tutorials/15-Ship-React-Web-App.md"
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 1-88
+docs/release-pages.json
+  s_4cc0f3d36bfd35::t_0ce7f135ae4210 13-14,27-28,41-42,55-56,69-70,83-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ca9cbf3af3134e75f608bd586c5fced355699c47",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

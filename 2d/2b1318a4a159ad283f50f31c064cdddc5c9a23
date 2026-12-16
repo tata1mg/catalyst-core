@@ -1,0 +1,51 @@
+docs/content/15-MCP.md
+  s_212616f9d48ba3::t_f404e4399b787a 110,116-117,125,130
+packages/catalyst-core/changelog.md
+  s_212616f9d48ba3::t_1779939f180a67 8
+packages/catalyst-core/mcp_v2/browser-playbooks.json
+  s_212616f9d48ba3::t_8a76a9cc028c55 32,163-164
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_212616f9d48ba3::t_d6a11fe4f5215c 1823
+packages/catalyst-core/mcp_v2/lib/browser-context.js
+  s_212616f9d48ba3::t_778fd1e7141089 84,86-87,101-105,112-113,121,125-171,181-183,245-246,255-257,264-265,279-284,307-308
+packages/catalyst-core/mcp_v2/lib/recipe-engine.js
+  s_212616f9d48ba3::t_024342c07b9615 9,28
+packages/catalyst-core/mcp_v2/lib/report-adapters/detect.js
+  s_212616f9d48ba3::t_84530b4c73655e 21,52-57,60-62,65-66,68-78,81,85,89
+packages/catalyst-core/mcp_v2/lib/report-adapters/lighthouse.js
+  s_212616f9d48ba3::t_fe24396f72a21b 11-12,93-102,104,123,126
+packages/catalyst-core/mcp_v2/lib/report-adapters/wpt.js
+  s_212616f9d48ba3::t_00655823b31894 4,6-12,14-16,19-63,65-97
+packages/catalyst-core/mcp_v2/mcp.js
+  s_212616f9d48ba3::t_6421d6fdf9c8f0 189-193,204-212
+packages/catalyst-core/mcp_v2/runtime-recipes.json
+  s_212616f9d48ba3::t_775d1ae6989f79 35,47,96-126
+packages/catalyst-core/mcp_v2/test/browser-performance.test.ts
+  s_212616f9d48ba3::t_8149b38f8fc503 1-349
+packages/catalyst-core/mcp_v2/tools/browser.js
+  s_212616f9d48ba3::t_3d4e6f49af8273 58-62,67-71,161
+packages/catalyst-core/mcp_v2/tools/performance.js
+  s_212616f9d48ba3::t_5bc5deb942ca9b 164-173,177-178,180-188,197-213,219-220,223,271-281,302
+packages/catalyst-core/src/webmcp/WebMcpProvider.jsx
+  s_212616f9d48ba3::t_6b235913afbd16 170,175-176,180,199
+packages/catalyst-core/src/webmcp/runtimeSnapshot.js
+  s_212616f9d48ba3::t_047bec4285fc11 47-48,65-67,76-89,102,116,126
+packages/catalyst-core/src/webmcp/runtimeSnapshot.test.js
+  s_212616f9d48ba3::t_5366cadb38a7f8 1-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2d2b1318a4a159ad283f50f31c064cdddc5c9a23",
+  "prompts": {},
+  "sessions": {
+    "s_212616f9d48ba3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "032a63f7-2e04-4fcf-99fa-df66531cea9e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

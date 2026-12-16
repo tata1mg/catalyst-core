@@ -1,0 +1,25 @@
+docs/server/server.js
+  s_4cc0f3d36bfd35::t_3d9518fa3f6fee 9,65
+docs/package.json
+  s_4cc0f3d36bfd35::t_3d9518fa3f6fee 8
+docs/server/htmlCacheControl.js
+  s_4cc0f3d36bfd35::t_3d9518fa3f6fee 1-19
+docs/server/htmlCacheControl.test.js
+  s_4cc0f3d36bfd35::t_3d9518fa3f6fee 1-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "bd1e7c03d0577a564eca6bac59a839ff13322f1f",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+"docs/content/09-Core Concepts/07-Rendering-Modes.md"
+  s_456a42b8285c88::t_6273dcb9e3c473 83,86-94,105-112,116,118
+packages/catalyst-core/changelog.md
+  s_456a42b8285c88::t_b358cdf700e782 10
+packages/catalyst-core/src/server/renderer/document/Body.tsx
+  s_456a42b8285c88::t_a619fcdcec0d0d 1-2,18-19,35-37,57
+packages/catalyst-core/src/server/renderer/handler.tsx
+  s_456a42b8285c88::t_fe380a690f0a4a 73,381-386,389-398,529,542,840-843,846-854,881-883,1093-1095,1202-1203,1205,1226,1298-1300,1304-1305,1310-1313,1357-1358
+packages/catalyst-core/src/server/renderer/ppr.ts
+  s_456a42b8285c88::t_8f69f6069ae040 300-304
+packages/catalyst-core/src/web-router/components/DataFetcher.test.jsx
+  s_456a42b8285c88::t_07354dedd20347 110-129
+packages/catalyst-core/src/web-router/components/DataFetcher.tsx
+  s_456a42b8285c88::t_63e8bebbf6cfca 18-19,25-32,115
+packages/catalyst-core/src/web-router/components/Split.tsx
+  s_456a42b8285c88::t_346420b97ce7ad 45-46
+packages/catalyst-core/test/server/fixtures/template/src/js/routes/index.jsx
+  s_456a42b8285c88::t_8b13e34f2372f3 1,91,157-214,235-239
+packages/catalyst-core/test/server/handler.ppr.test.ts
+  s_456a42b8285c88::t_e431a912eae1d7 445-446,449-453,837-980
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a52b38a2a0b63f39a25e2421b0710200c16cd3e7",
+  "prompts": {},
+  "sessions": {
+    "s_456a42b8285c88": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3544fe82-dd04-47a0-8787-397a1f9e30c2",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
