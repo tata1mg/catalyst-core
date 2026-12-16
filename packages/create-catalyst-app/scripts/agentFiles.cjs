@@ -38,10 +38,12 @@ function createIfAbsent(file, content) {
  * @returns {{ agents: "written" | "appended" | "present", claude: "written" | "present" | "no-reference" }}
  */
 function writeAgentFiles(appDir, templateDir) {
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - templateDir is this package's own templates folder and the file name is fixed.
     const section = fs.readFileSync(path.join(templateDir, "AGENTS.md"), "utf8")
 
     /** @type {"written" | "appended" | "present"} */
     let agents
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - appDir is the folder the command runs in and the file name is fixed.
     const agentsPath = path.join(appDir, "AGENTS.md")
     if (createIfAbsent(agentsPath, section)) {
         agents = "written"
@@ -64,6 +66,7 @@ function writeAgentFiles(appDir, templateDir) {
 
     /** @type {"written" | "present" | "no-reference"} */
     let claude
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - appDir is the folder the command runs in and the file name is fixed.
     const claudePath = path.join(appDir, "CLAUDE.md")
     if (createIfAbsent(claudePath, "@AGENTS.md\n")) {
         claude = "written"

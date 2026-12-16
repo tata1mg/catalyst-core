@@ -12,6 +12,20 @@ Follow the release notes below when upgrading across `1.x` versions. Legacy `0.0
 
 - **Latest release**: [Upgrading from 1.3.x to 1.4.0](/content/12-Migration/05-1.3.4-to-1.4.0.md) (`react` and `react-dom` become peer dependencies; partial prerendering, Early Hints and stable chunk names are opt-in). The previous release is covered in [Upgrading from 1.3.3 to 1.3.4](/content/12-Migration/04-1.3.3-to-1.3.4.md).
 
+## Upgrading From 1.4.0 To 1.4.1
+
+No code change is required. Three behaviours differ:
+
+- A client-side navigation that changes only the query string now runs `clientFetcher` for the new URL. If the app keeps UI state in the query string, such as `?tab=reviews`, the page's `clientFetcher` and those of its layout routes run on each change. Keep such state out of the URL, or make the fetchers cheap for it.
+- `disableCaching`, on a route or in the `RouterDataProvider` config, now takes effect after a server render: `clientFetcher` runs on every visit after the first. It was ignored before, so remove it where the extra requests are not wanted.
+- A `serverFetcher` that throws now sets the response status on URLs with several query params or an encoded path segment, where the response was 200 before.
+
+The call to `WebBridge.init()` in `client/index.js` can stay or go: hooks from `catalyst-core/hooks` start the bridge themselves. `setMetaData` can read the page's own data from its new second argument, `setMetaData(routeData, { data })`; code that reads the first argument keeps working.
+
+To give an existing app the agent instructions that new apps get, run `npx create-catalyst-app catalyst-mcp` in the app folder. It sets up the MCP server and writes `AGENTS.md` and `CLAUDE.md`.
+
+---
+
 ## Upgrading From 1.3.x To 1.4.0
 
 `react` and `react-dom` are now peer dependencies of `catalyst-core` (`^19.0.0`), so the app's own React is the copy everything uses. Keep both in the app's `dependencies`. Apps that stay on React 19.0 or 19.1 need no other change.
