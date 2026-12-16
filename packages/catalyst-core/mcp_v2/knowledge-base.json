@@ -1420,7 +1420,7 @@
     {
         "section": "build_system",
         "title": "Catalyst 0.3.x Offline Route Build Contract",
-        "content": "Route offline snapshots are a production feature. Mark routes with offline: true, then run catalyst build and catalyst serve. The build generates catalyst-offline-manifest.json and catalyst-sw.js at the build root and copies public/offline.html there when present. The browser service worker is not registered by catalyst start because development mode must not retain production caches. Native clients fetch the same root manifest URL but use native snapshot caches instead of the browser service worker.",
+        "content": "Route offline snapshots are a production feature. Mark routes with offline: true, then run catalyst build and catalyst serve. The build generates catalyst-offline-manifest.json at the build root, writes catalyst-sw.js there when at least one route is flagged, and copies public/offline.html there when present. An app with no flagged route registers no service worker. The browser service worker is not registered by catalyst start because development mode must not retain production caches. Native clients fetch the same root manifest URL but use native snapshot caches instead of the browser service worker.",
         "layer": "Runtime",
         "source": "static",
         "tags": ["0.3.x", "offline", "service-worker", "manifest", "build", "serve"],

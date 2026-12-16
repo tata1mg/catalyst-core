@@ -23,7 +23,7 @@ Catalyst `0.3.x` and `1.x` produce:
 - client assets under `build/client/`
 - the server renderer under `build/server/`
 - Vite client and SSR manifests under `build/.vite/`
-- `catalyst-offline-manifest.json` and `catalyst-sw.js` at the build root, unless `OFFLINE_SNAPSHOTS_ENABLE` is `false` (the build then skips them)
+- `catalyst-offline-manifest.json` at the build root, and `catalyst-sw.js` when a route is flagged `offline: true`. The build skips both when `OFFLINE_SNAPSHOTS_ENABLE` is `false`
 
 The Vite manifests and Catalyst asset metadata resolve route chunks and CSS during SSR.
 

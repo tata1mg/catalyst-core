@@ -16,6 +16,7 @@
 
 - `react` and `react-dom` are now peer dependencies (`^19.0.0`) instead of exact dependencies, so an app's own React is the only copy. PPR needs React 19.2 or newer: on an older React, PPR routes render on the streaming path and the server logs one error saying so. New apps are created with React 19.2.9.
 - New apps wrap the hydrated root in `<PPRHydrationBoundary>`. On a PPR response without it, the browser console shows an error naming the fix.
+- Route offline snapshots: the service worker is registered only when a route is flagged `offline: true`. An app with no flagged route gets no worker, and a worker left by an earlier build is removed on the user's next page load. The worker carries its route list, so it no longer fetches the manifest on each navigation. It caches only the build's own assets (under `PUBLIC_STATIC_ASSET_URL` + `PUBLIC_STATIC_ASSET_PATH`), so third-party scripts and images from other origins always come from the network and do not appear in an offline snapshot. A full browser storage quota no longer affects page loads.
 
 ## [1.3.4] - 2026-12-11
 

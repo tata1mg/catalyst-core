@@ -203,9 +203,12 @@ export const isOfflineSnapshotsEnabled = (value) => value !== false && value !==
 export const getClientEnvVariables = () => {
     const clientEnvVars = process.env.CLIENT_ENV_VARIABLES
     // Always defined so the service worker registration can read it in the browser.
+    // `catalyst build` counts the routes flagged `offline: true` before it bundles
+    // the client, so an app with none never registers the worker.
     const offlineSnapshotsDefinition = {
         "process.env.OFFLINE_SNAPSHOTS_ENABLE": JSON.stringify(
-            isOfflineSnapshotsEnabled(process.env.OFFLINE_SNAPSHOTS_ENABLE)
+            isOfflineSnapshotsEnabled(process.env.OFFLINE_SNAPSHOTS_ENABLE) &&
+                process.env.CATALYST_OFFLINE_ROUTE_COUNT !== "0"
         ),
     }
 
