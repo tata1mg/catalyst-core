@@ -1,4 +1,6 @@
-import React, { Suspense } from "react"
+import React, { Suspense, useLayoutEffect } from "react"
+import { hydrateRoot } from "react-dom/client"
+import { renderToString } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { act, render, screen } from "@testing-library/react"
 import {
@@ -112,10 +114,84 @@ describe("PPRHydrationBoundary", () => {
 
     it("wraps children in a Suspense boundary on a PPR response", () => {
         window.__CATALYST_PPR__ = true
-        const element = PPRHydrationBoundary({ children: <p>root</p> })
-        expect(element.type).toBe(Suspense)
-        render(element)
+        render(
+            <PPRHydrationBoundary>
+                <p>root</p>
+            </PPRHydrationBoundary>
+        )
         expect(screen.getByText("root")).toBeInTheDocument()
+    })
+
+    describe("hydrating a PPR response", () => {
+        let previousActEnvironment
+        beforeEach(() => {
+            // Real scheduling: act() would flush the idle-priority pass too and hide the difference
+            previousActEnvironment = globalThis.IS_REACT_ACT_ENVIRONMENT
+            globalThis.IS_REACT_ACT_ENVIRONMENT = false
+        })
+        afterEach(() => {
+            globalThis.IS_REACT_ACT_ENVIRONMENT = previousActEnvironment
+        })
+
+        const hydratePPRPage = async () => {
+            const order = []
+            let seenByFirstMicrotask = null
+            function OutsideBoundary() {
+                useLayoutEffect(() => {
+                    order.push("root commit")
+                    queueMicrotask(() => {
+                        seenByFirstMicrotask = [...order]
+                    })
+                }, [])
+                return <span>header</span>
+            }
+            function InsideBoundary() {
+                useLayoutEffect(() => {
+                    order.push("boundary hydrated")
+                }, [])
+                return <p>page</p>
+            }
+            const container = document.createElement("div")
+            container.innerHTML = renderToString(
+                <>
+                    <OutsideBoundary />
+                    <Suspense fallback={null}>
+                        <InsideBoundary />
+                    </Suspense>
+                </>
+            )
+            document.body.appendChild(container)
+            const serverParagraph = container.querySelector("p")
+            const recoverableErrors = []
+            window.__CATALYST_PPR__ = true
+            const root = hydrateRoot(
+                container,
+                <>
+                    <OutsideBoundary />
+                    <PPRHydrationBoundary>
+                        <InsideBoundary />
+                    </PPRHydrationBoundary>
+                </>,
+                { onRecoverableError: (error) => recoverableErrors.push(error) }
+            )
+            await new Promise((resolve) => setTimeout(resolve, 50))
+            const result = {
+                seenByFirstMicrotask,
+                order,
+                keptServerDom: container.querySelector("p") === serverParagraph,
+                recoverableErrors,
+            }
+            root.unmount()
+            container.remove()
+            return result
+        }
+
+        it("hydrates the boundary in the same task as the root commit, keeping the server DOM", async () => {
+            const result = await hydratePPRPage()
+            expect(result.seenByFirstMicrotask).toEqual(["root commit", "boundary hydrated"])
+            expect(result.keptServerDom).toBe(true)
+            expect(result.recoverableErrors).toEqual([])
+        })
     })
 })
 
