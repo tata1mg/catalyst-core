@@ -1,0 +1,25 @@
+packages/catalyst-core/src/web-router/components/PPR.tsx
+  s_10b7b8cfbafda1::t_f06287ef52a59c 1,82,87-100
+  s_10b7b8cfbafda1::t_4b9ab95f885c44 101-102
+packages/catalyst-core/src/web-router/components/PPR.test.jsx
+  s_10b7b8cfbafda1::t_f06287ef52a59c 1-3,117-121,124-194
+  s_10b7b8cfbafda1::t_3571d5d8babddd 195
+packages/catalyst-core/changelog.md
+  s_10b7b8cfbafda1::t_dce60849ab8afb 3-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b6cee3335a594ba93544ba10337ad1353f79a5fa",
+  "prompts": {},
+  "sessions": {
+    "s_10b7b8cfbafda1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "10fd9496-831b-4d3f-9a8e-f507dbefdb5e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}
