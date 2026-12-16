@@ -55,7 +55,7 @@ Add a `SENTRY_CONFIG` key to `config/config.json`. Catalyst reads it on both ser
 }
 ```
 
-`dsn` is required, or `init()` skips setup with a warning. `tracesSampleRate` defaults to `1.0`. Everything in `clientOptions` or `serverOptions` is passed straight to `Sentry.init` on that side, so put `environment`, `release` and other Sentry options there. Listing `SENTRY_CONFIG` in `CLIENT_ENV_VARIABLES` makes the whole object available to the browser, including `serverOptions`. The DSN is safe to expose, but never put secrets in it, such as auth headers for a custom server transport or tokens. Keep those in server-only environment variables and read them in your server code.
+`dsn` is required, or `init()` skips setup with a warning. Top-level `tracesSampleRate` evaluates `sentryConfig.tracesSampleRate || 1.0`, so omitting it or setting top-level `tracesSampleRate: 0` falls back to `1.0` (`100%`). Everything in `clientOptions` or `serverOptions` is spread onto `Sentry.init` *after* the top-level setting on that side — set `tracesSampleRate: 0` inside `clientOptions` and/or `serverOptions` when you want `0%` tracing, along with `environment`, `release`, and other Sentry options. Listing `SENTRY_CONFIG` in `CLIENT_ENV_VARIABLES` makes the whole object available to the browser, including `serverOptions`. The DSN is safe to expose, but never put secrets in it, such as auth headers for a custom server transport or tokens. Keep those in server-only environment variables and read them in your server code.
 
 ## Initialization
 
@@ -129,10 +129,26 @@ Sentry.addBreadcrumb({
 });
 ```
 
+### `ErrorBoundary`
+
+Wrap React UI trees in `ErrorBoundary` from `"catalyst-core/sentry"` to catch render errors automatically, forward `componentStack` via `captureException`, and display a `fallback` element:
+
+```jsx
+import { ErrorBoundary } from "catalyst-core/sentry";
+
+export function AppWrapper({ children }) {
+  return (
+    <ErrorBoundary fallback={<p>Something went wrong.</p>}>
+      {children}
+    </ErrorBoundary>
+  );
+}
+```
+
 ## Production Guidance
 
 - Set `environment` and `release` consistently on both client and server.
-- Use tracing and profiling rates intentionally instead of copying high default values into production.
+- Use tracing and profiling rates intentionally instead of copying high default values into production (if you need `0`, set `tracesSampleRate: 0` inside `clientOptions` / `serverOptions` because a top-level `0` falls back to `1.0`).
 - Capture exceptions at the application boundaries, not in every small helper.
 - Add breadcrumbs for meaningful user actions or server milestones, not for every trivial event.
 

@@ -20,16 +20,14 @@ Execute the following commands in the directory where you wish to set up the Cat
 npx create-catalyst-app@latest
 ```
 
-The command asks the following questions in your terminal:
+Upon successful installation, you will see the following prompts in your terminal:
 
 * What is your project named?
 * What is your project description?
-* Would you like to use TypeScript? (choose JavaScript or TypeScript)
+* Would you like to use TypeScript?
 * Would you like to use Tailwind CSS?
 * Choose state management (None, Redux or Redux Toolkit)
 * Would you like to set up an MCP server?
-
-To skip the questions and use the defaults (JavaScript, no Tailwind, no state management, MCP server on), run `npx create-catalyst-app@latest my-app -y`.
 
 Once the packages are installed, move into the new project folder and start the development server with the following command:
 
@@ -51,4 +49,4 @@ Catalyst comes with built-in support for:
 
 All these options can be configured when creating an app using `create-catalyst-app` and choosing these options during the setup process.
 
-When you choose the MCP option, the setup prepares the MCP server that ships with Catalyst at `node_modules/catalyst-core/mcp_v2/mcp.js` and prints the config to add to any MCP client, such as Claude Desktop, Cursor or Deputy Dev. To add it to an existing app, run `npx create-catalyst-app catalyst-mcp` in the app folder.
+When you choose the MCP option, Catalyst configures `node_modules/catalyst-core/mcp_v2/mcp.js` inside your project and prints the entry to add to MCP clients like Claude Desktop, Cursor, or Deputy Dev (see [MCP Integration](/content/mcp-integration)). Every new app also gets an `AGENTS.md`, which tells AI coding agents to use the Catalyst MCP server, and a `CLAUDE.md` that points Claude Code to it.

@@ -1,60 +1,54 @@
 ---
 title: "Catalyst Project Folder Structure"
 sidebar_label: "Folder Structure"
-description: "Understand the Catalyst project layout: top-level folders, configuration files and static assets in a new React SSR app."
+description: "Understand the Catalyst project layout: top-level folders, api.js, buildConfig.js, server hooks, config files, and static/native assets."
 slug: folder-structure
 id: folder-structure
 ---
 
 # Folder Structure
 
-This page provides an overview of the project structure of a Catalyst app.
+This page documents the layout of a Catalyst application scaffolded by `create-catalyst-app` (`packages/create-catalyst-app/templates/common/` and variant templates).
 
----
+## Top-Level Folders & Root Files
 
-## Top-Level Folders
-
-| Folder | Purpose |
-|--------|---------|
-| `config` | Configuration keys (environment variables for server and client) |
-| `src` | Application source code |
-| `client` | Client app entry point |
-| `server` | Server code (middlewares, controllers, APIs) |
-| `public` | Static assets served as-is (favicons, manifests, `offline.html`) |
-| `build` | Bundled output (generated after build) |
-| `credentials` | Signing files for native releases, in `credentials/android/` and `credentials/ios/`. Created by the first Android release. Kept out of git |
-| `build-output` | Native builds: the shareable debug APK in `build-output/android/debug/`, and signed store builds in `build-output/<platform>/<version>-<build>/`. Kept out of git |
-| `.catalyst` | Per-machine CLI state in `.catalyst/local.json`, such as where `npm run android` and `npm run ios` run the app and the dev server they started. Kept out of git |
-
-New apps from `create-catalyst-app` list `credentials/`, `build-output/` and `.catalyst/` in `.gitignore`. Back up `credentials/android/` somewhere safe: Google Play only accepts updates signed with the upload key in it.
-
-In current Catalyst versions, `build/client` contains browser assets and `build/server` contains the Vite SSR
-renderer. Legacy `0.2.x` applications use the webpack-era output layout documented in their
-deployment configuration.
-
----
-
-## Configuration Files
-
-| File | Purpose |
+| Path | Purpose |
 |------|---------|
-| `config/config.json` | Environment variables for server and client |
-| `src/js/routes/index.js` | Route definitions |
-| `src/js/store/index.js` | Redux store configuration (optional) |
-| `client/index.js` | Client app entry point |
-| `server/document.js` | HTML document template |
-| `server/index.js` | Server lifecycle hooks |
-| `server/server.js` | Express middlewares |
+| `api.js` | Shared request wrapper (`@api` alias) reading `process.env.API_URL` and adding request/response interceptors |
+| `buildConfig.js` | Optional Vite plugin extension (`clientPlugins` and `ssrPlugins`) read by Catalyst's Vite config |
+| `config/` | Runtime and build configuration (`config/config.json`) |
+| `src/` | Application source code (`src/js/containers/`, `src/js/routes/`, `src/js/store/`, `src/static/`) |
+| `client/` | Browser hydration entrypoint (`client/index.js`, `client/styles.js`) |
+| `server/` | Node SSR shell (`server/document.js`), lifecycle hooks (`server/index.js`), and Express middlewares (`server/server.js`) |
+| `public/` | Static web files and native wrapper assets (`favicon.ico`, `icon.png`, `offline.html`, `splashscreen.html`) |
+| `build/` | Production output created by `catalyst build`: `build/client/` (browser assets), `build/server/` (SSR bundle), `build/.vite/` (manifests & integrity hashes), plus offline SW/manifest files |
+| `credentials/` | Release signing credentials under `credentials/android/` and `credentials/ios/` (gitignored) |
+| `build-output/` | Android `.aab`/`.apk` and iOS `.ipa` outputs (`build-output/android/debug/`, `build-output/<platform>/<version>-<build>/`, gitignored) |
+| `.catalyst/` | Local CLI target/emulator state (`.catalyst/local.json`, gitignored) |
 
----
+## Application Files
 
-## Static Assets
+| File | Role |
+|------|------|
+| `config/config.json` | Server, client env allowlist (`CLIENT_ENV_VARIABLES`), and native `WEBVIEW_CONFIG` settings |
+| `package.json` | Scripts, `catalyst-core` + `react-router` deps, and required `_moduleAliases` |
+| `api.js` | Default HTTP helper referenced via `import fetchData from "@api"` |
+| `buildConfig.js` | Exports `{ clientPlugins: [], ssrPlugins: [] }` to customize Vite without ejecting |
+| `src/js/routes/index.js` | Application route table (`path`, `component`, `offline`, `tool`) |
+| `src/js/routes/utils.js` | Wraps routes in `<RouterDataProvider>` and `<MetaTag />` (`preparedRoutes`) |
+| `src/js/store/index.js` | Redux/RTK `configureStore` (included in `redux-*` and `rtk-*` templates) |
+| `client/index.js` | Calls `hydrationReady()` before `hydrateRoot(..., <RouterProvider router={router} />)` |
+| `server/document.js` | Customizes `<html>`, `<Head />`, and `<Body />` |
+| `server/index.js` | Exports optional named lifecycle hooks (`preServerInit`, `onRouteMatch`, etc.) |
+| `server/server.js` | Exports `addMiddlewares(app)` to register Express middlewares |
 
-| Directory | Purpose |
-|-----------|---------|
-| `src/static/css` | Global stylesheets |
-| `src/static/fonts` | Font files |
-| `public/` | Static files served at root path |
-| `public/icon.png` | The app icon for Android and iOS. A square PNG of at least 1024x1024 pixels, with no transparency for an iOS release. Per-density icons in `public/android/appIcons` or `public/ios/appIcons` take its place on that platform |
-| `public/splashscreen.html` | The animated HTML splash for universal apps, shown after the native splash image until the first page loads. Delete it for the image-only splash |
-| `public/offline.html` | The page a universal app shows when it cannot reach the server |
+## Static & Native Assets
+
+| Path | Purpose |
+|------|---------|
+| `src/static/css/` | Global stylesheets (`resources/index.scss` or `_variables.scss` auto-imported into SCSS files) |
+| `src/static/fonts/` | Font files referenced via `$font_url` |
+| `public/` | Static root assets (mount custom subfolders in `server/server.js` with `express.static`) |
+| `public/icon.png` | Square app icon (`>= 1024x1024`, opaque for iOS App Store builds); overridden by `public/android/appIcons/` or `public/ios/appIcons/` |
+| `public/splashscreen.html` | Self-contained animated HTML splash displayed natively until the app finishes loading and `minDuration` passes |
+| `public/offline.html` | Self-contained offline fallback page bundled natively for universal apps |

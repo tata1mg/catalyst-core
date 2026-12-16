@@ -7,6 +7,32 @@ on:
         branches: ["main"]
 
 jobs:
+    # Fails when a public function, hook, CLI command or config key has no doc
+    # page, or a doc example is wrong. Runs when docs or anything that can
+    # change the public surface changed; a skipped job still reports Success.
+    public-docs-contract:
+        needs: detect-changes
+        if: >-
+            needs.detect-changes.outputs.docs == 'true' ||
+            needs.detect-changes.outputs.web == 'true' ||
+            needs.detect-changes.outputs.android == 'true' ||
+            needs.detect-changes.outputs.ios == 'true'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+              with:
+                  node-version-file: ".nvmrc"
+                  cache: npm
+            - run: npm ci --ignore-scripts
+            - run: node docs/scripts/check-public-docs.mjs
+            - name: Report documentation tag coverage
+              continue-on-error: true
+              run: node docs/scripts/docs-coverage.mjs --summary
+            - run: node --test docs/scripts/check-public-docs.test.mjs docs/scripts/docs-coverage.test.mjs
+
     # Single source of truth for "what changed" -- every other job reads
     # this job's outputs via `if:` instead of re-diffing itself. Job-level
     # `if:` (not workflow-level `on.paths`) is deliberate: a job skipped by
@@ -21,14 +47,20 @@ jobs:
         runs-on: ubuntu-latest
         outputs:
             web: ${{ steps.filter.outputs.web }}
-            android: ${{ steps.filter.outputs.android }}
-            ios: ${{ steps.filter.outputs.ios }}
+            # The native (iOS / Android) outputs are forced off when the pull
+            # request changes only comments and docs (see the comment-only
+            # step). web and docs are unaffected.
+            android: ${{ steps.native.outputs.android }}
+            ios: ${{ steps.native.outputs.ios }}
             docs: ${{ steps.filter.outputs.docs }}
-            ai_android: ${{ steps.filter.outputs.ai_android }}
-            android_release: ${{ steps.filter.outputs.android_release }}
-            ios_release: ${{ steps.filter.outputs.ios_release }}
+            ai_android: ${{ steps.native.outputs.ai_android }}
+            android_release: ${{ steps.native.outputs.android_release }}
+            ios_release: ${{ steps.native.outputs.ios_release }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  # The comment-only check reads file contents at the PR base.
+                  fetch-depth: 0
 
             # On `push` (main-only, used to stamp the coverage baseline --
             # see android-unit-and-coverage), paths-filter diffs against
@@ -55,6 +87,7 @@ jobs:
                       # Changes that can affect every platform's CI.
                       shared: &shared
                         - '.github/workflows/**'
+                        - '.github/scripts/**'
                         - 'scripts/**'
                       # Node toolchain/dependency files. Only chains that run
                       # `npm ci` (web, ai_android's integration job) care; the
@@ -141,6 +174,41 @@ jobs:
                       docs:
                         - 'docs/**'
                         - 'packages/catalyst-core/changelog.md'
+
+            # Skips the slow native jobs for a pull request that only edits
+            # comments (e.g. @docs tags) and docs. A JS/TS file counts as
+            # comment-only when it is unchanged apart from comments; anything
+            # else, any error, and every non-pull_request event runs the
+            # native jobs exactly as the filter decided. The check can only
+            # turn jobs off when it is certain; see
+            # .github/scripts/comment-only-change.mjs.
+            - name: Test the comment-only detector
+              run: node --test .github/scripts/comment-only-change.test.mjs
+
+            - name: Skip native jobs for comment-only changes
+              id: native
+              env:
+                  EVENT: ${{ github.event_name }}
+                  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+                  ANDROID: ${{ steps.filter.outputs.android }}
+                  IOS: ${{ steps.filter.outputs.ios }}
+                  AI_ANDROID: ${{ steps.filter.outputs.ai_android }}
+                  ANDROID_RELEASE: ${{ steps.filter.outputs.android_release }}
+                  IOS_RELEASE: ${{ steps.filter.outputs.ios_release }}
+              run: |
+                  comment_only=false
+                  if [ "$EVENT" = "pull_request" ] && [ -n "$BASE_SHA" ]; then
+                      comment_only=$(node .github/scripts/comment-only-change.mjs "$BASE_SHA" HEAD || echo false)
+                  fi
+                  echo "comment-only change: $comment_only"
+                  off() { if [ "$comment_only" = "true" ]; then echo false; else echo "$1"; fi; }
+                  {
+                      echo "android=$(off "$ANDROID")"
+                      echo "ios=$(off "$IOS")"
+                      echo "ai_android=$(off "$AI_ANDROID")"
+                      echo "android_release=$(off "$ANDROID_RELEASE")"
+                      echo "ios_release=$(off "$IOS_RELEASE")"
+                  } >> "$GITHUB_OUTPUT"
 
     lint:
         needs: detect-changes
@@ -1599,11 +1667,33 @@ jobs:
                   # Every sitemap URL must be a direct 200, and legacy
                   # /public_docs URLs must resolve in a single 301.
                   node scripts/smoke-seo.mjs http://localhost:3005 || status=1
+                  # Every Catalyst-rendered script and modulepreload tag must carry a
+                  # matching sha384 SRI hash (config_template.json enables SCRIPT_INTEGRITY_ENABLE).
+                  node scripts/smoke-sri.mjs http://localhost:3005 || status=1
+                  if [ "$status" = "0" ]; then
+                      if npx --yes --package=@lhci/cli@0.15.1 lhci collect; then
+                          npx --yes --package=@lhci/cli@0.15.1 lhci assert || status=1
+                          node scripts/check-lighthouse-baseline.mjs || status=1
+                      else
+                          status=1
+                      fi
+                  fi
                   if [ "$status" != "0" ]; then
                       echo "--- server log ---"
                       cat /tmp/docs-serve.log
                   fi
-                  exit $status
+                  exit "$status"
+
+            - name: Upload docs Lighthouse reports
+              if: ${{ !cancelled() }}
+              uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+              with:
+                  name: docs-lighthouse-build
+                  path: |
+                      docs/.lighthouseci/lhr-*.html
+                      docs/.lighthouseci/lhr-*.json
+                  include-hidden-files: true
+                  if-no-files-found: ignore
 
             # The Devtron deploy gate scans the built IMAGE, which lockfile
             # scans, npm audit and semgrep never see: npm's vendored

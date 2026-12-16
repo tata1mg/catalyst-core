@@ -30,17 +30,17 @@ Open your terminal and run:
 npx create-catalyst-app@latest my-app
 ```
 
-The name comes from the command, so you'll be prompted with the remaining questions:
+You'll be prompted with a few questions:
 
 ```bash
 ? What is your project description? My first Catalyst app
-? Would you like to use TypeScript? JavaScript
+? Would you like to use TypeScript? JavaScript / TypeScript
 ? Would you like to use Tailwind CSS? No
 ? Choose state management: None
 ? Would you like to set up an MCP server? Yes
 ```
 
-**Pro tip:** Press Enter to accept each default (JavaScript, no Tailwind, no state management, MCP server on), or add `-y` to the command to skip the questions.
+**Pro tip:** Hit Enter to accept the defaults (passing `my-app` on the command line skips the project-name prompt).
 
 ---
 
@@ -174,7 +174,7 @@ const routes = [
 export default routes;
 ```
 
-You can also scaffold a route and its container with `npx create-catalyst-app new-route`.
+You can also scaffold a route and its container with `npx create-catalyst-app new-route`. It registers the page with `split()`, so fetchers you add to it run.
 
 Visit **[http://localhost:3005/about](http://localhost:3005/about)** - your new route works!
 
@@ -294,6 +294,7 @@ Your Catalyst app has this structure:
 my-app/
 ├── config/
 │   └── config.json        # App configuration
+├── public/                # Static icons, offline/splash pages
 ├── src/
 │   ├── js/
 │   │   ├── containers/    # Page components (one folder per page)
@@ -301,9 +302,13 @@ my-app/
 │   └── static/            # CSS, images, fonts
 ├── server/
 │   ├── document.js        # HTML template
-│   └── server.js          # Express server
+│   ├── index.js           # Server lifecycle hooks (preServerInit, etc.)
+│   └── server.js          # Express middlewares (addMiddlewares)
 ├── client/
-│   └── index.js           # Client entry point
+│   ├── index.js           # Client entry point
+│   └── styles.js          # Global styles entry
+├── api.js                 # Shared API helpers (@api alias)
+├── buildConfig.js         # Optional Vite customization
 └── package.json
 ```
 
@@ -325,6 +330,7 @@ npm run serve              # Serve the production build
 npm run android            # Build and run the Android app
 npm run ios                # Build and run the iOS app (macOS only)
 npm run android:release    # Build the signed Android release
+npm run ios:release        # Build the signed iOS release (macOS only)
 ```
 
 See all commands in [CLI Reference](/content/cli-reference).
@@ -343,34 +349,44 @@ See all commands in [CLI Reference](/content/cli-reference).
 ## Tips for Success
 
 ### 1. Use TypeScript
-Get better autocomplete and catch errors early by choosing TypeScript at "Would you like to use TypeScript?" when `create-catalyst-app` asks.
+Get better autocomplete and catch errors early by answering yes to "Would you like to use TypeScript?" when `create-catalyst-app` asks.
 
 ### 2. Leverage Server Fetchers
-Fetch data on the server for better performance and SEO. Attach the fetcher to the page's default export and read the result with `useCurrentRouteData()`:
+Attach `serverFetcher` as a static property on your page component to fetch data on the server for SSR and SEO:
 ```javascript
+function Home() {
+  const { data } = useCurrentRouteData();
+  return <main>{data?.title}</main>;
+}
+
 Home.serverFetcher = async () => {
   const data = await fetchData();
   return { data };
 };
+
+export default Home;
 ```
 
 ### 3. Keep Components Small
-Break down large components for better code splitting. Use `split()` rather than `React.lazy`, so the chunk is included in the server render and hydrates correctly:
+Break down large components for better code splitting:
 ```javascript
-import { split } from 'catalyst-core';
+import { lazy } from 'react';
 
-const HeavyComponent = split(() => import('./HeavyComponent'));
+const HeavyComponent = lazy(() => import('./HeavyComponent'));
 ```
 
-### 4. Pair serverFetcher With clientFetcher
-`serverFetcher` loads a page's data when the page is rendered on the server. `clientFetcher` loads it when
-the user reaches the page through client-side navigation. It does not run again after hydration on a
-server-rendered page, so return the same fields from both:
+### 4. Split Fetching Between Server and Client
+Use `serverFetcher` for data needed in the initial HTML, and `clientFetcher` for data that can load
+after hydration. This keeps the server response small without leaving the page empty:
 ```javascript
-Home.serverFetcher = async () => ({ user: await fetchUser() });
-Home.clientFetcher = async () => ({ user: await fetchUser() });
+Home.serverFetcher = async () => ({ listing: await fetchListing() });
+Home.clientFetcher = async () => ({
+  // Return the same fields the page reads (Step 5 returns `{ user }`), so client-side
+  // navigation to Home still has its data.
+  user: await fetchUser(),
+  recommendations: await fetchRecommendations(),
+});
 ```
-Data is cached per URL (path plus query string), so returning to a page you already visited reuses its data. Call `refetch()` from `useCurrentRouteData()` to run `clientFetcher` again.
 
 ---
 

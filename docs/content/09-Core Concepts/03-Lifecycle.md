@@ -1,58 +1,31 @@
 ---
 title: "Universal App Cache Layers Explained"
 sidebar_label: "Universal App Cache Management"
-description: "Understand the cache layers in a Catalyst universal app: route data, static assets, device storage, and native asset caches on Android and iOS."
+description: "Overview of cache layers in Catalyst universal apps: route data, static assets, WebView storage, native asset cache, and offline.html."
 slug: universal-app-cache-management
 id: universal-app-cache-management
 ---
 
 # Universal App Cache Management
 
-Universal apps have more than one cache layer. Catalyst route data, bundled web assets, WebView storage, and native asset caches all behave differently. Treat them as separate systems rather than one generic “app cache.”
+Universal apps maintain distinct cache layers across JavaScript, browser WebViews, and native code. Understanding which layer owns each resource prevents stale UI and unintended network bypasses.
 
 ## Cache Layers
 
-1. Route/data cache (`serverFetcher`/`clientFetcher` responses)
-2. Asset cache (static bundles and media)
-3. Device storage cache (native storage APIs)
-4. Native custom asset cache (`WebCacheManager` on Android, `CacheManager` on iOS)
+1. **Route Data Cache** (`RouterDataProvider`, `serverFetcher`/`clientFetcher` in memory).
+2. **Bundled Static Assets** (`build/client/assets/`, served by Express with `maxAge: 1y` and `.br`/`.gz` compression).
+3. **WebView Storage** (`localStorage`, `sessionStorage`, cookies, IndexedDB).
+4. **Native Asset & Offline Caches** (`WebCacheManager` on Android, `CacheManager` on iOS, plus `OfflineCacheService`).
 
-## Native Cache Layer
+For exact iOS vs Android freshness windows, disk caps, `cachePattern` syntax, and conditional revalidation rules, see [Cache Management](/content/02-Guides%20and%20Tutorials/02-First%20Universal%20App/05-Cache-Management.md).
 
-Catalyst universal apps use custom native caches for selected assets. These are separate from built-in WebView storage such as cookies and local storage.
+## Offline Fallback & Recovery
 
-They are configured through `WEBVIEW_CONFIG.*.cachePattern` and are designed for high-value static assets like:
-
-- JavaScript bundles
-- CSS
-- frequently reused images
-
-## Offline Lifecycle
-
-If `public/offline.html` exists, Catalyst packages it into the native bundles and can show it when connectivity is unavailable. This fallback is served from the native bundle, not from your web server.
-
-That means:
-
-- the offline screen can render even when the server is unreachable
-- the page should be self-contained
-- retry behavior should be explicit and predictable
-
-## Recommended Strategy
-
-- Cache read-heavy route payloads with clear TTL/versioning.
-- Cache static assets through `cachePattern`, not arbitrary dynamic API responses.
-- Invalidate or refetch route data after critical writes.
-- Keep offline fallback payloads small and deterministic.
-- Monitor hit rates and stale-data incidents.
-
-## Operational Notes
-
-- `clearWebData` (from `useDataProtection`) clears the custom native asset cache and the route offline snapshots along with WebView storage, on both Android and iOS.
-- Cache patterns should match the asset filenames you actually ship.
-- If you enable access control, ensure required asset and localhost URLs are still reachable.
-- Test cache behavior in release flows, not only in debug mode.
+- Keep a self-contained `public/offline.html` with a `catalyst://retry` trigger (bundled directly into native assets during `catalyst buildApp`).
+- When users sign out or reset app state, call `useDataProtection().clearWebData()` to clear WebView storage **together with** both Android/iOS native asset caches and offline route snapshots (`CustomWebview.kt`, `BridgeCommandHandler.swift`). Because in-flight background snapshot downloads are not cancelled (and iOS cache removal completes asynchronously on its barrier queue), avoid enabling `offline: true` on authenticated routes and invalidate server sessions separately on sign-out.
 
 ## Related Docs
 
-- [Offline Support](/content/Guides%20and%20Tutorials/First%20Universal%20App/Offline-Support)
-- [Universal App Configuration](/content/Guides%20and%20Tutorials/First%20Universal%20App/universal-app-configuration)
+- [Cache Management (Android & iOS Windows)](/content/02-Guides%20and%20Tutorials/02-First%20Universal%20App/05-Cache-Management.md)
+- [Offline Support](/content/02-Guides%20and%20Tutorials/02-First%20Universal%20App/04-Offline-Support.md)
+- [Universal App Configuration](/content/02-Guides%20and%20Tutorials/02-First%20Universal%20App/03-Configuration.mdx)

@@ -1,7 +1,7 @@
 ---
-title: "Android Emulator Setup for Catalyst"
+title: "Android Emulator Setup for Catalyst Apps"
 sidebar_label: "Android Emulator Setup"
-description: "Set up the Android emulator for a Catalyst app without Android Studio: automatic JDK, SDK and system image install, plus troubleshooting."
+description: "Set up the Android emulator to run your Catalyst universal app without Android Studio: automatic JDK, SDK and system image install, plus troubleshooting."
 slug: android-emulator-setup
 id: android-emulator-setup
 ---

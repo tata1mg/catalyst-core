@@ -18,22 +18,13 @@ Configure caching through the `config.json` file:
   "WEBVIEW_CONFIG": {
     "android": {
       "cachePattern": "*.css,*.js"
-    },
-    "cache": {
-      "maxAge": 24,
-      "staleWhileRevalidate": 1
     }
   }
 }
 ```
 
 Configuration options:
-- `android.cachePattern`: File patterns to cache, as a comma-separated string (e.g., `"*.css,*.js"`) or an array (`["*.css", "*.js"]`). A `cachePattern` at the top level of `WEBVIEW_CONFIG` wins over `android.cachePattern`.
-- `cache.maxAge`: Hours an entry is served from the cache without a network request. Default `24`.
-- `cache.staleWhileRevalidate`: Hours after `maxAge` during which the cached entry is still served while it is fetched again in the background. Default `1`.
-- `cache.maxSize`: Disk cache limit in MB. Default `100`.
-
-The `cache` keys sit at the top level of `WEBVIEW_CONFIG`, not under `android`, and only the Android app reads them. Use whole numbers: a value such as `0.5` is not read, and the default applies.
+- `cachePattern`: Comma-separated list of file patterns to cache (e.g., "*.css,*.js")
 
 The command decides the build type, not the config: `npm run android` makes a debug build for development with Hot Module Replacement (HMR), and `npm run android:release` makes the release build. `buildType` in `WEBVIEW_CONFIG.android` is deprecated.
 
@@ -60,12 +51,8 @@ Configuration options:
 Both platforms support wildcard patterns for cache matching:
 - `*.css`: Matches all CSS files
 - `*.js`: Matches all JavaScript files
-- Use an array for several patterns; it works on both platforms. Android also accepts one comma-separated string
-- Matching ignores case
-
-The two platforms match a pattern against different parts of the URL:
-- Android compares it with the file name only, the last part of the path without the query string, and the whole name must match. `*` stands for any characters. A pattern without `*` must equal the file name.
-- iOS turns the pattern into a regular expression, with `*` as `.*`, and looks for it anywhere in the full URL, query string included. Other characters keep their regular-expression meaning, so the `.` in `*.css` matches any character. Keep iOS patterns to simple extensions such as `*.css` and `*.js`.
+- Multiple patterns go in one comma-separated string on Android, and in an array on iOS
+- File extensions are case-insensitive
 
 ## Internal Implementation
 
@@ -90,60 +77,55 @@ The Android implementation features:
    - Supports background revalidation
 
 4. Automatic Cache Maintenance:
-   - Maximum cache size: 100MB by default (`cache.maxSize`)
+   - Maximum cache size: 100MB
    - Automatic cleanup of expired entries
    - LRU (Least Recently Used) eviction policy
 
 ### iOS Cache Manager
 
-The iOS implementation uses a custom URL protocol :
+The iOS implementation uses a custom `URLProtocol` and `URLCache`:
 
 1. Request Interception:
-   - Intercepts WebView requests matching cache patterns
+   - Intercepts WebView requests matching cache patterns or offline route subresources
    - Handles both HTTP and HTTPS schemes
 
 2. Caching Strategy:
-   - Checks cache before network requests
-   - Supports conditional requests (ETag, Last-Modified)
-   - Automatic cache invalidation
+   - Checks in-memory `resourceCache` before network requests
+   - Serves fresh entries (up to 60 s), triggers background revalidation for stale entries (60–360 s), and refetches expired entries (> 360 s) without sending `ETag` or `Last-Modified` conditional request headers
+   - Configured `URLCache` capacities: 10 MB memory, 50 MB disk
 
 3. Resource Handling:
    - MIME type preservation
-   - Content validation
    - Error handling
-
-4. Fixed limits:
-   - 10 MB memory cache and 50 MB disk cache
-   - Fresh and stale windows that the config does not change (see below)
 
 ## Cache Lifecycle
 
-The cache implements a sophisticated lifecycle management strategy that balances performance with data freshness. The windows differ by platform:
+Android and iOS use different default freshness and revalidation windows:
 
-| State | Android (defaults) | iOS (fixed) |
-|-------|--------------------|-------------|
-| Fresh | under 24 hours (`cache.maxAge`) | under 60 seconds |
-| Stale | 24 to 25 hours (`cache.maxAge` + `cache.staleWhileRevalidate`) | 60 seconds to 6 minutes |
-| Expired | over 25 hours | over 6 minutes |
+### Content States (Android)
 
-### Content States
+1. Fresh Content (`<= 24 hours`)
+   - Content is served directly from memory or disk cache
+   - No network request is made
 
-1. Fresh Content
-   - Content is served directly from cache
-   - No network requests made
-   - Fastest possible response time
+2. Stale Content (`24–25 hours`)
+   - Cached response is served immediately
+   - Background revalidation runs with `If-None-Match` (`ETag`) / `If-Modified-Since` (`Last-Modified`) when present
 
-2. Stale Content
-   - Content is served from cache immediately
-   - Background revalidation is triggered
-   - User sees cached content while fresh data is fetched
-   - Updates cache if content has changed
+3. Expired Content (`> 25 hours`)
+   - Cache entry is discarded
+   - Fresh content is fetched synchronously from the network
 
-3. Expired Content
-   - Cache entry is considered invalid
-   - Fresh content is fetched from network
-   - New cache entry is created
-   - User waits for network response
+### Content States (iOS)
+
+1. Fresh Content (`<= 60 seconds`)
+   - Served immediately from `resourceCache` with no network request
+
+2. Stale Content (`60–360 seconds`, i.e., 60 s fresh + 300 s stale window)
+   - Served immediately while a background fetch refreshes the entry
+
+3. Expired Content (`> 360 seconds`)
+   - Fresh content is fetched from the network and stored in `resourceCache`
 
 This stale-while-revalidate pattern provides:
 - Optimal user experience with immediate responses

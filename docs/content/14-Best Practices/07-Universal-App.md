@@ -1,49 +1,55 @@
 ---
 title: "Universal App Best Practices"
 sidebar_label: "Universal App"
-description: "Keep Catalyst universal apps maintainable: complete WEBVIEW_CONFIG, aligned environments, access control, graceful fallbacks and an offline page."
-slug: universal-app
+description: "Best practices for Catalyst universal apps: WEBVIEW_CONFIG discipline, webFallback patterns, offline.html, permissions, and release hygiene."
+slug: universal-app-best-practices
 id: universal-app-best-practices
 ---
 
-# Universal App
+# Universal App Best Practices
 
-Universal apps are easiest to maintain when the web app remains the source of truth and native behavior is added only where it materially improves the product. The biggest failures in Catalyst universal apps usually come from config drift, over-broad permissions, or weak offline and error handling.
+Universal apps are easiest to maintain when the web application stays the single source of truth and native capabilities layer cleanly on top. Most production issues come from config drift, missing web fallbacks, or overly broad URL allowlists.
 
 ## Configuration Discipline
 
-- Keep `WEBVIEW_CONFIG` complete and explicit.
-- Keep `LOCAL_IP` as `localhost` and put the production address in `url`; debug builds reach the dev server on their own.
-- Keep web and native environment targets aligned so the app does not point to different APIs by platform.
-- Treat `accessControl.allowedUrls` as a release checklist, not a casual config detail. A release needs the app's own `url` in the list, and patterns follow the [whitelisting rules](/content/Guides%20and%20Tutorials/First%20Universal%20App/universal-app-configuration#whitelisting): `*.example.com` alone does not allow `https://api.example.com/v1`.
+- Set `WEBVIEW_CONFIG.appId`, `WEBVIEW_CONFIG.appName`, and `WEBVIEW_CONFIG.url` (HTTPS origin only on port `443`) cleanly in `config/config.json`; keep `LOCAL_IP` as `"localhost"` for local development (`buildApp` resolves the dev server automatically).
+- Keep `accessControl.allowedUrls` explicit using Catalyst's prefix patterns (`"https://www.yourdomain.com/*"`, `"https://api.example.com/*"`, `"http://localhost:*"`) — avoid `*domain*` substring rules (which also match attacker hosts like `https://api.yourdomain.com.attacker.invalid/`) and middle wildcards (not expanded).
+- Treat signing credentials strictly outside git in `credentials/android/` and `credentials/ios/` (never store keystore passwords in `config.json`).
 
-## Design For Fallbacks
+## Design For Fallbacks (`webFallback` & `isNative`)
 
-- Every native capability should fail gracefully on both web and mobile.
-- If a hook depends on `WebBridge`, provide a browser or no-op fallback where possible.
-- Add `public/offline.html` so the native shell has a meaningful offline experience instead of a blank screen.
-- Keep startup payload small so the WebView becomes interactive quickly.
+Hooks such as `useCamera`, `useFilePicker`, `useHapticFeedback`, `useDataProtection`, `useVideoStream`, `useDeviceInfo`, `useNetworkStatus`, and `useSafeArea` ship built-in web fallbacks (`Web = Yes` or `Partial`). Explicitly check `isNative` or toggle `{ webFallback: false }` when a control makes sense only inside the native shell:
 
-## Route And Data Parity
+```jsx
+import { useHapticFeedback, useIntent } from "catalyst-core/hooks";
 
-- Validate deep links and route handling on web, Android, and iOS.
-- Keep route-level data logic shared unless a platform genuinely needs different behavior.
-- Ensure API domains used by the app are whitelisted. On Android a request to a host that is not listed gets an empty response.
+export function NativeAwareAction({ documentUrl }) {
+  const { medium, isSupported } = useHapticFeedback({ webFallback: true });
+  const { openFile, isNative } = useIntent();
 
-## Permission And Release Hygiene
+  const handleOpen = () => {
+    if (isSupported) medium();
+    if (isNative) openFile(documentUrl, "application/pdf");
+  };
 
-- request only the native permissions the feature actually needs
-- review camera, files, and notifications before each release
-- set `appId` early, create the Android upload key with the first release build, and back up `credentials/` right away
-- test both debug and release behavior because caching and signing flows differ
+  if (!isNative) {
+    return <a href={documentUrl} target="_blank" rel="noreferrer">Open PDF</a>;
+  }
 
-## Observability
+  return <button onClick={handleOpen}>Open in App</button>;
+}
+```
 
-- tag startup, bridge, and hook errors by platform
-- measure startup time before and after enabling native caching features
-- monitor offline recovery and cache hit behavior on real devices
+- Ship a lightweight self-contained `public/offline.html` with a `catalyst://retry` control so offline launches stay responsive instead of showing a blank WebView error page.
+
+## Security & Privacy Review
+
+- Enable `WEBVIEW_CONFIG.location.enabled` only if your app calls `navigator.geolocation`.
+- Remember that from `1.3.3`, camera and microphone permissions are declared automatically for WebRTC/recording, and test physical iPhone `getUserMedia` over an HTTPS origin (`http://` dev URLs leave `navigator.mediaDevices` undefined).
+- On sign-out flows in native builds, invalidate your backend session first, then call `useDataProtection().clearWebData()` to wipe WebView cookies/storage alongside Catalyst's native asset cache and offline route snapshots (`OfflineCacheService.clearAll()` does not cancel in-flight snapshot writes and iOS cache deletion runs asynchronously on its barrier queue, so avoid enabling `offline: true` on authenticated routes).
 
 ## Related Docs
 
+- [Universal App Introduction](/content/02-Guides%20and%20Tutorials/02-First%20Universal%20App/01-Introduction.md)
 - [Universal App Deployment](/content/08-Deployment/02-Universal-App-Deployment.md)
 - [Configuration API](/content/11-API%20Reference/02-Configuration.mdx)

@@ -1,6 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
     generateCssLinkStrings,
+    generateCustomLinkHeader,
+    generateLinkHeader,
     generateModulePreloadLinkElements,
     generateScriptElements,
     generateScriptStrings,
@@ -165,5 +167,52 @@ describe("readCssFromDisk", () => {
             "/tmp/nonexistent-build-dir"
         )
         expect(out).toBe("")
+    })
+})
+
+describe("Early Hints Link header values", () => {
+    it("generateLinkHeader preloads each JS URL once, in CORS mode, with an optional priority", () => {
+        expect(generateLinkHeader(["/a.js", "/a.js", "/b.js"], "high")).toEqual([
+            "</a.js>; rel=preload; as=script; crossorigin; fetchpriority=high",
+            "</b.js>; rel=preload; as=script; crossorigin; fetchpriority=high",
+        ])
+        expect(generateLinkHeader(["/c.js"])).toEqual(["</c.js>; rel=preload; as=script; crossorigin"])
+    })
+
+    it("generateCustomLinkHeader formats preconnect/preload entries and drops anything else", () => {
+        expect(
+            generateCustomLinkHeader([
+                { url: "https://api.example.com", rel: "preconnect" },
+                {
+                    url: "/font.woff2",
+                    rel: "preload",
+                    as: "font",
+                    type: "font/woff2",
+                    crossorigin: true,
+                    fetchPriority: "low",
+                },
+                { url: "/x.css", rel: "stylesheet" } as any,
+                { rel: "preload" } as any,
+            ])
+        ).toEqual([
+            "<https://api.example.com>; rel=preconnect",
+            '</font.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin; fetchpriority=low',
+        ])
+    })
+
+    it("generateCustomLinkHeader skips entries that are not visible ASCII or would break the syntax", () => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+        expect(
+            generateCustomLinkHeader([
+                { url: "https://cdn.example.com/बैनर.webp", rel: "preload", as: "image" },
+                { url: "https://cdn.example.com/a\r\nX: y", rel: "preload", as: "image" },
+                { url: "https://cdn.example.com/a b.webp", rel: "preload", as: "image" },
+                { url: "https://cdn.example.com/a>.webp", rel: "preload", as: "image" },
+                { url: "/font.woff2", rel: "preload", as: "font", type: 'font/woff2"' },
+                { url: "/ok.webp", rel: "preload", as: "image" },
+            ])
+        ).toEqual(["</ok.webp>; rel=preload; as=image"])
+        expect(warn).toHaveBeenCalledTimes(5)
+        warn.mockRestore()
     })
 })

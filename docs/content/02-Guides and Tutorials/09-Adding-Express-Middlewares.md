@@ -90,11 +90,9 @@ export function addMiddlewares(app) {
 }
 ```
 
-## Middleware Order
+## Middleware Order and CSP Nonces
 
-Middlewares execute in the order they are added. Catalyst calls `addMiddlewares` after its own body, cookie and CSP-nonce middlewares and before it serves built assets and renders pages, so everything you add here runs before the page render. `req.cookies` and `req.body` (JSON) are already parsed. Place authentication and logging middlewares first.
-
-The server process does not run from your app folder, so build file paths from `__dirname` (Catalyst defines it in `server/server.js`) rather than relative paths such as `"./public"`. `authMiddleware` and `headerMiddleware` below stand for your own functions.
+Middlewares execute in the order they are added. Because `catalyst start` and `catalyst serve` run with the process working directory set inside `node_modules/catalyst-core`, resolve app-relative folders with `path.join(__dirname, "../...")` rather than `"./public"`. Catalyst injects `__dirname` and `__filename` into your server files, so you can use them even though the project is ESM:
 
 ```javascript title="server/server.js"
 import express from "express";
@@ -105,13 +103,20 @@ export function addMiddlewares(app) {
   // 1. Logging (runs first)
   app.use(morgan("combined"));
 
-  // 2. Static files
-  app.use("/static", express.static(path.join(__dirname, "../public")));
+  // 2. Static files (resolve from project root, not process.cwd())
+  app.use("/assets", express.static(path.join(__dirname, "../public")));
 
-  // 3. Authentication
-  app.use(authMiddleware);
-
-  // 4. Custom headers
-  app.use(headerMiddleware);
+  // 3. CSP header reading Catalyst's per-request nonce when CSP_NONCE_ENABLE is true
+  app.use((req, res, next) => {
+    if (res.locals.cspNonce) {
+      res.setHeader(
+        "Content-Security-Policy",
+        `script-src 'self' 'nonce-${res.locals.cspNonce}'`
+      );
+    }
+    next();
+  });
 }
 ```
+
+When `CSP_NONCE_ENABLE` is `true`, Catalyst populates `res.locals.cspNonce` before `addMiddlewares(app)` runs so your header middleware can read it (see [Security](/content/Best%20Practices/security)).

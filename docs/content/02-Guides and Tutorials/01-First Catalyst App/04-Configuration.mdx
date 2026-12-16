@@ -39,9 +39,12 @@ All variables in `config.json` are available on the server through `process.env.
 | `PUBLIC_STATIC_ASSET_URL` | `"http://localhost:3005"` | Base URL for assets (use CDN URL in production) |
 | `NODE_ENV` | set by the CLI | `development` for `catalyst start`, `production` for `catalyst serve`. Not set in `config.json` |
 | `API_URL` | `""` | Base URL for API requests |
+| `CSP_NONCE_ENABLE` | `false` | Adds a per-request CSP nonce to Catalyst-rendered script tags |
+| `SCRIPT_INTEGRITY_ENABLE` | `false` | Adds SHA-384 `integrity` attributes to built JS script/preload tags |
+| `OFFLINE_SNAPSHOTS_ENABLE` | `true` | Generates service worker and offline route snapshot manifest |
 | `CLIENT_ENV_VARIABLES` | `[]` | Variables to expose to client |
 
-`NODE_SERVER_HOSTNAME`, `NODE_SERVER_PORT`, `BUILD_OUTPUT_PATH`, `PUBLIC_STATIC_ASSET_PATH`, `PUBLIC_STATIC_ASSET_URL` and `CLIENT_ENV_VARIABLES` are required; `npm run start`, `build` and `serve` stop with an error if one is missing. Logging is not set in `config.json`: configure it with `configureLogger()` from `catalyst-core/logger` (see [Logging](/content/Guides%20and%20Tutorials/logging)).
+> Note: `ENABLE_DEBUG_LOGS`, `ENABLE_CONSOLE_LOGGING`, and `ENABLE_FILE_LOGGING` are app-level conventions passed into `configureLogger()` in `server/index.js`, not built-in `catalyst-core` env flags (see [Logging](/content/Guides%20and%20Tutorials/logging)).
 
 ---
 
@@ -64,10 +67,8 @@ By default, variables are server-only. To expose a variable to client-side code,
 // Client-side usage
 const apiUrl = process.env.API_URL;       // "https://api.example.com"
 const analyticsId = process.env.ANALYTICS_ID; // "UA-123456"
-const secret = process.env.SECRET_KEY;    // not exposed: never inlined into the browser bundle
+const secret = process.env.SECRET_KEY;    // undefined (not exposed)
 ```
-
-Client values are inlined at build time by replacing the literal text `process.env.KEY`. Destructuring `process.env` or reading `process.env[key]` does not work in the browser, and a changed value needs a rebuild or a dev server restart.
 
 > **Security Warning:** Variables in `CLIENT_ENV_VARIABLES` are visible in the browser. Never expose secrets, API keys with write access, or database credentials.
 
@@ -116,17 +117,17 @@ Configure a custom splashscreen for your universal app.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `duration` | number | none (`1000` on Android) | Display time in milliseconds. When omitted, iOS dismisses the splash once the page loads |
+| `duration` | number | Android: `1000` / iOS: none | Display time in milliseconds. When omitted, Android uses `1000` ms and iOS dismisses once the page loads |
 | `minDuration` | number | `0` | Minimum time in milliseconds the HTML splash stays on screen |
 | `backgroundColor` | string | `"#ffffff"` | Background color (hex) |
 | `imageWidth` | number | `120` | Image width in dp/px |
 | `imageHeight` | number | `120` | Image height in dp/px |
-| `cornerRadius` | number | `20` | Corner radius. `0` gives square corners on Android; iOS currently treats `0` as `20` |
+| `cornerRadius` | number | `20` | Corner radius (0 for square) |
 
 #### Custom Splash Screen Images
 
-**Android**: Place image at `public/android/splashscreen.{png|jpg|jpeg|gif|bmp|webp}`
-- Supported formats: PNG, JPG/JPEG, GIF, BMP, WebP
+**Android**: Place image at `public/android/splashscreen.{png|jpg|webp}`
+- Supported formats: PNG, JPG, WebP
 - Fallback: App launcher icon
 
 **iOS**: Place image at `public/ios/splashscreen.{png|jpg|jpeg}`
@@ -146,16 +147,14 @@ Control network access and navigation in universal apps through URL whitelisting
     "accessControl": {
       "enabled": true,
       "allowedUrls": [
-        "https://www.myapp.com",
         "https://api.example.com/*",
+        "https://www.example.com/*",
         "https://cdn.example.com/assets/*"
       ]
     }
   }
 }
 ```
-
-A debug build that loads the dev server adds the dev server's address to `allowedUrls` for you. A release build adds nothing, so list the app's own `WEBVIEW_CONFIG.url` (here `https://www.myapp.com`); otherwise the app cannot load its own pages.
 
 #### Access Control Options
 
@@ -171,16 +170,40 @@ A debug build that loads the dev server adds the dev server's address to `allowe
 
 #### URL Patterns
 
-Before matching, the query string and hash are removed from the URL and case is ignored. A URL is allowed if it matches any pattern; order does not matter. A `*` only has a meaning at the start or end of a pattern:
+Before matching, query strings (`?…`) and hash fragments (`#…`) are stripped and the URL is lowercased. Patterns support prefix, suffix, and substring checks only (middle `*` wildcards such as `https://*.example.com/api/*` are not expanded):
 
-| Pattern | Matches when the URL | Example |
-|---------|----------------------|---------|
-| `text` (no `*`) | contains `text` | `"https://api.example.com/users"` |
-| `text*` | starts with `text` | `"https://api.example.com/*"` |
-| `*text` | ends with `text` | `"*.png"` |
-| `*text*` | contains `text` | `"*example.com*"` |
+**Prefix Match (`text*`):**
+```json
+{
+  "allowedUrls": [
+    "https://api.example.com/*",
+    "https://cdn.example.com/assets/*"
+  ]
+}
+```
 
-A `*` in the middle of a pattern is a literal character, so `"https://*.example.com/api/*"` matches nothing. A leading `*` is checked against the end of the full URL, path included: `"*.example.com"` blocks `https://api.example.com/v1/users`. To allow every subdomain, use a contains pattern such as `".example.com/"`.
+**Substring Match (`*text*` or no `*`):**
+```json
+{
+  "allowedUrls": [
+    "api.example.com/users"
+  ]
+}
+```
+
+> Security warning: `*text*` and plain `text` check whether the normalized URL contains `text` anywhere, so substring rules such as `*example.com*` or `*.example.com*` also match attacker hosts like `https://api.example.com.attacker.invalid/collect`. Use explicit URL prefixes such as `https://api.example.com/*` for specific hosts (Catalyst's matcher does not support hostname-aware arbitrary-subdomain wildcards).
+
+**Suffix Match (`*text`):**
+```json
+{
+  "allowedUrls": [
+    "*.example.com",
+    "*.cdn.example.com"
+  ]
+}
+```
+
+> Tip: Because query strings are stripped before matching, a suffix pattern like `"*.example.com"` only matches URLs that end at the host with no path. Prefer explicit prefix rules (`"https://api.example.com/*"`) for paths under a host rather than falling back to `"*.example.com*"`.
 
 ---
 

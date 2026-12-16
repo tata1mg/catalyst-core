@@ -5,7 +5,7 @@
     "scripts": {
         "docs:generate": "node scripts/generate-docs-manifest.mjs",
         "docs:check-links": "node scripts/check-docs-links.mjs",
-        "test": "npm run docs:generate && node --test server/legacyRedirects.test.js scripts/check-sitemap.test.mjs scripts/check-page-metadata.test.mjs scripts/check-docs-vs-code.test.mjs src/js/data/errorsRoute.test.js server/sitemaps.test.js src/js/data/errorsCatalog.test.js",
+        "test": "npm run docs:generate && node --test server/legacyRedirects.test.js server/archivedPages.test.js server/contentSecurityPolicy.test.js server/htmlCacheControl.test.js scripts/check-sitemap.test.mjs scripts/check-pwa-assets.test.mjs scripts/check-hydration-safety.test.mjs scripts/check-page-metadata.test.mjs scripts/check-video-metadata.test.mjs scripts/check-release-cards.test.mjs scripts/docs-coverage.test.mjs scripts/check-docs-vs-code.test.mjs scripts/check-error-catalog-generation.test.mjs src/js/data/errorsRoute.test.js server/sitemaps.test.js src/js/data/errorsCatalog.test.js && node scripts/check-docs-links.mjs",
         "prestart": "npm run docs:generate",
         "prebuild": "npm run docs:generate",
         "start": "catalyst start",
@@ -25,10 +25,10 @@
     },
     "dependencies": {
         "@mdx-js/react": "^3.1.1",
-        "catalyst-core": "1.3.3-canary.2",
+        "catalyst-core": "1.4.0",
         "prism-react-renderer": "^2.4.1",
-        "react": "19.0.0",
-        "react-dom": "19.0.0"
+        "react": "19.2.9",
+        "react-dom": "19.2.9"
     },
     "devDependencies": {
         "@mdx-js/mdx": "^3.1.1",
@@ -48,6 +48,9 @@
             "react": "^16.6.0 || ^17.0.0 || ^18.0.0 || ^19.0.0",
             "react-dom": "^16.6.0 || ^17.0.0 || ^18.0.0 || ^19.0.0"
         },
-        "esbuild": "0.28.2"
+        "esbuild": "0.28.2",
+        "rimraf": {
+            "glob": "14.0.6"
+        }
     }
 }

@@ -19,7 +19,7 @@ const baseWebviewConfig = {
         allowedUrls: [
             'https://www.myapp.com/*',
             'https://api.example.com/*',
-            '*.cdn.example.com/*',
+            'https://cdn.example.com/*',
         ],
     },
     splashScreen: {
@@ -38,7 +38,6 @@ const appConfig = {
     BUILD_OUTPUT_PATH: 'build',
     PUBLIC_STATIC_ASSET_PATH: '/assets/',
     PUBLIC_STATIC_ASSET_URL: 'http://localhost:3005',
-    NODE_ENV: 'development',
     API_URL: 'https://api.example.com',
     ANALYTICS_ID: 'UA-123456',
     CLIENT_ENV_VARIABLES: ['API_URL', 'ANALYTICS_ID'],
@@ -64,7 +63,7 @@ const universalAppConfig = {
                 'https://www.myapp.com/*',
                 'https://api.myapp.com/*',
                 'https://cdn.myapp.com/*',
-                '*.cloudfront.net/*',
+                'https://d111111abcdef8.cloudfront.net/*',
             ],
         },
         notifications: {
@@ -81,7 +80,7 @@ const webviewConfigApi = {
             enabled: true,
             allowedUrls: [
                 'https://www.myapp.com/*',
-                '*.yourdomain.com/*',
+                'https://www.yourdomain.com/*',
                 'http://localhost:*',
             ],
         },

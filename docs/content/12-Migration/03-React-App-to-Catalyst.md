@@ -29,16 +29,25 @@ That means migration is not only about moving code. You also need to define the 
 
 ## Step 1: Install Catalyst In The Existing Project
 
-Add `catalyst-core` to your project dependencies and make sure the project structure includes the Catalyst directories used by the framework:
+Add `catalyst-core` to your project dependencies, make sure your project includes the directories and entry files required by Catalyst (`config/`, `src/`, `client/index.js`, `server/document.js`, `server/server.js`, `src/js/routes/utils`, `api.js`), and add the 6 required `_moduleAliases` (`@api`, `@containers`, `@server`, `@config`, `@css`, `@routes`) to `package.json`:
 
 ```text
 config/
+  config.json
 src/
+  js/
+    containers/
+    routes/
 client/
+  index.js
 server/
+  document.js
+  index.js
+  server.js
+api.js
 ```
 
-Catalyst also needs six module aliases in `package.json`. `catalyst start` and `catalyst build` stop with PREFLIGHT-009 if one is missing, and alias names starting with `@catalyst` are reserved. These are the starter's values:
+In `package.json`, declare `_moduleAliases` (without any `@catalyst*` alias, which is reserved):
 
 ```json title="package.json"
 {
@@ -53,9 +62,7 @@ Catalyst also needs six module aliases in `package.json`. `catalyst start` and `
 }
 ```
 
-Catalyst requires Node 22.12 or later. The quickest way to get the remaining files (`client/index.js`, `server/index.js`, `server/server.js`, `server/document.js`, `src/js/routes/`, `src/js/containers/App/`) is to generate a throwaway app with `npx create-catalyst-app@latest` and copy them across.
-
-If you are migrating gradually, keep your existing React components and move them into the Catalyst project structure in phases.
+If you are migrating gradually, keep your existing React components and move them into the Catalyst project structure in phases (see [File Conventions](/content/11-API%20Reference/03-File-Conventions.md)).
 
 ## Step 2: Add The Missing Package Scripts
 
@@ -108,14 +115,14 @@ At minimum, define the core web server values:
   "NODE_SERVER_HOSTNAME": "0.0.0.0",
   "NODE_SERVER_PORT": 3005,
   "BUILD_OUTPUT_PATH": "build",
-  "PUBLIC_STATIC_ASSET_PATH": "/assets/",
-  "PUBLIC_STATIC_ASSET_URL": "http://localhost:3005",
+  "PUBLIC_STATIC_ASSET_PATH": "/static/",
+  "PUBLIC_STATIC_ASSET_URL": "",
   "CLIENT_ENV_VARIABLES": ["API_URL"],
   "API_URL": "https://api.example.com"
 }
 ```
 
-All six keys apart from `API_URL` are required. Asset URLs are built as `PUBLIC_STATIC_ASSET_URL` followed by `PUBLIC_STATIC_ASSET_PATH`, so the URL is an origin (in production, your site or CDN origin) and must not repeat the path.
+> Note: Keep `PUBLIC_STATIC_ASSET_URL` as `""` for same-origin assets or set your production/CDN origin before building (for example `"http://localhost:3005"` for local testing only — shipping `localhost` causes remote browsers to request assets from their own machine). Never set it to `"/static/"` alongside `PUBLIC_STATIC_ASSET_PATH: "/static/"`, which joins into `"/static//static/"`.
 
 When you are ready for Android and iOS builds, add `WEBVIEW_CONFIG` to the same file.
 

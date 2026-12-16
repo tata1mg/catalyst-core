@@ -7,6 +7,18 @@ fail() { printf "${RED}✖ %s${RESET}\n" "$1"; exit 1; }
 
 npm run lint-staged || fail "lint-staged failed"
 
+# Reads working files; CI checks the committed tree.
+# The docs gate does not run for unrelated staged changes.
+if git diff --cached --name-only --diff-filter=ACDMRT -- docs/ packages/catalyst-core/ packages/create-catalyst-app/templates/common/config/ | grep -q .; then
+    node docs/scripts/check-public-docs.mjs || fail "public docs contract failed"
+fi
+
+# Broken internal links and missing images fail here, not after a CI build.
+if git diff --cached --name-only --diff-filter=ACDMRT -- docs/content docs/static docs/src | grep -q . && [ -d docs/node_modules ]; then
+    (cd docs && npm run --silent docs:generate >/dev/null && node scripts/check-docs-links.mjs) || fail "broken docs link or asset (run: npm --prefix docs run docs:check-links)"
+fi
+
+
 npm run test:unit || fail "unit/contract tests failed"
 
 if command -v gitleaks >/dev/null 2>&1; then
