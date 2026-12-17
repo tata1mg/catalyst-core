@@ -1,0 +1,87 @@
+import React, { createContext, useContext, use, Suspense } from "react";
+
+/**
+ * PPR render context, set by the server on PPR routes only (null on the classic path and client):
+ *   - "prerender": building the shared shell; holes (PPRRouteBoundary / PPRDynamic) are postponed.
+ *   - "resume": a real request; holes render with its data.
+ */
+
+export const PPRRenderContext = createContext(null);
+export function PPRRenderProvider({
+  value,
+  children
+}) {
+  return <PPRRenderContext.Provider value={value}>{children}</PPRRenderContext.Provider>;
+}
+
+// Never settles: use() suspends and the prerender's abort turns the boundary into a hole.
+const NEVER = {
+  then() {}
+};
+
+/** "prerender" | "resume" | null (classic path or client) */
+export const usePPRPhase = () => useContext(PPRRenderContext)?.phase ?? null;
+
+/** True only while the server builds the shared PPR shell. */
+export const useIsPPRShell = () => usePPRPhase() === "prerender";
+function DynamicGate({
+  children
+}) {
+  const ctx = useContext(PPRRenderContext);
+  if (ctx?.phase === "prerender") use(NEVER);
+  return children;
+}
+
+/**
+ * Per-request content (CSRF tokens, user scripts) kept out of the shared shell and rendered on
+ * resume; elsewhere it renders inline. Use it outside the hydrated root (e.g. the Document) or
+ * render a Suspense boundary at the same position on the client.
+ */
+export function PPRDynamic({
+  fallback = null,
+  children
+}) {
+  const ctx = useContext(PPRRenderContext);
+  if (!ctx) return children;
+  return <Suspense fallback={fallback}>
+            <DynamicGate>{children}</DynamicGate>
+        </Suspense>;
+}
+function RouteGate({
+  children
+}) {
+  const ctx = useContext(PPRRenderContext);
+  const routeData = use(ctx?.phase === "prerender" ? NEVER : ctx?.routeData);
+  return children(routeData);
+}
+
+/** Server: the hole holding the whole app; the shell shows `fallback` (Component.pprFallback). */
+export function PPRRouteBoundary({
+  fallback = null,
+  children
+}) {
+  return <Suspense fallback={fallback}>
+            <RouteGate>{children}</RouteGate>
+        </Suspense>;
+}
+
+/** Client: wrap the hydrated root. On a PPR response it adds the Suspense boundary the server had. */
+let hydrationBoundaryRendered = false;
+export function PPRHydrationBoundary({
+  children
+}) {
+  hydrationBoundaryRendered = true;
+  if (typeof window !== "undefined" && window.__CATALYST_PPR__ === true) {
+    return <Suspense fallback={null}>{children}</Suspense>;
+  }
+  return children;
+}
+
+/** Client: on a PPR response, logs once if the root never rendered <PPRHydrationBoundary>. */
+export function warnIfPPRHydrationBoundaryMissing(delayMs = 3000) {
+  if (typeof window === "undefined" || window.__CATALYST_PPR__ !== true) return;
+  setTimeout(() => {
+    if (hydrationBoundaryRendered) return;
+    console.error("[PPR] This page was served with partial prerendering, but the hydrated root is not wrapped in <PPRHydrationBoundary> (from catalyst-core). Wrap the element passed to hydrateRoot in client/index.js, or hydration will fail and the page re-renders on the client.");
+  }, delayMs);
+}
