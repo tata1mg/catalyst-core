@@ -299,7 +299,7 @@ function readComponentText(h, file) {
     const tails = ["", ".js", ".jsx", ".tsx", ".ts", "/index.js", "/index.jsx", "/index.tsx", "/index.ts"]
     for (const tail of tails) {
         const text = h.readText(file + tail)
-        if (text) return text
+        if (text) return { file: file + tail, text }
     }
     return null
 }
@@ -308,7 +308,9 @@ function staticFindings(ctx, target, elementHint) {
     const h = ctx.helpers
     const findings = { route_component: target.component_file || null }
 
-    const text = target.component_file ? readComponentText(h, target.component_file) : null
+    const read = target.component_file ? readComponentText(h, target.component_file) : null
+    const text = read ? read.text : null
+    if (read) findings.route_component = read.file
     if (text) {
         const wrong = []
         for (const m of text.matchAll(/const\s*\{([^}]*)\}\s*=\s*useCurrentRouteData\(\)/g)) {

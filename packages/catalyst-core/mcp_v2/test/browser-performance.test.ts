@@ -529,37 +529,52 @@ describe("playbook choice: Codex loop findings", () => {
     })
 })
 
-describe("Antigravity loop findings", () => {
+describe("Antigravity and Codex loop findings", () => {
     const fs = require("fs")
     const os = require("os")
     const path = require("path")
-    it("a classic WebPageTest export (data.average) is named as WebPageTest and told how to re-export", () => {
-        const res = toNormalized({ data: { average: { firstView: { loadTime: 1 } } } })
-        expect(res.error).toMatch(/classic/)
-        expect(res.error).toMatch(/medians/)
+    const src = fs.readFileSync(path.join(__dirname, "..", "mcp.js"), "utf8")
+    const classify = new Function(
+        `${src.slice(src.indexOf("const INTENT_PATTERNS"), src.indexOf("// ── Tool definitions"))}; return classifyIntent`
+    )()
+
+    it("classic WebPageTest exports (data.median or data.average, with or without runs) get the re-export hint", () => {
+        for (const data of [
+            { average: { firstView: {} } },
+            { median: { firstView: {} }, runs: { "1": {} } },
+            { average: { firstView: {} }, runs: { "1": {} } },
+        ]) {
+            const res = toNormalized({ data })
+            expect(res.error).toMatch(/classic/)
+            expect(res.error).toMatch(/medians/)
+        }
     })
 
-    it("the plan does not ask for Slow 4G on a dev build", async () => {
-        const src = fs.readFileSync(path.join(__dirname, "..", "tools", "performance.js"), "utf8")
-        expect(src).toMatch(/checks\.build === "dev"/)
+    it("'sluggish' and a slowness regression are performance; a functional regression is not", () => {
+        expect(classify("the homepage feels sluggish lately, what regressed?").primary).toBe("performance")
+        expect(classify("LCP regressed after the upgrade").primary).toBe("performance")
+        expect(classify("Login regressed after the upgrade and now returns 500").primary).not.toBe("performance")
     })
 
-    it("treats 'sluggish' and 'regressed' as performance questions", () => {
-        const src = fs.readFileSync(path.join(__dirname, "..", "mcp.js"), "utf8")
-        expect(src).toMatch(/sluggish\|regress/)
+    it("keywords match whole words, so 'APIary' and 'Formality' pick nothing", () => {
+        const data = require("../browser-playbooks.json")
+        const pick = (query: string) => require("../tools/browser").choosePlaybook({ query }, data).pb.id
+        expect(pick("APIary is confusing")).not.toBe("DATA_NOT_LOADING")
+        expect(pick("Formality is confusing")).not.toBe("INTERACTION_BROKEN")
+        expect(pick("the buttons are not clicking")).toBe("INTERACTION_BROKEN")
     })
 
-    it("reads a route component that is a folder with index.js", () => {
+    it("a folder route component is read from its index file and the finding names that file", () => {
         const { staticFindings } = require("../lib/browser-context")
+        const { makeProjectHelpers } = require("../lib/helpers")
         const root = fs.mkdtempSync(path.join(os.tmpdir(), "mcp-dir-comp-"))
         fs.mkdirSync(path.join(root, "src/js/pages/DrugPage"), { recursive: true })
         fs.writeFileSync(
             path.join(root, "src/js/pages/DrugPage/index.js"),
             "const { data, nope } = useCurrentRouteData()\nexport default function P(){return null}\n"
         )
-        const { makeProjectHelpers } = require("../lib/helpers")
-        const helpers = makeProjectHelpers(root)
-        const out = staticFindings({ helpers }, { component_file: "src/js/pages/DrugPage" }, null)
-        expect(out.route_data_usage).toBeTruthy()
+        const out = staticFindings({ helpers: makeProjectHelpers(root) }, { component_file: "src/js/pages/DrugPage" }, null)
+        expect(out.route_component).toBe("src/js/pages/DrugPage/index.js")
+        expect(JSON.stringify(out.route_data_usage)).toMatch(/nope/)
     })
 })

@@ -37,12 +37,10 @@ function round3(n) {
 
 function fromWpt(json, opts = {}) {
     const data = json && json.data
+    if (data && !data.medians && (data.median || data.average)) {
+        return { error: "This WebPageTest export is the classic jsonResult.php shape (data.median / data.average), which is not supported. Re-export the test in the current format (it has data.medians and data.runs), or use a Lighthouse / PageSpeed Insights report." }
+    }
     if (!data || !data.runs) {
-        if (data && (data.median || data.average)) {
-            return {
-                error: "This WebPageTest export is the classic jsonResult.php shape (data.median / data.average), which is not supported. Re-export the test in the current format (it has data.medians and data.runs), or use a Lighthouse / PageSpeed Insights report.",
-            }
-        }
         return { error: "WebPageTest export has no runs (data.runs)." }
     }
     if (!data.medians) {

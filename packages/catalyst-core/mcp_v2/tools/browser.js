@@ -34,7 +34,7 @@ function init(projectInfo, data) {
 // A keyword matches at the start of a word, so "form" is not found in "information".
 function hasPhrase(text, keyword) {
     const k = keyword.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-    return new RegExp(`(^|[^a-z0-9])${k}`).test(text)
+    return new RegExp(`(^|[^a-z0-9])${k}(s|es|ed|ing)?(?![a-z0-9])`).test(text)
 }
 
 /**
