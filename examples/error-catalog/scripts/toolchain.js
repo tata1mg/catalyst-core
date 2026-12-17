@@ -10,7 +10,12 @@ export async function printToolchain(appDir) {
     )
     const vite = resolveInstalledVite()
     const plugin = assertReactPluginMatches(vite)
-    const declared = requireFromApp("./package.json").devDependencies.vite
+    const declared = requireFromApp("./package.json").devDependencies?.vite
+    if (!declared) {
+        throw new Error(
+            "The error catalog declares no vite in devDependencies. Run npm run toolchain:vite6 or npm run toolchain:vite8, then npm install, then sync-core."
+        )
+    }
     if (vite.major !== Number.parseInt(declared.slice(1), 10)) {
         throw new Error(
             `Installed Vite ${vite.version} does not match the catalog's declaration (${declared}). Run npm install, then sync-core.`

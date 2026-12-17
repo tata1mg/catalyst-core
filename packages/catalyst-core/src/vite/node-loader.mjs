@@ -284,11 +284,17 @@ const loaderRequire = createRequire(import.meta.url)
 
 const REQUIRE_CALL_PATTERN = /\brequire\s*\(/
 
+// The loader uses esbuild on both toolchains, not Vite 8's Oxc:
+// - Oxc's parse has no scope information. `const module = {}` read as
+//   CommonJS and the shim then redeclared `module` (#654).
+// - Oxc can crash the whole process on a very long expression (#665), and
+//   this loader also runs in `serve`.
+//
 // Vite 6 keeps the loader it had before Vite 8 support: the esbuild Vite 6
 // itself depends on and the *Vite6 functions below. Vite 8 brings no esbuild,
-// so it runs on catalyst-core's own (a dependency for that reason). `serve` on
-// a host that skipped devDependencies has no Vite to ask, so it takes the
-// Vite 6 rules on catalyst-core's esbuild.
+// so it runs on catalyst-core's own (a dependency for that reason, #539).
+// `serve` on a host that skipped devDependencies has no Vite to ask, so it
+// takes the Vite 6 rules on catalyst-core's esbuild.
 const VITE8 = (() => {
     try {
         return isVite8()
