@@ -143,7 +143,7 @@ const INTENT_PATTERNS = {
     // performance = measure the app or read a Lighthouse / PSI / WebPageTest report.
     // First, so "compare performance after the refactor" isn't classified as execute.
     performance:
-        /\bregress\w*\b.*\b(perf\w*|speed|slow\w*|load(ing)?\s+time|lcp|cls|ttfb|tbt|fcp|inp|vitals|score|bundle)\b|\b(perf\w*|speed|slow\w*|load(ing)?\s+time|lcp|cls|ttfb|tbt|fcp|inp|vitals|score|bundle)\b.*\bregress\w*|\b(benchmark\w*|sluggish|got\s+slower|slower\s+than|lighthouse|web\s*vitals|lcp|cls|ttfb|fcp|inp|tbt|page\s*speed|pagespeed|psi|webpagetest|wpt|performance\s+(report|audit|numbers|score|metrics))\b|\bcompare\b.*\bperformance\b|\bmeasure\b.*\b(load|speed|performance)\b|\b(lh|lighthouse|psi|wpt|report|results?|trace)[\w.-]*\.json\b|\banaly[sz]e\b.*\b(report|results?|trace)\b|\b(this|attached|our)\s+(lighthouse\s+|psi\s+|pagespeed\s+|wpt\s+|webpagetest\s+|performance\s+)?(report|results?)\b/i,
+        /\bregress\w*\b.*\b(perf\w*|speed|slow\w*|load(ing)?\s+time|lcp|cls|ttfb|tbt|fcp|inp|vitals|bundle)\b|\b(perf\w*|speed|slow\w*|load(ing)?\s+time|lcp|cls|ttfb|tbt|fcp|inp|vitals|bundle)\b.*\bregress\w*|\b(benchmark\w*|sluggish|got\s+slower|slower\s+than|lighthouse|web\s*vitals|lcp|cls|ttfb|fcp|inp|tbt|page\s*speed|pagespeed|psi|webpagetest|wpt|performance\s+(report|audit|numbers|score|metrics))\b|\bcompare\b.*\bperformance\b|\bmeasure\b.*\b(load|speed|performance)\b|\b(lh|lighthouse|psi|wpt|report|results?|trace)[\w.-]*\.json\b|\banaly[sz]e\b.*\b(report|results?|trace)\b|\b(this|attached|our)\s+(lighthouse\s+|psi\s+|pagespeed\s+|wpt\s+|webpagetest\s+|performance\s+)?(report|results?)\b/i,
     // execute = wants to DO something — only intent that should chain create_task_plan
     execute: /\b(convert|migrat|implement|set\s*up|add\s+support|upgrade|rewrite|refactor|integrate)\b/i,
     // guidance = wants to UNDERSTAND something — answer only, no task planning
@@ -195,6 +195,10 @@ const GATE_EXEMPT_TOOLS = new Set(["plan_browser_debug", "performance_check"])
 const EXPLAIN_QUESTION = /^\s*(what\s+(is|are|does)|explain|how\s+does)\b/i
 const MEASURE_SIGNALS = /\b(report|results?|benchmark\w*|measure|compare|analy[sz]e|audit|score|my|our|this|attached|slow)\b|\.json\b|https?:\/\//i
 
+// A failing page ("returns 500", "no results", "regressed ... error") is a runtime symptom even when
+// the wording also says "upgrade" or "load".
+const FUNCTIONAL_FAILURE = /\breturns?\s+(a\s+)?[45]\d\d\b|\bno\s+results\b|\bregress\w*\b.*\b(error|fail\w*|broke\w*|crash\w*|[45]\d\d)\b/i
+
 function classifyIntent(query) {
     const intents = []
     for (const [intent, pattern] of Object.entries(INTENT_PATTERNS)) {
@@ -213,6 +217,11 @@ function classifyIntent(query) {
     ) {
         intents.splice(intents.indexOf("guidance"), 1)
         intents.unshift("guidance")
+    }
+    if (FUNCTIONAL_FAILURE.test(query) && intents[0] !== "browser") {
+        const i = intents.indexOf("browser")
+        if (i >= 0) intents.splice(i, 1)
+        intents.unshift("browser")
     }
     const primary = intents[0] || "unknown"
     return {

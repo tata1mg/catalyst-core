@@ -558,8 +558,9 @@ describe("Antigravity and Codex loop findings", () => {
             "After the upgrade, product data loading regressed and the page returns 500",
             "The data loader regressed and now returns no results",
         ]) {
-            expect(classify(q).primary).not.toBe("performance")
+            expect(classify(q).primary).toBe("browser")
         }
+        expect(classify("Conversion score regressed after the release").primary).not.toBe("performance")
         expect(classify("page load time regressed after the upgrade").primary).toBe("performance")
     })
 
@@ -598,6 +599,7 @@ describe("Antigravity and Codex loop findings", () => {
         const perf2 = require("../tools/performance")
         beforeAll(() => perf2.init({ dir: root2 }))
         afterEach(() => vi.unstubAllGlobals())
+        afterAll(() => fs.rmSync(root2, { recursive: true, force: true }))
         const planFor = async (html: string) => {
             vi.stubGlobal("fetch", async () => new Response(html, { status: 200 }))
             return perf2.handle_performance_check({ project_path: root2 })
