@@ -265,6 +265,11 @@ function inspectMigrationPatterns(source, hasEsbuild, report) {
         }
     }
     if (tokens.some(({ text }) => INFO_MARKERS.has(text))) moduleInfoFindings(tokens, at, report)
+    // esbuild alone is not a marker. Catalyst builds with its own Vite config
+    // and reads only clientPlugins, ssrPlugins and devServer from buildConfig.js,
+    // so a top-level esbuild key there (or any object with one) is never applied
+    // on Vite 6 either. Options reach the build through a plugin's config hook,
+    // which is a marker.
     if (
         checkConfig &&
         tokens.some(
