@@ -515,3 +515,16 @@ describe("project detection with a github: catalyst-core install", () => {
         expect(installedCatalystVersion(root)).toBe("1.3.0")
     })
 })
+
+describe("playbook choice: Codex loop findings", () => {
+    const data = require("../browser-playbooks.json")
+    const pick = (query: string) => require("../tools/browser").choosePlaybook({ query }, data).pb.id
+    it("does not read 'form' inside 'information' as a form problem", () => {
+        expect(pick("The product detail screen opens, but the product information never arrives")).toBe(
+            "DATA_NOT_LOADING"
+        )
+    })
+    it("still matches whole-word symptoms", () => {
+        expect(pick("clicking the add to cart button does nothing")).toBe("INTERACTION_BROKEN")
+    })
+})

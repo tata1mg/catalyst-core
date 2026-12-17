@@ -160,8 +160,8 @@
             "id": "DATA_NOT_LOADING",
             "title": "The page has no data",
             "use_when": "The whole page has no data; API failing; CORS error; spinner forever.",
-            "match": ["no data", "api", "cors", "spinner", "loading forever", "stuck on loading", "stuck loading", "keeps loading", "never loads","500", "failed to fetch", "network", "not loading", "data not loading", "serverfetcher", "clientfetcher"],
-            "match_strong": ["not loading", "data not loading", "serverfetcher", "clientfetcher", "loading forever", "stuck on loading", "stuck loading", "keeps loading", "never loads", "failed to fetch"],
+            "match": ["no data", "api", "cors", "spinner", "loading forever", "stuck on loading", "stuck loading", "keeps loading", "never loads","500", "failed to fetch", "network", "not loading", "data not loading", "serverfetcher", "clientfetcher", "never arrives", "never arrive", "not arriving", "doesn't arrive", "does not arrive", "data is missing", "never shows up"],
+            "match_strong": ["not loading", "data not loading", "serverfetcher", "clientfetcher", "loading forever", "stuck on loading", "stuck loading", "keeps loading", "never loads", "failed to fetch", "never arrives", "never arrive", "not arriving", "doesn't arrive", "does not arrive", "data is missing", "never shows up"],
             "goal": "Find whether the server fetch, the client fetch or the API itself fails.",
             "directions": [
                 {

@@ -832,7 +832,7 @@ const TOOLS = [
     {
         name: "performance_check",
         description:
-            "Use for performance: 'performance report', 'page is slow, give me numbers', 'benchmark', 'web vitals', 'compare performance after the refactor', or when the developer gives a Lighthouse / PageSpeed Insights / WebPageTest report. Two stages, chosen by the inputs: (1) PLAN — pass routes/profiles/runs (no report): returns how to measure (profiles, metric definitions and thresholds, collect rules, directions, report shape). (2) ANALYZE — pass `report` (the normalized reports you measured) OR `report_path` (a Lighthouse/PSI/WebPageTest JSON file): returns ranked Catalyst-specific findings (likely cause, fix, files), next evidence and a re-measure step. Never mix plan inputs with report inputs.",
+            "Use for performance: 'my page is slow', 'why is the JS so big', 'bundle size', 'slow LCP', 'performance report', 'page is slow, give me numbers', 'benchmark', 'web vitals', 'compare performance after the refactor', or when the developer gives a Lighthouse / PageSpeed Insights / WebPageTest report. Two stages, chosen by the inputs: (1) PLAN — pass routes/profiles/runs (no report): returns how to measure (profiles, metric definitions and thresholds, collect rules, directions, report shape). (2) ANALYZE — pass `report` (the normalized reports you measured) OR `report_path` (a Lighthouse/PSI/WebPageTest JSON file): returns ranked Catalyst-specific findings (likely cause, fix, files), next evidence and a re-measure step. Never mix plan inputs with report inputs.",
         inputSchema: {
             type: "object",
             properties: {

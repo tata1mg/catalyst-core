@@ -31,6 +31,12 @@ function init(projectInfo, data) {
     _data = data || JSON.parse(fs.readFileSync(PLAYBOOKS_PATH, "utf8"))
 }
 
+// A keyword matches at the start of a word, so "form" is not found in "information".
+function hasPhrase(text, keyword) {
+    const k = keyword.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    return new RegExp(`(^|[^a-z0-9])${k}`).test(text)
+}
+
 /**
  * playbook choice, in order:
  * `playbook` argument → error_text_rules → keyword score of `query` → TRIAGE.
@@ -67,7 +73,7 @@ function choosePlaybook({ playbook, error_text, query }, data) {
         // Specific symptom phrases (`match_strong`) count 3; generic words count 1.
         const strong = new Set((p.match_strong || []).map((k) => k.toLowerCase()))
         const score = (p.match || [])
-            .filter((k) => text.includes(k.toLowerCase()))
+            .filter((k) => hasPhrase(text, k))
             .reduce((s, k) => s + (strong.has(k.toLowerCase()) ? 3 : 1), 0)
         if (score > bestScore) {
             best = p
