@@ -553,7 +553,14 @@ describe("Antigravity and Codex loop findings", () => {
     it("'sluggish' and a slowness regression are performance; a functional regression is not", () => {
         expect(classify("the homepage feels sluggish lately, what regressed?").primary).toBe("performance")
         expect(classify("LCP regressed after the upgrade").primary).toBe("performance")
-        expect(classify("Login regressed after the upgrade and now returns 500").primary).not.toBe("performance")
+        for (const q of [
+            "Login regressed after the upgrade and now returns 500",
+            "After the upgrade, product data loading regressed and the page returns 500",
+            "The data loader regressed and now returns no results",
+        ]) {
+            expect(classify(q).primary).not.toBe("performance")
+        }
+        expect(classify("page load time regressed after the upgrade").primary).toBe("performance")
     })
 
     it("keywords match whole words, so 'APIary' and 'Formality' pick nothing", () => {
@@ -576,5 +583,38 @@ describe("Antigravity and Codex loop findings", () => {
         const out = staticFindings({ helpers: makeProjectHelpers(root) }, { component_file: "src/js/pages/DrugPage" }, null)
         expect(out.route_component).toBe("src/js/pages/DrugPage/index.js")
         expect(JSON.stringify(out.route_data_usage)).toMatch(/nope/)
+    })
+
+    describe("measuring plan on a dev or production build", () => {
+        const root2 = fs.mkdtempSync(path.join(os.tmpdir(), "mcp-plan-net-"))
+        const w = (f: string, c: string) => {
+            fs.mkdirSync(path.dirname(path.join(root2, f)), { recursive: true })
+            fs.writeFileSync(path.join(root2, f), c)
+        }
+        w("package.json", JSON.stringify({ name: "app", dependencies: { "catalyst-core": "1.4.0" } }))
+        w("config/config.json", JSON.stringify({ WEB_SERVER_PORT: 3005 }))
+        w("src/js/routes/index.js", 'import Home from "@pages/Home"\nexport default [{ path: "/", component: Home }]\n')
+        w("src/js/pages/Home/index.js", "export default function Home(){return null}\n")
+        const perf2 = require("../tools/performance")
+        beforeAll(() => perf2.init({ dir: root2 }))
+        afterEach(() => vi.unstubAllGlobals())
+        const planFor = async (html: string) => {
+            vi.stubGlobal("fetch", async () => new Response(html, { status: 200 }))
+            return perf2.handle_performance_check({ project_path: root2 })
+        }
+
+        it("a dev server gets CPU throttling only", async () => {
+            const out = await planFor('<script src="/@react-refresh"></script>')
+            expect(out.checks.build).toBe("dev")
+            const mobile = out.plan.find((p: any) => p.profile === "mobile")
+            expect(mobile.conditions.network).toMatch(/CPU throttling only/)
+        })
+
+        it("a production server keeps Slow 4G for the mobile profile", async () => {
+            const out = await planFor("<html></html>")
+            expect(out.checks.build).toBe("prod")
+            const mobile = out.plan.find((p: any) => p.profile === "mobile")
+            expect(mobile.conditions.network).toMatch(/Slow 4G/)
+        })
     })
 })
