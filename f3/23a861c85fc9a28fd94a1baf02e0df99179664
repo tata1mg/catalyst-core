@@ -1,0 +1,25 @@
+packages/catalyst-core/mcp_v2/lib/browser-context.js
+  s_212616f9d48ba3::t_08f0687929e898 33-36
+packages/catalyst-core/mcp_v2/lib/report-adapters/detect.js
+  s_212616f9d48ba3::t_75fad2e1eef295 79-81,83,88-91,94-95
+packages/catalyst-core/src/webmcp/index.js
+  s_212616f9d48ba3::t_e948c5f5ded092 59
+packages/catalyst-core/src/webmcp/runtimeSnapshot.test.js
+  s_212616f9d48ba3::t_a312b0adc36f08 2,63-200
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f323a861c85fc9a28fd94a1baf02e0df99179664",
+  "prompts": {},
+  "sessions": {
+    "s_212616f9d48ba3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "032a63f7-2e04-4fcf-99fa-df66531cea9e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
