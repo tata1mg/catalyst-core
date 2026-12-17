@@ -2132,5 +2132,13 @@
             "performance_check",
             "devtools-mcp"
         ]
+    },
+    {
+        "section": "observability",
+        "title": "Fixing what performance_check reports: third-party scripts, CLS, images and fonts",
+        "content": "Third-party scripts (tag managers, analytics): load them after the page is usable, not in the head. Add them from a client effect or an idle callback, or give the script tag async or defer; check how much of the JS total they are with performance_check third_party_js_kb before touching your own bundle. CLS: give every image and embed explicit width and height (or aspect-ratio), reserve space for late content such as banners and widgets, and keep a fallback with the same size while a split() widget loads. Images: size them to the slot they fill, use modern formats, lazy-load images below the fold with loading=\"lazy\", and do not lazy-load or delay the LCP image (fetchpriority=\"high\" on it). Fonts: preconnect to the font host in server/document.js Head, use font-display: swap, and preload only the one or two files the first paint needs. Re-measure with performance_check compare_with after each change.",
+        "layer": "Observability",
+        "source": "static",
+        "tags": ["performance", "third-party", "gtm", "cls", "images", "fonts", "lcp", "lazy loading", "defer", "devtools-mcp"]
     }
 ]

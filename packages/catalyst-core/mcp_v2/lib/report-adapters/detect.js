@@ -18,7 +18,7 @@ function detectFormat(json) {
     if (!json || typeof json !== "object") return "unknown"
     if (json.lighthouseVersion && json.audits) return "lighthouse"
     if (json.lighthouseResult || json.loadingExperience) return "psi"
-    if (json.data && (json.data.medians || json.data.median || json.data.runs)) return "wpt"
+    if (json.data && (json.data.medians || json.data.median || json.data.runs || json.data.average)) return "wpt"
     if (json.metrics && typeof json.metrics === "object") return "normalized"
     return "unknown"
 }
@@ -44,7 +44,7 @@ function toNormalized(json, opts = {}) {
         default:
             return {
                 format,
-                error: "Unrecognised report format. Supported: Lighthouse JSON, PageSpeed Insights API JSON, or a normalized report.",
+                error: "Unrecognised report format. Supported: Lighthouse JSON, PageSpeed Insights API JSON, WebPageTest JSON (current export with data.medians and data.runs), or a normalized report.",
             }
     }
 }

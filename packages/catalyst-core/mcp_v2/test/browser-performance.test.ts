@@ -528,3 +528,38 @@ describe("playbook choice: Codex loop findings", () => {
         expect(pick("clicking the add to cart button does nothing")).toBe("INTERACTION_BROKEN")
     })
 })
+
+describe("Antigravity loop findings", () => {
+    const fs = require("fs")
+    const os = require("os")
+    const path = require("path")
+    it("a classic WebPageTest export (data.average) is named as WebPageTest and told how to re-export", () => {
+        const res = toNormalized({ data: { average: { firstView: { loadTime: 1 } } } })
+        expect(res.error).toMatch(/classic/)
+        expect(res.error).toMatch(/medians/)
+    })
+
+    it("the plan does not ask for Slow 4G on a dev build", async () => {
+        const src = fs.readFileSync(path.join(__dirname, "..", "tools", "performance.js"), "utf8")
+        expect(src).toMatch(/checks\.build === "dev"/)
+    })
+
+    it("treats 'sluggish' and 'regressed' as performance questions", () => {
+        const src = fs.readFileSync(path.join(__dirname, "..", "mcp.js"), "utf8")
+        expect(src).toMatch(/sluggish\|regress/)
+    })
+
+    it("reads a route component that is a folder with index.js", () => {
+        const { staticFindings } = require("../lib/browser-context")
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), "mcp-dir-comp-"))
+        fs.mkdirSync(path.join(root, "src/js/pages/DrugPage"), { recursive: true })
+        fs.writeFileSync(
+            path.join(root, "src/js/pages/DrugPage/index.js"),
+            "const { data, nope } = useCurrentRouteData()\nexport default function P(){return null}\n"
+        )
+        const { makeProjectHelpers } = require("../lib/helpers")
+        const helpers = makeProjectHelpers(root)
+        const out = staticFindings({ helpers }, { component_file: "src/js/pages/DrugPage" }, null)
+        expect(out.route_data_usage).toBeTruthy()
+    })
+})

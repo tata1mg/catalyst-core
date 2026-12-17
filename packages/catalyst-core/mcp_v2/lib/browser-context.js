@@ -294,11 +294,21 @@ function resolveTarget({ url, route } = {}, ctx) {
  *                    plus whether serverFetcher / clientFetcher exist
  *   candidate_files  files under src/ containing element_hint (max 10)
  */
+// A route's component may be a file with or without extension, or a folder with an index file.
+function readComponentText(h, file) {
+    const tails = ["", ".js", ".jsx", ".tsx", ".ts", "/index.js", "/index.jsx", "/index.tsx", "/index.ts"]
+    for (const tail of tails) {
+        const text = h.readText(file + tail)
+        if (text) return text
+    }
+    return null
+}
+
 function staticFindings(ctx, target, elementHint) {
     const h = ctx.helpers
     const findings = { route_component: target.component_file || null }
 
-    const text = target.component_file ? h.readText(target.component_file) : null
+    const text = target.component_file ? readComponentText(h, target.component_file) : null
     if (text) {
         const wrong = []
         for (const m of text.matchAll(/const\s*\{([^}]*)\}\s*=\s*useCurrentRouteData\(\)/g)) {

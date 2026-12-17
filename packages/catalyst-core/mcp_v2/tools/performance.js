@@ -117,7 +117,10 @@ async function planStage(args, ctx) {
                 route: t.route,
                 url: ctx.baseUrl + t.path,
                 profile: p,
-                conditions: _protocol.profiles[p],
+                conditions:
+                    checks.build === "dev"
+                        ? { ..._protocol.profiles[p], network: "no throttling (dev build: CPU throttling only)" }
+                        : _protocol.profiles[p],
                 runs,
                 directions: _protocol.directions,
             })
