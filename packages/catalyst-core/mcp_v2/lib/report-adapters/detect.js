@@ -76,19 +76,23 @@ function readReportFile(reportPath, root, opts = {}) {
     if (!isInside(realBase, real)) {
         return { error: `Report file must be inside the project root. Copy it into the project and pass that path: ${reportPath}` }
     }
-    let stat
+    // Open once and check the same descriptor we read, so the file cannot change between the check and the read.
+    let json
+    let fd
     try {
-        stat = fs.statSync(real)
+        fd = fs.openSync(real, "r")
     } catch {
         return { error: `Report file not found: ${reportPath}` }
     }
-    if (!stat.isFile()) return { error: `Not a file: ${reportPath}` }
-    if (stat.size > MAX_REPORT_BYTES) return { error: `Report file is larger than 20 MB: ${reportPath}` }
-    let json
     try {
-        json = JSON.parse(fs.readFileSync(real, "utf8"))
+        const stat = fs.fstatSync(fd)
+        if (!stat.isFile()) return { error: `Not a file: ${reportPath}` }
+        if (stat.size > MAX_REPORT_BYTES) return { error: `Report file is larger than 20 MB: ${reportPath}` }
+        json = JSON.parse(fs.readFileSync(fd, "utf8"))
     } catch (e) {
         return { error: `Report file is not valid JSON: ${e.message}` }
+    } finally {
+        fs.closeSync(fd)
     }
     return toNormalized(json, opts)
 }

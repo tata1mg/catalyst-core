@@ -30,8 +30,10 @@ function buildProjectContext(root, projectInfo) {
     const cfg = h.readJson("config/config.json") || {}
     const pkg = h.readJson("package.json") || {}
 
-    const host = cfg.NODE_SERVER_HOSTNAME || "localhost"
-    const port = cfg.NODE_SERVER_PORT || 3005
+    // Config values end up in a URL the probe fetches, so accept only a plain hostname and a numeric port.
+    const host = /^[A-Za-z0-9.-]+$/.test(String(cfg.NODE_SERVER_HOSTNAME || "")) ? String(cfg.NODE_SERVER_HOSTNAME) : "localhost"
+    const portNum = Number(cfg.NODE_SERVER_PORT)
+    const port = Number.isInteger(portNum) && portNum > 0 && portNum < 65536 ? portNum : 3005
     const baseUrl = `http://${host}:${port}`
     const webview = cfg.WEBVIEW_CONFIG || {}
 

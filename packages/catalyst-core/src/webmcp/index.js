@@ -56,6 +56,4 @@ export {
     buildInputSchema,
 } from "./declarative.js"
 export { pageInfoTool, flattenHeadElements } from "./pageInfo.js"
-// exported like pageInfoTool, for apps and tests. WebMcpProvider
-// itself loads this module lazily, and only in development.
-export { runtimeSnapshotTool, describeShape, startVitals } from "./runtimeSnapshot.js"
+// get_runtime_snapshot (./runtimeSnapshot.js) is internal: WebMcpProvider loads it lazily, in development only.

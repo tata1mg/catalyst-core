@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest"
-import { describeShape, startVitals } from "./runtimeSnapshot.js"
+import { describeShape, startVitals, runtimeSnapshotTool } from "./runtimeSnapshot.js"
 
 describe("describeShape", () => {
     it("returns keys and types, never values", () => {
@@ -58,5 +58,143 @@ describe("startVitals", () => {
         for (const o of made) expect(o.disconnect).toHaveBeenCalledTimes(1)
         read.stop()
         for (const o of made) expect(o.disconnect).toHaveBeenCalledTimes(1)
+    })
+})
+
+describe("describeShape limits", () => {
+    it("describes nulls, dates, functions, nested arrays and depth limits without values", () => {
+        expect(describeShape(null)).toBe("null")
+        expect(describeShape(undefined)).toBe("undefined")
+        expect(describeShape(new Date())).toBe("Date")
+        expect(describeShape(() => 1)).toBe("function")
+        expect(describeShape([])).toBe("array(0)")
+        expect(describeShape([{ id: 1, name: "x" }, { id: 2 }])).toBe("array(2)<{ id: number, name: string }>")
+        expect(describeShape({ a: { b: { c: { d: { e: 1 } } } } }).a.b.c.d).toBe("object")
+        expect(describeShape({ a: { b: { c: { d: [1, 2] } } } }).a.b.c.d).toBe("array(2)")
+    })
+
+    it("caps an object at 50 keys", () => {
+        const big = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`k${i}`, i]))
+        const shape = describeShape(big)
+        expect(Object.keys(shape)).toHaveLength(51)
+        expect(shape["…"]).toBe("10 more keys")
+    })
+})
+
+describe("startVitals readings", () => {
+    afterEach(() => vi.unstubAllGlobals())
+
+    it("reads ttfb, fcp, lcp and inp from observers", () => {
+        const made = []
+        class PO {
+            constructor(cb) {
+                this.cb = cb
+                this.disconnect = vi.fn()
+                made.push(this)
+            }
+            observe(opts) {
+                this.type = opts.type
+            }
+        }
+        vi.stubGlobal("window", {})
+        vi.stubGlobal("PerformanceObserver", PO)
+        vi.stubGlobal("performance", { getEntriesByType: () => [{ responseStart: 120.4 }] })
+        const read = startVitals()
+        const emit = (type, entries) => made.find((m) => m.type === type).cb({ getEntries: () => entries })
+        emit("paint", [{ name: "first-paint", startTime: 5 }, { name: "first-contentful-paint", startTime: 300.2 }])
+        emit("largest-contentful-paint", [{ startTime: 400 }, { startTime: 900.6 }])
+        emit("event", [{ duration: 80.2 }, { duration: 120.7 }])
+        expect(read()).toEqual({ ttfb: 120, fcp: 300, lcp: 901, cls: null, inp: 121 })
+    })
+
+    it("returns all-null vitals outside a browser", () => {
+        expect(startVitals()()).toEqual({ ttfb: null, fcp: null, lcp: null, cls: null, inp: null })
+    })
+
+    it("skips an entry type the browser does not support", () => {
+        class PO {
+            constructor() {
+                this.disconnect = vi.fn()
+            }
+            observe() {
+                throw new Error("unsupported")
+            }
+        }
+        vi.stubGlobal("window", {})
+        vi.stubGlobal("PerformanceObserver", PO)
+        vi.stubGlobal("performance", {
+            getEntriesByType: () => {
+                throw new Error("no navigation timing")
+            },
+        })
+        expect(startVitals()().lcp).toBeNull()
+    })
+})
+
+describe("runtimeSnapshotTool", () => {
+    const keyOf = (m, search) => `${m.route.index ? "index" : ""}${m.pathname}${search}`
+    const facts = {
+        pathname: "/shop",
+        search: "?a=1",
+        pattern: "/shop",
+        params: { id: "7" },
+        matches: [{ pathname: "/", route: { index: true } }, { pathname: "/shop", route: {} }, { pathname: "/x" }],
+    }
+    const run = (f, d, v) => runtimeSnapshotTool(() => f, () => d, () => v, keyOf).execute()
+
+    it("names the tool and is read-only", () => {
+        const tool = runtimeSnapshotTool(() => ({}), () => ({}), null, keyOf)
+        expect(tool.name).toBe("get_runtime_snapshot")
+        expect(tool.annotations.readOnlyHint).toBe(true)
+    })
+
+    it("reports the route, entry keys, errors, shapes and vitals, never values", async () => {
+        const out = await run(
+            facts,
+            {
+                refetch: () => {},
+                "/shop?a=1": { data: { items: [1, 2], title: "secret" }, error: null, isFetching: false, isFetched: true },
+                "index/?a=1": { data: null, error: new Error("boom"), isFetching: true, isFetched: false },
+                "/lost?a=1": { data: undefined, error: {}, isFetching: false, isFetched: true },
+            },
+            { lcp: 1200 }
+        )
+        expect(out.build).toBe("dev")
+        expect(out.route).toEqual({ pathname: "/shop", search: "?a=1", pattern: "/shop", params: { id: "7" } })
+        expect(out.current_key).toBe("/shop?a=1")
+        const byKey = Object.fromEntries(out.route_data.map((r) => [r.key, r]))
+        expect(byKey["/shop?a=1"]).toMatchObject({ current: true, matched: true, has_error: false })
+        expect(byKey["/shop?a=1"].data_shape).toEqual({ items: "array(2)<number>", title: "string" })
+        expect(byKey["index/?a=1"]).toMatchObject({ matched: true, has_error: true, error_message: "boom", isFetching: true })
+        expect(byKey["/lost?a=1"]).toMatchObject({ has_error: true, error_message: null })
+        expect(out._notes.join(" ")).toMatch(/message was lost/)
+        expect(out.vitals).toEqual({ lcp: 1200 })
+        expect(JSON.stringify(out)).not.toContain("secret")
+    })
+
+    it("says so when the current route has no data entry", async () => {
+        const out = await run(facts, {}, null)
+        expect(out._notes.join(" ")).toMatch(/No route data for the current key "\/shop\?a=1"/)
+        expect(out.vitals).toBeNull()
+    })
+
+    it("never throws when the getters fail", async () => {
+        const tool = runtimeSnapshotTool(
+            () => {
+                throw new Error("no facts")
+            },
+            () => {
+                throw new Error("no data")
+            },
+            () => {
+                throw new Error("no vitals")
+            },
+            keyOf
+        )
+        const out = await tool.execute()
+        expect(out.route.pathname).toBeNull()
+        expect(out._notes.join(" ")).toMatch(/route facts unavailable: no facts/)
+        expect(out._notes.join(" ")).toMatch(/route data unavailable: no data/)
+        expect(out._notes).toContain("vitals unavailable")
     })
 })
