@@ -1,0 +1,153 @@
+bin/catalyst.js
+  s_00a79832c5c141::t_d436c2995fc45f 14,62
+changelog.md
+  s_00a79832c5c141::t_2d2f2210b30619 3,7-9,13-15,17,19
+dist/cli/README.md
+  s_00a79832c5c141::t_89881b63380e87 99-109
+dist/cli/buildErrors.js
+  s_00a79832c5c141::t_2583fafdb51831 4,71-74,76,78-79
+dist/cli/buildWarnings.js
+  s_00a79832c5c141::t_2fd807d25dfa1b 4-12,21-138,142-143,146-148,154-160
+dist/cli/bundleCode.mjs
+  s_00a79832c5c141::t_d17a706ef62cae 1-27
+dist/cli/devOutput.js
+  s_00a79832c5c141::t_73ada438489c8c 413-414,416,448,451-455,457-461
+dist/cli/diagnostic.js
+  s_00a79832c5c141::t_9bd7afc5fbdbfa 41,241
+dist/cli/migrateCheck.js
+  s_00a79832c5c141::t_8e15bf0bc914cd 1-155
+dist/cli/migratePatterns.js
+  s_00a79832c5c141::t_9593beb618628e 1-281
+dist/cli/sourceLocator.mjs
+  s_00a79832c5c141::t_71ed9b8ebb9e8f 1-122
+dist/cli/spinner.js
+  s_00a79832c5c141::t_ac0672d8ea65ea 78-79,84
+dist/cli/viteBuildErrors.js
+  s_00a79832c5c141::t_ad32287d6bb050 1-244
+dist/cli/viteMigrationHints.js
+  s_00a79832c5c141::t_4f0fff4d143813 1-12
+dist/errors-index.json
+  s_00a79832c5c141::t_d7798ab8ba9c6d 156,158-161,163,165-196,212-218,222,240-253,821
+dist/errors/generateDocs.js
+  s_00a79832c5c141::t_2c5e46cd4fa66b 71-74,82,92
+dist/errors/index.js
+  s_00a79832c5c141::t_3d9730c3486d0a 57,63
+dist/errors/registry.js
+  s_00a79832c5c141::t_8a6b86559ad898 26-32,36,41-42,261-262,264-265,267,269,271-277,279-299,301,319-327,332,351-364
+dist/globals.d.ts
+  s_00a79832c5c141::t_75a01b603b1754 34,42,48
+dist/native/bridge/WebBridge.d.ts
+  s_00a79832c5c141::t_cfdcf270157895 10,14,18
+dist/native/bridge/WebBridge.js
+  s_00a79832c5c141::t_06a7fd4c1a5127 59,64,68,79,95-97,101-107
+dist/native/bridge/hooks/index.js
+  s_00a79832c5c141::t_b2c49e64905dc0 126
+dist/native/bridge/hooks/useCamera.js
+  s_00a79832c5c141::t_a623589a760a27 195-197
+dist/native/bridge/hooks/useGoogleSignIn.js
+  s_00a79832c5c141::t_9ae28b430187b7 31-33
+dist/native/bridge/hooks/useHapticFeedback.js
+  s_00a79832c5c141::t_8fa051f83fad45 19-21
+dist/native/bridge/hooks/useIntent.js
+  s_00a79832c5c141::t_e5e2203d9c183d 37-39
+dist/native/bridge/hooks/useNotification.js
+  s_00a79832c5c141::t_1e9633aedde139 43-45,118-120,299-301
+dist/router/ClientRouter.d.ts
+  s_00a79832c5c141::t_418c8f9740e1b3 2,4,7
+dist/router/ClientRouter.js
+  s_00a79832c5c141::t_f704e1f5eb350f 10-15
+dist/scripts/build.js
+  s_00a79832c5c141::t_c5d0685fb745b9 6,11-20,30,35-36,74,76-80,92-109,111-112,116,124-163,181-189,311-315,391-537,610,612-622,625,628-651,653-673,675-718,720-722,724-745,748-759,761-762,764-766,768-802,804,807-810,812-833
+dist/scripts/generateOfflineManifest.js
+  s_00a79832c5c141::t_cd7fbe86dee65b 5-6,58-61,65,67-80,84-93,95-107,111-113,118,120-121,123-124,126-130,132-142,146
+dist/scripts/migrate.js
+  s_00a79832c5c141::t_830e4cfa597a1e 1-3,5-6,8,10-12,17-25,27-38,41-44,46-56,59-64
+dist/scripts/offlineManifestFiles.js
+  s_00a79832c5c141::t_5d02d2382689bf 1-29
+dist/scripts/preflight.js
+  s_00a79832c5c141::t_3ee23f591bf061 1,4-8
+dist/scripts/start.js
+  s_00a79832c5c141::t_6c08166a874d00 4-5,8,34-38,78,94-99
+dist/server/expressServer.js
+  s_00a79832c5c141::t_852c8759d954c3 10,308-311,408-410
+dist/server/renderer/handler.jsx
+  s_00a79832c5c141::t_1dd696956cc8d8 14,983,1444-1445
+dist/vite/inject-cache-key-plugin.js
+  s_00a79832c5c141::t_70b40c04bcdc0f 4,171-183,186-236,239,241-242,244-249,251-255,257-259,261-263
+dist/vite/manifest-categorization-plugin.js
+  s_00a79832c5c141::t_8168b4e00c81f9 12,340-352,355-373,376-395,397-402
+dist/vite/node-loader.mjs
+  s_00a79832c5c141::t_73d26faff7b861 5,7,287-362,375-377,379,384,387,393-425,428,430,432-433,440,442,450-466,520,526,528-529,553
+dist/vite/routeFetcherHmrPlugin.js
+  s_00a79832c5c141::t_402f35dec318e3 3-4,23-24,97-157,163-165,176,306,308,314,372-373,402-433
+dist/vite/stable-chunk-names-plugin.js
+  s_00a79832c5c141::t_16597602766456 26-31,35-36,342-349
+dist/vite/toolchain.js
+  s_00a79832c5c141::t_78e01a997827a4 1-288
+dist/vite/vite.config.client.js
+  s_00a79832c5c141::t_a24f1c010b560e 11-82,86,100-101,112-119,133,160,173-185,192-193
+dist/vite/vite.config.js
+  s_00a79832c5c141::t_2ecd8de74e8f2a 1,9-11,23-52,54-56,82-103,114-129,131,141-142,362,382,430-450,458-460,504,524-528,562,569,578-587
+dist/vite/vite.config.server.js
+  s_00a79832c5c141::t_e8edc1846ec962 16,20,44,49,81-85,104
+dist/web-router/components/MetaTag.jsx
+  s_00a79832c5c141::t_fb66f337729f1b 48
+dist/web-router/components/RouterDataProvider.jsx
+  s_00a79832c5c141::t_30db98a9d09270 58-65,148,298,384-386
+dist/web-router/components/Split.d.ts
+  s_00a79832c5c141::t_fed0db62b7fe1d 32
+dist/web-router/utils/metaDataUtils.d.ts
+  s_00a79832c5c141::t_c89356976c200d 24
+dist/web-router/utils/metaDataUtils.jsx
+  s_00a79832c5c141::t_8840b82e34bbb2 98,104
+dist/webmcp/index.js
+  s_00a79832c5c141::t_87fbc9ddde1d42 50
+dist/webmcp/native.js
+  s_00a79832c5c141::t_1315396ff61b92 28
+dist/webmcp/pageInfo.js
+  s_00a79832c5c141::t_c0c5a81e342ac0 5,38,49,103
+dist/webmcp/registry.js
+  s_00a79832c5c141::t_c03297975e15fc 171,415
+mcp_v2/conversion-tasks.json
+  s_00a79832c5c141::t_bcfb3b9a311c20 120,125-126,132,276,310
+mcp_v2/knowledge-base.json
+  s_00a79832c5c141::t_eb3a56b64eda0b 37,42-49,66-81,122-153,228-235,244-259,287,372-387,404-443,479,482,503,506,510-511,514-538,542-543,546,550-551,554-562,567,575,608,611,616,619-627,632,647,650,655,663,666,671,679,687,695,703,711,719,727,735,749,752,785-786,789,793-794,803-864,892,897,903,909,914-929,933,973,991,1016-1101,1105,1132-1135,1141,1159,1175,1225-1262,1309,1324-1325,1345-1346,1358-1359,1370,1374,1379-1380,1384,1395,1401-1402,1422-1423,1426,1452,1610-1611,1618,1626-1627,1659,1673,1684,1698,1710,1768,1793,1820,1849,1874,1966,2001,2013-2014,2036,2052,2075-2076
+mcp_v2/lib/seed.js
+  s_00a79832c5c141::t_328a51f37a82f1 9,17,44-45,55-65,88
+mcp_v2/mcp.js
+  s_00a79832c5c141::t_52d462588fe01d 18,93,95-98,102-107,242
+mcp_v2/package-lock.json
+  s_00a79832c5c141::t_0bf6679e3912c6 10-12,19,796-873,884-889,897-920,930-938,956-964,993-1004,1020-1057,1329-1355,1375-1392,1407-1415,1472-1537,1572-1603,1611-1655,1680-1725,1770-1781,1817-1822,2008-2013
+mcp_v2/package.json
+  s_00a79832c5c141::t_0e94c18015267d 14-16,23
+mcp_v2/scripts/copyErrorsIndex.cjs
+  s_00a79832c5c141::t_92f795bc746be9 22
+mcp_v2/setup.js
+  s_00a79832c5c141::t_9921e39780c3ca 12,17-18,32,41-43,50-51,60-61,64,66,69,77-93,95,108-109,112-115
+mcp_v2/tools/build.js
+  s_00a79832c5c141::t_56b114a7d6db5f 43
+mcp_v2/tools/debug.js
+  s_00a79832c5c141::t_dfed8309bdfd8b 89-92
+mcp_v2/tools/errors.js
+  s_00a79832c5c141::t_90b43b228547b9 48
+mcp_v2/tools/knowledge.js
+  s_00a79832c5c141::t_d47fd1d2a26f10 11,31,100-106,135-136,139-142,145-152,232
+package.json
+  s_00a79832c5c141::t_6512e218314f41 3,76,92,95-96,118,135
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "aa6f352c111a81f83bdcf6e26e5c49a50018ecd1",
+  "prompts": {},
+  "sessions": {
+    "s_00a79832c5c141": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "61456050-c409-47a7-8132-b4b8bd4f95f0",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}
