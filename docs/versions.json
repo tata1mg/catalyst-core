@@ -1,0 +1,13 @@
+[
+    {
+        "label": "1.x",
+        "major": 1,
+        "ref": "HEAD",
+        "latest": true
+    },
+    {
+        "label": "0.x",
+        "major": 0,
+        "ref": "66919eadd5cd4507bb72f1603fc9f25640ef0f2c"
+    }
+]

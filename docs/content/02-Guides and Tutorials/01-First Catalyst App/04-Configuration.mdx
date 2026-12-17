@@ -1,0 +1,240 @@
+---
+title: "Catalyst Configuration (config.json)"
+sidebar_label: "Configuration"
+description: "Configure Catalyst through config/config.json: server settings, client and server environment variables, and universal app options."
+slug: configuration
+id: configuration
+---
+
+import ConfigExample from '@site/src/components/ConfigExample'
+
+# Configuration
+
+Catalyst uses `config/config.json` for all application configuration. This file controls server settings, environment variables, universal app settings, and more.
+
+---
+
+## Configuration File Location
+
+```
+project-root/
+  └── config/
+      └── config.json
+```
+
+---
+
+## Server Configuration
+
+### Server Variables
+
+All variables in `config.json` are available on the server through `process.env.VARIABLE_NAME`.
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `NODE_SERVER_HOSTNAME` | `"localhost"` | Server hostname |
+| `NODE_SERVER_PORT` | `3005` | Server port |
+| `BUILD_OUTPUT_PATH` | `"build"` | Build output directory |
+| `PUBLIC_STATIC_ASSET_PATH` | `"/assets/"` | Path for serving static assets |
+| `PUBLIC_STATIC_ASSET_URL` | `"http://localhost:3005"` | Base URL for assets (use CDN URL in production) |
+| `NODE_ENV` | set by the CLI | `development` for `catalyst start`, `production` for `catalyst serve`. Not set in `config.json` |
+| `API_URL` | `""` | Base URL for API requests |
+| `CSP_NONCE_ENABLE` | `false` | Adds a per-request CSP nonce to Catalyst-rendered script tags |
+| `SCRIPT_INTEGRITY_ENABLE` | `false` | Adds SHA-384 `integrity` attributes to built JS script/preload tags |
+| `OFFLINE_SNAPSHOTS_ENABLE` | `true` | Generates service worker and offline route snapshot manifest |
+| `CLIENT_ENV_VARIABLES` | `[]` | Variables to expose to client |
+
+> Note: `ENABLE_DEBUG_LOGS`, `ENABLE_CONSOLE_LOGGING`, and `ENABLE_FILE_LOGGING` are app-level conventions passed into `configureLogger()` in `server/index.js`, not built-in `catalyst-core` env flags (see [Logging](/content/Guides%20and%20Tutorials/logging)).
+
+---
+
+## Environment Variables
+
+### Client Variables
+
+By default, variables are server-only. To expose a variable to client-side code, add its key to the `CLIENT_ENV_VARIABLES` array:
+
+```json title="config/config.json"
+{
+  "API_URL": "https://api.example.com",
+  "ANALYTICS_ID": "UA-123456",
+  "SECRET_KEY": "do-not-expose",
+  "CLIENT_ENV_VARIABLES": ["API_URL", "ANALYTICS_ID"]
+}
+```
+
+```javascript
+// Client-side usage
+const apiUrl = process.env.API_URL;       // "https://api.example.com"
+const analyticsId = process.env.ANALYTICS_ID; // "UA-123456"
+const secret = process.env.SECRET_KEY;    // undefined (not exposed)
+```
+
+> **Security Warning:** Variables in `CLIENT_ENV_VARIABLES` are visible in the browser. Never expose secrets, API keys with write access, or database credentials.
+
+---
+
+## Universal App Configuration
+
+The `WEBVIEW_CONFIG` object controls universal app settings for iOS and Android.
+
+### App Name
+
+Configure the display name of your application that appears in device launchers, app stores, and system settings.
+
+```json
+{
+  "WEBVIEW_CONFIG": {
+    "appId": "com.yourcompany.myapp",
+    "appName": "My Awesome App"
+  }
+}
+```
+
+`appId` is the Android application id and the iOS bundle id. `android.appName` and `ios.appName` still work as per-platform overrides.
+
+---
+
+### Splash Screen
+
+Configure a custom splashscreen for your universal app.
+
+```json
+{
+  "WEBVIEW_CONFIG": {
+    "splashScreen": {
+      "duration": 2000,
+      "backgroundColor": "#ffffff",
+      "imageWidth": 120,
+      "imageHeight": 120,
+      "cornerRadius": 20
+    }
+  }
+}
+```
+
+#### Splash Screen Options
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `duration` | number | Android: `1000` / iOS: none | Display time in milliseconds. When omitted, Android uses `1000` ms and iOS dismisses once the page loads |
+| `minDuration` | number | `0` | Minimum time in milliseconds the HTML splash stays on screen |
+| `backgroundColor` | string | `"#ffffff"` | Background color (hex) |
+| `imageWidth` | number | `120` | Image width in dp/px |
+| `imageHeight` | number | `120` | Image height in dp/px |
+| `cornerRadius` | number | `20` | Corner radius (0 for square) |
+
+#### Custom Splash Screen Images
+
+**Android**: Place image at `public/android/splashscreen.{png|jpg|webp}`
+- Supported formats: PNG, JPG, WebP
+- Fallback: App launcher icon
+
+**iOS**: Place image at `public/ios/splashscreen.{png|jpg|jpeg}`
+- Recommended: PNG format, 512x512px
+- File size: Keep under 1MB
+- Fallback: Progress bar with loader
+
+---
+
+### Access Control & Whitelisting
+
+Control network access and navigation in universal apps through URL whitelisting.
+
+```json
+{
+  "WEBVIEW_CONFIG": {
+    "accessControl": {
+      "enabled": true,
+      "allowedUrls": [
+        "https://api.example.com/*",
+        "https://www.example.com/*",
+        "https://cdn.example.com/assets/*"
+      ]
+    }
+  }
+}
+```
+
+#### Access Control Options
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `enabled` | boolean | `false` | Enable URL whitelisting |
+| `allowedUrls` | string[] | `[]` | Permitted URL patterns |
+
+#### Behavior
+
+- **`enabled: true`** — Only whitelisted URLs are accessible (default deny)
+- **`enabled: false`** — All URLs are accessible (no restrictions)
+
+#### URL Patterns
+
+Before matching, query strings (`?…`) and hash fragments (`#…`) are stripped and the URL is lowercased. Patterns support prefix, suffix, and substring checks only (middle `*` wildcards such as `https://*.example.com/api/*` are not expanded):
+
+**Prefix Match (`text*`):**
+```json
+{
+  "allowedUrls": [
+    "https://api.example.com/*",
+    "https://cdn.example.com/assets/*"
+  ]
+}
+```
+
+**Substring Match (`*text*` or no `*`):**
+```json
+{
+  "allowedUrls": [
+    "api.example.com/users"
+  ]
+}
+```
+
+> Security warning: `*text*` and plain `text` check whether the normalized URL contains `text` anywhere, so substring rules such as `*example.com*` or `*.example.com*` also match attacker hosts like `https://api.example.com.attacker.invalid/collect`. Use explicit URL prefixes such as `https://api.example.com/*` for specific hosts (Catalyst's matcher does not support hostname-aware arbitrary-subdomain wildcards).
+
+**Suffix Match (`*text`):**
+```json
+{
+  "allowedUrls": [
+    "*.example.com",
+    "*.cdn.example.com"
+  ]
+}
+```
+
+> Tip: Because query strings are stripped before matching, a suffix pattern like `"*.example.com"` only matches URLs that end at the host with no path. Prefer explicit prefix rules (`"https://api.example.com/*"`) for paths under a host rather than falling back to `"*.example.com*"`.
+
+---
+
+### Protocol Configuration
+
+A release build loads `WEBVIEW_CONFIG.url`, and its scheme decides the protocol. Use `https://` for store builds.
+
+```json
+{
+  "WEBVIEW_CONFIG": {
+    "url": "https://www.myapp.com"
+  }
+}
+```
+
+Apps without `url` still use the older `LOCAL_IP`, `port` and `useHttps` keys (default `false`). See [Universal App Configuration](/content/Guides%20and%20Tutorials/First%20Universal%20App/universal-app-configuration#protocol-configuration).
+
+---
+
+## Example Configuration
+
+Here's a complete example configuration file:
+
+<ConfigExample type="appConfig" />
+
+---
+
+## Best Practices
+
+1. **Never commit secrets** - Use environment-specific config files and add them to `.gitignore`
+2. **Use CLIENT_ENV_VARIABLES sparingly** - Only expose what's absolutely necessary to the client
+3. **Use HTTPS in production** - Always set `WEBVIEW_CONFIG.url` to an `https://` address for production builds
+4. **Configure access control** - Enable whitelisting for production apps to enhance security
+5. **Optimize splash screen** - Keep duration reasonable and image size under 1MB

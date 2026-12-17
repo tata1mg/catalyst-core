@@ -1,0 +1,40 @@
+{
+    "name": "create-catalyst-app",
+    "bin": "scripts/cli.cjs",
+    "version": "1.4.1",
+    "engines": {
+        "node": ">=22"
+    },
+    "description": "cli package to scaffold Catalyst application",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/tata1mg/catalyst-core.git",
+        "directory": "packages/create-catalyst-app"
+    },
+    "scripts": {
+        "prettify": "prettier . --write",
+        "test": "npm run test:types && vitest run",
+        "test:watch": "vitest",
+        "test:types": "tsc --noEmit"
+    },
+    "dependencies": {
+        "@clack/prompts": "^1.7.0",
+        "ansis": "^4.3.1",
+        "commander": "^8.2.0",
+        "jscodeshift": "^17.4.0",
+        "prompts": "^2.4.0",
+        "tar": "^8.0.2",
+        "validate-npm-package-name": "^5.0.0"
+    },
+    "devDependencies": {
+        "@types/node": "^22.20.1",
+        "@vitest/coverage-v8": "4.1.11",
+        "prettier": "^3.2.5",
+        "typescript": "^7.0.2",
+        "vitest": "4.1.11"
+    },
+    "license": "MIT",
+    "overrides": {
+        "vitest": "4.1.11"
+    }
+}

@@ -1,0 +1,14 @@
+**/node_modules/
+**/build/**
+**/.build/**
+packages/catalyst-core/dist/
+
+# Docs generated output and migrated content/static assets
+docs/build/
+docs/content/
+docs/static/
+docs/public/
+docs/src/js/generated/
+
+# Splash embeds generated logo geometry
+packages/create-catalyst-app/templates/common/public/splashscreen.html

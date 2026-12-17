@@ -1,0 +1,47 @@
+/src
+/scripts
+!/dist
+!/dist/**
+.prettierignore
+.prettierrc.json
+.eslintrc
+.eslintignore
+/.husky
+/.github
+commitlint.config.js
+tsconfig.json
+tsconfig.declarations.json
+.catalyst-dev/
+**/androidProject/**/build/*
+**/iosnativeWebView/build/**
+**/androidProject/.gradle/**
+*.sh
+context.md
+.claude/
+n8n*
+openai_response.json
+simple_response.json
+.vscode
+loadable-stats.json
+.claude
+n8n*
+*.sh
+openai_response.json
+simple_response.json
+src/native/iosnativeWebView/iosnativeWebView/ConfigConstants.swift
+**/.idea/*
+*swiftlint.yml
+**/xcuserdata/*
+# Tests and test-only config. Native sources ship from dist/native, so the
+# native paths below are dist paths. iOS test folders stay in the package:
+# CoreLogic/Package.swift and the Xcode project both reference them.
+/test
+/mcp_v2/test
+**/*.test.*
+vitest.config.*
+tsconfig.test.json
+babel.native.config.cjs
+dist/native/androidProject/app/src/test/**
+dist/native/androidProject/app/src/androidTest/**
+# SwiftPM build cache: `swift test` in CoreLogic writes it under src/native, and the build copies src/native into dist.
+**/.build/**

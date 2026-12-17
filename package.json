@@ -1,68 +1,43 @@
 {
-    "name": "catalyst-core",
-    "version": "0.0.2-canary.1",
-    "type": "module",
-    "description": "Web framework that provides great performance out of the box",
-    "bin": {
-        "catalyst": "bin/catalyst.js"
+    "name": "catalyst-monorepo",
+    "private": true,
+    "engines": {
+        "node": ">=22.22.2"
     },
-    "_moduleAliases": {
-        "@catalyst/template": "."
-    },
-    "exports": {
-        "./logger": "./dist/logger.js",
-        "./caching": "./dist/caching.js",
-        "./otel": "./dist/otel.js",
-        "./router/ClientRouter": "./dist/router/ClientRouter.js",
-        "./document": "./dist/server/renderer/document/index.js",
-        ".": "./dist/index.jsx"
-    },
+    "workspaces": [
+        "packages/*"
+    ],
     "scripts": {
-        "lint": "eslint .",
-        "lint-staged": "lint-staged",
-        "prettify": "prettier . --write",
-        "prepare": "rm -rf ./dist && cp -r ./src ./dist ",
-        "prepublishOnly": "npm i && npm run prepare"
-    },
-    "license": "MIT",
-    "dependencies": {
-        "@vitejs/plugin-react": "^4.4.1",
-        "body-parser": "^1.20.2",
-        "compression": "^1.7.4",
-        "cookie-parser": "^1.4.6",
-        "express": "^4.18.2",
-        "express-static-gzip": "^2.1.7",
-        "picocolors": "^1.0.0",
-        "react": "^19.0.0",
-        "react-dom": "^19.0.0",
-        "react-redux": "^8.1.3",
-        "react-refresh": "^0.14.0",
-        "react-router": "^7.18.2",
-        "redux": "^4.2.1",
-        "sanitize-html": "^2.13.1",
-        "sass": "^1.89.2",
-        "ua-parser-js": "^1.0.37",
-        "vite": "^6.4.3",
-        "vite-plugin-svgr": "^5.0.0"
+        "setup": "node scripts/setup.js",
+        "sandbox:create": "node scripts/create-release-sandbox.js",
+        "core:build": "npm run prepare --workspace packages/catalyst-core",
+        "core:test": "sh ./scripts/test-catalyst-core.sh",
+        "cca:test": "sh ./scripts/test-cca-smoke.sh",
+        "cca:sync-templates": "node scripts/release/sync-cca-templates.js",
+        "docs:build": "npm --prefix docs run build",
+        "docs:start": "npm --prefix docs run start",
+        "test:example": "sh ./scripts/test-all.sh",
+        "test:release": "node --test \"scripts/release/*.test.js\"",
+        "test:unit": "npm run test --workspaces --if-present && npm --prefix packages/catalyst-core/mcp_v2 test && npm run test:release",
+        "lint": "npm run lint --workspaces --if-present",
+        "lint:oxlint": "oxlint . --quiet",
+        "lint-staged": "lint-staged"
     },
     "devDependencies": {
-        "@commitlint/cli": "^19.3.0",
-        "@commitlint/config-conventional": "^19.2.2",
-        "eslint": "^8.26.0",
+        "@vitest/coverage-v8": "4.1.11",
+        "esbuild": "^0.28.2",
+        "express": "^4.22.3",
         "husky": "^9.0.11",
-        "lint-staged": "^15.2.2",
-        "prettier": "^3.2.5"
-    },
-    "lint-staged": {
-        "*.{js,jsx}": [
-            "eslint .",
-            "prettier . --write"
-        ]
+        "lint-staged": "^17.6.0",
+        "oxlint": "1.79.0",
+        "semver": "^7.7.0",
+        "vitest": "4.1.11"
     },
     "overrides": {
-        "react-redux": {
-            "react": "^19.0.0",
-            "react-dom": "^19.0.0"
-        }
+        "uuid": "11.1.1",
+        "file-type": "22.0.1",
+        "imagemin": "9.0.1",
+        "react": "19.2.9",
+        "react-dom": "19.2.9"
     }
 }
