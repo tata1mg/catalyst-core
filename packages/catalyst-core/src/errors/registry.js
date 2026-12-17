@@ -23,11 +23,15 @@ export const ERROR_CODES = {
     PREFLIGHT_CUSTOM_DOCUMENT_MISSING: "PREFLIGHT-020",
     PREFLIGHT_CUSTOM_DOCUMENT_NOT_FUNCTION: "PREFLIGHT-021",
     PREFLIGHT_BUILD_STALE: "PREFLIGHT-022",
+    PREFLIGHT_WEBMCP_PROVIDER_MISSING: "PREFLIGHT-023",
+    PREFLIGHT_WEBMCP_SHIM_MISSING: "PREFLIGHT-024",
 
     PROCESS_SERVER_INIT_FAILED: "PROCESS-001",
     PROCESS_USER_HOOK_FAILED: "PROCESS-002",
 
     BUNDLE_UPSTREAM_ERROR: "BUNDLE-000",
+    BUNDLE_MISSING_EXPORT: "BUNDLE-001",
+    BUNDLE_UNRESOLVED_IMPORT: "BUNDLE-002",
     IOS_UPSTREAM_ERROR: "IOS-000",
     IOS_SIMULATOR_APP_NOT_FOUND: "IOS-001",
     IOS_XCODE_NOT_INSTALLED: "IOS-002",
@@ -41,6 +45,8 @@ export const ERROR_CODES = {
     IOS_EXPORT_METHOD_INVALID: "IOS-013",
     IOS_DEVICE_NOT_FOUND: "IOS-014",
     IOS_DEVICE_HOST_UNREACHABLE: "IOS-015",
+    IOS_DEVICE_FAMILY_INVALID: "IOS-016",
+    IOS_APP_ICON_MISSING_IPAD: "IOS-017",
     ANDROID_UPSTREAM_ERROR: "ANDROID-000",
     ANDROID_EMULATOR_BOOT_TIMEOUT: "ANDROID-001",
     ANDROID_UPLOAD_KEY_MISSING: "ANDROID-005",
@@ -244,6 +250,23 @@ export const ERROR_DEFINITIONS = {
             "PUBLIC_STATIC_ASSET_URL, PUBLIC_STATIC_ASSET_PATH and the CLIENT_ENV_VARIABLES values are inlined into the bundles at build time, so serving this build would use the old values.",
         suggestedAction: "Run `npm run build` again, then `npm run serve`.",
     },
+    [ERROR_CODES.PREFLIGHT_WEBMCP_PROVIDER_MISSING]: {
+        category: "PREFLIGHT",
+        defaultMessage: "useTool is used, but WebMcpProvider is not mounted",
+        defaultDetails:
+            "The app registers WebMCP tools with useTool from catalyst-core/webmcp, and no source file mounts WebMcpProvider. Without the provider the tools are not tied to a route and are not offered to agents. This is a warning: the build continues.",
+        suggestedAction:
+            'In the app shell (src/js/containers/App/index.js), import { WebMcpProvider } from "catalyst-core/webmcp" and wrap <Outlet /> in <WebMcpProvider routes={routes}>. For browsers without built-in WebMCP, also call installShim() from "catalyst-core/webmcp/shim" in the same file, behind `typeof document !== "undefined"`.',
+    },
+
+    [ERROR_CODES.PREFLIGHT_WEBMCP_SHIM_MISSING]: {
+        category: "PREFLIGHT",
+        defaultMessage: "WebMCP tools are set up, but the WebMCP shim is not installed",
+        defaultDetails:
+            "The app registers tools with useTool and mounts WebMcpProvider, and no source file under src/ or client/ imports installShim from catalyst-core/webmcp/shim. A browser without built-in WebMCP has no document.modelContext, so the tools are not offered to agents there. This is a warning: the build continues.",
+        suggestedAction:
+            'In the app shell (src/js/containers/App/index.js), import { installShim } from "catalyst-core/webmcp/shim" and call it before the provider mounts: `if (typeof document !== "undefined") installShim()`.',
+    },
 
     [ERROR_CODES.PROCESS_SERVER_INIT_FAILED]: {
         category: "PROCESS",
@@ -266,6 +289,22 @@ export const ERROR_DEFINITIONS = {
         defaultDetails:
             "This is a wrapper around an error from Vite/Rollup or another upstream build tool. See the printed upstream code/message for the actual cause — catalyst-core does not reinterpret it.",
         suggestedAction: "Read the upstream error message/code printed above and fix the underlying issue.",
+    },
+    [ERROR_CODES.BUNDLE_MISSING_EXPORT]: {
+        category: "BUNDLE",
+        defaultMessage: "Build failed: an import names something its module does not export",
+        defaultDetails:
+            "Usually happens with a Vite-based (Rollup) dependency whose published build no longer exports that name, for example after a version change or rename.",
+        suggestedAction:
+            "Check the module's exports and update the import name, or install a dependency version that exports it.",
+    },
+    [ERROR_CODES.BUNDLE_UNRESOLVED_IMPORT]: {
+        category: "BUNDLE",
+        defaultMessage: "Build failed: an import could not be resolved",
+        defaultDetails:
+            "Wrong path, an alias missing from `package.json` `_moduleAliases`, or a dependency (including a Vite-based one) that is not installed.",
+        suggestedAction:
+            "Check the import path and package.json _moduleAliases, or install the missing dependency.",
     },
     [ERROR_CODES.IOS_UPSTREAM_ERROR]: {
         category: "IOS",
@@ -373,6 +412,21 @@ export const ERROR_DEFINITIONS = {
             "A debug build on a physical iPhone loads the dev server from this Mac over the local network, at the Mac's Bonjour name (its Local Hostname plus .local) or its LAN IP address. This Mac has neither a Local Hostname nor a private IPv4 address on an active interface.",
         suggestedAction:
             "Join the Mac and the iPhone to the same Wi-Fi network and check the Local Hostname in System Settings > General > Sharing, then retry.",
+    },
+    [ERROR_CODES.IOS_DEVICE_FAMILY_INVALID]: {
+        category: "IOS",
+        defaultMessage: "Unknown iOS device family",
+        defaultDetails:
+            "WEBVIEW_CONFIG.ios.deviceFamily picks the devices the app runs on. It takes one of three strings: iphone, ipad or universal (both). Without the key the app is universal.",
+        suggestedAction: 'Set WEBVIEW_CONFIG.ios.deviceFamily to "iphone", "ipad" or "universal".',
+    },
+    [ERROR_CODES.IOS_APP_ICON_MISSING_IPAD]: {
+        category: "IOS",
+        defaultMessage: "App icons do not cover iPad",
+        defaultDetails:
+            "The app targets iPad (WEBVIEW_CONFIG.ios.deviceFamily is ipad or universal, and universal is what a config without the key gets), but its icons are the sized files in public/ios/appIcons, which cover iPhone sizes only. App Store Connect rejects an iPad-capable upload that has no iPad icons, so a release exported for App Store Connect stops here, before Xcode archives it. The release checks signing first, so when signing is not set up IOS-010 is reported before this. A release with another ios.exportMethod only warns, and debug builds are not checked.",
+        suggestedAction:
+            "For an iPhone-only app, set WEBVIEW_CONFIG.ios.deviceFamily to iphone. To keep iPad, replace the sized icons in public/ios/appIcons with a single 1024x1024 public/icon.png, which covers every device.",
     },
     [ERROR_CODES.ANDROID_UPSTREAM_ERROR]: {
         category: "ANDROID",

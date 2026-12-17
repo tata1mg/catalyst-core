@@ -22,7 +22,7 @@ body:
           label: Current Documentation
           description: Quote or link the text as it stands today (or note that nothing covers this).
           placeholder: |
-              https://catalyst.1mg.com/public_docs/content/Guides%20and%20Tutorials/First%20Universal%20App/first-universal-app
+              https://catalyst.1mg.com/content/Guides%20and%20Tutorials/First%20Universal%20App/first-universal-app
               — the "Enable AI" section jumps straight to `catalyst buildApp:android`.
       validations:
           required: true

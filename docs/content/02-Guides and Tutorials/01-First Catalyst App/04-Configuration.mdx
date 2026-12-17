@@ -1,5 +1,7 @@
 ---
-title: Configuration
+title: "Catalyst Configuration (config.json)"
+sidebar_label: "Configuration"
+description: "Configure Catalyst through config/config.json: server settings, client and server environment variables, and universal app options."
 slug: configuration
 id: configuration
 ---
@@ -34,12 +36,15 @@ All variables in `config.json` are available on the server through `process.env.
 | `NODE_SERVER_PORT` | `3005` | Server port |
 | `BUILD_OUTPUT_PATH` | `"build"` | Build output directory |
 | `PUBLIC_STATIC_ASSET_PATH` | `"/assets/"` | Path for serving static assets |
-| `PUBLIC_STATIC_ASSET_URL` | `"http://localhost:3006"` | Base URL for assets (use CDN URL in production) |
-| `NODE_ENV` | `"development"` | Node environment |
+| `PUBLIC_STATIC_ASSET_URL` | `"http://localhost:3005"` | Base URL for assets (use CDN URL in production) |
+| `NODE_ENV` | set by the CLI | `development` for `catalyst start`, `production` for `catalyst serve`. Not set in `config.json` |
 | `API_URL` | `""` | Base URL for API requests |
-| `ENABLE_DEBUG_LOGS` | `false` | Enable debug-level logging |
-| `ENABLE_CONSOLE_LOGGING` | `true` | Enable console output |
+| `CSP_NONCE_ENABLE` | `false` | Adds a per-request CSP nonce to Catalyst-rendered script tags |
+| `SCRIPT_INTEGRITY_ENABLE` | `false` | Adds SHA-384 `integrity` attributes to built JS script/preload tags |
+| `OFFLINE_SNAPSHOTS_ENABLE` | `true` | Generates service worker and offline route snapshot manifest |
 | `CLIENT_ENV_VARIABLES` | `[]` | Variables to expose to client |
+
+> Note: `ENABLE_DEBUG_LOGS`, `ENABLE_CONSOLE_LOGGING`, and `ENABLE_FILE_LOGGING` are app-level conventions passed into `configureLogger()` in `server/index.js`, not built-in `catalyst-core` env flags (see [Logging](/content/Guides%20and%20Tutorials/logging)).
 
 ---
 
@@ -80,15 +85,13 @@ Configure the display name of your application that appears in device launchers,
 ```json
 {
   "WEBVIEW_CONFIG": {
-    "android": {
-      "appName": "My Awesome App"
-    },
-    "ios": {
-      "appName": "My Awesome App"
-    }
+    "appId": "com.yourcompany.myapp",
+    "appName": "My Awesome App"
   }
 }
 ```
+
+`appId` is the Android application id and the iOS bundle id. `android.appName` and `ios.appName` still work as per-platform overrides.
 
 ---
 
@@ -114,7 +117,8 @@ Configure a custom splashscreen for your universal app.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `duration` | number | `1000` | Display time in milliseconds |
+| `duration` | number | Android: `1000` / iOS: none | Display time in milliseconds. When omitted, Android uses `1000` ms and iOS dismisses once the page loads |
+| `minDuration` | number | `0` | Minimum time in milliseconds the HTML splash stays on screen |
 | `backgroundColor` | string | `"#ffffff"` | Background color (hex) |
 | `imageWidth` | number | `120` | Image width in dp/px |
 | `imageHeight` | number | `120` | Image height in dp/px |
@@ -144,7 +148,7 @@ Control network access and navigation in universal apps through URL whitelisting
       "enabled": true,
       "allowedUrls": [
         "https://api.example.com/*",
-        "*.example.com",
+        "https://www.example.com/*",
         "https://cdn.example.com/assets/*"
       ]
     }
@@ -166,27 +170,30 @@ Control network access and navigation in universal apps through URL whitelisting
 
 #### URL Patterns
 
-**Exact Match:**
-```json
-{
-  "allowedUrls": [
-    "https://api.example.com/users",
-    "https://cdn.example.com/logo.png"
-  ]
-}
-```
+Before matching, query strings (`?…`) and hash fragments (`#…`) are stripped and the URL is lowercased. Patterns support prefix, suffix, and substring checks only (middle `*` wildcards such as `https://*.example.com/api/*` are not expanded):
 
-**Wildcard Match:**
+**Prefix Match (`text*`):**
 ```json
 {
   "allowedUrls": [
     "https://api.example.com/*",
-    "https://*.example.com/api/*"
+    "https://cdn.example.com/assets/*"
   ]
 }
 ```
 
-**Subdomain Match:**
+**Substring Match (`*text*` or no `*`):**
+```json
+{
+  "allowedUrls": [
+    "api.example.com/users"
+  ]
+}
+```
+
+> Security warning: `*text*` and plain `text` check whether the normalized URL contains `text` anywhere, so substring rules such as `*example.com*` or `*.example.com*` also match attacker hosts like `https://api.example.com.attacker.invalid/collect`. Use explicit URL prefixes such as `https://api.example.com/*` for specific hosts (Catalyst's matcher does not support hostname-aware arbitrary-subdomain wildcards).
+
+**Suffix Match (`*text`):**
 ```json
 {
   "allowedUrls": [
@@ -196,26 +203,23 @@ Control network access and navigation in universal apps through URL whitelisting
 }
 ```
 
+> Tip: Because query strings are stripped before matching, a suffix pattern like `"*.example.com"` only matches URLs that end at the host with no path. Prefer explicit prefix rules (`"https://api.example.com/*"`) for paths under a host rather than falling back to `"*.example.com*"`.
+
 ---
 
 ### Protocol Configuration
 
-Configure webview protocol settings for your universal app. Control whether the webview uses HTTP or HTTPS protocol.
+A release build loads `WEBVIEW_CONFIG.url`, and its scheme decides the protocol. Use `https://` for store builds.
 
 ```json
 {
   "WEBVIEW_CONFIG": {
-    "useHttps": true
+    "url": "https://www.myapp.com"
   }
 }
 ```
 
-- **Type**: Boolean
-- **Default**: `false`
-- **Description**: Controls the protocol used for webview URLs
-- **Behavior**:
-  - `true`: Uses HTTPS protocol
-  - `false`: Uses HTTP protocol
+Apps without `url` still use the older `LOCAL_IP`, `port` and `useHttps` keys (default `false`). See [Universal App Configuration](/content/Guides%20and%20Tutorials/First%20Universal%20App/universal-app-configuration#protocol-configuration).
 
 ---
 
@@ -231,6 +235,6 @@ Here's a complete example configuration file:
 
 1. **Never commit secrets** - Use environment-specific config files and add them to `.gitignore`
 2. **Use CLIENT_ENV_VARIABLES sparingly** - Only expose what's absolutely necessary to the client
-3. **Use HTTPS in production** - Always set `useHttps: true` for production builds
+3. **Use HTTPS in production** - Always set `WEBVIEW_CONFIG.url` to an `https://` address for production builds
 4. **Configure access control** - Enable whitelisting for production apps to enhance security
 5. **Optimize splash screen** - Keep duration reasonable and image size under 1MB

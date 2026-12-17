@@ -7,9 +7,7 @@ import { configDefaults, defineConfig } from "vitest/config"
 // "node" project aliases it to a minimal fixture template under
 // test/server/fixtures/template so those modules can be tested at all.
 // Issue #348.
-const templateFixture = fileURLToPath(
-    new URL("./test/server/fixtures/template", import.meta.url),
-)
+const templateFixture = fileURLToPath(new URL("./test/server/fixtures/template", import.meta.url))
 
 // Two projects sharing this one config, kept in `projects` rather than a
 // separate vitest.workspace.ts so there's a single vitest.config.ts to
@@ -60,6 +58,13 @@ export default defineConfig({
                 // docs tooling / the docs-drift check), not framework
                 // runtime -- same rationale as excluding scripts/**.
                 "src/errors/generateDocs.js",
+                // The native bridge and its hooks talk to the Android and iOS
+                // shells. The auto-attach tests import catalyst-core/hooks,
+                // which loads every hook; without this exclude the web
+                // number would count ~1,700 lines these unit tests are not
+                // meant to exercise. They are covered by the device tests.
+                "src/native/bridge/**",
+                "src/native/plugin-bridge/**",
             ],
         },
         projects: [
@@ -73,6 +78,15 @@ export default defineConfig({
                 test: {
                     name: "node",
                     environment: "node",
+                    // theme.js is CommonJS. Tests reach it both through
+                    // require (diagnostic.js, the native commands) and through
+                    // ESM imports that Vite would transform (build.js,
+                    // expressServer.ts). v8 coverage merges those two copies
+                    // badly, so the reported line coverage of this one file
+                    // moved between 57% and 97% from run to run and tripped
+                    // the CI coverage gate. Loading it natively everywhere
+                    // leaves one copy.
+                    server: { deps: { external: [/\/src\/cli\/theme\.js$/] } },
                     include: [
                         "test/**/*.test.ts",
                         "src/web-router/**/*.server.test.{js,jsx}",

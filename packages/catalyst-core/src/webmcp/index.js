@@ -32,11 +32,29 @@
  * exactly that purpose.
  */
 
+/** @docs export:catalyst-core/webmcp:WebMcpProvider */
 export { WebMcpProvider, flattenRoutes } from "./WebMcpProvider.jsx"
+/** @docs export:catalyst-core/webmcp:useTool */
 export { useTool } from "./useTool.js"
+/**
+ * @docs export:catalyst-core/webmcp:WebMcpError
+ * @docs export:catalyst-core/webmcp:WEBMCP_ERROR_CODES
+ */
 export { WebMcpError, WEBMCP_ERROR_CODES } from "./errors.js"
+/**
+ * @docs export:catalyst-core/webmcp:inspect
+ * @docs export:catalyst-core/webmcp:invokeTool
+ * @docs export:catalyst-core/webmcp:isNative
+ */
 export { inspect, invokeTool, isNative } from "./registry.js"
-export { declarativeToolFor, frameworkTools, toolNameFromPath, paramNames, fillPath, buildInputSchema } from "./declarative.js"
+export {
+    declarativeToolFor,
+    frameworkTools,
+    toolNameFromPath,
+    paramNames,
+    fillPath,
+    buildInputSchema,
+} from "./declarative.js"
 export { pageInfoTool, flattenHeadElements } from "./pageInfo.js"
 // exported like pageInfoTool, for apps and tests. WebMcpProvider
 // itself loads this module lazily, and only in development.

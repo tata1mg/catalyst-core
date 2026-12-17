@@ -1,5 +1,7 @@
 ---
-title: Creating Your First Page
+title: "Create Your First Catalyst Page"
+sidebar_label: "Creating Your First Page"
+description: "Create a Home page component that lists pets from mock data and register it as a route in your Catalyst app's routes file."
 slug: route-with-mock-data
 id: route-with-mock-data
 sidebar_position: 2
@@ -13,9 +15,9 @@ Let's create a home page that displays a list of pets using mock data.
 
 ## Create the Home Component
 
-Create `src/js/pages/Home/Home.js`:
+Create `src/js/containers/Home/Home.js`:
 
-```jsx title="src/js/pages/Home/Home.js"
+```jsx title="src/js/containers/Home/Home.js"
 import React from "react";
 
 const Home = () => {
@@ -59,7 +61,10 @@ export default Home;
 Update `src/js/routes/index.js`:
 
 ```jsx title="src/js/routes/index.js"
-import Home from "../pages/Home/Home";
+import { split } from "catalyst-core";
+
+// split() lets Catalyst run the page's serverFetcher and clientFetcher later in this tutorial.
+const Home = split(() => import("../containers/Home/Home"));
 
 const routes = [
   {

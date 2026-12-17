@@ -1,5 +1,7 @@
 ---
-title: File Conventions
+title: "Catalyst File Conventions and App Contract"
+sidebar_label: "File Conventions"
+description: "The files and paths a Catalyst app must provide, such as server/document.js, server/server.js and the routes module, and what each must export."
 slug: file-conventions
 id: file-conventions
 ---
@@ -17,7 +19,7 @@ Catalyst imports a fixed set of files from your app by path. These paths are not
 | `server/document.js` | default export: React component | The outer HTML document |
 | `server/index.js` (optional) | named exports: `preServerInit` and the SSR lifecycle hooks | Server lifecycle |
 | `server/server.js` | named export: `addMiddlewares` function | Express middleware registration |
-| `src/js/containers/App/index` | default export: React component | Application shell |
+| `src/js/containers/App/index` | default export: React component with a `serverSideFunction` static | Application shell |
 | `src/js/routes/utils` | named export: `getRoutes` function | Route configuration |
 | `src/js/store/index.js` (optional) | default export: `configureStore` function | Redux store creation |
 
@@ -26,6 +28,8 @@ Catalyst imports a fixed set of files from your app by path. These paths are not
 `src/js/store/index.js` is optional. When the file is absent, a Vite plugin (`optionalTemplateStorePlugin`) substitutes a stub store exposing `getState`, `dispatch`, `subscribe`, and `replaceReducer`. The `none-js` and `none-ts` templates ship without a store file and rely on this stub.
 
 The remaining four paths are mandatory.
+
+`App.serverSideFunction` is not checked at startup, but every page request calls it before the route fetchers. Keep the scaffold's version, which just resolves, if you have nothing to run there. Without it the call throws on every request, no `serverFetcher` runs, and the server HTML has no page data. See [SSR Lifecycle](/content/API%20Reference/ssr-lifecycle).
 
 ### Required Module Aliases
 
@@ -73,17 +77,21 @@ Three checks are wired:
 Catalyst uses a central route definition file instead of file-based routing.
 
 ```javascript title="src/js/routes/index.js"
-import HomePage from "@pages/HomePage";
-import ProductPage from "@pages/ProductPage";
+import { split } from "catalyst-core";
+
+// split() lets Catalyst run the page's serverFetcher and clientFetcher.
+const Home = split(() => import("@containers/Home/Home"));
+const Product = split(() => import("@containers/Product/Product"));
 
 const routes = [
   {
     path: "/",
-    element: <HomePage />,
+    end: true,
+    component: Home,
   },
   {
     path: "/product/:id",
-    element: <ProductPage />,
+    component: Product,
   },
 ];
 
@@ -95,26 +103,34 @@ Common route properties:
 | Property | Purpose |
 |----------|---------|
 | `path` | URL pattern |
-| `element` | React element to render |
+| `component` | Page component, wrapped in `split()` so its fetchers run. Use `component`, not `element` |
+| `end` | Match the path exactly |
+| `index` | Marks an index route |
 | `children` | Nested routes |
-| `data` or route fetchers | Route-level data loading, depending on the app setup |
-| `preload` | Optional preloading behavior |
+| `offline` | Set `true` to snapshot the route's SSR HTML for offline use |
+| `disableCaching` | Run `clientFetcher` on every visit instead of reusing stored data. The first render after a server render still uses the server's data |
+| `tool` | Declares a WebMCP tool for the route |
+
+Data loading is not a route property. Define `serverFetcher` and `clientFetcher` on the page component itself. A top-level route with `path: "*"` makes the server answer 404; a nested `*` route answers 200.
 
 ## Route Components
 
-Page components typically live under your pages or containers directory and can define route fetchers on the component itself:
+Page components live in `src/js/containers/<Name>/<Name>.js` and define route fetchers as statics on the default export. Register them in the routes file with `split()`, as above:
 
-```javascript
+```javascript title="src/js/containers/Product/Product.js"
 function ProductPage() {
   return <div>...</div>;
 }
 
 ProductPage.serverFetcher = async ({ params }) => {
-  return fetchProduct(params.id);
+  // the server needs an absolute URL
+  const response = await fetch(`https://api.example.com/products/${params.id}`);
+  return response.json();
 };
 
 ProductPage.clientFetcher = async ({ params }) => {
-  return fetchProduct(params.id);
+  const response = await fetch(`https://api.example.com/products/${params.id}`);
+  return response.json();
 };
 
 export default ProductPage;
@@ -138,11 +154,14 @@ Typical responsibilities:
 Export lifecycle hooks used by the SSR server as named exports:
 
 - `preServerInit`
+- `onServerError`
 - `onRouteMatch`
 - `onAppServerSideSuccess` and `onAppServerSideError`
 - `onFetcherSuccess` and `onFetcherError`
 - `onRenderError`
 - `onRequestError`
+- `getEarlyHintLinks`
+- `getPPRShellKey`, `getPPRPreloadKey` and `beforePPRFlush`, for [partial prerendering](/content/Core%20Concepts/rendering-modes)
 
 Every hook is optional, and an empty file is valid. See [SSR Lifecycle](/content/API%20Reference/ssr-lifecycle) for when each one runs and what it receives.
 

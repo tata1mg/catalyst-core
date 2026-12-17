@@ -86,11 +86,8 @@ const routes = [
                 end: true,
                 component: ReleasesIndex,
             },
-            // Framework error reference. The catalog is fetched live from
-            // errors/index.json on GitHub (see data/errorsCatalog.js), so
-            // these two routes carry no generated content. getDocUrl() in
-            // catalyst-core points developers at /errors/<category>/<code>
-            // (via the /public_docs/ → root redirect in server/server.js).
+            // The framework error catalog is bundled from errors/index.json.
+            // Legacy /public_docs/ links redirect via server/legacyRedirects.js.
             {
                 path: '/errors',
                 end: true,

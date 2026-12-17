@@ -135,7 +135,7 @@ export const buildNativeScenarios = [
         },
         expect: { inOutput: ["IOS-000"], exitNonZero: true },
     },
-    // IOS-010, IOS-011 and IOS-013 fire while buildApp:ios resolves the
+    // IOS-010, IOS-011, IOS-013 and IOS-016 fire while buildApp:ios resolves the
     // release config, before Xcode is touched, so they reproduce on a Linux
     // runner.
     // ios.buildType "release" stands in for --release.
@@ -211,6 +211,31 @@ export const buildNativeScenarios = [
             restoreBaselineConfig(appDir)
         },
         expect: { inOutput: ["IOS-013"], exitNonZero: true },
+    },
+    {
+        code: "IOS-016",
+        title: "Unknown ios.deviceFamily",
+        tier: "build-native",
+        kind: "build-native",
+        break: (appDir) => {
+            const confPath = path.join(appDir, "config", "config.json")
+            const conf = JSON.parse(fs.readFileSync(confPath, "utf8"))
+            conf.WEBVIEW_CONFIG = {
+                url: "https://shop.acme.com",
+                appId: "com.acme.shop",
+                ios: {
+                    buildType: "release",
+                    developmentTeam: "ABCDE12345",
+                    deviceFamily: "tablet",
+                },
+            }
+            writeJson(confPath, conf)
+        },
+        run: { cmd: "catalyst", args: ["buildApp:ios"], kind: "build-native" },
+        restore: (appDir) => {
+            restoreBaselineConfig(appDir)
+        },
+        expect: { inOutput: ["IOS-016"], exitNonZero: true },
     },
 ]
 

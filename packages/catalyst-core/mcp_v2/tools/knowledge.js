@@ -7,8 +7,10 @@ let _db
 
 // Keywords that signal the LLM wants a complete/live list rather than a concept explanation.
 // When a matched KB entry has github_files + query matches these, we auto-fetch from GitHub.
+// Narrow on purpose: "page a list" or "add a new page" is not a request for a
+// live source file.
 const LIST_INTENT_PATTERNS =
-    /\b(all|list|available|new|latest|complete|full|enumerate|what hooks|any hooks|what.*available|show.*all)\b/i
+    /\b(list\s+(all|every|of)|all\s+(the\s+)?(\w+\s+)?(hooks|apis|exports|commands|options)|enumerate|full\s+list|complete\s+list|latest\s+source|(what|which|any)\s+hooks|what.*available|show.*all)\b/i
 
 function init(db) {
     _db = db
@@ -24,11 +26,16 @@ function init(db) {
     // Drop always_fetch_github if it exists (replaced by intent detection)
     // SQLite can't DROP COLUMN before 3.35 — just leave it, it's ignored
 
+    // An index built before the porter tokenizer (so "params" did not match
+    // "param") is rebuilt once.
+    const fts = _db.prepare(`SELECT sql FROM sqlite_master WHERE name = 'fk_fts'`).get()
+    if (fts && !/porter/.test(fts.sql)) _db.exec(`DROP TABLE fk_fts`)
+
     // Create FTS5 virtual table if not exists (standalone, not external-content)
     _db.exec(`
     CREATE VIRTUAL TABLE IF NOT EXISTS fk_fts USING fts5(
       title, content, tags, section,
-      tokenize='unicode61 remove_diacritics 1'
+      tokenize='porter unicode61 remove_diacritics 1'
     );
   `)
 
@@ -97,13 +104,44 @@ async function fetchFromGithub(files, installedVersion) {
     return null
 }
 
-// Build FTS5 query string from keywords array — each term ORed, quoted for safety.
-// Strip all FTS5 special characters before quoting so keywords are treated as literals.
-function buildFtsQuery(keywords) {
-    return keywords
-        .map((k) => `"${k.replace(/[^a-zA-Z0-9 _-]/g, " ").trim()}"`)
-        .filter((k) => k.length > 2) // drop empty/whitespace-only terms after stripping
-        .join(" OR ")
+// Words that say nothing about which entry answers the question.
+const STOPWORDS = new Set(
+    (
+        "a an the and or but if of to in on at by for from into onto with without about as is are was were be been " +
+        "being do does did doing done how what when where which who why whom whose can could should would will shall " +
+        "may might must i me my we our you your it its this that these those there here then than so not no yes " +
+        "use using used make making get getting add adding set setting want need needs way ways like just also " +
+        "catalyst please help tell show explain work works working"
+    ).split(" ")
+)
+
+// Upgrade and migration notes (section version_migration) describe older
+// releases. They are returned only for a question about upgrading, so a
+// normal answer never mixes old and current behaviour.
+const UPGRADE_INTENT =
+    /\b(upgrad\w*|migrat\w*|bump\w*|breaking|changelog|what changed|release notes?|legacy|webpack|0\.[23](\.\w+)?)\b/i
+
+function isUpgradeQuestion(query, keywords) {
+    return UPGRADE_INTENT.test([query, ...(keywords || [])].join(" "))
+}
+
+// FTS5 query: the question's own words plus the caller's keywords, each quoted
+// (so they are literals) and ORed. Keywords keep their spaces as phrases.
+function buildFtsQuery(query, keywords) {
+    const words = String(query || "")
+        .split(/[^a-zA-Z0-9_]+/)
+        .filter((w) => w.length > 1 && !STOPWORDS.has(w.toLowerCase()))
+    const versions = String(query || "").match(/\d+\.\d+(?:\.\w+)?/g) || [] // "0.3" -> phrase "0 3"
+    const terms = [...(keywords || []), ...versions, ...words]
+        .map((k) =>
+            String(k)
+                .replace(/[^a-zA-Z0-9 _-]/g, " ")
+                .replace(/\s+/g, " ")
+                .trim()
+        )
+        .filter((k) => k.length > 1)
+    const unique = [...new Set(terms.map((t) => t.toLowerCase()))]
+    return unique.map((t) => `"${t}"`).join(" OR ")
 }
 
 function stripGithubFiles(rows) {
@@ -132,24 +170,25 @@ async function handle_query_knowledge({ query, keywords, section, github_files }
     if (!query) return { error: "query is required." }
 
     // ── FTS5 search ────────────────────────────────────────────────────────────
-    const searchTerms = keywords && keywords.length > 0 ? keywords : [query]
-    const ftsQuery = buildFtsQuery(searchTerms)
+    const ftsQuery = buildFtsQuery(query, keywords)
+    const includeUpgradeNotes = section === "version_migration" || isUpgradeQuestion(query, keywords)
 
     let rows = []
-    try {
-        // Join back to framework_knowledge to get github_files
-        const sql = section
-            ? `SELECT fk.title, fk.content, fk.tags, fk.section, fk.github_files
+    if (ftsQuery) {
+        try {
+            // Join back to framework_knowledge to get github_files. A match in the
+            // title or tags counts for more than one in the body.
+            const sql = `SELECT fk.title, fk.content, fk.tags, fk.section, fk.github_files
          FROM fk_fts
          JOIN framework_knowledge fk ON fk_fts.rowid = fk.id
-         WHERE fk_fts MATCH ? AND fk_fts.section = ? ORDER BY rank LIMIT 6`
-            : `SELECT fk.title, fk.content, fk.tags, fk.section, fk.github_files
-         FROM fk_fts
-         JOIN framework_knowledge fk ON fk_fts.rowid = fk.id
-         WHERE fk_fts MATCH ? ORDER BY rank LIMIT 6`
-        rows = section ? _db.prepare(sql).all(ftsQuery, section) : _db.prepare(sql).all(ftsQuery)
-    } catch (_err) {
-        // FTS syntax error — fall through to github
+         WHERE fk_fts MATCH ?${section ? " AND fk_fts.section = ?" : ""}${
+             includeUpgradeNotes ? "" : " AND fk.section != 'version_migration'"
+         }
+         ORDER BY bm25(fk_fts, 8.0, 1.0, 4.0, 1.0) LIMIT 6`
+            rows = section ? _db.prepare(sql).all(ftsQuery, section) : _db.prepare(sql).all(ftsQuery)
+        } catch (_err) {
+            // FTS syntax error — fall through to github
+        }
     }
 
     if (rows.length > 0) {
@@ -229,4 +268,4 @@ async function handle_query_knowledge({ query, keywords, section, github_files }
     }
 }
 
-module.exports = { init, handle_query_knowledge }
+module.exports = { init, handle_query_knowledge, isUpgradeQuestion }

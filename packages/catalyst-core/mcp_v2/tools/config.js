@@ -12,6 +12,9 @@ const {
 
 // The release that added appId/url, NATIVE-010 and public/icon.png.
 const NATIVE_120 = "1.2.0"
+// The release that added ios.deviceFamily, IOS-016 and IOS-017.
+const DEVICE_FAMILY_VERSION = "1.3.2"
+const IOS_DEVICE_FAMILIES = ["iphone", "ipad", "universal"]
 
 let _projectInfo
 
@@ -524,6 +527,41 @@ function handle_check_config({ project_path, platform = "both" } = {}) {
         } else if (iosPattern && iosPattern.length) {
             passed.push({ field: "WEBVIEW_CONFIG.ios.cachePattern", value: iosPattern })
         }
+
+        // ios.deviceFamily (catalyst-core 1.3.2+): iphone, ipad or universal.
+        // Without it, and on older versions, the app targets iPhone and iPad.
+        const family = ios.deviceFamily
+        const familyName = typeof family === "string" ? family.trim().toLowerCase() : family
+        const familyUnset = family === undefined || family === null || familyName === ""
+        const beforeDeviceFamily =
+            Boolean(catalystVersion) && versionOlderThan(catalystVersion, DEVICE_FAMILY_VERSION)
+        let targetsIpad = true
+        if (beforeDeviceFamily) {
+            if (!familyUnset)
+                warnings.push({
+                    field: "WEBVIEW_CONFIG.ios.deviceFamily",
+                    message: `ios.deviceFamily works from catalyst-core ${DEVICE_FAMILY_VERSION}; ${catalystVersion} ignores it and builds for iPhone and iPad.`,
+                })
+        } else if (!familyUnset && !IOS_DEVICE_FAMILIES.includes(familyName)) {
+            issues.push({
+                field: "WEBVIEW_CONFIG.ios.deviceFamily",
+                severity: "error",
+                message: `ios.deviceFamily ${JSON.stringify(family)} is not a device family, so the build fails with IOS-016. Use "iphone", "ipad" or "universal".`,
+            })
+        } else if (!familyUnset) {
+            targetsIpad = familyName !== "iphone"
+            passed.push({ field: "WEBVIEW_CONFIG.ios.deviceFamily", value: familyName })
+        }
+        // The sized icons are iPhone sizes only; App Store Connect wants iPad
+        // icons from an app that targets iPad.
+        if (targetsIpad && hasIosSizedIcons(root)) {
+            warnings.push({
+                field: "public/ios/appIcons",
+                message: beforeDeviceFamily
+                    ? `The app targets iPhone and iPad, but the sized icons in public/ios/appIcons cover iPhone only, so App Store Connect rejects the upload for missing iPad icons. Replace them with a single 1024x1024 public/icon.png, or upgrade to catalyst-core ${DEVICE_FAMILY_VERSION} and set ios.deviceFamily to "iphone".`
+                    : 'The app targets iPad (ios.deviceFamily is "ipad" or "universal", and a config without the key is universal), but the sized icons in public/ios/appIcons cover iPhone only. A release for App Store Connect fails with IOS-017. For an iPhone-only app set ios.deviceFamily to "iphone"; to keep iPad, replace the sized icons with a single 1024x1024 public/icon.png.',
+            })
+        }
     }
 
     // ── splashScreen (inside WEBVIEW_CONFIG; the native builds read only that) ──
@@ -682,7 +720,46 @@ function handle_check_config({ project_path, platform = "both" } = {}) {
     return _buildResult({ root, configPath, platform, config, issues, warnings, passed })
 }
 
-function _buildResult({ root, configPath, platform, issues, warnings, passed }) {
+// Settings that only the JSON boolean true turns on (1.4.0): a string leaves them off without a message.
+const BOOLEAN_ONLY_FLAGS = ["CLOUDFLARE_EARLY_HINTS_ENABLE", "PRELOAD_STATIC_IMPORTS_ENABLE"]
+
+/** The version of a package installed in the app, or null. */
+function _installedVersion(root, name) {
+    try {
+        // Resolved the way Node would from the app, so a hoisted workspace install is found too.
+        const file = require.resolve(`${name}/package.json`, { paths: [root] })
+        return JSON.parse(fs.readFileSync(file, "utf8")).version || null
+    } catch {
+        return null
+    }
+}
+
+/** Web settings added in 1.4.0 that are easy to set in a way that silently does nothing. */
+function _checkRenderingSettings(root, config, warnings) {
+    for (const key of BOOLEAN_ONLY_FLAGS) {
+        if (typeof config[key] === "string") {
+            warnings.push({
+                field: key,
+                severity: "warning",
+                message: `${key} is the string ${JSON.stringify(config[key])}. Only the JSON boolean true turns it on, so it is off. Write it without quotes.`,
+            })
+        }
+    }
+    if (config.PPR_ENABLE === true || config.PPR_ENABLE === "true") {
+        const react = _installedVersion(root, "react-dom")
+        const [major, minor] = (react || "").split(".").map(Number)
+        if (Number.isFinite(major) && Number.isFinite(minor) && (major < 19 || (major === 19 && minor < 2))) {
+            warnings.push({
+                field: "PPR_ENABLE",
+                severity: "warning",
+                message: `PPR_ENABLE is on but react-dom ${react} is installed. Partial prerendering needs React 19.2 or newer; until then routes with renderMode "ppr" render on the streaming path. Run: npm install react@19.2.9 react-dom@19.2.9`,
+            })
+        }
+    }
+}
+
+function _buildResult({ root, configPath, platform, config, issues, warnings, passed }) {
+    if (config) _checkRenderingSettings(root, config, warnings)
     const errorCount = issues.filter((i) => i.severity === "error").length
     return {
         project_path: root,

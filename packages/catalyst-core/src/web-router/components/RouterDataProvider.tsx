@@ -107,14 +107,12 @@ export const serverDataFetcher = async (
     if (matchedRoutes) {
         const searchParams = req.query
         const params = matchedRoutes[matchedRoutes.length - 1].params
-        let searchParamsString = ""
-        if (searchParams) {
-            for (const key in searchParams) {
-                searchParamsString += `${key}=${searchParams[key]}&`
-            }
-            searchParamsString = searchParamsString.slice(0, -1)
-            searchParamsString = searchParamsString ? `?${searchParamsString}` : searchParamsString
-        }
+        // Key on the raw query string, as the browser does with location.search.
+        // Rebuilding it from the decoded req.query gave a different key for
+        // encoded values ("%20", "+") and repeated params.
+        const queryStart = url.indexOf("?")
+        const searchParamsString =
+            queryStart === -1 || queryStart === url.length - 1 ? "" : url.slice(queryStart)
         await Promise.allSettled(
             matchedRoutes.map(async (match) => {
                 const res = await fetchRouteData(
@@ -175,6 +173,10 @@ const fetchRouteData = async (
     }
     return routeData
 }
+
+const routeComponent = (route: any) => route.component || route.Component || route.element
+
+const fetcherVersion = (route: any): number => routeComponent(route)?.__fetcherVersion || 0
 
 /**
  *
@@ -238,14 +240,37 @@ export const RouterDataProvider = ({
     const [searchParams] = useSearchParams()
 
     const isHydrated = useRef(false)
+    // URL of the first fetch-effect pass (the hydration pass).
+    const firstPassUrl = useRef<string | null>(null)
+    // Dev HMR: latest request per route key, so an older in-flight fetch can't overwrite a newer one.
+    const requestIds = useRef<Record<string, number>>({})
+    // Dev HMR: the page's __fetcherVersion each route key was last fetched with.
+    const fetchedVersions = useRef<Record<string, number>>({})
+    const startRequest = (route: any, routeKey: string) => {
+        if (process.env.NODE_ENV === "production") return () => true
+        const id = (requestIds.current[routeKey] || 0) + 1
+        requestIds.current[routeKey] = id
+        fetchedVersions.current[routeKey] = fetcherVersion(route)
+        return () => requestIds.current[routeKey] === id
+    }
     const routeContext = useContext(UNSAFE_RouteContext)
     const matchedRoutes = useMemo(() => getMatchedRoutes(routeContext), [routeContext])
+    // Dev HMR: route keys whose data came from SSR, with their page component.
+    const ssrRoutes = useRef<Record<string, any> | null>(null)
+    if (process.env.NODE_ENV !== "production" && ssrRoutes.current === null) {
+        ssrRoutes.current = {}
+        matchedRoutes.forEach((match: RouteMatch) => {
+            const routeKey = generateRouteKey(match, location.search)
+            if (initialState?.[routeKey]) ssrRoutes.current![routeKey] = routeComponent(match.route)
+        })
+    }
 
     /**
      * @description HOF which returns a function to refetch the route data
      */
     const refetchData = (route: RouteObject, routeKey: string) => {
         return async (args?: { [x: string]: any }) => {
+            const isLatest = startRequest(route, routeKey)
             setRouteData((prevData) => ({
                 ...prevData,
                 [routeKey]: { ...INITIAL_DATA_STATE, isFetching: true },
@@ -255,6 +280,7 @@ export const RouterDataProvider = ({
                 fetcherArgs,
                 args
             )
+            if (process.env.NODE_ENV !== "production" && !isLatest()) return
             setRouteData((prevData) => ({
                 ...prevData,
                 [routeKey]: { ...routerDataRes, fetcherNotAvailable: false },
@@ -270,9 +296,12 @@ export const RouterDataProvider = ({
         (wait: any = 0) => {
             // TODO :: Need to think this use case
             // eslint-disable-next-line no-unused-vars
-            const timeout = setTimeout(() => {
-                setRouteData((prevData) => ({ ...prevData, [routeKey]: { ...INITIAL_DATA_STATE } }))
-            }, [wait] as any)
+            const timeout = setTimeout(
+                () => {
+                    setRouteData((prevData) => ({ ...prevData, [routeKey]: { ...INITIAL_DATA_STATE } }))
+                },
+                [wait] as any
+            )
         }
 
     const [routeData, setRouteData] = useState<RoutesData>(initialState)
@@ -295,10 +324,19 @@ export const RouterDataProvider = ({
     }
 
     useEffect(() => {
+        // The first pass keeps the server data. Hydration ends with the first pass for another
+        // URL; a second pass for the same URL is React StrictMode replaying the mount in development.
+        const url = `${location.pathname}${location.search}`
+        if (firstPassUrl.current === null) firstPassUrl.current = url
+        else if (firstPassUrl.current !== url) isHydrated.current = true
         matchedRoutes.forEach(async (match: RouteMatch) => {
             const route = match.route
             const routeKey = generateRouteKey(match, location.search)
-            if (routeData[routeKey]?.isFetched && !shouldFetch(route)) return
+            const fetcherEdited =
+                process.env.NODE_ENV !== "production" &&
+                (fetchedVersions.current[routeKey] ?? 0) !== fetcherVersion(route)
+            if (routeData[routeKey]?.isFetched && !shouldFetch(route) && !fetcherEdited) return
+            const isLatest = startRequest(route, routeKey)
             setRouteData((prevData) => ({
                 ...(prevData || {}),
                 [routeKey]: { ...INITIAL_DATA_STATE, isFetching: true },
@@ -307,12 +345,58 @@ export const RouterDataProvider = ({
                 { route, location, params, searchParams, navigate },
                 fetcherArgs
             )
+            if (process.env.NODE_ENV !== "production" && !isLatest()) return
             setRouteData((prevData) => ({ ...prevData, [routeKey]: { ...routerDataRes } }))
         })
-    }, [match.pathname, match.params])
+    }, [match.pathname, match.params, location.search])
+
+    // Dev HMR: a page module was hot-updated (see routeFetcherHmrPlugin).
+    // Component-only edits are left to Fast Refresh. The handler is refreshed
+    // after every render so it sees current routes; the listener is added once.
+    // Compiled out in production builds via process.env.NODE_ENV === "production".
+    const onModuleUpdated = useRef<((detail: any) => void) | null>(null)
+    useEffect(() => {
+        if (process.env.NODE_ENV === "production") return
+        onModuleUpdated.current = (detail: any) => {
+            const onScreen = matchedRoutes.filter((match: RouteMatch) =>
+                detail.splits.includes(routeComponent(match.route))
+            )
+            if (detail.serverFetcherChanged) {
+                // Only the server can rerun a serverFetcher. Data it produced that's still
+                // shown needs a reload; if it's only cached, drop it so the next visit
+                // fetches on the client, like any client-side navigation.
+                const onScreenKeys = onScreen.map((match: RouteMatch) => generateRouteKey(match, location.search))
+                for (const [routeKey, component] of Object.entries(ssrRoutes.current!)) {
+                    if (!detail.splits.includes(component) || routeKey in fetchedVersions.current) continue
+                    if (onScreenKeys.includes(routeKey)) {
+                        detail.reload = true
+                        return
+                    }
+                    delete ssrRoutes.current![routeKey]
+                    setRouteData((prevData) => {
+                        const { [routeKey]: _dropped, ...rest } = prevData || {}
+                        return rest
+                    })
+                }
+            }
+            // Routes not on screen refetch on their next visit (see fetchedVersions).
+            if (!detail.fetcherChanged) return
+            onScreen.forEach((match: RouteMatch) => {
+                refetchData(match.route, generateRouteKey(match, location.search))()
+            })
+        }
+    })
+    useEffect(() => {
+        if (process.env.NODE_ENV === "production") return
+        const listener = (event: any) => onModuleUpdated.current?.(event.detail)
+        window.addEventListener("catalyst:route-module-updated", listener)
+        return () => window.removeEventListener("catalyst:route-module-updated", listener)
+    }, [])
 
     return (
-        <OneMgRouterContext.Provider value={{ matchedRoutes, refetchData, clear, location, params, navigate }}>
+        <OneMgRouterContext.Provider
+            value={{ matchedRoutes, refetchData, clear, location, params, navigate }}
+        >
             <RouterContext.Provider value={{ ...routeData, refetch: refetchData } as any}>
                 {children}
             </RouterContext.Provider>
@@ -344,7 +428,15 @@ export const useCurrentRouteData = (): RouteData => {
         }
     }, [])
 
-    if (!currentPageData) return { ...INITIAL_DATA_STATE }
+    // No entry for this key yet: refetch still loads it.
+    if (!currentPageData) {
+        if (!refetchData || !clear) return { ...INITIAL_DATA_STATE }
+        return {
+            ...INITIAL_DATA_STATE,
+            refetch: refetchData(currentPageMatch.route, routeKey),
+            clear: clear(routeKey),
+        }
+    }
 
     if (currentPageData) {
         delete currentPageData.fetcherNotAvailable

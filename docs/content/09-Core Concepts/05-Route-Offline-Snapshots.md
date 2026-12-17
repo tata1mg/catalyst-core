@@ -1,5 +1,7 @@
 ---
-title: Route Offline Snapshots
+title: "Route Offline Snapshots for SSR Pages"
+sidebar_label: "Route Offline Snapshots"
+description: "Cache rendered SSR HTML for selected Catalyst routes and serve them when the server or network is unavailable, then hydrate with cached assets."
 slug: route-offline-snapshots
 id: route-offline-snapshots
 ---
@@ -18,11 +20,13 @@ API responses and non-GET requests are not cached by route offline snapshots.
 Enable route snapshots through route config:
 
 ```javascript
-{
-  path: "/home",
-  component: Home,
-  offline: true,
-}
+const routes = [
+  {
+    path: "/home",
+    component: Home,
+    offline: true,
+  },
+];
 ```
 
 `offline: true` applies to that route and its child URL subtree. Index routes are exact-match only,
@@ -35,26 +39,30 @@ kept in the snapshot cache key.
 Examples:
 
 ```javascript
-{ path: "/home", offline: true }
-// eligible: /home, /home/settings, /home?tab=a
+const routes = [
+  { path: "/home", offline: true },
+  // eligible: /home, /home/settings, /home?tab=a
 
-{ path: "/account", children: [{ path: "", offline: true }] }
-// eligible: /account
-// not eligible: /account/settings
+  { path: "/account", children: [{ path: "", offline: true }] },
+  // eligible: /account
+  // not eligible: /account/settings
 
-{ path: "/", index: true, offline: true }
-// eligible: /
-// not every app route
+  { path: "/", index: true, offline: true },
+  // eligible: /
+  // not every app route
+];
 ```
 
 ## Build Output
 
-Catalyst `0.3.x` production builds generate Catalyst-owned offline runtime files at the build root:
+Catalyst production builds generate Catalyst-owned offline runtime files at the build root:
 
 - `catalyst-offline-manifest.json`
 - `catalyst-sw.js`
 
-If the app provides `public/offline.html`, Catalyst copies it to `build/offline.html` and
+(Both are skipped when `OFFLINE_SNAPSHOTS_ENABLE` is `false`; see the `OFFLINE_SNAPSHOTS_ENABLE` note below.)
+
+If the app provides `public/offline.html`, Catalyst copies it to `<BUILD_OUTPUT_PATH>/offline.html` and
 uses it as the fallback when an eligible route has not been visited online yet.
 
 The manifest contains:
@@ -136,8 +144,7 @@ reload the page on connectivity recovery. The user must retry, reload, or naviga
 online route to load. This avoids unexpectedly replacing visible content or interrupting in-progress
 user state during partial connectivity.
 
-Cached JS, CSS, font, and image assets may still be served from the asset cache while fresh or while
-being revalidated. API responses and non-GET requests are not served from route offline snapshots.
+On web, Catalyst's service worker (`catalyst-sw.js`) serves cached JS, CSS, font, and image assets cache-first from the current build-scoped asset cache (`catalyst-offline-assets-<buildId>`), returning cache hits immediately and fetching from the network only on a miss. Native shells may serve cached assets according to their configured freshness or revalidation rules. API responses and non-GET requests are not served from route offline snapshots.
 
 ## Data Clearing
 
@@ -152,13 +159,11 @@ when the app guarantees `clearWebData` on logout and user switch.
 
 ## Custom Documents
 
-Native WebView requests include `X-Catalyst-Native-WebView: 1`. Catalyst uses this to expose
-`nativeWebView` to the SSR document and to inject `window.__CATALYST_NATIVE_WEBVIEW__` from the
-default `<Body />` component.
+The default `<Body />` component injects `window.__CATALYST_NATIVE_WEBVIEW__` into the document
+(it defaults to `false`). The server does not read a native WebView request header to set it.
 
 Apps with a custom `server/document.js` should pass all document props through to Catalyst's
-`<Body />`, or explicitly pass `nativeWebView`, so cached native SSR snapshots keep the same native
-layout/runtime behavior as online pages:
+`<Body />` so the document keeps the same runtime behavior as online pages:
 
 ```jsx title="server/document.js"
 import { Head, Body } from "catalyst-core";
@@ -180,7 +185,7 @@ If a custom document does not render Catalyst's `<Body />`, it must inject the e
 
 - `packages/catalyst-core/src/scripts/generateOfflineManifest.js`
 - `packages/catalyst-core/src/offline/registerServiceWorker.js`
-- `packages/catalyst-core/src/server/expressServer.js`
+- `packages/catalyst-core/src/server/expressServer.ts`
 - `packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/OfflineCacheService.kt`
 - `packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/Utils/OfflineCacheService.swift`
 - `packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/CustomWebview.kt`

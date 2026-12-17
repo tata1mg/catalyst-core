@@ -108,6 +108,10 @@ export const LEDGER = {
     "IOS-004": "not-example-reproducible",
     "IOS-005": "not-example-reproducible",
     "IOS-006": "not-example-reproducible",
+    // IOS-017 (sized iPhone icons in an App Store release that targets iPad)
+    // needs sized icon files in the app's public/ios/appIcons, and scenarios
+    // only break the config. Covered by test/native/iosDeviceFamily.test.ts.
+    "IOS-017": "not-example-reproducible",
     // IOS-012 (bad CI signing inputs) is raised by the macOS security tool
     // while the temporary keychain is set up, so it needs macOS. Covered by
     // test/native/iosSigning.test.ts in catalyst-core.

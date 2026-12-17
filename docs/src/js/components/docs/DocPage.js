@@ -150,7 +150,7 @@ const DocPage = ({ meta, Content }) => {
                     {meta.categories.map((category) => (
                         <span key={category}> › {category}</span>
                     ))}
-                    <span> › {meta.title}</span>
+                    <span> › {meta.sidebarLabel || meta.title}</span>
                 </nav>
                 {versionBase(meta.url) && (
                     <p className="doc-version-notice">

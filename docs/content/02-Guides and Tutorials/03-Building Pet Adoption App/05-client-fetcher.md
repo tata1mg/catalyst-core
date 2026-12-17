@@ -1,5 +1,7 @@
 ---
-title: Client-Side Data Fetching
+title: "clientFetcher: Client-Side Data Fetching"
+sidebar_label: "Client-Side Data Fetching"
+description: "Add clientFetcher to a Catalyst route so navigation fetches data on the client without a full page reload, alongside serverFetcher."
 slug: client-fetcher
 id: client-fetcher
 sidebar_position: 5
@@ -16,15 +18,15 @@ Add `clientFetcher` to enable smooth client-side navigation.
 - `serverFetcher` runs during SSR (first page load, hard refresh)
 - `clientFetcher` runs during client-side navigation (clicking links)
 
-Without `clientFetcher`, navigation triggers a full page reload to run `serverFetcher`.
+Without `clientFetcher`, client-side navigation still happens without reloading the page, but the route receives no fetched data (`data` is `null`) until a hard refresh runs `serverFetcher`.
 
 ---
 
 ## Add clientFetcher to BreedDetails
 
-Update `src/js/pages/BreedDetails/BreedDetails.js`:
+Update `src/js/containers/BreedDetails/BreedDetails.js`:
 
-```jsx title="src/js/pages/BreedDetails/BreedDetails.js"
+```jsx title="src/js/containers/BreedDetails/BreedDetails.js"
 import React from "react";
 import { useCurrentRouteData } from "catalyst-core";
 import { useParams, Link } from "react-router";
@@ -77,7 +79,7 @@ export default BreedDetails;
 
 ## Add clientFetcher to Home
 
-Update `src/js/pages/Home/Home.js` to add `clientFetcher`:
+Update `src/js/containers/Home/Home.js` to add `clientFetcher`:
 
 ```jsx
 // Add after serverFetcher
@@ -103,5 +105,7 @@ Click on breed cards and use the back link. Navigation is now smooth without ful
 | Page refresh | `serverFetcher` |
 | Click `<Link>` | `clientFetcher` |
 | `useNavigate()` | `clientFetcher` |
+
+Fetched data is cached in the browser per URL (path plus query string). `clientFetcher` runs the first time navigation reaches a URL whose data is not loaded yet, including a link that changes only the query string. Going back to a page you already visited, or to the page the server rendered, reuses its data instead of fetching again. Call `refetch()` from `useCurrentRouteData()` when you need fresh data.
 
 Next, we'll add styling to make the app look better.
