@@ -493,3 +493,25 @@ describe("antigravity findings", () => {
         expect(r.metrics.third_party_js_kb).toBe(200)
     })
 })
+
+describe("project detection with a github: catalyst-core install", () => {
+    it("finds the installed copy even when its exports map hides package.json", () => {
+        const fs = require("fs")
+        const os = require("os")
+        const path = require("path")
+        const { installedCatalystVersion, resolveInstalledCatalystPackage } = require("../lib/helpers")
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), "mcp-gh-dep-"))
+        fs.writeFileSync(
+            path.join(root, "package.json"),
+            JSON.stringify({ name: "app", dependencies: { "catalyst-core": "github:tata1mg/catalyst-core#some-branch" } })
+        )
+        const nm = path.join(root, "node_modules", "catalyst-core")
+        fs.mkdirSync(nm, { recursive: true })
+        fs.writeFileSync(
+            path.join(nm, "package.json"),
+            JSON.stringify({ name: "catalyst-core", version: "1.3.0", exports: { ".": "./index.js" } })
+        )
+        expect(resolveInstalledCatalystPackage(path.join(root))).toBe(path.join(nm, "package.json"))
+        expect(installedCatalystVersion(root)).toBe("1.3.0")
+    })
+})
