@@ -2,7 +2,7 @@
  * get_page_info — a framework WebMCP tool that describes the current page to an
  * agent, built ENTIRELY from metadata the app already writes for SEO.
  *
- * Catalyst pages define `Component.setMetaData(routeData)` returning an array of
+ * Catalyst pages define `Component.setMetaData(routeData, route)` returning an array of
  * JSX <head> elements (<title>, <meta name/property ... content ...>). MetaTag
  * renders exactly this into the document head. We read the SAME static, call it,
  * and flatten the elements into a plain object an agent can consume:
@@ -18,6 +18,8 @@
  * of the page the platform already computes for screen readers. WebMCP could
  * surface that too instead of leaving agents to DOM-scrape.
  */
+
+import { getSetMetaDataRoute } from "../web-router/utils/metaDataUtils.jsx"
 
 /**
  * Pull `{ type, props }` out of a React element without depending on React
@@ -35,7 +37,15 @@ function readEl(el) {
  * plain, agent-friendly object.
  */
 export function flattenHeadElements(elements) {
-    const out = { title: null, description: null, canonical: null, keywords: null, og: {}, twitter: {}, other: {} }
+    const out = {
+        title: null,
+        description: null,
+        canonical: null,
+        keywords: null,
+        og: {},
+        twitter: {},
+        other: {},
+    }
     const walk = (node) => {
         if (Array.isArray(node)) return node.forEach(walk)
         const el = readEl(node)
@@ -46,7 +56,7 @@ export function flattenHeadElements(elements) {
             out.title = childText(props.children)
             return
         }
-        if (type === "link" && (props.rel === "canonical")) {
+        if (type === "link" && props.rel === "canonical") {
             out.canonical = props.href || null
             return
         }
@@ -95,12 +105,13 @@ export function pageInfoTool(getMatched, getRouteData) {
         execute: async () => {
             const matched = getMatched() || []
             const routeData = (getRouteData && getRouteData()) || {}
+            const location = typeof window === "undefined" ? undefined : window.location
             const collected = []
             for (const m of matched) {
                 const fn = m && m.route && m.route.component && m.route.component.setMetaData
                 if (typeof fn === "function") {
                     try {
-                        collected.push(fn(routeData))
+                        collected.push(fn(routeData, getSetMetaDataRoute(m, routeData, location)))
                     } catch (err) {
                         // a page's setMetaData threw — report it, don't crash the tool
                         collected.push([])

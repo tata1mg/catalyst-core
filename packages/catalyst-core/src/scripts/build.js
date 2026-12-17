@@ -14,7 +14,7 @@ import {
     locateQuotedLine,
     matchesSourceLine,
 } from "../cli/sourceLocator.mjs"
-import { runStaticPreflightOrExit, writeBuildInfo } from "./preflight.js"
+import { runStaticPreflightOrExit, reportSetupChecks, writeBuildInfo } from "./preflight.js"
 import { resolveViteToolchainOrExit, viteBinPath } from "../vite/toolchain.js"
 import { getModuleAliases } from "../vite/moduleAliases.js"
 import { resolveBuildOutputDir, writeOfflineManifestFiles } from "./offlineManifestFiles.js"
@@ -816,6 +816,10 @@ async function build() {
             `${GUTTER}  ${t.dim("Run ")}${t.accent("catalyst serve")}${t.dim(" to start the production server")}\n`
         )
         succeeded = true
+
+        // Setup that leaves a feature silently doing nothing. Printed last, so it
+        // is still there when only the end of the output is read (`| tail`).
+        reportSetupChecks(process.env.PWD)
     } finally {
         if (vite8 && !succeeded) {
             if (manifest) {

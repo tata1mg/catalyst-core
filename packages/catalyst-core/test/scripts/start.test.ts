@@ -7,7 +7,10 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest"
 
 // start.js runs on import; the preflight is stubbed and spawn is recorded so
 // the test can check how the dev server is started.
-vi.mock("../../src/scripts/preflight.js", () => ({ runStaticPreflightOrExit: () => {} }))
+vi.mock("../../src/scripts/preflight.js", () => ({
+    runStaticPreflightOrExit: () => {},
+    reportSetupChecks: () => 0,
+}))
 
 // What the app's Vite is, and what happens when it is not usable, is the toolchain
 // module's business (test/vite/toolchain.test.ts). Here only the order matters.

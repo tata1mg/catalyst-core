@@ -108,7 +108,7 @@ Anything that must be a real `301`, `302`, `404` or `410` for caches and crawler
 
 **Meta tags on PPR responses.** The `<head>` goes out with the shell, which every visitor shares, so it can't hold tags built from this request's data:
 
-- The shell's `<title>` comes from the route's `setMetaData` called with no route data (`{}`). Return a generic title when the data is missing; `<MetaTag />` sets the title built from the data once the page has hydrated.
+- The shell's `<title>` comes from the route's `setMetaData` called with no route data (`{}`), so `data` in its second argument is `undefined`. Return a generic title when the data is missing; `<MetaTag />` sets the title built from the data once the page has hydrated.
 - Other tags from `setMetaData` (description, canonical, Open Graph) are rendered by `<MetaTag />` with the app, so on a PPR response they arrive in the `<body>`.
 
 Bots take the streaming path and get every tag in the `<head>`. A route whose `<head>` must be complete for every client (link previews from tools that send a browser user agent, for example) should stay on streaming.

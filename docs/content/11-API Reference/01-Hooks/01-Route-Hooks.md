@@ -12,7 +12,7 @@ Import route-data and Catalyst router context hooks from `"catalyst-core"`. For 
 
 ## `useRouterData`
 
-Returns the route-data dictionary for all matched routes in the current `RouterDataProvider` tree, keyed by normalized route pattern (using `"index"` as the key for root routes that define nested `children`).
+Returns the route-data dictionary for all matched routes in the current `RouterDataProvider` tree, keyed by the matched path plus the query string as it appears in the URL, HTML-escaped (`&` becomes `&amp;`). Routes that define nested `children` get an `"index"` prefix. In the browser the map also keeps entries for pages visited earlier.
 
 ```javascript
 import { useRouterData } from "catalyst-core";
@@ -37,7 +37,7 @@ Reads fetcher state and data resolved by `serverFetcher` or `clientFetcher` for 
 | `error` | `Error \| null` | Error thrown by `serverFetcher` or `clientFetcher` |
 | `isFetching` | `boolean` | `true` while a `clientFetcher` or `refetch` call is in flight |
 | `isFetched` | `boolean` | `true` after initial route data resolves |
-| `refetch` | `(args?) => Promise<void>` | Re-runs the route's `clientFetcher` with optional override arguments and writes the result to router state (read the updated payload from `data`, not the return value) |
+| `refetch` | `(args?) => Promise<void>` | Re-runs the route's `clientFetcher` with optional override arguments and writes the result to router state (read the updated payload from `data`, not the return value). Works also when the current URL has no entry yet, for example right after a query-string change |
 | `clear` | `(waitMs?) => void` | Resets the current route's entry back to its initial state (`INITIAL_DATA_STATE`), optionally after a delay in milliseconds (default `0`) |
 
 ### Usage

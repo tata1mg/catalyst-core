@@ -38,6 +38,8 @@ function DeviceBadge() {
 
 One-shot promise method on `WebBridge.init()` (and `window.WebBridge`) exported from `"catalyst-core/WebBridge"`. Not a React hook. On web, resolves with browser/screen info instead of throwing; on Android, may also include `security` status when available.
 
+`WebBridge.init()` returns `{ bridge, platform, getDeviceInfo }` the first time the app calls it, even when a hook attached the bridge earlier. Later calls log a warning and return the bridge itself, which has the same `getDeviceInfo` method.
+
 ```javascript
 import WebBridge from "catalyst-core/WebBridge";
 
@@ -108,7 +110,7 @@ function HapticButton() {
 
 ## `requestHapticFeedback`
 
-Standalone SSR-safe imperative helper exported from `"catalyst-core/hooks"`. Defaults to `"light"`, returns `Promise<string | null>` (`null` during SSR), rejects if native bridge is unavailable, and throws synchronously if `WebBridge.init()` was not called in the browser. (Differs from `WebBridge.requestHapticFeedback`, which defaults to `"VIRTUAL_KEY"` and resolves a parsed object.)
+Standalone SSR-safe imperative helper exported from `"catalyst-core/hooks"`. Defaults to `"light"`, returns `Promise<string | null>` (`null` during SSR), rejects if native bridge is unavailable, and attaches the bridge itself if it is not attached yet, so `WebBridge.init()` is not required. (Differs from `WebBridge.requestHapticFeedback`, which defaults to `"VIRTUAL_KEY"` and resolves a parsed object.)
 
 ```javascript
 import { requestHapticFeedback } from "catalyst-core/hooks";

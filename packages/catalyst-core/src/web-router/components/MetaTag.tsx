@@ -48,7 +48,7 @@ export const MetaTag = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [location])
 
-    const metaTags = getMetaData(matchedRoutes, routeData)
+    const metaTags = getMetaData(matchedRoutes, routeData, location)
 
     const titleTag = metaTags.find((tag) => tag.type === "title")
     const nonTitleMetaTags = metaTags.filter((tag) => tag.type !== "title")

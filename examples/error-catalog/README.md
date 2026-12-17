@@ -13,7 +13,7 @@ to reproduce here are tracked in the ledger.
 
 ## Coverage
 
-117 / 117 codes accounted for: **76 with a scenario**, **41 in the LEDGER**
+119 / 119 codes accounted for: **78 with a scenario**, **41 in the LEDGER**
 as `not-example-reproducible`. The reasons are recorded in [scenarios/index.js](scenarios/index.js),
 and the completeness test compares coverage to the generated error index.
 
@@ -141,6 +141,8 @@ terminalProgress.js import casing` — the ANDROID-000 / IOS-000 scenarios here
 | `PREFLIGHT-020`      | document missing from server/document.js                                     | no-call-site   | document not found in file server/document.js                           | scenario                             |
 | `PREFLIGHT-021`      | server/document.js default export not a function                             | cli (warns)    | document should be a react component exported from server/document.js   | scenario                             |
 | `PREFLIGHT-022`      | config/config.json changed after the build                                   | cli (halts)    | The build is stale: config/config.json changed since it was built       | scenario                             |
+| `PREFLIGHT-023`      | useTool used, WebMcpProvider never mounted                                   | cli (warns)    | useTool is used, but WebMcpProvider is not mounted                      | scenario                             |
+| `PREFLIGHT-024`      | WebMcpProvider mounted, WebMCP shim never installed                          | cli (warns)    | WebMCP tools are set up, but the WebMCP shim is not installed           | scenario                             |
 | `PREFLIGHT-031`      | Vite is installed but not declared in package.json                           | cli (halts)    | The app does not declare Vite in package.json                           | scenario                             |
 | `PREFLIGHT-032`      | —                                                                            | —              | Vite is not installed                                                   | **LEDGER: not-example-reproducible** |
 | `PREFLIGHT-033`      | —                                                                            | —              | The installed Vite version is unsupported                               | **LEDGER: not-example-reproducible** |

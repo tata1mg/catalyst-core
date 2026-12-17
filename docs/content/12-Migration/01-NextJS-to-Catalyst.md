@@ -309,6 +309,7 @@ export default function configureStore(initialState, request) {
      return store.dispatch(getHomePageData())
    }
    ```
+   `clientFetcher` receives it the same way in the browser, because `client/index.js` passes the store to `clientRouter()`. In a client component, use `useDispatch()` from `react-redux`.
 
 4. **If using other state management solutions**: Implement at the root of your Catalyst application and update components accordingly.
 ## Step 9: [Styling](/content/05-Styling.md)
@@ -555,6 +556,8 @@ UserProfile.setMetaData = () => {
   ]
 }
 ```
+
+To use the page's fetched data, read `data` from the second argument: `UserProfile.setMetaData = (routeData, { data }) => [...]`. The first argument is the route-data map for every matched route.
 
 > For detailed metadata management, see: [Dynamic Metadata Documentation](/content/14-Best%20Practices/01-Dynamic-Metadata.md)
 

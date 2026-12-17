@@ -1,7 +1,8 @@
+/* eslint-disable no-unused-vars, no-inner-declarations, react-compiler/react-compiler */
 import React from "react"
 import { describe, expect, it, vi, beforeEach } from "vitest"
 import { act, render, screen, waitFor } from "@testing-library/react"
-import { MemoryRouter, Routes, Route, useRoutes } from "react-router"
+import { MemoryRouter, Outlet, Routes, Route, useNavigate, useRoutes, useSearchParams } from "react-router"
 import {
     RouterDataProvider,
     useRouterData,
@@ -85,10 +86,10 @@ describe("serverDataFetcher", () => {
         expect(result[key].fetcherNotAvailable).toBe(true)
     })
 
-    it("builds a query-string suffix onto the route key from req.query", async () => {
+    it("builds a query-string suffix onto the route key from the url's query string", async () => {
         const routes = [{ path: "/page", component: { default: {} } }]
         const req = { query: { a: "1", b: "2" } }
-        const result = await serverDataFetcher({ routes, url: "/page", req }, {})
+        const result = await serverDataFetcher({ routes, url: "/page?a=1&b=2", req }, {})
         // sanitizeHtml entity-encodes "&"; the client key goes through the same
         // function, so server and client keys still match.
         expect(Object.keys(result)[0]).toBe("/page?a=1&amp;b=2")
@@ -205,7 +206,9 @@ describe("useCurrentRouteData", () => {
         // fetcher path is never taken, so initialState should be
         // reflected as-is for at least the first render before any
         // effect fires.
-        renderAtPage({ initialState: { "/page": { data: { hello: "world" }, error: null, isFetched: true } } })
+        renderAtPage({
+            initialState: { "/page": { data: { hello: "world" }, error: null, isFetched: true } },
+        })
         await waitFor(() => {
             const parsed = JSON.parse(screen.getByTestId("current").textContent)
             expect(parsed.data).toEqual({ hello: "world" })
@@ -236,7 +239,7 @@ describe("useCurrentRouteData", () => {
                         // loadable-shaped component so fetchRouteData resolves clientFetcher (jsdom has window)
                     />
                 </Routes>
-            </MemoryRouter>,
+            </MemoryRouter>
         )
         // route object here has no component -> refetch still runs
         // fetchRouteData (which finds no fetcher) and writes an
@@ -271,7 +274,7 @@ describe("useCurrentRouteData", () => {
                             }
                         />
                     </Routes>
-                </MemoryRouter>,
+                </MemoryRouter>
             )
             expect(typeof clearFn).toBe("function")
             act(() => {
@@ -306,9 +309,207 @@ describe("useCurrentRouteData", () => {
                         }
                     />
                 </Routes>
-            </MemoryRouter>,
+            </MemoryRouter>
         )
         await waitFor(() => expect(screen.getByTestId("ready")).toBeInTheDocument())
+    })
+})
+
+describe("query-string changes", () => {
+    // Real apps render RouterDataProvider as the element of a pathless
+    // layout route, with split() pages as its children. useRoutes keeps the
+    // route objects as given, so `component` (the loadable fetchRouteData
+    // reads) survives onto the matched route.
+    function setup({
+        path = "/list?page=1",
+        initialState = {},
+        config = {},
+        route = {},
+        strict = false,
+    } = {}) {
+        const clientFetcher = vi.fn(async ({ searchParams }) => ({ page: searchParams.get("page") }))
+        const renders = []
+        function ListPage() {
+            const routeData = useCurrentRouteData()
+            const [, setSearchParams] = useSearchParams()
+            const navigate = useNavigate()
+            renders.push(routeData)
+            return (
+                <div>
+                    <span data-testid="page">{routeData.data ? routeData.data.page : "none"}</span>
+                    <button onClick={() => navigate("/list?page=1")}>go1</button>
+                    <button onClick={() => navigate("/list?page=2")}>go2</button>
+                    <button onClick={() => setSearchParams({ page: "3" })}>set3</button>
+                    <button onClick={() => routeData.refetch({ extra: 1 })}>refetch</button>
+                </div>
+            )
+        }
+        ListPage.clientFetcher = clientFetcher
+        const routes = [
+            {
+                element: (
+                    <RouterDataProvider initialState={initialState} config={config}>
+                        <Outlet />
+                    </RouterDataProvider>
+                ),
+                children: [
+                    {
+                        path: "/list",
+                        element: <ListPage />,
+                        component: { load: () => Promise.resolve({ default: ListPage }) },
+                        ...route,
+                    },
+                ],
+            },
+        ]
+        function App() {
+            return useRoutes(routes)
+        }
+        const tree = (
+            <MemoryRouter initialEntries={[path]}>
+                <App />
+            </MemoryRouter>
+        )
+        render(strict ? <React.StrictMode>{tree}</React.StrictMode> : tree)
+        return { clientFetcher, renders }
+    }
+
+    const shownPage = () => screen.getByTestId("page").textContent
+    const click = (label) => act(async () => screen.getByText(label).click())
+
+    it.each([
+        ["navigate", "go2", "2"],
+        ["setSearchParams", "set3", "3"],
+    ])(
+        "runs clientFetcher once with the new searchParams after %s changes only the query",
+        async (_, label, page) => {
+            const { clientFetcher } = setup()
+            await waitFor(() => expect(shownPage()).toBe("1"))
+            expect(clientFetcher).toHaveBeenCalledTimes(1)
+
+            await click(label)
+            await waitFor(() => expect(shownPage()).toBe(page))
+            expect(clientFetcher).toHaveBeenCalledTimes(2)
+            const [{ searchParams, location }] = clientFetcher.mock.calls[1]
+            expect(searchParams.get("page")).toBe(page)
+            expect(location.search).toBe(`?page=${page}`)
+        }
+    )
+
+    it("does not refetch a query it already fetched", async () => {
+        const { clientFetcher } = setup()
+        await waitFor(() => expect(shownPage()).toBe("1"))
+        await click("go2")
+        await waitFor(() => expect(shownPage()).toBe("2"))
+        await click("go1")
+        await waitFor(() => expect(shownPage()).toBe("1"))
+        expect(clientFetcher).toHaveBeenCalledTimes(2)
+    })
+
+    it.each([[{}], [{ disableCaching: true }]])(
+        "does not fetch on hydration when server data exists for the URL (config %j)",
+        async (config) => {
+            const { clientFetcher } = setup({
+                config,
+                initialState: { "/list?page=1": { data: { page: "server" }, error: null, isFetched: true } },
+            })
+            await waitFor(() => expect(shownPage()).toBe("server"))
+            // let any (unwanted) effect-started fetch settle
+            await act(async () => {})
+            expect(clientFetcher).not.toHaveBeenCalled()
+            expect(shownPage()).toBe("server")
+        }
+    )
+
+    describe("caching after hydration", () => {
+        const serverState = { "/list?page=1": { data: { page: "server" }, error: null, isFetched: true } }
+
+        // Hydrate at ?page=1 with server data, go to ?page=2, then come back to ?page=1.
+        async function revisit(options) {
+            const { clientFetcher } = setup({ initialState: serverState, ...options })
+            await waitFor(() => expect(shownPage()).toBe("server"))
+            await act(async () => {})
+            expect(clientFetcher).not.toHaveBeenCalled()
+
+            await click("go2")
+            await waitFor(() => expect(shownPage()).toBe("2"))
+            expect(clientFetcher).toHaveBeenCalledTimes(1)
+
+            await click("go1")
+            await act(async () => {})
+            return { clientFetcher }
+        }
+
+        it.each([
+            ["config.disableCaching", { config: { disableCaching: true } }],
+            ["route.disableCaching", { route: { disableCaching: true } }],
+            ["config.disableCaching under StrictMode", { config: { disableCaching: true }, strict: true }],
+        ])("%s refetches a revisited URL but not on the hydration render", async (_, options) => {
+            const { clientFetcher } = await revisit(options)
+            await waitFor(() => expect(shownPage()).toBe("1"))
+            expect(clientFetcher).toHaveBeenCalledTimes(2)
+        })
+
+        it.each([
+            ["default caching", {}],
+            [
+                "route.disableCaching false over config true",
+                { config: { disableCaching: true }, route: { disableCaching: false } },
+            ],
+        ])("%s keeps the cached data on a revisit", async (_, options) => {
+            const { clientFetcher } = await revisit(options)
+            expect(shownPage()).toBe("server")
+            expect(clientFetcher).toHaveBeenCalledTimes(1)
+        })
+    })
+
+    it("refetch() after a query change runs clientFetcher for the new query", async () => {
+        const { clientFetcher } = setup()
+        await waitFor(() => expect(shownPage()).toBe("1"))
+        await click("go2")
+        await waitFor(() => expect(shownPage()).toBe("2"))
+
+        await click("refetch")
+        await waitFor(() => expect(clientFetcher).toHaveBeenCalledTimes(3))
+        const [props, , refetchArgs] = clientFetcher.mock.calls[2]
+        expect(props.searchParams.get("page")).toBe("2")
+        expect(refetchArgs).toEqual({ extra: 1 })
+    })
+
+    it("refetch() runs clientFetcher even when there is no entry for the key yet", async () => {
+        const { clientFetcher, renders } = setup()
+        await waitFor(() => expect(shownPage()).toBe("1"))
+        expect(clientFetcher).toHaveBeenCalledTimes(1)
+        // The first render happens before the provider's effect has created
+        // an entry for "/list?page=1".
+        const firstRender = renders[0]
+        expect(firstRender.isFetched).toBe(false)
+        expect(firstRender.isFetching).toBe(false)
+
+        await act(async () => firstRender.refetch({ extra: 2 }))
+        expect(clientFetcher).toHaveBeenCalledTimes(2)
+        expect(clientFetcher.mock.calls[1][2]).toEqual({ extra: 2 })
+    })
+
+    it("hydrates without a client fetch when the URL has several params, %20 and +", async () => {
+        // What the browser sees and what Express hands serverDataFetcher
+        // (req.query, decoded by qs) for the same request.
+        const url = "/list?page=1&q=a%20b&tag=x+y&tag=z"
+        const req = { query: { page: "1", q: "a b", tag: ["x y", "z"] } }
+        const ListPage = { clientFetcher: vi.fn().mockResolvedValue({ page: "server" }) }
+        const serverRoutes = [
+            {
+                children: [
+                    { path: "/list", component: { load: () => Promise.resolve({ default: ListPage }) } },
+                ],
+            },
+        ]
+        const initialState = await serverDataFetcher({ routes: serverRoutes, url, req }, {})
+
+        const { clientFetcher } = setup({ path: url, initialState })
+        await waitFor(() => expect(shownPage()).toBe("server"))
+        await act(async () => {})
+        expect(clientFetcher).not.toHaveBeenCalled()
     })
 })
 
@@ -350,7 +551,9 @@ describe("useRouterState", () => {
 
     it("throws a clear error when used outside a RouterDataProvider", () => {
         const spy = vi.spyOn(console, "error").mockImplementation(() => {})
-        expect(() => render(<StateProbe />)).toThrow(/useRouterState must be used within a RouterDataProvider/)
+        expect(() => render(<StateProbe />)).toThrow(
+            /useRouterState must be used within a RouterDataProvider/
+        )
         spy.mockRestore()
     })
 })

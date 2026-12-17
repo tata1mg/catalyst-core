@@ -59,7 +59,7 @@ window.addEventListener("load", () => {
 
 ### Universal Native Bridge (`catalyst-core/WebBridge` & `catalyst-core/hooks`)
 
-- **`catalyst-core/WebBridge`** (`default` export `WebBridge` singleton, `src/native/bridge/WebBridge.ts`): call `WebBridge.init()` once before native bridge hooks run; exposes `getDeviceInfo()`, callback registration, and platform transport primitives (`requestCameraPermission`, `requestHapticFeedback`).
+- **`catalyst-core/WebBridge`** (`default` export `WebBridge` singleton, `src/native/bridge/WebBridge.ts`): `catalyst-core/hooks` attaches it when it loads, so calling `WebBridge.init()` is optional (it returns `{ bridge, platform, getDeviceInfo }`); exposes `getDeviceInfo()`, callback registration, and platform transport primitives (`requestCameraPermission`, `requestHapticFeedback`).
 - **`catalyst-core/hooks`**: exports 18 native bridge hooks and helpers (`useCamera`, `useCameraPermission`, `requestCameraPermission`, `useVideoStream`, `useFilePicker`, `useDeviceInfo`, `useNetworkStatus`, `useSafeArea`, `useHapticFeedback`, `requestHapticFeedback`, `useNativeTransition`, `useDataProtection`, `useNotification`, `useNotificationPermission`, `requestNotificationPermission`, `useGoogleSignIn`, `useIntent`, `useAI`). See [Hooks Overview](/content/API%20Reference/hooks).
 
 ### Structured Logging (`catalyst-core/logger`)

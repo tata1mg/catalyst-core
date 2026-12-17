@@ -1,3 +1,10 @@
+import WebBridge from "../WebBridge.js"
+
+// Importing a hook starts the web half of the native bridge, so an app does
+// not have to call WebBridge.init() before using one. Does nothing during a
+// server render or when the bridge is already attached.
+WebBridge.ensureAttached()
+
 /** @docs hook:catalyst-core/hooks:useAI */
 export { useAI } from "./useAI.js"
 /** @docs hook:catalyst-core/hooks:useGoogleSignIn */

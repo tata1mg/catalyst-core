@@ -77,7 +77,7 @@ function PermissionStatus() {
 Standalone SSR-safe imperative function exported from `"catalyst-core/hooks"`. Shares the `WebBridge` `NOTIFICATION_PERMISSION_STATUS` listener set with `useNotification`; avoid mounting `useNotificationPermission` while a `requestNotificationPermission()` call is in flight because `useNotificationPermission` registers and unregisters `NOTIFICATION_PERMISSION_STATUS` directly on `WebBridge` (which holds one handler per callback name).
 
 - Returns `Promise<null>` during SSR (`typeof window === "undefined"`).
-- Throws synchronously if `WebBridge.init()` has not been called in a browser.
+- Attaches the native bridge itself if it is not attached yet, so `WebBridge.init()` is not required.
 - Rejects with `"Native bridge not available"` on plain web, resolves to `"GRANTED"` on approval, and rejects with `"Notification permission <status>"` on denial.
 
 ```javascript

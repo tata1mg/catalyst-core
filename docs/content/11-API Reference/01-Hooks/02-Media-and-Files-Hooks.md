@@ -75,7 +75,7 @@ function CameraPermissionButton() {
 
 ## `requestCameraPermission`
 
-Standalone SSR-safe imperative function exported from `"catalyst-core/hooks"`. Differs from `WebBridge.requestCameraPermission`: takes no arguments, resolves to `"GRANTED"` (or `Promise<null>` during SSR), and rejects if permission is denied or the native bridge is unavailable. Throws synchronously if `WebBridge.init()` has not run in the browser.
+Standalone SSR-safe imperative function exported from `"catalyst-core/hooks"`. Differs from `WebBridge.requestCameraPermission`: takes no arguments, resolves to `"GRANTED"` (or `Promise<null>` during SSR), and rejects if permission is denied or the native bridge is unavailable. If the bridge is not attached yet, it attaches it first, so `WebBridge.init()` is not required.
 
 ```javascript
 import { requestCameraPermission } from "catalyst-core/hooks";

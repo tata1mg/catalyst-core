@@ -14,7 +14,7 @@ Keep the file at `config/config.json` inside the project root. Catalyst reads ru
 
 ## Which config keys are mandatory?
 
-At minimum, the web runtime expects keys such as:
+The web runtime requires these keys. `npm run start`, `build` and `serve` stop with an error if one is missing:
 
 - `NODE_SERVER_HOSTNAME`
 - `NODE_SERVER_PORT`
@@ -60,7 +60,9 @@ Do not put secrets in `CLIENT_ENV_VARIABLES`.
 `WEBVIEW_CONFIG.accessControl` restricts which URLs the WebView is allowed to load.
 
 - if `enabled` is `true` and `allowedUrls` is empty, all URLs are blocked
-- if you use localhost server transport, include `http://localhost:*`
+- a debug build that loads the dev server adds the dev server's address for you
+- a release build adds nothing, so list the app's own `WEBVIEW_CONFIG.url`, for example `"https://www.myapp.com"`, or the app cannot load its own pages
+- a pattern with no `*` matches any URL that contains it, `text*` matches URLs that start with it, and `*text` matches URLs that end with it; query strings are ignored
 - whitelist only the domains the app genuinely needs
 
 ## Why should Android emulator names avoid spaces?

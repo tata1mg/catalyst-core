@@ -23,7 +23,9 @@ export const ERROR_CODES = {
     PREFLIGHT_CUSTOM_DOCUMENT_MISSING: "PREFLIGHT-020",
     PREFLIGHT_CUSTOM_DOCUMENT_NOT_FUNCTION: "PREFLIGHT-021",
     PREFLIGHT_BUILD_STALE: "PREFLIGHT-022",
-    // 023–030 are reserved by the other preflight changes in flight.
+    PREFLIGHT_WEBMCP_PROVIDER_MISSING: "PREFLIGHT-023",
+    PREFLIGHT_WEBMCP_SHIM_MISSING: "PREFLIGHT-024",
+    // 025–030 are reserved by the other preflight changes in flight.
     PREFLIGHT_VITE_UNDECLARED: "PREFLIGHT-031",
     PREFLIGHT_VITE_MISSING: "PREFLIGHT-032",
     PREFLIGHT_VITE_UNSUPPORTED: "PREFLIGHT-033",
@@ -257,6 +259,23 @@ export const ERROR_DEFINITIONS = {
         defaultDetails:
             "PUBLIC_STATIC_ASSET_URL, PUBLIC_STATIC_ASSET_PATH and the CLIENT_ENV_VARIABLES values are inlined into the bundles at build time, so serving this build would use the old values.",
         suggestedAction: "Run `npm run build` again, then `npm run serve`.",
+    },
+    [ERROR_CODES.PREFLIGHT_WEBMCP_PROVIDER_MISSING]: {
+        category: "PREFLIGHT",
+        defaultMessage: "useTool is used, but WebMcpProvider is not mounted",
+        defaultDetails:
+            "The app registers WebMCP tools with useTool from catalyst-core/webmcp, and no source file mounts WebMcpProvider. Without the provider the tools are not tied to a route and are not offered to agents. This is a warning: the build continues.",
+        suggestedAction:
+            'In the app shell (src/js/containers/App/index.js), import { WebMcpProvider } from "catalyst-core/webmcp" and wrap <Outlet /> in <WebMcpProvider routes={routes}>. For browsers without built-in WebMCP, also call installShim() from "catalyst-core/webmcp/shim" in the same file, behind `typeof document !== "undefined"`.',
+    },
+
+    [ERROR_CODES.PREFLIGHT_WEBMCP_SHIM_MISSING]: {
+        category: "PREFLIGHT",
+        defaultMessage: "WebMCP tools are set up, but the WebMCP shim is not installed",
+        defaultDetails:
+            "The app registers tools with useTool and mounts WebMcpProvider, and no source file under src/ or client/ imports installShim from catalyst-core/webmcp/shim. A browser without built-in WebMCP has no document.modelContext, so the tools are not offered to agents there. This is a warning: the build continues.",
+        suggestedAction:
+            'In the app shell (src/js/containers/App/index.js), import { installShim } from "catalyst-core/webmcp/shim" and call it before the provider mounts: `if (typeof document !== "undefined") installShim()`.',
     },
 
     [ERROR_CODES.PREFLIGHT_VITE_UNDECLARED]: {

@@ -2,7 +2,7 @@ import path from "path"
 import { spawn } from "child_process"
 import { arrayToObject, loaderImportArg, resolveOutputMode } from "./scriptUtils.js"
 import { resolveViteToolchainOrExit } from "../vite/toolchain.js"
-import { runStaticPreflightOrExit } from "./preflight.js"
+import { runStaticPreflightOrExit, reportSetupChecks } from "./preflight.js"
 import { fileURLToPath } from "url"
 import { dirname } from "path"
 import { readFileSync, realpathSync } from "fs"
@@ -31,6 +31,7 @@ async function start() {
     // Fail fast on a misconfigured app (missing/invalid config.json, package.json,
     // or moduleAliases) with a coded, doc-linked error before spawning the server.
     runStaticPreflightOrExit()
+    reportSetupChecks()
 
     // The app must declare a supported Vite; checked before the server is spawned.
     const vite = resolveViteToolchainOrExit()
