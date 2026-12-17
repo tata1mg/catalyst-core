@@ -1,0 +1,29 @@
+packages/catalyst-core/mcp_v2/browser-playbooks.json
+  s_212616f9d48ba3::t_fd82198ffb030f 163-164
+packages/catalyst-core/mcp_v2/mcp.js
+  s_212616f9d48ba3::t_1571751f4d9bb2 835
+packages/catalyst-core/mcp_v2/test/browser-performance.test.ts
+  s_212616f9d48ba3::t_1402edf02676fe 518-530
+packages/catalyst-core/mcp_v2/tools/browser.js
+  s_212616f9d48ba3::t_3cbd0a23fa0da4 34-39,76
+packages/create-catalyst-app/templates/common/AGENTS.md
+  s_212616f9d48ba3::t_626ebe5e4a2763 18-19
+packages/create-catalyst-app/test/agentFiles.test.ts
+  s_212616f9d48ba3::t_7bd06c6cee4520 31-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f057ea2da7fbbecdab84759ff0893d484ea39122",
+  "prompts": {},
+  "sessions": {
+    "s_212616f9d48ba3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "032a63f7-2e04-4fcf-99fa-df66531cea9e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
