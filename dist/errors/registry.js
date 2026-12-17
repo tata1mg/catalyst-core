@@ -23,15 +23,23 @@ export const ERROR_CODES = {
     PREFLIGHT_CUSTOM_DOCUMENT_MISSING: "PREFLIGHT-020",
     PREFLIGHT_CUSTOM_DOCUMENT_NOT_FUNCTION: "PREFLIGHT-021",
     PREFLIGHT_BUILD_STALE: "PREFLIGHT-022",
-    PREFLIGHT_WEBMCP_PROVIDER_MISSING: "PREFLIGHT-023",
-    PREFLIGHT_WEBMCP_SHIM_MISSING: "PREFLIGHT-024",
+    // 023–030 are reserved by the other preflight changes in flight.
+    PREFLIGHT_VITE_UNDECLARED: "PREFLIGHT-031",
+    PREFLIGHT_VITE_MISSING: "PREFLIGHT-032",
+    PREFLIGHT_VITE_UNSUPPORTED: "PREFLIGHT-033",
+    PREFLIGHT_VITE_PLUGIN_MISSING: "PREFLIGHT-034",
+    PREFLIGHT_VITE_PLUGIN_MISMATCH: "PREFLIGHT-035",
+    PREFLIGHT_VITE_MISMATCH: "PREFLIGHT-036",
 
     PROCESS_SERVER_INIT_FAILED: "PROCESS-001",
     PROCESS_USER_HOOK_FAILED: "PROCESS-002",
+    PROCESS_OFFLINE_MANIFEST_FAILED: "PROCESS-003",
 
     BUNDLE_UPSTREAM_ERROR: "BUNDLE-000",
     BUNDLE_MISSING_EXPORT: "BUNDLE-001",
     BUNDLE_UNRESOLVED_IMPORT: "BUNDLE-002",
+    BUNDLE_SYNTAX_ERROR: "BUNDLE-003",
+    BUNDLE_PLUGIN_ERROR: "BUNDLE-004",
     IOS_UPSTREAM_ERROR: "IOS-000",
     IOS_SIMULATOR_APP_NOT_FOUND: "IOS-001",
     IOS_XCODE_NOT_INSTALLED: "IOS-002",
@@ -250,22 +258,47 @@ export const ERROR_DEFINITIONS = {
             "PUBLIC_STATIC_ASSET_URL, PUBLIC_STATIC_ASSET_PATH and the CLIENT_ENV_VARIABLES values are inlined into the bundles at build time, so serving this build would use the old values.",
         suggestedAction: "Run `npm run build` again, then `npm run serve`.",
     },
-    [ERROR_CODES.PREFLIGHT_WEBMCP_PROVIDER_MISSING]: {
-        category: "PREFLIGHT",
-        defaultMessage: "useTool is used, but WebMcpProvider is not mounted",
-        defaultDetails:
-            "The app registers WebMCP tools with useTool from catalyst-core/webmcp, and no source file mounts WebMcpProvider. Without the provider the tools are not tied to a route and are not offered to agents. This is a warning: the build continues.",
-        suggestedAction:
-            'In the app shell (src/js/containers/App/index.js), import { WebMcpProvider } from "catalyst-core/webmcp" and wrap <Outlet /> in <WebMcpProvider routes={routes}>. For browsers without built-in WebMCP, also call installShim() from "catalyst-core/webmcp/shim" in the same file, behind `typeof document !== "undefined"`.',
-    },
 
-    [ERROR_CODES.PREFLIGHT_WEBMCP_SHIM_MISSING]: {
+    [ERROR_CODES.PREFLIGHT_VITE_UNDECLARED]: {
         category: "PREFLIGHT",
-        defaultMessage: "WebMCP tools are set up, but the WebMCP shim is not installed",
-        defaultDetails:
-            "The app registers tools with useTool and mounts WebMcpProvider, and no source file under src/ or client/ imports installShim from catalyst-core/webmcp/shim. A browser without built-in WebMCP has no document.modelContext, so the tools are not offered to agents there. This is a warning: the build continues.",
+        defaultMessage: "This app does not declare Vite in package.json.",
+        defaultDetails: "catalyst-core runs on the Vite your app installs, so the app has to choose one.",
         suggestedAction:
-            'In the app shell (src/js/containers/App/index.js), import { installShim } from "catalyst-core/webmcp/shim" and call it before the provider mounts: `if (typeof document !== "undefined") installShim()`.',
+            "Declare a supported pair of Vite and @vitejs/plugin-react in the app's package.json.",
+    },
+    [ERROR_CODES.PREFLIGHT_VITE_MISSING]: {
+        category: "PREFLIGHT",
+        defaultMessage: "Vite is not installed.",
+        defaultDetails: "catalyst-core could not resolve the Vite that the app declared in package.json.",
+        suggestedAction: "Run npm install --include=dev to install the app's declared build tools.",
+    },
+    [ERROR_CODES.PREFLIGHT_VITE_UNSUPPORTED]: {
+        category: "PREFLIGHT",
+        defaultMessage: "The installed Vite version is not supported by catalyst-core.",
+        defaultDetails:
+            "catalyst-core supports the Vite ranges listed as peer dependencies in its package.json.",
+        suggestedAction:
+            "Install one of the supported Vite and @vitejs/plugin-react pairs listed in the error.",
+    },
+    [ERROR_CODES.PREFLIGHT_VITE_PLUGIN_MISSING]: {
+        category: "PREFLIGHT",
+        defaultMessage: "@vitejs/plugin-react is not installed.",
+        defaultDetails: "The React plugin must be installed alongside the Vite that catalyst-core uses.",
+        suggestedAction:
+            "Install the version of @vitejs/plugin-react listed for your Vite version in the error.",
+    },
+    [ERROR_CODES.PREFLIGHT_VITE_PLUGIN_MISMATCH]: {
+        category: "PREFLIGHT",
+        defaultMessage: "The installed @vitejs/plugin-react version does not go with the installed Vite.",
+        defaultDetails: "Each supported Vite major needs a matching version of @vitejs/plugin-react.",
+        suggestedAction: "Install the @vitejs/plugin-react version recommended for your Vite in the error.",
+    },
+    [ERROR_CODES.PREFLIGHT_VITE_MISMATCH]: {
+        category: "PREFLIGHT",
+        defaultMessage: "The app and catalyst-core resolve different Vite versions.",
+        defaultDetails: "Vite plugins may load the app's own Vite while catalyst-core loads another version.",
+        suggestedAction:
+            "Run one Vite: install vite where catalyst-core is installed, and in a workspace give every app the Vite at the workspace root.",
     },
 
     [ERROR_CODES.PROCESS_SERVER_INIT_FAILED]: {
@@ -283,11 +316,20 @@ export const ERROR_DEFINITIONS = {
         suggestedAction: "Fix the error thrown inside the hook (see the cause above).",
     },
 
+    [ERROR_CODES.PROCESS_OFFLINE_MANIFEST_FAILED]: {
+        category: "PROCESS",
+        defaultMessage: "Generating the offline manifest failed",
+        defaultDetails:
+            "The production bundles built, but the step that loads app routes and writes the offline manifest failed.",
+        suggestedAction:
+            "Fix the error shown above and rebuild. If the app does not need offline snapshots, set OFFLINE_SNAPSHOTS_ENABLE to false in config/config.json.",
+    },
+
     [ERROR_CODES.BUNDLE_UPSTREAM_ERROR]: {
         category: "BUNDLE",
         defaultMessage: "Build failed in an upstream bundler step",
         defaultDetails:
-            "This is a wrapper around an error from Vite/Rollup or another upstream build tool. See the printed upstream code/message for the actual cause — catalyst-core does not reinterpret it.",
+            "The bundler reported a failure that did not match a more specific Catalyst error code.",
         suggestedAction: "Read the upstream error message/code printed above and fix the underlying issue.",
     },
     [ERROR_CODES.BUNDLE_MISSING_EXPORT]: {
@@ -305,6 +347,20 @@ export const ERROR_DEFINITIONS = {
             "Wrong path, an alias missing from `package.json` `_moduleAliases`, or a dependency (including a Vite-based one) that is not installed.",
         suggestedAction:
             "Check the import path and package.json _moduleAliases, or install the missing dependency.",
+    },
+    [ERROR_CODES.BUNDLE_SYNTAX_ERROR]: {
+        category: "BUNDLE",
+        defaultMessage: "Build failed: a source file could not be parsed or transformed",
+        defaultDetails:
+            "The bundler or a source transform rejected the file before it could be included in the build.",
+        suggestedAction: "Fix the syntax or unsupported construct named in the error, then rebuild.",
+    },
+    [ERROR_CODES.BUNDLE_PLUGIN_ERROR]: {
+        category: "BUNDLE",
+        defaultMessage: "Build failed: a Vite plugin reported an error",
+        defaultDetails: "A Vite or app plugin failed while processing a module or running a build hook.",
+        suggestedAction:
+            "Fix the plugin's reported error in the affected file, or check that plugin's configuration and version.",
     },
     [ERROR_CODES.IOS_UPSTREAM_ERROR]: {
         category: "IOS",

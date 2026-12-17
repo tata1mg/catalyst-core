@@ -111,7 +111,6 @@ Object.defineProperty(exports, "useVideoStream", {
     return _useVideoStream.useVideoStream;
   }
 });
-var _WebBridge = _interopRequireDefault(require("../WebBridge.js"));
 var _useAI = require("./useAI.js");
 var _useGoogleSignIn = require("./useGoogleSignIn.js");
 var _useCamera = require("./useCamera.js");
@@ -125,45 +124,3 @@ var _useDataProtection = require("./useDataProtection.js");
 var _useSafeArea = require("./useSafeArea.js");
 var _useVideoStream = require("./useVideoStream.js");
 var _useNativeTransition = require("./useNativeTransition.js");
-function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
-// Importing a hook starts the web half of the native bridge, so an app does
-// not have to call WebBridge.init() before using one. Does nothing during a
-// server render or when the bridge is already attached.
-_WebBridge.default.ensureAttached();
-
-/** @docs hook:catalyst-core/hooks:useAI */
-
-/** @docs hook:catalyst-core/hooks:useGoogleSignIn */
-
-/**
- * @docs hook:catalyst-core/hooks:useCamera
- * @docs hook:catalyst-core/hooks:requestCameraPermission
- * @docs hook:catalyst-core/hooks:useCameraPermission
- */
-
-/** @docs hook:catalyst-core/hooks:useIntent */
-
-/** @docs hook:catalyst-core/hooks:useFilePicker */
-
-/**
- * @docs hook:catalyst-core/hooks:useHapticFeedback
- * @docs hook:catalyst-core/hooks:requestHapticFeedback
- */
-
-/**
- * @docs hook:catalyst-core/hooks:useNotification
- * @docs hook:catalyst-core/hooks:useNotificationPermission
- * @docs hook:catalyst-core/hooks:requestNotificationPermission
- */
-
-/** @docs hook:catalyst-core/hooks:useNetworkStatus */
-
-/** @docs hook:catalyst-core/hooks:useDeviceInfo */
-
-/** @docs hook:catalyst-core/hooks:useDataProtection */
-
-/** @docs hook:catalyst-core/hooks:useSafeArea */
-
-/** @docs hook:catalyst-core/hooks:useVideoStream */
-
-/** @docs hook:catalyst-core/hooks:useNativeTransition */

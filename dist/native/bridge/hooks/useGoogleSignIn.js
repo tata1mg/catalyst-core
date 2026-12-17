@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 exports.useGoogleSignIn = void 0;
 var _react = require("react");
 var _NativeBridge = _interopRequireDefault(require("../utils/NativeBridge.js"));
-var _WebBridge = _interopRequireDefault(require("../WebBridge.js"));
 var _NativeInterfaces = require("../constants/NativeInterfaces.js");
 var _useBaseHook = require("../useBaseHook.js");
 var _errors = require("../errors.js");
@@ -29,7 +28,9 @@ const useGoogleSignIn = (defaultOptions = {}) => {
       clearError: () => {}
     };
   }
-  _WebBridge.default.ensureAttached();
+  if (!window.WebBridge) {
+    throw new Error("WebBridge is not initialized. Call WebBridge.init() first.");
+  }
   (0, _react.useEffect)(() => {
     const handleSuccess = payload => {
       try {

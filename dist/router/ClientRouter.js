@@ -5,14 +5,14 @@ import { warnIfPPRHydrationBoundaryMissing } from "../web-router/components/PPR.
 registerCatalystServiceWorker();
 
 /**
- * Options for {@link clientRouter}. Every property is passed on to the app's `preparedRoutes`.
- */
-
-/**
  * @returns returns browsers routers (client routes)
  */
-const clientRouter = options => {
-  const browserRouter = createBrowserRouter(preparedRoutes(options));
+const clientRouter = ({
+  routerInitialState
+}) => {
+  const browserRouter = createBrowserRouter(preparedRoutes({
+    routerInitialState
+  }));
   warnIfPPRHydrationBoundaryMissing();
   return browserRouter;
 };

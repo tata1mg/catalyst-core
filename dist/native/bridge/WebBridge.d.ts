@@ -7,42 +7,15 @@ declare class WebBridge {
      * before this file was converted.
      */
     handlers: Map<string, (data: any) => void>;
-    /** True once this instance has been attached to `window`. */
+    /** True once {@link WebBridge.init} has attached this instance to `window`. */
     initialized: boolean;
-    /**
-     * True while the bridge is attached but the app has not called
-     * {@link WebBridge.init} itself. The hooks attach the bridge on their own
-     * (see {@link WebBridge.ensureAttached}); this lets the app's first explicit
-     * `init()` still get the result object rather than the "already
-     * initialized" path.
-     */
-    attachedWithoutInit: boolean;
     constructor();
     /**
-     * Log initialization info. Called by init(), and by ensureAttached() only
-     * inside the native shell, so plain browsers stay quiet.
+     * Log initialization info
      */
     _logInitialization(): void;
     /**
-     * Creates the bridge and attaches it to `window`. Callers have already
-     * checked that `window` exists and has no bridge yet.
-     */
-    static _attach: () => WebBridge;
-    /**
-     * Attaches the bridge to `window` if it is not there yet. The hooks in
-     * `catalyst-core/hooks` call this when they load, so an app does not have
-     * to call {@link WebBridge.init} for them to reach the device.
-     *
-     * Does nothing during a server render, and nothing when the bridge is
-     * already attached. Returns the attached bridge, or null on the server.
-     */
-    static ensureAttached: () => WebBridge | null;
-    /**
-     * Static method to initialize WebBridge on window object.
-     *
-     * Optional when the app uses the hooks from `catalyst-core/hooks`: they
-     * attach the bridge themselves. Call it when you need its result
-     * (`platform`, `getDeviceInfo`).
+     * Static method to initialize WebBridge on window object
      */
     static init: () => any;
     /**

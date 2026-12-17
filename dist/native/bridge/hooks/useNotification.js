@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 exports.useNotificationPermission = exports.useNotification = exports.requestNotificationPermission = void 0;
 var _react = require("react");
 var _NativeBridge = _interopRequireDefault(require("../utils/NativeBridge.js"));
-var _WebBridge = _interopRequireDefault(require("../WebBridge.js"));
 var _NativeInterfaces = require("../constants/NativeInterfaces.js");
 var _errors = require("../errors.js");
 var _useBaseHook = require("../useBaseHook.js");
@@ -41,7 +40,9 @@ const requestNotificationPermission = () => {
   if (typeof window === "undefined") {
     return Promise.resolve(null);
   }
-  _WebBridge.default.ensureAttached();
+  if (!window.WebBridge) {
+    throw new Error("WebBridge is not initialized. Call WebBridge.init() first.");
+  }
   return new Promise((resolve, reject) => {
     try {
       if (!_NativeBridge.default.isAvailable()) {
@@ -114,7 +115,9 @@ const useNotificationPermission = () => {
       isWeb: true
     };
   }
-  _WebBridge.default.ensureAttached();
+  if (!window.WebBridge) {
+    throw new Error("WebBridge is not initialized. Call WebBridge.init() first.");
+  }
   return {
     permission,
     isLoading,
@@ -293,7 +296,9 @@ const useNotification = () => {
       requestPermission: () => {}
     };
   }
-  _WebBridge.default.ensureAttached();
+  if (!window.WebBridge) {
+    throw new Error("WebBridge is not initialized. Call WebBridge.init() first.");
+  }
   const requestPermission = () => {
     requestNotificationPermission().catch(err => base.handleNativeError(err));
   };

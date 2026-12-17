@@ -2,8 +2,9 @@ import { fileURLToPath, pathToFileURL } from "url"
 import { dirname, resolve as resolvePath, join, extname } from "path"
 import { readFileSync, existsSync, statSync } from "fs"
 import { createRequire } from "module"
-import { transformSync } from "esbuild"
+import { randomUUID } from "crypto"
 import { getModuleAliases } from "./moduleAliases.js"
+import { isVite8, requireFromVite } from "./toolchain.js"
 
 // Cache for loaded aliases
 let aliasCache = null
@@ -283,22 +284,31 @@ const loaderRequire = createRequire(import.meta.url)
 
 const REQUIRE_CALL_PATTERN = /\brequire\s*\(/
 
-/**
- * Decide whether a source file is really CommonJS by parsing it, not by
- * regex-matching the raw text.
- *
- * A regex like /module\.exports\b/ cannot tell code from text, so any file that
- * merely *mentions* module.exports inside a string, comment or template literal
- * was misclassified as CJS. When such a file was real ESM with its own
- * `export default`, the CJS shim appended a second one and Node failed the
- * module with "Duplicate export of 'default'". Docs sites hit this constantly:
- * a Markdown page documenting a CJS config compiles into a string literal in
- * the bundled ESM output. Do not reintroduce source-regex detection.
- *
- * esbuild parses properly and lowers CJS itself, so a file it wraps in its
- * __commonJS helper had no ESM syntax of its own — that is the CJS signal.
- */
-function isCjsSource(source, filePath) {
+// Vite 6 keeps the loader it had before Vite 8 support: the esbuild Vite 6
+// itself depends on and the *Vite6 functions below. Vite 8 brings no esbuild,
+// so it runs on catalyst-core's own (a dependency for that reason). `serve` on
+// a host that skipped devDependencies has no Vite to ask, so it takes the
+// Vite 6 rules on catalyst-core's esbuild.
+const VITE8 = (() => {
+    try {
+        return isVite8()
+    } catch {
+        return false
+    }
+})()
+const { transformSync } = (() => {
+    if (!VITE8) {
+        try {
+            return requireFromVite("esbuild")
+        } catch {
+            // No Vite installed: fall through to catalyst-core's esbuild.
+        }
+    }
+    return loaderRequire("esbuild")
+})()
+
+// Vite 6: esbuild wraps a CJS file in its __commonJS helper.
+function isCjsSourceVite6(source, filePath) {
     try {
         const { code } = transformSync(source, {
             loader: "jsx",
@@ -312,10 +322,18 @@ function isCjsSource(source, filePath) {
     }
 }
 
-// Shim __dirname and __filename for ESM app files (these globals only exist in CJS)
-const createDirnameShim = (source) => {
-    const hasFilename = /\b(?:const|let|var)\s+__filename\b/.test(source)
-    const hasDirname = /\b(?:const|let|var)\s+__dirname\b/.test(source)
+// Probe only names present in the source that the legacy regexes missed.
+function hasOwnTopLevelName(source, filePath, name) {
+    return source.includes(name) && ownTopLevelNames(source, filePath, [name]).has(name)
+}
+
+// Vite 6: shim __dirname and __filename unless the source declares them.
+const createDirnameShimVite6 = (source, filePath) => {
+    const hasFilename =
+        /\b(?:const|let|var)\s+__filename\b/.test(source) ||
+        hasOwnTopLevelName(source, filePath, "__filename")
+    const hasDirname =
+        /\b(?:const|let|var)\s+__dirname\b/.test(source) || hasOwnTopLevelName(source, filePath, "__dirname")
     if (hasFilename && hasDirname) return ""
 
     return [
@@ -328,15 +346,122 @@ const createDirnameShim = (source) => {
         .join("\n")
 }
 
-// Shim require for ESM app files that still import legacy CJS dependencies.
-const createRequireShim = (source) => {
+// Vite 6: shim require unless the source declares it.
+const createRequireShimVite6 = (source, filePath) => {
     if (!REQUIRE_CALL_PATTERN.test(source)) return ""
     if (/\b(?:const|let|var)\s+require\b/.test(source) || /\bfunction\s+require\b/.test(source)) return ""
+    if (hasOwnTopLevelName(source, filePath, "require")) return ""
 
     return [
         `import { createRequire as __node_loader_createRequire } from "module";`,
         `const require = __node_loader_createRequire(import.meta.url);`,
     ].join("\n")
+}
+
+const CJS_PROBE_FILE = `node-loader-cjs-probe-${randomUUID()}.js`
+
+/**
+ * Decide whether a source file is really CommonJS by parsing it, not by
+ * regex-matching the raw text.
+ *
+ * A regex like /module\.exports\b/ cannot tell code from text, so any file that
+ * merely *mentions* module.exports inside a string, comment or template literal
+ * was misclassified as CJS. When such a file was real ESM with its own
+ * `export default`, the CJS shim appended a second one and Node failed the
+ * module with "Duplicate export of 'default'". Docs sites hit this constantly:
+ * a Markdown page documenting a CJS config compiles into a string literal in
+ * the bundled ESM output. Do not reintroduce source-regex detection.
+ *
+ * When esbuild wraps a file as CommonJS, it uses the sourcefile as the quoted
+ * key in the wrapper. A private name generated at startup tells us esbuild
+ * added the wrapper; an ESM file's own bundled __commonJS helper can't match it.
+ */
+function isCjsSource(source) {
+    try {
+        const { code } = transformSync(source, {
+            loader: "jsx",
+            format: "esm",
+            sourcefile: CJS_PROBE_FILE,
+            target: "node20",
+        })
+        return code.includes(`"${CJS_PROBE_FILE}"`)
+    } catch {
+        return false
+    }
+}
+
+// The shim names a file declares itself at its top level, by any kind of
+// declaration: var/let/const (also later in a list or destructured), function,
+// class or import. esbuild reports each one as a clash with a trial `let`. A
+// name used only in a nested scope, a parameter, a string or a comment does
+// not clash, so that file still gets the shim. Source regexes got both wrong:
+// they missed `function __dirname` or `const { __dirname }` (the shim then
+// redeclared it and the module failed) and matched `f(a, __dirname = 1)`.
+function ownTopLevelNames(source, filePath, names) {
+    const candidates = names.filter((name) => source.includes(name))
+    if (!candidates.length) return new Set()
+    try {
+        transformSync(`${candidates.map((name) => `let ${name};`).join("\n")}\n${source}`, {
+            loader: "jsx",
+            format: "esm",
+            sourcefile: filePath,
+            target: "node20",
+        })
+        return new Set()
+    } catch (error) {
+        const texts = (error.errors || []).map((message) => message.text)
+        return new Set(
+            candidates.filter((name) => texts.includes(`The symbol "${name}" has already been declared`))
+        )
+    }
+}
+
+// Shim __dirname and __filename for ESM app files (these globals only exist in CJS).
+// The shim uses `var`, so if esbuild cannot parse the file at all (the loader
+// then hands Node the untransformed source) a `var` of the file's own still
+// redeclares it instead of failing the module.
+const createDirnameShim = (own) => {
+    const hasFilename = own.has("__filename")
+    const hasDirname = own.has("__dirname")
+    if (hasFilename && hasDirname) return ""
+
+    // __dirname reads import.meta.url, not __filename: that may be the file's own.
+    return [
+        `import { fileURLToPath as __node_loader_fileURLToPath } from "url";`,
+        !hasDirname && `import { dirname as __node_loader_dirname } from "path";`,
+        !hasFilename && `var __filename = __node_loader_fileURLToPath(import.meta.url);`,
+        !hasDirname && `var __dirname = __node_loader_dirname(__node_loader_fileURLToPath(import.meta.url));`,
+    ]
+        .filter(Boolean)
+        .join("\n")
+}
+
+// Shim require for ESM app files that still import legacy CJS dependencies.
+const createRequireShim = (source, own) => {
+    if (!REQUIRE_CALL_PATTERN.test(source)) return ""
+    if (own.has("require")) return ""
+
+    return [
+        `import { createRequire as __node_loader_createRequire } from "module";`,
+        `const require = __node_loader_createRequire(import.meta.url);`,
+    ].join("\n")
+}
+
+/** Whether an app file is CommonJS, and the shims to prepend to it. */
+function analyzeAppSource(source, filePath) {
+    if (!VITE8) {
+        return {
+            cjs: isCjsSourceVite6(source, filePath),
+            requireShim: createRequireShimVite6(source, filePath),
+            dirnameShim: createDirnameShimVite6(source, filePath),
+        }
+    }
+    const own = ownTopLevelNames(source, filePath, ["__filename", "__dirname", "require"])
+    return {
+        cjs: isCjsSource(source),
+        requireShim: createRequireShim(source, own),
+        dirnameShim: createDirnameShim(own),
+    }
 }
 
 /**
@@ -392,15 +517,16 @@ export async function load(url, context, defaultLoad) {
     // For non-node_modules .js/.js files, read source to detect CJS or JSX
     if (!isNodeModule) {
         const source = readFileSync(filePath, "utf8")
+        const { cjs, requireShim, dirnameShim } = analyzeAppSource(source, filePath)
 
         // If source uses CJS module.exports/exports, wrap it in an ESM shim.
         // We can't use createRequire here because the file lives in a "type":"module"
         // package — Node's CJS require refuses to load it. Instead, we wrap the
         // source inline so that `module.exports` becomes the default export.
-        if (isCjsSource(source, filePath)) {
+        if (cjs) {
             const shimmed = [
-                createRequireShim(source),
-                createDirnameShim(source),
+                requireShim,
+                dirnameShim,
                 `var module = { exports: {} };`,
                 `var exports = module.exports;`,
                 source,
@@ -424,7 +550,7 @@ export async function load(url, context, defaultLoad) {
 
         // ESM app files: prepend __dirname/__filename shim + JSX transform
         {
-            const transformed = `${createRequireShim(source)}\n${createDirnameShim(source)}\n${source}`
+            const transformed = `${requireShim}\n${dirnameShim}\n${source}`
             try {
                 const result = transformSync(transformed, {
                     loader: "jsx",

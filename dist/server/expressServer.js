@@ -4,10 +4,10 @@ import bodyParser from "body-parser";
 import compression from "compression";
 import cookieParser from "cookie-parser";
 import expressStaticGzip from "express-static-gzip";
-import { createServer as createViteServer } from "vite";
 import os from "node:os";
 import fs from "fs";
 import { toMountPathPrefix } from "../vite/resolveDevServerConfig.js";
+import { isVite8 } from "../vite/toolchain.js";
 import { validateMiddleware, handleError, safeCall } from "./utils/validator.js";
 import { botDetectionMiddleware } from "./utils/botDetectionMiddleware.js";
 import { cspNonceMiddleware } from "./utils/cspNonce.js";
@@ -305,7 +305,10 @@ async function createServer() {
       }
     }));
   } else {
-    // In development, use Vite middleware
+    // Only development needs Vite. Production loads the built renderer.
+    const {
+      createServer: createViteServer
+    } = await import("vite");
     vite = await createViteServer({
       configFile: "./dist/vite/vite.config.js",
       server: {
@@ -402,7 +405,9 @@ async function createServer() {
     // lines unreliable, and the guesswork mis-filed the rule and the URL.
     const wrapped = process.env.CATALYST_WRAPPED === "1";
     if (wrapped) process.stdout.write(`${BANNER_START}\n`);
-    process.stdout.write(header(`catalyst ${isDev ? "start" : "serve"}`, isDev ? "development" : "production"));
+    // The dev server runs Vite, so it names the one it runs on. `serve` runs a finished build.
+    const mode = isDev ? isVite8() ? "development, vite 8" : "development" : "production";
+    process.stdout.write(header(`catalyst ${isDev ? "start" : "serve"}`, mode));
     console.log(`${GUTTER}${t.ok(glyph.done)} Ready in ${t.bold(duration(elapsed))}\n`);
 
     // An app can bind to a LAN address rather than localhost, in which case

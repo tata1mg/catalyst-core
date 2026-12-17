@@ -1,31 +1,22 @@
 # Changelog
 
-## [1.4.1] - 2026-12-16
-
-This release makes Catalyst easier for AI coding agents to build on. There are no breaking changes to the public API. Three behaviour changes are listed under Changed.
+## [Unreleased]
 
 ### Added
 
-- Native hooks need no setup call. A hook from `catalyst-core/hooks` starts the web half of the native bridge when it loads, so an app no longer has to call `WebBridge.init()` in `client/index.js`. `WebBridge.init()` still works and still returns `{ bridge, platform, getDeviceInfo }`. Before, a hook used without it did nothing inside the Android or iOS app, and four hooks threw while rendering.
-- `setMetaData` receives the page's own data. It is now called as `setMetaData(routeData, { data, error, isFetching, isFetched, params, location })`, where the second argument is the entry of the route the function belongs to. The first argument, the route-data map, is unchanged.
-- Agent instructions in new apps. `create-catalyst-app` writes a short `AGENTS.md`, and a `CLAUDE.md` that points to it, telling an AI coding agent to ask the Catalyst MCP server before it builds something and to run the build and the linter before it stops. `npx create-catalyst-app catalyst-mcp` writes the same files into an existing app: an `AGENTS.md` that is already there is kept with the Catalyst section added at the end, and an existing `CLAUDE.md` is never changed.
-- WebMCP setup warnings. `catalyst build` and `catalyst start` print `PREFLIGHT-023` when a page uses `useTool` and no file imports `WebMcpProvider`, and `PREFLIGHT-024` when the provider is used and no file imports `installShim`. Both are warnings and do not stop the command.
-- Lint rules in new apps. A plain `<a href>` to a path inside the app and an assignment to `document.title` are reported as errors, with the Catalyst way named in the message. `react/prop-types` is off.
+- Vite 8. `catalyst build` and `start` run on Vite 8, with Rolldown and Oxc, when the app installs it: declare `vite@^8.4.2` and `@vitejs/plugin-react@^6.3.1` in your app's `devDependencies` in place of `vite@^6.4.5` and `@vitejs/plugin-react@^4.4.1`, run `npm install` and rebuild before `catalyst serve`. There is no flag or environment variable, and going back is the same edit and a rebuild. Vite 8 caches under `node_modules/.vite8`, apart from Vite 6's `node_modules/.vite`. See the CLI reference.
+- Vite 8 migration safety. Run `catalyst migrate check` for a read-only scan before upgrading. Successful Vite 8 builds show ignored or deprecated config warnings from Vite and Rolldown with migration hints where available. Vite 6 build and dev behavior is unchanged.
+- Stable chunk names (`STABLE_CHUNK_NAMES_ENABLE`) work on Vite 6 only for now. On Vite 8 the build leaves every shared chunk as Vite emits it and warns, which is the same output as without the setting. `STABLE_CHUNK_NAMES_STRICT` fails that build. An app with no shared chunk builds as usual on both.
 
 ### Changed
 
-- A change to only the query string runs `clientFetcher`. A client-side navigation from `/list?page=1` to `/list?page=2` now loads data for the new URL, cached per path and query string. Before, the page was left with no data. An app that keeps UI state in the query string, such as `?tab=reviews`, now runs the page's `clientFetcher` and the `clientFetcher` of its layout routes on each change, and `isFetching` is true meanwhile.
-- `disableCaching` takes effect after a server render. On a route or in the `RouterDataProvider` config, it now makes `clientFetcher` run on every visit after the first. Before, it was ignored whenever the page had data from the server, so an app that set it will see more requests.
-- MCP server. `query_knowledge` matches a plain question: it searches the question's words where it used to search the whole question as one phrase. Answers for legacy 0.2.x are returned only for upgrade questions, and an answer about a feature carries the setup it needs. The server uses Node's built-in SQLite and needs Node 22.16 or later for it; on Node 22.12 to 22.15 the setup still installs a native module. Setup no longer replaces the bundled knowledge base with the copy on `main`.
-- `create-catalyst-app`: an explicit `-s` is no longer overridden by `-y`, a `-s` with no value reports `CCA-004`, and the value is matched without regard to case.
+- **Breaking:** `vite` and `@vitejs/plugin-react` are peer dependencies of `catalyst-core` instead of dependencies, so an app runs on the pair it declares: `vite@^6.4.5` with `@vitejs/plugin-react@^4.4.1`, or `vite@^8.4.2` with `@vitejs/plugin-react@^6.3.1`. Declare both in the app's `devDependencies`: the Vite 6 pair keeps what your app runs on today. A fresh install of an app that declares Vite 6 without the plugin fails with `ERESOLVE`, because npm picks the newest plugin, which needs Vite 8. `catalyst build` and `catalyst start` stop and print the options to add when the app does not declare `vite`, because npm can install the newest peer it finds, which is Vite 8, for an app that does not choose. Apps from `create-catalyst-app` declare the Vite 6 pair. Only those two pairs work: npm refuses any other with `ERESOLVE`, and if one is installed anyway (`--force`, `--legacy-peer-deps`), `catalyst build` and `catalyst start` stop before they clean or spawn anything, naming the version they found and the one to install.
+- `catalyst serve` no longer loads Vite. It runs the built app without Vite or `@vitejs/plugin-react` installed.
+- `catalyst-core` depends on `esbuild`, which its module loader uses. Vite 6 brought one with it; Vite 8 does not.
 
-### Fixes
+### Fixed
 
-- `refetch()` from `useCurrentRouteData()` runs `clientFetcher` when the current URL has no stored data yet. Before, it did nothing.
-- Route data for URLs with encoded or repeated query params. The server and the browser now store it under the same key, so such a page uses the server's data and does not fetch again after hydration.
-- A `serverFetcher` that throws now sets the response status on a URL with two or more query params or an encoded path segment. Before, the response was 200.
-- `clientRouter()` passes everything it is given to `preparedRoutes`, so the store reaches `clientFetcher` in the Redux and Redux Toolkit templates. Before, `{ store }` was `undefined` in the browser.
-- `npx create-catalyst-app new-route` registers the new page with `split()`, so its fetchers run, and the Redux and Redux Toolkit files it writes no longer fail on load.
+- The module loader no longer treats an ESM app file as CommonJS when it defines its own `__commonJS` helper, as esbuild-bundled code can. Before, such a file could fail to load with `Identifier '.default' has already been declared`.
 
 ## [1.4.0] - 2026-12-15
 

@@ -56,25 +56,16 @@ class WebBridge {
    * before this file was converted.
    */
 
-  /** True once this instance has been attached to `window`. */
-
-  /**
-   * True while the bridge is attached but the app has not called
-   * {@link WebBridge.init} itself. The hooks attach the bridge on their own
-   * (see {@link WebBridge.ensureAttached}); this lets the app's first explicit
-   * `init()` still get the result object rather than the "already
-   * initialized" path.
-   */
+  /** True once {@link WebBridge.init} has attached this instance to `window`. */
 
   constructor() {
     this.handlers = new Map();
     this.initialized = false;
-    this.attachedWithoutInit = false;
+    this._logInitialization();
   }
 
   /**
-   * Log initialization info. Called by init(), and by ensureAttached() only
-   * inside the native shell, so plain browsers stay quiet.
+   * Log initialization info
    */
   _logInitialization() {
     console.log("🌉 WebBridge initialized");
@@ -85,46 +76,7 @@ class WebBridge {
   }
 
   /**
-   * Creates the bridge and attaches it to `window`. Callers have already
-   * checked that `window` exists and has no bridge yet.
-   */
-  static _attach = () => {
-    const bridge = new WebBridge();
-    window.WebBridge = bridge;
-    bridge.initialized = true;
-    if (window.__CATALYST_PROFILER_ENABLED === true) {
-      Promise.resolve().then(() => _interopRequireWildcard(require("./perf/index.js"))).then(({
-        default: WebPerfCollector
-      }) => {
-        WebPerfCollector.init(bridge);
-      });
-    }
-    return bridge;
-  };
-
-  /**
-   * Attaches the bridge to `window` if it is not there yet. The hooks in
-   * `catalyst-core/hooks` call this when they load, so an app does not have
-   * to call {@link WebBridge.init} for them to reach the device.
-   *
-   * Does nothing during a server render, and nothing when the bridge is
-   * already attached. Returns the attached bridge, or null on the server.
-   */
-  static ensureAttached = () => {
-    if (typeof window === "undefined") return null;
-    if (window.WebBridge) return window.WebBridge;
-    const bridge = WebBridge._attach();
-    bridge.attachedWithoutInit = true;
-    if (_NativeBridge.default.getEnvironmentInfo().isNativeEnvironment) bridge._logInitialization();
-    return bridge;
-  };
-
-  /**
-   * Static method to initialize WebBridge on window object.
-   *
-   * Optional when the app uses the hooks from `catalyst-core/hooks`: they
-   * attach the bridge themselves. Call it when you need its result
-   * (`platform`, `getDeviceInfo`).
+   * Static method to initialize WebBridge on window object
    */
   static init = () => {
     if (typeof window === "undefined") {
@@ -134,34 +86,25 @@ class WebBridge {
       return null;
     }
     if (window.WebBridge) {
-      // The hooks attached the bridge before the app's own init() ran.
-      // That is the app's first init(), so it gets the usual result.
-      if (window.WebBridge.attachedWithoutInit) {
-        window.WebBridge.attachedWithoutInit = false;
-        const {
-          platform,
-          isNativeEnvironment
-        } = _NativeBridge.default.getEnvironmentInfo();
-        // ensureAttached() already logged inside the native shell.
-        if (!isNativeEnvironment) window.WebBridge._logInitialization();
-        return {
-          bridge: window.WebBridge,
-          platform,
-          getDeviceInfo: window.WebBridge.getDeviceInfo
-        };
-      }
-
       // Not a failure — the bridge is already up and working, just return it.
       // No code here: RUNTIME-NATIVE-022 means init genuinely failed, which
       // this path is not.
       console.warn("🌉 WebBridge already initialized!");
       return window.WebBridge;
     }
-    const bridge = WebBridge._attach();
-    bridge._logInitialization();
+    const bridge = new WebBridge();
+    window.WebBridge = bridge;
+    bridge.initialized = true;
     const {
       platform
     } = _NativeBridge.default.getEnvironmentInfo();
+    if (window.__CATALYST_PROFILER_ENABLED === true) {
+      Promise.resolve().then(() => _interopRequireWildcard(require("./perf/index.js"))).then(({
+        default: WebPerfCollector
+      }) => {
+        WebPerfCollector.init(bridge);
+      });
+    }
     console.log("🌉 WebBridge created and attached to window");
     return {
       bridge,

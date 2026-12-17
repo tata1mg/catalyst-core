@@ -55,11 +55,14 @@ export const serverDataFetcher = async (serverFetchDataProps, fetcherArgs) => {
   if (matchedRoutes) {
     const searchParams = req.query;
     const params = matchedRoutes[matchedRoutes.length - 1].params;
-    // Key on the raw query string, as the browser does with location.search.
-    // Rebuilding it from the decoded req.query gave a different key for
-    // encoded values ("%20", "+") and repeated params.
-    const queryStart = url.indexOf("?");
-    const searchParamsString = queryStart === -1 || queryStart === url.length - 1 ? "" : url.slice(queryStart);
+    let searchParamsString = "";
+    if (searchParams) {
+      for (const key in searchParams) {
+        searchParamsString += `${key}=${searchParams[key]}&`;
+      }
+      searchParamsString = searchParamsString.slice(0, -1);
+      searchParamsString = searchParamsString ? `?${searchParamsString}` : searchParamsString;
+    }
     await Promise.allSettled(matchedRoutes.map(async match => {
       const res = await fetchRouteData({
         req,
@@ -142,7 +145,7 @@ const getMatchedRoutes = ({
  * @param searchParamsString Query params string
  * @returns routerKey
  */
-export const generateRouteKey = (match, searchParamsString = "") => {
+const generateRouteKey = (match, searchParamsString = "") => {
   const {
     pathname,
     route
@@ -176,8 +179,6 @@ export const RouterDataProvider = ({
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isHydrated = useRef(false);
-  // URL of the first fetch-effect pass (the hydration pass).
-  const firstPassUrl = useRef(null);
   // Dev HMR: latest request per route key, so an older in-flight fetch can't overwrite a newer one.
   const requestIds = useRef({});
   // Dev HMR: the page's __fetcherVersion each route key was last fetched with.
@@ -266,10 +267,6 @@ export const RouterDataProvider = ({
     return false;
   };
   useEffect(() => {
-    // The first pass keeps the server data. Hydration ends with the first pass for another
-    // URL; a second pass for the same URL is React StrictMode replaying the mount in development.
-    const url = `${location.pathname}${location.search}`;
-    if (firstPassUrl.current === null) firstPassUrl.current = url;else if (firstPassUrl.current !== url) isHydrated.current = true;
     matchedRoutes.forEach(async match => {
       const route = match.route;
       const routeKey = generateRouteKey(match, location.search);
@@ -298,7 +295,7 @@ export const RouterDataProvider = ({
         }
       }));
     });
-  }, [match.pathname, match.params, location.search]);
+  }, [match.pathname, match.params]);
 
   // Dev HMR: a page module was hot-updated (see routeFetcherHmrPlugin).
   // Component-only edits are left to Fast Refresh. The handler is refreshed
@@ -384,18 +381,9 @@ export const useCurrentRouteData = () => {
       refetchData(currentPageMatch.route, routeKey)();
     }
   }, []);
-
-  // No entry for this key yet: refetch still loads it.
-  if (!currentPageData) {
-    if (!refetchData || !clear) return {
-      ...INITIAL_DATA_STATE
-    };
-    return {
-      ...INITIAL_DATA_STATE,
-      refetch: refetchData(currentPageMatch.route, routeKey),
-      clear: clear(routeKey)
-    };
-  }
+  if (!currentPageData) return {
+    ...INITIAL_DATA_STATE
+  };
   if (currentPageData) {
     delete currentPageData.fetcherNotAvailable;
     currentPageData = {

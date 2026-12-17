@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 exports.useIntent = void 0;
 var _react = require("react");
 var _NativeBridge = _interopRequireDefault(require("../utils/NativeBridge.js"));
-var _WebBridge = _interopRequireDefault(require("../WebBridge.js"));
 var _NativeInterfaces = require("../constants/NativeInterfaces.js");
 var _useBaseHook = require("../useBaseHook.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
@@ -35,7 +34,9 @@ const useIntent = () => {
       reset: () => {}
     };
   }
-  _WebBridge.default.ensureAttached();
+  if (!window.WebBridge) {
+    throw new Error("WebBridge is not initialized. Call WebBridge.init() first.");
+  }
   (0, _react.useEffect)(() => {
     window.WebBridge.register(_NativeInterfaces.NATIVE_CALLBACKS.ON_INTENT_SUCCESS, data => {
       console.log("📄 Intent completed successfully:", data);

@@ -15,10 +15,9 @@
 const fs = require("fs")
 const path = require("path")
 const readline = require("readline")
+const Database = require("better-sqlite3")
 
 const { findCatalystRoot } = require("./lib/helpers")
-const { openDatabase } = require("./lib/db")
-const { seedKnowledgeBase, isKnowledgeBaseStale } = require("./lib/seed")
 const conversion = require("./tools/conversion")
 const config = require("./tools/config")
 const debug = require("./tools/debug")
@@ -32,7 +31,6 @@ const errors = require("./tools/errors")
 const MCP_DIR = __dirname
 const DB_PATH = path.join(MCP_DIR, "context.db")
 const TASKS_PATH = path.join(MCP_DIR, "conversion-tasks.json")
-const KB_PATH = path.join(MCP_DIR, "knowledge-base.json")
 
 // ── Startup validation ────────────────────────────────────────────────────────
 
@@ -92,19 +90,21 @@ if (dbMissing || dbEmpty) {
 
 let db
 try {
-    db = openDatabase(DB_PATH)
-    // knowledge-base.json changed since context.db was seeded (package update,
-    // git pull): seed again so answers come from the file on disk.
-    if (isKnowledgeBaseStale(db, KB_PATH)) {
-        knowledge.init(db) // adds columns older DBs lack
-        seedKnowledgeBase(db, KB_PATH)
-        db.exec(`DROP TABLE IF EXISTS fk_fts`)
-    }
+    db = new Database(DB_PATH, { readonly: false })
 } catch (e) {
+    const isVersionMismatch =
+        e.code === "ERR_DLOPEN_FAILED" ||
+        e.message.includes("compiled against a different Node.js version") ||
+        e.message.includes("NODE_MODULE_VERSION")
     process.stderr.write(
         JSON.stringify({
             jsonrpc: "2.0",
-            error: { code: -32000, message: `Failed to open context.db: ${e.message}` },
+            error: {
+                code: -32000,
+                message: isVersionMismatch
+                    ? `Native module mismatch for Node ${process.version}. Run: npm rebuild better-sqlite3`
+                    : `Failed to open context.db: ${e.message}`,
+            },
             id: null,
         }) + "\n"
     )
@@ -239,7 +239,7 @@ const TOOLS = [
     {
         name: "explain_error",
         description:
-            "Use when the developer has a specific catalyst-core error code (e.g. 'PREFLIGHT-001', 'BUNDLE-000') and wants to know what it means and how to fix it. Looks it up against the generated errors/ registry. If the code isn't catalyst-owned (e.g. a raw Vite/Rollup/Gradle/Xcode code), says so rather than guessing — those are not reinterpreted.",
+            "Explain a Catalyst error code (e.g. 'PREFLIGHT-031', 'BUNDLE-002') using the generated errors/ registry. The build CLI assigns these codes to known Rollup and Rolldown failures. If you only have an upstream tool's own code, this tool reports that it isn't in the Catalyst registry.",
         inputSchema: {
             type: "object",
             properties: {

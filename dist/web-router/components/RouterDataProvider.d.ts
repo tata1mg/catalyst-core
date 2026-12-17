@@ -69,13 +69,6 @@ export interface ServerFetchDataProps {
  */
 export declare const serverDataFetcher: (serverFetchDataProps: ServerFetchDataProps, fetcherArgs?: Record<string, any>) => Promise<RoutesData>;
 /**
- * Generates route key for given route using pathname and query params
- * @param match Router Match Object
- * @param searchParamsString Query params string
- * @returns routerKey
- */
-export declare const generateRouteKey: (match: RouteMatch, searchParamsString?: string) => string;
-/**
  * Props accepted by {@link RouterDataProvider}.
  */
 export interface RouterDataProviderProps {

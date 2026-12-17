@@ -1,6 +1,7 @@
 import fs from "node:fs"
 import { createHash } from "node:crypto"
-import { parseAst, transformWithEsbuild } from "vite"
+import * as vite from "vite"
+import { filteredHook, isVite8 } from "./toolchain.js"
 
 // Dev-only HMR for page data fetchers.
 //
@@ -19,6 +20,8 @@ import { parseAst, transformWithEsbuild } from "vite"
 const FETCHERS = ["clientFetcher", "serverFetcher"]
 const MENTIONS_FETCHER = /\b(client|server)Fetcher\b/
 const SCRIPT = /\.(m?[jt]sx?|cjs)$/
+// The same, for a module id that may end in a query (`Page.js?v=…`)
+const SCRIPT_ID = /\.(m?[jt]sx?|cjs)(?:\?.*)?$/
 const UNKNOWN = "unknown"
 
 const sha = (text) => createHash("sha1").update(text).digest("hex").slice(0, 16)
@@ -91,14 +94,75 @@ function aliasedNames(node, found = new Set()) {
     return found
 }
 
+// The Vite catalyst-core runs on, and whether it is Vite 8. Read when used, so a test can pass another Vite.
+const installedToolchain = () => ({ vite, vite8: isVite8() })
+
+const LEAVES = new Set(["Identifier", "PrivateIdentifier", "Literal", "TemplateElement"])
+const COMMENT = /\/\/[^\n]*|\/\*[\s\S]*?\*\//g
+// A comment alone on its line, with that line's indent and line break. Oxc prints such a comment on a
+// line of its own; esbuild prints nothing there, so cutting only the comment would leave an extra line.
+const OWN_LINE_COMMENT = /\n[ \t]*(?:\/\/[^\n]*|\/\*[\s\S]*?\*\/[ \t]*)(?=\n)/g
+
+/**
+ * `code` without its comments. esbuild drops them and Oxc keeps them, and a comment is not code: one
+ * that names a fetcher does not define it, and editing one must not count as changing a fetcher. Comments
+ * sit between tokens, so only the gaps between identifiers, literals and template text are searched,
+ * which keeps a `//` inside a string, a template or a regex.
+ */
+function withoutComments(code, parseAst) {
+    const leaves = []
+    const visit = (node) => {
+        if (!node || typeof node.type !== "string") return
+        if (LEAVES.has(node.type)) return void leaves.push(node)
+        for (const value of Object.values(node)) {
+            if (Array.isArray(value)) value.forEach(visit)
+            else visit(value)
+        }
+    }
+    visit(parseAst(code))
+    leaves.sort((a, b) => a.start - b.start)
+    const cut = (gap) =>
+        gap.replace(OWN_LINE_COMMENT, "").replace(COMMENT, (comment) => (comment[1] === "/" ? "" : " "))
+    let out = ""
+    let at = 0
+    for (const { start, end } of leaves) {
+        // `export { a }` is two nodes over the same text
+        if (start < at) continue
+        out += cut(code.slice(at, start)) + code.slice(start, end)
+        at = end
+    }
+    return out + cut(code.slice(at))
+}
+
+/**
+ * Plain JavaScript for `source`: JSX and types compiled away, nothing else changed. Vite 8 ships Oxc
+ * in place of esbuild; its `transformWithEsbuild` is deprecated and throws when Vite cannot resolve an
+ * esbuild. `lang` and `loader` take the same names.
+ */
+async function toPlainJs(source, file, lang, { vite: toolchainVite, vite8 }) {
+    if (vite8) {
+        const { code } = await toolchainVite.transformWithOxc(source, file, {
+            lang,
+            jsx: { runtime: "automatic", development: false },
+            sourcemap: false,
+        })
+        return withoutComments(code, toolchainVite.parseAst)
+    }
+    const { code } = await toolchainVite.transformWithEsbuild(source, file, {
+        loader: lang,
+        jsx: "automatic",
+    })
+    return code
+}
+
 /**
  * Indexes a module's top level: what each name is declared as, plus every
  * top-level statement that mentions it (`api.base = …`, `configure(api)`, TS
  * namespace setup); where each import comes from; and where fetchers are set.
  */
-async function analyseModule(file, source) {
-    const loader = file.endsWith(".tsx") ? "tsx" : file.endsWith(".ts") ? "ts" : "jsx"
-    const { code } = await transformWithEsbuild(source, file, { loader, jsx: "automatic" })
+async function analyseModule(file, source, toolchain) {
+    const lang = file.endsWith(".tsx") ? "tsx" : file.endsWith(".ts") ? "ts" : "jsx"
+    const code = await toPlainJs(source, file, lang, toolchain)
     const mod = {
         code,
         declarations: new Map(),
@@ -109,7 +173,7 @@ async function analyseModule(file, source) {
         dynamicImports: [],
     }
     const declare = (name, node) => mod.declarations.set(name, [...(mod.declarations.get(name) || []), node])
-    const body = parseAst(code).body
+    const body = toolchain.vite.parseAst(code).body
     mod.dynamicImports = references(body).imports
     for (let node of body) {
         if (node.source) mod.sources.push(node.source.value)
@@ -239,14 +303,15 @@ async function hashFetcher(page, root, load, resolve, dependencies) {
  * @param {string} file absolute path of the page module
  * @param {string} source its source text
  * @param {(spec: string, importer: string) => Promise<{id: string} | null>} resolve
+ * @param {{ vite: object, vite8: boolean }} [toolchain] the Vite to compile and parse with; the installed one by default
  */
-export async function fetcherFingerprints(file, source, resolve) {
+export async function fetcherFingerprints(file, source, resolve, toolchain = installedToolchain()) {
     const modules = new Map()
     const load = (target) => {
         if (!modules.has(target)) {
             modules.set(
                 target,
-                analyseModule(target, target === file ? source : fs.readFileSync(target, "utf8"))
+                analyseModule(target, target === file ? source : fs.readFileSync(target, "utf8"), toolchain)
             )
         }
         return modules.get(target)
@@ -304,7 +369,8 @@ if (import.meta.hot) {
 }
 `
 
-export function routeFetcherHmrPlugin() {
+/** @param {{ toolchain?: { vite: object, vite8: boolean } }} [options] `toolchain`: see fetcherFingerprints */
+export function routeFetcherHmrPlugin({ toolchain } = {}) {
     // Files that got the footer stay instrumented, so removing a fetcher and
     // adding it back still announces both updates.
     const instrumented = new Set()
@@ -333,29 +399,37 @@ export function routeFetcherHmrPlugin() {
             }
             return pages.length ? [...new Set([...modules, ...pages])] : undefined
         },
-        async transform(code, id, options) {
-            if (options?.ssr || id.startsWith("\0") || id.includes("node_modules")) return null
-            const file = id.split("?")[0]
-            if (!SCRIPT.test(file)) return null
-            const loadedBefore = transformed.has(file)
-            transformed.add(file)
-            if (!instrumented.has(file) && !MENTIONS_FETCHER.test(code)) return null
-            const { fingerprints, dependencies, error } = await fetcherFingerprints(
-                file,
-                fs.readFileSync(file, "utf8"),
-                (spec, importer) => this.resolve(spec, importer)
-            )
-            if (!instrumented.has(file)) {
-                if (FETCHERS.every((name) => fingerprints[name] === "none")) return null
-                instrumented.add(file)
-                // The browser already runs a version without the footer, so nothing
-                // would hand this update to split(). Reload once instead.
-                if (loadedBefore) setTimeout(() => server?.ws.send({ type: "full-reload" }))
-            }
-            fetcherDependencies.set(file, dependencies)
-            if (error)
-                this.warn(`Couldn't analyse fetchers in ${file}, so every edit refetches: ${error.message}`)
-            return { code: code + hmrFooter(fingerprints), map: null }
-        },
+        // On Vite 8 Rolldown skips the call for ids that are no client script. The code is not filtered: a
+        // module that stopped mentioning a fetcher is still transformed, so removing it is announced.
+        transform: filteredHook({
+            filter: { id: { include: SCRIPT_ID, exclude: [/^\0/, /node_modules/] } },
+            async handler(code, id, options) {
+                if (options?.ssr || id.startsWith("\0") || id.includes("node_modules")) return null
+                const file = id.split("?")[0]
+                if (!SCRIPT.test(file)) return null
+                const loadedBefore = transformed.has(file)
+                transformed.add(file)
+                if (!instrumented.has(file) && !MENTIONS_FETCHER.test(code)) return null
+                const { fingerprints, dependencies, error } = await fetcherFingerprints(
+                    file,
+                    fs.readFileSync(file, "utf8"),
+                    (spec, importer) => this.resolve(spec, importer),
+                    toolchain
+                )
+                if (!instrumented.has(file)) {
+                    if (FETCHERS.every((name) => fingerprints[name] === "none")) return null
+                    instrumented.add(file)
+                    // The browser already runs a version without the footer, so nothing
+                    // would hand this update to split(). Reload once instead.
+                    if (loadedBefore) setTimeout(() => server?.ws.send({ type: "full-reload" }))
+                }
+                fetcherDependencies.set(file, dependencies)
+                if (error)
+                    this.warn(
+                        `Couldn't analyse fetchers in ${file}, so every edit refetches: ${error.message}`
+                    )
+                return { code: code + hmrFooter(fingerprints), map: null }
+            },
+        }),
     }
 }

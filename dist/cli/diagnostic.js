@@ -29,20 +29,16 @@ const CONTEXT_LINES = 2
  * @param {string} [options.hint]    - how to fix it
  * @param {string} [options.docs]    - a URL that explains more
  * @param {string} [options.cwd]     - root for relative paths
- * @param {"error"|"warning"} [options.level] - "warning" for a problem that
- *   does not stop the command. Defaults to "error".
  */
 function diagnostic(options) {
     const { message, code, scope, file, line, column, details, hint, docs, cwd = process.cwd() } = options
-    const warning = options.level === "warning"
 
     const out = []
     out.push("")
     // The code identifies the failure; the scope says which part produced it.
     // Both are dim -- they orient, they are not the thing you read first.
     const label = [code, scope].filter(Boolean).join("  ")
-    const title = warning ? t.warn(t.bold("warning")) : t.bad(t.bold("error"))
-    out.push(`${GUTTER}${title}${label ? ` ${t.dim(label)}` : ""}`)
+    out.push(`${GUTTER}${t.bad(t.bold("error"))}${label ? ` ${t.dim(label)}` : ""}`)
     out.push(`${GUTTER}${t.bold(message)}`)
 
     if (details) {
@@ -241,12 +237,10 @@ function buildFailure({ error, stage, code: wrapperCode, cwd = process.cwd() }) 
  * @param {object} [options]
  * @param {string} [options.scope]
  * @param {string} [options.cwd]
- * @param {"error"|"warning"} [options.level]
  */
-function registryFailure(error, { scope, cwd, level } = {}) {
+function registryFailure(error, { scope, cwd } = {}) {
     const cause = error?.cause
     return diagnostic({
-        level,
         message: error?.message || String(error),
         code: typeof error?.code === "string" ? error.code : undefined,
         scope,

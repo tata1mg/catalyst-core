@@ -23,9 +23,17 @@ import MagicString from "magic-string"
  *
  * A hub with any import() this can't map (not the single import inside a Vite preload call) is left as
  * Vite emitted it, with a build warning (an error with STABLE_CHUNK_NAMES_STRICT).
+ *
+ * Rollup only (Vite 6). On Rolldown (Vite 8) every hub is left as it is, with that same warning or error.
+ * The rewrite is written against what Rollup does, and Vite 8.4.2 differs in two ways that stop it:
+ *   - the preload marker is `__VITE_PRELOAD__` plus 32 hex digits, not the bare name `isMarker` expects, and
+ *   - Rolldown minifies after the renderChunk hooks, so the table line prepended to `main` there is
+ *     minified (names mangled, quotes changed) before generateBundle looks for it.
  */
 
 const NAME = "stable-chunk-names"
+// Rolldown is the only bundler whose plugin context names its version this way; Rollup has `rollupVersion`.
+const isRolldown = (ctx) => Boolean(ctx.meta?.rolldownVersion)
 const CSS_MARKER = '"__CATALYST_CHUNK_CSS_DEPS__"'
 const EMPTY_MARKER = '"__CATALYST_CHUNK_EMPTY__"'
 const ENTRY_CSS = "@@catalyst-css:"
@@ -331,6 +339,14 @@ export function stableChunkNamesPlugin({
                 })
                 if (!plan) {
                     plan = { ...buildPlan(meta.chunks), rewritten: new Set() }
+                    // Nothing to leave unchanged when there is no hub, so such an app builds without a message.
+                    if (!plan.error && plan.hubs.size && isRolldown(this)) {
+                        plan = {
+                            error: "Vite 8 (Rolldown) is not supported yet, so the build is the same as without STABLE_CHUNK_NAMES_ENABLE",
+                            hubs: new Set(),
+                            rewritten: new Set(),
+                        }
+                    }
                     if (plan.error) report(this, `[${NAME}] left every hub unchanged: ${plan.error}`)
                 }
 

@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 exports.useEnvironmentInfo = exports.useBaseHook = exports.PROGRESS_STATES = void 0;
 var _react = require("react");
 var _NativeBridge = _interopRequireDefault(require("./utils/NativeBridge.js"));
-var _WebBridge = _interopRequireDefault(require("./WebBridge.js"));
 var _errors = require("./errors");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 /**
@@ -39,11 +38,6 @@ function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e
 
 /** Configuration passed by a hook to {@link useBaseHook}. */
 
-// Every native hook goes through this module, so loading any of them in a
-// browser attaches the bridge. The app does not have to call WebBridge.init().
-// Does nothing during a server render.
-_WebBridge.default.ensureAttached();
-
 /**
  * Base hook utility that provides standardized interface for all Catalyst hooks
  * Handles environment detection, error standardization, and common state management
@@ -55,9 +49,6 @@ const useBaseHook = (hookName, {
   hasWebFallback = false,
   webFallback
 } = {}) => {
-  // Covers a bridge removed after this module loaded. A no-op otherwise.
-  _WebBridge.default.ensureAttached();
-
   // Environment detection — live check at call time, never stale from SSR
   const isNative = (0, _react.useCallback)(() => {
     if (typeof window === "undefined") return false;

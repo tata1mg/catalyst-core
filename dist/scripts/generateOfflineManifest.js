@@ -2,6 +2,8 @@ import fs from "fs"
 import path from "path"
 import { createServer as createViteServer } from "vite"
 import { fileURLToPath } from "url"
+import { resolveBuildOutputDir, writeOfflineManifestFiles } from "./offlineManifestFiles.js"
+import { isVite8 } from "../vite/toolchain.js"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -53,74 +55,95 @@ export function collectOfflineRoutes(routes, basePath = "", parentOffline = fals
 }
 
 async function loadAppRoutes(appRoot) {
-    // The shared dev config's `server` block wins over the inline options
-    // below, and its isProduction is captured at module load so NODE_ENV
-    // cannot be flipped here. This flag is the supported opt-out: without it
-    // the manifest step opens an HMR websocket and prints "Port 24678 is
-    // already in use" whenever a dev server happens to be running.
+    // Tell the shared dev config to disable HMR too. Middleware mode skips
+    // the HTTP listener and hmr:false disables HMR. Only Vite 8 also skips
+    // the separate WebSocket listener, preserving the Vite 6 server options.
+    const vite8 = isVite8()
     const previousNoHmr = process.env.CATALYST_NO_HMR
     process.env.CATALYST_NO_HMR = "true"
 
-    const vite = await createViteServer({
-        configFile: path.resolve(__dirname, "../vite/vite.config.js"),
-        root: appRoot,
-        appType: "custom",
-        logLevel: "error",
-        server: {
-            middlewareMode: true,
-            hmr: false,
-        },
-        optimizeDeps: {
-            noDiscovery: true,
-        },
-    })
-
+    let vite
     try {
+        vite = await createViteServer({
+            configFile: path.resolve(__dirname, "../vite/vite.config.js"),
+            root: appRoot,
+            appType: "custom",
+            logLevel: "error",
+            server: {
+                middlewareMode: true,
+                hmr: false,
+                ...(vite8 ? { ws: false } : {}),
+            },
+            optimizeDeps: {
+                noDiscovery: true,
+            },
+        })
         // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - appRoot is the app's own build root and the remainder is a hardcoded literal path, not request input.
         const routesModule = await vite.ssrLoadModule(path.join(appRoot, "src/js/routes/utils.js"))
         return typeof routesModule.getRoutes === "function" ? routesModule.getRoutes() : []
+    } catch (error) {
+        // Evaluated modules can have shifted stack positions. On Vite 8, remap
+        // while the module graph is live, but never replace the original
+        // failure. Vite 6 keeps printing the stack it printed before.
+        try {
+            if (vite8 && error instanceof Error) vite?.ssrFixStacktrace(error)
+        } catch {
+            // A missing or invalid source map cannot hide the cause.
+        }
+        throw error
     } finally {
-        await vite.close()
-        if (previousNoHmr === undefined) delete process.env.CATALYST_NO_HMR
-        else process.env.CATALYST_NO_HMR = previousNoHmr
+        let closed = false
+        try {
+            if (vite) {
+                await vite.close()
+                closed = true
+            }
+        } finally {
+            // Vite 6 restores this flag only if closing the server succeeded.
+            if (vite8 || closed) {
+                if (previousNoHmr === undefined) delete process.env.CATALYST_NO_HMR
+                else process.env.CATALYST_NO_HMR = previousNoHmr
+            }
+        }
     }
 }
 
-function copyIfExists(source, destination) {
-    if (fs.existsSync(source)) fs.copyFileSync(source, destination)
+function manifestBuildDir(appRoot) {
+    const appConfig = JSON.parse(fs.readFileSync(path.join(appRoot, "config/config.json"), "utf8"))
+    return resolveBuildOutputDir({ appRoot, env: process.env, appConfig })
 }
 
 export async function generateOfflineManifest() {
     const appRoot = process.env.src_path
-    const appConfig = JSON.parse(fs.readFileSync(path.join(appRoot, "config/config.json"), "utf8"))
-    const buildDir = path.join(
-        appRoot,
-        process.env.BUILD_OUTPUT_PATH || appConfig.BUILD_OUTPUT_PATH || "build"
-    )
+    const buildDir = manifestBuildDir(appRoot)
     const routes = collectOfflineRoutes(await loadAppRoutes(appRoot))
+    writeOfflineManifestFiles({ appRoot, buildDir, routes })
+}
 
-    fs.mkdirSync(buildDir, { recursive: true })
-    fs.writeFileSync(
-        path.join(buildDir, "catalyst-offline-manifest.json"),
-        `${JSON.stringify(
-            {
-                schemaVersion: 1,
-                buildId: Date.now().toString(36),
-                routes,
-            },
-            null,
-            2
-        )}\n`
-    )
+async function main() {
+    if (!process.send || !isVite8()) return generateOfflineManifest()
 
-    copyIfExists(path.join(appRoot, "public/offline.html"), path.join(buildDir, "offline.html"))
-    fs.copyFileSync(path.join(__dirname, "../offline/catalyst-sw.js"), path.join(buildDir, "catalyst-sw.js"))
+    // The parent is the only publisher. Don't keep evaluating the app if it
+    // goes away before receiving the result.
+    const exitOnDisconnect = () => process.exit(1)
+    process.once("disconnect", exitOnDisconnect)
+    if (!process.connected) exitOnDisconnect()
 
-    // The CLI reports this step; printing it here too duplicated the line.
+    const appRoot = process.env.src_path
+    const buildDir = manifestBuildDir(appRoot)
+    const routes = collectOfflineRoutes(await loadAppRoutes(appRoot))
+    await new Promise((resolve, reject) => {
+        process.send({ type: "offline-manifest", routes, buildDir }, (error) =>
+            error ? reject(error) : resolve()
+        )
+    })
+    process.off("disconnect", exitOnDisconnect)
+    if (process.connected) process.disconnect()
+    process.exit(0)
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
-    generateOfflineManifest().catch((error) => {
+    main().catch((error) => {
         console.error("Failed to generate Catalyst offline manifest:", error)
         process.exit(1)
     })

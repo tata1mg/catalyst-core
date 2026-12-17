@@ -1,4 +1,3 @@
-import type { SetMetaData } from "../utils/metaDataUtils.jsx";
 /**
  * A dynamic import of a module whose default export is the component to split.
  * Matches the argument React's `lazy` accepts.
@@ -30,7 +29,7 @@ export interface SplitComponent {
     __cacheKey?: string;
     clientFetcher?: any;
     serverFetcher?: any;
-    setMetaData?: SetMetaData;
+    setMetaData?: any;
     /** Dev HMR: bumped each time a hot update changes this page's clientFetcher. */
     __fetcherVersion?: number;
     /** Server rendering mode for the route; mirror it onto the wrapper (the server reads it synchronously). */

@@ -1,40 +1,4 @@
 import React from "react";
-import { generateRouteKey } from "../components/RouterDataProvider.jsx";
-
-/**
- * Second argument of a page's `setMetaData(routeData, route)`: the route that defines the
- * function, with its own entry from the route-data map.
- */
-
-/**
- * A page's `setMetaData` static. `routeData` is the whole route-data map, keyed by path plus query.
- */
-
-/**
- * Builds the second argument of `setMetaData` for one matched route.
- *
- * @param match - The route match the setMetaData belongs to.
- * @param routeData - The route-data map.
- * @param location - The current pathname and query string.
- */
-export function getSetMetaDataRoute(match, routeData, location = {}) {
-  const {
-    pathname = "",
-    search = ""
-  } = location;
-  const entry = routeData?.[generateRouteKey(match, search)];
-  return {
-    data: entry?.data,
-    error: entry?.error,
-    isFetching: entry?.isFetching ?? false,
-    isFetched: entry?.isFetched ?? false,
-    params: match?.params ?? {},
-    location: {
-      pathname,
-      search
-    }
-  };
-}
 /**
  * Merges multiple lists of head elements, ensuring that later lists override earlier ones in case of duplicates.
  * Handles all types of head elements, including title, meta, link, etc.
@@ -128,17 +92,16 @@ export function deleteHeadTagsByDataAttribute(attributeName, attributeValue) {
  *
  * @param matchedRoutes  - Array of all matches.
  * @param routeData  - Data returned from Router.
- * @param location  - The current pathname and query string, used to find each route's own entry.
  * @returns List of all meta tags for the matched location.
  */
 
-export function getMetaData(matchedRoutes, routeData, location) {
+export function getMetaData(matchedRoutes, routeData) {
   let allTags = [];
   try {
     matchedRoutes?.forEach?.(match => {
       const setMetaData = match?.route?.component?.setMetaData;
       if (setMetaData) {
-        let tags = setMetaData(routeData, getSetMetaDataRoute(match, routeData, location));
+        let tags = setMetaData(routeData);
         allTags = [...allTags, tags];
       }
     });
