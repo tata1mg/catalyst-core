@@ -123,4 +123,21 @@ final class SpeechRecognitionPolicyTests: XCTestCase {
         XCTAssertEqual(nothingHeard.lastNonEmpty, "")
         XCTAssertEqual(nothingHeard.resolved, "")
     }
+
+    func testResolveTranscript_ManualStopAnd10xSilenceStress() {
+        // Manual stop with refined non-empty final overrides partial as before.
+        let step1 = Policy.resolveTranscript(incoming: "check my", lastNonEmpty: "")
+        let manualFinal = Policy.resolveTranscript(incoming: "check my blood pressure", lastNonEmpty: step1.lastNonEmpty)
+        XCTAssertEqual(manualFinal.resolved, "check my blood pressure")
+        XCTAssertEqual(manualFinal.lastNonEmpty, "check my blood pressure")
+
+        // Repeated 10x silence-timer empty finals preserve each session's last non-empty partial.
+        for i in 0..<10 {
+            let spoken = "phrase number \(i)"
+            let p = Policy.resolveTranscript(incoming: spoken, lastNonEmpty: "")
+            let silenceFinal = Policy.resolveTranscript(incoming: "", lastNonEmpty: p.lastNonEmpty)
+            XCTAssertEqual(silenceFinal.resolved, spoken)
+            XCTAssertEqual(silenceFinal.lastNonEmpty, spoken)
+        }
+    }
 }

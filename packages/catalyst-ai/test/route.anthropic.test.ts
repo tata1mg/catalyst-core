@@ -184,6 +184,30 @@ describe("anthropic provider", () => {
         }
     })
 
+    it("stream enforces the same single-sampling / NO_SAMPLING_RE rules across 10 iterations", async () => {
+        fetchMock.mockImplementation(async () =>
+            sse(
+                { type: "message_start", message: { usage: { input_tokens: 2 } } },
+                { type: "content_block_delta", delta: { type: "text_delta", text: "ok" } },
+                { type: "message_delta", delta: { stop_reason: "end_turn" }, usage: { output_tokens: 1 } },
+                { type: "message_stop" }
+            )
+        )
+        for (let i = 0; i < 10; i++) {
+            fetchMock.mockClear()
+            await invoke(makeReq({ model: "claude-sonnet-4-6", messages: [{ role: "user", content: "hi" }], genConfig: { temperature: 0.3, topP: 0.85 } }, "stream"))
+            const body = sent().body
+            expect(body.temperature).toBe(0.3)
+            expect(body).not.toHaveProperty("top_p")
+
+            fetchMock.mockClear()
+            await invoke(makeReq({ model: "claude-sonnet-5-5", messages: [{ role: "user", content: "hi" }], genConfig: { temperature: 0.3, topP: 0.85 } }, "stream"))
+            const noSamplingBody = sent().body
+            expect(noSamplingBody).not.toHaveProperty("temperature")
+            expect(noSamplingBody).not.toHaveProperty("top_p")
+        }
+    })
+
     it("images and PDFs become base64 source blocks placed before the text", async () => {
         fetchMock.mockResolvedValue(ok({ content: [{ type: "text", text: "x" }], usage: {} }))
         await invoke(makeReq({

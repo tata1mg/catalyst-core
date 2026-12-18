@@ -116,4 +116,23 @@ class SpeechRecognitionManagerTest {
         manager.onAppBackgrounded()
         verify(webView, never()).evaluateJavascript(any(), any())
     }
+
+    @Test
+    fun `stress 10x untrusted-origin speech calls and stop-background races never leak events`() {
+        val untrusted = SpeechRecognitionManager(activity, webView, isPageTrusted = { false })
+        repeat(10) {
+            untrusted.getSupport("en-US")
+            untrusted.start("en-US")
+            untrusted.stop()
+            untrusted.onAppBackgrounded()
+        }
+        verify(webView, never()).evaluateJavascript(any(), any())
+
+        repeat(10) {
+            manager.onAppBackgrounded()
+            manager.stop()
+        }
+        manager.cleanup()
+        verify(webView, never()).evaluateJavascript(any(), any())
+    }
 }

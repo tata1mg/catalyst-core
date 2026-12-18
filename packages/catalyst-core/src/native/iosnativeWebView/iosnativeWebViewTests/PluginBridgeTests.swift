@@ -142,12 +142,17 @@ final class PluginBridgeTests: XCTestCase {
     /// Loads `html` as if served from `baseURL` in a real WKWebView wired to a real PluginBridge, and reports whether
     /// the bridge replied to the page's postMessage (the page forwards any PluginBridgeWeb.dispatch to a probe handler).
     @MainActor
-    private func realPageGetsReply(baseURL: String, subframe: Bool) async -> Bool {
+    private func realPageGetsReply(baseURL: String, subframe: Bool, allowedUrlRules: [String] = []) async -> Bool {
         let probe = ProbeHandler()
         let config = WKWebViewConfiguration()
         config.userContentController.add(probe, name: "probe")
         let webView = WKWebView(frame: .zero, configuration: config)
-        let realBridge = PluginBridge(webView: webView, viewController: UIViewController(), trustedOrigin: PluginMockScriptMessage.appURL)
+        let realBridge = PluginBridge(
+            webView: webView,
+            viewController: UIViewController(),
+            trustedOrigin: PluginMockScriptMessage.appURL,
+            allowedUrlRules: allowedUrlRules
+        )
         realBridge.register()
         defer { realBridge.unregister(); config.userContentController.removeScriptMessageHandler(forName: "probe") }
 
@@ -179,6 +184,15 @@ final class PluginBridgeTests: XCTestCase {
     func testRealWebView_SameOriginIframe_GetsNoReply() async {
         let replied = await realPageGetsReply(baseURL: "https://app.example.com/", subframe: true)
         XCTAssertFalse(replied)
+    }
+
+    @MainActor
+    func testRealWebView_ExplicitPrefixRuleGetsReplyWhileLookalikeAndSubstringDoNot() async {
+        let rules = ["https://partner.example.com/*", "*evil.example.net*", "https://bare.example.com"]
+        XCTAssertTrue(await realPageGetsReply(baseURL: "https://partner.example.com/view", subframe: false, allowedUrlRules: rules))
+        XCTAssertFalse(await realPageGetsReply(baseURL: "https://partner.example.com.attacker.invalid/", subframe: false, allowedUrlRules: rules))
+        XCTAssertFalse(await realPageGetsReply(baseURL: "https://evil.example.net/", subframe: false, allowedUrlRules: rules))
+        XCTAssertFalse(await realPageGetsReply(baseURL: "https://bare.example.com/", subframe: false, allowedUrlRules: rules))
     }
 
     @MainActor

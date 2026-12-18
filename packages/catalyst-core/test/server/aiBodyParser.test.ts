@@ -79,6 +79,22 @@ describe("mountAIBodyParser (real HTTP)", () => {
         const post = await start({ basePath: "/ai" })
         expect((await post("/other", 1)).status).toBe(413)
     })
+
+    it("accepts both 24s (~1.02 MB) and 30s (~1.28 MB) WAV base64 fixtures when AI is available", async () => {
+        const post = await start({}, { installed: true })
+        // 16 kHz mono 16-bit PCM WAV encoded as base64 data URL (4/3 inflation)
+        const bytes24s = Math.ceil((24 * 32_000 * 4) / 3)
+        const bytes30s = Math.ceil((30 * 32_000 * 4) / 3)
+        const port = (server!.address() as { port: number }).port
+        const sendBytes = (bytes: number) =>
+            fetch(`http://127.0.0.1:${port}/ai/echo`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ audio: `data:audio/wav;base64,${"A".repeat(bytes)}` }),
+            })
+        expect((await sendBytes(bytes24s)).status).toBe(200)
+        expect((await sendBytes(bytes30s)).status).toBe(200)
+    })
 })
 
 describe("resolveAIBasePath", () => {

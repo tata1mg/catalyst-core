@@ -543,6 +543,106 @@ final class NativeBridgeTests: XCTestCase {
     }
 
     // ========================================
+    // CATEGORY 5: Origin Gate & Speech Stress (#636 items 8/9, NB3)
+    // ========================================
+
+    @MainActor
+    private func nativeBridgeRepliesToSpeechOrMic(
+        baseURL: String,
+        command: String,
+        subframe: Bool = false,
+        trustedOriginURL: URL? = URL(string: "https://app.example.com/"),
+        allowedUrlRules: [String] = []
+    ) async -> Bool {
+        let probe = NativeBridgeProbeHandler()
+        let config = WKWebViewConfiguration()
+        config.userContentController.add(probe, name: "probe")
+        let webView = WKWebView(frame: .zero, configuration: config)
+        let vc = UIViewController()
+        let localBridge = NativeBridge(webView: webView, viewController: vc)
+        localBridge.trustedOriginURL = trustedOriginURL
+        localBridge.allowedUrlRules = allowedUrlRules
+        localBridge.register()
+        defer {
+            localBridge.unregister()
+            config.userContentController.removeScriptMessageHandler(forName: "probe")
+        }
+
+        let post = "window.webkit.messageHandlers.NativeBridge.postMessage({command:'\(command)',data:{language:'en-US'}})"
+        let inner = subframe ? "<iframe srcdoc=\"<script>\(post)</script>\"></iframe>" : "<script>\(post)</script>"
+        let html = "<html><body><script>window.WebBridge={callback:function(ev,d){window.webkit.messageHandlers.probe.postMessage(ev)}}</script>\(inner)</body></html>"
+        webView.loadHTMLString(html, baseURL: URL(string: baseURL))
+
+        for _ in 0..<25 {
+            if probe.received { return true }
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
+        return false
+    }
+
+    @MainActor
+    func testRealWebView_SpeechAndMicOriginGateMatrix() async {
+        let rules = [
+            "https://partner.example.com/*",
+            "*evil.example.net*",
+            "*.wildcard.example.com",
+            "https://bare.example.com",
+            "https://partner.example.com/sub/*"
+        ]
+
+        // Trusted app origin & explicit prefix rule both answer getSpeechRecognitionSupport
+        let ownAllowed = await nativeBridgeRepliesToSpeechOrMic(
+            baseURL: "https://app.example.com/home",
+            command: "getSpeechRecognitionSupport",
+            allowedUrlRules: rules
+        )
+        XCTAssertTrue(ownAllowed)
+
+        let prefixAllowed = await nativeBridgeRepliesToSpeechOrMic(
+            baseURL: "https://partner.example.com/voice",
+            command: "getSpeechRecognitionSupport",
+            allowedUrlRules: rules
+        )
+        XCTAssertTrue(prefixAllowed)
+
+        // Foreign, lookalike, substring/suffix/bare, scheme/port mismatches, and subframes get NO reply
+        let rejectedCases: [(String, String, Bool)] = [
+            ("https://evil.example.net/", "getSpeechRecognitionSupport", false),
+            ("https://partner.example.com.attacker.invalid/", "getSpeechRecognitionSupport", false),
+            ("https://sub.wildcard.example.com/", "getSpeechRecognitionSupport", false),
+            ("https://bare.example.com/", "getSpeechRecognitionSupport", false),
+            ("http://partner.example.com/", "getSpeechRecognitionSupport", false),
+            ("https://partner.example.com:8443/", "getSpeechRecognitionSupport", false),
+            ("https://app.example.com/", "getSpeechRecognitionSupport", true),
+            ("https://evil.example.net/", "startSpeechRecognition", false),
+            ("https://evil.example.net/", "stopSpeechRecognition", false),
+            ("https://evil.example.net/", "requestMicrophonePermission", false)
+        ]
+        for (url, cmd, isSubframe) in rejectedCases {
+            let replied = await nativeBridgeRepliesToSpeechOrMic(
+                baseURL: url,
+                command: cmd,
+                subframe: isSubframe,
+                allowedUrlRules: rules
+            )
+            XCTAssertFalse(replied, "Unexpected reply for \(cmd) at \(url) (subframe=\(isSubframe))")
+        }
+    }
+
+    func testSpeechRecognitionManager_BackgroundAndStopStress10xDoesNotStickOrCrash() {
+        var events: [String] = []
+        let manager = SpeechRecognitionManager { event, _ in
+            events.append(event)
+        }
+        for _ in 0..<10 {
+            manager.handleBackground()
+            manager.stop()
+        }
+        manager.cleanup()
+        XCTAssertTrue(events.isEmpty, "Idle background/stop stress calls should be safe no-ops")
+    }
+
+    // ========================================
     // Test Helpers
     // ========================================
 
@@ -585,3 +685,10 @@ class MockWKWebView: WKWebView {
 
 // MockWKScriptMessage is already defined in BridgeMessageValidatorTests.swift
 // and shared across all test files
+
+private final class NativeBridgeProbeHandler: NSObject, WKScriptMessageHandler {
+    private(set) var received = false
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        received = true
+    }
+}

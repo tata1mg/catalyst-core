@@ -224,15 +224,22 @@ final class FrameworkServerUtilsNativeAITests: XCTestCase {
         try requireRunningServer()
         server.setNativeAiSupplier(stubSupplier(tokens: ["transcribed"]))
 
-        // ~1.35 MB JSON body (exceeds old 1 MB cap reached past ~24s of 16 kHz mono WAV base64).
-        let payload = String(repeating: "a", count: 1_350_000)
-        let body = #"{"prompt":"\#(payload)"}"#
-        let head = "POST /framework-\(server.getSessionId())/ai/stream HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: \(body.utf8.count)\r\n\r\n"
-        let reply = try Self.rawExchange(port: server.getServerPort(), writes: [head, body], pauseBetween: 0.05)
+        // Realistic 16 kHz mono 16-bit PCM WAV base64 fixture sizes (~1.024 MB for 24s, ~1.28 MB for 30s).
+        for byteCount in [1_024_000, 1_280_000] {
+            let payload = String(repeating: "A", count: byteCount)
+            let body = #"{"prompt":"\#(payload)"}"#
+            let head = "POST /framework-\(server.getSessionId())/ai/stream HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: \(body.utf8.count)\r\n\r\n"
+            let reply = try Self.rawExchange(port: server.getServerPort(), writes: [head, body], pauseBetween: 0.02)
 
-        XCTAssertTrue(reply.contains("200 OK"))
-        XCTAssertTrue(reply.contains("\"token\":\"transcribed\""))
-        XCTAssertTrue(reply.contains("\"done\":true"))
+            XCTAssertTrue(reply.contains("200 OK"), "failed for byteCount=\(byteCount)")
+            XCTAssertTrue(reply.contains("\"token\":\"transcribed\""))
+            XCTAssertTrue(reply.contains("\"done\":true"))
+        }
+
+        // Exact boundary + 1 still returns 413 Payload Too Large.
+        let overLimitHead = "POST /framework-\(server.getSessionId())/ai/stream HTTP/1.1\r\nContent-Length: \((20 * 1024 * 1024) + 1)\r\n\r\n"
+        let overReply = try Self.rawExchange(port: server.getServerPort(), writes: [overLimitHead], pauseBetween: 0)
+        XCTAssertTrue(overReply.contains("413"))
     }
 
     func testPost_ClientClosesBeforeSendingDeclaredBody_Returns400() async throws {
