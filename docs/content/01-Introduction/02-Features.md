@@ -1,7 +1,7 @@
 ---
-title: "Catalyst Features Overview"
+title: "Catalyst Features: Web, Android and iOS"
 sidebar_label: "Features Overview"
-description: "Explore Catalyst features: React server-side rendering, route-aware data fetching, universal web and mobile delivery, native device APIs and WebMCP."
+description: "Catalyst features for universal apps: React server-side rendering, route-aware data fetching, Android and iOS delivery, native device APIs and WebMCP."
 slug: features-overview
 id: features-overview
 ---

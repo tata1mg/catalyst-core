@@ -152,6 +152,6 @@ export default Home;
 
 ## Test Navigation
 
-Click on a breed card. Without a `clientFetcher`, client-side navigation has no way to fetch the new page's data in the browser.
+Click on a breed card. The URL changes without a page reload, but the detail page shows no images. `serverFetcher` only runs on the server, so after client-side navigation `data` is `null`. Refresh the page and the images appear, because the server renders it.
 
 We'll fix this in the next step.

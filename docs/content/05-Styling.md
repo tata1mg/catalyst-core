@@ -68,7 +68,7 @@ import "@css/base/layout.css";
 
 CSS Modules scope styles locally by generating unique class names. Use the `.module.css` extension:
 
-```css title="src/js/pages/Home/Home.module.css"
+```css title="src/js/containers/Home/Home.module.css"
 .wrapper {
   padding: 20px;
 }
@@ -86,7 +86,7 @@ CSS Modules scope styles locally by generating unique class names. Use the `.mod
 }
 ```
 
-```jsx title="src/js/pages/Home/Home.js"
+```jsx title="src/js/containers/Home/Home.js"
 import styles from "./Home.module.css";
 
 function Home() {

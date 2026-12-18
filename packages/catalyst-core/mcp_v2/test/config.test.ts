@@ -968,3 +968,48 @@ describe("check_config: review backlog", () => {
         expect([...listed.matchAll(/"(\w+)"/g)].map((m) => m[1]).sort()).toEqual(names) // a new adapter must be added to check_config too
     })
 })
+
+function makeWebProject(config: Record<string, unknown>, reactDom?: string): string {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "mcp-cfg-"))
+    fs.mkdirSync(path.join(root, "config"))
+    fs.writeFileSync(
+        path.join(root, "config", "config.json"),
+        JSON.stringify({ NODE_SERVER_PORT: 3005, ...config })
+    )
+    if (reactDom) {
+        fs.mkdirSync(path.join(root, "node_modules", "react-dom"), { recursive: true })
+        fs.writeFileSync(
+            path.join(root, "node_modules", "react-dom", "package.json"),
+            JSON.stringify({ version: reactDom })
+        )
+    }
+    return root
+}
+
+describe("check_config: rendering settings (1.4.0)", () => {
+    const fields = (r: ReturnType<typeof handle_check_config>) => r.warnings.map((w) => w.field)
+
+    it("warns when PPR_ENABLE is on with a React older than 19.2", () => {
+        const r = handle_check_config({ project_path: makeWebProject({ PPR_ENABLE: true }, "19.0.0") })
+        expect(fields(r)).toContain("PPR_ENABLE")
+    })
+
+    it("stays silent when PPR_ENABLE is on with React 19.2", () => {
+        const r = handle_check_config({ project_path: makeWebProject({ PPR_ENABLE: true }, "19.2.9") })
+        expect(fields(r)).not.toContain("PPR_ENABLE")
+    })
+
+    it("warns when a boolean-only setting is given as a string", () => {
+        const r = handle_check_config({
+            project_path: makeWebProject({ CLOUDFLARE_EARLY_HINTS_ENABLE: "true" }),
+        })
+        expect(fields(r)).toContain("CLOUDFLARE_EARLY_HINTS_ENABLE")
+    })
+
+    it("stays silent when the settings are booleans or absent", () => {
+        const r = handle_check_config({
+            project_path: makeWebProject({ CLOUDFLARE_EARLY_HINTS_ENABLE: true }),
+        })
+        expect(fields(r).filter((f) => /PPR|EARLY_HINTS|PRELOAD/.test(f))).toEqual([])
+    })
+})

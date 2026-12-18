@@ -40,7 +40,8 @@ export function resolveRoutingPlatform(shell: { android: boolean; ios: boolean }
 
 export function resolveMode(provider: string | undefined): "local" | "native" | "cloud" {
     if (provider === "transformers" || provider === "prompt-api") return "local"
-    if (provider !== undefined && Object.prototype.hasOwnProperty.call(NATIVE_ENGINE_BY_PROVIDER, provider)) return "native"
+    if (provider !== undefined && Object.prototype.hasOwnProperty.call(NATIVE_ENGINE_BY_PROVIDER, provider))
+        return "native"
     return "cloud"
 }
 
@@ -52,8 +53,8 @@ export function resolveNativeEngine(
 ): string | undefined {
     const aliasEngine =
         provider !== undefined && Object.prototype.hasOwnProperty.call(NATIVE_ENGINE_BY_PROVIDER, provider)
-        ? NATIVE_ENGINE_BY_PROVIDER[provider]
-        : undefined
+            ? NATIVE_ENGINE_BY_PROVIDER[provider]
+            : undefined
     return explicitEngine ?? aliasEngine ?? config?.engine
 }
 

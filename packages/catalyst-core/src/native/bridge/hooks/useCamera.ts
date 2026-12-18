@@ -1,6 +1,7 @@
 /* eslint-disable react-compiler/react-compiler, react-hooks/exhaustive-deps */
 import { useEffect, useState, useCallback, useRef } from "react"
 import nativeBridge from "../utils/NativeBridge.js"
+import WebBridge from "../WebBridge.js"
 import { NATIVE_CALLBACKS, PERMISSION_STATUS } from "../constants/NativeInterfaces.js"
 import { ERROR_CODES, createStandardError } from "../errors.js"
 import { useBaseHook } from "../useBaseHook.js"
@@ -249,9 +250,7 @@ export const requestCameraPermission = () => {
         return Promise.resolve(null)
     }
 
-    if (!window.WebBridge) {
-        throw new Error("WebBridge is not initialized. Call WebBridge.init() first.")
-    }
+    WebBridge.ensureAttached()
 
     return new Promise((resolve, reject) => {
         try {

@@ -20,11 +20,13 @@ API responses and non-GET requests are not cached by route offline snapshots.
 Enable route snapshots through route config:
 
 ```javascript
-{
-  path: "/home",
-  component: Home,
-  offline: true,
-}
+const routes = [
+  {
+    path: "/home",
+    component: Home,
+    offline: true,
+  },
+];
 ```
 
 `offline: true` applies to that route and its child URL subtree. Index routes are exact-match only,
@@ -37,16 +39,18 @@ kept in the snapshot cache key.
 Examples:
 
 ```javascript
-{ path: "/home", offline: true }
-// eligible: /home, /home/settings, /home?tab=a
+const routes = [
+  { path: "/home", offline: true },
+  // eligible: /home, /home/settings, /home?tab=a
 
-{ path: "/account", children: [{ path: "", offline: true }] }
-// eligible: /account
-// not eligible: /account/settings
+  { path: "/account", children: [{ path: "", offline: true }] },
+  // eligible: /account
+  // not eligible: /account/settings
 
-{ path: "/", index: true, offline: true }
-// eligible: /
-// not every app route
+  { path: "/", index: true, offline: true },
+  // eligible: /
+  // not every app route
+];
 ```
 
 ## Build Output
@@ -140,8 +144,7 @@ reload the page on connectivity recovery. The user must retry, reload, or naviga
 online route to load. This avoids unexpectedly replacing visible content or interrupting in-progress
 user state during partial connectivity.
 
-Cached JS, CSS, font, and image assets may still be served from the asset cache while fresh or while
-being revalidated. API responses and non-GET requests are not served from route offline snapshots.
+On web, Catalyst's service worker (`catalyst-sw.js`) serves cached JS, CSS, font, and image assets cache-first from the current build-scoped asset cache (`catalyst-offline-assets-<buildId>`), returning cache hits immediately and fetching from the network only on a miss. Native shells may serve cached assets according to their configured freshness or revalidation rules. API responses and non-GET requests are not served from route offline snapshots.
 
 ## Data Clearing
 

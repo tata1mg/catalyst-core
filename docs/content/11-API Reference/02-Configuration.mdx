@@ -1,7 +1,7 @@
 ---
 title: "Catalyst Configuration API (config.json)"
 sidebar_label: "Configuration API"
-description: "Reference for config/config.json in Catalyst: server, build and asset settings, client environment variables and WEBVIEW_CONFIG for universal apps."
+description: "Complete reference for config/config.json and runtime environment keys in Catalyst: web runtime, observability, AI, and native WEBVIEW_CONFIG settings."
 slug: configuration-api
 id: configuration-api
 ---
@@ -10,34 +10,45 @@ import ConfigExample from '@site/src/components/ConfigExample'
 
 # Configuration API
 
-Catalyst reads runtime and build configuration from `config/config.json`. This page covers the contract that the framework expects. For a guided walkthrough, see [Configuration](/content/02-Guides%20and%20Tutorials/01-First%20Catalyst%20App/04-Configuration.mdx).
+Catalyst reads build and runtime configuration from `config/config.json` (and merges it into `process.env` before server hooks and rendering run). For a guided walkthrough, see [Configuration](/content/02-Guides%20and%20Tutorials/01-First%20Catalyst%20App/04-Configuration.mdx).
 
 ## Top-Level Configuration
 
-These keys are part of the core web runtime:
+### Required Web Runtime Keys
 
-| Key | Type | Required | Purpose |
-|-----|------|----------|---------|
-| `NODE_SERVER_HOSTNAME` | `string` | Yes | Hostname for the Node SSR server |
-| `NODE_SERVER_PORT` | `number` | Yes | Port for the Node SSR server |
-| `BUILD_OUTPUT_PATH` | `string` | Yes | Output directory for production assets |
-| `PUBLIC_STATIC_ASSET_PATH` | `string` | Yes | Public mount path for static assets |
-| `PUBLIC_STATIC_ASSET_URL` | `string` | Yes | Base URL for emitted static assets |
-| `CLIENT_ENV_VARIABLES` | `string[]` | Yes | Variables that should be exposed to the client bundle |
+Startup preflight (`validateConfigFile`) requires these six keys in `config/config.json`:
 
-Application-specific values such as `API_URL` can also live in this file. They are available on the server through `process.env`.
+| Key | Type | Default in Template | Purpose |
+|-----|------|---------------------|---------|
+| `NODE_SERVER_HOSTNAME` | `string` | `"localhost"` | Hostname bound by the Node Express/SSR server and Vite preview |
+| `NODE_SERVER_PORT` | `number` | `3005` | Port bound by the Node Express/SSR server and default dev origin port |
+| `BUILD_OUTPUT_PATH` | `string` | `"build"` | Output directory where `catalyst build` emits `client/`, `server/`, and offline artifacts |
+| `PUBLIC_STATIC_ASSET_PATH` | `string` | `"/assets/"` | Public Express mount prefix used to serve built client assets |
+| `PUBLIC_STATIC_ASSET_URL` | `string` | `"http://localhost:3005"` | Base origin/URL for emitted static asset references |
+| `CLIENT_ENV_VARIABLES` | `string[]` | `["API_URL"]` | Allowlist of top-level keys from `config/config.json` inlined into the browser bundle |
 
-These keys are optional:
+Application-specific keys such as `API_URL` defined in `config/config.json` are promoted onto `process.env` on the server automatically, and only exposed to browser code when listed in `CLIENT_ENV_VARIABLES`.
+
+### Optional Security, Offline, Observability, and AI Keys
 
 | Key | Type | Default | Purpose |
 |-----|------|---------|---------|
-| `CSP_NONCE_ENABLE` | `boolean` | `false` | Adds a per-request CSP nonce to every script tag Catalyst renders (not CSS). See [Security](/content/Best%20Practices/security) |
-| `SCRIPT_INTEGRITY_ENABLE` | `boolean` | `false` | Adds Subresource Integrity hashes to the script and modulepreload tags Catalyst renders in the document. Scripts loaded through imports are not covered. Rebuild after changing it. See [Security](/content/Best%20Practices/security) |
-| `OFFLINE_SNAPSHOTS_ENABLE` | `boolean` | `true` | Set to `false` to skip Catalyst's service worker and offline manifest, e.g. when the app ships its own service worker. See [Route Offline Snapshots](/content/Core%20Concepts/route-offline-snapshots) |
+| `CSP_NONCE_ENABLE` | `boolean` | `false` | When `true`, generates a per-request CSP nonce (`res.locals.cspNonce`) and attaches it to Catalyst-rendered `<script>` tags (not CSS). See [Security](/content/Best%20Practices/security) |
+| `SCRIPT_INTEGRITY_ENABLE` | `boolean` | `false` | When `true`, computes SRI hashes into `.vite/integrity.json` during `catalyst build` and adds `integrity` attributes to rendered script and `modulepreload` tags |
+| `STABLE_CHUNK_NAMES_ENABLE` | `boolean` | `false` | Stops a change to one lazily loaded page or widget from renaming the shared chunks that load it (such as `app`) and every chunk that imports them, so returning visitors keep those files in cache after a release. Lazy imports inside shared chunks look up the current file name in a table in the entry chunk; other chunks are named as usual. A chunk counts as shared when 20 or more chunks import it statically. An app with no such chunk (usually one with fewer than 20 lazily loaded pages and widgets) builds exactly as before, so it sees no change. A shared chunk that can't be rewritten safely is left as Vite emits it, and the build warns. Rebuild after changing it |
+| `STABLE_CHUNK_NAMES_STRICT` | `boolean` | `false` | With `STABLE_CHUNK_NAMES_ENABLE`, fails the build when a shared chunk can't be rewritten, or when the app has shared chunks and none was rewritten, instead of only warning. An app with no shared chunk builds as usual. Use it in CI so the saving can't disappear unnoticed |
+| `OFFLINE_SNAPSHOTS_ENABLE` | `boolean` | `true` | Set to `false` to skip generating `catalyst-sw.js` / `catalyst-offline-manifest.json` and disable Catalyst's service worker registration |
+| `OTEL_ENABLE` | `boolean` | `false` | Enables OpenTelemetry server instrumentation (`responseFlushMiddleware` and tracing/metrics SDK in `catalyst-core/otel`) |
+| `SERVICE_NAME` | `string` | ``pwa-${APPLICATION}-node-server`` | Explicit OpenTelemetry / Express SSR service name |
+| `APPLICATION` | `string` | `package.json` `name` or `"catalyst_app"` | Application identifier injected by `catalyst start` / `catalyst build` and used to derive the default `SERVICE_NAME` |
+| `AI_CONFIG` | `object \| string` | `{}` | Server and browser configuration for `catalyst-ai` (`basePath`, `enabled`, and `browser` block exposed publicly as `process.env.AI_PUBLIC_CONFIG` without leaking API keys) |
+| `SENTRY_CONFIG` | `object \| string` | `undefined` | JSON/object config (`dsn`, `tracesSampleRate`, `serverOptions`, `clientOptions`) consumed by `catalyst-core/sentry` `init()` |
+
+> Objects in `config/config.json` (such as `AI_CONFIG`, `SENTRY_CONFIG`, `CLIENT_ENV_VARIABLES`, or `WEBVIEW_CONFIG`) are serialized via `JSON.stringify` when promoted into `process.env`, whereas boolean/number/string primitives retain their runtime type in `process.env`. Keys can also be overridden per command using `KEY=value` arguments (see [CLI Reference](/content/16-CLI.md#environment-overrides-keyvalue)) or standard OS environment variables (for example `CATALYST_BUILD_NUMBER`, `CATALYST_OUTPUT_MODE`, `CATALYST_ANDROID_CREDENTIALS`, `CATALYST_IOS_CREDENTIALS`, `ANDROID_SERIAL`).
 
 ## Client-Exposed Environment Variables
 
-Catalyst does not expose every config key to browser code automatically. Add the keys you want available on the client to `CLIENT_ENV_VARIABLES`.
+Catalyst does not expose every config key to browser code automatically. List the keys you want inlined into client bundles in `CLIENT_ENV_VARIABLES`:
 
 ```json title="config/config.json"
 {
@@ -48,70 +59,126 @@ Catalyst does not expose every config key to browser code automatically. Add the
 }
 ```
 
-In this example:
+In this configuration:
 
-- `process.env.API_URL` is available on both server and client.
-- `process.env.ANALYTICS_ID` is available on both server and client.
+- `process.env.API_URL` and `process.env.ANALYTICS_ID` are available on both server and client.
 - `process.env.DATABASE_URL` stays server-only.
+- If `API_URL`, `PUBLIC_STATIC_ASSET_URL`, `PUBLIC_STATIC_ASSET_PATH`, or `CLIENT_ENV_VARIABLES` changes after `catalyst build`, `catalyst serve` blocks startup with [PREFLIGHT-022](/errors/PREFLIGHT/PREFLIGHT-022) until you rebuild.
 
-Keep this list small. Any key included here becomes visible in the client bundle.
+## Early Hints
+
+Optional keys. With `CLOUDFLARE_EARLY_HINTS_ENABLE` on, server-rendered `2xx` responses carry a `Link` header that preloads the route's JavaScript, when there are eligible entries that fit `EARLY_HINTS_MAX_LINK_BYTES`. The header is added when the response starts, whichever path writes it (streaming, or a page written with `res.end`). Redirects and error pages don't get it. A CDN with Early Hints (for example Cloudflare) learns the header and replays it as a `103 Early Hints` on later requests to the same URL, so the browser starts downloading scripts while the server is still rendering.
+
+| Key | Type | Default | Purpose |
+|-----|------|---------|---------|
+| `CLOUDFLARE_EARLY_HINTS_ENABLE` | `boolean` | `false` | Send the `Link` header on rendered responses. Only the JSON boolean `true` turns it on; a string such as `"true"` leaves it off |
+| `EARLY_HINTS_LINKS` | `array` | `[]` | Static entries to add: `{ url, rel: "preconnect" \| "preload", as?, type?, crossorigin?, fetchPriority? }` |
+| `EARLY_HINTS_MAX_DEFERRED_LINKS` | `number` | `10` | How many `split()` chunks learned from earlier renders of the route are hinted at `fetchpriority=low`. `0` turns this off; a negative value means no cap |
+| `EARLY_HINTS_MAX_LINK_BYTES` | `number` | `4096` | Size budget for the header. Entries are taken in priority order and one that doesn't fit is skipped, so a smaller one after it can still fit; a negative value means no budget |
+
+Order in the header: route scripts, `EARLY_HINTS_LINKS`, entries from the [`getEarlyHintLinks({ req, res, matches })`](/content/API%20Reference/ssr-lifecycle#early-hints-links) export in `server/index.js` (for URLs that change per release or route, never per user), the route's static imports, then learned `split()` chunks.
+
+With `SCRIPT_INTEGRITY_ENABLE` on, each script entry carries the same `integrity` hash as its script tag (about 85 bytes more per entry, so fewer entries fit the budget). The browser uses a preload for a script with `integrity` only when the hashes match. An entry from `EARLY_HINTS_LINKS` or `getEarlyHintLinks` that preloads a script with an `integrity` attribute is not given a hash, so the browser downloads that script twice. Preconnect to its origin instead.
+
+`PRELOAD_STATIC_IMPORTS_ENABLE` (`boolean`, default `false`, works with or without Early Hints): also render a `<link rel="modulepreload">` in the HTML head for each of the route's static imports, so the browser fetches them alongside the route chunk instead of after parsing it. Only the JSON boolean `true` turns it on. With it off the HTML is unchanged. The `Link` header lists the static imports either way.
+
+## Partial Prerendering and Static Cache
+
+These keys go in `config/config.json` like the others. Behavior and examples are in [Rendering Modes](/content/Core%20Concepts/rendering-modes).
+
+| Key | Type | Default | Purpose |
+|-----|------|---------|---------|
+| `PPR_ENABLE` | `boolean` | `false` | Turns on partial prerendering for routes that set `renderMode = "ppr"`. While off, those routes render on the streaming path, so it is also the production kill switch. Needs React 19.2 or newer |
+| `PPR_SHELL_CACHE_MAX` | `number` | `50` | How many prerendered shells the server keeps |
+| `PPR_SHELL_BUILDS_MAX` | `number` | `8` | Shell prerenders allowed to run at once. A miss beyond that takes the streaming path |
+| `PPR_PRERENDER_SETTLE_MS` | `number` | `50` | How long the prerender waits for the static parts before it is cut |
+| `PPR_RESUME_TIMEOUT_MS` | `number` | `15000` | Upper bound for the resumed, per-request part. On timeout the rest renders on the client |
+| `PPR_PROGRESSIVE_CHUNK_SIZE` | `number` | React's default (`12800` bytes) | React's `progressiveChunkSize` for the prerender. A smaller value reveals large nested Suspense boundaries one by one |
+| `PPR_LEARN_PRELOADS` | `boolean` | `true` | Set to `false` to turn off learned image preloads for every route. A route opts in with `Component.pprLearnPreloads = true` |
+| `PPR_REVEAL_THROTTLE` | `boolean` | `false` | Keeps React 19.2's 300 ms batching of revealed content. Off by default, so resumed content appears without that delay |
+| `STATIC_PAGE_CACHE_MAX` | `number` | `50` | How many pages the `renderMode = "static"` cache keeps |
+| `STATIC_PAGE_CACHE_MAX_BYTES` | `number` | `67108864` (64 MiB) | Size budget for the cached HTML. Least recently used pages are evicted first, and a page larger than the whole budget is not cached |
+| `STATIC_PAGE_CACHE_TTL_MS` | `number` | `0` | Age after which a cached page is rendered again on the next request. `0` means no expiry |
 
 ## `WEBVIEW_CONFIG`
 
-Universal app settings live under `WEBVIEW_CONFIG` inside the same file.
+Native Android and iOS wrapper settings live under `WEBVIEW_CONFIG` inside `config/config.json`:
 
 <ConfigExample type="webviewConfigApi" />
 
-## Required Universal App Fields
-
-### Shared fields
+### Shared Identity, Host, and Runtime Fields
 
 | Key | Required | Notes |
 |-----|----------|-------|
-| `WEBVIEW_CONFIG.appId` | Yes for release | Android application id and iOS bundle id. `android.packageName` and `ios.bundleIdentifier` (then `ios.appBundleId`) win over it, so the two stores can use different ids. Two or more dot-separated parts; for Android each starts with a letter and uses letters, digits and `_` (no Java keywords), for iOS letters, digits and `-` ([NATIVE-010](https://github.com/tata1mg/catalyst-core/blob/main/errors/NATIVE/NATIVE-010.md)). A release refuses `com.example.` ids. Android debug builds add `.debug` |
-| `WEBVIEW_CONFIG.appName` | No | Name under the app icon. Wins over `android.appName` and `ios.appName` |
-| `WEBVIEW_CONFIG.url` | Yes for release | Production origin the release app opens, for example `https://shop.acme.com`. No path; HTTPS only on port 443. Debug builds ignore it. `--url` overrides it for one build. A release in a terminal asks for it when it is missing and saves it |
-| `WEBVIEW_CONFIG.allowPrivateHost` | No | `true` lets a release load a private or local host (internal apps). Defaults to `false` |
-| `WEBVIEW_CONFIG.port` | No | Debug builds load the dev server on `NODE_SERVER_PORT`, and on `port` only when that is not set. Apps without `url` also use it for the release host |
-| `WEBVIEW_CONFIG.LOCAL_IP` | No | Keep it `localhost` and debug builds work out the dev server address themselves. Set it to a real host, such as a staging server, and debug builds load that host, with `port` and `useHttps`. Apps without `url` also use it as the release host |
-| `WEBVIEW_CONFIG.appInfo` | No | Free-form text, such as a build label, that `useDeviceInfo()` reports as `appInfo`. The native apps also send it in an `X-App-Info` request header, left out when `appInfo` is empty. Use plain ASCII on one line, since it is sent as a header |
-| `WEBVIEW_CONFIG.useHttps` | No | Defaults to `false`. With `url`, the scheme of `url` decides |
-| `WEBVIEW_CONFIG.profiler.enabled` | No | Enables the debug-only Catalyst Profiler; defaults to `false` |
+| `WEBVIEW_CONFIG.appId` | Release fallback | Shared fallback application ID (Android `applicationId`) and bundle ID (iOS `PRODUCT_BUNDLE_IDENTIFIER`). Required for release only when the target platform lacks its own ID (`WEBVIEW_CONFIG.android.packageName` on Android; `WEBVIEW_CONFIG.ios.bundleIdentifier` or `WEBVIEW_CONFIG.ios.appBundleId` on iOS). Must have at least two dot-separated segments and must not use placeholders (`com.example.*`, template defaults) in releases |
+| `WEBVIEW_CONFIG.appName` | No | Display name under the launcher icon. Overrides `WEBVIEW_CONFIG.android.appName` and `WEBVIEW_CONFIG.ios.appName` |
+| `WEBVIEW_CONFIG.url` | Yes for release | Production origin for release builds (for example `"https://shop.acme.com"`): origin only (no path/query/hash); HTTPS must use port `443`. Debug builds ignore it; `--url` overrides it for one build |
+| `WEBVIEW_CONFIG.allowPrivateHost` | No | When `true`, downgrades the release private-host guard (`NATIVE-001`) from a build failure to a warning for internal/enterprise apps. Defaults to `false` |
+| `WEBVIEW_CONFIG.port` | No | Dev-server fallback port (`"3005"`) when `NODE_SERVER_PORT` is unset; also used when legacy `LOCAL_IP` routing drives the start URL |
+| `WEBVIEW_CONFIG.LOCAL_IP` | No | Defaults to `"localhost"`. Keep `"localhost"` for local dev builds (uses `adb reverse` / Simulator loopback). Set to a real staging/LAN hostname to point debug builds at a remote host |
+| `WEBVIEW_CONFIG.useHttps` | No | Defaults to `false`. Used with legacy `LOCAL_IP`/`port` URL assembly; derived automatically from `WEBVIEW_CONFIG.url` when `url` is set |
+| `WEBVIEW_CONFIG.initial_url` | No | Optional relative path appended to the Android start URL (defaults to `""`, ignored on iOS start URL construction) |
+| `WEBVIEW_CONFIG.apiBaseUrl` | No | Optional base API URL exposed to native code (`CustomWebview.kt`, Play Integrity checks); in debug builds pointing at the dev server, localhost/production origins are automatically remapped to the dev origin |
+| `WEBVIEW_CONFIG.appInfo` | No | Single-line plain ASCII metadata string returned by `useDeviceInfo()` as `appInfo` and sent natively in the `X-App-Info` request header |
+| `WEBVIEW_CONFIG.profiler` | No | Object for the debug-only Catalyst native Profiler; its only field is `enabled`. See [Performance Profiling](/content/Core%20Concepts/performance-profiling) |
+| `WEBVIEW_CONFIG.profiler.enabled` | No | Enables the debug-only Catalyst native Profiler (`false` by default). Ignored in Android release and iOS non-debug builds |
 
-The app version comes from `package.json`, and the build number from the clock or `CATALYST_BUILD_NUMBER`. See [Universal App Deployment](/content/08-Deployment/02-Universal-App-Deployment.md#version-and-build-number).
+The marketing version comes from `package.json` `version`, and the build number from minutes since `2024-01-01T00:00:00Z` or `CATALYST_BUILD_NUMBER`. See [Universal App Deployment](/content/08-Deployment/02-Universal-App-Deployment.md#version-and-build-number).
 
-### Android fields
-
-| Key | Required | Notes |
-|-----|----------|-------|
-| `WEBVIEW_CONFIG.android.sdkPath` | No | Android SDK location. Otherwise `ANDROID_HOME`, `ANDROID_SDK_ROOT`, then the default location |
-| `WEBVIEW_CONFIG.android.emulatorName` | No | Emulator (AVD) for debug builds. Otherwise the last one used, or one Catalyst creates |
-| `WEBVIEW_CONFIG.android.buildType` | No | Deprecated: `release` still builds a release, with a warning. Use `buildApp:android --release` |
-| `WEBVIEW_CONFIG.android.packageName` | No | Android application id. Wins over `appId` |
-| `WEBVIEW_CONFIG.android.outputPath` | No | Folder for release builds instead of `build-output/android` |
-| `WEBVIEW_CONFIG.android.keystoreConfig.organizationInfo` | No | Certificate details used when Catalyst creates the upload key. Passwords here are no longer used |
-| `WEBVIEW_CONFIG.android.buildOptimisation` | No | Enables Android build optimisation, in release builds too |
-| `WEBVIEW_CONFIG.android.cachePattern` | No | Comma-separated string of glob-style URL patterns (e.g. `"*.css,*.js,*.png"`) the native WebView cache should match. When unset, no pattern-based caching is enabled |
-
-### iOS fields
+### Android Fields
 
 | Key | Required | Notes |
 |-----|----------|-------|
-| `WEBVIEW_CONFIG.ios.appBundleId` | No | iOS bundle id, used when `ios.bundleIdentifier` is not set. Wins over `appId` |
-| `WEBVIEW_CONFIG.ios.buildType` | No | Deprecated: `release` (any case) still builds the store IPA, with a warning. Use `buildApp:ios --release` |
-| `WEBVIEW_CONFIG.ios.simulatorName` | No | Simulator for debug builds. Without it (or when it does not exist) the build uses the last pick, a booted iPhone simulator or the newest one, and creates "Catalyst iPhone" only when there is none |
-| `WEBVIEW_CONFIG.ios.deviceUDID` | No | Which iPhone `--device` uses when several are connected and there is no terminal to ask |
-| `WEBVIEW_CONFIG.ios.developmentTeam` | Yes for iPhone builds and CI releases | Apple team ID. Debug builds on a physical iPhone need it. With no `.p12` in `credentials/ios/` and no `provisioningProfile`, Xcode signs automatically for this team. A release on a Mac signed in to Xcode reads it from Xcode or an installed profile, and saves it here when it came from Xcode |
-| `WEBVIEW_CONFIG.ios.provisioningProfile` | No | Name (or UUID) of an installed profile for manual signing. A release run in a terminal saves the installed App Store profile it picked here, which pins later releases to it. Remove the key to let the build pick again |
-| `WEBVIEW_CONFIG.ios.exportMethod` | No | How the release archive is exported: `app-store-connect` (default), `release-testing`, `enterprise` or `debugging` |
-| `WEBVIEW_CONFIG.ios.deviceFamily` | No | The devices the app runs on: `iphone`, `ipad` or `universal` (both). Without the key the app is `universal`; new apps from `create-catalyst-app` start as `iphone`. An app that targets iPad needs the single `public/icon.png`, because the sized icons in `public/ios/appIcons` cover iPhone only: an App Store release with both stops with IOS-017. Apple does not let a published app drop iPad support later |
-| `WEBVIEW_CONFIG.ios.cachePattern` | No | Array of glob-style URL patterns (e.g. `["*.css", "*.js"]`) the native WebView cache should match — a single string is treated as one literal pattern, not comma-split; when unset, no pattern-based caching is enabled (offline-route caching can still apply) |
+| `WEBVIEW_CONFIG.android` | No | Android-specific wrapper and build configuration block |
+| `WEBVIEW_CONFIG.android.appName` | No | Android launcher display name (`strings.xml` `app_name`); overridden by `WEBVIEW_CONFIG.appName` if set |
+| `WEBVIEW_CONFIG.android.packageName` | No | Android `applicationId`; overrides `WEBVIEW_CONFIG.appId` |
+| `WEBVIEW_CONFIG.android.sdkPath` | No | Explicit Android SDK directory; falls back to `ANDROID_HOME`, `ANDROID_SDK_ROOT`, then standard SDK paths |
+| `WEBVIEW_CONFIG.android.emulatorName` | No | Preferred AVD name for debug builds |
+| `WEBVIEW_CONFIG.android.outputPath` | No | Custom output directory for Android release `.aab`/`.apk` artifacts (defaults to `build-output/android`) |
+| `WEBVIEW_CONFIG.android.buildOptimisation` | No | Enables Android build optimisation (bundling web assets inside the APK for release builds; forced `false` in debug builds) |
+| `WEBVIEW_CONFIG.android.cachePattern` | No | Comma-separated string of glob patterns (for example `"*.css,*.js,*.png"`) matched by Android's `WebCacheManager`. Unset disables pattern-based asset caching |
+| `WEBVIEW_CONFIG.android.security` | No | Android runtime security configuration block (`SecurityCheckManager`) |
+| `WEBVIEW_CONFIG.android.security.mode` | No | Native runtime security check mode read by `SecurityCheckManager` (`"default"` or `"strict"`) |
+| `WEBVIEW_CONFIG.android.keystoreConfig.organizationInfo` | No | Certificate subject fields (`companyName`, `department`, `organization`, `city`, `state`, `countryCode`) used when Catalyst creates a new `credentials/android/upload.jks` interactively |
+| `WEBVIEW_CONFIG.android.keystoreConfig.validityYears` | No | Validity period in years when generating a new upload key (defaults to `25`) |
+| `WEBVIEW_CONFIG.android.buildType` | No | **Deprecated**: `"release"` triggers a release build with a deprecation warning. Use `catalyst buildApp:android --release` instead |
+| `WEBVIEW_CONFIG.android.keystore` | No | **Deprecated (migration only)**: legacy keystore block (`alias`, `storePassword`) from pre-`1.1.1` builds. Move credentials to `credentials/android/keystore.properties` (`CATALYST_ANDROID_CREDENTIALS`) |
+| `WEBVIEW_CONFIG.android.keystore.alias` | No | **Deprecated**: legacy keystore alias; Catalyst `1.x` reads `keyAlias` from `credentials/android/keystore.properties` |
+| `WEBVIEW_CONFIG.android.keystore.storePassword` | No | **Deprecated**: legacy store password in `config.json` (triggers a warning); move to `credentials/android/keystore.properties` |
+| `WEBVIEW_CONFIG.android.keystoreConfig` | No | **Deprecated for passwords**: `organizationInfo` and `validityYears` still apply when creating a new upload key, while `keyAlias` / `storePassword` fields are legacy migration fallbacks only |
+| `WEBVIEW_CONFIG.android.keystoreConfig.keyAlias` | No | **Deprecated (migration fallback)**: key alias read only when adopting a legacy `build-output/*-keystore.jks` file |
+| `WEBVIEW_CONFIG.android.keystoreConfig.storePassword` | No | **Deprecated (migration fallback)**: legacy keystore password; never commit secrets in `config.json` |
+| `WEBVIEW_CONFIG.android.newProjectName` | No | **Deprecated/legacy**: AAB base filename stem override (defaults to `appName`, then last segment of `packageName`, then `"catalystapp"`) |
+| `WEBVIEW_CONFIG.android.outputPath` | No | Release artifact output base directory (note: also used when locating legacy pre-`1.1.1` keystores) |
+| `WEBVIEW_CONFIG.android.overwriteExisting` | No | **Legacy AAB rename option**: boolean controlling whether release packaging overwrites existing staging files (defaults to `true`) |
+| `WEBVIEW_CONFIG.android.projectPath` | No | **Legacy AAB option**: overrides the generated Android Gradle project directory (defaults to internal `dist/native/androidProject`) |
 
-Signing keys and passwords never go in `config.json`. They live in `credentials/android/` and `credentials/ios/`, or in CI in the `CATALYST_ANDROID_CREDENTIALS` and `CATALYST_IOS_CREDENTIALS` secrets.
+### iOS Fields
 
-## Access Control
+| Key | Required | Notes |
+|-----|----------|-------|
+| `WEBVIEW_CONFIG.ios` | No | iOS-specific wrapper and Xcode build configuration block |
+| `WEBVIEW_CONFIG.ios.appName` | No | iOS display name (`CFBundleDisplayName` / `APP_DISPLAY_NAME`); overridden by `WEBVIEW_CONFIG.appName` if set |
+| `WEBVIEW_CONFIG.ios.bundleIdentifier` | No | iOS bundle identifier; overrides `WEBVIEW_CONFIG.ios.appBundleId` and `WEBVIEW_CONFIG.appId` |
+| `WEBVIEW_CONFIG.ios.appBundleId` | No | Legacy fallback iOS bundle identifier used if `bundleIdentifier` is unset; still overrides `WEBVIEW_CONFIG.appId` |
+| `WEBVIEW_CONFIG.ios.simulatorName` | No | Simulator name for debug builds (defaults to last used, booted simulator, or newest iPhone simulator) |
+| `WEBVIEW_CONFIG.ios.deviceUDID` | No | Target physical iPhone UDID for `--device` when multiple iPhones are attached in non-interactive runs |
+| `WEBVIEW_CONFIG.ios.developmentTeam` | Yes for device / CI | Apple 10-character Team ID (`DEVELOPMENT_TEAM` in `Shared.xcconfig`) |
+| `WEBVIEW_CONFIG.ios.provisioningProfile` | No | Installed provisioning profile name or UUID for manual signing |
+| `WEBVIEW_CONFIG.ios.exportMethod` | No | Release `.ipa` export method: `"app-store-connect"` (default), `"release-testing"`, `"enterprise"`, or `"debugging"` |
+| `WEBVIEW_CONFIG.ios.deviceFamily` | No | Target iOS hardware: `"iphone"` (default in `create-catalyst-app`), `"ipad"`, or `"universal"` (code default when omitted) |
+| `WEBVIEW_CONFIG.ios.cachePattern` | No | Array of glob patterns (for example `["*.css", "*.js"]`) for iOS `CacheManager`. A string is wrapped as a single literal pattern rather than comma-split |
+| `WEBVIEW_CONFIG.ios.deployment` | No | iOS Xcode deployment configuration block (`target`, `swiftVersion`) |
+| `WEBVIEW_CONFIG.ios.deployment.target` | No | Minimum `IPHONEOS_DEPLOYMENT_TARGET` written to `Shared.xcconfig` (defaults to `"17.0"`) |
+| `WEBVIEW_CONFIG.ios.deployment.swiftVersion` | No | `SWIFT_VERSION` written to `Shared.xcconfig` (defaults to `"5.9"`) |
+| `WEBVIEW_CONFIG.ios.buildType` | No | **Deprecated**: `"release"` builds a store IPA with a deprecation warning. Use `catalyst buildApp:ios --release` instead |
+| `WEBVIEW_CONFIG.ios.version` | No | **Deprecated**: legacy object (`{ major, minor, patch, buildNumber }`) kept only so existing App Store apps never regress versions. Use `package.json` `version` + `CATALYST_BUILD_NUMBER`, then remove `WEBVIEW_CONFIG.ios.version` |
 
-Use `WEBVIEW_CONFIG.accessControl` to whitelist outbound URLs used by the WebView and native request flows.
+> Never store signing keys, certificates, or App Store Connect API keys in `config.json`. Keep them in `credentials/android/` and `credentials/ios/`, exported via `catalyst credentials:export` to `CATALYST_ANDROID_CREDENTIALS` and `CATALYST_IOS_CREDENTIALS`.
+
+### Access Control
+
+Use `WEBVIEW_CONFIG.accessControl` to restrict outbound URLs inside the native WebView:
 
 ```json
 {
@@ -119,7 +186,7 @@ Use `WEBVIEW_CONFIG.accessControl` to whitelist outbound URLs used by the WebVie
     "accessControl": {
       "enabled": true,
       "allowedUrls": [
-        "*.yourdomain.com*",
+        "https://www.yourdomain.com/*",
         "https://api.example.com/*",
         "http://localhost:*"
       ]
@@ -128,32 +195,39 @@ Use `WEBVIEW_CONFIG.accessControl` to whitelist outbound URLs used by the WebVie
 }
 ```
 
-If you enable access control, make sure every required API, CDN, and localhost URL is included.
+- `WEBVIEW_CONFIG.accessControl`: object controlling native URL whitelisting (`enabled: boolean`, `allowedUrls: string[] | string`).
+- `WEBVIEW_CONFIG.accessControl.allowedUrls`: list (or comma-separated string) of `*text*` (`contains`), `text*` (`prefix`), `*text` (`suffix`), or plain `text` (`contains`) patterns. Debug builds running against the local dev server automatically append the dev origin. Do not use substring rules (`*domain*` or `*.domain*`) as domain restrictions, because `contains` also matches lookalike attacker hosts such as `https://sub.yourdomain.com.attacker.invalid/`; prefer explicit `https://<host>/*` prefix rules.
 
-## Splash Screen
+### Splash Screen
 
-The splash screen configuration belongs inside `WEBVIEW_CONFIG.splashScreen`, not at the top level of `config.json`.
+All splash settings belong inside `WEBVIEW_CONFIG.splashScreen`:
 
 | Key | Type | Notes |
 |-----|------|-------|
-| `backgroundColor` | `string` | Defaults to white |
-| `duration` | `number` | Primarily relevant on iOS. Ignored when `public/splashscreen.html` exists |
-| `minDuration` | `number` | Minimum time in ms the HTML splash stays on screen. Defaults to `0` |
-| `imageWidth` | `number` | Width of the splash asset |
-| `imageHeight` | `number` | Height of the splash asset |
-| `cornerRadius` | `number` | iOS rounded corners |
+| `WEBVIEW_CONFIG.splashScreen` | `object` | Enables native splash screen rendering when present |
+| `WEBVIEW_CONFIG.splashScreen.backgroundColor` | `string` | Hex color for splash background (defaults to `"#ffffff"` in native emitters, `"#0b0a14"` in template) |
+| `WEBVIEW_CONFIG.splashScreen.duration` | `number` | Duration in ms (primarily iOS; ignored when `public/splashscreen.html` exists) |
+| `WEBVIEW_CONFIG.splashScreen.minDuration` | `number` | Minimum time in ms `public/splashscreen.html` remains visible (defaults to `0`, `7000` in template) |
+| `WEBVIEW_CONFIG.splashScreen.imageWidth` | `number` | Splash asset width in points/dp (`120` native default, `144` in template) |
+| `WEBVIEW_CONFIG.splashScreen.imageHeight` | `number` | Splash asset height in points/dp (`120` native default, `144` in template) |
+| `WEBVIEW_CONFIG.splashScreen.cornerRadius` | `number` | Corner radius in points/dp (`20` native default, `0` in template) |
 
-Place splash assets at:
+Splash assets live in `public/android/splashscreen.{png|jpg|jpeg|gif|bmp|webp}`, `public/ios/splashscreen.{png|jpg|jpeg}`, and optional self-contained `public/splashscreen.html`. See [Universal App Configuration](/content/02-Guides%20and%20Tutorials/02-First%20Universal%20App/03-Configuration.mdx).
 
-- `public/android/splashscreen.{png|jpg|jpeg|gif|bmp|webp}`
-- `public/ios/splashscreen.{png|jpg|jpeg}`
-- `public/splashscreen.html` (optional, shared by both platforms)
+### Native Caching (`cache` & `cachePattern`)
 
-When `splashScreen` is set and `public/splashscreen.html` exists, the app shows the native image first, then the HTML splash, and switches to the app once its first page has loaded and `minDuration` has passed. The HTML splash is dismissed after 10 seconds even if the page is still loading. New apps ship an HTML splash with `minDuration` set to `7000` so its animation can finish; lower it for a shorter splash, or set it to `0` to dismiss the splash as soon as the page loads. The file must be self-contained, with inline CSS and JavaScript and images as `data:` URIs. It has no access to the native bridge and should not make network requests, which Android blocks. Remove the file to go back to the image-only splash. See [Universal App Configuration](/content/02-Guides%20and%20Tutorials/02-First%20Universal%20App/03-Configuration.mdx) for the full rules and an example.
+In addition to per-platform `WEBVIEW_CONFIG.android.cachePattern` and `WEBVIEW_CONFIG.ios.cachePattern`, Android's `WebCacheManager` reads tuning keys from `WEBVIEW_CONFIG.cache`:
 
-## Location
+| Key | Default | Notes |
+|-----|---------|-------|
+| `WEBVIEW_CONFIG.cache.maxAge` | `24` (hours) | Android HTTP asset fresh window in hours |
+| `WEBVIEW_CONFIG.cache.staleWhileRevalidate` | `1` (hour) | Android extra stale-while-revalidate window in hours beyond `maxAge` |
+| `WEBVIEW_CONFIG.cache.maxSize` | `100` (MB) | Android disk cache limit in MB |
+| `WEBVIEW_CONFIG.cache.memoryFraction` | `8` (`1/8` heap) | Android in-memory LruCache divisor (`maxMemory / memoryFraction`) |
 
-Set `WEBVIEW_CONFIG.location.enabled` to let web content use `navigator.geolocation` inside the universal app. It is off by default, so apps that don't need location don't declare the permission.
+See [Cache Management](/content/02-Guides%20and%20Tutorials/02-First%20Universal%20App/05-Cache-Management.md) for platform differences on iOS.
+
+### Location
 
 ```json
 {
@@ -168,24 +242,35 @@ Set `WEBVIEW_CONFIG.location.enabled` to let web content use `navigator.geolocat
 
 | Key | Type | Notes |
 |-----|------|-------|
-| `enabled` | `boolean` | Adds `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` to the Android manifest and `NSLocationWhenInUseUsageDescription` to the iOS Info.plist |
-| `usageDescription` | `string` | iOS permission prompt text. Defaults to a generic message |
+| `WEBVIEW_CONFIG.location.enabled` | `boolean` | When `true`, injects `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` into `AndroidManifest.xml` and `NSLocationWhenInUseUsageDescription` into iOS plists |
+| `WEBVIEW_CONFIG.location.usageDescription` | `string` | Custom iOS location permission prompt string |
 
-When a page calls `navigator.geolocation`, Android asks for the runtime permission the first time and passes the result to the page. iOS shows its own prompt using `usageDescription`. With `enabled` off, location requests are denied.
+### Notifications, Google Sign-In, Edge-to-Edge, Native AI, and Plugins
 
-## Camera and microphone
+| Key | Type | Notes |
+|-----|------|-------|
+| `WEBVIEW_CONFIG.notifications` | `object` | Push/local notification configuration block |
+| `WEBVIEW_CONFIG.notifications.enabled` | `boolean` | Enables Android notification permissions/resources (`google-services.json`, FCM service) and iOS `aps-environment` entitlement + delegate initialization |
+| `WEBVIEW_CONFIG.notifications.color` | `string` | Hex accent color generated as `@color/notification_color` on Android (defaults to `"#007AFF"`) |
+| `WEBVIEW_CONFIG.googleSignIn` | `object` | Native Google Sign-In OAuth configuration block (`enabled`, `clientId`, `iosClientId`, `webClientId`) |
+| `WEBVIEW_CONFIG.googleSignIn.enabled` | `boolean` | Enables native Google Sign-In bridge support |
+| `WEBVIEW_CONFIG.googleSignIn.clientId` | `string` | Default OAuth client ID (fallback for `webClientId` and iOS URL scheme reversal) |
+| `WEBVIEW_CONFIG.googleSignIn.iosClientId` | `string` | Explicit iOS OAuth client ID merged into iOS `CFBundleURLTypes` / `ConfigConstants.GoogleSignIn` |
+| `WEBVIEW_CONFIG.googleSignIn.webClientId` | `string` | Web OAuth client ID used for Android/iOS ID token audience checks |
+| `WEBVIEW_CONFIG.edgeToEdge` | `object` | Native Android/iOS edge-to-edge display configuration block (`enabled`, `statusBarStyle`) |
+| `WEBVIEW_CONFIG.edgeToEdge.enabled` | `boolean` | Enables Android/iOS edge-to-edge system bar drawing (`false` by default) |
+| `WEBVIEW_CONFIG.edgeToEdge.statusBarStyle` | `string` | Android status/navigation bar icon style: `"auto"` (default), `"dark-content"`, or `"light-content"` |
+| `WEBVIEW_CONFIG.ai.enabled` | `boolean` | Syncs the installed `catalyst-ai` native module into Android Gradle / iOS Xcode builds when `true` |
+| `WEBVIEW_CONFIG.plugins` | `object` | Map of `<pluginConfigKey>: boolean` managed interactively by `catalyst plugin` / `catalyst plugins` to compose internal Android and iOS plugins |
 
-From 1.3.3, web content can record with `navigator.mediaDevices.getUserMedia` inside the universal app. Every app declares the camera and microphone permissions, so there is nothing to configure. Android asks for the runtime permissions the first time a page requests them and grants the request once the user allows every permission it needs. iOS shows its own prompt. The permissions appear in the store listing of every app, even one that never records. Recording needs a secure page (HTTPS or localhost). A debug build on a physical iPhone loads the dev server over plain http, where `navigator.mediaDevices` is undefined, so test recording on the simulator or in a build that loads an HTTPS URL.
+## Camera, Microphone, and File Inputs
 
-## File inputs
-
-From 1.3.3, `<input type="file">` works in web content with no setup and no permission. iOS shows its own menu of Photos, Camera and Files. Android opens the system file picker, filtered by the MIME types in `accept` (extensions such as `.pdf` are not filtered on), and honours `multiple`. The `capture` attribute is ignored on Android; use `useCamera` to take a photo.
+From `1.3.3`, `navigator.mediaDevices.getUserMedia` and `<input type="file">` work inside the universal app without extra `config.json` flags (camera and microphone permissions are declared in every native build; recording requires a secure HTTPS or localhost origin).
 
 ## Validation Notes
 
-- Missing required top-level config keys cause startup failures.
-- Using `CLIENT_ENV_KEYS` is outdated. The current key is `CLIENT_ENV_VARIABLES`.
-- `buildType: "release"` in `android` or `ios` is deprecated. Use the `--release` flag (`npm run android:release`, `npm run ios:release`).
-- Debug builds never need a LAN IP in the config: Android uses `adb reverse` and an iPhone the Mac's `.local` name.
-- A release build fails when `url` points at a local or private host, or when `appId` is a placeholder. See [Universal App Deployment](/content/08-Deployment/02-Universal-App-Deployment.md) and [iOS Production Release](/content/08-Deployment/03-iOS-Production-Release.md).
-- `WEBPACK_DEV_SERVER_HOSTNAME`, `WEBPACK_DEV_SERVER_PORT`, and `ANALYZE_BUNDLE` are no longer required or read, so you can delete them or leave them in place.
+- Missing required top-level web keys cause preflight startup failures.
+- `CLIENT_ENV_KEYS` is outdated; use `CLIENT_ENV_VARIABLES`.
+- `buildType: "release"` in `android` or `ios` is deprecated; use `catalyst buildApp:android --release` / `catalyst buildApp:ios --release`.
+- Debug builds do not need a manual LAN IP in `WEBVIEW_CONFIG.LOCAL_IP`.
+- `WEBPACK_DEV_SERVER_HOSTNAME`, `WEBPACK_DEV_SERVER_PORT`, and `ANALYZE_BUNDLE` are obsolete webpack-era keys and are no longer read.

@@ -1160,7 +1160,46 @@ function _checkRouting(config, wc, platform, issues, warnings, passed) {
     if (issues.length === before) passed.push({ field: "AI_CONFIG.routing", note: `${candidates.length} model(s), valid` })
 }
 
-function _buildResult({ root, configPath, platform, issues, warnings, passed }) {
+// Settings that only the JSON boolean true turns on (1.4.0): a string leaves them off without a message.
+const BOOLEAN_ONLY_FLAGS = ["CLOUDFLARE_EARLY_HINTS_ENABLE", "PRELOAD_STATIC_IMPORTS_ENABLE"]
+
+/** The version of a package installed in the app, or null. */
+function _installedVersion(root, name) {
+    try {
+        // Resolved the way Node would from the app, so a hoisted workspace install is found too.
+        const file = require.resolve(`${name}/package.json`, { paths: [root] })
+        return JSON.parse(fs.readFileSync(file, "utf8")).version || null
+    } catch {
+        return null
+    }
+}
+
+/** Web settings added in 1.4.0 that are easy to set in a way that silently does nothing. */
+function _checkRenderingSettings(root, config, warnings) {
+    for (const key of BOOLEAN_ONLY_FLAGS) {
+        if (typeof config[key] === "string") {
+            warnings.push({
+                field: key,
+                severity: "warning",
+                message: `${key} is the string ${JSON.stringify(config[key])}. Only the JSON boolean true turns it on, so it is off. Write it without quotes.`,
+            })
+        }
+    }
+    if (config.PPR_ENABLE === true || config.PPR_ENABLE === "true") {
+        const react = _installedVersion(root, "react-dom")
+        const [major, minor] = (react || "").split(".").map(Number)
+        if (Number.isFinite(major) && Number.isFinite(minor) && (major < 19 || (major === 19 && minor < 2))) {
+            warnings.push({
+                field: "PPR_ENABLE",
+                severity: "warning",
+                message: `PPR_ENABLE is on but react-dom ${react} is installed. Partial prerendering needs React 19.2 or newer; until then routes with renderMode "ppr" render on the streaming path. Run: npm install react@19.2.9 react-dom@19.2.9`,
+            })
+        }
+    }
+}
+
+function _buildResult({ root, configPath, platform, config, issues, warnings, passed }) {
+    if (config) _checkRenderingSettings(root, config, warnings)
     const errorCount = issues.filter((i) => i.severity === "error").length
     return {
         project_path: root,
