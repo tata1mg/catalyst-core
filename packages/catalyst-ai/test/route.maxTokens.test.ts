@@ -24,7 +24,7 @@ describe("POST /:provider/generate: maxTokens", () => {
         else process.env.AI_CONFIG = ORIGINAL
     })
 
-    it.each([0, -5, 1.5, "100", 10_000_000])("refuses maxTokens %s as a client mistake (400), before any provider call", async (maxTokens) => {
+    it.each([0, -5, 1.5, "100", 64_001, 10_000_000])("refuses maxTokens %s as a client mistake (400), before any provider call", async (maxTokens) => {
         const res = await post("anthropic", { messages: [{ role: "user", content: "hi" }], genConfig: { maxTokens } })
         expect(res.statusCode).toBe(400)
         expect(String(res.jsonBody.error)).toMatch(/genConfig\.maxTokens/)
@@ -36,5 +36,29 @@ describe("POST /:provider/generate: maxTokens", () => {
         expect(ok.statusCode).toBe(200)
         const none = await post("anthropic", { messages: [{ role: "user", content: "hi" }] })
         expect(none.statusCode).toBe(200)
+    })
+
+    it("allows a configured ceiling up to the published model maximum", async () => {
+        const config = JSON.parse(process.env.AI_CONFIG!)
+        config.maxOutputTokens = 200_000
+        process.env.AI_CONFIG = JSON.stringify(config)
+        const body = { model: "claude-fable-5-2", messages: [{ role: "user", content: "hi" }] }
+        expect((await post("anthropic", { ...body, genConfig: { maxTokens: 128_000 } })).statusCode).toBe(200)
+        expect((await post("anthropic", { ...body, genConfig: { maxTokens: 128_001 } })).statusCode).toBe(400)
+        expect(fetch).toHaveBeenCalledTimes(1)
+    })
+
+    it("honors lower app and provider-configured model limits", async () => {
+        const config = JSON.parse(process.env.AI_CONFIG!)
+        config.maxOutputTokens = 2_000
+        config.providers.anthropic.modelOutputTokenLimits = { "claude-x": 1_000 }
+        process.env.AI_CONFIG = JSON.stringify(config)
+        const body = { messages: [{ role: "user", content: "hi" }] }
+        expect((await post("anthropic", { ...body, model: "claude-other", genConfig: { maxTokens: 2_001 } })).statusCode).toBe(400)
+        expect((await post("anthropic", { ...body, genConfig: { maxTokens: 1_001 } })).statusCode).toBe(400)
+        expect((await post("anthropic", body)).statusCode).toBe(200)
+        expect(vi.mocked(fetch).mock.calls).toHaveLength(1)
+        const sent = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body))
+        expect(sent.max_tokens).toBe(1_000)
     })
 })

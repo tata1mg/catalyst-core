@@ -399,9 +399,23 @@ export const isNodeOnlyExternal = (id) =>
     id.startsWith("@opentelemetry/")
 
 // ─── Shared config ────────────────────────────────────────────────────────────
+function hasDeviceImageEngine() {
+    const appRoot = process.env.src_path || process.cwd()
+    try {
+        const manifest = JSON.parse(fs.readFileSync(path.join(appRoot, "package.json"), "utf8"))
+        return ["dependencies", "devDependencies", "optionalDependencies"].some((field) =>
+            Object.hasOwn(manifest[field] ?? {}, "web-txt2img")
+        )
+    } catch {
+        return false
+    }
+}
+
 // Exported for the production build (vite.config.client.js spreads this in).
 // Does NOT include `base` or `server` — those differ between dev and prod.
 export const sharedViteConfig = {
+    // The device image engine uses module workers with split imports.
+    ...(hasDeviceImageEngine() && { worker: { format: "es" } }),
     // Parallel `vite build` (SSR + client) must use separate dirs or Vite will block on shared `node_modules/.vite`.
     cacheDir: path.join(
         process.env.src_path,

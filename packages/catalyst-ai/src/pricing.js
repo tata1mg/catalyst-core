@@ -8,10 +8,22 @@ const PRICING = {
     "gemini-3.5-flash": { input: 1.50, cachedInput: 0.15, output: 9.00, audioInput: 1.50 },
 }
 
-// Claude (Anthropic). Cache reads are 0.1x the input price, except Fable 5.1 where the published rate is $0.25. Cache
-// writes (1.25x input) are counted as plain input tokens, so a cache-heavy workload is slightly under-reported. Haiku 5.5
+// Standard Claude API rates: https://platform.claude.com/docs/en/about-claude/pricing
+// Cache writes are counted as plain input tokens, so a cache-heavy workload is slightly under-reported. Haiku 5.5
 // prices above 100K-token prompts differ ($0.50 / $2.50) and are not modelled. Claude takes no audio input.
 Object.assign(PRICING, {
+    "claude-fable-5-2": { input: 8, cachedInput: 0.2, output: 40, audioInput: null },
+    "claude-fable-5": { input: 10, cachedInput: 1, output: 50, audioInput: null },
+    "claude-opus-4-8": { input: 5, cachedInput: 0.5, output: 25, audioInput: null },
+    "claude-opus-4-7": { input: 5, cachedInput: 0.5, output: 25, audioInput: null },
+    "claude-opus-4-6": { input: 5, cachedInput: 0.5, output: 25, audioInput: null },
+    "claude-opus-4-5": { input: 5, cachedInput: 0.5, output: 25, audioInput: null },
+    "claude-opus-4-5-20251101": { input: 5, cachedInput: 0.5, output: 25, audioInput: null },
+    "claude-sonnet-4-6": { input: 3, cachedInput: 0.3, output: 15, audioInput: null },
+    "claude-sonnet-4-5": { input: 3, cachedInput: 0.3, output: 15, audioInput: null },
+    "claude-sonnet-4-5-20250929": { input: 3, cachedInput: 0.3, output: 15, audioInput: null },
+    "claude-haiku-4-5": { input: 1, cachedInput: 0.1, output: 5, audioInput: null },
+    "claude-haiku-4-5-20251001": { input: 1, cachedInput: 0.1, output: 5, audioInput: null },
     "claude-fable-5-1": { input: 10.0, cachedInput: 0.25, output: 50.0, audioInput: null },
     "claude-opus-5-5": { input: 4.0, cachedInput: 0.2, output: 20.0, audioInput: null },
     "claude-opus-5": { input: 5.0, cachedInput: 0.5, output: 25.0, audioInput: null },

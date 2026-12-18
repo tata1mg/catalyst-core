@@ -9,8 +9,8 @@ export const WORKER_SCRIPT = `
 const TRANSFORMERS_CDN = "${TRANSFORMERS_CDN}";
 
 // Resumable downloads (see resumableFetch.js): the two functions are embedded as source because this is a Blob script.
-${createOpfsStorage.toString()}
-${createResumableFetch.toString()}
+const createOpfsStorage = (${createOpfsStorage.toString()});
+const createResumableFetch = (${createResumableFetch.toString()});
 
 let resumable = null;
 let downloadPolicy = {};

@@ -58,10 +58,30 @@ function getProviderConfig(provider) {
 // this charset check, but without a "/" it can't traverse a URL path segment.)
 const MODEL_NAME_RE = /^[a-zA-Z0-9._:-]+$/
 
-// Returns an error string if the request body is invalid, otherwise null.
-/** The most output tokens a caller may ask for in one request; a sanity ceiling, the provider's own limit still applies. */
-const MAX_TOKENS_LIMIT = 200_000
+const DEFAULT_MAX_OUTPUT_TOKENS = 64_000
+// Standard text-generation endpoints. Model aliases and dated snapshots share the same limits.
+const MODEL_OUTPUT_LIMITS = {
+    openai: [
+        [/^gpt-4o-mini(?:-2024-07-18)?$/, 16_384],
+        [/^gpt-5(?:-2025-08-07)?$/, 128_000],
+    ],
+    gemini: [[/^gemini-3\.5-flash$/, 65_536]],
+    anthropic: [
+        [/^claude-(?:(?:fable|mythos)-5(?:-[12])?|opus-(?:5(?:-5)?|4-[678])|sonnet-(?:5(?:-5)?|4-6)|haiku-5-5)$/, 128_000],
+        [/^claude-(?:opus|sonnet|haiku)-4-5(?:-\d{8})?$/, 64_000],
+    ],
+}
 
+function outputTokenLimit(provider, model, cfg) {
+    const configured = getAIConfig().maxOutputTokens
+    const appLimit = Number.isSafeInteger(configured) && configured > 0 ? configured : DEFAULT_MAX_OUTPUT_TOKENS
+    const published = MODEL_OUTPUT_LIMITS[provider]?.find(([matches]) => matches.test(model))?.[1]
+    const modelLimit = cfg.modelOutputTokenLimits?.[model]
+    const declared = Number.isSafeInteger(modelLimit) && modelLimit > 0 ? modelLimit : Infinity
+    return Math.min(appLimit, published ?? Infinity, declared)
+}
+
+// Returns an error string if the request body is invalid, otherwise null.
 function validateRequestBody(req, cfg, provider) {
     const { messages, model } = req.body ?? {}
     if (!Array.isArray(messages) || messages.length === 0) return "messages must be a non-empty array"
@@ -78,8 +98,9 @@ function validateRequestBody(req, cfg, provider) {
     // maxTokens is forwarded to a paid provider. Anything but a sane whole number is the caller's mistake: a 0 would otherwise be
     // read as "unset" and silently become a large default, and a string or a huge value would be passed on as it is.
     const maxTokens = req.body?.genConfig?.maxTokens
-    if (maxTokens !== undefined && maxTokens !== null && !(Number.isInteger(maxTokens) && maxTokens >= 1 && maxTokens <= MAX_TOKENS_LIMIT)) {
-        return `genConfig.maxTokens must be a whole number from 1 to ${MAX_TOKENS_LIMIT}`
+    const limit = outputTokenLimit(provider, resolvedModel, cfg)
+    if (maxTokens !== undefined && maxTokens !== null && !(Number.isInteger(maxTokens) && maxTokens >= 1 && maxTokens <= limit)) {
+        return `genConfig.maxTokens must be a whole number from 1 to ${limit}`
     }
     // Image/audio parts: re-validated server-side (client caps can be bypassed) and checked against what this
     // provider endpoint really accepts, before any paid call. Requests without array content skip this entirely.
@@ -550,6 +571,12 @@ function normalizeAnthropicUsage(usage, model) {
     }
 }
 
+function withAnthropicTokenDefault(genConfig, cfg, provider, model, stream) {
+    if (provider !== "anthropic" || genConfig?.maxTokens != null) return genConfig
+    const fallback = stream ? ANTHROPIC_DEFAULT_STREAM_MAX_TOKENS : ANTHROPIC_DEFAULT_MAX_TOKENS
+    return { ...genConfig, maxTokens: Math.min(fallback, outputTokenLimit(provider, model, cfg)) }
+}
+
 function anthropicBody({ model, messages, genConfig, stream }) {
     const { system, messages: turns } = media.mapAnthropicMessages(messages)
     const sampling = !NO_SAMPLING_RE.test(model)
@@ -728,7 +755,7 @@ router.post("/:provider/stream", async (req, res) => {
             apiKey: cfg.apiKey,
             model: resolvedModel,
             messages,
-            genConfig,
+            genConfig: withAnthropicTokenDefault(genConfig, cfg, provider, resolvedModel, true),
             conversationId,
             stateful,
             res,
@@ -785,7 +812,11 @@ router.post("/:provider/generate", async (req, res) => {
     try {
         // nosemgrep: javascript.express.security.express-phantom-injection.express-phantom-injection - adapter.generate dispatches to openaiGenerate/geminiGenerate, neither of which uses PhantomJS. resolvedModel is validated against MODEL_NAME_RE by validateRequestBody() above before this call, and the only outbound request hosts are fixed literals (api.openai.com / generativelanguage.googleapis.com) — not attacker-controllable.
         // nosemgrep: javascript.express.security.express-wkhtml-injection.express-wkhtmltoimage-injection - false positive: no wkhtmltoimage/PhantomJS is used; see the note above on adapter.generate.
-        const result = await adapter.generate({ apiKey: cfg.apiKey, model: resolvedModel, messages, genConfig, conversationId, stateful, signal: clientGoneSignal(res) })
+        const result = await adapter.generate({
+            apiKey: cfg.apiKey, model: resolvedModel, messages,
+            genConfig: withAnthropicTokenDefault(genConfig, cfg, provider, resolvedModel, false),
+            conversationId, stateful, signal: clientGoneSignal(res),
+        })
         res.json({ ...result, model: resolvedModel })
     } catch (err) {
         const { CatalystError } = await loadErrors()

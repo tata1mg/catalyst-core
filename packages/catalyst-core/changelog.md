@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Repository CI and the release workflow now use Node.js 24 through `.nvmrc`. The published package minimum is Node.js 22.12.
+
 ## [1.4.1] - 2026-12-16
 
 This release makes Catalyst easier for AI coding agents to build on. There are no breaking changes to the public API. Three behaviour changes are listed under Changed.

@@ -66,7 +66,7 @@ Only the rows that mention `catalyst-ai` need it. `useMicrophone`, `useSpeechRec
 | `"transformers"` | In the browser (Transformers.js, WebGPU) | A browser with WebGPU; the model downloads once |
 | `"prompt-api"` | In the browser (Chrome's built-in model) | Desktop Chrome with the model available |
 | `"native"` | On the phone (the engine is picked for you) | The app, with `WEBVIEW_CONFIG.ai.enabled` |
-| `"litert"` | On the phone, Gemma 4 or Qwen3 (downloaded) | The app; about 2.6 GB free for Gemma, 0.7 GB for Qwen3 (text only) |
+| `"litert"` | On the phone, Gemma 4 or Qwen3 (downloaded) | The app; about 2.6 GB free for Gemma, 0.7 GB for Qwen3 (experimental, text only) |
 | `"foundation-models"` | On an iPhone, Apple's model | iOS 26 or later with Apple Intelligence; text only |
 | `"auto"` | Whatever fits your policy: on-device first, then cost and speed | `AI_CONFIG.routing` |
 
@@ -127,6 +127,8 @@ registerDeviceImageEngine(() => import("web-txt2img"), { wasmPaths: "/ort/" });
 
 const { available, reason } = await deviceImageSupport(); // false, with the reason, when WebGPU or the package is missing
 ```
+
+Declaring `web-txt2img` in the app package enables ES module workers so the image engine can load its worker chunks.
 
 If the package is missing when a picture is requested, the error says: "On-device image generation needs the web-txt2img package. Install it
 with: npm i web-txt2img @xenova/transformers onnxruntime-web". `wasmPaths` is the folder (or CDN prefix, ending in `/`) that serves

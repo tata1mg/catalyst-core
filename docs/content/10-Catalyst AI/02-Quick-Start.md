@@ -101,3 +101,6 @@ The full list of cases, and what each one means, is in [Errors](/content/Catalys
 
 The `examples/useai` app in the repository has working pages for text, images and audio, a camera scanner, and a pipeline lab. Its
 `IOS_DEVICE_TEST.md` (in `examples/useai`) walks through running it on a real iPhone.
+
+
+Cloud text requests accept up to 64,000 output tokens by default. Set `AI_CONFIG.maxOutputTokens` to override that request ceiling. Catalyst applies lower known model limits and any limit you declare in `AI_CONFIG.providers.<provider>.modelOutputTokenLimits`, keyed by model ID. The provider still validates its current output and context limits.
