@@ -1,16 +1,16 @@
 ---
 title: "Install Catalyst: System Requirements"
 sidebar_label: "Installation"
-description: "Check Catalyst system requirements (Node 22.12 or later on macOS and Linux, WSL on Windows) and install it to create a new React SSR app."
+description: "Check Catalyst system requirements (Node 22.12 or later on macOS, Linux or Windows) and install it to create a new React SSR app."
 slug: installation
 id: installation
 ---
 ### System Requirements
 
 * Node version [22.12](https://nodejs.org/docs/latest-v22.x/api/index.html) or later
-* Supported platforms: macOS, Linux.
+* Supported platforms: macOS, Linux, Windows.
 
-For windows users, we recommend using Windows Subsystem for Linux (WSL) for the best development experience.
+On Windows, Catalyst runs natively in PowerShell, Command Prompt or Git Bash, so WSL is not needed. Every command works there except the iOS ones, which need macOS and Xcode.
 
 ### Automatic Installation
 

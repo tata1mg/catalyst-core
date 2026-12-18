@@ -46,7 +46,7 @@ Useful starting points:
 ## Requirements
 
 - Node.js 22 or later for `create-catalyst-app`.
-- macOS or Linux for local development.
+- macOS, Linux or Windows for local development. iOS builds need macOS.
 
 ## Repository
 
