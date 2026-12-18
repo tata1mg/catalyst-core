@@ -511,6 +511,13 @@ class MainActivity : AppCompatActivity(), CoroutineScope by MainScope() {
         customWebView.onResume()
     }
 
+    override fun onStop() {
+        super.onStop()
+        if (::nativeBridge.isInitialized) {
+            nativeBridge.onAppBackgrounded()
+        }
+    }
+
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         if (::nativeBridge.isInitialized) {
             nativeBridge.getCameraManager()?.onTouchEvent(ev)

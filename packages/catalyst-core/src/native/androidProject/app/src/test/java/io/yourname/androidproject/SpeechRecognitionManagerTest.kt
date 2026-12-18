@@ -110,4 +110,10 @@ class SpeechRecognitionManagerTest {
         untrustedManager.start("en-US")
         verify(webView, never()).evaluateJavascript(any(), any())
     }
+
+    @Test
+    fun `onAppBackgrounded when idle is a safe no-op`() {
+        manager.onAppBackgrounded()
+        verify(webView, never()).evaluateJavascript(any(), any())
+    }
 }

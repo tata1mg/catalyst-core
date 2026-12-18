@@ -191,6 +191,20 @@ class SpeechRecognitionManager(
         recognizer?.stopListening()
     }
 
+    /**
+     * Releases any active recognition session when the Activity stops (moves to the background) so the next
+     * start() does not fail with BUSY "already running".
+     */
+    fun onAppBackgrounded() {
+        if (recognizer == null) return
+        release()
+        notify(
+            BridgeUtils.WebEvents.SPEECH_RECOGNITION_ERROR,
+            Speech.errorPayload(Speech.Code.CANCELLED, "Speech recognition stopped because the app moved to the background")
+        )
+        notify(BridgeUtils.WebEvents.SPEECH_RECOGNITION_STATE, Speech.statePayload("idle"))
+    }
+
     fun cleanup() = release()
 
     private fun release() {

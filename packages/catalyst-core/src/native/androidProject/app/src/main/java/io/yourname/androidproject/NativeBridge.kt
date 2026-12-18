@@ -1516,6 +1516,10 @@ class NativeBridge(
         }
     }
 
+    fun onAppBackgrounded() {
+        speechRecognitionManager?.onAppBackgrounded()
+    }
+
     /**
      * Cleanup method to be called when the bridge is being destroyed
      */
