@@ -69,7 +69,7 @@ function validateRequestBody(req, cfg, provider) {
     // and a null entry would be dereferenced deep inside an adapter and come back as a 500.
     for (const message of messages) {
         if (!message || typeof message !== "object" || Array.isArray(message)) return "each message must be an object { role, content }"
-        if (!["system", "user", "assistant"].includes(message.role)) return 'message role must be "system", "user" or "assistant"'
+        if (!["system", "developer", "user", "assistant"].includes(message.role)) return 'message role must be "system", "developer", "user" or "assistant"'
         if (typeof message.content !== "string" && !Array.isArray(message.content)) return "message content must be a string or an array of parts"
     }
     const resolvedModel = model || cfg.defaultModel
@@ -342,16 +342,24 @@ function toGeminiContents(messages) {
 }
 
 function geminiSystemInstruction(messages) {
-    const sys = messages.find((m) => m.role === "system")
-    return sys ? { parts: [{ text: media.textOf(sys.content) }] } : undefined
+    const sysText = messages
+        .filter((m) => m.role === "system" || m.role === "developer")
+        .map((m) => media.textOf(m.content))
+        .filter(Boolean)
+        .join("\n\n")
+    return sysText ? { parts: [{ text: sysText }] } : undefined
 }
 
 // Interactions API (v1beta/interactions) takes system_instruction as a plain string —
 // unlike generateContent/streamGenerateContent, which need { parts: [{ text }] }.
 // Confirmed via live 400: "Expected string, unexpected character: '{'"
 function geminiInteractionsSystemInstruction(messages) {
-    const sys = messages.find((m) => m.role === "system")
-    return sys ? media.textOf(sys.content) : undefined
+    const sysText = messages
+        .filter((m) => m.role === "system" || m.role === "developer")
+        .map((m) => media.textOf(m.content))
+        .filter(Boolean)
+        .join("\n\n")
+    return sysText || undefined
 }
 
 async function geminiStream({ apiKey, model, messages, genConfig, conversationId, stateful, res, signal }) {

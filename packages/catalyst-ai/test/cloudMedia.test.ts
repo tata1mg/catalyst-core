@@ -233,3 +233,81 @@ describe("a PDF never reaches a provider that cannot take one", () => {
         expect(() => m.assertSupported(normalized, m.capabilitiesFor({ provider: "anthropic", stateful: false, model: "m" }) as any)).not.toThrow()
     })
 })
+
+describe("image_url parts and developer role (1.3.0 compatibility)", () => {
+    it("accepts OpenAI-style image_url parts with data URLs and remote http(s) URLs", () => {
+        const msgs = [
+            user([
+                { type: "text", text: "compare" },
+                { type: "image_url", image_url: { url: PNG } },
+                { type: "image_url", image_url: { url: "https://example.com/pic.png", detail: "high" } },
+            ]),
+        ]
+        const parts = m.validateMessages(msgs)[0].parts
+        expect(parts).toEqual([
+            { type: "text", text: "compare" },
+            { type: "image", mimeType: "image/png", base64: "iVBORw0KGgo=" },
+            { type: "image", url: "https://example.com/pic.png", detail: "high" },
+        ])
+    })
+
+    it("rejects malformed, non-http, non-image, non-user, or oversized image_url parts", () => {
+        expect(() => m.validateMessages([user([{ type: "image_url", image_url: {} }])] as any)).toThrow(/url/i)
+        expect(() => m.validateMessages([user([{ type: "image_url", image_url: { url: "javascript:alert(1)" } }])] as any)).toThrow(/http/i)
+        expect(() => m.validateMessages([user([{ type: "image_url", image_url: { url: "file:///etc/passwd" } }])] as any)).toThrow(/http/i)
+        expect(() => m.validateMessages([user([{ type: "image_url", image_url: { url: "data:text/plain;base64,aGk=" } }])] as any)).toThrow(/cannot carry/)
+        expect(() => m.validateMessages([{ role: "developer", content: [{ type: "image_url", image_url: { url: PNG } }] }] as any)).toThrow(/user/i)
+        const many = Array.from({ length: m.DEFAULT_LIMITS.maxImages + 1 }, () => ({ type: "image_url", image_url: { url: PNG } }))
+        expect(() => m.validateMessages([user(many)])).toThrow(/At most/)
+    })
+
+    it("allows remote image_url on OpenAI and Anthropic, refuses it on Gemini, and accepts data URLs everywhere", () => {
+        const remote = m.validateMessages([user([{ type: "image_url", image_url: { url: "https://example.com/pic.png" } }])]) as any
+        expect(() => m.assertSupported(remote, m.capabilitiesFor({ provider: "openai", stateful: false, model: "gpt-4o" }) as any)).not.toThrow()
+        expect(() => m.assertSupported(remote, m.capabilitiesFor({ provider: "anthropic", stateful: false, model: "claude-opus-4-6" }) as any)).not.toThrow()
+        expect(() => m.assertSupported(remote, m.capabilitiesFor({ provider: "gemini", stateful: false, model: "gemini-2.5-flash" }) as any, "gemini/gemini-2.5-flash")).toThrow(/base64/)
+
+        const dataOnly = m.validateMessages([user([{ type: "image_url", image_url: { url: PNG } }])]) as any
+        for (const [provider, model] of [["openai", "gpt-4o"], ["gemini", "gemini-2.5-flash"], ["anthropic", "claude-opus-4-6"]]) {
+            expect(() => m.assertSupported(dataOnly, m.capabilitiesFor({ provider, stateful: false, model }) as any)).not.toThrow()
+        }
+    })
+
+    it("maps image_url and developer role cleanly across OpenAI, Gemini and Anthropic", () => {
+        const msgs = [
+            { role: "developer", content: "Stay brief." },
+            user([
+                { type: "text", text: "describe" },
+                { type: "image_url", image_url: { url: "https://example.com/pic.png", detail: "high" } },
+            ]),
+        ]
+        const chat = m.mapOpenAIChat(msgs)
+        expect(chat[0]).toEqual({ role: "developer", content: "Stay brief." })
+        expect(chat[1].content).toEqual([
+            { type: "text", text: "describe" },
+            { type: "image_url", image_url: { url: "https://example.com/pic.png", detail: "high" } },
+        ])
+
+        const responses = m.mapOpenAIResponses(msgs)
+        expect(responses[0]).toEqual({ role: "developer", content: "Stay brief." })
+        expect(responses[1].content).toEqual([
+            { type: "input_text", text: "describe" },
+            { type: "input_image", image_url: "https://example.com/pic.png" },
+        ])
+
+        const gemini = m.mapGeminiContents([{ role: "developer", content: "Stay brief." }, user([{ type: "image_url", image_url: { url: PNG } }])])
+        expect(gemini).toEqual([{ role: "user", parts: [{ inlineData: { mimeType: "image/png", data: "iVBORw0KGgo=" } }] }])
+
+        const anthropic = m.mapAnthropicMessages(msgs)
+        expect(anthropic.system).toBe("Stay brief.")
+        expect(anthropic.messages).toEqual([
+            {
+                role: "user",
+                content: [
+                    { type: "image", source: { type: "url", url: "https://example.com/pic.png" } },
+                    { type: "text", text: "describe" },
+                ],
+            },
+        ])
+    })
+})

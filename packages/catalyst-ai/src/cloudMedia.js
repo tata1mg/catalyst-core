@@ -69,12 +69,37 @@ function usesParts(messages) {
     return Array.isArray(messages) && messages.some((m) => m?.content != null && typeof m.content !== "string")
 }
 
-/** true when any message carries an image or audio part. */
+/** true when any message carries an image, image_url, audio, or document part. */
 function hasMedia(messages) {
-    return Array.isArray(messages) && messages.some((m) => Array.isArray(m?.content) && m.content.some((p) => p && (p.type === "image" || p.type === "audio" || p.type === "document")))
+    return Array.isArray(messages) && messages.some((m) => Array.isArray(m?.content) && m.content.some((p) => p && (p.type === "image" || p.type === "image_url" || p.type === "audio" || p.type === "document")))
 }
 
-/** -> [{ role, parts: [{type:"text",text} | {type, mimeType, base64}] }]; throws a typed error on anything invalid. */
+function validateImageUrlPart(part, limits, currentTotal) {
+    const rawUrl = typeof part.image_url === "string" ? part.image_url : part.image_url?.url
+    const detail = typeof part.image_url === "object" && part.image_url !== null && typeof part.image_url.detail === "string" ? part.image_url.detail : undefined
+    if (typeof rawUrl !== "string" || !rawUrl.trim()) throw mediaError("invalid-part", "An image_url part needs `image_url.url`")
+    if (rawUrl.startsWith("data:")) {
+        const parsed = parseDataUrl(rawUrl)
+        if (!parsed) throw mediaError("invalid-part", "A data URL image_url part must be valid base64")
+        if (!parsed.mimeType.startsWith("image/")) throw mediaError("invalid-part", `An image_url part cannot carry ${parsed.mimeType}`)
+        const bytes = decodedBytes(parsed.base64)
+        if (bytes > limits.imageBytes) throw mediaError("too-large", `image is too large (limit ${limits.imageBytes} bytes)`, { modality: "image", limit: limits.imageBytes })
+        if (currentTotal + bytes > limits.totalBytes) throw mediaError("too-large", `Images, audio and documents in one request are limited to ${limits.totalBytes} bytes in total`, { modality: "image", limit: limits.totalBytes })
+        return { bytes, normalized: { type: "image", mimeType: parsed.mimeType, base64: parsed.base64, ...(detail && { detail }) } }
+    }
+    let parsedUrl
+    try {
+        parsedUrl = new URL(rawUrl)
+    } catch {
+        throw mediaError("invalid-part", "An image_url part needs an http(s) or base64 data URL")
+    }
+    if (parsedUrl.protocol !== "http:" && parsedUrl.protocol !== "https:") {
+        throw mediaError("invalid-part", "An image_url part needs an http(s) or base64 data URL")
+    }
+    return { bytes: 0, normalized: { type: "image", url: rawUrl, ...(detail && { detail }) } }
+}
+
+/** -> [{ role, parts: [{type:"text",text} | {type, mimeType, base64} | {type:"image", url}] }]; throws a typed error on anything invalid. */
 function validateMessages(messages, limits = DEFAULT_LIMITS) {
     let images = 0
     let audios = 0
@@ -89,6 +114,13 @@ function validateMessages(messages, limits = DEFAULT_LIMITS) {
             if (part.type === "text") {
                 if (typeof part.text !== "string") throw mediaError("invalid-part", "A text part needs a string `text`")
                 return { type: "text", text: part.text }
+            }
+            if (part.type === "image_url") {
+                if (role !== "user") throw mediaError("invalid-part", "Image, audio and document parts are only allowed in user messages")
+                const { bytes, normalized } = validateImageUrlPart(part, limits, total)
+                total += bytes
+                images++
+                return normalized
             }
             if (part.type !== "image" && part.type !== "audio" && part.type !== "document") throw mediaError("invalid-part", `Unknown content part type "${String(part.type).slice(0, 20)}"`)
             if (role !== "user") throw mediaError("invalid-part", "Image, audio and document parts are only allowed in user messages")
@@ -126,6 +158,7 @@ function capabilitiesFor({ provider, stateful, model }) {
     if (provider === "openai") {
         return {
             image: true,
+            remoteImageUrl: true,
             imageMimes: IMAGE_MIMES.openai,
             // Audio input exists on Chat Completions audio models only; the Responses API format is unconfirmed.
             audio: !stateful && /audio/i.test(model || ""),
@@ -136,6 +169,7 @@ function capabilitiesFor({ provider, stateful, model }) {
     if (provider === "gemini") {
         return {
             image: true,
+            remoteImageUrl: false,
             imageMimes: IMAGE_MIMES.gemini,
             // Inline audio is documented for generateContent; the Interactions inline format is unconfirmed.
             audio: !stateful,
@@ -145,9 +179,9 @@ function capabilitiesFor({ provider, stateful, model }) {
     }
     if (provider === "anthropic") {
         // Messages API: image and PDF document blocks. No audio input on any Claude model.
-        return { image: true, imageMimes: IMAGE_MIMES.anthropic, audio: false, audioMimes: [], document: true, documentMimes: [PDF_MIME] }
+        return { image: true, remoteImageUrl: true, imageMimes: IMAGE_MIMES.anthropic, audio: false, audioMimes: [], document: true, documentMimes: [PDF_MIME] }
     }
-    return { image: false, audio: false, imageMimes: [], audioMimes: [] }
+    return { image: false, remoteImageUrl: false, audio: false, imageMimes: [], audioMimes: [] }
 }
 
 /** Throws unless every media part in `normalized` is supported by `caps`. `label` names the endpoint in the message. */
@@ -156,6 +190,10 @@ function assertSupported(normalized, caps, label = "this endpoint") {
         for (const part of message.parts) {
             if (part.type === "text") continue
             if (!caps[part.type]) throw mediaError("unsupported-modality", `${label} does not support ${part.type} input`, { modality: part.type, engine: label })
+            if (part.type === "image" && part.url) {
+                if (!caps.remoteImageUrl) throw mediaError("unsupported-format", `${label} requires base64 data URLs for images`, { modality: "image" })
+                continue
+            }
             const allowed = (part.type === "image" ? caps.imageMimes : part.type === "audio" ? caps.audioMimes : caps.documentMimes) || []
             if (!allowed.includes(part.mimeType)) {
                 const hint = part.type === "audio" && caps.audioHint ? ` (${caps.audioHint})` : ""
@@ -185,7 +223,7 @@ function mapMessages(messages, mapPart) {
 function mapOpenAIChat(messages) {
     return mapMessages(messages, (part) => {
         if (part.type === "text") return { type: "text", text: part.text }
-        if (part.type === "image") return { type: "image_url", image_url: { url: dataUrlOf(part) } }
+        if (part.type === "image") return { type: "image_url", image_url: { url: part.url || dataUrlOf(part), ...(part.detail && { detail: part.detail }) } }
         return { type: "input_audio", input_audio: { data: part.base64, format: OPENAI_AUDIO_MIMES[part.mimeType] } }
     })
 }
@@ -200,14 +238,14 @@ function mapOpenAIResponses(messages) {
         return {
             ...message,
             content: normalized[i].parts.map((part) =>
-                part.type === "text" ? { type: "input_text", text: part.text } : { type: "input_image", image_url: dataUrlOf(part) }
+                part.type === "text" ? { type: "input_text", text: part.text } : { type: "input_image", image_url: part.url || dataUrlOf(part) }
             ),
         }
     })
 }
 
 function mapGeminiContents(messages) {
-    const withoutSystem = messages.filter((m) => m.role !== "system")
+    const withoutSystem = messages.filter((m) => m.role !== "system" && m.role !== "developer")
     const normalized = hasMedia(messages) ? validateMessages(withoutSystem) : null
     return withoutSystem.map((m, i) => {
         const role = m.role === "assistant" ? "model" : "user"
@@ -231,13 +269,13 @@ function mapGeminiInteractionsInput(messages) {
 }
 
 /**
- * Anthropic Messages shape: { system, messages }. System messages are lifted out (the API takes `system` separately);
- * text-only turns stay plain strings, turns with media become typed blocks with base64 sources. Media is placed before
+ * Anthropic Messages shape: { system, messages }. System/developer messages are lifted out (the API takes `system` separately);
+ * text-only turns stay plain strings, turns with media become typed blocks with base64/url sources. Media is placed before
  * the text of its turn, which is the order Anthropic recommends for images and documents.
  */
 function mapAnthropicMessages(messages) {
-    const system = messages.filter((m) => m.role === "system").map((m) => textOf(m.content)).filter(Boolean).join("\n\n")
-    const turns = messages.filter((m) => m.role !== "system")
+    const system = messages.filter((m) => m.role === "system" || m.role === "developer").map((m) => textOf(m.content)).filter(Boolean).join("\n\n")
+    const turns = messages.filter((m) => m.role !== "system" && m.role !== "developer")
     const normalized = hasMedia(turns) ? validateMessages(turns) : null
     const mapped = turns.map((m, i) => {
         const role = m.role === "assistant" ? "assistant" : "user"
@@ -245,6 +283,7 @@ function mapAnthropicMessages(messages) {
         const parts = normalized[i].parts
         const blocks = parts.map((p) => {
             if (p.type === "text") return { type: "text", text: p.text }
+            if (p.type === "image" && p.url) return { type: "image", source: { type: "url", url: p.url } }
             return { type: p.type, source: { type: "base64", media_type: p.mimeType, data: p.base64 } }
         })
         return { role, content: [...blocks.filter((b) => b.type !== "text"), ...blocks.filter((b) => b.type === "text")] }
