@@ -102,4 +102,12 @@ class SpeechRecognitionManagerTest {
         assertTrue(told, told.contains("SPEECH_RECOGNITION_STATE"))
         assertTrue(told, told.contains("idle"))
     }
+
+    @Test
+    fun `when the page origin is no longer trusted, events are never delivered to the WebView`() {
+        val untrustedManager = SpeechRecognitionManager(activity, webView, isPageTrusted = { false })
+        untrustedManager.getSupport("en-US")
+        untrustedManager.start("en-US")
+        verify(webView, never()).evaluateJavascript(any(), any())
+    }
 }

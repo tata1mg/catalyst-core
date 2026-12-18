@@ -443,6 +443,7 @@ class MainActivity : AppCompatActivity(), CoroutineScope by MainScope() {
                 currentUrl = "$protocol://$local_ip:$port/$initial_url"
                 customWebView.updateLastTargetUrl(currentUrl)
                 customWebView.setTrustedAppUrl(currentUrl)
+                if (::nativeBridge.isInitialized) nativeBridge.setTrustedAppUrl(currentUrl)
             
 
             // Check for notification and handle via /notification endpoint
