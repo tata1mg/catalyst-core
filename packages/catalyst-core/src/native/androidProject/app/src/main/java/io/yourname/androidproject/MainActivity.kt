@@ -444,6 +444,7 @@ class MainActivity : AppCompatActivity(), CoroutineScope by MainScope() {
                 customWebView.updateLastTargetUrl(currentUrl)
                 customWebView.setTrustedAppUrl(currentUrl)
                 if (::nativeBridge.isInitialized) nativeBridge.setTrustedAppUrl(currentUrl)
+                if (::pluginBridge.isInitialized) pluginBridge.setTrustedAppUrl(currentUrl)
             
 
             // Check for notification and handle via /notification endpoint

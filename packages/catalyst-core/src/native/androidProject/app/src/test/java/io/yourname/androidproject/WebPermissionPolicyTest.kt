@@ -92,4 +92,40 @@ class WebPermissionPolicyTest {
     fun `nothing is trusted before the app url is known`() {
         assertFalse(WebPermissionPolicy.isTrustedOrigin("https://app.example.com", null))
     }
+
+    @Test
+    fun `explicit prefix rules in accessControl allowedUrls allow matching exact origins`() {
+        val rules = WebPermissionPolicy.parseAllowedUrlRules(
+            " https://Partner.Example.com/* , http://10.0.2.2:8080/* "
+        )
+        assertTrue(WebPermissionPolicy.isTrustedOrigin("https://partner.example.com/checkout", app, rules))
+        assertTrue(WebPermissionPolicy.isTrustedOrigin("https://partner.example.com:443/", app, rules))
+        assertTrue(WebPermissionPolicy.isTrustedOrigin("http://10.0.2.2:8080/callback", app, rules))
+        // App's own origin remains trusted
+        assertTrue(WebPermissionPolicy.isTrustedOrigin("https://app.example.com/home", app, rules))
+        // Different scheme, port, or lookalike host stays rejected
+        assertFalse(WebPermissionPolicy.isTrustedOrigin("https://partner.example.com:8443/", app, rules))
+        assertFalse(WebPermissionPolicy.isTrustedOrigin("http://partner.example.com/", app, rules))
+        assertFalse(WebPermissionPolicy.isTrustedOrigin("https://partner.example.com.evil.org/", app, rules))
+    }
+
+    @Test
+    fun `substring, suffix, wildcard and bare rules are ignored for origin trust`() {
+        val unsafeRules = listOf(
+            "*partner.example.com*",
+            "*.partner.example.com",
+            "partner.example.com",
+            "https://partner.example.com",
+            "https://partner.example.com*",
+            "https://*.partner.example.com/*",
+            "http://localhost:*",
+            "https://partner.example.com/sub/*",
+            "https://user:pass@partner.example.com/*",
+            "file:///tmp/*",
+        )
+        assertFalse(WebPermissionPolicy.isTrustedOrigin("https://partner.example.com/", app, unsafeRules))
+        assertFalse(WebPermissionPolicy.isTrustedOrigin("https://sub.partner.example.com/", app, unsafeRules))
+        assertFalse(WebPermissionPolicy.isTrustedOrigin("http://localhost:3005/", app, unsafeRules))
+        assertFalse(WebPermissionPolicy.isTrustedOrigin("https://partner.example.com/sub/page", app, unsafeRules))
+    }
 }

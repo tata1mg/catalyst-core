@@ -78,8 +78,18 @@ final class PluginBridgeTests: XCTestCase {
 
     /// A valid command from `sourceURL`/`isMainFrame`; returns whether the bridge answered at all.
     @MainActor
-    private func bridgeAnswers(sourceURL: URL?, isMainFrame: Bool = true, trusted: URL? = PluginMockScriptMessage.appURL) async -> Bool {
-        let local = PluginBridge(webView: mockWebView, viewController: mockViewController, trustedOrigin: trusted)
+    private func bridgeAnswers(
+        sourceURL: URL?,
+        isMainFrame: Bool = true,
+        trusted: URL? = PluginMockScriptMessage.appURL,
+        allowedUrlRules: [String] = []
+    ) async -> Bool {
+        let local = PluginBridge(
+            webView: mockWebView,
+            viewController: mockViewController,
+            trustedOrigin: trusted,
+            allowedUrlRules: allowedUrlRules
+        )
         mockWebView.evaluatedScripts.removeAll()
         // An unknown plugin is the cheapest observable reply: trusted senders get PLUGIN_NOT_FOUND back.
         local.handleMessage(PluginMockScriptMessage(
@@ -116,6 +126,14 @@ final class PluginBridgeTests: XCTestCase {
         XCTAssertFalse(noSource)
         let noTrusted = await bridgeAnswers(sourceURL: PluginMockScriptMessage.appURL, trusted: nil)
         XCTAssertFalse(noTrusted)
+    }
+
+    @MainActor
+    func testOrigin_ExplicitPrefixRuleIsServedWhileSubstringAndBareRulesStayDropped() async {
+        let rules = ["https://partner.example.com/*", "*other.example.com*", "https://bare.example.com"]
+        XCTAssertTrue(await bridgeAnswers(sourceURL: URL(string: "https://partner.example.com/view"), allowedUrlRules: rules))
+        XCTAssertFalse(await bridgeAnswers(sourceURL: URL(string: "https://other.example.com/"), allowedUrlRules: rules))
+        XCTAssertFalse(await bridgeAnswers(sourceURL: URL(string: "https://bare.example.com/"), allowedUrlRules: rules))
     }
 
 

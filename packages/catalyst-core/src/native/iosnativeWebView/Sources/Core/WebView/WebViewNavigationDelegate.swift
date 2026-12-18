@@ -14,16 +14,18 @@ class WebViewNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDelegate {
     private var offlineSnapshotVisibleURL: String?
     private var lastTargetURL: URL?
     private let initialURL: URL?
+    private let allowedUrlRules: [String]
     private weak var cameraManager: NativeCameraManager?
     private var pageLoadStartMs: Int64?
     private var didEmitColdStart = false
     private var hasStartedProfilerNavigation = false
 
-    init(viewModel: WebViewModel, initialURL: URL?, cameraManager: NativeCameraManager? = nil) {
+    init(viewModel: WebViewModel, initialURL: URL?, cameraManager: NativeCameraManager? = nil, allowedUrlRules: [String] = []) {
         self.viewModel = viewModel
         self.initialURL = initialURL
         self.lastTargetURL = initialURL
         self.cameraManager = cameraManager
+        self.allowedUrlRules = allowedUrlRules
         super.init()
     }
 
@@ -572,7 +574,7 @@ extension WebViewNavigationDelegate {
         // The app holding the permission is not enough: only the app's own page may capture. Anything else the WebView ended
         // up on is refused outright. The access-control whitelist is not used here: its rules match substrings, so a
         // lookalike host such as "allowed.example.evil.example" would pass a rule for "allowed.example".
-        guard MediaPermissionPolicy.isTrustedOrigin(origin: origin.originURL, appURL: initialURL) else {
+        guard MediaPermissionPolicy.isTrustedOrigin(origin: origin.originURL, appURL: initialURL, allowedUrlRules: allowedUrlRules) else {
             decisionHandler(.deny)
             return
         }

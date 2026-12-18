@@ -22,7 +22,12 @@ public struct WebView: UIViewRepresentable, Equatable {
         self.viewModel = viewModel
         self.cameraManager = cameraManager
         let initialURL = URL(string: urlString)
-        self.navigationDelegate = WebViewNavigationDelegate(viewModel: viewModel, initialURL: initialURL, cameraManager: cameraManager)
+        self.navigationDelegate = WebViewNavigationDelegate(
+            viewModel: viewModel,
+            initialURL: initialURL,
+            cameraManager: cameraManager,
+            allowedUrlRules: ConfigConstants.allowedUrls
+        )
 
         // Register our custom URL protocol for caching
         let protocolStart = CFAbsoluteTimeGetCurrent()
@@ -236,7 +241,13 @@ public struct WebView: UIViewRepresentable, Equatable {
             // Create and register the native bridge
             let bridge = NativeBridge(webView: webView, viewController: hostingController, cameraManager: parent.cameraManager)
             bridge.trustedOriginURL = URL(string: parent.urlString)
-            let pluginBridge = PluginBridge(webView: webView, viewController: hostingController, trustedOrigin: URL(string: parent.urlString))
+            bridge.allowedUrlRules = ConfigConstants.allowedUrls
+            let pluginBridge = PluginBridge(
+                webView: webView,
+                viewController: hostingController,
+                trustedOrigin: URL(string: parent.urlString),
+                allowedUrlRules: ConfigConstants.allowedUrls
+            )
 
             // Inject WebViewModel for safe area handling
             Task { @MainActor in

@@ -1411,9 +1411,9 @@ class CustomWebView(
                 if (BuildConfig.DEBUG) {
                     Log.d(TAG, "Permission request from web content: ${request.resources?.joinToString()}")
                 }
-                // Only the app's own page may capture: any other page the WebView ends up on is refused
-                // before a runtime permission is asked for. See WebPermissionPolicy.
-                if (!WebPermissionPolicy.isTrustedOrigin(origin = request.origin?.toString(), appUrl = appUrl)) {
+                // Only the app's own page (or an explicit origin-prefix rule in accessControl.allowedUrls) may capture:
+                // any other page the WebView ends up on is refused before a runtime permission is asked for. See WebPermissionPolicy.
+                if (!WebPermissionPolicy.isTrustedOrigin(origin = request.origin?.toString(), appUrl = appUrl, allowedUrlRules = allowedUrls)) {
                     if (BuildConfig.DEBUG) {
                         Log.d(TAG, "Denying capture request from untrusted origin: ${request.origin}")
                     }

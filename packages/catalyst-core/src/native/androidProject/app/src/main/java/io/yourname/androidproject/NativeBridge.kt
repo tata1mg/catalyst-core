@@ -144,7 +144,7 @@ class NativeBridge(
     }
 
     internal fun isCurrentPageTrustedOrigin(): Boolean =
-        WebPermissionPolicy.isTrustedOrigin(origin = webView.url, appUrl = trustedAppUrl)
+        WebPermissionPolicy.isTrustedOrigin(origin = webView.url, appUrl = trustedAppUrl, allowedUrlRules = allowedUrls)
 
     // Coroutine scope for async operations
     private val supervisorJob = SupervisorJob()
