@@ -1,4 +1,5 @@
 import bodyParser from "body-parser"
+import { cjsRequire } from "./cjsRequire.js"
 
 // Image and audio requests to the AI route are far larger than body-parser's 100 kb default, so the AI path gets its own
 // JSON parser with a bigger limit. It is mounted BEFORE the global parser, which skips bodies that are already parsed.
@@ -34,9 +35,28 @@ export function resolveAIBasePath(raw: unknown): string {
     return VALID_BASE_PATH.test(trimmed) ? trimmed : DEFAULT_BASE_PATH
 }
 
-/** { basePath, limit } for the AI body parser, or null when AI is disabled. */
-export function resolveAIBodyConfig(aiConfig: Record<string, any>): { basePath: string; limit: string } | null {
+export interface AIBodyParserOptions {
+    installed?: boolean
+}
+
+/** True when catalyst-ai/route resolves from the app workspace or cwd. */
+export function isCatalystAIInstalled(searchPaths: string[] = [process.env.src_path || process.cwd()]): boolean {
+    try {
+        cjsRequire.resolve("catalyst-ai/route", { paths: searchPaths })
+        return true
+    } catch {
+        return false
+    }
+}
+
+/** { basePath, limit } for the AI body parser, or null when AI is disabled or unused. */
+export function resolveAIBodyConfig(
+    aiConfig: Record<string, any> | undefined,
+    options: AIBodyParserOptions = {}
+): { basePath: string; limit: string } | null {
     if (aiConfig?.enabled === false) return null
+    const hasConfig = Boolean(aiConfig && typeof aiConfig === "object" && Object.keys(aiConfig).length > 0)
+    if (!options.installed && !hasConfig) return null
     const requested = aiConfig?.maxRequestMB
     const megabytes =
         typeof requested === "number" && Number.isFinite(requested) && requested > 0 && requested <= MAX_LIMIT_MB
@@ -45,8 +65,12 @@ export function resolveAIBodyConfig(aiConfig: Record<string, any>): { basePath: 
     return { basePath: resolveAIBasePath(aiConfig?.basePath), limit: `${megabytes}mb` }
 }
 
-export function mountAIBodyParser(app: { use: (...args: any[]) => unknown }, aiConfig: Record<string, any>) {
-    const resolved = resolveAIBodyConfig(aiConfig)
+export function mountAIBodyParser(
+    app: { use: (...args: any[]) => unknown },
+    aiConfig: Record<string, any> | undefined,
+    options: AIBodyParserOptions = {}
+) {
+    const resolved = resolveAIBodyConfig(aiConfig, options)
     if (!resolved) return
     app.use(resolved.basePath, bodyParser.json({ limit: resolved.limit }))
 }

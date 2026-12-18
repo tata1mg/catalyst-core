@@ -9,11 +9,15 @@ import { resolveAIBodyConfig, resolveAIBasePath, mountAIBodyParser } from "../..
 // failure (413 before the router ran) cannot be seen by calling the router directly.
 
 describe("resolveAIBodyConfig", () => {
-    it("defaults to /ai and 20 MB", () => {
-        expect(resolveAIBodyConfig({})).toEqual({ basePath: "/ai", limit: "20mb" })
+    it("returns null when catalyst-ai is not installed and AI_CONFIG is empty", () => {
+        expect(resolveAIBodyConfig({})).toBeNull()
     })
 
-    it("honours basePath and maxRequestMB", () => {
+    it("defaults to /ai and 20 MB when catalyst-ai is installed", () => {
+        expect(resolveAIBodyConfig({}, { installed: true })).toEqual({ basePath: "/ai", limit: "20mb" })
+    })
+
+    it("honours basePath and maxRequestMB when AI_CONFIG is set", () => {
         expect(resolveAIBodyConfig({ basePath: "/api/ai", maxRequestMB: 8 })).toEqual({ basePath: "/api/ai", limit: "8mb" })
     })
 
@@ -25,6 +29,7 @@ describe("resolveAIBodyConfig", () => {
 
     it("returns null when AI is disabled", () => {
         expect(resolveAIBodyConfig({ enabled: false })).toBeNull()
+        expect(resolveAIBodyConfig({ enabled: false }, { installed: true })).toBeNull()
     })
 })
 
@@ -32,10 +37,10 @@ describe("mountAIBodyParser (real HTTP)", () => {
     let server: Server | undefined
     afterEach(() => new Promise<void>((resolve) => (server ? server.close(() => resolve()) : resolve())))
 
-    async function start(aiConfig: object) {
+    async function start(aiConfig: object, options?: { installed?: boolean }) {
         const app = express()
         // Same order as expressServer.ts: AI parser first, then the global default parser.
-        mountAIBodyParser(app, aiConfig)
+        mountAIBodyParser(app, aiConfig, options)
         app.use(bodyParser.json())
         app.post("/ai/echo", (req, res) => res.json({ bytes: JSON.stringify(req.body).length }))
         app.post("/other", (req, res) => res.json({ bytes: JSON.stringify(req.body).length }))
@@ -49,8 +54,13 @@ describe("mountAIBodyParser (real HTTP)", () => {
             })
     }
 
-    it("accepts a 3 MB body on the AI path", async () => {
+    it("rejects large bodies on /ai when catalyst-ai is not installed and AI_CONFIG is unset", async () => {
         const post = await start({})
+        expect((await post("/ai/echo", 1)).status).toBe(413)
+    })
+
+    it("accepts a 3 MB body on the AI path when catalyst-ai is installed", async () => {
+        const post = await start({}, { installed: true })
         const res = await post("/ai/echo", 3)
         expect(res.status).toBe(200)
     })
@@ -61,7 +71,7 @@ describe("mountAIBodyParser (real HTTP)", () => {
     })
 
     it("keeps the default 100 kb limit on other routes", async () => {
-        const post = await start({})
+        const post = await start({}, { installed: true })
         expect((await post("/other", 1)).status).toBe(413)
     })
 
