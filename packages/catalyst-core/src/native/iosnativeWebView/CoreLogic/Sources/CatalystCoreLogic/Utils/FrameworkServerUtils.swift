@@ -139,7 +139,9 @@ public class FrameworkServerUtils {
     let requestStateLock = NSLock()
 
     static let maxHeaderBytes = 16 * 1024
-    static let maxBodyBytes = 1024 * 1024
+    // Match the Express server's 20 MB AI body limit so 28-30s 16 kHz WAV audio chunks (~1.3 MB base64 JSON) and image
+    // payloads are accepted without hitting 413 past ~24s.
+    static let maxBodyBytes = 20 * 1024 * 1024
 
     private init() {}
 

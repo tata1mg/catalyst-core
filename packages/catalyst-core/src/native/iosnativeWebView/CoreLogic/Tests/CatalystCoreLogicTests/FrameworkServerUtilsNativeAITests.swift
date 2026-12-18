@@ -220,6 +220,21 @@ final class FrameworkServerUtilsNativeAITests: XCTestCase {
         XCTAssertTrue(reply.contains("413"))
     }
 
+    func testStream_ThirtySecondAudioSizedBodyOver1MB_Returns200() async throws {
+        try requireRunningServer()
+        server.setNativeAiSupplier(stubSupplier(tokens: ["transcribed"]))
+
+        // ~1.35 MB JSON body (exceeds old 1 MB cap reached past ~24s of 16 kHz mono WAV base64).
+        let payload = String(repeating: "a", count: 1_350_000)
+        let body = #"{"prompt":"\#(payload)"}"#
+        let head = "POST /framework-\(server.getSessionId())/ai/stream HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: \(body.utf8.count)\r\n\r\n"
+        let reply = try Self.rawExchange(port: server.getServerPort(), writes: [head, body], pauseBetween: 0.05)
+
+        XCTAssertTrue(reply.contains("200 OK"))
+        XCTAssertTrue(reply.contains("\"token\":\"transcribed\""))
+        XCTAssertTrue(reply.contains("\"done\":true"))
+    }
+
     func testPost_ClientClosesBeforeSendingDeclaredBody_Returns400() async throws {
         try requireRunningServer()
         server.setNativeAiSupplier(stubSupplier(tokens: ["must not run"]))
