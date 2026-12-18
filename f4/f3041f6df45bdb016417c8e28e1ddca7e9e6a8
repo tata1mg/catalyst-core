@@ -1,0 +1,22 @@
+packages/catalyst-ai/src/cloudMedia.js
+  h_d7d9de1560f99e 72,74,77-102,118-124,161,172,182,184,193-196,226,241,248,272-273,277-278,286
+packages/catalyst-ai/src/route.js
+  h_d7d9de1560f99e 72,345-350,357-362
+packages/catalyst-ai/test/cloudMedia.test.ts
+  h_d7d9de1560f99e 236-313
+packages/catalyst-ai/test/route.handlers.test.ts
+  h_d7d9de1560f99e 236-278
+packages/catalyst-ai/test/route.test.ts
+  h_d7d9de1560f99e 114-123
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f4f3041f6df45bdb016417c8e28e1ddca7e9e6a8",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
