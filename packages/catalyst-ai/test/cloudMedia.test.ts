@@ -261,6 +261,30 @@ describe("image_url parts and developer role (1.3.0 compatibility)", () => {
         expect(() => m.validateMessages([user(many)])).toThrow(/At most/)
     })
 
+    it.each([
+        ["data:image/png;base64,%%%", /valid base64/],
+        ["not-an-absolute-url", /needs an http/],
+    ])("rejects unusable image sources %s with an invalid-part error", (url, message) => {
+        expect(() => m.validateMessages([user([{ type: "image_url", image_url: { url } }])])).toThrow(
+            expect.objectContaining({ reason: "invalid-part", message: expect.stringMatching(message) })
+        )
+    })
+
+    it.each([
+        ["audio", WAV, m.DEFAULT_LIMITS.maxAudio],
+        ["document", "data:application/pdf;base64,JVBERg==", m.DEFAULT_LIMITS.maxDocuments],
+    ] as const)("enforces the %s count across separate user messages", (type, data, limit) => {
+        const messages = Array.from({ length: limit + 1 }, () => user([{ type, data }]))
+        expect(m.validateMessages(messages.slice(0, limit))).toHaveLength(limit)
+        expect(() => m.validateMessages(messages)).toThrow(expect.objectContaining({ reason: "too-many", modality: type, limit }))
+    })
+
+    it("defaults to refusing media for an unrecognized provider", () => {
+        const messages = m.validateMessages([user([{ type: "image_url", image_url: { url: PNG } }])])
+        const caps = m.capabilitiesFor({ provider: "unknown", stateful: false, model: "model" })
+        expect(() => m.assertSupported(messages, caps)).toThrow(expect.objectContaining({ reason: "unsupported-modality", modality: "image" }))
+    })
+
     it("allows remote image_url on OpenAI and Anthropic, refuses it on Gemini, and accepts data URLs everywhere", () => {
         const remote = m.validateMessages([user([{ type: "image_url", image_url: { url: "https://example.com/pic.png" } }])]) as any
         expect(() => m.assertSupported(remote, m.capabilitiesFor({ provider: "openai", stateful: false, model: "gpt-4o" }) as any)).not.toThrow()

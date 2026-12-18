@@ -442,11 +442,14 @@ describe("abandoned partial downloads", () => {
     afterEach(() => vi.unstubAllGlobals())
 
     /** A directory handle with the parts of the OPFS API the storage uses. */
-    function fakeDirectory(files: Record<string, number>) {
+    function fakeDirectory(files: Record<string, number>, { inaccessible, flush = vi.fn() }: { inaccessible?: string; flush?: () => void } = {}) {
         const removed: string[] = []
         const entry = (name: string) => ({
-            getFile: async () => ({ lastModified: files[name] }),
-            createSyncAccessHandle: async () => ({ getSize: () => 1, read: () => 0, write: () => 0, flush() {}, close() {}, truncate() {} }),
+            getFile: async () => {
+                if (name === inaccessible) throw new DOMException("File no longer available", "NotFoundError")
+                return { lastModified: files[name] }
+            },
+            createSyncAccessHandle: async () => ({ getSize: () => 1, read: () => 0, write: () => 0, flush, close() {}, truncate() {} }),
         })
         const dir = {
             getFileHandle: async (name: string) => entry(name),
@@ -464,6 +467,32 @@ describe("abandoned partial downloads", () => {
         const storage: any = await createOpfsStorage()
         expect(await storage.evictStale(30 * DAY)).toEqual(["old"])
         expect(removed.sort()).toEqual(["old.json", "old.part"]) // both halves of the old download, nothing else (not the probe file either)
+    })
+
+    it("skips a partial that disappears while inspecting it and still evicts other stale entries", async () => {
+        const stale = Date.now() - 40 * DAY
+        const removed = fakeDirectory({ "missing.part": stale, "old.part": stale, "old.json": stale }, { inaccessible: "missing.part" })
+        const { createOpfsStorage } = await import("../src/resumableFetch.js")
+        const storage = await createOpfsStorage()
+        expect(await storage?.evictStale(30 * DAY)).toEqual(["old"])
+        expect(removed.sort()).toEqual(["old.json", "old.part"])
+    })
+
+    it("flushes a partial on demand and starts a new periodic flush window", async () => {
+        const flush = vi.fn()
+        fakeDirectory({}, { flush })
+        const { createOpfsStorage } = await import("../src/resumableFetch.js")
+        const storage = (await createOpfsStorage())!
+        const halfWindow = new Uint8Array(4 * 1024 * 1024)
+        await storage.flush("missing")
+        await storage.append("model", halfWindow)
+        expect(flush).not.toHaveBeenCalled()
+        await storage.flush("model")
+        expect(flush).toHaveBeenCalledTimes(1)
+        await storage.append("model", halfWindow)
+        expect(flush).toHaveBeenCalledTimes(1)
+        await storage.append("model", halfWindow)
+        expect(flush).toHaveBeenCalledTimes(2)
     })
 
     it("the in-memory storage has the same method and removes nothing", async () => {

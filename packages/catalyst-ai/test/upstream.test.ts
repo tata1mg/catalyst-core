@@ -1,5 +1,5 @@
 // Deadlines and disconnects for the calls the server makes to providers (generate, image, speech, live token).
-const { upstreamSignal, clientGoneSignal } = require("../src/upstream")
+const { upstreamSignal, clientGoneSignal, readBodyLimited } = require("../src/upstream")
 
 describe("upstreamSignal", () => {
     afterEach(() => vi.useRealTimers())
@@ -72,5 +72,27 @@ describe("provider calls carry a signal", () => {
         for (const s of seen) expect(s).toBeInstanceOf(AbortSignal)
         client.abort()
         expect(seen.every((s) => s.aborted)).toBe(true) // the browser going away aborts every provider call
+    })
+})
+
+describe("bounded provider response reads", () => {
+    it("enforces the byte limit when the transport only supplies arrayBuffer()", async () => {
+        const bytes = Uint8Array.of(0, 127, 255)
+        const response = { arrayBuffer: async () => bytes.buffer }
+        await expect(readBodyLimited(response, 3)).resolves.toEqual(Buffer.from(bytes))
+        await expect(readBodyLimited(response, 2)).rejects.toMatchObject({ code: "RESPONSE_TOO_LARGE" })
+    })
+
+    it("cancels upstream when streamed chunks together exceed the limit", async () => {
+        const cancel = vi.fn()
+        const body = new ReadableStream({
+            start(controller) {
+                controller.enqueue(Uint8Array.of(1, 2))
+                controller.enqueue(Uint8Array.of(3, 4))
+            },
+            cancel,
+        })
+        await expect(readBodyLimited(new Response(body), 3)).rejects.toMatchObject({ code: "RESPONSE_TOO_LARGE" })
+        expect(cancel).toHaveBeenCalledTimes(1)
     })
 })

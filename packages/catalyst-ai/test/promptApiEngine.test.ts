@@ -26,8 +26,8 @@ function fakeApi({ availability = "available", chunks = ["Hel", "lo"], createErr
     return { api, created }
 }
 
-function run(api: any, messages: any[]) {
-    const engine: any = createPromptApiEngine({ api, now: (() => { let t = 0; return () => (t += 100) })() })
+function run(api: any, messages: any[], now = (() => { let t = 0; return () => (t += 100) })()) {
+    const engine: any = createPromptApiEngine({ api, now })
     const seen: Msg[] = []
     const finished = new Promise<void>((resolve) => {
         engine.onmessage = ({ data }: { data: Msg }) => { seen.push(data); if (data.type === "done" || data.type === "error") resolve() }
@@ -118,6 +118,42 @@ describe("createPromptApiEngine", () => {
         const { seen, finished } = run(api, [user("hi")])
         await finished
         expect(seen.filter((m) => m.type === "progress").map((m) => m.percent)).toEqual([25, 100])
+    })
+
+    it.each([
+        [0.4, /no download progress.*last 40%/],
+        [0.95, /download finished \(95%\).*installing and loading/],
+    ] as const)("diagnoses stalled model initialization at %s progress", async (loaded, diagnostic) => {
+        vi.useFakeTimers()
+        const { api } = fakeApi()
+        const createSession = api.create.getMockImplementation()!
+        let resume!: () => void
+        const waiting = new Promise<void>((resolve) => { resume = resolve })
+        let progress!: (event: { loaded: number }) => void
+        api.create.mockImplementation(async (options) => {
+            options.monitor({ addEventListener: (_event: string, listener: typeof progress) => { progress = listener } })
+            await waiting
+            return createSession(options)
+        })
+        const { engine, seen, finished } = run(api, [user("Hi")], Date.now)
+        const reported = () => seen.filter((message) => message.type === "log" && diagnostic.test(message.msg))
+        try {
+            await vi.advanceTimersByTimeAsync(10_000)
+            progress({ loaded })
+            await vi.advanceTimersByTimeAsync(5_000)
+            expect(reported()).toHaveLength(0)
+            await vi.advanceTimersByTimeAsync(15_000)
+            expect(reported()).toHaveLength(1)
+            resume()
+            await finished
+            expect(seen.at(-1)).toMatchObject({ type: "done" })
+            await vi.advanceTimersByTimeAsync(30_000)
+            expect(reported()).toHaveLength(1)
+        } finally {
+            engine.terminate()
+            resume()
+            vi.useRealTimers()
+        }
     })
 
     it("explains the user-gesture requirement instead of surfacing NotAllowedError", async () => {
