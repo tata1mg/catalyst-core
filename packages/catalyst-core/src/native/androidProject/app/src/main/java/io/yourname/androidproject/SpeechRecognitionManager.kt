@@ -21,7 +21,11 @@ import io.yourname.androidproject.utils.SpeechRecognitionUtils as Speech
  * Partial text streams while the person talks and a final text arrives when they stop (the recognizer ends by itself
  * after a pause). SpeechRecognizer must be created and used on the main thread; the bridge calls in from there.
  */
-class SpeechRecognitionManager(private val activity: Activity, private val webView: WebView) {
+class SpeechRecognitionManager(
+    private val activity: Activity,
+    private val webView: WebView,
+    private val isPageTrusted: () -> Boolean = { true }
+) {
 
     private var recognizer: SpeechRecognizer? = null
 
@@ -30,7 +34,13 @@ class SpeechRecognitionManager(private val activity: Activity, private val webVi
     // releases it and reports the failure; readiness or any terminal callback cancels it.
     private val startupHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
-    private fun notify(event: BridgeUtils.WebEvents, payload: String) = BridgeUtils.notifyWeb(webView, event, payload)
+    private fun notify(event: BridgeUtils.WebEvents, payload: String) {
+        if (!isPageTrusted()) {
+            release()
+            return
+        }
+        BridgeUtils.notifyWeb(webView, event, payload)
+    }
 
     private fun onDeviceAvailable(): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && SpeechRecognizer.isOnDeviceRecognitionAvailable(activity)
@@ -179,6 +189,20 @@ class SpeechRecognitionManager(private val activity: Activity, private val webVi
     /** Ends the session; the recognizer then delivers the final text for what it has heard. */
     fun stop() {
         recognizer?.stopListening()
+    }
+
+    /**
+     * Releases any active recognition session when the Activity stops (moves to the background) so the next
+     * start() does not fail with BUSY "already running".
+     */
+    fun onAppBackgrounded() {
+        if (recognizer == null) return
+        release()
+        notify(
+            BridgeUtils.WebEvents.SPEECH_RECOGNITION_ERROR,
+            Speech.errorPayload(Speech.Code.CANCELLED, "Speech recognition stopped because the app moved to the background")
+        )
+        notify(BridgeUtils.WebEvents.SPEECH_RECOGNITION_STATE, Speech.statePayload("idle"))
     }
 
     fun cleanup() = release()

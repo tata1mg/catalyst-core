@@ -137,6 +137,14 @@ class NativeBridge(
     private var shouldLaunchCameraAfterPermission = false
     private var allowedUrls: List<String> = emptyList()
     private var accessControlEnabled: Boolean = false
+    private var trustedAppUrl: String? = null
+
+    fun setTrustedAppUrl(url: String) {
+        if (url.startsWith("http://") || url.startsWith("https://")) trustedAppUrl = url
+    }
+
+    internal fun isCurrentPageTrustedOrigin(): Boolean =
+        WebPermissionPolicy.isTrustedOrigin(origin = webView.url, appUrl = trustedAppUrl, allowedUrlRules = allowedUrls)
 
     // Coroutine scope for async operations
     private val supervisorJob = SupervisorJob()
@@ -424,6 +432,10 @@ class NativeBridge(
     fun requestMicrophonePermission(config: String?) {
         BridgeUtils.safeExecute(webView, BridgeUtils.WebEvents.MICROPHONE_PERMISSION_STATUS, "request microphone permission") {
             mainActivity.runOnUiThread {
+                if (!isCurrentPageTrustedOrigin()) {
+                    BridgeUtils.logDebug(TAG, "Ignored requestMicrophonePermission from untrusted origin: ${webView.url}")
+                    return@runOnUiThread
+                }
                 if (MicrophoneUtils.hasMicrophonePermission(mainActivity)) {
                     MicrophoneUtils.handlePermissionResult(webView, true)
                 } else {
@@ -434,13 +446,23 @@ class NativeBridge(
     }
 
     private fun speechManager(): SpeechRecognitionManager =
-        speechRecognitionManager ?: SpeechRecognitionManager(mainActivity, webView).also { speechRecognitionManager = it }
+        speechRecognitionManager ?: SpeechRecognitionManager(
+            mainActivity,
+            webView,
+            isPageTrusted = { isCurrentPageTrustedOrigin() }
+        ).also { speechRecognitionManager = it }
 
     /** Is on-device speech recognition possible here, and is the language installed? Answers SPEECH_RECOGNITION_SUPPORT. */
     @JavascriptInterface
     fun getSpeechRecognitionSupport(config: String?) {
         BridgeUtils.safeExecute(webView, BridgeUtils.WebEvents.SPEECH_RECOGNITION_ERROR, "get speech recognition support") {
-            mainActivity.runOnUiThread { speechManager().getSupport(SpeechRecognitionUtils.parseLanguage(config)) }
+            mainActivity.runOnUiThread {
+                if (!isCurrentPageTrustedOrigin()) {
+                    BridgeUtils.logDebug(TAG, "Ignored getSpeechRecognitionSupport from untrusted origin: ${webView.url}")
+                    return@runOnUiThread
+                }
+                speechManager().getSupport(SpeechRecognitionUtils.parseLanguage(config))
+            }
         }
     }
 
@@ -448,14 +470,26 @@ class NativeBridge(
     @JavascriptInterface
     fun startSpeechRecognition(config: String?) {
         BridgeUtils.safeExecute(webView, BridgeUtils.WebEvents.SPEECH_RECOGNITION_ERROR, "start speech recognition") {
-            mainActivity.runOnUiThread { speechManager().start(SpeechRecognitionUtils.parseLanguage(config)) }
+            mainActivity.runOnUiThread {
+                if (!isCurrentPageTrustedOrigin()) {
+                    BridgeUtils.logDebug(TAG, "Ignored startSpeechRecognition from untrusted origin: ${webView.url}")
+                    return@runOnUiThread
+                }
+                speechManager().start(SpeechRecognitionUtils.parseLanguage(config))
+            }
         }
     }
 
     @JavascriptInterface
     fun stopSpeechRecognition(config: String?) {
         BridgeUtils.safeExecute(webView, BridgeUtils.WebEvents.SPEECH_RECOGNITION_ERROR, "stop speech recognition") {
-            mainActivity.runOnUiThread { speechRecognitionManager?.stop() }
+            mainActivity.runOnUiThread {
+                if (!isCurrentPageTrustedOrigin()) {
+                    BridgeUtils.logDebug(TAG, "Ignored stopSpeechRecognition from untrusted origin: ${webView.url}")
+                    return@runOnUiThread
+                }
+                speechRecognitionManager?.stop()
+            }
         }
     }
 
@@ -1480,6 +1514,10 @@ class NativeBridge(
         BridgeUtils.safeExecute(webView, BridgeUtils.WebEvents.ON_AI_ERROR, "resume AI model download") {
             aiBridge?.javaClass?.getMethod("resumeDownload")?.invoke(aiBridge)
         }
+    }
+
+    fun onAppBackgrounded() {
+        speechRecognitionManager?.onAppBackgrounded()
     }
 
     /**

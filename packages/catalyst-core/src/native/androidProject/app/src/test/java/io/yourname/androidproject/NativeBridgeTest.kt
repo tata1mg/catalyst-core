@@ -1,5 +1,7 @@
 package io.yourname.androidproject
 
+import android.webkit.PermissionRequest
+import io.yourname.androidproject.utils.WebPermissionPolicy
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
@@ -465,5 +467,38 @@ class NativeBridgeTest {
         assertEquals("NOTIFICATION", permissionResult.getString("permission"))
         assertFalse(permissionResult.getBoolean("granted"))
         assertEquals("USER_DENIED", permissionResult.getString("reason"))
+    }
+
+    @Test
+    fun `items 8 and 9 origin gate matrix allows own origin and explicit prefix rules but rejects lookalikes and unsafe rules`() {
+        val appUrl = "https://app.example.com/start"
+        val rules = WebPermissionPolicy.parseAllowedUrlRules(
+            "https://partner.example.com/*, *evil.example.net*, *.sub.example.com, https://bare.example.com, https://partner.example.com/path/*"
+        )
+        // Own origin + explicit prefix allowed
+        assertTrue(WebPermissionPolicy.isTrustedOrigin("https://app.example.com/other", appUrl, rules))
+        assertTrue(WebPermissionPolicy.isTrustedOrigin("https://partner.example.com/voice", appUrl, rules))
+
+        // Foreign, lookalike, substring/suffix/bare, scheme/port mismatches rejected (10x stress)
+        val rejected = listOf(
+            "https://evil.example.net/",
+            "https://partner.example.com.attacker.invalid/",
+            "https://a.sub.example.com/",
+            "https://bare.example.com/",
+            "http://partner.example.com/",
+            "https://partner.example.com:8443/"
+        )
+        repeat(10) {
+            for (badOrigin in rejected) {
+                assertFalse("Should reject $badOrigin", WebPermissionPolicy.isTrustedOrigin(badOrigin, appUrl, rules))
+                val granted = WebPermissionPolicy.grantable(
+                    arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE, PermissionRequest.RESOURCE_VIDEO_CAPTURE),
+                    hasCamera = true,
+                    hasMicrophone = true,
+                    originTrusted = WebPermissionPolicy.isTrustedOrigin(badOrigin, appUrl, rules)
+                )
+                assertArrayEquals(emptyArray<String>(), granted)
+            }
+        }
     }
 }

@@ -134,12 +134,21 @@ public class FrameworkServerUtils {
 
     // Requests whose headers/body arrive across several reads, keyed by connection.
     var pendingRequests: [ObjectIdentifier: Data] = [:]
+    // Declared/buffered body bytes reserved per in-flight connection so concurrent slots cannot exceed maxTotalPendingBodyBytes.
+    var pendingBodyReservations: [ObjectIdentifier: Int] = [:]
     // In-flight AI stream tasks, cancelled when the client goes away.
     var aiStreamTasks: [ObjectIdentifier: Task<Void, Never>] = [:]
     let requestStateLock = NSLock()
 
     static let maxHeaderBytes = 16 * 1024
-    static let maxBodyBytes = 1024 * 1024
+    // Only AI POST routes allow large audio/image payloads; non-AI routes are capped strictly before body buffering.
+    static let maxNonAIBodyBytes = 64 * 1024
+    // Match the Express server's 20 MB AI body limit so 28-30s 16 kHz WAV audio chunks (~1.3 MB base64 JSON) and image
+    // payloads are accepted without hitting 413 past ~24s.
+    static let maxAIBodyBytes = 20 * 1024 * 1024
+    static let maxBodyBytes = maxAIBodyBytes
+    static let defaultMaxTotalPendingBodyBytes = 32 * 1024 * 1024
+    var maxTotalPendingBodyBytes = FrameworkServerUtils.defaultMaxTotalPendingBodyBytes
 
     private init() {}
 
@@ -218,8 +227,13 @@ public class FrameworkServerUtils {
         cleanupTimer?.invalidate()
         cleanupTimer = nil
 
-        // Cleanup served files
+        // Cleanup served files and any pending request buffers/reservations
         cleanupAllFiles()
+        requestStateLock.lock()
+        pendingRequests.removeAll()
+        pendingBodyReservations.removeAll()
+        maxTotalPendingBodyBytes = Self.defaultMaxTotalPendingBodyBytes
+        requestStateLock.unlock()
 
         logger.info("Framework server stopped successfully")
     }

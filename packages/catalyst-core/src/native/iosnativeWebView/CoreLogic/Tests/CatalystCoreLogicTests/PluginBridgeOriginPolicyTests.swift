@@ -4,11 +4,12 @@ import XCTest
 final class PluginBridgeOriginPolicyTests: XCTestCase {
     private let app = URL(string: "https://app.example.com/home?x=1")
 
-    private func allowed(_ source: String?, main: Bool = true, trusted: URL? = nil) -> Bool {
+    private func allowed(_ source: String?, main: Bool = true, trusted: URL? = nil, rules: [String] = []) -> Bool {
         PluginBridgeOriginPolicy.isAllowed(
             isMainFrame: main,
             sourceURL: source.flatMap(URL.init(string:)),
-            trustedURL: trusted ?? app
+            trustedURL: trusted ?? app,
+            allowedUrlRules: rules
         )
     }
 
@@ -62,5 +63,55 @@ final class PluginBridgeOriginPolicyTests: XCTestCase {
         XCTAssertFalse(allowed("about:blank"))
         XCTAssertFalse(allowed("javascript:alert(1)"))
         XCTAssertFalse(allowed("https://app.example.com/", trusted: URL(string: "file:///app/index.html")))
+    }
+
+    func testExplicitPrefixRulesFromAccessControlAllowExactOrigins() {
+        let rules = [" https://Partner.Example.com/* ", "http://10.0.2.2:8080/*"]
+        XCTAssertTrue(allowed("https://partner.example.com/checkout", rules: rules))
+        XCTAssertTrue(allowed("https://partner.example.com:443/", rules: rules))
+        XCTAssertTrue(allowed("http://10.0.2.2:8080/callback", rules: rules))
+        // App's own origin stays allowed even when rules are empty or omit it
+        XCTAssertTrue(allowed("https://app.example.com/home", rules: rules))
+        // Different port/scheme or lookalike hosts are still rejected
+        XCTAssertFalse(allowed("https://partner.example.com:8443/", rules: rules))
+        XCTAssertFalse(allowed("http://partner.example.com/", rules: rules))
+        XCTAssertFalse(allowed("https://partner.example.com.evil.com/", rules: rules))
+        // Subframe never allowed even when the origin matches a rule
+        XCTAssertFalse(allowed("https://partner.example.com/", main: false, rules: rules))
+    }
+
+    func testSubstringSuffixBareAndWildcardRulesAreIgnoredForOriginGate() {
+        let unsafeRules = [
+            "*partner.example.com*",
+            "*.partner.example.com",
+            "partner.example.com",
+            "https://partner.example.com",
+            "https://partner.example.com*",
+            "https://*.partner.example.com/*",
+            "http://localhost:*",
+            "https://partner.example.com/sub/*",
+            "https://user:pass@partner.example.com/*",
+            "file:///tmp/*",
+        ]
+        XCTAssertFalse(allowed("https://partner.example.com/", rules: unsafeRules))
+        XCTAssertFalse(allowed("https://sub.partner.example.com/", rules: unsafeRules))
+        XCTAssertFalse(allowed("http://localhost:3005/", rules: unsafeRules))
+        XCTAssertFalse(allowed("https://partner.example.com/sub/page", rules: unsafeRules))
+    }
+
+    func testExplicitPrefixRulesWorkEvenIfTrustedAppUrlIsNilButFailClosedOtherwise() {
+        let rules = ["https://partner.example.com/*"]
+        XCTAssertTrue(PluginBridgeOriginPolicy.isAllowed(
+            isMainFrame: true,
+            sourceURL: URL(string: "https://partner.example.com/"),
+            trustedURL: nil,
+            allowedUrlRules: rules
+        ))
+        XCTAssertFalse(PluginBridgeOriginPolicy.isAllowed(
+            isMainFrame: true,
+            sourceURL: URL(string: "https://other.example.com/"),
+            trustedURL: nil,
+            allowedUrlRules: rules
+        ))
     }
 }

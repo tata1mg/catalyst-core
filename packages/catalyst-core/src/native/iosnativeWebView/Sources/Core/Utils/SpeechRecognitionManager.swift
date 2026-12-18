@@ -1,6 +1,9 @@
 import AVFoundation
 import CatalystCoreLogic
 import Speech
+#if canImport(UIKit)
+import UIKit
+#endif
 
 /// Speech to text by the platform's own recognizer, on the device only; the iOS counterpart of Android's
 /// SpeechRecognitionManager. Recognition never goes to Apple's servers: `requiresOnDeviceRecognition` is set, and a
@@ -35,9 +38,25 @@ final class SpeechRecognitionManager {
         let options: AVAudioSession.CategoryOptions
     }
     private var savedSession: SavedSession?
+    private var backgroundObserver: NSObjectProtocol?
 
     init(send: @escaping Send) {
         self.send = send
+        #if canImport(UIKit)
+        backgroundObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didEnterBackgroundNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.handleBackground()
+        }
+        #endif
+    }
+
+    deinit {
+        if let observer = backgroundObserver {
+            NotificationCenter.default.removeObserver(observer)
+        }
     }
 
     private static func authorization() -> SpeechAuthorization {
@@ -158,12 +177,13 @@ final class SpeechRecognitionManager {
         guard !finished else { return }
         if let result = result {
             let text = result.bestTranscription.formattedString
-            lastText = text
+            let resolved = SpeechRecognitionPolicy.resolveTranscript(incoming: text, lastNonEmpty: lastText)
+            lastText = resolved.lastNonEmpty
             if result.isFinal {
-                finish(with: text)
+                finish(with: resolved.resolved)
                 return
             }
-            if !text.isEmpty {
+            if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 send("SPEECH_RECOGNITION_PARTIAL", SpeechRecognitionPolicy.textPayload(text))
                 restartSilenceTimer()
             }
@@ -224,11 +244,30 @@ final class SpeechRecognitionManager {
         task?.finish()
     }
 
+    /// Cancels an active recognition session when the app moves to the background so returning to the app never
+    /// leaves `task` or `authorizationPending` stuck and triggering a false BUSY error on the next start().
+    func handleBackground() {
+        guard task != nil || authorizationPending else { return }
+        generation += 1
+        taskSerial += 1
+        authorizationPending = false
+        finished = true
+        lastText = ""
+        task?.cancel()
+        teardown()
+        fail(SpeechRecognitionPolicy.Code.cancelled, "Speech recognition stopped because the app moved to the background")
+        send("SPEECH_RECOGNITION_STATE", SpeechRecognitionPolicy.statePayload("idle"))
+    }
+
     func cleanup() {
         cleanedUp = true
         generation += 1
         authorizationPending = false
         finished = true
+        if let observer = backgroundObserver {
+            NotificationCenter.default.removeObserver(observer)
+            backgroundObserver = nil
+        }
         task?.cancel()
         teardown()
     }

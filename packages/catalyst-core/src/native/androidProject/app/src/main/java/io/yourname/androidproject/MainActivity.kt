@@ -443,6 +443,8 @@ class MainActivity : AppCompatActivity(), CoroutineScope by MainScope() {
                 currentUrl = "$protocol://$local_ip:$port/$initial_url"
                 customWebView.updateLastTargetUrl(currentUrl)
                 customWebView.setTrustedAppUrl(currentUrl)
+                if (::nativeBridge.isInitialized) nativeBridge.setTrustedAppUrl(currentUrl)
+                if (::pluginBridge.isInitialized) pluginBridge.setTrustedAppUrl(currentUrl)
             
 
             // Check for notification and handle via /notification endpoint
@@ -507,6 +509,13 @@ class MainActivity : AppCompatActivity(), CoroutineScope by MainScope() {
         super.onResume()
         backCallback?.isEnabled = true
         customWebView.onResume()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (::nativeBridge.isInitialized) {
+            nativeBridge.onAppBackgrounded()
+        }
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {

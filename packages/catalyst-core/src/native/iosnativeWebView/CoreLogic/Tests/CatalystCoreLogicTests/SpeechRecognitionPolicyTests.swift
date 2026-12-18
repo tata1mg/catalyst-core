@@ -101,4 +101,43 @@ final class SpeechRecognitionPolicyTests: XCTestCase {
         XCTAssertEqual(refused["reason"] as? String, "ON_DEVICE_UNAVAILABLE")
         XCTAssertNil(refused["installed"])
     }
+
+    func testResolveTranscriptKeepsLastNonEmptyTextWhenFinalIsEmptyOrWhitespace() {
+        let partial = Policy.resolveTranscript(incoming: "hello world", lastNonEmpty: "")
+        XCTAssertEqual(partial.lastNonEmpty, "hello world")
+        XCTAssertEqual(partial.resolved, "hello world")
+
+        let emptyPartial = Policy.resolveTranscript(incoming: "", lastNonEmpty: partial.lastNonEmpty)
+        XCTAssertEqual(emptyPartial.lastNonEmpty, "hello world")
+        XCTAssertEqual(emptyPartial.resolved, "hello world")
+
+        let emptyFinal = Policy.resolveTranscript(incoming: "   ", lastNonEmpty: emptyPartial.lastNonEmpty)
+        XCTAssertEqual(emptyFinal.lastNonEmpty, "hello world")
+        XCTAssertEqual(emptyFinal.resolved, "hello world")
+
+        let updatedFinal = Policy.resolveTranscript(incoming: "hello world!", lastNonEmpty: emptyPartial.lastNonEmpty)
+        XCTAssertEqual(updatedFinal.lastNonEmpty, "hello world!")
+        XCTAssertEqual(updatedFinal.resolved, "hello world!")
+
+        let nothingHeard = Policy.resolveTranscript(incoming: "", lastNonEmpty: "")
+        XCTAssertEqual(nothingHeard.lastNonEmpty, "")
+        XCTAssertEqual(nothingHeard.resolved, "")
+    }
+
+    func testResolveTranscript_ManualStopAnd10xSilenceStress() {
+        // Manual stop with refined non-empty final overrides partial as before.
+        let step1 = Policy.resolveTranscript(incoming: "check my", lastNonEmpty: "")
+        let manualFinal = Policy.resolveTranscript(incoming: "check my blood pressure", lastNonEmpty: step1.lastNonEmpty)
+        XCTAssertEqual(manualFinal.resolved, "check my blood pressure")
+        XCTAssertEqual(manualFinal.lastNonEmpty, "check my blood pressure")
+
+        // Repeated 10x silence-timer empty finals preserve each session's last non-empty partial.
+        for i in 0..<10 {
+            let spoken = "phrase number \(i)"
+            let p = Policy.resolveTranscript(incoming: spoken, lastNonEmpty: "")
+            let silenceFinal = Policy.resolveTranscript(incoming: "", lastNonEmpty: p.lastNonEmpty)
+            XCTAssertEqual(silenceFinal.resolved, spoken)
+            XCTAssertEqual(silenceFinal.lastNonEmpty, spoken)
+        }
+    }
 }

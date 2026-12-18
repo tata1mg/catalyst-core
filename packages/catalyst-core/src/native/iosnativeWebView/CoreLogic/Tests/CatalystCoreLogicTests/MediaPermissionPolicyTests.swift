@@ -80,4 +80,50 @@ final class MediaPermissionPolicyTests: XCTestCase {
     func testNothingIsTrustedWithoutAnAppURL() {
         XCTAssertFalse(MediaPermissionPolicy.isTrustedOrigin(origin: URL(string: "https://app.example.com"), appURL: nil))
     }
+
+    func testExplicitPrefixRulesCanTrustAdditionalCaptureOriginsWhileSubstringRulesAreIgnored() {
+        let rules = ["https://media.example.org/*", "*evil.example*", "https://sub.media.example.org", "https://*.media.example.org/*"]
+        XCTAssertTrue(MediaPermissionPolicy.isTrustedOrigin(
+            origin: URL(string: "https://media.example.org/call"),
+            appURL: app,
+            allowedUrlRules: rules
+        ))
+        XCTAssertFalse(MediaPermissionPolicy.isTrustedOrigin(
+            origin: URL(string: "https://media.example.org.attacker.invalid/"),
+            appURL: app,
+            allowedUrlRules: rules
+        ))
+        XCTAssertFalse(MediaPermissionPolicy.isTrustedOrigin(
+            origin: URL(string: "https://sub.media.example.org/"),
+            appURL: app,
+            allowedUrlRules: rules
+        ))
+        XCTAssertFalse(MediaPermissionPolicy.isTrustedOrigin(
+            origin: URL(string: "https://evil.example/"),
+            appURL: app,
+            allowedUrlRules: rules
+        ))
+    }
+
+    func testSubframeIsNeverTrustedForMediaCaptureEvenOnAppOrAllowedPrefixOrigin() {
+        let rules = ["https://media.example.org/*"]
+        XCTAssertFalse(MediaPermissionPolicy.isTrustedOrigin(
+            origin: URL(string: "https://app.example.com/frame"),
+            appURL: app,
+            allowedUrlRules: rules,
+            isMainFrame: false
+        ))
+        XCTAssertFalse(MediaPermissionPolicy.isTrustedOrigin(
+            origin: URL(string: "https://media.example.org/frame"),
+            appURL: app,
+            allowedUrlRules: rules,
+            isMainFrame: false
+        ))
+        XCTAssertTrue(MediaPermissionPolicy.isTrustedOrigin(
+            origin: URL(string: "https://media.example.org/frame"),
+            appURL: app,
+            allowedUrlRules: rules,
+            isMainFrame: true
+        ))
+    }
 }

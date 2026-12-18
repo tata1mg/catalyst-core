@@ -17,6 +17,7 @@ import org.mockito.ArgumentCaptor
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.doAnswer
+import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
@@ -75,18 +76,30 @@ class PluginBridgeTest {
 
     @Before
     fun setUp() {
-        activity = mock()
+        activity = mock {
+            on { runOnUiThread(any()) } doAnswer { invocation ->
+                invocation.getArgument<Runnable>(0).run()
+            }
+        }
         // Run the posted Runnable synchronously so evaluateJavascript is
         // actually invoked within the test body -- matching the
         // recommended pattern for WebView.post in this project's
         // WebView-adjacent tests.
         webView = mock {
+            on { url } doReturn "https://app.example.com/home"
             on { post(any()) } doAnswer { invocation ->
                 invocation.getArgument<Runnable>(0).run()
                 true
             }
         }
         properties = Properties()
+    }
+
+    private fun makeBridge(
+        trustedUrl: String? = "https://app.example.com/home",
+        props: Properties = properties
+    ): PluginBridge = PluginBridge(activity, webView, props).apply {
+        if (trustedUrl != null) setTrustedAppUrl(trustedUrl)
     }
 
     private fun captureEvaluatedJs(): String {
@@ -229,7 +242,7 @@ class PluginBridgeTest {
 
     @Test
     fun `emit with blank payload sends INVALID_PAYLOAD with system plugin id`() {
-        val bridge = PluginBridge(activity, webView, properties)
+        val bridge = makeBridge()
 
         bridge.emit("   ")
 
@@ -244,7 +257,7 @@ class PluginBridgeTest {
 
     @Test
     fun `emit with invalid JSON sends INVALID_PAYLOAD for JSONException`() {
-        val bridge = PluginBridge(activity, webView, properties)
+        val bridge = makeBridge()
 
         bridge.emit("{")
 
@@ -255,7 +268,7 @@ class PluginBridgeTest {
 
     @Test
     fun `emit with missing pluginId sends INVALID_PAYLOAD and preserves command`() {
-        val bridge = PluginBridge(activity, webView, properties)
+        val bridge = makeBridge()
 
         bridge.emit(
             """
@@ -278,7 +291,7 @@ class PluginBridgeTest {
 
     @Test
     fun `emit with missing command sends INVALID_PAYLOAD and reports the real pluginId`() {
-        val bridge = PluginBridge(activity, webView, properties)
+        val bridge = makeBridge()
 
         bridge.emit(
             """
@@ -300,7 +313,7 @@ class PluginBridgeTest {
         // checkout (see class header), so every syntactically valid
         // pluginId is "unsupported" from PluginBridge's point of view --
         // this is the deepest emit() can currently reach into dispatch.
-        val bridge = PluginBridge(activity, webView, properties)
+        val bridge = makeBridge()
 
         bridge.emit(
             """
@@ -320,7 +333,7 @@ class PluginBridgeTest {
 
     @Test
     fun `emit posts through webView exactly once per call`() {
-        val bridge = PluginBridge(activity, webView, properties)
+        val bridge = makeBridge()
 
         bridge.emit("not json")
 
@@ -329,12 +342,48 @@ class PluginBridgeTest {
 
     @Test
     fun `emit with null payload does not throw and reports INVALID_PAYLOAD`() {
-        val bridge = PluginBridge(activity, webView, properties)
+        val bridge = makeBridge()
 
         bridge.emit(null)
 
         val js = captureEvaluatedJs()
         assertTrue(js.contains("Payload is required"))
+    }
+
+    @Test
+    fun `emit from an untrusted origin or without a trusted url is dropped silently`() {
+        val untrustedBridge = makeBridge(trustedUrl = "https://other.example.com/")
+        untrustedBridge.emit("""{"pluginId":"device-info-plugin","command":"getDeviceInfo"}""")
+        verify(webView, never()).evaluateJavascript(any(), anyOrNull())
+
+        val noTrustedBridge = makeBridge(trustedUrl = null)
+        noTrustedBridge.emit("""{"pluginId":"device-info-plugin","command":"getDeviceInfo"}""")
+        verify(webView, never()).evaluateJavascript(any(), anyOrNull())
+    }
+
+    @Test
+    fun `emit allows explicit prefix rule in accessControl allowedUrls and ignores substring rules`() {
+        val props = Properties().apply {
+            setProperty("accessControl.allowedUrls", "https://partner.example.com/*,*evil.example*")
+        }
+        whenever(webView.url).thenReturn("https://partner.example.com/widget")
+        val bridge = makeBridge(props = props)
+        bridge.emit("""{"pluginId":"device-info-plugin","command":"getDeviceInfo"}""")
+        val js = captureEvaluatedJs()
+        assertTrue(js.contains("PLUGIN_NOT_FOUND"))
+
+        val evilWebView = mock<WebView> {
+            on { url } doReturn "https://evil.example/widget"
+            on { post(any()) } doAnswer { invocation ->
+                invocation.getArgument<Runnable>(0).run()
+                true
+            }
+        }
+        val evilBridge = PluginBridge(activity, evilWebView, props).apply {
+            setTrustedAppUrl("https://app.example.com/home")
+        }
+        evilBridge.emit("""{"pluginId":"device-info-plugin","command":"getDeviceInfo"}""")
+        verify(evilWebView, never()).evaluateJavascript(any(), anyOrNull())
     }
 
     // ============================================================

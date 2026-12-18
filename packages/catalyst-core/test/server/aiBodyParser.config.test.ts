@@ -9,7 +9,7 @@ describe("parseAIConfig", () => {
 })
 
 describe("mountAIBodyParser", () => {
-    it("mounts a JSON parser on the AI base path only", () => {
+    it("mounts a JSON parser on the AI base path only when AI_CONFIG is set", () => {
         const app = { use: vi.fn() }
         mountAIBodyParser(app, { basePath: "/assistant", maxRequestMB: 30 })
         expect(app.use).toHaveBeenCalledTimes(1)
@@ -18,9 +18,22 @@ describe("mountAIBodyParser", () => {
         expect(typeof middleware).toBe("function")
     })
 
+    it("mounts on /ai when catalyst-ai is installed even with empty AI_CONFIG", () => {
+        const app = { use: vi.fn() }
+        mountAIBodyParser(app, {}, { installed: true })
+        expect(app.use).toHaveBeenCalledTimes(1)
+        expect(app.use.mock.calls[0][0]).toBe("/ai")
+    })
+
+    it("mounts nothing when neither catalyst-ai is installed nor AI_CONFIG is set", () => {
+        const app = { use: vi.fn() }
+        mountAIBodyParser(app, {})
+        expect(app.use).not.toHaveBeenCalled()
+    })
+
     it("mounts nothing when AI is disabled", () => {
         const app = { use: vi.fn() }
-        mountAIBodyParser(app, { enabled: false })
+        mountAIBodyParser(app, { enabled: false }, { installed: true })
         expect(app.use).not.toHaveBeenCalled()
     })
 })

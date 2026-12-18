@@ -51,14 +51,23 @@ public enum MediaPermissionPolicy {
     }
 
     /// Whether the page that asked may use a capture device at all. Holding the permission app-wide is not enough: the
-    /// page must be the app's own, by exact scheme, host and effective port. The access-control whitelist is deliberately
-    /// not consulted, because its rules match substrings and prefixes ("https://allowed.example.evil.example" would pass a
-    /// rule for "https://allowed.example"). Fails closed: no origin, no app URL or a non-http(s) one is never trusted.
+    /// page must match the app's own origin or an explicit `https://host/*` prefix entry in `allowedUrlRules`, by exact
+    /// scheme, host and effective port. Substring, suffix, wildcard and bare rules in `accessControl.allowedUrls` are
+    /// ignored so lookalike hosts ("https://allowed.example.evil.example") can never pass. Fails closed: no origin, or
+    /// neither app URL nor matching explicit prefix is ever trusted.
     /// Android makes the same call in WebPermissionPolicy.isTrustedOrigin.
-    public static func isTrustedOrigin(origin: URL?, appURL: URL?) -> Bool {
-        guard let requesting = PluginBridgeOriginPolicy.normalizedOrigin(of: origin),
-              let app = PluginBridgeOriginPolicy.normalizedOrigin(of: appURL) else { return false }
-        return requesting == app
+    public static func isTrustedOrigin(
+        origin: URL?,
+        appURL: URL?,
+        allowedUrlRules: [String] = [],
+        isMainFrame: Bool = true
+    ) -> Bool {
+        PluginBridgeOriginPolicy.isAllowed(
+            isMainFrame: isMainFrame,
+            sourceURL: origin,
+            trustedURL: appURL,
+            allowedUrlRules: allowedUrlRules
+        )
     }
 
     /// The value the page receives: "GRANTED" only when the app holds the permission.

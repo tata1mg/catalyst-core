@@ -53,8 +53,10 @@ extension WKScriptMessage: PluginBridgeMessage {
 final class PluginBridge: NSObject {
     private weak var webView: WKWebView?
     private weak var viewController: UIViewController?
-    /// The app's own origin (the URL the WebView was loaded with). Only its main frame may drive plugins.
+    /// The app's own origin (the URL the WebView was loaded with). Only its main frame (or an explicit origin-prefix
+    /// entry in `allowedUrlRules`) may drive plugins.
     private let trustedOrigin: URL?
+    private let allowedUrlRules: [String]
     private var messageHandlerProxy: WeakScriptMessageHandler?
     private var isRegistered = false
 
@@ -65,11 +67,12 @@ final class PluginBridge: NSObject {
     private let errorEvent = "PLUGIN_BRIDGE_ERROR"
     private let systemPluginId = "__bridge__"
 
-    /// A nil `trustedOrigin` rejects every message (fail closed).
-    init(webView: WKWebView, viewController: UIViewController, trustedOrigin: URL?) {
+    /// A nil `trustedOrigin` with no explicit `allowedUrlRules` rejects every message (fail closed).
+    init(webView: WKWebView, viewController: UIViewController, trustedOrigin: URL?, allowedUrlRules: [String] = []) {
         self.webView = webView
         self.viewController = viewController
         self.trustedOrigin = trustedOrigin
+        self.allowedUrlRules = allowedUrlRules
         super.init()
     }
 
@@ -185,7 +188,8 @@ final class PluginBridge: NSObject {
         guard PluginBridgeOriginPolicy.isAllowed(
             isMainFrame: message.isMainFrame,
             sourceURL: message.sourceURL,
-            trustedURL: trustedOrigin
+            trustedURL: trustedOrigin,
+            allowedUrlRules: allowedUrlRules
         ) else {
             pluginBridgeLogger.warning(
                 """

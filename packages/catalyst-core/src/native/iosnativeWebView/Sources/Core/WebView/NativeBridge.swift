@@ -57,7 +57,12 @@ class NativeBridge: NSObject, BridgeCommandHandlerDelegate, BridgeFileHandlerDel
         // transcript must not reach that page (the bridge callbacks are evaluated in whatever document is loaded).
         handler.isSpeechPageTrusted = { [weak self] in
             guard let self else { return false }
-            return PluginBridgeOriginPolicy.isAllowed(isMainFrame: true, sourceURL: self.webView?.url, trustedURL: self.trustedOriginURL)
+            return PluginBridgeOriginPolicy.isAllowed(
+                isMainFrame: true,
+                sourceURL: self.webView?.url,
+                trustedURL: self.trustedOriginURL,
+                allowedUrlRules: self.allowedUrlRules
+            )
         }
         if let wv = webView { handler.setWebView(wv) }
         return handler
@@ -81,12 +86,13 @@ class NativeBridge: NSObject, BridgeCommandHandlerDelegate, BridgeFileHandlerDel
         return handler
     }()
 
-    /// The page the app loaded. Microphone commands are accepted only from this origin; nil refuses them all.
+    /// The page the app loaded, plus explicit origin-prefix entries from `WEBVIEW_CONFIG.accessControl.allowedUrls`.
     var trustedOriginURL: URL?
+    var allowedUrlRules: [String] = []
 
-    /// Bridge commands that start or authorise microphone use.
+    /// Bridge commands that start, stop or authorise microphone use.
     static let microphoneCommands: Set<String> = [
-        "requestMicrophonePermission", "startSpeechRecognition", "getSpeechRecognitionSupport",
+        "requestMicrophonePermission", "startSpeechRecognition", "stopSpeechRecognition", "getSpeechRecognitionSupport",
     ]
 
     init(webView: WKWebView, viewController: UIViewController, cameraManager: NativeCameraManager? = nil) {
@@ -257,7 +263,28 @@ class NativeBridge: NSObject, BridgeCommandHandlerDelegate, BridgeFileHandlerDel
 
 // MARK: - WKScriptMessageHandler
 extension NativeBridge: WKScriptMessageHandler {
+    private func shouldDropRestrictedCommand(_ command: String, for message: WKScriptMessage) -> Bool {
+        guard Self.microphoneCommands.contains(command),
+              !PluginBridgeOriginPolicy.isAllowed(
+                  isMainFrame: message.isMainFrame,
+                  sourceURL: message.sourceURL,
+                  trustedURL: trustedOriginURL,
+                  allowedUrlRules: allowedUrlRules
+              ) else {
+            return false
+        }
+        logger.warning("Ignored \(command) from an origin that is not the app's own page")
+        return true
+    }
+
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        // Check origin before emitting any validation error callback so an external page or iframe cannot even probe
+        // microphone/speech bridge schemas.
+        if let rawCommand = (message.body as? [String: Any])?["command"] as? String,
+           shouldDropRestrictedCommand(rawCommand, for: message) {
+            return
+        }
+
         // Use the new BridgeMessageValidator
         let validationResult = BridgeMessageValidator.validate(message: message)
 
@@ -274,11 +301,8 @@ extension NativeBridge: WKScriptMessageHandler {
             return
         }
 
-        // Commands that open the microphone only run for the app's own main-frame page. The bridge object is exposed
-        // to every page the web view loads, so an external page or an iframe must not be able to start recording.
-        if Self.microphoneCommands.contains(command),
-           !PluginBridgeOriginPolicy.isAllowed(isMainFrame: message.isMainFrame, sourceURL: message.sourceURL, trustedURL: trustedOriginURL) {
-            logger.warning("Ignored \(command) from an origin that is not the app's own page")
+        // Commands that open the microphone only run for the app's own main-frame page (second check covers JSON-string bodies).
+        if shouldDropRestrictedCommand(command, for: message) {
             return
         }
 

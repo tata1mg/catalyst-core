@@ -104,4 +104,15 @@ public enum SpeechRecognitionPolicy {
         if let reason = reason { payload["reason"] = reason }
         return payload
     }
+
+    /// Resolves incoming recognition text against the last non-empty transcript in this session.
+    /// After a silence-timer stop, iOS can deliver an empty final result; keeping the last non-empty
+    /// text avoids overwriting what was heard with "".
+    public static func resolveTranscript(incoming: String, lastNonEmpty: String) -> (lastNonEmpty: String, resolved: String) {
+        let hasText = !incoming.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        if hasText {
+            return (lastNonEmpty: incoming, resolved: incoming)
+        }
+        return (lastNonEmpty: lastNonEmpty, resolved: lastNonEmpty)
+    }
 }
