@@ -1,14 +1,17 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
-import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from "fs"
+import { mkdtempSync, rmSync, mkdirSync, symlinkSync, writeFileSync } from "fs"
 import { tmpdir } from "os"
 import path from "path"
 import {
+    renderRegistryError,
     runStaticPreflight,
+    runStaticPreflightOrExit,
     runSetupChecks,
     reportSetupChecks,
     writeBuildInfo,
     checkBuildMatchesConfig,
 } from "../../src/scripts/preflight.js"
+import { createError } from "../../src/errors/index.js"
 import { ERROR_CODES } from "../../src/errors/registry.js"
 
 // runStaticPreflight(appDir) reads config/config.json + package.json from a
@@ -117,6 +120,76 @@ describe("runStaticPreflight", () => {
             expect(err.name).toBe("CatalystError")
             expect(err.docUrl).toMatch(/\/errors\/PREFLIGHT\/PREFLIGHT-\d{3}\.md$/)
         }
+    })
+
+    it("PREFLIGHT-005 when package.json parses to a non-object value", () => {
+        writeApp({ config: VALID_CONFIG, pkg: '"not-an-object"' })
+        expect(codes(appDir)).toContain(ERROR_CODES.PREFLIGHT_PACKAGE_JSON_INVALID)
+    })
+})
+
+describe("renderRegistryError & runStaticPreflightOrExit", () => {
+    class Exit extends Error {}
+
+    afterEach(() => {
+        vi.restoreAllMocks()
+    })
+
+    it("formats errors differently across default, verbose, and debug modes", () => {
+        const err = createError(ERROR_CODES.PREFLIGHT_CONFIG_MISSING, { details: "missing config" })
+
+        const defaultOut = renderRegistryError(err, "default", { scope: "preflight" })
+        const verboseOut = renderRegistryError(err, "verbose", { scope: "preflight" })
+        const debugOut = renderRegistryError(err, "debug", { scope: "preflight" })
+
+        expect(defaultOut).toContain("preflight")
+        expect(defaultOut).toContain("PREFLIGHT-001")
+        expect(verboseOut).toContain("PREFLIGHT-001")
+        expect(debugOut).toContain(process.version)
+    })
+
+    it("returns cleanly when preflight passes", () => {
+        mkdirSync(path.join(appDir, "config"), { recursive: true })
+        writeFileSync(path.join(appDir, "config", "config.json"), JSON.stringify(VALID_CONFIG))
+        writeFileSync(path.join(appDir, "package.json"), JSON.stringify(VALID_PKG))
+
+        const exitSpy = vi.spyOn(process, "exit").mockImplementation((() => {
+            throw new Exit()
+        }) as never)
+        const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {})
+
+        expect(() => runStaticPreflightOrExit(appDir)).not.toThrow()
+        expect(exitSpy).not.toHaveBeenCalled()
+        expect(errorSpy).not.toHaveBeenCalled()
+    })
+
+    it("prints one error without a summary count and exits 1 for a single failure", () => {
+        writeApp({ pkg: VALID_PKG })
+        const exitSpy = vi.spyOn(process, "exit").mockImplementation((() => {
+            throw new Exit()
+        }) as never)
+        const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {})
+
+        expect(() => runStaticPreflightOrExit(appDir)).toThrow(Exit)
+        expect(exitSpy).toHaveBeenCalledWith(1)
+        const printed = errorSpy.mock.calls.map((c) => String(c[0])).join("\n")
+        expect(printed).toContain("PREFLIGHT-001")
+        expect(printed).not.toContain("problems found")
+    })
+
+    it("prints every error and a summary count when multiple checks fail", () => {
+        writeApp({})
+        const exitSpy = vi.spyOn(process, "exit").mockImplementation((() => {
+            throw new Exit()
+        }) as never)
+        const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {})
+
+        expect(() => runStaticPreflightOrExit(appDir)).toThrow(Exit)
+        expect(exitSpy).toHaveBeenCalledWith(1)
+        const printed = errorSpy.mock.calls.map((c) => String(c[0])).join("\n")
+        expect(printed).toContain("PREFLIGHT-001")
+        expect(printed).toContain("PREFLIGHT-004")
+        expect(printed).toContain("2 problems found. Fix them and re-run.")
     })
 })
 
@@ -317,6 +390,13 @@ describe("runSetupChecks: WebMCP tools without WebMcpProvider (PREFLIGHT-023)", 
         expect(codes()).toEqual([])
     })
 
+    it("ignores dotfiles and skips unreadable source files without throwing", () => {
+        writeSource("src/.hidden.js", TOOL_PAGE)
+        mkdirSync(path.join(appDir, "src"), { recursive: true })
+        symlinkSync(path.join(appDir, "nonexistent.js"), path.join(appDir, "src", "broken.js"))
+        expect(codes()).toEqual([])
+    })
+
     it("reportSetupChecks prints a warning, not an error, and returns the count", () => {
         writeSource("src/js/containers/Cart/Cart.js", TOOL_PAGE)
         const write = vi.spyOn(process.stderr, "write").mockImplementation(() => true)
@@ -329,5 +409,9 @@ describe("runSetupChecks: WebMCP tools without WebMcpProvider (PREFLIGHT-023)", 
         } finally {
             write.mockRestore()
         }
+    })
+
+    it("reportSetupChecks returns 0 instead of throwing if scanning fails", () => {
+        expect(reportSetupChecks(null as unknown as string)).toBe(0)
     })
 })

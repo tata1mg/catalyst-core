@@ -1,5 +1,13 @@
-import { describe, expect, it, vi } from "vitest"
-import { mountAIBodyParser, parseAIConfig } from "../../src/server/utils/aiBodyParser"
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import path from "node:path"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import {
+    isCatalystAIInstalled,
+    mountAIBodyParser,
+    parseAIConfig,
+    resolveAIBodyConfig,
+} from "../../src/server/utils/aiBodyParser"
 
 describe("parseAIConfig", () => {
     it("reads a JSON object and treats anything else as no config", () => {
@@ -35,5 +43,67 @@ describe("mountAIBodyParser", () => {
         const app = { use: vi.fn() }
         mountAIBodyParser(app, { enabled: false }, { installed: true })
         expect(app.use).not.toHaveBeenCalled()
+    })
+})
+
+describe("isCatalystAIInstalled", () => {
+    const tempDirs: string[] = []
+    const originalSrcPath = process.env.src_path
+
+    function makeTempDir(prefix: string) {
+        const dir = mkdtempSync(path.join(tmpdir(), prefix))
+        tempDirs.push(dir)
+        return dir
+    }
+
+    function installCatalystAI(appDir: string) {
+        const pkgDir = path.join(appDir, "node_modules", "catalyst-ai")
+        mkdirSync(pkgDir, { recursive: true })
+        writeFileSync(
+            path.join(pkgDir, "package.json"),
+            JSON.stringify({ name: "catalyst-ai", exports: { "./route": "./route.js" } })
+        )
+        writeFileSync(path.join(pkgDir, "route.js"), "module.exports = {}\n")
+    }
+
+    afterEach(() => {
+        if (originalSrcPath === undefined) delete process.env.src_path
+        else process.env.src_path = originalSrcPath
+        while (tempDirs.length > 0) {
+            rmSync(tempDirs.pop()!, { recursive: true, force: true })
+        }
+    })
+
+    it("returns false when catalyst-ai/route cannot resolve and leaves resolveAIBodyConfig gated on AI_CONFIG", () => {
+        const emptyDir = makeTempDir("catalyst-ai-missing-")
+
+        const installed = isCatalystAIInstalled([emptyDir])
+        expect(installed).toBe(false)
+        expect(resolveAIBodyConfig({}, { installed })).toBeNull()
+        expect(resolveAIBodyConfig({ basePath: "/custom", maxRequestMB: 10 }, { installed })).toEqual({
+            basePath: "/custom",
+            limit: "10mb",
+        })
+    })
+
+    it("returns true when catalyst-ai/route resolves from searchPaths and enables the default /ai parser", () => {
+        const installedDir = makeTempDir("catalyst-ai-installed-")
+        installCatalystAI(installedDir)
+
+        const installed = isCatalystAIInstalled([installedDir])
+        expect(installed).toBe(true)
+        expect(resolveAIBodyConfig({}, { installed })).toEqual({ basePath: "/ai", limit: "20mb" })
+    })
+
+    it("defaults searchPaths to process.env.src_path", () => {
+        const installedDir = makeTempDir("catalyst-ai-env-yes-")
+        const emptyDir = makeTempDir("catalyst-ai-env-no-")
+        installCatalystAI(installedDir)
+
+        process.env.src_path = installedDir
+        expect(isCatalystAIInstalled()).toBe(true)
+
+        process.env.src_path = emptyDir
+        expect(isCatalystAIInstalled()).toBe(false)
     })
 })
