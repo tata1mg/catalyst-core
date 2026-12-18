@@ -25,13 +25,11 @@ object WebPermissionPolicy {
         }.toTypedArray()
     }
 
-    /**
-     * Whether a page at [origin] may access restricted native capabilities (camera, microphone, speech recognition,
-     * plugin bridge): the app's own page ([appUrl]) is always allowed, and explicit origin-prefix rules
-     * (`"https://host/*"` or `"http://host:port/*"`) in [allowedUrlRules] are also honored by exact scheme, host
-     * and port. Substring, suffix, wildcard-host/port, subpath and bare rules are ignored so lookalike hosts
-     * ("https://allowed.example.evil.example") can never pass.
-     */
+    // Whether a page at [origin] may access restricted native capabilities (camera, microphone, speech recognition,
+    // plugin bridge): the app's own page ([appUrl]) is always allowed, and explicit origin-prefix rules
+    // (`"https://host/*"` or `"http://host:port/*"`) in [allowedUrlRules] are also honored by exact scheme, host
+    // and port. Substring, suffix, wildcard-host/port, subpath and bare rules are ignored so lookalike hosts
+    // ("https://allowed.example.evil.example") can never pass.
     fun isTrustedOrigin(
         origin: String?,
         appUrl: String?,
@@ -49,11 +47,9 @@ object WebPermissionPolicy {
             ?.filter { it.isNotEmpty() }
             ?: emptyList()
 
-    /**
-     * Extracts an exact normalized origin from an explicit `accessControl.allowedUrls` prefix rule such as
-     * `"https://partner.example.com/*"` or `"http://localhost:8080/*"`. Returns null for substring, suffix,
-     * wildcard-host/port, subpath, bare or non-http(s) patterns.
-     */
+    // Extracts an exact normalized origin from an explicit `accessControl.allowedUrls` prefix rule such as
+    // `"https://partner.example.com/*"` or `"http://localhost:8080/*"`. Returns null for substring, suffix,
+    // wildcard-host/port, subpath, bare or non-http(s) patterns.
     fun allowedOriginFromPrefixRule(rule: String?): String? {
         val trimmed = rule?.trim().orEmpty()
         if (!trimmed.endsWith("/*")) return null
