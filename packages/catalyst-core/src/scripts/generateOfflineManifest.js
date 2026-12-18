@@ -109,6 +109,7 @@ async function loadAppRoutes(appRoot) {
 }
 
 function manifestBuildDir(appRoot) {
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - appRoot is the app's own build root and the remainder is a hardcoded literal path, not request input.
     const appConfig = JSON.parse(fs.readFileSync(path.join(appRoot, "config/config.json"), "utf8"))
     return resolveBuildOutputDir({ appRoot, env: process.env, appConfig })
 }

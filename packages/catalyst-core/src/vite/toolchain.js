@@ -85,6 +85,7 @@ function toolchainError(code, message, { hint, details } = {}) {
 export function findInstalledVite(from = catalystRoot) {
     let packageJson
     try {
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - from is catalyst-core's own folder by default, or the app folder that catalyst migrate check runs in (process.cwd()); the file name is a fixed literal.
         packageJson = createRequire(path.join(from, "noop.js")).resolve("vite/package.json")
     } catch (error) {
         if (error.code !== "MODULE_NOT_FOUND") throw error
@@ -125,8 +126,10 @@ export function resolveInstalledVite(from = catalystRoot) {
  * @returns {{ packageJson: string, version: string } | null}
  */
 export function findInstalledReactPlugin(from = catalystRoot) {
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - from is catalyst-core's own folder (build and start pass none); the file name is a fixed literal.
     const lookup = createRequire(path.join(from, "noop.js")).resolve.paths("@vitejs/plugin-react") ?? []
     for (const directory of lookup) {
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - directory is one of the module lookup folders Node lists for from (node_modules folders up the tree, plus NODE_PATH and the global folders); the rest is fixed literals.
         const packageJson = path.join(directory, "@vitejs", "plugin-react", "package.json")
         if (fs.existsSync(packageJson)) {
             return { packageJson, version: JSON.parse(fs.readFileSync(packageJson, "utf8")).version }
@@ -174,7 +177,9 @@ export function assertReactPluginMatches(installedVite, from = catalystRoot) {
  * @returns {{ file: string, field: string } | null}
  */
 export function findViteDeclaration(appRoot = defaultAppRoot()) {
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - appRoot is the app folder the CLI runs in (PWD or process.cwd()); the loop only walks up its parent folders.
     for (let directory = path.resolve(appRoot); ; directory = path.dirname(directory)) {
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - directory is the app folder or one of its parents; the file name is a fixed literal.
         const file = path.join(directory, "package.json")
         let manifest = null
         try {
@@ -184,6 +189,7 @@ export function findViteDeclaration(appRoot = defaultAppRoot()) {
         }
         const field = manifest && DEPENDENCY_FIELDS.find((name) => manifest[name]?.vite !== undefined)
         if (field) return { file, field }
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - directory is the app folder or one of its parents; the rest is fixed literals, and the path is only checked with existsSync.
         if (fs.existsSync(path.join(directory, "node_modules", "catalyst-core"))) return null
         if (path.dirname(directory) === directory) return null
     }
@@ -209,6 +215,7 @@ export function assertViteDeclared(appRoot) {
 function assertSameVite(installedVite, appRoot = defaultAppRoot()) {
     let appPackageJson
     try {
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - appRoot is the app folder the CLI runs in (PWD or process.cwd()); the file name is a fixed literal.
         appPackageJson = createRequire(path.join(appRoot, "noop.js")).resolve("vite/package.json")
     } catch (error) {
         if (error.code !== "MODULE_NOT_FOUND") throw error
@@ -274,6 +281,7 @@ export function resolveViteToolchainOrExit(from, appRoot) {
 
 /** Path to the `vite` CLI the build spawns: the installed Vite's own. */
 export function viteBinPath(from = catalystRoot) {
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - the base is the folder of the Vite install that Node resolved from catalyst-core's own folder; the rest is fixed literals.
     return path.join(path.dirname(resolveInstalledVite(from).packageJson), "bin", "vite.js")
 }
 
