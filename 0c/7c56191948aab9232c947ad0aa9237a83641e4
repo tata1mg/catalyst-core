@@ -1,0 +1,755 @@
+.dockerignore
+  s_1d7a3a545e352d::t_9ba4db2a07c365 11
+.github/scripts/comment-only-change.mjs
+  s_1d7a3a545e352d::t_da30b35edf1f35 1-132
+.github/scripts/comment-only-change.test.mjs
+  s_1d7a3a545e352d::t_9cf9e4b777b190 1-158
+.github/workflows/docs-lighthouse-prod.yml
+  s_1d7a3a545e352d::t_dc87799fc69c6e 1-40
+.github/workflows/node.js.yml
+  s_1d7a3a545e352d::t_d649ed2e000748 9-17,19-44,51-56,61-65,67-69,72-74,99-101,104,138,141,143-144,151,194-228,239-244,291-293,451-455,457-459,492-522,533-535,576-579,606-620,733-741,749-752,781-795,812-820,871-898,914-922,1071-1085,1130-1138,1180-1194,1250-1258,1277-1283,1414-1420,1422-1425,1434-1438,1449-1455,1457-1469,1471-1476,1486,1489,1492-1512,1514-1546,1555-1606,1615-1619,1625-1627,1632-1640,1745,1769,1799,1823,1914-1924,1929-1962,1966-1967
+.husky/pre-commit
+  s_1d7a3a545e352d::t_9030702c1e4ab7 10-21
+.npmrc
+  s_1d7a3a545e352d::t_6fc770d9cb3260 2
+.release-meta.json
+  s_1d7a3a545e352d::t_558a68b29c73ec 2,4-5
+docs/.gitignore
+  s_1d7a3a545e352d::t_d68e37184902e0 22-23,89-90
+docs/Dockerfile
+  s_1d7a3a545e352d::t_9ded36b65a6613 39-41,48-49,72
+docs/README.md
+  s_1d7a3a545e352d::t_b83860f90f8e2e 40-44,77-93,153-156,159-219
+docs/buildConfig.js
+  s_1d7a3a545e352d::t_5c5bf1744b538c 2-13
+docs/config/config_template.json
+  s_1d7a3a545e352d::t_12b7702f844f08 9-10
+docs/content/01-Introduction/01-What-is-Catalyst.md
+  s_1d7a3a545e352d::t_9d3b902d722beb 2,4
+docs/content/01-Introduction/02-Features.md
+  s_1d7a3a545e352d::t_bc2efe5056c96f 2,4
+docs/content/01-Introduction/03-What-is-Universal-App.md
+  s_1d7a3a545e352d::t_808b9bca38b919 2,4,70-71
+docs/content/01-Introduction/04-Getting-Started.md
+  s_1d7a3a545e352d::t_95ce48e16333c3 2,4
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/01-Installation.md"
+  s_1d7a3a545e352d::t_5074b2d43e075e 30,52
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/02-Quick-Start.md"
+  s_1d7a3a545e352d::t_e048eb5135da1c 37,40,43,177,297,305-306,308-311,333,355,357-362,366-367
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/03-Project-Structure.md"
+  s_1d7a3a545e352d::t_0cf22becbf3fc9 4,11,13,15,17-54
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/04-Configuration.mdx"
+  s_1d7a3a545e352d::t_706b72709e8401 42-44,47-48,120,151,173-175,179-180,185,189,194-196,206-207
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/05-Environment-Variables.md"
+  s_1d7a3a545e352d::t_9309a60f31736a 40-41,61,64-65
+"docs/content/02-Guides and Tutorials/02-First Universal App/01-Introduction.md"
+  s_1d7a3a545e352d::t_dd82f3a201fa7f 15,82-93,101
+"docs/content/02-Guides and Tutorials/02-First Universal App/02-Running-Universal-Apps.md"
+  s_1d7a3a545e352d::t_a1fa95b15a64ce 13,188
+"docs/content/02-Guides and Tutorials/02-First Universal App/03-Configuration.mdx"
+  s_1d7a3a545e352d::t_c560a43f2ea24c 158,167-168,369,390-392,397-398,403,408,413-415,426-434,460,475
+"docs/content/02-Guides and Tutorials/02-First Universal App/04-Offline-Support.md"
+  s_1d7a3a545e352d::t_6e26116c3dac87 4,9-45
+"docs/content/02-Guides and Tutorials/02-First Universal App/05-Cache-Management.md"
+  s_1d7a3a545e352d::t_084a08c03ab11a 86,89,93-95,103,105,107-109,111-113,115-128
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/01-installation.md"
+  s_1d7a3a545e352d::t_5b448b5a73812f 4,12,14,16-17,19,27-28,30,37,39,41,43-44,46,49-52,54,56-60,63
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/04-navigation.md"
+  s_1d7a3a545e352d::t_a23c445089ed69 155
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/05-client-fetcher.md"
+  s_1d7a3a545e352d::t_d93e7fcf145b9d 21,109-110
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/06-styling.md"
+  s_1d7a3a545e352d::t_f05601b943341e 104,107,111-112
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/08-asset-loading.md"
+  s_1d7a3a545e352d::t_49310f202e5ed4 4,12,14,16,18,20,27,31,33,35-38,41
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/09-font-loading.md"
+  s_1d7a3a545e352d::t_b8d479a543fd2b 4,12,14,16,27,41,43,47,51
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/10-code-splitting.md"
+  s_1d7a3a545e352d::t_59873bd45b8fc9 59
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/11-conclusion.md"
+  s_1d7a3a545e352d::t_0f960f50a131b5 4,12,14,16-19,21,23-27,29,31-33,35,38
+"docs/content/02-Guides and Tutorials/04-Android-Emulator-Setup.md"
+  s_1d7a3a545e352d::t_d21305310af6c8 2,4,30
+"docs/content/02-Guides and Tutorials/05-iOS-Emulator-Setup.md"
+  s_1d7a3a545e352d::t_d9af2f03627f17 2,4
+"docs/content/02-Guides and Tutorials/06-Observability.md"
+  s_1d7a3a545e352d::t_4cfa3a0356cba9 17,20,33,36,61,114,125-144,158,163,165,280,283,285
+"docs/content/02-Guides and Tutorials/07-Sentry.md"
+  s_1d7a3a545e352d::t_4db6cff7b494c5 58,67,132-147,151
+"docs/content/02-Guides and Tutorials/08-Logging.md"
+  s_1d7a3a545e352d::t_433a53e57414b3 71,74-76
+"docs/content/02-Guides and Tutorials/09-Adding-Express-Middlewares.md"
+  s_1d7a3a545e352d::t_8cc001603767fb 93,95,98-101,106-107,109-118,121-122
+"docs/content/02-Guides and Tutorials/10-Customising-Shell.md"
+  s_1d7a3a545e352d::t_6f827ee3e01c72 83,86-105
+"docs/content/02-Guides and Tutorials/11-Linting.md"
+  s_1d7a3a545e352d::t_788acd2748d383 2,4,9,11,13,15,18,21,25-27,47,54,57,60-62,67-69,75,78,80-82
+"docs/content/02-Guides and Tutorials/12-Vite-Customization.md"
+  s_1d7a3a545e352d::t_274be83e01c46b 15,18,23-24,33-36
+"docs/content/02-Guides and Tutorials/14-Module-Aliases.md"
+  s_1d7a3a545e352d::t_8f5958af3babf7 2,4,9,11,13,15,17-29,31,33,35,37,41-42,45,47
+"docs/content/02-Guides and Tutorials/15-Ship-React-Web-App.md"
+  s_1d7a3a545e352d::t_e8e7b0a82d6950 1-88
+docs/content/03-Routing/01-Defining-Routes.md
+  s_1d7a3a545e352d::t_afa51dced9af36 19,110-125
+docs/content/03-Routing/03-Router-Data-Provider.md
+  s_1d7a3a545e352d::t_66dc1aac605b9c 7,12,18-20,22,24,29-43,50-51,57,63,65-69,71,73,75-76,78-82,84-115
+docs/content/04-Data-Fetching.md
+  s_1d7a3a545e352d::t_1d72aadedac62f 19-21,78,127,134,138-139,146,166-171,186-215
+docs/content/05-Styling.md
+  s_1d7a3a545e352d::t_43f97059a633d1 71,89
+docs/content/06-Fonts.md
+  s_1d7a3a545e352d::t_88aeac482418a1 52-53
+"docs/content/07-Lazy Loading/01-Code-Splitting.md"
+  s_1d7a3a545e352d::t_b926dc633a4293 11,13,16-17,20-22,25-27,30,33-36,39-43,46,48,51-55,57,63-87,89-90,92-93,97-99
+"docs/content/07-Lazy Loading/02-Suspense.md"
+  s_1d7a3a545e352d::t_d709be43363e4d 9,12-14,16,18,20,23,25,27-29,31-37,39,42-44,46-48,50,52-54,57,60,63-65,68-70,73-85,88,90,93,95,98-101,104,107,110-112,114,117,119-120,123-124,126-128,131-133,136-140,143,146,148-150,152-159,164-165
+docs/content/08-Deployment/01-Deployment.md
+  s_1d7a3a545e352d::t_b47400740d8494 6,11,15-17,21,23-27,29,31,33-36,38,40,43,46,58-97
+docs/content/08-Deployment/02-Universal-App-Deployment.md
+  s_1d7a3a545e352d::t_ee91d6b2fe59db 2-3,6,83,186
+docs/content/08-Deployment/03-iOS-Production-Release.md
+  s_1d7a3a545e352d::t_0b07b39f30dd48 28
+docs/content/08-Deployment/04-Releasing-a-Full-App.md
+  s_1d7a3a545e352d::t_cc1503e7a13e5b 17-20
+"docs/content/09-Core Concepts/01-App-Shell.md"
+  s_1d7a3a545e352d::t_728eced4212a89 2-6,9,11,14-17,20,22,24-25,27-29,31-35,37-40,42-47,49,51,53,57-58
+"docs/content/09-Core Concepts/02-State-Management.md"
+  s_1d7a3a545e352d::t_4410367745487b 52,54
+"docs/content/09-Core Concepts/03-Lifecycle.md"
+  s_1d7a3a545e352d::t_a313ca91eea065 4,11,15-18,20,22,24-25,29-31
+"docs/content/09-Core Concepts/04-Asset-Caching-in-Catalyst.md"
+  s_1d7a3a545e352d::t_5a5310630e71e3 4,11,15,17-19,21,23,36-38,42-44
+"docs/content/09-Core Concepts/05-Route-Offline-Snapshots.md"
+  s_1d7a3a545e352d::t_620a4e3edd4f5d 23-29,42-53,147
+"docs/content/09-Core Concepts/06-Performance-Profiling.md"
+  s_1d7a3a545e352d::t_d66aa98fac904f 30,32,40
+"docs/content/09-Core Concepts/07-Rendering-Modes.md"
+  s_1d7a3a545e352d::t_9c5135f566b5bd 1-173
+"docs/content/11-API Reference/00-Overview.md"
+  s_1d7a3a545e352d::t_f305ead0eeac0d 4,9,11,13,15-108
+"docs/content/11-API Reference/01-Hooks/00-Overview.md"
+  s_1d7a3a545e352d::t_d3e4c342bc0866 1-144
+"docs/content/11-API Reference/01-Hooks/01-Route-Hooks.md"
+  s_1d7a3a545e352d::t_01c55adbb2d6e3 1-95
+"docs/content/11-API Reference/01-Hooks/02-Media-and-Files-Hooks.md"
+  s_1d7a3a545e352d::t_176973b16fe9c5 1-175
+"docs/content/11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md"
+  s_1d7a3a545e352d::t_cce0d6ae982e7b 1-177
+"docs/content/11-API Reference/01-Hooks/04-Notifications-Auth-and-Intent-Hooks.md"
+  s_1d7a3a545e352d::t_89b76b13c36c9e 1-149
+"docs/content/11-API Reference/01-Hooks/05-AI-Hooks.md"
+  s_1d7a3a545e352d::t_71a2768ffdc08f 1-83
+"docs/content/11-API Reference/01-Hooks/_category_.json"
+  s_1d7a3a545e352d::t_b465969d4a4579 1-4
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_1d7a3a545e352d::t_5f9683a91adc01 4,13,17,19,21-28,30-32,36-47,51,62,64,66,68,70,72-77,79,81,83,85,87,89-101,103-105,107-109,113-128,130-156,158-181,189,198-199,201,203,207-213,215,217,219,221-226,228-230,245-246,248,250-268,272-276
+"docs/content/11-API Reference/03-File-Conventions.md"
+  s_1d7a3a545e352d::t_ddc59b22c382ef 22,32-33,82,106,111-112,114,118,120,126-128,132-133,163-164
+"docs/content/11-API Reference/04-SSR-Lifecycle.md"
+  s_1d7a3a545e352d::t_0229cc5e06e21e 24,27,73-75,79-91,98
+"docs/content/11-API Reference/05-Error-API.md"
+  s_1d7a3a545e352d::t_03311bd063f0ff 1-75
+docs/content/12-Migration/01-NextJS-to-Catalyst.md
+  s_1d7a3a545e352d::t_474b620803e411 3,52,55-62,64,68-69,73,75-77,79-80,82-83,86-89,91-92,97,99,101,247,249-251,261,267,269,312,320,322,324,332,334,336,405,407,410-421,426,453,455,458-475,478,560-561,569,572,574,581
+docs/content/12-Migration/02-Version-Upgrades.md
+  s_1d7a3a545e352d::t_2198cdc32140f5 2-6,11,13,15,17,19-21,23,25,27,29,31,33,36,39,41-42,44,47,49,51,53,55,57,60,63,65-67,69,71,73,75-76,79-80,85-87,92,94,96,98,100-103,105,107,109,111,113,115,117,119,121-123,125,127,129-130,134,147-150,154
+docs/content/12-Migration/03-React-App-to-Catalyst.md
+  s_1d7a3a545e352d::t_bd04a06ac7edff 32,36,38-40,42,44-47,50-65,119,125-126
+docs/content/12-Migration/04-1.3.3-to-1.3.4.md
+  s_1d7a3a545e352d::t_3db8fabf1798fb 1-94
+docs/content/12-Migration/05-1.3.4-to-1.4.0.md
+  s_1d7a3a545e352d::t_cb0feae57bdabb 1-57
+docs/content/12-Migration/06-1.4.0-to-1.4.1.md
+  s_1d7a3a545e352d::t_5e7e8f3f02e807 1-54
+"docs/content/14-Best Practices/01-Dynamic-Metadata.md"
+  s_1d7a3a545e352d::t_18dc0cdf67cf2e 18-28,40-49,54
+"docs/content/14-Best Practices/04-CSRF.md"
+  s_1d7a3a545e352d::t_9116950e5484bd 115,126-128
+"docs/content/14-Best Practices/05-Assets.md"
+  s_1d7a3a545e352d::t_862ab74ad911e9 25,34,37-42,45,48-55,60,70,74,76-77,83,90,94-96
+"docs/content/14-Best Practices/06-Data-Fetching.md"
+  s_1d7a3a545e352d::t_f40a334bf8f25d 4-6,9,11,15-18,21-22,25-27,31,35,41-44,48,52-53
+"docs/content/14-Best Practices/07-Universal-App.md"
+  s_1d7a3a545e352d::t_5ec9c23a76baeb 4-5,9,11,15-17,19,21,23-24,26-28,30-33,35-37,39-41,43-49,53
+"docs/content/14-Best Practices/08-Android-Build-Optimization.md"
+  s_1d7a3a545e352d::t_fd2839e92cb5c5 4,11,20,26,28,30-32,34,36,38-40,42,49,54-56
+docs/content/15-MCP.md
+  s_1d7a3a545e352d::t_c1fb2384fb5254 2,4,30-34,46-56,60,111-120
+docs/content/16-CLI.md
+  s_1d7a3a545e352d::t_aacb7645c7fa7d 2,4,12,16,21-26,28-43,47,49,53-56,58-72,74-86,90,110-120,122,126-130,132,134-136,140-143,145,151-152,154,156-158
+docs/content/17-FAQs.md
+  s_1d7a3a545e352d::t_fdc9b91666f0be 21,67-69
+docs/content/18-Contribute.md
+  s_1d7a3a545e352d::t_df43042505aaff 2,4,9,11,13-46
+docs/content/19-Community.mdx
+  s_1d7a3a545e352d::t_cabacace4758d8 7-37,44,46,51-53,57-59,63-65,70-71,75-77,82-83
+docs/content/20-WebMCP.md
+  s_1d7a3a545e352d::t_2447acb6b169aa 18,22,24-26,29,31,33,35,38-41,44-46,48,55-56,60-61,63-64,67,74-75,82,88-93,96-102
+docs/contracts/gate-baseline.json
+  s_1d7a3a545e352d::t_44ef612e24df42 1-4
+docs/contracts/public-surface.json
+  s_1d7a3a545e352d::t_476d08c8bb854e 1-1678
+docs/contracts/tag-coverage-baseline.json
+  s_1d7a3a545e352d::t_e4ddfbbbb0dc52 1-8
+docs/lighthouse-baseline.json
+  s_1d7a3a545e352d::t_8141dae0b737bf 1-83
+docs/lighthouserc.cjs
+  s_1d7a3a545e352d::t_f261d302ad4557 1-25
+docs/package-lock.json
+  s_1d7a3a545e352d::t_d30d9f74772823 12,14-15,840-846,2542-2544,2554,2574-2575,4355-4357,4359,4361-4363,4366,4385-4424,5611-5619,6894-6903,7312-7338,7545-7547,7554-7556,7559,7562,8206-8208
+docs/package.json
+  s_1d7a3a545e352d::t_2628cc7267e5dc 8,28,30-31,51-54
+docs/release-pages.json
+  s_1d7a3a545e352d::t_c622179d3100be 2-29,41-42,55-56,69-70,83-84,97-98
+docs/release-stories/1.3.4.mdx
+  s_1d7a3a545e352d::t_092de05c629678 1-73
+docs/release-stories/1.4.0.mdx
+  s_1d7a3a545e352d::t_50e86183a3bafc 1-97
+docs/scripts/check-error-catalog-generation.test.mjs
+  s_1d7a3a545e352d::t_3d4fcf9590fea1 1-32
+docs/scripts/check-hydration-safety.test.mjs
+  s_1d7a3a545e352d::t_22fcdce21eb650 1-146
+docs/scripts/check-lighthouse-baseline.mjs
+  s_1d7a3a545e352d::t_a0a28d17e86cca 1-80
+docs/scripts/check-public-docs.mjs
+  s_1d7a3a545e352d::t_f13d378c3ab2b9 1-205
+docs/scripts/check-public-docs.test.mjs
+  s_1d7a3a545e352d::t_00f919d4b0a2d9 1-179
+docs/scripts/check-pwa-assets.test.mjs
+  s_1d7a3a545e352d::t_6083964c5e4db8 1-61
+docs/scripts/check-release-cards.test.mjs
+  s_1d7a3a545e352d::t_bccdfdfffd662d 1-72
+docs/scripts/check-video-metadata.test.mjs
+  s_1d7a3a545e352d::t_6d26e2ed79f902 1-116
+docs/scripts/docs-coverage.mjs
+  s_1d7a3a545e352d::t_0317f1e36fe010 1-115
+docs/scripts/docs-coverage.test.mjs
+  s_1d7a3a545e352d::t_6172813378341a 1-72
+docs/scripts/generate-docs-manifest.mjs
+  s_1d7a3a545e352d::t_069d2d7d6cbebc 36,60,65-82,293-295,362,425,508,510-513,584,601-615,636,660,664-668,715-736,740,742-746,784-791,796-801,825-826,885
+docs/scripts/public-docs-markdown.mjs
+  s_1d7a3a545e352d::t_4e2ed9bc8003b4 1-414
+docs/scripts/public-surface.mjs
+  s_1d7a3a545e352d::t_9a5641129902b9 1-228
+docs/scripts/smoke-sri.mjs
+  s_1d7a3a545e352d::t_765a1d1ec0acf3 1-97
+docs/server/archivedPages.js
+  s_1d7a3a545e352d::t_ddee0f11c1c810 1-39
+docs/server/archivedPages.test.js
+  s_1d7a3a545e352d::t_eb34dbb3eac313 1-84
+docs/server/contentSecurityPolicy.js
+  s_1d7a3a545e352d::t_4ae191cc6ba217 1-44
+docs/server/contentSecurityPolicy.test.js
+  s_1d7a3a545e352d::t_ed7eef40632108 1-43
+docs/server/document.js
+  s_1d7a3a545e352d::t_0412bd4cdee7e3 47-50
+docs/server/htmlCacheControl.js
+  s_1d7a3a545e352d::t_0aabb377f86f4a 1-19
+docs/server/htmlCacheControl.test.js
+  s_1d7a3a545e352d::t_99bf31ccfd1251 1-31
+docs/server/server.js
+  s_1d7a3a545e352d::t_ed203c130c57cd 7,9,11,49,55-61,65,74-76,82-86,93-106,130,150
+docs/server/sitemaps.js
+  s_1d7a3a545e352d::t_6d9e1cb52611da 3-4,84-86,93,99,110-111,116
+docs/server/sitemaps.test.js
+  s_1d7a3a545e352d::t_6a3287ea3ec602 69,74,77,79,86,100,113,131
+docs/src/js/components/Navbar.js
+  s_1d7a3a545e352d::t_8b1e9f7b45c2ba 153-156,162-165
+docs/src/js/components/OnboardingVideo.scss
+  s_1d7a3a545e352d::t_b899b62b7b0796 89
+docs/src/js/components/docs/DocsSidebar.js
+  s_1d7a3a545e352d::t_d3164cf919a658 1,14,157,159-162,195-204,252
+docs/src/js/components/docs/ErrorPage.js
+  s_1d7a3a545e352d::t_2df065ba42e3c9 1,7,58,107-112,115,117,123-126,128,139,144
+docs/src/js/components/docs/ErrorsIndexPage.js
+  s_1d7a3a545e352d::t_d4dba6a5e8d294 1,6-7,60,103-150,153-156,158,160-162,164-174,176-180,182-209,211-213
+docs/src/js/components/docs/site/VideoLinkGrid.js
+  s_1d7a3a545e352d::t_c7df027fe54b47 4,19,21-30,32-34,36-41,43-45,47-48,50-51,53-55,57-58,68-69
+docs/src/js/components/docs/site/data/configExamples.js
+  s_1d7a3a545e352d::t_37a8e32fd82738 19-23,40,54,58,63,66,81-85
+docs/src/js/containers/Landing/Landing.js
+  s_1d7a3a545e352d::t_c20feb18c4d600 6-10,283-286,292-295,309,321,343-350,381,386
+docs/src/js/containers/Landing/Landing.scss
+  s_1d7a3a545e352d::t_7f36156973ec11 249,665,669,675-679,683-686,764-771
+docs/src/js/containers/Releases/ReleasePage.js
+  s_1d7a3a545e352d::t_9b90e4065225a0 87
+docs/src/js/containers/Releases/ReleaseTitleCard.js
+  s_1d7a3a545e352d::t_c43f2d7e6d6938 1-14
+docs/src/js/containers/Releases/Releases.scss
+  s_1d7a3a545e352d::t_87daba784048ee 321,348-353,355,357-369,372,374-396,406-428,481
+docs/src/js/containers/Releases/ReleasesIndex.js
+  s_1d7a3a545e352d::t_749484ccc14532 4-5,63-66,106-120
+docs/src/js/containers/Releases/Story.scss
+  s_1d7a3a545e352d::t_f3ddce431faf37 231,422
+docs/src/js/containers/Releases/releaseData.js
+  s_1d7a3a545e352d::t_780c7a9f055a17 37-53
+docs/src/js/containers/Releases/storyComponents.js
+  s_1d7a3a545e352d::t_16a1ff12338232 38,74-75,77
+docs/src/js/containers/Showcase/Showcase.scss
+  s_1d7a3a545e352d::t_67b0d1d6778111 169
+docs/src/js/containers/shared/appKit.scss
+  s_1d7a3a545e352d::t_c9938200e7eb6f 156
+docs/src/js/data/errorsCatalog.js
+  s_1d7a3a545e352d::t_2d72ede502b85d 1,3,5
+docs/src/js/data/errorsCatalog.test.js
+  s_1d7a3a545e352d::t_7ed6ca6180c698 2-19
+docs/src/js/data/errorsRoute.js
+  s_1d7a3a545e352d::t_6e29dfd1aebb6f 5,20
+docs/src/js/data/errorsSource.js
+  s_1d7a3a545e352d::t_ef2df3607e51e8 1-3,6
+docs/src/js/routes/index.js
+  s_1d7a3a545e352d::t_136baa41bbb146 89-90
+docs/src/static/css/base/docs.scss
+  s_1d7a3a545e352d::t_8ad9bb2fa95f5f 43-46,118-119,249,1191-1192,1204-1205,1218-1236,1267-1280,1329,1340,1353,1372,1690
+docs/static/img/pwa/manifest.webmanifest
+  s_1d7a3a545e352d::t_b62b1beb685cc4 1-15
+docs/versions.json
+  s_1d7a3a545e352d::t_30c871a4b61dc2 1-13
+docs/versions/0/content/01-Introduction/01-What-is-Catalyst.md
+  s_1d7a3a545e352d::t_2342cc2e65721a 1-61
+docs/versions/0/content/01-Introduction/02-Features.md
+  s_1d7a3a545e352d::t_8bf258ad9209c6 1-65
+docs/versions/0/content/01-Introduction/03-What-is-Universal-App.md
+  s_1d7a3a545e352d::t_9fc639faee9f77 1-69
+docs/versions/0/content/01-Introduction/04-Getting-Started.md
+  s_1d7a3a545e352d::t_e40c2bfee76473 1-36
+"docs/versions/0/content/02-Guides and Tutorials/01-First Catalyst App/01-Installation.md"
+  s_1d7a3a545e352d::t_baa39dc5640868 1-50
+"docs/versions/0/content/02-Guides and Tutorials/01-First Catalyst App/02-Quick-Start.md"
+  s_1d7a3a545e352d::t_7d3705ba996a85 1-375
+"docs/versions/0/content/02-Guides and Tutorials/01-First Catalyst App/03-Project-Structure.md"
+  s_1d7a3a545e352d::t_51c827f7741625 1-46
+"docs/versions/0/content/02-Guides and Tutorials/01-First Catalyst App/04-Configuration.mdx"
+  s_1d7a3a545e352d::t_4dfad031997225 1-239
+"docs/versions/0/content/02-Guides and Tutorials/01-First Catalyst App/05-Environment-Variables.md"
+  s_1d7a3a545e352d::t_46c0a6cea84f6c 1-55
+"docs/versions/0/content/02-Guides and Tutorials/02-First Universal App/01-Introduction.md"
+  s_1d7a3a545e352d::t_2c47f7678bb17e 1-59
+"docs/versions/0/content/02-Guides and Tutorials/02-First Universal App/02-Running-Universal-Apps.md"
+  s_1d7a3a545e352d::t_f8f99c66bab408 1-111
+"docs/versions/0/content/02-Guides and Tutorials/02-First Universal App/03-Configuration.mdx"
+  s_1d7a3a545e352d::t_907a22743ed5c5 1-444
+"docs/versions/0/content/02-Guides and Tutorials/02-First Universal App/04-Offline-Support.md"
+  s_1d7a3a545e352d::t_63b3f4cfbe1ead 1-35
+"docs/versions/0/content/02-Guides and Tutorials/02-First Universal App/05-Cache-Management.md"
+  s_1d7a3a545e352d::t_92b92eef1e3796 1-161
+"docs/versions/0/content/02-Guides and Tutorials/03-Building Pet Adoption App/00-introduction.md"
+  s_1d7a3a545e352d::t_260f16b2a781f5 1-46
+"docs/versions/0/content/02-Guides and Tutorials/03-Building Pet Adoption App/01-installation.md"
+  s_1d7a3a545e352d::t_180c2c551d5502 1-62
+"docs/versions/0/content/02-Guides and Tutorials/03-Building Pet Adoption App/02-route-with-mock-data.md"
+  s_1d7a3a545e352d::t_57d922351e319d 1-81
+"docs/versions/0/content/02-Guides and Tutorials/03-Building Pet Adoption App/03-server-fetcher.md"
+  s_1d7a3a545e352d::t_e326ec30467903 1-87
+"docs/versions/0/content/02-Guides and Tutorials/03-Building Pet Adoption App/04-navigation.md"
+  s_1d7a3a545e352d::t_9704ccb552be82 1-151
+"docs/versions/0/content/02-Guides and Tutorials/03-Building Pet Adoption App/05-client-fetcher.md"
+  s_1d7a3a545e352d::t_5b86615f72bb89 1-106
+"docs/versions/0/content/02-Guides and Tutorials/03-Building Pet Adoption App/06-styling.md"
+  s_1d7a3a545e352d::t_500db2b4c3d45c 1-205
+"docs/versions/0/content/02-Guides and Tutorials/03-Building Pet Adoption App/07-layout-setup.md"
+  s_1d7a3a545e352d::t_6b6a5b25dfa92c 1-156
+"docs/versions/0/content/02-Guides and Tutorials/03-Building Pet Adoption App/08-asset-loading.md"
+  s_1d7a3a545e352d::t_c9c5a82162643e 1-51
+"docs/versions/0/content/02-Guides and Tutorials/03-Building Pet Adoption App/09-font-loading.md"
+  s_1d7a3a545e352d::t_4431d0da642b99 1-53
+"docs/versions/0/content/02-Guides and Tutorials/03-Building Pet Adoption App/10-code-splitting.md"
+  s_1d7a3a545e352d::t_8df5657b06023b 1-74
+"docs/versions/0/content/02-Guides and Tutorials/03-Building Pet Adoption App/11-conclusion.md"
+  s_1d7a3a545e352d::t_0ba080d2829398 1-52
+"docs/versions/0/content/02-Guides and Tutorials/04-Android-Emulator-Setup.md"
+  s_1d7a3a545e352d::t_56b35206417f77 1-106
+"docs/versions/0/content/02-Guides and Tutorials/05-iOS-Emulator-Setup.md"
+  s_1d7a3a545e352d::t_6d2ecc0342dc4d 1-112
+"docs/versions/0/content/02-Guides and Tutorials/06-Observability.md"
+  s_1d7a3a545e352d::t_ab984e0d8773e2 1-257
+"docs/versions/0/content/02-Guides and Tutorials/07-Sentry.md"
+  s_1d7a3a545e352d::t_ed885461974c09 1-141
+"docs/versions/0/content/02-Guides and Tutorials/08-Logging.md"
+  s_1d7a3a545e352d::t_a961ab477b7f69 1-71
+"docs/versions/0/content/02-Guides and Tutorials/09-Adding-Express-Middlewares.md"
+  s_1d7a3a545e352d::t_0b521f4df03cb6 1-91
+"docs/versions/0/content/02-Guides and Tutorials/10-Customising-Shell.md"
+  s_1d7a3a545e352d::t_60ca826d8b93f1 1-112
+"docs/versions/0/content/02-Guides and Tutorials/11-Linting.md"
+  s_1d7a3a545e352d::t_1643c2bab82896 1-80
+"docs/versions/0/content/02-Guides and Tutorials/12-Webpack-Customization.md"
+  s_1d7a3a545e352d::t_bf55aad9997e5f 2,7
+"docs/versions/0/content/02-Guides and Tutorials/13-React-Compiler.md"
+  s_1d7a3a545e352d::t_7920f8cf7b363b 2,7
+"docs/versions/0/content/02-Guides and Tutorials/14-Module-Aliases.md"
+  s_1d7a3a545e352d::t_80c0d200117978 1-47
+docs/versions/0/content/03-Routing/01-Defining-Routes.md
+  s_1d7a3a545e352d::t_69f0afba7c8a4b 1-112
+docs/versions/0/content/03-Routing/02-Navigation.md
+  s_1d7a3a545e352d::t_8f14e9bdffe8b7 1-103
+docs/versions/0/content/03-Routing/03-Router-Data-Provider.md
+  s_1d7a3a545e352d::t_2bd9497bbca0c3 1-82
+docs/versions/0/content/04-Data-Fetching.md
+  s_1d7a3a545e352d::t_4bd9a87405dd45 1-171
+docs/versions/0/content/05-Styling.md
+  s_1d7a3a545e352d::t_cd0c21b436298d 1-135
+docs/versions/0/content/06-Fonts.md
+  s_1d7a3a545e352d::t_06dba88aa14d60 1-120
+"docs/versions/0/content/07-Lazy Loading/01-Code-Splitting.md"
+  s_1d7a3a545e352d::t_df1ffe8510005c 1-86
+"docs/versions/0/content/07-Lazy Loading/02-Suspense.md"
+  s_1d7a3a545e352d::t_36c5ef7fd3ae19 1-262
+docs/versions/0/content/08-Deployment/01-Deployment.md
+  s_1d7a3a545e352d::t_062b693ffe20ef 1-72
+docs/versions/0/content/08-Deployment/02-Universal-App-Deployment.md
+  s_1d7a3a545e352d::t_06e03b68ebcddf 1-58
+"docs/versions/0/content/09-Core Concepts/01-App-Shell.md"
+  s_1d7a3a545e352d::t_51f9722da8f7d0 1-56
+"docs/versions/0/content/09-Core Concepts/02-State-Management.md"
+  s_1d7a3a545e352d::t_6d4a2f6871aaca 1-65
+"docs/versions/0/content/09-Core Concepts/03-Lifecycle.md"
+  s_1d7a3a545e352d::t_2c32b03536be87 1-56
+"docs/versions/0/content/09-Core Concepts/04-Asset-Caching-in-Catalyst.md"
+  s_1d7a3a545e352d::t_27e405a9102979 1-70
+"docs/versions/0/content/09-Core Concepts/05-Route-Offline-Snapshots.md"
+  s_1d7a3a545e352d::t_8bfdeba2f7ed6e 1-175
+"docs/versions/0/content/09-Core Concepts/06-Performance-Profiling.md"
+  s_1d7a3a545e352d::t_845203cb34537c 1-172
+"docs/versions/0/content/11-API Reference/00-Overview.md"
+  s_1d7a3a545e352d::t_b76fb4571130d9 1-16
+"docs/versions/0/content/11-API Reference/01-Hooks.md"
+  s_1d7a3a545e352d::t_2cc4ecd289d336 2,11,44,54,69,90,159,161-169,235-238,240,243-245,291,312,318,451
+"docs/versions/0/content/11-API Reference/02-Configuration.mdx"
+  s_1d7a3a545e352d::t_60c3788828461a 1-133
+"docs/versions/0/content/11-API Reference/03-File-Conventions.md"
+  s_1d7a3a545e352d::t_1f0c2e0fdf7d9b 1-125
+"docs/versions/0/content/11-API Reference/04-SSR-Lifecycle.md"
+  s_1d7a3a545e352d::t_720d74b329114f 1-59
+docs/versions/0/content/12-Migration/01-NextJS-to-Catalyst.md
+  s_1d7a3a545e352d::t_556a99c6af4d61 1-627
+docs/versions/0/content/12-Migration/02-Version-Upgrades.md
+  s_1d7a3a545e352d::t_cdeead275c9c0a 1-210
+docs/versions/0/content/12-Migration/03-React-App-to-Catalyst.md
+  s_1d7a3a545e352d::t_a4aefb99db6d18 1-174
+"docs/versions/0/content/14-Best Practices/01-Dynamic-Metadata.md"
+  s_1d7a3a545e352d::t_6dd65a3376849e 1-59
+"docs/versions/0/content/14-Best Practices/04-CSRF.md"
+  s_1d7a3a545e352d::t_31408fd95d022f 1-76
+"docs/versions/0/content/14-Best Practices/05-Assets.md"
+  s_1d7a3a545e352d::t_cd0fa777be0317 1-95
+"docs/versions/0/content/14-Best Practices/06-Data-Fetching.md"
+  s_1d7a3a545e352d::t_4c102999c00f7f 1-60
+"docs/versions/0/content/14-Best Practices/07-Universal-App.md"
+  s_1d7a3a545e352d::t_43ce0b9aab278d 1-47
+"docs/versions/0/content/14-Best Practices/08-Android-Build-Optimization.md"
+  s_1d7a3a545e352d::t_cc90f71d3a250a 1-72
+docs/versions/0/content/15-MCP.md
+  s_1d7a3a545e352d::t_70a7a99fa7622d 1-92
+docs/versions/0/content/16-CLI.md
+  s_1d7a3a545e352d::t_21d06a19137509 1-61
+docs/versions/0/content/17-FAQs.md
+  s_1d7a3a545e352d::t_bd48716c64b973 1-83
+docs/versions/0/content/18-Contribute.md
+  s_1d7a3a545e352d::t_145e3ed0bdae11 1-13
+docs/versions/0/content/19-Community.mdx
+  s_1d7a3a545e352d::t_2a0a4a42ea5120 1-44
+docs/versions/0/static/img/logo-dark.svg
+  s_1d7a3a545e352d::t_1b15c5ccd88bd2 1-74
+docs/versions/0/static/img/logo-light.svg
+  s_1d7a3a545e352d::t_4827623e06202a 1-74
+docs/versions/0/static/img/undraw_docusaurus_mountain.svg
+  s_1d7a3a545e352d::t_65f7a5f88a4dc7 1-171
+docs/versions/0/static/img/undraw_docusaurus_react.svg
+  s_1d7a3a545e352d::t_92b7ce7a8cb3c7 1-170
+docs/versions/0/static/img/undraw_docusaurus_tree.svg
+  s_1d7a3a545e352d::t_5bc031f35884a0 1-40
+errors/BUNDLE/BUNDLE-001.md
+  s_1d7a3a545e352d::t_6d4b2d2cb67dc5 1-15
+errors/BUNDLE/BUNDLE-002.md
+  s_1d7a3a545e352d::t_04110661a8d882 1-15
+errors/PREFLIGHT/PREFLIGHT-023.md
+  s_1d7a3a545e352d::t_3d581168235699 1-15
+errors/PREFLIGHT/PREFLIGHT-024.md
+  s_1d7a3a545e352d::t_d18fb007a44bd7 1-15
+errors/index.json
+  s_1d7a3a545e352d::t_6f9c750b1d70c8 156-169,191-204
+examples/catalyst-core-test/client/index.js
+  s_1d7a3a545e352d::t_68925e28387289 4,15-19
+examples/catalyst-core-test/config/config.json
+  s_1d7a3a545e352d::t_4bf92af38992dc 9
+examples/catalyst-core-test/package.json
+  s_1d7a3a545e352d::t_4454e11cdf1dcb 21-22
+examples/catalyst-core-test/src/js/pages/PPRPage/PPRPage.js
+  s_1d7a3a545e352d::t_c50322b7f5a180 1-27
+examples/catalyst-core-test/src/js/routes/index.js
+  s_1d7a3a545e352d::t_7e923eccb8f0f6 18-25,43-46
+examples/catalyst-core-test/tests/main.spec.js
+  s_1d7a3a545e352d::t_ac969367013d20 50-74
+examples/error-catalog/README.md
+  s_1d7a3a545e352d::t_e28d6b40d8e240 4,7,16,58,141-142,180
+examples/error-catalog/package.json
+  s_1d7a3a545e352d::t_575b21e26b355f 30-31
+examples/error-catalog/scenarios/bundle.js
+  s_1d7a3a545e352d::t_ed1d220022684d 25-49
+examples/error-catalog/scenarios/preflight.js
+  s_1d7a3a545e352d::t_3faef772fca5cd 307-338
+examples/error-catalog/test/scenarios.test.ts
+  s_1d7a3a545e352d::t_9c5a4bc43f4428 438
+examples/test-video-hook-poc/package.json
+  s_1d7a3a545e352d::t_493a13a9567213 34-35
+examples/useai/package.json
+  s_1d7a3a545e352d::t_1f3e37086ce265 38-39
+examples/webmcp-poc/package.json
+  s_1d7a3a545e352d::t_62a1ec87a853e6 34-35
+examples/webmcpcooldemo/package.json
+  s_1d7a3a545e352d::t_5d7a90b2dc4038 29-30
+package-lock.json
+  s_1d7a3a545e352d::t_3aedae6af56437 11066-11068,11075-11078,11081,11084,11715-11718,13454,13464,13506-13507,13517-13518,14059
+package.json
+  s_1d7a3a545e352d::t_785ee641e79f1d 39-41
+packages/catalyst-core/.npmignore
+  s_1d7a3a545e352d::t_d90a5421d0558a 46-47
+packages/catalyst-core/changelog.md
+  s_1d7a3a545e352d::t_4275ec567523fc 17-66
+packages/catalyst-core/context.md
+  s_1d7a3a545e352d::t_10a4b7a4d5ef43 4,15-16,81-86,141-145,204-208,211,257-271,389-390,392-395,477-482
+packages/catalyst-core/mcp_v2/conversion-tasks.json
+  s_1d7a3a545e352d::t_ad6ce623493052 120,125,131,275,309
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_1d7a3a545e352d::t_5a384264d1f597 37,207,343,346-353,374,377-386,390-391,394-406,410-411,414-427,431-432,435-446,451,459,492,495,500,503,508,523,526-536,541,549,552-560,565,573,581,589,597,605,613,621,629,643,646-659,692-693,696,700-701,706,711,739,749,755,763,803,821,849,853-855,879-882,888,906,922,1018,1033-1034,1054-1055,1067-1068,1079-1081,1085-1086,1091-1092,1095-1108,1110,1116-1117,1120-1129,1137-1138,1141-1150,1176,1334-1335,1342,1350-1351,1383,1397-1400,1411,1425-1430,1442,1500,1525,1552,1581,1606,1698,1730-2071
+packages/catalyst-core/mcp_v2/lib/db.js
+  s_1d7a3a545e352d::t_c461ce9bca4fd2 1-79
+packages/catalyst-core/mcp_v2/lib/seed.js
+  s_1d7a3a545e352d::t_4964ec4e407d47 4,8,11,19-20,47-51,62-71,76-77,95-118
+packages/catalyst-core/mcp_v2/mcp.js
+  s_1d7a3a545e352d::t_25a5c4e350abbc 20-21,35,95-102,107
+packages/catalyst-core/mcp_v2/package-lock.json
+  s_1d7a3a545e352d::t_8de691207428ab 16,814
+packages/catalyst-core/mcp_v2/package.json
+  s_1d7a3a545e352d::t_97d0294ff77cb3 20
+packages/catalyst-core/mcp_v2/setup.js
+  s_1d7a3a545e352d::t_393dd6441fcf03 12-15,20,30-33,38,47-49,56-57,66-67,70,72,75,84,97-98,101-110
+packages/catalyst-core/mcp_v2/test/config.test.ts
+  s_1d7a3a545e352d::t_1f087f54c9b2d8 404-448
+packages/catalyst-core/mcp_v2/test/db.test.ts
+  s_1d7a3a545e352d::t_06450df00d7610 1-24
+packages/catalyst-core/mcp_v2/test/knowledge.test.ts
+  s_1d7a3a545e352d::t_c4b8ec1149a4e9 1-208
+packages/catalyst-core/mcp_v2/tools/config.js
+  s_1d7a3a545e352d::t_653178905fa4dc 723-762
+packages/catalyst-core/mcp_v2/tools/debug.js
+  s_1d7a3a545e352d::t_ebd6c082ccbebb 3-4,85-86,90,94-96,100-105
+packages/catalyst-core/mcp_v2/tools/knowledge.js
+  s_1d7a3a545e352d::t_29981f5492bb50 10-11,13,29-33,38,107-144,173-174,177-181,184-191,271
+packages/catalyst-core/package.json
+  s_1d7a3a545e352d::t_99b35bb82ac305 3,81,95-96,131-132,145-146
+packages/catalyst-core/src/cli/buildErrors.js
+  s_1d7a3a545e352d::t_d09e862b86857d 54-56,59-60
+packages/catalyst-core/src/cli/diagnostic.js
+  s_1d7a3a545e352d::t_bba4b054d9350a 33-34,38,45-46,245,247,250
+packages/catalyst-core/src/errors/generateDocs.js
+  s_1d7a3a545e352d::t_aab34a9e47c8ac 57-76,91,99,108,110
+packages/catalyst-core/src/errors/index.js
+  s_1d7a3a545e352d::t_03b087b42b92a9 12-15,18,35-36,67-68,103-104,119-120,255-256
+packages/catalyst-core/src/errors/registry.js
+  s_1d7a3a545e352d::t_fefaaf05caa3d0 26-27,33-34,254-270,294-309
+packages/catalyst-core/src/globals.d.ts
+  s_1d7a3a545e352d::t_cfa90d7cb8077a 34-35,43,49
+packages/catalyst-core/src/index.tsx
+  s_1d7a3a545e352d::t_f1436f666ab061 1-6,13,15-19,21,23,25-36
+packages/catalyst-core/src/logger.js
+  s_1d7a3a545e352d::t_ebfa167bc13019 136
+packages/catalyst-core/src/native/bridge/WebBridge.ts
+  s_1d7a3a545e352d::t_e19488059cfd3b 76,78-85,90,94-95,107-147,162-171,179-180,640
+packages/catalyst-core/src/native/bridge/hooks/index.ts
+  s_1d7a3a545e352d::t_d58e435d5fed0e 1-8,10,12-16,18,20,22-25,27-31,37,39,41,43,45,47
+packages/catalyst-core/src/native/bridge/hooks/useCamera.ts
+  s_1d7a3a545e352d::t_9265d4f2983f4e 4,253
+packages/catalyst-core/src/native/bridge/hooks/useGoogleSignIn.ts
+  s_1d7a3a545e352d::t_1f35a650b3f877 4,27
+packages/catalyst-core/src/native/bridge/hooks/useHapticFeedback.ts
+  s_1d7a3a545e352d::t_64c1581b8423a4 4,15
+packages/catalyst-core/src/native/bridge/hooks/useIntent.ts
+  s_1d7a3a545e352d::t_4fb46cb359ce6d 4,66
+packages/catalyst-core/src/native/bridge/hooks/useNotification.ts
+  s_1d7a3a545e352d::t_8c928b342579a7 4,45,146,387
+packages/catalyst-core/src/native/bridge/useBaseHook.ts
+  s_1d7a3a545e352d::t_e2ee1c5e41886f 3,86-90,102-104
+packages/catalyst-core/src/otel.js
+  s_1d7a3a545e352d::t_8a78bcb1976e5a 764,795,849,924
+packages/catalyst-core/src/router/ClientRouter.ts
+  s_1d7a3a545e352d::t_886e565bd51451 4,8-18,22-24,28
+packages/catalyst-core/src/scripts/build.js
+  s_1d7a3a545e352d::t_b14492eaac3249 10-11,134-255,298-314,319-323,326,549-552
+packages/catalyst-core/src/scripts/preflight.js
+  s_1d7a3a545e352d::t_8e560d25a8bdaf 1,131-249
+packages/catalyst-core/src/scripts/start.js
+  s_1d7a3a545e352d::t_48f3974940feec 4,35
+packages/catalyst-core/src/sentry.js
+  s_1d7a3a545e352d::t_72422f6f3c94e4 31,80,85,90,95,125
+packages/catalyst-core/src/server/renderer/ChunkExtractor.ts
+  s_1d7a3a545e352d::t_21d14b56239ed2 19-34,47-49,52,120-122,124,126-128,140-157,171-178,180,182-183,188,190,192-193
+packages/catalyst-core/src/server/renderer/document/Body.tsx
+  s_1d7a3a545e352d::t_e89a91411b4470 1-2,17-19,32,35-37,57-62,67-69
+packages/catalyst-core/src/server/renderer/extract.ts
+  s_1d7a3a545e352d::t_b4cee5cb080787 126-187
+packages/catalyst-core/src/server/renderer/handler.tsx
+  s_1d7a3a545e352d::t_1efa0caaa852bc 10-12,15,34-35,37-58,68-74,220-224,234-245,269-317,331-409,415,426-499,516-526,528-535,540-550,554-556,560-562,569-570,573,588-672,676-677,680-681,686,689,710,719,737,779-1364,1366-1367,1389-1397,1439-1444,1475-1477,1488-1535,1557-1568,1577,1594,1615,1638
+packages/catalyst-core/src/server/renderer/ppr.ts
+  s_1d7a3a545e352d::t_872b2fb81d057f 1-357
+packages/catalyst-core/src/server/utils/validator.ts
+  s_1d7a3a545e352d::t_d4913b9eb556a3 167-178,189
+packages/catalyst-core/src/vite/routeFetcherHmrPlugin.js
+  s_1d7a3a545e352d::t_76ee0dbbcfa2ec 1-361
+packages/catalyst-core/src/vite/stable-chunk-names-plugin.js
+  s_1d7a3a545e352d::t_1aef35979d8136 1-477
+packages/catalyst-core/src/vite/vite.config.client.js
+  s_1d7a3a545e352d::t_2d2b53f5a4cdda 9,27-30
+packages/catalyst-core/src/vite/vite.config.js
+  s_1d7a3a545e352d::t_b1821814fc80a9 5,463
+packages/catalyst-core/src/web-router/components/DataFetcher.test.jsx
+  s_1d7a3a545e352d::t_a9b79592b4e53b 1-155
+packages/catalyst-core/src/web-router/components/DataFetcher.tsx
+  s_1d7a3a545e352d::t_2b1f089c781a39 1-139
+packages/catalyst-core/src/web-router/components/MetaTag.test.jsx
+  s_1d7a3a545e352d::t_c9a903f9b79eff 2,4,7,301-404
+packages/catalyst-core/src/web-router/components/MetaTag.tsx
+  s_1d7a3a545e352d::t_656c7a96762e9e 51
+packages/catalyst-core/src/web-router/components/PPR.test.jsx
+  s_1d7a3a545e352d::t_b7b14b258ca303 1-162
+packages/catalyst-core/src/web-router/components/PPR.tsx
+  s_1d7a3a545e352d::t_ab5f786b9fbf85 1-96
+packages/catalyst-core/src/web-router/components/RouterDataProvider.server.test.jsx
+  s_1d7a3a545e352d::t_0fdf7fd98d219e 90,95,100-110,115-116,118
+packages/catalyst-core/src/web-router/components/RouterDataProvider.test.jsx
+  s_1d7a3a545e352d::t_2b645dd2f3921a 1,5,89,92,318-515,560-767
+packages/catalyst-core/src/web-router/components/RouterDataProvider.tsx
+  s_1d7a3a545e352d::t_0ad8872e39d90f 110-115,177-180,199,240-252,255-263,270,280,324-328,332-336,345,348-391,428-436
+packages/catalyst-core/src/web-router/components/Split.server.test.jsx
+  s_1d7a3a545e352d::t_e54a336003d59b 10-11,13,54-109
+packages/catalyst-core/src/web-router/components/Split.test.jsx
+  s_1d7a3a545e352d::t_217af83a7fc3cf 123-125,168-309
+packages/catalyst-core/src/web-router/components/Split.tsx
+  s_1d7a3a545e352d::t_8db15a8d7272dc 4,39-47,57-73,120-121,129-131,181-202,215-219,222-228,233-243,245,303,306
+packages/catalyst-core/src/web-router/components/SsrRequestContext.tsx
+  s_1d7a3a545e352d::t_f8a8a6b9a8f4de 10-11
+packages/catalyst-core/src/web-router/utils/metaDataUtils.test.jsx
+  s_1d7a3a545e352d::t_07dd6baabbd617 3,191-234
+packages/catalyst-core/src/web-router/utils/metaDataUtils.tsx
+  s_1d7a3a545e352d::t_e4b95918b323c5 2-49,143,147-151,157
+packages/catalyst-core/src/webmcp/index.js
+  s_1d7a3a545e352d::t_1083f9f3bb0479 35,37,39-42,44-48
+packages/catalyst-core/src/webmcp/pageInfo.js
+  s_1d7a3a545e352d::t_d7008bc19b27a2 5,22-23,108,114
+packages/catalyst-core/src/webmcp/pageInfo.test.js
+  s_1d7a3a545e352d::t_34b374ca415a55 72-95
+packages/catalyst-core/src/webmcp/shim-entry.js
+  s_1d7a3a545e352d::t_03dcc72d9ccd85 7-8
+packages/catalyst-core/test/cli/buildErrors.test.ts
+  s_1d7a3a545e352d::t_37c6693e775a01 120-151
+packages/catalyst-core/test/errors/docsDrift.test.ts
+  s_1d7a3a545e352d::t_a0eebb83d395f8 2,126-153
+packages/catalyst-core/test/hooks/bridgeAutoAttach.server.test.ts
+  s_1d7a3a545e352d::t_3203b7bccd6e4c 1-27
+packages/catalyst-core/test/hooks/bridgeAutoAttach.test.ts
+  s_1d7a3a545e352d::t_b14faa37b37e1a 1-177
+packages/catalyst-core/test/router/clientRouter.test.ts
+  s_1d7a3a545e352d::t_f3ab4e913da53b 1-36
+packages/catalyst-core/test/scripts/build.test.ts
+  s_1d7a3a545e352d::t_741e2c145e2113 19,117-255,265
+packages/catalyst-core/test/scripts/preflight.test.ts
+  s_1d7a3a545e352d::t_f04f5960c8ffaf 9-10,273-386
+packages/catalyst-core/test/server/ChunkExtractor.test.ts
+  s_1d7a3a545e352d::t_f305ccafd3bf6a 25-26,83,95-174
+packages/catalyst-core/test/server/extract.test.ts
+  s_1d7a3a545e352d::t_79896fb562cb13 1,4-5,120,132,139,145,147-149,172-218
+packages/catalyst-core/test/server/fixtures/template/src/js/routes/index.jsx
+  s_1d7a3a545e352d::t_0f8c0d634d52da 1-5,76-228,231-241
+packages/catalyst-core/test/server/handler.assets.test.ts
+  s_1d7a3a545e352d::t_242be1af2e60ba 1,33,52-68,107-113,155,480-815
+packages/catalyst-core/test/server/handler.ppr.test.ts
+  s_1d7a3a545e352d::t_fb6fac14e33626 1-980
+packages/catalyst-core/test/server/handler.runInParallel.test.ts
+  s_1d7a3a545e352d::t_ec1a1d84b84461 62-66
+packages/catalyst-core/test/server/handler.test.ts
+  s_1d7a3a545e352d::t_bcccbc7c2af745 141-286
+packages/catalyst-core/test/server/ppr.test.ts
+  s_1d7a3a545e352d::t_8105935cfdf65e 1-368
+packages/catalyst-core/test/server/pprReactContract.test.ts
+  s_1d7a3a545e352d::t_04e0317f517028 1-72
+packages/catalyst-core/test/types/split.test.ts
+  s_1d7a3a545e352d::t_f005f8ebb163f9 1-14
+packages/catalyst-core/test/vite/routeFetcherHmrPlugin.test.js
+  s_1d7a3a545e352d::t_9ddb79810b2c45 1-679
+packages/catalyst-core/test/vite/stableChunkNamesBuild.test.ts
+  s_1d7a3a545e352d::t_41026cb6f99dae 1-399
+packages/catalyst-core/test/vite/stableChunkNamesPlugin.test.ts
+  s_1d7a3a545e352d::t_7aaf6aa7f501cb 1-395
+packages/catalyst-core/vitest.config.ts
+  s_1d7a3a545e352d::t_b246667cd69942 61-67
+packages/create-catalyst-app/.npmrc
+  s_1d7a3a545e352d::t_bc798b330f9592 2
+packages/create-catalyst-app/codemod/new-route/transformers/createRoute.js
+  s_1d7a3a545e352d::t_bbaacda3153c98 18-52
+packages/create-catalyst-app/package.json
+  s_1d7a3a545e352d::t_e34f101229298c 4
+packages/create-catalyst-app/scripts/agentFiles.cjs
+  s_1d7a3a545e352d::t_473ca7de9ba9c1 1-80
+packages/create-catalyst-app/scripts/cli.cjs
+  s_1d7a3a545e352d::t_6c98d2a2a9f9ca 32-33,61,65,75,95-96,106-107,309-336,352-378,395-399,402-405,409-414,427,434
+packages/create-catalyst-app/scripts/generateDocs.cjs
+  s_1d7a3a545e352d::t_57908d2d036610 45-64,69-70,72,80,89,91
+packages/create-catalyst-app/scripts/options.cjs
+  s_1d7a3a545e352d::t_0b506ee7e90e07 1-27
+packages/create-catalyst-app/templates/common/.eslintrc
+  s_1d7a3a545e352d::t_1dc8583df403bf 3-19
+packages/create-catalyst-app/templates/common/AGENTS.md
+  s_1d7a3a545e352d::t_b9ec526fdc9bf0 1-20
+packages/create-catalyst-app/templates/common/CLAUDE.md
+  s_1d7a3a545e352d::t_13a80d1077ac9e 1
+packages/create-catalyst-app/templates/none-js/client/index.js
+  s_1d7a3a545e352d::t_d64a4dec61c828 4,15-19
+packages/create-catalyst-app/templates/none-js/package.json
+  s_1d7a3a545e352d::t_f00d7ec1b0e18d 30-32
+packages/create-catalyst-app/templates/none-ts/client/index.js
+  s_1d7a3a545e352d::t_b8ecffc966b40c 4,15-19
+packages/create-catalyst-app/templates/none-ts/package.json
+  s_1d7a3a545e352d::t_939bace5da1da9 31-33
+packages/create-catalyst-app/templates/redux-js/client/index.js
+  s_1d7a3a545e352d::t_1d3f186e41b209 5,18-24
+packages/create-catalyst-app/templates/redux-js/package.json
+  s_1d7a3a545e352d::t_c1f9649c854233 33-35
+packages/create-catalyst-app/templates/redux-ts/client/index.js
+  s_1d7a3a545e352d::t_648228ed1233dd 5,18-24
+packages/create-catalyst-app/templates/redux-ts/package.json
+  s_1d7a3a545e352d::t_8e55ca236b9e98 34-36
+packages/create-catalyst-app/templates/rtk-js/client/index.js
+  s_1d7a3a545e352d::t_e2f7d374d326f0 5,18-24
+packages/create-catalyst-app/templates/rtk-js/package.json
+  s_1d7a3a545e352d::t_154b62fbff45c2 33-35
+packages/create-catalyst-app/templates/rtk-ts/client/index.js
+  s_1d7a3a545e352d::t_37ef569bb0d5c0 5,18-24
+packages/create-catalyst-app/templates/rtk-ts/package.json
+  s_1d7a3a545e352d::t_fcf9832057a996 34-36
+packages/create-catalyst-app/test/agentFiles.test.ts
+  s_1d7a3a545e352d::t_776aa9eca7473a 1-83
+packages/create-catalyst-app/test/new-route/createRoute.test.ts
+  s_1d7a3a545e352d::t_7c103690d463a9 1-92
+packages/create-catalyst-app/test/new-route/template.test.ts
+  s_1d7a3a545e352d::t_b6568e6d2569eb 1-46
+packages/create-catalyst-app/test/options.test.ts
+  s_1d7a3a545e352d::t_1e403976e357a4 1-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0c7c56191948aab9232c947ad0aa9237a83641e4",
+  "prompts": {},
+  "sessions": {
+    "s_1d7a3a545e352d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1186c001-203b-470b-94fd-078c29842c90",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
