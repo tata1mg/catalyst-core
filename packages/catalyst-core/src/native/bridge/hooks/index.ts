@@ -7,18 +7,49 @@ WebBridge.ensureAttached()
 
 /** @docs hook:catalyst-core/hooks:useAI */
 export { useAI } from "./useAI.js"
+/**
+ * @docs hook:catalyst-core/hooks:useVision
+ * @docs hook:catalyst-core/hooks:VisionError
+ */
 export { useVision, VisionError } from "./useVision.js"
 export type { UseVisionOptions, UseVisionResult, VisionStatus, VisionConsent, VisionModelState, Schema, ImageSource } from "./useVision.js"
+/**
+ * @docs hook:catalyst-core/hooks:useTranscribe
+ * @docs hook:catalyst-core/hooks:TranscribeError
+ */
 export { useTranscribe, TranscribeError } from "./useTranscribe.js"
 export type { UseTranscribeOptions, UseTranscribeResult, TranscribeStatus, TranscribeConsent, TranscribeResult, TranscribeProgress, AudioSource } from "./useTranscribe.js"
+/** @docs hook:catalyst-core/hooks:useMicrophone */
 export { useMicrophone } from "./useMicrophone.js"
+/** @docs hook:catalyst-core/hooks:requestMicrophonePermission */
 export { requestMicrophonePermission } from "./microphonePermission.js"
+/** @docs hook:catalyst-core/hooks:useSpeechRecognition */
 export { useSpeechRecognition } from "./useSpeechRecognition.js"
 export type { UseSpeechRecognitionOptions, UseSpeechRecognitionResult, SpeechState, SpeechSupport } from "./useSpeechRecognition.js"
 export type { UseMicrophoneOptions, UseMicrophoneResult } from "./useMicrophone.js"
+/** @docs hook:catalyst-core/hooks:useAgent */
 export { useAgent } from "./useAgent.js"
 export type { AgentConsent, UseAgentOptions, UseAgentResult, UseAgentStatus, AgentTool, AgentStep, AgentLimits, AgentResult, AgentStatus, AgentConfirmRequest } from "./useAgent.js"
+/**
+ * @docs hook:catalyst-core/hooks:requestImage
+ * @docs hook:catalyst-core/hooks:requestSpeech
+ * @docs hook:catalyst-core/hooks:useImageGen
+ * @docs hook:catalyst-core/hooks:useSpeech
+ * @docs hook:catalyst-core/hooks:useLiveTranscribe
+ * @docs hook:catalyst-core/hooks:registerDeviceImageEngine
+ * @docs hook:catalyst-core/hooks:deviceImageSupport
+ * @docs hook:catalyst-core/hooks:unloadDeviceImage
+ */
 export { requestImage, requestSpeech, useImageGen, useSpeech, useLiveTranscribe, registerDeviceImageEngine, deviceImageSupport, unloadDeviceImage } from "./aiGeneration.js"
+/**
+ * @docs hook:catalyst-core/hooks:usePipeline
+ * @docs hook:catalyst-core/hooks:runPipeline
+ * @docs hook:catalyst-core/hooks:transcribeStage
+ * @docs hook:catalyst-core/hooks:jsonStage
+ * @docs hook:catalyst-core/hooks:imageStage
+ * @docs hook:catalyst-core/hooks:speechStage
+ * @docs hook:catalyst-core/hooks:codeStage
+ */
 export { usePipeline, runPipeline, transcribeStage, jsonStage, imageStage, speechStage, codeStage } from "./usePipeline.js"
 export type { UsePipelineOptions, UsePipelineResult, UsePipelineStatus, Stage, StageContext, PipelineType, PipelineStep, PipelineResult, PipelineStatus, CloudPolicy } from "./usePipeline.js"
 /** @docs hook:catalyst-core/hooks:useGoogleSignIn */

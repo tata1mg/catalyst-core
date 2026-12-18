@@ -1,7 +1,7 @@
 ---
 title: "Catalyst useAI Hook API"
 sidebar_label: "AI Hooks (useAI)"
-description: "Reference for Catalyst AI hooks: useAI, useVision, useTranscribe, useAgent, and usePipeline across openai, gemini, anthropic, native, litert, foundation-models, transformers, prompt-api, and auto routing."
+description: "Catalyst AI hook reference for model routing, vision, transcription, agents, pipelines, image generation, and speech synthesis."
 slug: ai-hooks
 id: ai-hooks
 ---
@@ -98,20 +98,84 @@ function Summarizer({ doc }) {
 
 ## `useVision`
 
-Read an image into typed data validated against a JSON Schema subset (`type`, `properties`, `required`, `items`, `enum`, `nullable`). Uses `useCamera` / file input externally and calls `scan(photo)`. Defaults `provider` to `"auto"` (respects `policy.cloudMedia`). Retries invalid replies up to `maxAttempts` (default `2`) and raises `VisionError` (`VISION_INVALID_OUTPUT`) on failure.
+Use `useVision<T>({ schema, instructions?, maxAttempts?, ...aiOptions })` to read an image into typed data validated against a JSON Schema subset (`type`, `properties`, `required`, `items`, `enum`, `nullable`). Uses `useCamera` / file input externally and calls `scan(photo)`. Defaults `provider` to `"auto"` (respects `policy.cloudMedia`). Retries invalid replies up to `maxAttempts` (default `2`) and sets `error` to a `VisionError` (`VISION_INVALID_OUTPUT`) if the replies fail validation. Example: `const vision = useVision({ schema: { type: "string" } })`, then `await vision.scan(photo)` resolves the validated value or `null`.
 
 ## `useAgent`
 
-Runtime tool-calling loop built on `useAI({ provider: "auto" })`: `useAgent({ instructions, tools, limits: { maxSteps, maxSpendUsd, maxInvalid, maxResultChars } })`. Returns `{ run, status, steps, pendingConfirmation, approve, deny, cancel, output, error, spentUsd, route }`. Tools with `sideEffect: true` pause in `awaiting-confirmation` until `approve()` or `deny()`.
+Runtime tool-calling loop built on `useAI({ provider: "auto" })`: `useAgent({ instructions, tools, limits: { maxSteps, maxSpendUsd, maxInvalid, maxResultChars } })`. Returns `{ run, status, steps, pendingConfirmation, approve, deny, cancel, output, error, spentUsd, route }`. Tools with `sideEffect: true` pause in `awaiting-confirmation` until `approve()` or `deny()`. Example: `const agent = useAgent({ tools, instructions: "Find the order status." })`, then `await agent.run(goal)`. Inspect the result status and `error` when a run fails.
 
 ## `usePipeline`
 
-Typed multi-stage composition (`usePipeline(stages, { maxCostUsd, cloudPolicy })` and `runPipeline(stages, input, options)`). Stage factories: `transcribeStage`, `jsonStage`, `imageStage`, `speechStage`, `codeStage` (types: `audio`, `text`, `json`, `image`, `audio-out`). Cloud stages (`{ cloud: true }`) enforce `cloudPolicy` (`"deny"` by default for audio-derived data, `"allow"` otherwise) and `maxCostUsd` before starting each stage.
+Typed multi-stage composition (`usePipeline(stages, { maxCostUsd, cloudPolicy })` and `runPipeline(stages, input, options)`). Stage factories: `transcribeStage`, `jsonStage`, `imageStage`, `speechStage`, `codeStage` (types: `audio`, `text`, `json`, `image`, `audio-out`). Cloud stages (`{ cloud: true }`) enforce `cloudPolicy` (`"deny"` by default for audio-derived data, `"allow"` otherwise) and `maxCostUsd` before starting each stage. Example: `const pipeline = usePipeline(stages, { maxCostUsd: 0.1 })`, then `await pipeline.run(input)` resolves the pipeline result. Validation and stage failures are reported in `error`.
 
 ## `useTranscribe`
 
-Speech-to-text from a recording (`transcribe(source)`) or the microphone (`listen(consent?)`). Inside the iOS/Android apps with `platformSpeech` enabled, defaults to the device's on-device recogniser (`"platform-speech"`) first, then falls back to `"recorder"` routed through `AI_CONFIG.routing` when unavailable or opted out (`routing: { platformSpeech: false }`).
+Use `useTranscribe({ language, chunkSeconds, maxSeconds, ...aiOptions } = {})` for speech-to-text from a recording (`transcribe(source)`) or the microphone (`listen(consent?)`). Inside the iOS/Android apps with `platformSpeech` enabled, defaults to the device's on-device recogniser (`"platform-speech"`) first, then falls back to `"recorder"` routed through `AI_CONFIG.routing` when unavailable or opted out (`routing: { platformSpeech: false }`). Example: `const transcription = useTranscribe({ language: "en-US" })`, then `await transcription.transcribe(recording)`. Read `text`, `result`, and `error` for the current outcome.
+
+## `VisionError`
+
+`new VisionError(message, code, problems = [])` creates an `Error` with a machine-readable `code` and a list of schema problems. Codes are `VISION_SOURCE`, `VISION_UNAVAILABLE`, and `VISION_INVALID_OUTPUT`. For example, test `vision.error instanceof VisionError` before reading `vision.error.problems`.
+
+## `TranscribeError`
+
+`new TranscribeError(message, code)` creates an `Error` with a transcription failure code: `TRANSCRIBE_SOURCE`, `TRANSCRIBE_DECODE`, `TRANSCRIBE_UNAVAILABLE`, `TRANSCRIBE_SPEECH`, or `TRANSCRIBE_NO_SPEECH`. For example, test `transcription.error instanceof TranscribeError` before reading its `code`.
+
+## `runPipeline`
+
+`runPipeline(stages, input, { signal, onStep, maxCostUsd, cloudPolicy } = {})` runs matching typed stages outside React. It resolves a `PipelineResult` with `status`, `steps`, and `spentUsd`; `output` is present on success. An invalid stage list or spend cap rejects. Invalid input values and stage failures resolve with `status: "error"` and an `error`. Example: `await runPipeline([codeStage("trim", "text", "text", (text) => text.trim())], " note ")`.
+
+### `codeStage`
+
+`codeStage(name, input, output, fn)` creates a stage with the named input/output types. The callback receives `(value, ctx)` and returns a value or promise. Errors thrown by the callback become pipeline errors. Example: `codeStage("trim", "text", "text", (text) => text.trim())`.
+
+### `transcribeStage`
+
+`transcribeStage(fn, { name, cloud } = {})` creates an audio-to-text stage. The callback receives `(audio, ctx)` and returns a string or `{ text, costUsd? }`, directly or in a promise. A callback failure ends the stage. Example: `transcribeStage((audio) => transcribeAudio(audio), { cloud: true })`.
+
+### `jsonStage`
+
+`jsonStage({ schema, generate, name, instructions, cloud })` creates a text-to-JSON stage. `generate(prompt, ctx)` returns a string or a result with `output` or `text`. The stage extracts JSON and validates it against `schema`. A second invalid reply after one corrective retry ends the stage with an error. Example: `jsonStage({ schema: { type: "string" }, generate: (prompt) => generateText(prompt) })`.
+
+### `imageStage`
+
+`imageStage({ requestImage, prompt, name, cloud, cost, requestOptions, images })` creates a JSON-to-image stage. The `prompt` function derives text from the input. The optional `images` function derives edit inputs, and `cost` overrides the response cost for budget tracking. The stage defaults to cloud and returns the first image. An empty image response fails the stage. Example: `imageStage({ requestImage, prompt: (item) => item.caption })`.
+
+### `speechStage`
+
+`speechStage(fn, { name, cloud } = {})` creates a text-to-audio stage. The callback receives `(text, ctx)` and returns an audio value such as a URL, or a promise for that value. Errors thrown by the callback become pipeline errors. Example: `speechStage(async (text, ctx) => (await requestSpeech({ text, signal: ctx.signal })).audio, { cloud: true })`.
 
 ## Image & Speech Generation Helpers
 
-`"catalyst-core/hooks"` also re-exports `useImageGen`, `requestImage`, `useSpeech`, `requestSpeech`, `useLiveTranscribe`, `registerDeviceImageEngine`, `deviceImageSupport`, and `unloadDeviceImage` from `aiGeneration.js`.
+Import these symbols from `catalyst-core/hooks`. Their implementation requires a compatible `catalyst-ai` installation in the browser build.
+
+### `requestImage`
+
+`requestImage({ prompt, basePath, provider, model, size, n, images, signal, onProgress, seed })` resolves `{ images, usage, model, cost, costPartial }`. Each image has `mimeType`, base64 `data`, and a data `url`. Pass an input image list to request an edit. `provider` defaults to `"openai"`; `"device"` uses a registered engine and supports `onProgress` and `seed`. Invalid inputs and failed requests reject. Example: `await requestImage({ prompt: "A blue pencil" })`.
+
+### `requestSpeech`
+
+`requestSpeech({ text, basePath, provider, model, voice, format, signal })` resolves `{ audio, usage, model }`. Play `audio.url` or use the base64 `audio.data`. Empty text, provider failures, and missing audio reject. Example: `await requestSpeech({ text: "The timer is ready", voice: "alloy" })`.
+
+### `useImageGen`
+
+`useImageGen({ basePath, provider, model, size, n } = {})` returns `generate(prompt, overrides?)`, `cancel`, `reset`, and the latest `images`, `loading`, `error`, and `usage`. `generate` resolves a result with images or an error message. Example: `const art = useImageGen({ provider: "openai" })`, then `art.generate("A blue pencil")` from an event handler.
+
+### `useSpeech`
+
+`useSpeech({ basePath, provider, model, voice, format } = {})` returns `speak(text, overrides?)`, `cancel`, `reset`, and the latest `audio`, `url`, `loading`, `error`, and `usage`. `speak` resolves a result with audio or an error message. Example: `const speech = useSpeech({ voice: "alloy" })`, then `speech.speak("Ready")` from an event handler.
+
+### `useLiveTranscribe`
+
+`useLiveTranscribe({ basePath, model, onFinished } = {})` streams the microphone to Gemini Live. It returns `start`, `stop`, `cancel`, `state`, `listening`, `partial`, `text`, `level`, `seconds`, and `error`. `stop()` resolves the transcript; permission and connection failures surface in `error`. Example: `const live = useLiveTranscribe({ onFinished: (text) => setNote(text) })`, then call `live.start()` from a button.
+
+### `registerDeviceImageEngine`
+
+`registerDeviceImageEngine(loader, { wasmPaths } = {})` synchronously registers an async loader for `provider: "device"`. The optional `wasmPaths` is a directory URL prefix ending in `/`. Pass `null` to clear the registration. A loader failure surfaces when the engine is used. Example: `registerDeviceImageEngine(() => import("web-txt2img"))`.
+
+### `deviceImageSupport`
+
+`deviceImageSupport()` resolves `{ available, reason? }`. Unavailable results explain missing WebGPU, a missing or incompatible `catalyst-ai` installation, or an engine that could not load. Example: `const { available } = await deviceImageSupport()`.
+
+### `unloadDeviceImage`
+
+`unloadDeviceImage()` resolves `void` after releasing an initialized device model from memory. Cached downloads remain. Missing loaders and unavailable models are treated as no-ops; an engine unload failure can reject. Example: `await unloadDeviceImage()`.

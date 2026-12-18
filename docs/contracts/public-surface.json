@@ -1217,6 +1217,190 @@
       "verification": "reference check"
     },
     {
+      "id": "hook:catalyst-core/hooks:codeStage",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:codeStage",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "codestage",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:deviceImageSupport",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:deviceImageSupport",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "deviceimagesupport",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:imageStage",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:imageStage",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "imagestage",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:jsonStage",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:jsonStage",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "jsonstage",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:registerDeviceImageEngine",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:registerDeviceImageEngine",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "registerdeviceimageengine",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:requestImage",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:requestImage",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "requestimage",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:requestMicrophonePermission",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:requestMicrophonePermission",
+      "page": "11-API Reference/01-Hooks/02-Media-and-Files-Hooks.md",
+      "anchor": "requestmicrophonepermission",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:requestSpeech",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:requestSpeech",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "requestspeech",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:runPipeline",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:runPipeline",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "runpipeline",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:speechStage",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:speechStage",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "speechstage",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:TranscribeError",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:TranscribeError",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "transcribeerror",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:transcribeStage",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:transcribeStage",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "transcribestage",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:unloadDeviceImage",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:unloadDeviceImage",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "unloaddeviceimage",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useAgent",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useAgent",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "useagent",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useImageGen",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useImageGen",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "useimagegen",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useLiveTranscribe",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useLiveTranscribe",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "uselivetranscribe",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useMicrophone",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useMicrophone",
+      "page": "11-API Reference/01-Hooks/02-Media-and-Files-Hooks.md",
+      "anchor": "usemicrophone",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:usePipeline",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:usePipeline",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "usepipeline",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useSpeech",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useSpeech",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "usespeech",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useSpeechRecognition",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useSpeechRecognition",
+      "page": "11-API Reference/01-Hooks/02-Media-and-Files-Hooks.md",
+      "anchor": "usespeechrecognition",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useTranscribe",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useTranscribe",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "usetranscribe",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useVision",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useVision",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "usevision",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:VisionError",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:VisionError",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "visionerror",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
       "id": "hook:catalyst-core/hooks:useCamera",
       "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useCamera",
       "page": "11-API Reference/01-Hooks/02-Media-and-Files-Hooks.md",
