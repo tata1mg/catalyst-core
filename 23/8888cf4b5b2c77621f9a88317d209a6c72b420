@@ -1,0 +1,18 @@
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/SpeechRecognitionPolicy.swift
+  h_d7d9de1560f99e 107-117
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/SpeechRecognitionPolicyTests.swift
+  h_d7d9de1560f99e 104-125
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/Utils/SpeechRecognitionManager.swift
+  h_d7d9de1560f99e 161-162,164,167
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "238888cf4b5b2c77621f9a88317d209a6c72b420",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
