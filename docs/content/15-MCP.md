@@ -118,6 +118,38 @@ In monorepo setups, run MCP setup from the Catalyst app package itself rather th
 - configure the MCP server per project, not as a generic shared script
 - if you use a monorepo, verify the client points to the Catalyst sub-package, not the repository root
 
+## Browser debugging, benchmarking and report analysis
+
+Catalyst MCP only reads your source. To debug the **running** app it works with [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp): Catalyst MCP says what to check and where Catalyst keeps it, and the agent collects the evidence in the browser. Add both servers to your MCP client:
+
+```json
+{
+  "mcpServers": {
+    "catalyst": { "command": "node", "args": ["/absolute/path/to/your-app/node_modules/catalyst-core/mcp_v2/mcp.js"] },
+    "chrome-devtools": { "command": "npx", "args": ["-y", "chrome-devtools-mcp@latest"] }
+  }
+}
+```
+
+Use an absolute path for the Catalyst server: clients such as Claude Desktop start servers from their own working directory, so a relative `node_modules/...` path does not resolve.
+
+Without Chrome DevTools MCP the agent gives you the same directions to follow by hand in DevTools.
+
+**`plan_browser_debug`** — something is wrong in the page. Returns a playbook (widget data mismatch, data not loading, hydration, blank page, …) with directions, the route's component file, static findings from your code and checks to run after the fix.
+
+- "The Top deals widget on the homepage is not populating"
+- "Some error is coming on http://localhost:3005/products?cat=shoes"
+
+**`performance_check`** — numbers and what to fix. Call it without a report to get a measuring plan; call it with `report` (what the agent measured) or `report_path` (a Lighthouse, PageSpeed Insights or WebPageTest JSON) to get ranked, Catalyst-specific findings. Pass `compare_with` for a before/after comparison. Measure a production build (`npm run build && npm run serve`); dev numbers are flagged.
+
+- "Performance report for the homepage and /products, mobile and desktop"
+- "Here's our Lighthouse report ./reports/home-lh.json, why is LCP poor?"
+
+`report_path` must point to a `.json` file inside your project (under 20 MB); files elsewhere on disk are refused. WebPageTest support covers the current export (`data.medians` + `data.runs`); the older `jsonResult.php` shape is refused with a message.
+
+**`get_runtime_snapshot` (WebMCP, dev builds only)** — when your app mounts `WebMcpProvider`, dev builds register this tool. It returns the page's route-data keys, whether each fetch failed, the shape of the data (never values) and Web Vitals in one call, so the agent doesn't have to dig through `window.__ROUTER_INITIAL_DATA__`. Chrome DevTools MCP's WebMCP support is experimental and behind a flag; everything works without it.
+
+
 ## Looking for WebMCP?
 
 This page covers the **MCP server that helps AI coding tools understand your Catalyst project** (build time, runs in Node). If you want your *running app* to expose tools to in-browser agents, see [WebMCP](/content/webmcp) instead. They are unrelated mechanisms that share a name.

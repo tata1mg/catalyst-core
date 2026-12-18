@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Catalyst MCP: `plan_browser_debug` returns a Catalyst-specific playbook for a problem in the running app (directions, route component, static findings, verify checks). The agent collects the evidence with Chrome DevTools MCP, or the developer does it by hand.
+- Catalyst MCP: `performance_check` plans a benchmark, or analyses measured numbers or a Lighthouse / PageSpeed Insights / WebPageTest JSON (a `.json` file inside the project) and returns ranked findings with a Catalyst fix. `compare_with` gives a before/after delta.
+- WebMCP: dev builds register `get_runtime_snapshot`, which returns route-data keys, fetch errors, data shapes and Web Vitals. It is not registered in production builds.
+- `generateRouteKey` is exported from the router module.
+
+### Behaviour changes
+
+- Catalyst MCP intent classification: runtime queries ("widget not populating", "homepage loading slow") are no longer rejected as out of scope, and the two new tools skip the out-of-scope check.
+
 ## [1.4.1] - 2026-12-16
 
 This release makes Catalyst easier for AI coding agents to build on. There are no breaking changes to the public API. Three behaviour changes are listed under Changed.

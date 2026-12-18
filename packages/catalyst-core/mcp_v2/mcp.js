@@ -28,6 +28,10 @@ const sync = require("./tools/sync")
 const knowledge = require("./tools/knowledge")
 const github = require("./tools/github")
 const errors = require("./tools/errors")
+// the two new MCP tools — plan_browser_debug (browser debugging
+// directions) and performance_check (plan + analyze stages).
+const browser = require("./tools/browser")
+const performance = require("./tools/performance")
 
 const MCP_DIR = __dirname
 const DB_PATH = path.join(MCP_DIR, "context.db")
@@ -69,6 +73,10 @@ const dbMissing = !fs.existsSync(DB_PATH)
 const dbEmpty = !dbMissing && fs.statSync(DB_PATH).size === 0
 
 if (dbMissing || dbEmpty) {
+    // stdout is the JSON-RPC channel: setup's progress output must go to stderr or a
+    // strict client sees non-protocol lines before the first response.
+    // (setup.js keeps logging after require() returns, so this is not restored.)
+    console.log = (...a) => console.error(...a)
     try {
         require("./setup")
     } catch (setupErr) {
@@ -122,11 +130,20 @@ tasks.init(db)
 sync.init(db)
 knowledge.init(db)
 github.init(projectInfo)
+// both tools load their own JSON data files (browser-playbooks.json,
+// benchmark-protocol.json, runtime-recipes.json) and need the project root for
+// project facts (config, routes, component files).
+browser.init(projectInfo)
+performance.init(projectInfo)
 errors.init()
 
 // ── Intent classification (internal, not exposed as tool) ─────────────────────
 
 const INTENT_PATTERNS = {
+    // performance = measure the app or read a Lighthouse / PSI / WebPageTest report.
+    // First, so "compare performance after the refactor" isn't classified as execute.
+    performance:
+        /\bregress\w*\b.*\b(perf\w*|speed|slow\w*|load(ing)?\s+time|lcp|cls|ttfb|tbt|fcp|inp|vitals|bundle)\b|\b(perf\w*|speed|slow\w*|load(ing)?\s+time|lcp|cls|ttfb|tbt|fcp|inp|vitals|bundle)\b.*\bregress\w*|\b(benchmark\w*|sluggish|got\s+slower|slower\s+than|lighthouse|web\s*vitals|lcp|cls|ttfb|fcp|inp|tbt|page\s*speed|pagespeed|psi|webpagetest|wpt|performance\s+(report|audit|numbers|score|metrics))\b|\bcompare\b.*\bperformance\b|\bmeasure\b.*\b(load|speed|performance)\b|\b(lh|lighthouse|psi|wpt|report|results?|trace)[\w.-]*\.json\b|\banaly[sz]e\b.*\b(report|results?|trace)\b|\b(this|attached|our)\s+(lighthouse\s+|psi\s+|pagespeed\s+|wpt\s+|webpagetest\s+|performance\s+)?(report|results?)\b/i,
     // execute = wants to DO something — only intent that should chain create_task_plan
     execute: /\b(convert|migrat|implement|set\s*up|add\s+support|upgrade|rewrite|refactor|integrate)\b/i,
     // guidance = wants to UNDERSTAND something — answer only, no task planning
@@ -136,6 +153,10 @@ const INTENT_PATTERNS = {
     // feedback = wants to raise an issue, PR, or discussion on GitHub
     feedback:
         /\b(issue|bug\s+report|report\s+(a\s+)?bug|open\s+(an?\s+)?issue|create\s+(an?\s+)?issue|raise\s+(an?\s+)?issue|pull\s*request|open\s+(a\s+)?pr|raise\s+(a\s+)?pr|create\s+(a\s+)?pr|discussion|discuss|feature\s+request|proposal|suggest)\b/i,
+    // browser = something is visibly wrong in the running page. Before debug, so
+    // runtime symptoms get the plan_browser_debug hint.
+    browser:
+        /\b(console|hydrat\w*|blank\s+(page|screen)|white\s+screen|slow|laggy|layout|overlap\w*|widget|populat\w*|click\w*|button|tap|after\s+navigat\w*|on\s+refresh|localhost|undefined|is\s+not\s+a\s+function|not\s+rendering|not\s+showing|spinner)\b|https?:\/\//i,
     debug: /error|fail|broken|not work|crash|issue|bug|why|wrong/i,
     build: /build|compile|webpack|vite|bundle|android|ios|platform/i,
     sync: /sync|update.*doc|fetch.*doc|latest.*doc/i,
@@ -143,6 +164,10 @@ const INTENT_PATTERNS = {
 
 // next_action tells the LLM exactly what to do after getting this response
 const INTENT_NEXT_ACTION = {
+    performance:
+        "performance_check — with report_path if the developer gave a Lighthouse/PSI/WebPageTest file; otherwise call it for the plan, collect the metrics, then call it again with `report`. Present the ranked findings. Do NOT call create_task_plan.",
+    browser:
+        "plan_browser_debug — follow its directions (Chrome DevTools MCP preferred; the app's get_runtime_snapshot first if exposed), compare with the code, fix, then run its verify checks. Do NOT call create_task_plan.",
     execute: "create_task_plan — user wants to implement something. Plan and execute.",
     guidance: "answer_only — user asked a question. Return the answer. Do NOT call create_task_plan.",
     status: "answer_only — show status or config check result. Do NOT call create_task_plan.",
@@ -154,17 +179,58 @@ const INTENT_NEXT_ACTION = {
     unknown: "answer_only — unclear intent. Return what you found. Do NOT call create_task_plan.",
 }
 
+// "how do I add a button" stays guidance; "show me the console errors" becomes browser.
+const CONCEPTUAL_QUERY = /\b(what\s+is|what\s+are|how\s+does|how\s+do|explain)\b/i
+
+// Runtime-looking queries stay in scope even when no intent matched: a URL, an
+// `…Error` name, a Catalyst error code, or a page / screen / widget / component / UI.
+const RUNTIME_SCOPE_SIGNALS =
+    /https?:\/\/|\b\w*Error\b|\b[A-Z][A-Z0-9]{1,11}-\d{3}\b|\b(page|screen|widget|component|ui)\b/i
+
+// The model already chose these tools, so the out-of-scope gate never rejects them.
+const GATE_EXEMPT_TOOLS = new Set(["plan_browser_debug", "performance_check"])
+
+// "What is LCP?" asks for an explanation; it must not get a measuring plan. A question
+// stays with guidance unless it also points at something to measure or analyse.
+const EXPLAIN_QUESTION = /^\s*(what\s+(is|are|does)|explain|how\s+does)\b/i
+const MEASURE_SIGNALS = /\b(report|results?|benchmark\w*|measure|compare|analy[sz]e|audit|score|my|our|this|attached|slow)\b|\.json\b|https?:\/\//i
+
+// A failing page ("returns 500", "no results", "regressed ... error") is a runtime symptom even when
+// the wording also says "upgrade" or "load".
+const FUNCTIONAL_FAILURE = /\breturns?\s+(a\s+)?[45]\d\d\b|\bno\s+results\b|\bregress\w*\b.*\b(error|fail\w*|broke\w*|crash\w*|[45]\d\d)\b/i
+
 function classifyIntent(query) {
     const intents = []
     for (const [intent, pattern] of Object.entries(INTENT_PATTERNS)) {
         if (pattern.test(query)) intents.push(intent)
+    }
+    // guidance matches "show me", so it would win over browser for runtime queries.
+    if (intents[0] === "guidance" && intents.includes("browser") && !CONCEPTUAL_QUERY.test(query)) {
+        intents.splice(intents.indexOf("browser"), 1)
+        intents.unshift("browser")
+    }
+    if (
+        intents[0] === "performance" &&
+        intents.includes("guidance") &&
+        EXPLAIN_QUESTION.test(query) &&
+        !MEASURE_SIGNALS.test(query)
+    ) {
+        intents.splice(intents.indexOf("guidance"), 1)
+        intents.unshift("guidance")
+    }
+    if (FUNCTIONAL_FAILURE.test(query) && intents[0] !== "browser") {
+        const i = intents.indexOf("browser")
+        if (i >= 0) intents.splice(i, 1)
+        intents.unshift("browser")
     }
     const primary = intents[0] || "unknown"
     return {
         intents,
         primary,
         out_of_scope:
-            intents.length === 0 && !/catalyst|config|router|bridge|native|build|convert/i.test(query),
+            intents.length === 0 &&
+            !/catalyst|config|router|bridge|native|build|convert/i.test(query) &&
+            !RUNTIME_SCOPE_SIGNALS.test(query),
         next_action: INTENT_NEXT_ACTION[primary],
     }
 }
@@ -725,6 +791,100 @@ const TOOLS = [
             },
         },
     },
+    // plan_browser_debug — returns DIRECTIONS (what to check, where
+    // Catalyst keeps it), never Chrome DevTools tool calls. The agent picks the tools.
+    {
+        name: "plan_browser_debug",
+        description:
+            "Use when something is visibly wrong in the RUNNING app: a widget is empty or shows 'undefined', console errors, hydration warnings, a blank page, a click that does nothing, works on refresh but not after navigating, or a broken layout. For a slow page call performance_check first (numbers), then this tool with the SLOW_PAGE playbook if the numbers do not explain it. Also when the developer pastes a localhost URL or a runtime error. Returns a Catalyst-specific debugging playbook: directions for collecting browser evidence (Chrome DevTools MCP preferred; the app's get_runtime_snapshot WebMCP tool first if exposed), project facts (route, component file, dev-server state), static findings from source, code steps and verify checks. Not for performance numbers — use performance_check.",
+        inputSchema: {
+            type: "object",
+            properties: {
+                query: { type: "string", description: "The developer's words describing the problem." },
+                playbook: {
+                    type: "string",
+                    enum: [
+                        "TRIAGE",
+                        "WIDGET_DATA_MISMATCH",
+                        "DATA_NOT_LOADING",
+                        "NAVIGATION_MISMATCH",
+                        "INTERACTION_BROKEN",
+                        "HYDRATION_MISMATCH",
+                        "CONSOLE_ERRORS",
+                        "BLANK_PAGE",
+                        "LAYOUT_BUG",
+                        "SLOW_PAGE",
+                    ],
+                    description: "The playbook id, when you can tell which kind of problem it is. Omit to let the server pick.",
+                },
+                route: {
+                    type: "string",
+                    description: "Route path or name (home / homepage / landing → '/').",
+                },
+                url: {
+                    type: "string",
+                    description: "Full URL as given, query string included. Used instead of route when both are given.",
+                },
+                error_text: { type: "string", description: "Pasted error, stack trace or error code." },
+                element_hint: {
+                    type: "string",
+                    description: "The widget or button the developer named, e.g. 'Top deals', 'Add to cart'.",
+                },
+                project_path: { type: "string", description: "Path to the catalyst project root. Defaults to cwd." },
+                _query: { type: "string", description: "Original user query for intent classification." },
+            },
+            required: ["query"],
+        },
+    },
+    // performance_check — one tool, two stages chosen by its inputs:
+    // plan (no report) or analyze (report / report_path). Mixed inputs are rejected.
+    {
+        name: "performance_check",
+        description:
+            "Use for performance: 'my page is slow', 'why is the JS so big', 'bundle size', 'slow LCP', 'performance report', 'page is slow, give me numbers', 'benchmark', 'web vitals', 'compare performance after the refactor', or when the developer gives a Lighthouse / PageSpeed Insights / WebPageTest report. Two stages, chosen by the inputs: (1) PLAN — pass routes/profiles/runs (no report): returns how to measure (profiles, metric definitions and thresholds, collect rules, directions, report shape). (2) ANALYZE — pass `report` (the normalized reports you measured) OR `report_path` (a Lighthouse/PSI/WebPageTest JSON file): returns ranked Catalyst-specific findings (likely cause, fix, files), next evidence and a re-measure step. Never mix plan inputs with report inputs.",
+        inputSchema: {
+            type: "object",
+            properties: {
+                routes: {
+                    oneOf: [{ type: "array", items: { type: "string" } }, { type: "string", enum: ["all"] }],
+                    description: "PLAN: routes to measure, or 'all' for every static route.",
+                },
+                profiles: {
+                    type: "array",
+                    items: { type: "string", enum: ["mobile", "desktop"] },
+                    description: "PLAN: device profiles. Default ['mobile'].",
+                },
+                runs: { type: "number", description: "PLAN: runs per route × profile, 1–10. Default 3." },
+                route_params: {
+                    type: "object",
+                    description: "PLAN: sample values for dynamic routes, e.g. { '/product/:id': { id: '123' } }.",
+                },
+                label: { type: "string", description: "PLAN: a label for this benchmark, e.g. 'before refactor'." },
+                report: {
+                    oneOf: [{ type: "object" }, { type: "array", items: { type: "object" } }],
+                    description: "ANALYZE: one or more normalized reports (the report_shape from the plan stage).",
+                },
+                report_path: {
+                    type: "string",
+                    description: "ANALYZE: path to a Lighthouse, PageSpeed Insights or WebPageTest JSON file.",
+                },
+                url: { type: "string", description: "ANALYZE: the page URL, when the report doesn't say." },
+                route: { type: "string", description: "ANALYZE: the route, when the report doesn't say." },
+                build: {
+                    type: "string",
+                    enum: ["dev", "prod"],
+                    description: "ANALYZE: build type, when it can't be inferred.",
+                },
+                compare_with: {
+                    oneOf: [{ type: "string" }, { type: "object" }],
+                    description:
+                        "ANALYZE: an earlier report for a before/after delta — a file path or a normalized report inline.",
+                },
+                project_path: { type: "string", description: "Path to the catalyst project root. Defaults to cwd." },
+                _query: { type: "string", description: "Original user query for intent classification." },
+            },
+        },
+    },
 ]
 
 // ── Tool handler dispatch ─────────────────────────────────────────────────────
@@ -745,6 +905,8 @@ const TOOL_HANDLERS = {
     create_github_issue: github.handle_create_github_issue,
     create_github_pr: github.handle_create_github_pr,
     explain_error: errors.handle_explain_error,
+    plan_browser_debug: browser.handle_plan_browser_debug,
+    performance_check: performance.handle_performance_check,
 }
 
 // ── MCP JSON-RPC over stdio ───────────────────────────────────────────────────
@@ -801,7 +963,9 @@ rl.on("line", (line) => {
         let detectedIntent = null
         if (args && args._query) {
             detectedIntent = classifyIntent(args._query)
-            if (detectedIntent.out_of_scope) {
+            // skip the gate for plan_browser_debug / performance_check —
+            // the model already chose them, so the query is in scope by definition.
+            if (detectedIntent.out_of_scope && !GATE_EXEMPT_TOOLS.has(name)) {
                 send({
                     jsonrpc: "2.0",
                     id,
@@ -812,7 +976,7 @@ rl.on("line", (line) => {
                                 text: JSON.stringify({
                                     error: "out_of_scope",
                                     message:
-                                        "This query is outside Catalyst MCP scope. MCP handles: conversion tracking, debugging, config validation, build flow, architecture, task planning, doc sync, and GitHub issue creation.",
+                                        "This query is outside Catalyst MCP scope. MCP handles: conversion tracking, debugging, browser debugging of the running app, performance benchmarking and report analysis (Lighthouse / PageSpeed Insights / WebPageTest), config validation, build flow, architecture, task planning, doc sync, and GitHub issue creation.",
                                 }),
                             },
                         ],
