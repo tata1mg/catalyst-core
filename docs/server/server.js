@@ -156,6 +156,11 @@ export function addMiddlewares(app) {
         res.type('text/plain')
         res.sendFile(path.join(__dirname, '../public/robots.txt'))
     })
+    app.get('/docsFullText.json', (req, res) => {
+        res.setHeader('Cache-Control', 'public, max-age=3600')
+        res.type('application/json')
+        res.sendFile(path.join(publicDir, 'docsFullText.json'))
+    })
 
     if (process.env.NODE_ENV === 'production') {
         app.use(

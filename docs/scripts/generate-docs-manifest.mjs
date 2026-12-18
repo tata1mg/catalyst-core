@@ -9,10 +9,15 @@
  * Docusaurus. It emits:
  *
  *   src/js/generated/docsManifest.json  — url, title, description, category
- *                                         chain, order, toc, searchText,
+ *                                         chain, order, toc, short searchText
+ *                                         excerpt (<= 5000 chars, no sections),
  *                                         prev/next, source path
  *   src/js/generated/docsRoutes.jsx     — one explicit route per page
  *                                         (ssr + offline) for the router
+ *   public/docsFullText.json            — { [url]: { text, sections } } full
+ *                                         page text and section offsets served as
+ *                                         a static asset and lazy-loaded by
+ *                                         WebMCP tools outside the client bundle
  *
  * release-pages.json adds one /releases/<version> announcement page per entry,
  * built from that version's section of the catalyst-core changelog.
@@ -176,8 +181,10 @@ const stripMarkdown = (markdown) => {
         .trim()
 }
 
-// Upper bound for one page's text in the manifest. It used to be 5000, which cut 23 of 79 pages (Hooks is 77 KB) after their first
-// screenful: search_docs only matched, and get_doc_content only returned, the start of long pages. Now a safety limit, not a summary.
+// Client search (SearchModal + initial manifest) keeps the 5000-char excerpt so the client JS bundle stays lean.
+// Full page text (with fenced code and section offsets, capped safely at 400_000 chars) is written separately to
+// public/docsFullText.json and lazy-loaded by the WebMCP search_docs / get_doc_content tools on first call.
+const EXCERPT_CHARS = 5000
 const MAX_PAGE_TEXT = 400_000
 
 // Prose is stripped as for the description; fenced code is kept (fence markers removed), because the examples are where an agent finds
@@ -194,8 +201,8 @@ const stripWithCode = (markdown) =>
         .trim()
 
 /**
- * The page's plain text plus where each section (## and ###, the same headings as the table of contents) starts in it, so a reader can
- * ask for one section of a long page instead of its first few thousand characters.
+ * The page's full plain text plus where each section (## and ###, the same headings as the table of contents) starts in it, so a
+ * reader can ask for one section of a long page instead of its first few thousand characters.
  */
 const buildPageText = (title, markdown, toc) => {
     const chunks = [{ id: null, title, lines: [] }]
@@ -217,7 +224,7 @@ const buildPageText = (title, markdown, toc) => {
         text += ` ${plain}`
     }
     if (text.length > MAX_PAGE_TEXT) console.warn(`[docs manifest] "${title}" is ${text.length} characters; text past ${MAX_PAGE_TEXT} is not searchable`)
-    return { searchText: text.slice(0, MAX_PAGE_TEXT), sections }
+    return { fullText: text.slice(0, MAX_PAGE_TEXT), sections }
 }
 
 const extractToc = (markdown) => {
@@ -265,6 +272,7 @@ const CHANGELOG_SOURCE = path
 const changelogPage = (version) => {
     const raw = fs.readFileSync(CHANGELOG, 'utf8')
     const plain = stripMarkdown(raw)
+    const full = `Changelog ${plain}`
     return {
         url: `${ROUTE_BASE}/changelog`,
         sourcePath: CHANGELOG_SOURCE,
@@ -275,7 +283,9 @@ const changelogPage = (version) => {
         categories: [],
         orderKey: [Number.MAX_SAFE_INTEGER],
         toc: extractToc(raw),
-        searchText: `Changelog ${plain}`.slice(0, MAX_PAGE_TEXT),
+        searchText: full.slice(0, EXCERPT_CHARS),
+        fullText: full.slice(0, MAX_PAGE_TEXT),
+        sections: [],
         isMdx: false,
         version,
     }
@@ -339,6 +349,7 @@ const releasePages = (version) => {
         }
         const { raw, story } = releaseBody(changelog, release.version)
         const title = `Catalyst ${release.version}`
+        const releaseText = `${title} release ${release.headline} ${stripMarkdown(raw)}`
         return {
             url: `${RELEASES_BASE}/${release.version}`,
             // Unique per release: canonical lookup is keyed by sourcePath.
@@ -351,11 +362,9 @@ const releasePages = (version) => {
             description: release.summary,
             categories: ['Releases'],
             toc: extractToc(raw),
-            searchText:
-                `${title} release ${release.headline} ${stripMarkdown(raw)}`.slice(
-                    0,
-                    MAX_PAGE_TEXT
-                ),
+            searchText: releaseText.slice(0, EXCERPT_CHARS),
+            fullText: releaseText.slice(0, MAX_PAGE_TEXT),
+            sections: [],
             isMdx: false,
             version,
         }
@@ -397,7 +406,7 @@ const buildPages = (contentRoot, urlBase, version) => {
         const title = frontmatter.title || firstHeading(content) || fileTitle
         const plain = stripMarkdown(content)
         const toc = extractToc(content)
-        const { searchText, sections } = buildPageText(title, content, toc)
+        const { fullText, sections } = buildPageText(title, content, toc)
 
         return {
             url: urlFor(relPath, frontmatter, urlBase),
@@ -409,7 +418,8 @@ const buildPages = (contentRoot, urlBase, version) => {
             categories,
             orderKey: orderKeyFor(relPath, frontmatter),
             toc,
-            searchText,
+            searchText: version.latest ? `${title} ${plain}`.slice(0, EXCERPT_CHARS) : '',
+            fullText,
             sections,
             isMdx: absPath.endsWith('.mdx'),
             absPath,
@@ -577,9 +587,9 @@ const emit = async (pages, versions, errorCatalog) => {
         )
     }
 
-    // Internal-only bookkeeping; the manifest keeps the shape the app reads.
+    // Internal-only bookkeeping and full text stay out of the bundled manifest.
     const manifest = pages.map(
-        ({ orderKey, absPath, raw, version, ...page }) => ({
+        ({ orderKey, absPath, raw, version, fullText, sections, ...page }) => ({
             ...page,
             version: version.label,
         })
@@ -587,6 +597,21 @@ const emit = async (pages, versions, errorCatalog) => {
     fs.writeFileSync(
         path.join(OUT_DIR, 'docsManifest.json'),
         JSON.stringify(manifest, null, 2)
+    )
+
+    // Full page text and section offsets live in public/ as a static JSON asset
+    // fetched lazily by WebMCP tools so they never inflate the client JS bundle.
+    const fullTextByUrl = Object.fromEntries(
+        pages.map((page) => [
+            page.url,
+            { text: page.fullText, sections: page.sections || [] },
+        ])
+    )
+    const publicDir = path.join(APP_ROOT, 'public')
+    fs.mkdirSync(publicDir, { recursive: true })
+    fs.writeFileSync(
+        path.join(publicDir, 'docsFullText.json'),
+        JSON.stringify(fullTextByUrl)
     )
 
     const docsDir = path.join(OUT_DIR, 'docs')
@@ -599,18 +624,24 @@ const emit = async (pages, versions, errorCatalog) => {
         )
     }
 
-    // Synchronous imports on purpose: split() routes SSR an empty Suspense
-    // shell on the first (cold) request per process, which crawlers would
-    // index. The docs set is small; correctness beats code-splitting here.
+    // Regular latest docs and release pages stay synchronous so SSR never sends an
+    // empty Suspense shell to crawlers on a cold process. Non-latest (/v/0/*)
+    // pages carry noindex and the full /content/changelog history is ~97 KB of
+    // cold prose, so code-splitting both with split() keeps them out of the main
+    // client JS bundle.
+    const shouldSplitPage = (page) =>
+        !page.version.latest || page.url === `${ROUTE_BASE}/changelog`
+    const hasSplitPages = pages.some(shouldSplitPage)
+    const splitImport = hasSplitPages ? 'import { split } from "catalyst-core"\n' : ''
     const importLines = pages
-        .map(
-            (page, index) =>
-                `import Doc${index} from "./docs/${compiledFileName(page, index)}"`
-        )
+        .map((page, index) => {
+            const spec = `./docs/${compiledFileName(page, index)}`
+            return shouldSplitPage(page)
+                ? `const Doc${index} = split(() => import(${JSON.stringify(spec)}), { ssr: true })`
+                : `import Doc${index} from ${JSON.stringify(spec)}`
+        })
         .join('\n')
 
-    // Once a third live major ships, wrap the non-latest routes in split() —
-    // old versions are cold traffic and need not sit in the main bundle.
     const routeEntries = pages
         .map((page, index) => {
             const make =
@@ -626,7 +657,7 @@ const emit = async (pages, versions, errorCatalog) => {
 
     const routesFile = `// AUTO-GENERATED by scripts/generate-docs-manifest.mjs — do not edit.
 import React from "react"
-import DocPage from "../components/docs/DocPage"
+${splitImport}import DocPage from "../components/docs/DocPage"
 import ReleasePage from "../containers/Releases/ReleasePage"
 import { releaseVideoObject } from "../containers/Releases/releaseData"
 import manifest from "./docsManifest.json"

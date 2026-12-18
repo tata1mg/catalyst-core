@@ -17,6 +17,7 @@ public/sitemap.xml
 public/sitemap-docs-*.xml
 public/sitemap-sections.json
 public/robots.txt
+public/docsFullText.json
 
 # Exported by scripts/generate-docs-manifest.mjs --export
 /versions/*

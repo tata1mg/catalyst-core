@@ -7,11 +7,20 @@ import Navbar from '../components/Navbar'
 import BottomNav from '../components/BottomNav'
 import ScrollReset from '../components/ScrollReset'
 import { search, isKnownDocUrl, getDocByUrl } from '../search.js'
+import { loadDocsFullText, executeGetDocContent } from '../docsFullText.js'
 import { scrollToAndHighlightArticle, scrollToAndHighlightArticleAfterNavigation } from '../scrollHighlight.js'
 import ShellSync from '../components/ShellSync'
 
-// One get_doc_content call returns at most this many characters; a longer page continues with `nextOffset` or a `section`.
-const DOC_CONTENT_CHUNK = 8000
+const toToolError = (err, fallbackMessage) => {
+    const code =
+        err?.isInvalidUrl || err?.isInvalidSection
+            ? WEBMCP_ERROR_CODES.INVALID_ARGS
+            : WEBMCP_ERROR_CODES.EXECUTE_FAILED
+    return new WebMcpError(code, {
+        message: err?.message || fallbackMessage,
+        ...(code === WEBMCP_ERROR_CODES.EXECUTE_FAILED ? { cause: err } : {}),
+    })
+}
 
 /**
  * Site chrome. The docs grid itself (sidebar, article, TOC) belongs to
@@ -47,7 +56,16 @@ const DocsLayout = () => {
         },
         annotations: { readOnlyHint: true },
         execute: async ({ query, limit } = {}) => {
-            const results = search(query, limit ? { limit } : undefined)
+            let fullTextByUrl
+            try {
+                fullTextByUrl = await loadDocsFullText()
+            } catch (err) {
+                throw toToolError(err, 'Failed to load documentation full text.')
+            }
+            const results = search(query, {
+                ...(limit ? { limit } : {}),
+                fullTextByUrl,
+            })
             return {
                 query,
                 count: results.length,
@@ -153,37 +171,19 @@ const DocsLayout = () => {
             required: ['url'],
         },
         execute: async ({ url, section, offset } = {}) => {
-            const doc = getDocByUrl(url)
-            if (!doc) {
-                throw new WebMcpError(WEBMCP_ERROR_CODES.INVALID_ARGS, {
-                    message: `"${url}" is not a known documentation page. Call search_docs to find a valid URL.`,
+            try {
+                return await executeGetDocContent({
+                    doc: getDocByUrl(url),
+                    url,
+                    section,
+                    offset,
+                    navigate,
+                    highlightAfterNavigation: scrollToAndHighlightArticleAfterNavigation,
                 })
-            }
-            const sections = doc.sections || []
-            let start = Number.isFinite(offset) ? Math.max(0, Math.floor(offset)) : 0
-            if (section !== undefined) {
-                const found = sections.find((s) => s.id === section)
-                if (!found) {
-                    throw new WebMcpError(WEBMCP_ERROR_CODES.INVALID_ARGS, {
-                        message: `"${section}" is not a section of this page. Valid sections: ${sections.map((s) => s.id).join(', ') || '(none)'}.`,
-                    })
-                }
-                start = found.start
-            }
-            const end = Math.min(doc.searchText.length, start + DOC_CONTENT_CHUNK)
-            navigate(url)
-            const highlighted = await scrollToAndHighlightArticleAfterNavigation()
-            return {
-                url: doc.url,
-                title: doc.title,
-                categories: doc.categories,
-                content: doc.searchText.slice(start, end),
-                offset: start,
-                nextOffset: end < doc.searchText.length ? end : null,
-                totalChars: doc.searchText.length,
-                sections: sections.map(({ id, title: sectionTitle, start: at }) => ({ id, title: sectionTitle, start: at })),
-                toc: doc.toc,
-                highlighted,
+            } catch (err) {
+                throw err instanceof WebMcpError
+                    ? err
+                    : toToolError(err, 'Failed to load documentation content.')
             }
         },
     })
