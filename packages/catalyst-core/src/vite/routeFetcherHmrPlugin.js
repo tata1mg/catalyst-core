@@ -165,7 +165,7 @@ async function analyseModule(file, source) {
 async function resolveLocal(resolve, source, importer) {
     const id = (await resolve(source, importer))?.id
     const file = id?.split("?")[0]
-    const local = file && !file.startsWith("\0") && !file.includes("/node_modules/") && fs.existsSync(file)
+    const local = file && !file.startsWith("\0") && !/[\\/]node_modules[\\/]/.test(file) && fs.existsSync(file)
     return local ? { file, script: SCRIPT.test(id) } : null
 }
 

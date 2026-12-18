@@ -240,12 +240,12 @@ function locateImport(filePath, message) {
 function resolveCauseFile(rawFile, cwd) {
     if (!rawFile) return undefined
     // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - rawFile is a build-tool diagnostic path, only used to display a location.
-    const fromCwd = path.resolve(cwd, rawFile.replace(/^(\.\.\/)+/, ""))
+    const fromCwd = path.resolve(cwd, rawFile.replace(/^(\.\.[\\/])+/, ""))
     if (existsSync(fromCwd)) return fromCwd
     // Vite runs with cwd = catalystRoot; when catalyst-core is linked outside
     // the app (e.g. a monorepo or pnpm store), Rollup's relative path walks
     // up from catalystRoot rather than node_modules/catalyst-core.
-    if (rawFile.startsWith("../")) {
+    if (/^\.\.[\\/]/.test(rawFile)) {
         // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - rawFile is a build-tool diagnostic path, only used to display a location.
         const fromCatalyst = path.resolve(catalystRoot, rawFile)
         if (existsSync(fromCatalyst)) return fromCatalyst
@@ -549,7 +549,7 @@ async function build() {
 
     // Setup that leaves a feature silently doing nothing. Printed last, so it
     // is still there when only the end of the output is read (`| tail`).
-    reportSetupChecks(process.env.PWD)
+    reportSetupChecks(appRoot())
 }
 
 build().catch((err) => {

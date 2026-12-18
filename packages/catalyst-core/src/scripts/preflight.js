@@ -192,7 +192,7 @@ function importedNames(code, module, names) {
  * @param {string} [appDir]
  * @returns {import("../errors/index.js").CatalystError[]} warnings (empty = nothing to say)
  */
-export function runSetupChecks(appDir = process.env.PWD || process.cwd()) {
+export function runSetupChecks(appDir = appRoot()) {
     const warnings = []
     const toolFiles = []
     let providerMounted = false
@@ -233,7 +233,7 @@ export function runSetupChecks(appDir = process.env.PWD || process.cwd()) {
  * @param {string} [appDir]
  * @returns {number} how many warnings were printed
  */
-export function reportSetupChecks(appDir = process.env.PWD || process.cwd()) {
+export function reportSetupChecks(appDir = appRoot()) {
     let warnings
     try {
         warnings = runSetupChecks(appDir)
