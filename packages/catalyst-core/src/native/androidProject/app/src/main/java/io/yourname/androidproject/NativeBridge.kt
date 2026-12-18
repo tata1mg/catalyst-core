@@ -405,6 +405,10 @@ class NativeBridge(
         BridgeUtils.bridgeCallReceived(callId, "openCamera")
         BridgeUtils.safeExecute(webView, BridgeUtils.WebEvents.ON_CAMERA_ERROR, "open camera") {
             mainActivity.runOnUiThread {
+                if (!isCurrentPageTrustedOrigin()) {
+                    BridgeUtils.logDebug(TAG, "Ignored openCamera from untrusted origin: ${webView.url}")
+                    return@runOnUiThread
+                }
                 BridgeUtils.bridgeCallDispatched(callId)
                 if (CameraUtils.hasCameraPermission(mainActivity)) {
                     launchCamera()
@@ -419,6 +423,10 @@ class NativeBridge(
     fun requestCameraPermission(config: String?) {
         BridgeUtils.safeExecute(webView, BridgeUtils.WebEvents.CAMERA_PERMISSION_STATUS, "request camera permission") {
             mainActivity.runOnUiThread {
+                if (!isCurrentPageTrustedOrigin()) {
+                    BridgeUtils.logDebug(TAG, "Ignored requestCameraPermission from untrusted origin: ${webView.url}")
+                    return@runOnUiThread
+                }
                 requestCameraPermissionAndLaunch(false)
             }
         }

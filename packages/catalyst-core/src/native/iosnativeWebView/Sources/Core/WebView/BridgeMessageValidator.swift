@@ -250,7 +250,7 @@ class BridgeMessageValidator {
 
     // MARK: - Public Validation Interface
 
-    static func validate(message: WKScriptMessage) -> BridgeValidationResult {
+    static func validate(message: PluginBridgeMessage) -> BridgeValidationResult {
         logger.debug("Starting validation for bridge message")
 
         // Step 1: Validate message handler name
