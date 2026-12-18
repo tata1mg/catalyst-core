@@ -56,9 +56,14 @@ public enum MediaPermissionPolicy {
     /// ignored so lookalike hosts ("https://allowed.example.evil.example") can never pass. Fails closed: no origin, or
     /// neither app URL nor matching explicit prefix is ever trusted.
     /// Android makes the same call in WebPermissionPolicy.isTrustedOrigin.
-    public static func isTrustedOrigin(origin: URL?, appURL: URL?, allowedUrlRules: [String] = []) -> Bool {
+    public static func isTrustedOrigin(
+        origin: URL?,
+        appURL: URL?,
+        allowedUrlRules: [String] = [],
+        isMainFrame: Bool = true
+    ) -> Bool {
         PluginBridgeOriginPolicy.isAllowed(
-            isMainFrame: true,
+            isMainFrame: isMainFrame,
             sourceURL: origin,
             trustedURL: appURL,
             allowedUrlRules: allowedUrlRules

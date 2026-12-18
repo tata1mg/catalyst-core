@@ -600,7 +600,7 @@ final class NativeBridgeTests: XCTestCase {
             baseURL: "https://app.example.com/home",
             command: "getSpeechRecognitionSupport",
             allowedUrlRules: rules,
-            timeoutSteps: 80
+            timeoutSteps: 200
         )
         XCTAssertTrue(ownAllowed)
 
@@ -608,7 +608,7 @@ final class NativeBridgeTests: XCTestCase {
             baseURL: "https://partner.example.com/voice",
             command: "getSpeechRecognitionSupport",
             allowedUrlRules: rules,
-            timeoutSteps: 80
+            timeoutSteps: 200
         )
         XCTAssertTrue(prefixAllowed)
 

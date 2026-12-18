@@ -571,12 +571,24 @@ extension WebViewNavigationDelegate {
         type: WKMediaCaptureType,
         decisionHandler: @escaping (WKPermissionDecision) -> Void
     ) {
-        // The app holding the permission is not enough: only the app's own page may capture. Anything else the WebView ended
-        // up on is refused outright. The access-control whitelist is not used here: its rules match substrings, so a
-        // lookalike host such as "allowed.example.evil.example" would pass a rule for "allowed.example".
-        guard MediaPermissionPolicy.isTrustedOrigin(origin: origin.originURL, appURL: initialURL, allowedUrlRules: allowedUrlRules) else {
-            decisionHandler(.deny)
-            return
+        decisionHandler(mediaCaptureDecision(originURL: origin.originURL, isMainFrame: frame.isMainFrame, type: type))
+    }
+
+    @available(iOS 15.0, *)
+    internal func mediaCaptureDecision(
+        originURL: URL?,
+        isMainFrame: Bool,
+        type: WKMediaCaptureType
+    ) -> WKPermissionDecision {
+        // The app holding the permission is not enough: only the app's own top-level frame (or an explicit prefix
+        // rule from accessControl.allowedUrls) may capture. Any other origin or subframe is refused outright.
+        guard MediaPermissionPolicy.isTrustedOrigin(
+            origin: originURL,
+            appURL: initialURL,
+            allowedUrlRules: allowedUrlRules,
+            isMainFrame: isMainFrame
+        ) else {
+            return .deny
         }
         let kind: MediaCaptureKind
         switch type {
@@ -584,8 +596,7 @@ extension WebViewNavigationDelegate {
         case .microphone: kind = .microphone
         case .cameraAndMicrophone: kind = .cameraAndMicrophone
         @unknown default:
-            decisionHandler(.prompt)
-            return
+            return .prompt
         }
         let camera: MediaAuthorization
         switch AVCaptureDevice.authorizationStatus(for: .video) {
@@ -595,9 +606,9 @@ extension WebViewNavigationDelegate {
         }
         let microphone = MicrophonePermission.authorization()
         switch MediaPermissionPolicy.decision(for: kind, camera: camera, microphone: microphone) {
-        case .grant: decisionHandler(.grant)
-        case .deny: decisionHandler(.deny)
-        case .prompt: decisionHandler(.prompt)
+        case .grant: return .grant
+        case .deny: return .deny
+        case .prompt: return .prompt
         }
     }
 }

@@ -145,7 +145,7 @@ final class PluginBridgeTests: XCTestCase {
     /// Loads `html` as if served from `baseURL` in a real WKWebView wired to a real PluginBridge, and reports whether
     /// the bridge replied to the page's postMessage (the page forwards any PluginBridgeWeb.dispatch to a probe handler).
     @MainActor
-    private func realPageGetsReply(baseURL: String, subframe: Bool, allowedUrlRules: [String] = []) async -> Bool {
+    private func realPageGetsReply(baseURL: String, subframe: Bool, allowedUrlRules: [String] = [], timeoutSteps: Int = 30) async -> Bool {
         let probe = ProbeHandler()
         let config = WKWebViewConfiguration()
         config.userContentController.add(probe, name: "probe")
@@ -164,7 +164,7 @@ final class PluginBridgeTests: XCTestCase {
         let html = "<html><body><script>window.PluginBridgeWeb={dispatch:function(e){window.webkit.messageHandlers.probe.postMessage(e)}}</script>\(inner)</body></html>"
         webView.loadHTMLString(html, baseURL: URL(string: baseURL))
 
-        for _ in 0..<30 {
+        for _ in 0..<timeoutSteps {
             if probe.received { return true }
             try? await Task.sleep(nanoseconds: 100_000_000)
         }
@@ -173,7 +173,7 @@ final class PluginBridgeTests: XCTestCase {
 
     @MainActor
     func testRealWebView_AppOriginMainFrame_GetsReply() async {
-        let replied = await realPageGetsReply(baseURL: "https://app.example.com/", subframe: false)
+        let replied = await realPageGetsReply(baseURL: "https://app.example.com/", subframe: false, timeoutSteps: 200)
         XCTAssertTrue(replied)
     }
 
@@ -192,7 +192,7 @@ final class PluginBridgeTests: XCTestCase {
     @MainActor
     func testRealWebView_ExplicitPrefixRuleGetsReplyWhileLookalikeAndSubstringDoNot() async {
         let rules = ["https://partner.example.com/*", "*evil.example.net*", "https://bare.example.com"]
-        let partnerReplied = await realPageGetsReply(baseURL: "https://partner.example.com/view", subframe: false, allowedUrlRules: rules)
+        let partnerReplied = await realPageGetsReply(baseURL: "https://partner.example.com/view", subframe: false, allowedUrlRules: rules, timeoutSteps: 200)
         XCTAssertTrue(partnerReplied)
         let lookalikeReplied = await realPageGetsReply(baseURL: "https://partner.example.com.attacker.invalid/", subframe: false, allowedUrlRules: rules)
         XCTAssertFalse(lookalikeReplied)

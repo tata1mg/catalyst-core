@@ -104,4 +104,26 @@ final class MediaPermissionPolicyTests: XCTestCase {
             allowedUrlRules: rules
         ))
     }
+
+    func testSubframeIsNeverTrustedForMediaCaptureEvenOnAppOrAllowedPrefixOrigin() {
+        let rules = ["https://media.example.org/*"]
+        XCTAssertFalse(MediaPermissionPolicy.isTrustedOrigin(
+            origin: URL(string: "https://app.example.com/frame"),
+            appURL: app,
+            allowedUrlRules: rules,
+            isMainFrame: false
+        ))
+        XCTAssertFalse(MediaPermissionPolicy.isTrustedOrigin(
+            origin: URL(string: "https://media.example.org/frame"),
+            appURL: app,
+            allowedUrlRules: rules,
+            isMainFrame: false
+        ))
+        XCTAssertTrue(MediaPermissionPolicy.isTrustedOrigin(
+            origin: URL(string: "https://media.example.org/frame"),
+            appURL: app,
+            allowedUrlRules: rules,
+            isMainFrame: true
+        ))
+    }
 }
