@@ -1,0 +1,19 @@
+packages/catalyst-core/test/scripts/build.test.ts
+  s_1d7a3a545e352d::t_261c620d899b94 149-150,177,202,219,244
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "59bfc2ec5d8c2e9fd9ae58eac6e84ff422b79e59",
+  "prompts": {},
+  "sessions": {
+    "s_1d7a3a545e352d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1186c001-203b-470b-94fd-078c29842c90",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

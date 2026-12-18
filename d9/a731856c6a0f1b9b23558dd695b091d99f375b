@@ -1,0 +1,19 @@
+"docs/content/02-Guides and Tutorials/14-Module-Aliases.md"
+  s_d242be5e7cfdf1::t_d375cca392937e 68-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d9a731856c6a0f1b9b23558dd695b091d99f375b",
+  "prompts": {},
+  "sessions": {
+    "s_d242be5e7cfdf1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "719a6e16-590f-4dab-9fd9-97e11c4c9fed",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}
