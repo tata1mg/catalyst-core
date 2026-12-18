@@ -134,8 +134,8 @@ final class SpeechRecognitionPolicyTests: XCTestCase {
         // Repeated 10x silence-timer empty finals preserve each session's last non-empty partial.
         for i in 0..<10 {
             let spoken = "phrase number \(i)"
-            let p = Policy.resolveTranscript(incoming: spoken, lastNonEmpty: "")
-            let silenceFinal = Policy.resolveTranscript(incoming: "", lastNonEmpty: p.lastNonEmpty)
+            let partial = Policy.resolveTranscript(incoming: spoken, lastNonEmpty: "")
+            let silenceFinal = Policy.resolveTranscript(incoming: "", lastNonEmpty: partial.lastNonEmpty)
             XCTAssertEqual(silenceFinal.resolved, spoken)
             XCTAssertEqual(silenceFinal.lastNonEmpty, spoken)
         }
