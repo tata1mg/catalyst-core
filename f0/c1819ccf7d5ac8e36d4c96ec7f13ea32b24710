@@ -1,0 +1,323 @@
+.release-meta.json
+  s_81e6b9e70a383d::t_a4757b35692be9 2,4-5
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/01-Installation.md"
+  s_81e6b9e70a383d::t_0236cc05501dc3 52
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/02-Quick-Start.md"
+  s_81e6b9e70a383d::t_c713b1e16926e8 177
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/05-Environment-Variables.md"
+  s_81e6b9e70a383d::t_208ceb2188fd77 40-41,61,64-65
+"docs/content/02-Guides and Tutorials/02-First Universal App/01-Introduction.md"
+  s_81e6b9e70a383d::t_ef63ae170441ad 15,82-93
+"docs/content/02-Guides and Tutorials/02-First Universal App/02-Running-Universal-Apps.md"
+  s_81e6b9e70a383d::t_6569d4bbda98ff 13,186
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/04-navigation.md"
+  s_81e6b9e70a383d::t_b5470706a99710 155
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/05-client-fetcher.md"
+  s_81e6b9e70a383d::t_9684e1693313b5 109-110
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/06-styling.md"
+  s_81e6b9e70a383d::t_fb7816f4e5d582 104,107,111-112
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/10-code-splitting.md"
+  s_81e6b9e70a383d::t_eba88efc5808e7 59
+"docs/content/02-Guides and Tutorials/04-Android-Emulator-Setup.md"
+  s_81e6b9e70a383d::t_db0a0cb5757fb2 30
+"docs/content/02-Guides and Tutorials/07-Sentry.md"
+  s_81e6b9e70a383d::t_a1e8c9263807fb 67
+"docs/content/02-Guides and Tutorials/08-Logging.md"
+  s_81e6b9e70a383d::t_fb9fff0008209e 71,74-76
+"docs/content/02-Guides and Tutorials/12-Vite-Customization.md"
+  s_81e6b9e70a383d::t_8ae6d44789e670 15,18,23-24,33-36
+docs/content/03-Routing/01-Defining-Routes.md
+  s_81e6b9e70a383d::t_643f2288d6f61c 19,110-125
+docs/content/03-Routing/03-Router-Data-Provider.md
+  s_81e6b9e70a383d::t_9090f58150f966 65-66,76,92-94,101,107
+docs/content/04-Data-Fetching.md
+  s_81e6b9e70a383d::t_c587987b2b9b85 19-21,78,138,146,166-171,186-204
+docs/content/05-Styling.md
+  s_81e6b9e70a383d::t_628d53f68eb9a8 71,89
+docs/content/06-Fonts.md
+  s_81e6b9e70a383d::t_0c58b208018d21 52-53
+docs/content/08-Deployment/02-Universal-App-Deployment.md
+  s_81e6b9e70a383d::t_cab8c0f4cb9a0d 83,186
+docs/content/08-Deployment/03-iOS-Production-Release.md
+  s_81e6b9e70a383d::t_322e3a73060460 28
+docs/content/08-Deployment/04-Releasing-a-Full-App.md
+  s_81e6b9e70a383d::t_16154b42299eb3 17-20
+"docs/content/09-Core Concepts/02-State-Management.md"
+  s_81e6b9e70a383d::t_1cb5cc1c59f773 52,54
+"docs/content/09-Core Concepts/06-Performance-Profiling.md"
+  s_81e6b9e70a383d::t_472a1c21436887 30,32,40
+"docs/content/09-Core Concepts/07-Rendering-Modes.md"
+  s_81e6b9e70a383d::t_ad2f9646a2a455 111
+"docs/content/11-API Reference/00-Overview.md"
+  s_81e6b9e70a383d::t_2e613947a3e3d3 62
+"docs/content/11-API Reference/01-Hooks/00-Overview.md"
+  s_81e6b9e70a383d::t_f253eaa000ae9d 17-18
+"docs/content/11-API Reference/01-Hooks/01-Route-Hooks.md"
+  s_81e6b9e70a383d::t_45e8c471fe12c3 15,40
+"docs/content/11-API Reference/01-Hooks/02-Media-and-Files-Hooks.md"
+  s_81e6b9e70a383d::t_411bb3edfb44fc 78
+"docs/content/11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md"
+  s_81e6b9e70a383d::t_5b53661f62442a 41-42,113
+"docs/content/11-API Reference/01-Hooks/04-Notifications-Auth-and-Intent-Hooks.md"
+  s_81e6b9e70a383d::t_e88347e065f66b 80
+"docs/content/11-API Reference/03-File-Conventions.md"
+  s_81e6b9e70a383d::t_fbebc2a3ed9333 22,32-33,82,106,111-112,114,118,120,126-128,132-133
+"docs/content/11-API Reference/04-SSR-Lifecycle.md"
+  s_81e6b9e70a383d::t_d746f574e6b14c 27,73-75,98
+docs/content/12-Migration/01-NextJS-to-Catalyst.md
+  s_81e6b9e70a383d::t_995293487f61c1 312,560-561
+docs/content/12-Migration/02-Version-Upgrades.md
+  s_81e6b9e70a383d::t_44f287aae86fa3 19-32
+docs/content/12-Migration/06-1.4.0-to-1.4.1.md
+  s_81e6b9e70a383d::t_4bc0d64559e933 1-54
+"docs/content/14-Best Practices/01-Dynamic-Metadata.md"
+  s_81e6b9e70a383d::t_42ede806142b77 18-28,40-49,54
+"docs/content/14-Best Practices/04-CSRF.md"
+  s_81e6b9e70a383d::t_b3942a80361242 115,126-128
+"docs/content/14-Best Practices/06-Data-Fetching.md"
+  s_81e6b9e70a383d::t_7bbdb2c590fa9e 17-18
+docs/content/15-MCP.md
+  s_81e6b9e70a383d::t_d746b6e2923de1 30-33,56-57
+docs/content/16-CLI.md
+  s_81e6b9e70a383d::t_636c0fa831afce 30-44
+docs/content/17-FAQs.md
+  s_81e6b9e70a383d::t_aa48fa21660bd0 17,63-65
+docs/content/20-WebMCP.md
+  s_81e6b9e70a383d::t_2782d91e05cab9 22,24-26,29,31,33,35,38-41,44-46,48
+docs/src/js/components/docs/site/data/configExamples.js
+  s_81e6b9e70a383d::t_693bdb9a19acfd 19-23,54,63,81-85
+errors/PREFLIGHT/PREFLIGHT-023.md
+  s_81e6b9e70a383d::t_abaf4afc2e35c9 1-15
+errors/PREFLIGHT/PREFLIGHT-024.md
+  s_81e6b9e70a383d::t_4d1d6afe1bf0c5 1-15
+examples/error-catalog/README.md
+  s_81e6b9e70a383d::t_b2d0ac775402de 16,144-145
+examples/error-catalog/scenarios/preflight.js
+  s_81e6b9e70a383d::t_f2f90565d96e5f 307-338
+package-lock.json
+  s_81e6b9e70a383d::t_9600344004b0a1 13486,14160
+packages/catalyst-core/.npmignore
+  s_81e6b9e70a383d::t_b1138a97bd20ba 46-47
+packages/catalyst-core/changelog.md
+  s_81e6b9e70a383d::t_5e8899c2ca2253 21-47
+packages/catalyst-core/mcp_v2/conversion-tasks.json
+  s_81e6b9e70a383d::t_45a60a525f2b1d 120,125,131,275,309
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_81e6b9e70a383d::t_3387839f0c8b6f 37,207,343,346-353,374,377-386,390-391,394-406,410-411,414-427,431-432,435-446,451,459,492,495,500,503,508,523,526-536,541,549,552-560,565,573,581,589,597,605,613,621,629,643,646-659,692-693,696,700-701,706,711,739,749,755,763,803,821,849,853-855,879-882,888,906,922,1018,1033-1034,1054-1055,1067-1068,1079-1081,1085-1086,1091-1092,1098-1099,1103-1104,1110,1116-1117,1137-1138,1141-1150,1176,1334-1335,1342,1350-1351,1383,1397-1400,1411,1425-1430,1442,1500,1525,1552,1581,1606,1698,1731-1930,1933,1945-1946,1968,1984,2007
+packages/catalyst-core/mcp_v2/lib/db.js
+  s_81e6b9e70a383d::t_2db940c6b3b7b4 1-79
+packages/catalyst-core/mcp_v2/lib/seed.js
+  s_81e6b9e70a383d::t_97c6e538ea423b 4,8,11,19-20,47-51,62-71,76-77,95-118
+packages/catalyst-core/mcp_v2/mcp.js
+  s_81e6b9e70a383d::t_0eea7946d330e6 20-21,35,95-102,107
+packages/catalyst-core/mcp_v2/package-lock.json
+  s_81e6b9e70a383d::t_3921ffeb31690a 16,814
+packages/catalyst-core/mcp_v2/package.json
+  s_81e6b9e70a383d::t_e93db015476edb 20
+packages/catalyst-core/mcp_v2/scripts/copyErrorsIndex.cjs
+  s_81e6b9e70a383d::t_c6dc44160c703f 22-24
+packages/catalyst-core/mcp_v2/setup.js
+  s_81e6b9e70a383d::t_e42136509af387 12-15,20,30-33,38,47-49,56-57,66-67,70,72,75,84,97-98,101-110
+packages/catalyst-core/mcp_v2/test/db.test.ts
+  s_81e6b9e70a383d::t_5a6aefa791c909 1-24
+packages/catalyst-core/mcp_v2/test/errors.test.ts
+  s_81e6b9e70a383d::t_f35700aea59b74 43-52
+packages/catalyst-core/mcp_v2/test/knowledge.test.ts
+  s_81e6b9e70a383d::t_f6fde25958865c 1-208
+packages/catalyst-core/mcp_v2/tools/debug.js
+  s_81e6b9e70a383d::t_ea72004eea9731 3-4,85-86,90,94-96,100-105
+packages/catalyst-core/mcp_v2/tools/knowledge.js
+  s_81e6b9e70a383d::t_bca9891bfe6b38 10-11,13,29-33,38,107-144,173-174,177-181,184-191,271
+packages/catalyst-core/package.json
+  s_81e6b9e70a383d::t_d194992649e307 3
+packages/catalyst-core/scripts/build-dist.mjs
+  s_81e6b9e70a383d::t_952a4246fd30bd 176-182
+packages/catalyst-core/scripts/check-consumer-types.mjs
+  s_81e6b9e70a383d::t_5a52de0eaca4c4 387-389
+packages/catalyst-core/src/cli/diagnostic.js
+  s_81e6b9e70a383d::t_56c9e4f5907475 32-33,37,44-45,244,246,249
+packages/catalyst-core/src/errors/generateDocs.js
+  s_81e6b9e70a383d::t_0947a581219e9a 57-76,91,99,108,110
+packages/catalyst-core/src/errors/registry.js
+  s_81e6b9e70a383d::t_7a473d54b63251 26-28,263-279
+packages/catalyst-core/src/globals.d.ts
+  s_81e6b9e70a383d::t_c57efe36d1de0c 34-35,43,49
+packages/catalyst-core/src/index.tsx
+  s_81e6b9e70a383d::t_996603b943a287 15
+packages/catalyst-core/src/native/bridge/WebBridge.ts
+  s_81e6b9e70a383d::t_793594e73b490b 76,78-85,90,94-95,107-147,162-171,179-180
+packages/catalyst-core/src/native/bridge/hooks/aiProviders.ts
+  s_81e6b9e70a383d::t_0aa77d5d56b331 13-14,26-27
+packages/catalyst-core/src/native/bridge/hooks/index.ts
+  s_81e6b9e70a383d::t_abb80223fa2367 1-7
+packages/catalyst-core/src/native/bridge/hooks/useCamera.ts
+  s_81e6b9e70a383d::t_dbc1df45df4007 4,253
+packages/catalyst-core/src/native/bridge/hooks/useGoogleSignIn.ts
+  s_81e6b9e70a383d::t_5ff5f8f911d448 4,27
+packages/catalyst-core/src/native/bridge/hooks/useHapticFeedback.ts
+  s_81e6b9e70a383d::t_951529c78e1c7b 4,15
+packages/catalyst-core/src/native/bridge/hooks/useIntent.ts
+  s_81e6b9e70a383d::t_2ba46bb354fbd4 4,66
+packages/catalyst-core/src/native/bridge/hooks/useNotification.ts
+  s_81e6b9e70a383d::t_fa0c8f8de92a4c 4,45,146,387
+packages/catalyst-core/src/native/bridge/useBaseHook.ts
+  s_81e6b9e70a383d::t_e606ec90d6f27d 3,86-90,102-104
+packages/catalyst-core/src/native/buildAndroid/devices.js
+  s_81e6b9e70a383d::t_5a6938a2c81b13 80-83,88-90
+packages/catalyst-core/src/native/buildIos/build.js
+  s_81e6b9e70a383d::t_c41cf159cfc10d 306-312,521
+packages/catalyst-core/src/native/internalPluginUtils.js
+  s_81e6b9e70a383d::t_ad1618d706cb5e 85-87,97-99,102-104,362-365
+packages/catalyst-core/src/native/iosnativeWebView/.swiftlint.yml
+  s_81e6b9e70a383d::t_3c73c0a97cd6db 9-15,25-26,28-29,31-32,34-35,43-58,62-66
+packages/catalyst-core/src/router/ClientRouter.ts
+  s_81e6b9e70a383d::t_8105bf97779fe2 8-18,22-23
+packages/catalyst-core/src/scripts/build.js
+  s_81e6b9e70a383d::t_d002b015a23ffc 17,819-822
+packages/catalyst-core/src/scripts/preflight.js
+  s_81e6b9e70a383d::t_315e53bcc54681 1,4,133-251
+packages/catalyst-core/src/scripts/start.js
+  s_81e6b9e70a383d::t_16f5707a41d1a0 5,34
+packages/catalyst-core/src/server/expressServer.ts
+  s_81e6b9e70a383d::t_95d949abafbebb 54-56,68,192-195,224
+packages/catalyst-core/src/server/renderer/handler.tsx
+  s_81e6b9e70a383d::t_4c0cff6d2ab7f5 15,1096-1097,1557-1568
+packages/catalyst-core/src/server/utils/validator.ts
+  s_81e6b9e70a383d::t_8fa8d4216a54ed 152-155
+packages/catalyst-core/src/vite/vite.config.client.js
+  s_81e6b9e70a383d::t_0c568bf8053028 24
+packages/catalyst-core/src/web-router/components/MetaTag.test.jsx
+  s_81e6b9e70a383d::t_ffbb71abfe86a4 2,4,7,130-136,301-404
+packages/catalyst-core/src/web-router/components/MetaTag.tsx
+  s_81e6b9e70a383d::t_e166e67a9fa2c2 51
+packages/catalyst-core/src/web-router/components/RouterDataProvider.server.test.jsx
+  s_81e6b9e70a383d::t_a5cf9451176d07 51,90,95,100-110,115-116,118
+packages/catalyst-core/src/web-router/components/RouterDataProvider.test.jsx
+  s_81e6b9e70a383d::t_d6222c84a01155 1,5,89,92,209-211,242,277,312,318-515,554-556
+packages/catalyst-core/src/web-router/components/RouterDataProvider.tsx
+  s_81e6b9e70a383d::t_d36542559f1320 110-115,199,240-241,296-301,324-328,348,394-396,428-436
+packages/catalyst-core/src/web-router/components/Split.server.test.jsx
+  s_81e6b9e70a383d::t_b7a614f0fec512 28,39,48
+packages/catalyst-core/src/web-router/components/Split.test.jsx
+  s_81e6b9e70a383d::t_12463af5e10771 123-125
+packages/catalyst-core/src/web-router/components/Split.tsx
+  s_81e6b9e70a383d::t_a78357745683bb 4,39
+packages/catalyst-core/src/web-router/utils/metaDataUtils.test.jsx
+  s_81e6b9e70a383d::t_aa07151d6f1853 3,161-163,191-234
+packages/catalyst-core/src/web-router/utils/metaDataUtils.tsx
+  s_81e6b9e70a383d::t_c5341cec6a373a 2-49,143,147-151,157
+packages/catalyst-core/src/webmcp/declarative.test.js
+  s_81e6b9e70a383d::t_b87fd8a51ef21e 25-27,65,77-82,92-97
+packages/catalyst-core/src/webmcp/index.js
+  s_81e6b9e70a383d::t_7c4238ffbfd1c4 50-57
+packages/catalyst-core/src/webmcp/native.js
+  s_81e6b9e70a383d::t_a0a410a48e463d 28-32
+packages/catalyst-core/src/webmcp/pageInfo.js
+  s_81e6b9e70a383d::t_db4d2fe2d8d36e 5,22-23,40-48,59,108,114
+packages/catalyst-core/src/webmcp/pageInfo.test.js
+  s_81e6b9e70a383d::t_4500a7cf2d0355 72-95,97-101
+packages/catalyst-core/src/webmcp/registry.dom.test.js
+  s_81e6b9e70a383d::t_ed189f2ff23b92 61-69,122-127,137-139,156-160,173-181
+packages/catalyst-core/src/webmcp/registry.js
+  s_81e6b9e70a383d::t_0b8a8efc5710c8 171-172,416-421
+packages/catalyst-core/src/webmcp/registry.test.js
+  s_81e6b9e70a383d::t_ea972947bfd667 168-173,207-209
+packages/catalyst-core/test/errors/docsDrift.test.ts
+  s_81e6b9e70a383d::t_80b58d03ab539a 2,50-52,58-60,77-86,99-101,126-153
+packages/catalyst-core/test/errors/index.test.ts
+  s_81e6b9e70a383d::t_fc94e2c9c4ab38 25-27,29-31,112-117,145-147,149
+packages/catalyst-core/test/hooks/aiProviders.test.ts
+  s_81e6b9e70a383d::t_b53d6e42039de8 30-32
+packages/catalyst-core/test/hooks/bridgeAutoAttach.server.test.ts
+  s_81e6b9e70a383d::t_55090488d3c315 1-27
+packages/catalyst-core/test/hooks/bridgeAutoAttach.test.ts
+  s_81e6b9e70a383d::t_e675e9d008229f 1-177
+packages/catalyst-core/test/native/aiPluginComposition.test.js
+  s_81e6b9e70a383d::t_32e703467463f1 12-15,151-154,166-169
+packages/catalyst-core/test/native/androidDevices.test.ts
+  s_81e6b9e70a383d::t_2acf9b9d9ca2de 92-97
+packages/catalyst-core/test/native/androidElfAlignment.test.ts
+  s_81e6b9e70a383d::t_26c0cf762af365 94-96,138-143
+packages/catalyst-core/test/native/iosSigning.test.ts
+  s_81e6b9e70a383d::t_4bc33b33ba30c4 383-384,425-429
+packages/catalyst-core/test/router/clientRouter.test.ts
+  s_81e6b9e70a383d::t_7c9aa78b5990de 1-36
+packages/catalyst-core/test/scripts/build.test.ts
+  s_81e6b9e70a383d::t_829c14235c29fe 30
+packages/catalyst-core/test/scripts/preflight.test.ts
+  s_81e6b9e70a383d::t_d955258a89c700 5-11,50,220-333
+packages/catalyst-core/test/scripts/start.test.ts
+  s_81e6b9e70a383d::t_d9c62b5abc4f3c 10-13
+packages/catalyst-core/test/server/extract.test.ts
+  s_81e6b9e70a383d::t_b233f335309a61 120,132,139,145,147-149
+packages/catalyst-core/test/server/handler.test.ts
+  s_81e6b9e70a383d::t_ac14913ad17604 110,141-219,288-289
+packages/catalyst-core/test/server/scriptUtils.test.ts
+  s_81e6b9e70a383d::t_bb945625987af2 27
+packages/catalyst-core/test/server/userAgentUtil.test.ts
+  s_81e6b9e70a383d::t_cdbe5dae897bcb 2,10,30
+packages/catalyst-core/test/server/validator.test.ts
+  s_81e6b9e70a383d::t_3749c0570c05f8 117-152,213-215,243-245,257-258,261-263
+packages/catalyst-core/tsconfig.test.json
+  s_81e6b9e70a383d::t_e38ec2a2aec9df 4,12-13
+packages/catalyst-core/vitest.config.ts
+  s_81e6b9e70a383d::t_f3f1427e4aa409 10,61-67
+packages/create-catalyst-app/codemod/new-route/template.js
+  s_81e6b9e70a383d::t_959b07f77f82ae 40,73
+packages/create-catalyst-app/codemod/new-route/transformers/createRoute.js
+  s_81e6b9e70a383d::t_1cf3245035a610 18-52
+packages/create-catalyst-app/package.json
+  s_81e6b9e70a383d::t_82ce4e9196c7d8 4
+packages/create-catalyst-app/scripts/agentFiles.cjs
+  s_81e6b9e70a383d::t_9f71ab7e819ae4 1-80
+packages/create-catalyst-app/scripts/cli.cjs
+  s_81e6b9e70a383d::t_3296f69d9996c5 32-33,62,66,76,94-95,105-106,317-344,360-386,403-407,410-413,417-422,435,442
+packages/create-catalyst-app/scripts/generateDocs.cjs
+  s_81e6b9e70a383d::t_56c020578d7b72 45-64,69-70,72,80,89,91
+packages/create-catalyst-app/scripts/options.cjs
+  s_81e6b9e70a383d::t_f2bdecdfad1166 1-27
+packages/create-catalyst-app/templates/common/.eslintrc
+  s_81e6b9e70a383d::t_9ab2b25fcd2a4a 3-19
+packages/create-catalyst-app/templates/common/AGENTS.md
+  s_81e6b9e70a383d::t_fc76b73f281456 1-20
+packages/create-catalyst-app/templates/common/CLAUDE.md
+  s_81e6b9e70a383d::t_504940b1142905 1
+packages/create-catalyst-app/templates/none-js/package.json
+  s_81e6b9e70a383d::t_72e3cad4e84c92 30
+packages/create-catalyst-app/templates/none-ts/package.json
+  s_81e6b9e70a383d::t_1caa93066c15f2 31
+packages/create-catalyst-app/templates/redux-js/package.json
+  s_81e6b9e70a383d::t_98ada17781ae1f 33
+packages/create-catalyst-app/templates/redux-ts/package.json
+  s_81e6b9e70a383d::t_412b015819ed4a 34
+packages/create-catalyst-app/templates/rtk-js/package.json
+  s_81e6b9e70a383d::t_f6e9205449ee2f 33
+packages/create-catalyst-app/templates/rtk-ts/package.json
+  s_81e6b9e70a383d::t_a8eea03f7d37c4 34
+packages/create-catalyst-app/test/agentFiles.test.ts
+  s_81e6b9e70a383d::t_d83b9540728b8e 1-83
+packages/create-catalyst-app/test/new-route/createRoute.test.ts
+  s_81e6b9e70a383d::t_5c98a374d8e7a2 1-92
+packages/create-catalyst-app/test/new-route/template.test.ts
+  s_81e6b9e70a383d::t_c4e58252d984cf 1-46
+packages/create-catalyst-app/test/options.test.ts
+  s_81e6b9e70a383d::t_89c14da8088509 1-61
+errors/index.json
+  s_81e6b9e70a383d::t_926994cb8d60ad 156-169,835
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f0c1819ccf7d5ac8e36d4c96ec7f13ea32b24710",
+  "prompts": {},
+  "sessions": {
+    "s_81e6b9e70a383d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "71ef29c7-0ac3-4697-9c57-cd42acae6dc4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}
