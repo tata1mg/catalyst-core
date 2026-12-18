@@ -22,7 +22,12 @@ public struct WebView: UIViewRepresentable, Equatable {
         self.viewModel = viewModel
         self.cameraManager = cameraManager
         let initialURL = URL(string: urlString)
-        self.navigationDelegate = WebViewNavigationDelegate(viewModel: viewModel, initialURL: initialURL, cameraManager: cameraManager)
+        self.navigationDelegate = WebViewNavigationDelegate(
+            viewModel: viewModel,
+            initialURL: initialURL,
+            cameraManager: cameraManager,
+            allowedUrlRules: ConfigConstants.allowedUrls
+        )
 
         // Register our custom URL protocol for caching
         let protocolStart = CFAbsoluteTimeGetCurrent()
@@ -59,6 +64,11 @@ public struct WebView: UIViewRepresentable, Equatable {
         preferences.allowsContentJavaScript = true
         configuration.defaultWebpagePreferences = preferences
 
+        // Tells the page what this shell can do, so it never waits for an answer an older shell would not give.
+        configuration.userContentController.addUserScript(
+            WKUserScript(source: ShellCapabilities.scriptSource, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+        )
+
         #if DEBUG
         if ConfigConstants.Profiler.enabled {
             configuration.userContentController.addUserScript(
@@ -81,6 +91,7 @@ public struct WebView: UIViewRepresentable, Equatable {
         ])
 
         webView.navigationDelegate = navigationDelegate
+        webView.uiDelegate = navigationDelegate
         #if DEBUG
         if ConfigConstants.Profiler.enabled {
             webView.scrollView.delegate = context.coordinator
@@ -229,7 +240,14 @@ public struct WebView: UIViewRepresentable, Equatable {
 
             // Create and register the native bridge
             let bridge = NativeBridge(webView: webView, viewController: hostingController, cameraManager: parent.cameraManager)
-            let pluginBridge = PluginBridge(webView: webView, viewController: hostingController, trustedOrigin: URL(string: parent.urlString))
+            bridge.trustedOriginURL = URL(string: parent.urlString)
+            bridge.allowedUrlRules = ConfigConstants.allowedUrls
+            let pluginBridge = PluginBridge(
+                webView: webView,
+                viewController: hostingController,
+                trustedOrigin: URL(string: parent.urlString),
+                allowedUrlRules: ConfigConstants.allowedUrls
+            )
 
             // Inject WebViewModel for safe area handling
             Task { @MainActor in

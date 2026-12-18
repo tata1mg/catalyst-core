@@ -1,5 +1,7 @@
 ---
-title: Why Catalyst
+title: "Catalyst: Universal App Framework for React"
+sidebar_label: "Why Catalyst"
+description: "Catalyst is a universal app framework: one React codebase ships a server-rendered web app plus native Android and iOS apps, with routing and data loading."
 slug: why-catalyst
 id: why-catalyst
 ---
@@ -12,7 +14,7 @@ Catalyst is a React framework for teams that need a server-rendered web app and 
 
 - One product codebase across web and mobile
 - SSR-first architecture for faster first paint and better SEO
-- Native bridge APIs for camera, files, storage, haptics, notifications, and device features
+- Native bridge APIs for camera, files, haptics, notifications, network status, and device features
 - Production-oriented defaults for caching, code splitting, and deployment
 
 ## Architectural Model

@@ -42,6 +42,8 @@ const ONE_STEP_NATIVE_SCRIPTS = {
     "ios:release": "catalyst buildApp:ios --release",
 }
 const ONE_STEP_NATIVE_MIN_VERSION = "1.2.0"
+// From 1.3.3 a plain <input type="file"> opens the system picker on Android too.
+const FILE_INPUT_MIN_VERSION = "1.3.3"
 // Before 1.2.0: build with buildApp:<platform>, set up with setupEmulator:<platform>.
 const LEGACY_NATIVE_SCRIPTS = [
     "buildApp",
@@ -613,11 +615,16 @@ function handle_get_conversion_status({ project_path, include_not_applicable = f
                     status: "not_applicable",
                     reason: 'No <input type="file"> found in project — file upload feature not used.',
                 }
+            if (installedVersion && !versionOlderThan(installedVersion, FILE_INPUT_MIN_VERSION))
+                return {
+                    status: "completed",
+                    reason: `${oldPatternFiles.length} file(s) with <input type="file">. On catalyst-core 1.3.3+ it opens the system picker on Android too, so useFilePicker is optional.`,
+                }
             const hookUsageFiles = grepSrc(/useFilePicker/)
             return {
                 status: "needs_review",
                 native_risk:
-                    '<input type="file"> may work in some WebView configs but behaviour is inconsistent across Android/iOS versions. On Android, file picker may silently do nothing without proper WebView flags. useFilePicker guarantees native picker on both platforms.',
+                    'Before catalyst-core 1.3.3, <input type="file"> does nothing in the Android app. Upgrade to 1.3.3+, or use useFilePicker, which opens the native picker on both platforms.',
                 reason: `${oldPatternFiles.length} file(s) with <input type="file"> found. Review: does useFilePicker exist in the component tree (hook may be in a parent)?`,
                 review_context: {
                     question:

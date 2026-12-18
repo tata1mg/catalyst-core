@@ -137,6 +137,14 @@ class NativeBridge(
     private var shouldLaunchCameraAfterPermission = false
     private var allowedUrls: List<String> = emptyList()
     private var accessControlEnabled: Boolean = false
+    private var trustedAppUrl: String? = null
+
+    fun setTrustedAppUrl(url: String) {
+        if (url.startsWith("http://") || url.startsWith("https://")) trustedAppUrl = url
+    }
+
+    internal fun isCurrentPageTrustedOrigin(): Boolean =
+        WebPermissionPolicy.isTrustedOrigin(origin = webView.url, appUrl = trustedAppUrl, allowedUrlRules = allowedUrls)
 
     // Coroutine scope for async operations
     private val supervisorJob = SupervisorJob()
@@ -144,6 +152,8 @@ class NativeBridge(
 
     private lateinit var cameraLauncher: ActivityResultLauncher<Uri>
     private lateinit var permissionLauncher: ActivityResultLauncher<String>
+    private lateinit var microphonePermissionLauncher: ActivityResultLauncher<String>
+    private var speechRecognitionManager: SpeechRecognitionManager? = null
     private lateinit var filePickerLauncher: ActivityResultLauncher<Intent>
     private var currentFilePickerOptions: FilePickerOptions = FilePickerOptions()
     private val isGoogleSignInInProgress = AtomicBoolean(false)
@@ -282,6 +292,7 @@ class NativeBridge(
 
             initializeCameraLauncher()
             initializePermissionLauncher()
+            initializeMicrophonePermissionLauncher()
             initializeFilePickerLauncher()
 
             // Initialize FrameworkServer for large file handling
@@ -394,6 +405,10 @@ class NativeBridge(
         BridgeUtils.bridgeCallReceived(callId, "openCamera")
         BridgeUtils.safeExecute(webView, BridgeUtils.WebEvents.ON_CAMERA_ERROR, "open camera") {
             mainActivity.runOnUiThread {
+                if (!isCurrentPageTrustedOrigin()) {
+                    BridgeUtils.logDebug(TAG, "Ignored openCamera from untrusted origin: ${webView.url}")
+                    return@runOnUiThread
+                }
                 BridgeUtils.bridgeCallDispatched(callId)
                 if (CameraUtils.hasCameraPermission(mainActivity)) {
                     launchCamera()
@@ -408,7 +423,80 @@ class NativeBridge(
     fun requestCameraPermission(config: String?) {
         BridgeUtils.safeExecute(webView, BridgeUtils.WebEvents.CAMERA_PERMISSION_STATUS, "request camera permission") {
             mainActivity.runOnUiThread {
+                if (!isCurrentPageTrustedOrigin()) {
+                    BridgeUtils.logDebug(TAG, "Ignored requestCameraPermission from untrusted origin: ${webView.url}")
+                    return@runOnUiThread
+                }
                 requestCameraPermissionAndLaunch(false)
+            }
+        }
+    }
+
+    /**
+     * Asks for RECORD_AUDIO so the page can record with getUserMedia({ audio }). Answers through
+     * MICROPHONE_PERMISSION_STATUS ("GRANTED" / "DENIED"), at once when the permission is already held.
+     */
+    @JavascriptInterface
+    fun requestMicrophonePermission(config: String?) {
+        BridgeUtils.safeExecute(webView, BridgeUtils.WebEvents.MICROPHONE_PERMISSION_STATUS, "request microphone permission") {
+            mainActivity.runOnUiThread {
+                if (!isCurrentPageTrustedOrigin()) {
+                    BridgeUtils.logDebug(TAG, "Ignored requestMicrophonePermission from untrusted origin: ${webView.url}")
+                    return@runOnUiThread
+                }
+                if (MicrophoneUtils.hasMicrophonePermission(mainActivity)) {
+                    MicrophoneUtils.handlePermissionResult(webView, true)
+                } else {
+                    microphonePermissionLauncher.launch(MicrophoneUtils.MICROPHONE_PERMISSION)
+                }
+            }
+        }
+    }
+
+    private fun speechManager(): SpeechRecognitionManager =
+        speechRecognitionManager ?: SpeechRecognitionManager(
+            mainActivity,
+            webView,
+            isPageTrusted = { isCurrentPageTrustedOrigin() }
+        ).also { speechRecognitionManager = it }
+
+    /** Is on-device speech recognition possible here, and is the language installed? Answers SPEECH_RECOGNITION_SUPPORT. */
+    @JavascriptInterface
+    fun getSpeechRecognitionSupport(config: String?) {
+        BridgeUtils.safeExecute(webView, BridgeUtils.WebEvents.SPEECH_RECOGNITION_ERROR, "get speech recognition support") {
+            mainActivity.runOnUiThread {
+                if (!isCurrentPageTrustedOrigin()) {
+                    BridgeUtils.logDebug(TAG, "Ignored getSpeechRecognitionSupport from untrusted origin: ${webView.url}")
+                    return@runOnUiThread
+                }
+                speechManager().getSupport(SpeechRecognitionUtils.parseLanguage(config))
+            }
+        }
+    }
+
+    /** Starts listening with the on-device recognizer; partial and final text arrive as SPEECH_RECOGNITION_* events. */
+    @JavascriptInterface
+    fun startSpeechRecognition(config: String?) {
+        BridgeUtils.safeExecute(webView, BridgeUtils.WebEvents.SPEECH_RECOGNITION_ERROR, "start speech recognition") {
+            mainActivity.runOnUiThread {
+                if (!isCurrentPageTrustedOrigin()) {
+                    BridgeUtils.logDebug(TAG, "Ignored startSpeechRecognition from untrusted origin: ${webView.url}")
+                    return@runOnUiThread
+                }
+                speechManager().start(SpeechRecognitionUtils.parseLanguage(config))
+            }
+        }
+    }
+
+    @JavascriptInterface
+    fun stopSpeechRecognition(config: String?) {
+        BridgeUtils.safeExecute(webView, BridgeUtils.WebEvents.SPEECH_RECOGNITION_ERROR, "stop speech recognition") {
+            mainActivity.runOnUiThread {
+                if (!isCurrentPageTrustedOrigin()) {
+                    BridgeUtils.logDebug(TAG, "Ignored stopSpeechRecognition from untrusted origin: ${webView.url}")
+                    return@runOnUiThread
+                }
+                speechRecognitionManager?.stop()
             }
         }
     }
@@ -826,6 +914,14 @@ class NativeBridge(
             } else null
             
             CameraUtils.handlePermissionResult(webView, isGranted, onPermissionGranted)
+        }
+    }
+
+    private fun initializeMicrophonePermissionLauncher() {
+        microphonePermissionLauncher = mainActivity.registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { isGranted ->
+            MicrophoneUtils.handlePermissionResult(webView, isGranted)
         }
     }
 
@@ -1428,6 +1524,10 @@ class NativeBridge(
         }
     }
 
+    fun onAppBackgrounded() {
+        speechRecognitionManager?.onAppBackgrounded()
+    }
+
     /**
      * Cleanup method to be called when the bridge is being destroyed
      */
@@ -1444,6 +1544,10 @@ class NativeBridge(
             // Stop video stream
             nativeCameraManager?.cleanup()
             nativeCameraManager = null
+
+            // Stop speech recognition
+            speechRecognitionManager?.cleanup()
+            speechRecognitionManager = null
 
             // Stop network monitoring
             networkMonitor?.stop()

@@ -1,20 +1,10 @@
-import React, { useCallback, useState } from 'react'
-import { useCurrentRouteData } from 'catalyst-core'
+import React, { useState } from 'react'
 import { useParams, Link } from 'react-router'
 import DocsSidebar from './DocsSidebar'
-import ErrorsUnavailable from './ErrorsUnavailable'
 import { loadErrorsCatalog, githubBlobUrlFor } from '../../data/errorsCatalog'
+import { resolveErrorRequest, errorPageMeta, lookupEntry } from '../../data/errorsRoute'
 
-/**
- * One error code's page — `/errors/:category/:code`.
- *
- * `serverFetcher` runs on a direct hit (the shape a developer reaches by
- * following a `Docs:` link printed in their terminal); `clientFetcher` runs on
- * in-app navigation. Both return the same `{ catalog }` / `{ unavailable }`
- * sentinel from loadErrorsCatalog, so the render states below are identical
- * across SSR and CSR. The docs sidebar stays put — the Error reference group
- * inside it is handed the same catalog so it needs no fetch of its own.
- */
+const { data: catalog } = loadErrorsCatalog()
 
 const Field = ({ label, children }) =>
     children ? (
@@ -24,25 +14,11 @@ const Field = ({ label, children }) =>
         </section>
     ) : null
 
-const Skeleton = () => (
-    <div className="error-article-skeleton" aria-hidden="true">
-        <div className="errors-skeleton-row w-40" />
-        <div className="errors-skeleton-row w-70" />
-        <div className="errors-skeleton-row w-90" />
-        <div className="errors-skeleton-row w-60" />
-    </div>
-)
-
 const ErrorPage = () => {
     const { category, code } = useParams()
-    const { data, isFetching, refetch } = useCurrentRouteData()
     const [sidebarOpen, setSidebarOpen] = useState(false)
 
-    const retry = useCallback(() => refetch && refetch(), [refetch])
-
-    const catalog = data && data.ok ? data.catalog : null
-    const unavailable = data && data.ok === false
-    const entry = catalog ? catalog[code] : null
+    const entry = lookupEntry(catalog, code)
 
     return (
         <div className="docs-shell">
@@ -65,7 +41,6 @@ const ErrorPage = () => {
 
             <DocsSidebar
                 currentUrl={`/errors/${category}/${code}`}
-                errorsCatalog={catalog}
                 mobileOpen={sidebarOpen}
                 onClose={() => setSidebarOpen(false)}
             />
@@ -80,16 +55,7 @@ const ErrorPage = () => {
                 </nav>
 
                 <article className="doc-article markdown-body">
-                    {unavailable ? (
-                        <ErrorsUnavailable
-                            code={code}
-                            category={category}
-                            reason={data.reason}
-                            onRetry={retry}
-                        />
-                    ) : isFetching || !data ? (
-                        <Skeleton />
-                    ) : !entry ? (
+                    {!entry ? (
                         <div className="error-unknown-code" role="alert">
                             <h1>{code}</h1>
                             <p>
@@ -138,31 +104,47 @@ const ErrorPage = () => {
 // generate-docs-manifest.mjs), so shim `.load()` to hand back this module.
 ErrorPage.load = () => Promise.resolve({ default: ErrorPage })
 
-const fetchData = async ({ params } = {}) => {
-    const res = await loadErrorsCatalog()
-    // Echo the requested code back so setMetaData (which is handed the fetcher
-    // data map, not the route match) can title the page.
-    const code = params?.code
-    return res.ok
-        ? { ok: true, catalog: res.data, code }
-        : { ok: false, reason: res.reason, status: res.status, code }
+// Fetchers carry only the code into route metadata. The article and sidebar
+// already have the build's catalog and do not need it in the SSR state.
+ErrorPage.clientFetcher = ({ params, navigate } = {}) => {
+    const resolved = resolveErrorRequest(catalog, params)
+    if (resolved.kind === 'redirect') navigate?.(resolved.to, { replace: true })
+    return { code: params?.code }
 }
 
-ErrorPage.serverFetcher = fetchData
-ErrorPage.clientFetcher = fetchData
+ErrorPage.serverFetcher = ({ params, res } = {}) => {
+    const code = params?.code
+    const resolved = resolveErrorRequest(catalog, params)
+    if (resolved.kind === 'redirect') {
+        res.redirect(301, resolved.to)
+        return null
+    }
+    if (resolved.kind === 'notFound') {
+        throw Object.assign(new Error('No error with this code is in the catalog.'), {
+            status_code: 404,
+            code,
+        })
+    }
+    return { code }
+}
 
 // getMetaData passes the whole route-keyed fetcher-data map. Find our entry by
 // the `code` the fetcher stamped on it.
 ErrorPage.setMetaData = (routeData) => {
-    const entry = Object.values(routeData || {}).find((d) => d?.data?.code)
-    const code = entry?.data?.code || 'Error'
+    const found = Object.values(routeData || {}).find(
+        (d) => d?.data?.code || d?.error?.code
+    )
+    const code = found?.data?.code || found?.error?.code || 'Error'
+    // Own keys only, like the article: an unknown code such as "constructor" must get noindex.
+    const entry = lookupEntry(catalog, code)
+    const { title, description } = errorPageMeta(code, entry)
     return [
-        <title key="title">{`${code} | Catalyst Errors`}</title>,
-        <meta
-            key="description"
-            name="description"
-            content={`Reference for Catalyst framework error ${code === 'Error' ? '' : code}.`.trim()}
-        />,
+        <title key="title">{title}</title>,
+        <meta key="description" name="description" content={description} />,
+        // An unknown error code must stay out of the index.
+        ...(entry
+            ? []
+            : [<meta key="robots" name="robots" content="noindex" />]),
     ]
 }
 

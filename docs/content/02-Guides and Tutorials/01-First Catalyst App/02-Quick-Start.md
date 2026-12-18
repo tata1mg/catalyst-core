@@ -1,5 +1,7 @@
 ---
-title: Quick Start
+title: "Catalyst Quick Start: First React SSR App"
+sidebar_label: "Quick Start"
+description: "Create and run your first Catalyst app in minutes: start the dev server, add data fetching, a new route and navigation, with optional mobile builds."
 slug: quick-start
 id: quick-start
 ---
@@ -14,7 +16,7 @@ Get your first Catalyst app running in under 5 minutes. This guide will have you
 
 Before you begin, make sure you have:
 
-- **Node.js 20.4.0 or later** - [Download here](https://nodejs.org/)
+- **Node.js 22.12 or later** - [Download here](https://nodejs.org/)
 - **npm** or **yarn** package manager
 - A code editor (VS Code recommended)
 
@@ -31,15 +33,14 @@ npx create-catalyst-app@latest my-app
 You'll be prompted with a few questions:
 
 ```bash
-? Enter the name of your Catalyst application: my-app
-? Enter a description: My first Catalyst app
-? Enable TypeScript support? (Y/n) Y
-? Include Tailwind CSS? (Y/n) n
-? Add MCP support? (Y/n) n
-? Choose a state management option: None
+? What is your project description? My first Catalyst app
+? Would you like to use TypeScript? JavaScript / TypeScript
+? Would you like to use Tailwind CSS? No
+? Choose state management: None
+? Would you like to set up an MCP server? Yes
 ```
 
-**Pro tip:** Hit Enter to accept the defaults for a minimal setup.
+**Pro tip:** Hit Enter to accept the defaults (passing `my-app` on the command line skips the project-name prompt).
 
 ---
 
@@ -52,13 +53,7 @@ cd my-app
 npm run start
 ```
 
-You should see:
-
-```bash
-Catalyst development server starting...
-✓ Server running at http://localhost:3005
-✓ Client bundle built successfully
-```
+When the server is ready, it listens on port 3005 (`NODE_SERVER_PORT` in `config/config.json`).
 
 ---
 
@@ -76,7 +71,7 @@ The page is **server-side rendered** - view the page source to see the HTML was 
 
 ## Step 4: Make Your First Edit
 
-Open `src/js/pages/Home/index.js` in your editor:
+Open `src/js/containers/Home/Home.js` in your editor. This is the starter page. Replace its contents with a minimal component:
 
 ```javascript
 export default function Home() {
@@ -89,47 +84,46 @@ export default function Home() {
 }
 ```
 
-Change the heading to something else:
-
-```javascript
-export default function Home() {
-  return (
-    <div className="home-page">
-      <h1>My First Catalyst App</h1>
-      <p>This is server-side rendered and ready for mobile!</p>
-    </div>
-  );
-}
-```
-
-**Save the file** - your browser will automatically update! That's Hot Module Replacement (HMR) in action.
+Change the heading to something else and **save the file** - your browser will automatically update! That's Hot Module Replacement (HMR) in action.
 
 ---
 
 ## Step 5: Add Data Fetching
 
-Let's fetch some data on the server. Update your `Home/index.js`:
+Let's fetch some data on the server. A route's fetchers only run when the route component is wrapped in `split()`, which the starter's `src/js/routes/index.js` already does:
 
 ```javascript
-// Fetch data on the server before rendering
-export const serverFetcher = async () => {
-  // This runs on the server during SSR
+import { split } from "catalyst-core";
+
+const Home = split(() => import("@containers/Home/Home"));
+```
+
+Now update `Home.js`. `serverFetcher` is a static property on the default export, and the component reads the result with `useCurrentRouteData()`:
+
+```javascript
+import { useCurrentRouteData } from "catalyst-core";
+
+function Home() {
+  const { data } = useCurrentRouteData();
+
+  return (
+    <div className="home-page">
+      <h1>Hello, {data?.user?.name}!</h1>
+      <p>Email: {data?.user?.email}</p>
+      <p>Company: {data?.user?.company?.name}</p>
+    </div>
+  );
+}
+
+// Runs on the server during SSR
+Home.serverFetcher = async () => {
   const response = await fetch('https://jsonplaceholder.typicode.com/users/1');
   const user = await response.json();
 
   return { user };
 };
 
-// Component receives the fetched data
-export default function Home({ data }) {
-  return (
-    <div className="home-page">
-      <h1>Hello, {data.user.name}!</h1>
-      <p>Email: {data.user.email}</p>
-      <p>Company: {data.user.company.name}</p>
-    </div>
-  );
-}
+export default Home;
 ```
 
 Refresh your browser - the data was fetched on the server and rendered in the HTML!
@@ -138,7 +132,7 @@ Refresh your browser - the data was fetched on the server and rendered in the HT
 
 ## Step 6: Add a New Route
 
-Create a new page at `src/js/pages/About/index.js`:
+Create a new page at `src/js/containers/About/About.js`:
 
 ```javascript
 export default function About() {
@@ -160,12 +154,15 @@ export default function About() {
 Register your route in `src/js/routes/index.js`:
 
 ```javascript
-import Home from '../pages/Home';
-import About from '../pages/About';
+import { split } from "catalyst-core";
+
+const Home = split(() => import("@containers/Home/Home"));
+const About = split(() => import("@containers/About/About"));
 
 const routes = [
   {
     path: '/',
+    end: true,
     component: Home
   },
   {
@@ -177,13 +174,15 @@ const routes = [
 export default routes;
 ```
 
+You can also scaffold a route and its container with `npx create-catalyst-app new-route`. It registers the page with `split()`, so fetchers you add to it run.
+
 Visit **[http://localhost:3005/about](http://localhost:3005/about)** - your new route works!
 
 ---
 
 ## Step 7: Add Navigation
 
-Let's add links between pages. Create `src/js/components/Navigation.js`:
+Let's add links between pages. Create `src/js/containers/Navigation/Navigation.js`:
 
 ```javascript
 import { Link } from 'react-router';
@@ -201,20 +200,29 @@ export default function Navigation() {
 Add it to your pages:
 
 ```javascript
-import Navigation from '../../components/Navigation';
+import { useCurrentRouteData } from 'catalyst-core';
+import Navigation from '@containers/Navigation/Navigation';
 
-export default function Home({ data }) {
+function Home() {
+  const { data } = useCurrentRouteData();
+
   return (
     <>
       <Navigation />
       <div className="home-page">
-        <h1>Hello, {data.user.name}!</h1>
+        <h1>Hello, {data?.user?.name}!</h1>
         {/* ... rest of your content */}
       </div>
     </>
   );
 }
+
+// Home.serverFetcher stays as in Step 5
+
+export default Home;
 ```
+
+To load data during client-side navigation, give the route a `clientFetcher` too (see Tip 4 below).
 
 Now you can navigate between pages with instant client-side routing!
 
@@ -269,7 +277,7 @@ Now that you have the basics, explore these topics:
 
 ### Universal Apps
 - **[First Universal App](/content/Guides%20and%20Tutorials/First%20Universal%20App/first-universal-app)** - Complete walkthrough
-- **[Hooks](/content/API%20Reference/hooks)** - Camera, storage, haptics
+- **[Hooks](/content/API%20Reference/hooks)** - Camera, files, haptics
 - **[Android Setup](/content/Guides%20and%20Tutorials/android-emulator-setup)** - Configure Android development
 - **[iOS Setup](/content/Guides%20and%20Tutorials/ios-emulator-setup)** - Configure iOS development
 
@@ -286,17 +294,21 @@ Your Catalyst app has this structure:
 my-app/
 ├── config/
 │   └── config.json        # App configuration
+├── public/                # Static icons, offline/splash pages
 ├── src/
 │   ├── js/
-│   │   ├── pages/         # Page components
-│   │   ├── components/    # Shared components
+│   │   ├── containers/    # Page components (one folder per page)
 │   │   └── routes/        # Route definitions
 │   └── static/            # CSS, images, fonts
 ├── server/
 │   ├── document.js        # HTML template
-│   └── server.js          # Express server
+│   ├── index.js           # Server lifecycle hooks (preServerInit, etc.)
+│   └── server.js          # Express middlewares (addMiddlewares)
 ├── client/
-│   └── index.js           # Client entry point
+│   ├── index.js           # Client entry point
+│   └── styles.js          # Global styles entry
+├── api.js                 # Shared API helpers (@api alias)
+├── buildConfig.js         # Optional Vite customization
 └── package.json
 ```
 
@@ -309,16 +321,16 @@ Learn more in [Project Structure](/content/Guides%20and%20Tutorials/First%20Cata
 ```bash
 # Development
 npm run start              # Start dev server
-npm run start:prod         # Start production server
 
-# Building
+# Building and serving
 npm run build              # Build for production
-npm run analyze            # Analyze bundle size
+npm run serve              # Serve the production build
 
 # Universal Apps
 npm run android            # Build and run the Android app
 npm run ios                # Build and run the iOS app (macOS only)
 npm run android:release    # Build the signed Android release
+npm run ios:release        # Build the signed iOS release (macOS only)
 ```
 
 See all commands in [CLI Reference](/content/cli-reference).
@@ -337,18 +349,22 @@ See all commands in [CLI Reference](/content/cli-reference).
 ## Tips for Success
 
 ### 1. Use TypeScript
-Get better autocomplete and catch errors early:
-```bash
-npx create-catalyst-app@latest my-app --typescript
-```
+Get better autocomplete and catch errors early by answering yes to "Would you like to use TypeScript?" when `create-catalyst-app` asks.
 
 ### 2. Leverage Server Fetchers
-Fetch data on the server for better performance and SEO:
+Attach `serverFetcher` as a static property on your page component to fetch data on the server for SSR and SEO:
 ```javascript
-export const serverFetcher = async () => {
+function Home() {
+  const { data } = useCurrentRouteData();
+  return <main>{data?.title}</main>;
+}
+
+Home.serverFetcher = async () => {
   const data = await fetchData();
   return { data };
 };
+
+export default Home;
 ```
 
 ### 3. Keep Components Small
@@ -364,7 +380,12 @@ Use `serverFetcher` for data needed in the initial HTML, and `clientFetcher` for
 after hydration. This keeps the server response small without leaving the page empty:
 ```javascript
 Home.serverFetcher = async () => ({ listing: await fetchListing() });
-Home.clientFetcher = async () => ({ recommendations: await fetchRecommendations() });
+Home.clientFetcher = async () => ({
+  // Return the same fields the page reads (Step 5 returns `{ user }`), so client-side
+  // navigation to Home still has its data.
+  user: await fetchUser(),
+  recommendations: await fetchRecommendations(),
+});
 ```
 
 ---

@@ -31,7 +31,8 @@ declare var __SAFE_AREA_INITIAL__: any
 // Globals owned by the native bridge (src/native/bridge). They are installed on
 // `window` by code that lives outside this package's type graph — the native
 // WebView host injects `NativeBridge` (Android) and `webkit.messageHandlers`
-// (iOS), and `WebBridge.init()` attaches the web half — so there is nothing for
+// (iOS), and the web half is attached by the hooks when they load or by
+// `WebBridge.init()` — so there is nothing for
 // TypeScript to resolve. They are typed as `any` to model that host boundary,
 // matching how `@catalyst/template/*` models the framework/app boundary above.
 //
@@ -39,13 +40,13 @@ declare var __SAFE_AREA_INITIAL__: any
 // or truthiness check before use, because none of them exist under SSR or in a
 // plain browser; declaring them here does not change that contract.
 interface Window {
-    /** Web half of the bridge, attached by `WebBridge.init()`. */
+    /** Web half of the bridge, attached when `catalyst-core/hooks` loads or by `WebBridge.init()`. */
     WebBridge: any
     /** Android WebView bridge, injected by the native host. */
     NativeBridge: any
     /** iOS WKWebView message handlers, injected by the native host. */
     webkit: any
-    /** Opt-in flag read by `WebBridge.init()` to load the perf collector. */
+    /** Opt-in flag read when the bridge is attached, to load the perf collector. */
     __CATALYST_PROFILER_ENABLED: any
     /** Perf collector internals (src/native/bridge/perf). */
     CatalystPerf: any

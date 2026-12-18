@@ -78,8 +78,18 @@ final class PluginBridgeTests: XCTestCase {
 
     /// A valid command from `sourceURL`/`isMainFrame`; returns whether the bridge answered at all.
     @MainActor
-    private func bridgeAnswers(sourceURL: URL?, isMainFrame: Bool = true, trusted: URL? = PluginMockScriptMessage.appURL) async -> Bool {
-        let local = PluginBridge(webView: mockWebView, viewController: mockViewController, trustedOrigin: trusted)
+    private func bridgeAnswers(
+        sourceURL: URL?,
+        isMainFrame: Bool = true,
+        trusted: URL? = PluginMockScriptMessage.appURL,
+        allowedUrlRules: [String] = []
+    ) async -> Bool {
+        let local = PluginBridge(
+            webView: mockWebView,
+            viewController: mockViewController,
+            trustedOrigin: trusted,
+            allowedUrlRules: allowedUrlRules
+        )
         mockWebView.evaluatedScripts.removeAll()
         // An unknown plugin is the cheapest observable reply: trusted senders get PLUGIN_NOT_FOUND back.
         local.handleMessage(PluginMockScriptMessage(
@@ -118,18 +128,34 @@ final class PluginBridgeTests: XCTestCase {
         XCTAssertFalse(noTrusted)
     }
 
+    @MainActor
+    func testOrigin_ExplicitPrefixRuleIsServedWhileSubstringAndBareRulesStayDropped() async {
+        let rules = ["https://partner.example.com/*", "*other.example.com*", "https://bare.example.com"]
+        let partnerAllowed = await bridgeAnswers(sourceURL: URL(string: "https://partner.example.com/view"), allowedUrlRules: rules)
+        XCTAssertTrue(partnerAllowed)
+        let substringAllowed = await bridgeAnswers(sourceURL: URL(string: "https://other.example.com/"), allowedUrlRules: rules)
+        XCTAssertFalse(substringAllowed)
+        let bareAllowed = await bridgeAnswers(sourceURL: URL(string: "https://bare.example.com/"), allowedUrlRules: rules)
+        XCTAssertFalse(bareAllowed)
+    }
+
 
     // MARK: - Origin check against a real WKWebView
 
     /// Loads `html` as if served from `baseURL` in a real WKWebView wired to a real PluginBridge, and reports whether
     /// the bridge replied to the page's postMessage (the page forwards any PluginBridgeWeb.dispatch to a probe handler).
     @MainActor
-    private func realPageGetsReply(baseURL: String, subframe: Bool) async -> Bool {
+    private func realPageGetsReply(baseURL: String, subframe: Bool, allowedUrlRules: [String] = [], timeoutSteps: Int = 30) async -> Bool {
         let probe = ProbeHandler()
         let config = WKWebViewConfiguration()
         config.userContentController.add(probe, name: "probe")
         let webView = WKWebView(frame: .zero, configuration: config)
-        let realBridge = PluginBridge(webView: webView, viewController: UIViewController(), trustedOrigin: PluginMockScriptMessage.appURL)
+        let realBridge = PluginBridge(
+            webView: webView,
+            viewController: UIViewController(),
+            trustedOrigin: PluginMockScriptMessage.appURL,
+            allowedUrlRules: allowedUrlRules
+        )
         realBridge.register()
         defer { realBridge.unregister(); config.userContentController.removeScriptMessageHandler(forName: "probe") }
 
@@ -138,7 +164,7 @@ final class PluginBridgeTests: XCTestCase {
         let html = "<html><body><script>window.PluginBridgeWeb={dispatch:function(e){window.webkit.messageHandlers.probe.postMessage(e)}}</script>\(inner)</body></html>"
         webView.loadHTMLString(html, baseURL: URL(string: baseURL))
 
-        for _ in 0..<30 {
+        for _ in 0..<timeoutSteps {
             if probe.received { return true }
             try? await Task.sleep(nanoseconds: 100_000_000)
         }
@@ -147,7 +173,7 @@ final class PluginBridgeTests: XCTestCase {
 
     @MainActor
     func testRealWebView_AppOriginMainFrame_GetsReply() async {
-        let replied = await realPageGetsReply(baseURL: "https://app.example.com/", subframe: false)
+        let replied = await realPageGetsReply(baseURL: "https://app.example.com/", subframe: false, timeoutSteps: 200)
         XCTAssertTrue(replied)
     }
 
@@ -161,6 +187,19 @@ final class PluginBridgeTests: XCTestCase {
     func testRealWebView_SameOriginIframe_GetsNoReply() async {
         let replied = await realPageGetsReply(baseURL: "https://app.example.com/", subframe: true)
         XCTAssertFalse(replied)
+    }
+
+    @MainActor
+    func testRealWebView_ExplicitPrefixRuleGetsReplyWhileLookalikeAndSubstringDoNot() async {
+        let rules = ["https://partner.example.com/*", "*evil.example.net*", "https://bare.example.com"]
+        let partnerReplied = await realPageGetsReply(baseURL: "https://partner.example.com/view", subframe: false, allowedUrlRules: rules, timeoutSteps: 200)
+        XCTAssertTrue(partnerReplied)
+        let lookalikeReplied = await realPageGetsReply(baseURL: "https://partner.example.com.attacker.invalid/", subframe: false, allowedUrlRules: rules)
+        XCTAssertFalse(lookalikeReplied)
+        let substringReplied = await realPageGetsReply(baseURL: "https://evil.example.net/", subframe: false, allowedUrlRules: rules)
+        XCTAssertFalse(substringReplied)
+        let bareReplied = await realPageGetsReply(baseURL: "https://bare.example.com/", subframe: false, allowedUrlRules: rules)
+        XCTAssertFalse(bareReplied)
     }
 
     @MainActor

@@ -1,47 +1,47 @@
 ---
-title: Module Aliases
+title: "Module Aliases in Catalyst (_moduleAliases)"
+sidebar_label: "Module Aliases"
+description: "Configure _moduleAliases in package.json for Vite and Catalyst's Node ESM loader: the 6 required aliases, reserved @catalyst prefixes, and custom paths."
 slug: module-aliases
 id: module-aliases
 ---
+
 # Module Aliases
 
-Catalyst supports module aliases to create shorter, more descriptive import paths. These come pre-configured when setting up a new project.
+Catalyst resolves project import aliases across **both** Vite client/SSR bundling (`src/vite/vite.config.js`) and server-side Node ESM execution (`src/vite/node-loader.mjs`, registered before `server/index.js` loads `preServerInit`). Define aliases under `_moduleAliases` in `package.json`.
 
-## Default Aliases
+## Required & Default Aliases
 
-| Alias | Path |
-|-------|------|
-| `@pages` | `src/js/pages` |
-| `@components` | `src/js/components` |
-| `@containers` | `src/js/containers` |
-| `@reducers` | `src/js/reducers` |
-| `@actions` | `src/js/actions` |
-| `@static` | `src/static` |
-| `@api` | `src/js/api.js` |
-| `@Fallback` | `src/js/Fallback` |
+Startup preflight (`validateModuleAlias` in `packages/catalyst-core/src/server/utils/validator.ts`) **requires** all six core aliases below in `package.json`. Projects using Redux/RTK templates also include `@store`:
 
-## Usage
-
-Instead of relative paths:
-
-```javascript
-// Without aliases
-import Header from "../../../components/Header/Header";
-import homeReducer from "../../../reducers/homeReducer";
-import styles from "../../../static/css/base/layout.css";
+```json title="package.json"
+{
+  "_moduleAliases": {
+    "@api": "api.js",
+    "@containers": "src/js/containers",
+    "@server": "server",
+    "@config": "config",
+    "@css": "src/static/css",
+    "@routes": "src/js/routes/",
+    "@store": "src/js/store/index.js"
+  }
+}
 ```
 
-Use aliases:
+Missing any of `@api`, `@containers`, `@server`, `@config`, `@css`, or `@routes` aborts `catalyst start`, `catalyst build`, and `catalyst serve` during static preflight.
+
+## Reserved `@catalyst*` Prefix Restriction
+
+Consumer apps **must not** define any `_moduleAliases` key matching `/^@catalyst($|[/-])/i` (such as `@catalyst`, `@catalyst/template`, or `@catalyst-utils`). Those prefixes are reserved internally by `catalyst-core`; defining one triggers `PREFLIGHT-008` (`PREFLIGHT_MODULE_ALIAS_RESTRICTED`). Unrelated prefixes such as `@my-helpers` or `@utils` are allowed.
+
+## Usage in Components, Styles, and Server Hooks
 
 ```javascript
-// With aliases
-import Header from "@components/Header/Header";
-import homeReducer from "@reducers/homeReducer";
-import styles from "@static/css/base/layout.css";
+import Header from "@containers/Header/Header";
+import fetchApi from "@api";
+import "@css/base/layout.scss";
 ```
 
-## Benefits
+`@css` (`src/static/css`) is excluded from Vite's CSS-module transform so stylesheets imported from `@css/...` apply globally via a side-effect import (use a `.module.scss` file or a component `.scss` outside `src/static/css` when you need a `styles` binding).
 
-- **Cleaner imports** - no more `../../../` chains
-- **Easier refactoring** - move files without updating import paths
-- **Consistent codebase** - same import style everywhere
+Inside `server/index.js` and `server/server.js`, Catalyst's `node-loader.mjs` resolves `_moduleAliases` with extension probing (`.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, `.scss`) and `index.*` directory fallbacks automatically, so extensionless alias imports work cleanly under Node ESM.

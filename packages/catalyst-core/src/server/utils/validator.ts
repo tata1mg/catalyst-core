@@ -149,7 +149,10 @@ const safeCallNamed = async (hookName, fn, ...args) => {
     try {
         return await fn(...args)
     } catch (e) {
-        const code = hookName === "preServerInit" ? ERROR_CODES.PROCESS_SERVER_INIT_FAILED : ERROR_CODES.PROCESS_USER_HOOK_FAILED
+        const code =
+            hookName === "preServerInit"
+                ? ERROR_CODES.PROCESS_SERVER_INIT_FAILED
+                : ERROR_CODES.PROCESS_USER_HOOK_FAILED
         const wrapped = createError(code, {
             details: `The "${hookName}" hook threw. See the cause below.`,
             cause: e,
@@ -161,6 +164,18 @@ const safeCallNamed = async (hookName, fn, ...args) => {
 // The hooks Catalyst reads by name from the app's server/index.js. Keep in
 // step with the readers: scripts/preServerInit.js (preServerInit),
 // server/expressServer.ts (onServerError) and server/renderer/handler.tsx.
+/**
+ * @docs server-hook:preServerInit
+ * @docs server-hook:onServerError
+ * @docs server-hook:onRouteMatch
+ * @docs server-hook:onFetcherSuccess
+ * @docs server-hook:onFetcherError
+ * @docs server-hook:onAppServerSideSuccess
+ * @docs server-hook:onAppServerSideError
+ * @docs server-hook:onRenderError
+ * @docs server-hook:onRequestError
+ * @docs server-hook:getEarlyHintLinks
+ */
 const SERVER_HOOK_NAMES = [
     "preServerInit",
     "onServerError",
@@ -171,6 +186,7 @@ const SERVER_HOOK_NAMES = [
     "onAppServerSideError",
     "onRenderError",
     "onRequestError",
+    "getEarlyHintLinks",
 ]
 
 /**

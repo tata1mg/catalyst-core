@@ -87,16 +87,30 @@ export const getDeferredPreloadScriptUrls = (routeKey: any, excludeUrls: any = [
     return [...rec.js].filter((url: any) => url && !exclude.has(url))
 }
 
+const INTEGRITY_VALUE = /^sha(256|384|512)-[A-Za-z0-9+/]+={0,2}( sha(256|384|512)-[A-Za-z0-9+/]+={0,2})*$/
+
+/**
+ * Subresource Integrity attributes for a URL, from the integrity manifest
+ * ({ [url]: "sha384-..." }). Returns null when the URL has no valid entry.
+ */
+const getIntegrityAttributes = (url: any, integrityManifest: any) => {
+    const integrity = integrityManifest?.[url]
+    if (typeof integrity !== "string" || !INTEGRITY_VALUE.test(integrity)) return null
+    return { integrity, crossOrigin: "anonymous" }
+}
+
 /**
  * React <link rel="modulepreload"> elements (deduped). Use before matching <script type="module">.
  * @param {string[]} jsUrls
  * @param {string} [keyPrefix] - Unique prefix for React keys when rendering multiple lists.
  * @param {string} [nonce] - CSP nonce, applied when nonce-based CSP is enabled (see CSP_NONCE_ENABLE).
+ * @param {object} [integrityManifest] - SRI hashes keyed by URL, set when SCRIPT_INTEGRITY_ENABLE is on.
  */
 export const generateModulePreloadLinkElements = (
     jsUrls: any = [],
     keyPrefix = "modulepreload",
-    nonce?: string
+    nonce?: string,
+    integrityManifest: any = {}
 ) =>
     [...new Set<any>(jsUrls)].map((url: any, i: number) =>
         React.createElement("link", {
@@ -105,8 +119,71 @@ export const generateModulePreloadLinkElements = (
             href: url,
             fetchPriority: "high",
             ...(nonce ? { nonce } : {}),
+            ...getIntegrityAttributes(url, integrityManifest),
         })
     )
+
+/**
+ * `Link` header values preloading JS, for a CDN to replay as a 103 Early Hint. `crossorigin` matches
+ * the module scripts' CORS mode so the response is reused; Chrome ignores `modulepreload` in a 103.
+ * With SCRIPT_INTEGRITY_ENABLE the script tags carry `integrity`, and the browser only uses a preload
+ * whose integrity matches, so each entry carries the same hash.
+ * @param {object} [integrityManifest] - SRI hashes keyed by URL, set when SCRIPT_INTEGRITY_ENABLE is on.
+ */
+export const generateLinkHeader = (
+    jsUrls: string[] = [],
+    fetchPriority?: "high" | "low",
+    integrityManifest: any = {}
+) =>
+    [...new Set(jsUrls)].map((url) => {
+        const parts = [`<${url}>`, "rel=preload", "as=script", "crossorigin"]
+        if (fetchPriority) parts.push(`fetchpriority=${fetchPriority}`)
+        const sri = getIntegrityAttributes(url, integrityManifest)
+        if (sri) parts.push(`integrity="${sri.integrity}"`)
+        return parts.join("; ")
+    })
+
+export type EarlyHintLink = {
+    url: string
+    rel: "preconnect" | "preload"
+    as?: string
+    type?: string
+    crossorigin?: boolean
+    fetchPriority?: "high" | "low"
+}
+
+// App-supplied entries must be visible ASCII without <, > or ": Node throws ERR_INVALID_CHAR on other
+// header values, which would fail the render. Others are dropped with one warning per URL.
+const HEADER_SAFE = /^[\x21-\x7e]+$/
+const isHeaderSafe = (value: unknown) =>
+    value === undefined || (typeof value === "string" && HEADER_SAFE.test(value) && !/[<>"]/.test(value))
+const warnedUnsafeLinks = new Set<string>()
+const isSafeEarlyHintLink = (link: EarlyHintLink) => {
+    if (isHeaderSafe(link.url) && isHeaderSafe(link.as) && isHeaderSafe(link.type)) return true
+    const key = String(link.url)
+    if (!warnedUnsafeLinks.has(key) && warnedUnsafeLinks.size < 100) {
+        warnedUnsafeLinks.add(key)
+        console.warn(
+            `[catalyst] Early Hints: skipped ${JSON.stringify(key)}. url, as and type must be visible ASCII ` +
+                'without <, > or ", so percent-encode non-ASCII paths.'
+        )
+    }
+    return false
+}
+
+/** `Link` header values for the app's preconnect/preload entries (EARLY_HINTS_LINKS, getEarlyHintLinks). */
+export const generateCustomLinkHeader = (links: EarlyHintLink[] = []) =>
+    links
+        .filter((link) => link?.url && (link.rel === "preload" || link.rel === "preconnect"))
+        .filter(isSafeEarlyHintLink)
+        .map((link) => {
+            const parts = [`<${link.url}>`, `rel=${link.rel}`]
+            if (link.as) parts.push(`as=${link.as}`)
+            if (link.type) parts.push(`type="${link.type}"`)
+            if (link.crossorigin) parts.push("crossorigin")
+            if (link.fetchPriority) parts.push(`fetchpriority=${link.fetchPriority}`)
+            return parts.join("; ")
+        })
 
 /**
  * Read CSS files from disk and return concatenated CSS string for inlining.
@@ -149,14 +226,16 @@ export const readCssFromDisk = (cssPaths: any = [], basePath?: string) => {
  * <script type="module"> React elements for JS assets.
  * @param {string[]} jsUrls
  * @param {string} [nonce] - CSP nonce, applied when nonce-based CSP is enabled (see CSP_NONCE_ENABLE).
+ * @param {object} [integrityManifest] - SRI hashes keyed by URL, set when SCRIPT_INTEGRITY_ENABLE is on.
  */
-export const generateScriptElements = (jsUrls: any = [], nonce?: string) =>
+export const generateScriptElements = (jsUrls: any = [], nonce?: string, integrityManifest: any = {}) =>
     [...new Set<any>(jsUrls)].map((url: any, i: number) =>
         React.createElement("script", {
             key: `js-${i}`,
             type: "module",
             src: url,
             ...(nonce ? { nonce } : {}),
+            ...getIntegrityAttributes(url, integrityManifest),
         })
     )
 
@@ -172,12 +251,15 @@ export const generateCssLinkStrings = (cssUrls: any = []) =>
  * <link rel="modulepreload"> + <script type="module"> HTML strings.
  * @param {string[]} jsUrls
  * @param {string} [nonce] - CSP nonce, applied when nonce-based CSP is enabled (see CSP_NONCE_ENABLE).
+ * @param {object} [integrityManifest] - SRI hashes keyed by URL, set when SCRIPT_INTEGRITY_ENABLE is on.
  */
-export const generateScriptStrings = (jsUrls: any = [], nonce?: string) => {
+export const generateScriptStrings = (jsUrls: any = [], nonce?: string, integrityManifest: any = {}) => {
     const nonceAttr = nonce ? ` nonce="${nonce}"` : ""
     return [...new Set<any>(jsUrls)]
         .map((url: any) => {
-            return `<script type="module"${nonceAttr} src="${url}"></script>`
+            const sri = getIntegrityAttributes(url, integrityManifest)
+            const sriAttr = sri ? ` integrity="${sri.integrity}" crossorigin="${sri.crossOrigin}"` : ""
+            return `<script type="module"${nonceAttr}${sriAttr} src="${url}"></script>`
         })
         .join("")
 }

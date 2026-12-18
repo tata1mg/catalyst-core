@@ -1,5 +1,7 @@
 ---
-title: Sentry Integration
+title: "Sentry Error Tracking in Catalyst"
+sidebar_label: "Sentry Integration"
+description: "Set up Sentry in a Catalyst app to capture errors, messages and breadcrumbs on both client and server across the SSR lifecycle."
 slug: sentry-integration
 id: sentry-integration
 ---
@@ -28,40 +30,41 @@ import Sentry from "catalyst-core/sentry";
 
 ## Configuration
 
-### `sentry.config.json`
+### `SENTRY_CONFIG`
 
-Create a `sentry.config.json` file at the same level as your `config.json` file:
+Add a `SENTRY_CONFIG` key to `config/config.json`. Catalyst reads it on both server and client:
 
-```json
+```json title="config/config.json"
 {
-  "dsn": "YOUR_SENTRY_DSN",
-  "clientOptions": {
-    "environment": "development",
+  "SENTRY_CONFIG": {
+    "dsn": "YOUR_SENTRY_DSN",
     "tracesSampleRate": 1.0,
-    "replaysSessionSampleRate": 0.1,
-    "replaysOnErrorSampleRate": 1.0
+    "clientOptions": {
+      "environment": "development",
+      "release": "1.0.0",
+      "replaysSessionSampleRate": 0.1,
+      "replaysOnErrorSampleRate": 1.0
+    },
+    "serverOptions": {
+      "environment": "development",
+      "release": "1.0.0",
+      "profilesSampleRate": 1.0
+    }
   },
-  "serverOptions": {
-    "environment": "development",
-    "tracesSampleRate": 1.0,
-    "profilesSampleRate": 1.0
-  },
-  "enableTracing": true,
-  "enableProfiling": true,
-  "release": "1.0.0"
+  "CLIENT_ENV_VARIABLES": ["SENTRY_CONFIG"]
 }
 ```
 
-Use this file to keep environment, release, tracing, and profiling options in one place.
+`dsn` is required, or `init()` skips setup with a warning. Top-level `tracesSampleRate` evaluates `sentryConfig.tracesSampleRate || 1.0`, so omitting it or setting top-level `tracesSampleRate: 0` falls back to `1.0` (`100%`). Everything in `clientOptions` or `serverOptions` is spread onto `Sentry.init` *after* the top-level setting on that side — set `tracesSampleRate: 0` inside `clientOptions` and/or `serverOptions` when you want `0%` tracing, along with `environment`, `release`, and other Sentry options. Listing `SENTRY_CONFIG` in `CLIENT_ENV_VARIABLES` makes the whole object available to the browser, including `serverOptions`. The DSN is safe to expose, but never put secrets in it, such as auth headers for a custom server transport or tokens. Keep those in server-only environment variables and read them in your server code.
 
 ## Initialization
 
 ### Client-side
 
-Initialize Sentry on the client side in your `client.js` file:
+Initialize Sentry on the client side in your `client/index.js` file:
 
 ```javascript
-// client.js
+// client/index.js
 import Sentry from "catalyst-core/sentry";
 
 Sentry.init();
@@ -126,10 +129,26 @@ Sentry.addBreadcrumb({
 });
 ```
 
+### `ErrorBoundary`
+
+Wrap React UI trees in `ErrorBoundary` from `"catalyst-core/sentry"` to catch render errors automatically, forward `componentStack` via `captureException`, and display a `fallback` element:
+
+```jsx
+import { ErrorBoundary } from "catalyst-core/sentry";
+
+export function AppWrapper({ children }) {
+  return (
+    <ErrorBoundary fallback={<p>Something went wrong.</p>}>
+      {children}
+    </ErrorBoundary>
+  );
+}
+```
+
 ## Production Guidance
 
 - Set `environment` and `release` consistently on both client and server.
-- Use tracing and profiling rates intentionally instead of copying high default values into production.
+- Use tracing and profiling rates intentionally instead of copying high default values into production (if you need `0`, set `tracesSampleRate: 0` inside `clientOptions` / `serverOptions` because a top-level `0` falls back to `1.0`).
 - Capture exceptions at the application boundaries, not in every small helper.
 - Add breadcrumbs for meaningful user actions or server milestones, not for every trivial event.
 

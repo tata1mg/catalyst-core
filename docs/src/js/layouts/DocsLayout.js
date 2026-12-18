@@ -7,8 +7,20 @@ import Navbar from '../components/Navbar'
 import BottomNav from '../components/BottomNav'
 import ScrollReset from '../components/ScrollReset'
 import { search, isKnownDocUrl, getDocByUrl } from '../search.js'
+import { loadDocsFullText, executeGetDocContent } from '../docsFullText.js'
 import { scrollToAndHighlightArticle, scrollToAndHighlightArticleAfterNavigation } from '../scrollHighlight.js'
 import ShellSync from '../components/ShellSync'
+
+const toToolError = (err, fallbackMessage) => {
+    const code =
+        err?.isInvalidUrl || err?.isInvalidSection
+            ? WEBMCP_ERROR_CODES.INVALID_ARGS
+            : WEBMCP_ERROR_CODES.EXECUTE_FAILED
+    return new WebMcpError(code, {
+        message: err?.message || fallbackMessage,
+        ...(code === WEBMCP_ERROR_CODES.EXECUTE_FAILED ? { cause: err } : {}),
+    })
+}
 
 /**
  * Site chrome. The docs grid itself (sidebar, article, TOC) belongs to
@@ -44,7 +56,16 @@ const DocsLayout = () => {
         },
         annotations: { readOnlyHint: true },
         execute: async ({ query, limit } = {}) => {
-            const results = search(query, limit ? { limit } : undefined)
+            let fullTextByUrl
+            try {
+                fullTextByUrl = await loadDocsFullText()
+            } catch (err) {
+                throw toToolError(err, 'Failed to load documentation full text.')
+            }
+            const results = search(query, {
+                ...(limit ? { limit } : {}),
+                fullTextByUrl,
+            })
             return {
                 query,
                 count: results.length,
@@ -137,30 +158,32 @@ const DocsLayout = () => {
             'is the tool to use before answering a question or writing a solution based on a specific doc page — ' +
             'get_page_info/search_docs alone only give a short description, not enough to ground a real answer on. ' +
             'Also navigates the page there, so use open_doc separately only if you want to open a page WITHOUT ' +
-            "reading its content first (e.g. handing off to the person to read it themselves).",
+            "reading its content first (e.g. handing off to the person to read it themselves). Long pages come back in parts: " +
+            'the result has `nextOffset` when there is more (call again with it as `offset`), and `sections` lists the page\'s headings, so ' +
+            'you can pass `section` to read one directly (for example one hook on the Hooks page).',
         inputSchema: {
             type: 'object',
             properties: {
                 url: { type: 'string', description: 'a URL returned by search_docs, e.g. "/content/Introduction/why-catalyst"' },
+                section: { type: 'string', description: 'a section id from the `sections` of an earlier result; starts the content at that heading' },
+                offset: { type: 'number', minimum: 0, description: 'character position to continue from (the `nextOffset` of an earlier result)' },
             },
             required: ['url'],
         },
-        execute: async ({ url } = {}) => {
-            const doc = getDocByUrl(url)
-            if (!doc) {
-                throw new WebMcpError(WEBMCP_ERROR_CODES.INVALID_ARGS, {
-                    message: `"${url}" is not a known documentation page. Call search_docs to find a valid URL.`,
+        execute: async ({ url, section, offset } = {}) => {
+            try {
+                return await executeGetDocContent({
+                    doc: getDocByUrl(url),
+                    url,
+                    section,
+                    offset,
+                    navigate,
+                    highlightAfterNavigation: scrollToAndHighlightArticleAfterNavigation,
                 })
-            }
-            navigate(url)
-            const highlighted = await scrollToAndHighlightArticleAfterNavigation()
-            return {
-                url: doc.url,
-                title: doc.title,
-                categories: doc.categories,
-                content: doc.searchText,
-                toc: doc.toc,
-                highlighted,
+            } catch (err) {
+                throw err instanceof WebMcpError
+                    ? err
+                    : toToolError(err, 'Failed to load documentation content.')
             }
         },
     })
