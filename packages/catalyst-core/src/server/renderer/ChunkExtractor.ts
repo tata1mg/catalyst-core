@@ -16,8 +16,22 @@ export class ChunkExtractor {
     critical: { js: Set<any>; css: Set<any> }
     deferred: { js: Set<any>; css: Set<any> }
     _allCssPaths: Set<any>
+    depsOnly: Set<string>
+    includeStaticImports: boolean
 
-    constructor({ manifest = {}, assetManifest = {} }: any = {}) {
+    /**
+     * @param includeStaticImports - also track each chunk's static imports as preload-only JS (no <script>
+     *   of their own). Off by default, so the rendered HTML is unchanged.
+     * @param registerGlobal - false for extractors that never render (Early Hints), so they don't replace
+     *   global.__CHUNK_EXTRACTOR__ during a render.
+     */
+    constructor({
+        manifest = {},
+        assetManifest = {},
+        registerGlobal = true,
+        includeStaticImports = false,
+    }: any = {}) {
+        this.includeStaticImports = includeStaticImports
         this.manifest = manifest
         this.assetManifest = assetManifest
         this.components = new Set()
@@ -30,9 +44,12 @@ export class ChunkExtractor {
         this.deferred = { js: new Set(), css: new Set() }
         this._allCssPaths = new Set() // dedup across buckets
 
+        // JS reached only as a static import: preloaded, but loaded by its importer.
+        this.depsOnly = new Set()
+
         this._loadEssentialEntrypoints()
 
-        if (typeof global !== "undefined") {
+        if (registerGlobal && typeof global !== "undefined") {
             ;(global as any).__CHUNK_EXTRACTOR__ = this
         }
     }
@@ -100,10 +117,15 @@ export class ChunkExtractor {
 
         const jsUrl = this._toUrl(manifestEntry.file)
 
-        // Skip if already tracked in either bucket
-        if (this.critical.js.has(jsUrl) || this.deferred.js.has(jsUrl)) return
+        // A chunk first seen as a static dependency and now requested directly needs its own <script>.
+        const wasDepOnly = this.depsOnly.delete(jsUrl)
 
-        bucket.js.add(jsUrl)
+        // Skip if already tracked in either bucket
+        if (!wasDepOnly && (this.critical.js.has(jsUrl) || this.deferred.js.has(jsUrl))) return
+
+        if (!wasDepOnly) bucket.js.add(jsUrl)
+        // a deferred chunk's static dep requested as critical moves to the critical bucket
+        else if (bucket === this.critical && this.deferred.js.delete(jsUrl)) this.critical.js.add(jsUrl)
 
         // Collect direct + transitive CSS as relative file paths (not URLs)
         const cssPart = Array.isArray(manifestEntry.css) ? manifestEntry.css : []
@@ -114,6 +136,24 @@ export class ChunkExtractor {
                 this._allCssPaths.add(cssFile)
                 bucket.css.add(cssFile)
             }
+        }
+
+        if (this.includeStaticImports) this._addStaticImports(manifestEntry, bucket)
+    }
+
+    // Static imports always load with their importer, so announcing them saves a waterfall level.
+    // Dynamic imports stay lazy; CSS is already in the importer's allCss.
+    _addStaticImports(manifestEntry: any, bucket: any) {
+        for (const importKey of manifestEntry.imports || []) {
+            const imported = this.manifest[importKey]
+            if (!imported?.file) continue
+
+            const jsUrl = this._toUrl(imported.file)
+            if (this.critical.js.has(jsUrl) || this.deferred.js.has(jsUrl)) continue
+
+            bucket.js.add(jsUrl)
+            this.depsOnly.add(jsUrl)
+            this._addStaticImports(imported, bucket)
         }
     }
 
@@ -128,18 +168,29 @@ export class ChunkExtractor {
     }
 
     // ── Public getters ─────────────────────────────────────────────────
-    /** Critical: CSS as relative file paths (for inlining from disk), JS as URLs */
+    _rootScripts(jsUrls: string[]) {
+        return jsUrls.filter((url) => !this.depsOnly.has(url))
+    }
+
+    /**
+     * Critical: CSS as relative file paths (for inlining from disk), JS as URLs.
+     * `js` is every URL to preload/hint; `scripts` is the subset that needs a <script type="module">.
+     */
     getCriticalAssets() {
+        const js = Array.from(this.critical.js)
         return {
-            js: Array.from(this.critical.js),
+            js,
+            scripts: this._rootScripts(js),
             css: Array.from(this.critical.css),
         }
     }
 
-    /** Deferred: CSS as URLs (external <link>), JS as URLs */
+    /** Deferred: CSS as URLs (external <link>), JS as URLs. See getCriticalAssets for `scripts`. */
     getDeferredAssets() {
+        const js = Array.from(this.deferred.js)
         return {
-            js: Array.from(this.deferred.js),
+            js,
+            scripts: this._rootScripts(js),
             css: Array.from(this.deferred.css),
         }
     }

@@ -4,61 +4,14 @@ import fs from 'fs'
 import path from 'path'
 import expressStaticGzip from 'express-static-gzip'
 import { legacyRedirect } from './legacyRedirects.js'
+import { registerArchivedRedirects } from './archivedPages.js'
 import { createSitemapHandlers } from './sitemaps.js'
+import { htmlCacheControl } from './htmlCacheControl.js'
 import { loadErrorsCatalog } from '../src/js/data/errorsCatalog'
+import { contentSecurityPolicy } from './contentSecurityPolicy.js'
 import { BOOTSTRAP_SNIPPET } from '../src/js/components/DocumentBootstrap.js'
 
 // Server middlewares are added here.
-
-// Inline scripts and styles run only with this request's nonce. With
-// CSP_NONCE_ENABLE, catalyst-core puts res.locals.cspNonce on every inline
-// <script> and <style> it renders. The theme bootstrap script
-// (DocumentBootstrap) renders inside the app, which has no nonce, so it is
-// allowed by its hash. Cloudflare reads the nonce from this header and puts
-// it on the bot-detection script it injects. Every origin below is one the
-// site loads today:
-//   img-src     onemg.gumlet.io                  landing and social images
-//               img.youtube.com, placehold.co    video thumbnails (VideoLinkGrid)
-//               github.com, avatars.githubusercontent.com
-//                                                contributor avatars on release
-//                                                pages (github.com/<login>.png
-//                                                redirects to avatars.*)
-//   media-src   github.com, release-assets.githubusercontent.com
-//                                                release films (release-pages.json;
-//                                                /releases/download redirects to
-//                                                release-assets.*)
-//   connect-src raw.githubusercontent.com        error catalogue (data/errorsSource.js)
-//               cloudflareinsights.com           Cloudflare Web Analytics beacon
-//   script-src  static.cloudflareinsights.com    Cloudflare Web Analytics script,
-//                                                injected at the edge
-// Production only: the dev build loads assets and hot updates from the
-// webpack dev server on another port.
-const BOOTSTRAP_HASH = `'sha256-${crypto
-    .createHash('sha256')
-    .update(BOOTSTRAP_SNIPPET)
-    .digest('base64')}'`
-
-// Without a nonce (CSP_NONCE_ENABLE off, or a catalyst-core older than 1.3.3)
-// the inline tags carry none, so the policy falls back to 'unsafe-inline'
-// rather than blocking the page.
-const contentSecurityPolicy = (nonce) =>
-    [
-        "default-src 'self'",
-        nonce
-            ? `script-src 'self' 'nonce-${nonce}' ${BOOTSTRAP_HASH} https://static.cloudflareinsights.com`
-            : "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
-        nonce
-            ? `style-src 'self' 'nonce-${nonce}'`
-            : "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data: https://onemg.gumlet.io https://img.youtube.com https://placehold.co https://github.com https://avatars.githubusercontent.com",
-        "media-src 'self' https://github.com https://release-assets.githubusercontent.com",
-        "font-src 'self' data:",
-        "connect-src 'self' https://raw.githubusercontent.com https://cloudflareinsights.com",
-        "object-src 'none'",
-        "base-uri 'self'",
-        "form-action 'self'",
-        "frame-ancestors 'self'",
-    ].join('; ')
 
 const PERMISSIONS_POLICY = [
     'accelerometer=()',
@@ -93,15 +46,23 @@ export function securityHeaders(req, res, next) {
     if (process.env.NODE_ENV === 'production') {
         res.setHeader(
             'Content-Security-Policy',
-            contentSecurityPolicy(res.locals.cspNonce)
+            contentSecurityPolicy(res.locals.cspNonce, BOOTSTRAP_HASH)
         )
     }
     next()
 }
 
+// Production only: the dev build loads assets and hot updates from the
+// webpack dev server on another port.
+const BOOTSTRAP_HASH = `'sha256-${crypto
+    .createHash('sha256')
+    .update(BOOTSTRAP_SNIPPET)
+    .digest('base64')}'`
+
 export function addMiddlewares(app) {
     app.disable('x-powered-by')
     app.use(securityHeaders)
+    app.use(htmlCacheControl)
 
     // The Docusaurus site this replaced was mounted under /public_docs (and a
     // private twin under /private_docs), and every indexed URL carries that
@@ -110,9 +71,17 @@ export function addMiddlewares(app) {
     // legacyRedirects.js for the newline and trailing-slash handling).
     app.use(legacyRedirect)
 
+    // Webpack-era guides live only in the 0.x docs now.
+    registerArchivedRedirects(app)
+
     // Legacy entry point → first docs page.
     app.get(['/docs', '/docs/'], (req, res) => {
         res.redirect(301, '/content/Introduction/why-catalyst')
+    })
+
+    // Google still has the old Docusaurus configuration page indexed as a 404.
+    app.get(['/docs/configuration', '/docs/configuration/'], (req, res) => {
+        res.redirect(301, '/content/API%20Reference/configuration-api')
     })
 
     // The changelog page used to be called Releases; /releases is now the
@@ -120,6 +89,20 @@ export function addMiddlewares(app) {
     app.get(['/content/releases', '/content/releases/'], (req, res) => {
         res.redirect(301, '/content/changelog')
     })
+
+    // These versions had a plain page once; each now goes to the film page
+    // that announced it.
+    const RETIRED_RELEASE_PAGES = {
+        '1.3.1': '1.3.2',
+        '1.3.0': '1.3.2',
+        '1.2.0': '1.2.1',
+        '1.0.2': '1.1.0',
+    }
+    for (const [from, to] of Object.entries(RETIRED_RELEASE_PAGES)) {
+        app.get([`/releases/${from}`, `/releases/${from}/`], (req, res) => {
+            res.redirect(301, `/releases/${to}`)
+        })
+    }
 
     // Pages the old docs platform shipped that this site does not: admin
     // surfaces, and two Docusaurus starter pages that were never real content.
@@ -144,7 +127,7 @@ export function addMiddlewares(app) {
 
     // SEO files (generated into public/ by scripts/generate-docs-manifest.mjs).
     // /sitemap.xml is an index: the docs sitemap (generated at build) plus one
-    // live sitemap per error category, read from the same GitHub catalog the
+    // sitemap per error category, read from the same build catalog the
     // /errors pages use (see sitemaps.js).
     const publicDir = path.join(__dirname, '../public')
     const docsSections = () => {
@@ -164,7 +147,7 @@ export function addMiddlewares(app) {
             // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - false positive: slug is constrained by the route regex /^\/sitemap-docs-([a-z0-9-]+)\.xml$/ and checked against the generated docsSections allowlist (sitemaps.js) before this runs.
             res.sendFile(path.join(publicDir, `sitemap-docs-${slug}.xml`))
         },
-        loadCatalog: loadErrorsCatalog,
+        catalog: loadErrorsCatalog().data,
     })
     app.get('/sitemap.xml', sitemaps.index)
     app.get(/^\/sitemap-docs-([a-z0-9-]+)\.xml$/, sitemaps.docs)

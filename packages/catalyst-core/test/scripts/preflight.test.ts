@@ -6,6 +6,8 @@ import {
     runStaticPreflight,
     runStaticPreflightOrExit,
     renderRegistryError,
+    runSetupChecks,
+    reportSetupChecks,
     writeBuildInfo,
     checkBuildMatchesConfig,
 } from "../../src/scripts/preflight.js"
@@ -266,5 +268,119 @@ describe("renderRegistryError", () => {
     it("shows the registry's box under --verbose", () => {
         const [error] = runStaticPreflight(appDir)
         expect(renderRegistryError(error, "verbose")).toContain(error.code)
+    })
+})
+
+// runSetupChecks(appDir) reads the app's source for setup that leaves a
+// feature silently doing nothing. It returns warnings and never fails a build.
+describe("runSetupChecks: WebMCP tools without WebMcpProvider (PREFLIGHT-023)", () => {
+    function writeSource(file: string, code: string) {
+        const full = path.join(appDir, file)
+        mkdirSync(path.dirname(full), { recursive: true })
+        writeFileSync(full, code)
+    }
+    const codes = () => runSetupChecks(appDir).map((w) => w.code)
+
+    const TOOL_PAGE = `import { useTool } from "catalyst-core/webmcp"\nexport default function Page() { useTool({ name: "x" }); return null }\n`
+    const SHELL = `import { WebMcpProvider } from "catalyst-core/webmcp"\nimport { installShim } from "catalyst-core/webmcp/shim"\nif (typeof document !== "undefined") installShim()\nexport default () => <WebMcpProvider routes={[]} />\n`
+    const SHELL_WITHOUT_SHIM = `import { WebMcpProvider } from "catalyst-core/webmcp"\nexport default () => <WebMcpProvider routes={[]} />\n`
+
+    it("is quiet for an app that does not use WebMCP", () => {
+        writeSource("src/js/containers/Home/Home.js", `export default function Home() { return null }\n`)
+        expect(codes()).toEqual([])
+    })
+
+    it("warns when useTool is used and nothing mounts the provider, naming the file", () => {
+        writeSource("src/js/containers/Cart/Cart.js", TOOL_PAGE)
+        const warnings = runSetupChecks(appDir)
+        expect(warnings.map((w) => w.code)).toEqual([ERROR_CODES.PREFLIGHT_WEBMCP_PROVIDER_MISSING])
+        expect(warnings[0].details).toContain(path.join("src", "js", "containers", "Cart", "Cart.js"))
+        expect(warnings[0].suggestedAction).toContain("WebMcpProvider")
+    })
+
+    it("is quiet once any source file imports the provider, wherever it lives", () => {
+        writeSource("src/js/containers/Cart/Cart.js", TOOL_PAGE)
+        writeSource("src/js/layout/Shell.jsx", SHELL)
+        expect(codes()).toEqual([])
+    })
+
+    it("PREFLIGHT-024 when the provider is mounted and nothing installs the shim", () => {
+        writeSource("src/js/containers/Cart/Cart.js", TOOL_PAGE)
+        writeSource("src/js/containers/App/index.js", SHELL_WITHOUT_SHIM)
+        const warnings = runSetupChecks(appDir)
+        expect(warnings.map((w) => w.code)).toEqual([ERROR_CODES.PREFLIGHT_WEBMCP_SHIM_MISSING])
+        expect(warnings[0].suggestedAction).toContain("installShim")
+    })
+
+    it("accepts the shim installed in another file, such as client/index.js", () => {
+        writeSource("src/js/containers/Cart/Cart.js", TOOL_PAGE)
+        writeSource("src/js/containers/App/index.js", SHELL_WITHOUT_SHIM)
+        writeSource(
+            "client/index.js",
+            `import { installShim } from "catalyst-core/webmcp/shim"\ninstallShim()\n`
+        )
+        expect(codes()).toEqual([])
+    })
+
+    it("says nothing about the shim for an app that mounts the provider and registers no tool", () => {
+        writeSource("src/js/containers/App/index.js", SHELL_WITHOUT_SHIM)
+        expect(codes()).toEqual([])
+    })
+
+    it("sees useTool behind an alias, a namespace import, a multi-line import and a .tsx file", () => {
+        writeSource(
+            "src/a.js",
+            `import { useTool as useAgentTool } from "catalyst-core/webmcp"\nuseAgentTool({})\n`
+        )
+        expect(codes()).toEqual([ERROR_CODES.PREFLIGHT_WEBMCP_PROVIDER_MISSING])
+        rmSync(path.join(appDir, "src"), { recursive: true })
+
+        writeSource("src/b.js", `import * as webmcp from 'catalyst-core/webmcp'\nwebmcp.useTool({})\n`)
+        expect(codes()).toEqual([ERROR_CODES.PREFLIGHT_WEBMCP_PROVIDER_MISSING])
+        rmSync(path.join(appDir, "src"), { recursive: true })
+
+        writeSource(
+            "src/c.tsx",
+            `import {\n    flattenRoutes,\n    useTool,\n} from "catalyst-core/webmcp"\nuseTool({})\n`
+        )
+        expect(codes()).toEqual([ERROR_CODES.PREFLIGHT_WEBMCP_PROVIDER_MISSING])
+    })
+
+    it("ignores a useTool that is not Catalyst's, and code that is commented out", () => {
+        writeSource("src/own.js", `import { useTool } from "./hooks/useTool"\nuseTool()\n`)
+        writeSource(
+            "src/old.js",
+            `// import { useTool } from "catalyst-core/webmcp"\n/* import { useTool } from "catalyst-core/webmcp" */\n`
+        )
+        expect(codes()).toEqual([])
+    })
+
+    it("does not count a provider that is only mentioned in a comment", () => {
+        writeSource("src/js/containers/Cart/Cart.js", TOOL_PAGE)
+        writeSource(
+            "src/js/containers/App/index.js",
+            `// TODO: import { WebMcpProvider } from "catalyst-core/webmcp"\nexport default () => null\n`
+        )
+        expect(codes()).toEqual([ERROR_CODES.PREFLIGHT_WEBMCP_PROVIDER_MISSING])
+    })
+
+    it("does not read node_modules or build output", () => {
+        writeSource("src/node_modules/pkg/index.js", TOOL_PAGE)
+        writeSource("src/build/chunk.js", TOOL_PAGE)
+        expect(codes()).toEqual([])
+    })
+
+    it("reportSetupChecks prints a warning, not an error, and returns the count", () => {
+        writeSource("src/js/containers/Cart/Cart.js", TOOL_PAGE)
+        const write = vi.spyOn(process.stderr, "write").mockImplementation(() => true)
+        try {
+            expect(reportSetupChecks(appDir)).toBe(1)
+            const printed = write.mock.calls.map((c) => String(c[0])).join("")
+            expect(printed).toContain("warning")
+            expect(printed).toContain("PREFLIGHT-023")
+            expect(printed).not.toMatch(/\berror\b/)
+        } finally {
+            write.mockRestore()
+        }
     })
 })

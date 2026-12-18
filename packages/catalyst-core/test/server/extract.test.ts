@@ -1,6 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
     generateCssLinkStrings,
+    generateCustomLinkHeader,
+    generateLinkHeader,
     generateModulePreloadLinkElements,
     generateScriptElements,
     generateScriptStrings,
@@ -115,7 +117,7 @@ describe("script integrity (SRI) from the integrity manifest", () => {
         const els = generateScriptElements(
             ["https://cdn.test/a.js", "https://cdn.test/b.js"],
             "n1",
-            integrityManifest,
+            integrityManifest
         )
         expect(els[0].props).toMatchObject({ integrity: hash, crossOrigin: "anonymous", nonce: "n1" })
         expect(els[1].props).not.toHaveProperty("integrity")
@@ -127,23 +129,24 @@ describe("script integrity (SRI) from the integrity manifest", () => {
             ["https://cdn.test/a.js"],
             "crit",
             undefined,
-            integrityManifest,
+            integrityManifest
         )
         expect(els[0].props).toMatchObject({ integrity: hash, crossOrigin: "anonymous" })
     })
 
     it("adds integrity and crossorigin to deferred script strings", () => {
         expect(generateScriptStrings(["https://cdn.test/a.js"], "n1", integrityManifest)).toBe(
-            `<script type="module" nonce="n1" integrity="${hash}" crossorigin="anonymous" src="https://cdn.test/a.js"></script>`,
+            `<script type="module" nonce="n1" integrity="${hash}" crossorigin="anonymous" src="https://cdn.test/a.js"></script>`
         )
     })
 
     it("ignores an entry whose value is not a valid hash", () => {
         expect(generateScriptStrings(["https://cdn.test/bad.js"], undefined, integrityManifest)).toBe(
-            '<script type="module" src="https://cdn.test/bad.js"></script>',
+            '<script type="module" src="https://cdn.test/bad.js"></script>'
         )
-        expect(generateScriptElements(["https://cdn.test/bad.js"], undefined, integrityManifest)[0].props)
-            .not.toHaveProperty("integrity")
+        expect(
+            generateScriptElements(["https://cdn.test/bad.js"], undefined, integrityManifest)[0].props
+        ).not.toHaveProperty("integrity")
     })
 })
 
@@ -164,5 +167,52 @@ describe("readCssFromDisk", () => {
             "/tmp/nonexistent-build-dir"
         )
         expect(out).toBe("")
+    })
+})
+
+describe("Early Hints Link header values", () => {
+    it("generateLinkHeader preloads each JS URL once, in CORS mode, with an optional priority", () => {
+        expect(generateLinkHeader(["/a.js", "/a.js", "/b.js"], "high")).toEqual([
+            "</a.js>; rel=preload; as=script; crossorigin; fetchpriority=high",
+            "</b.js>; rel=preload; as=script; crossorigin; fetchpriority=high",
+        ])
+        expect(generateLinkHeader(["/c.js"])).toEqual(["</c.js>; rel=preload; as=script; crossorigin"])
+    })
+
+    it("generateCustomLinkHeader formats preconnect/preload entries and drops anything else", () => {
+        expect(
+            generateCustomLinkHeader([
+                { url: "https://api.example.com", rel: "preconnect" },
+                {
+                    url: "/font.woff2",
+                    rel: "preload",
+                    as: "font",
+                    type: "font/woff2",
+                    crossorigin: true,
+                    fetchPriority: "low",
+                },
+                { url: "/x.css", rel: "stylesheet" } as any,
+                { rel: "preload" } as any,
+            ])
+        ).toEqual([
+            "<https://api.example.com>; rel=preconnect",
+            '</font.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin; fetchpriority=low',
+        ])
+    })
+
+    it("generateCustomLinkHeader skips entries that are not visible ASCII or would break the syntax", () => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+        expect(
+            generateCustomLinkHeader([
+                { url: "https://cdn.example.com/बैनर.webp", rel: "preload", as: "image" },
+                { url: "https://cdn.example.com/a\r\nX: y", rel: "preload", as: "image" },
+                { url: "https://cdn.example.com/a b.webp", rel: "preload", as: "image" },
+                { url: "https://cdn.example.com/a>.webp", rel: "preload", as: "image" },
+                { url: "/font.woff2", rel: "preload", as: "font", type: 'font/woff2"' },
+                { url: "/ok.webp", rel: "preload", as: "image" },
+            ])
+        ).toEqual(["</ok.webp>; rel=preload; as=image"])
+        expect(warn).toHaveBeenCalledTimes(5)
+        warn.mockRestore()
     })
 })

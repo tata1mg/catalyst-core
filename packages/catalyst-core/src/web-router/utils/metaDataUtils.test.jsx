@@ -1,5 +1,6 @@
 import React from "react"
 import { describe, expect, it, vi, afterEach } from "vitest"
+import { matchRoutes } from "react-router"
 import { mergeHeadElements, deleteHeadTagsByDataAttribute, getMetaData } from "./metaDataUtils.jsx"
 
 describe("mergeHeadElements", () => {
@@ -186,5 +187,49 @@ describe("getMetaData", () => {
         expect(() => getMetaData(matchedRoutes, {})).not.toThrow()
         expect(getMetaData(matchedRoutes, {})).toEqual([])
         consoleSpy.mockRestore()
+    })
+
+    describe("second argument", () => {
+        // A layout route with a child, matched with a query string. Keys are built the way
+        // RouterDataProvider builds them: parents get "index", "&" is HTML-escaped.
+        const shop = { setMetaData: vi.fn(() => []) }
+        const item = { setMetaData: vi.fn(() => []) }
+        const routes = [{ path: "/shop", component: shop, children: [{ path: ":id", component: item }] }]
+        const matches = matchRoutes(routes, "/shop/42?a=1&b=2")
+        const location = { pathname: "/shop/42", search: "?a=1&b=2" }
+
+        it("gives the parent and the leaf route each its own entry, params and location", () => {
+            const routeData = {
+                "index/shop?a=1&amp;b=2": {
+                    data: { shop: 1 },
+                    error: null,
+                    isFetching: false,
+                    isFetched: true,
+                },
+                "/shop/42?a=1&amp;b=2": {
+                    data: { item: 42 },
+                    error: null,
+                    isFetching: false,
+                    isFetched: true,
+                },
+                "/shop/41": { data: { item: 41 }, error: null, isFetching: false, isFetched: true },
+            }
+            getMetaData(matches, routeData, location)
+
+            const route = { error: null, isFetching: false, isFetched: true, params: { id: "42" }, location }
+            expect(shop.setMetaData).toHaveBeenLastCalledWith(routeData, { ...route, data: { shop: 1 } })
+            expect(item.setMetaData).toHaveBeenLastCalledWith(routeData, { ...route, data: { item: 42 } })
+        })
+
+        it("defaults data, error and the flags when the route has no entry yet", () => {
+            const seen = []
+            item.setMetaData.mockImplementationOnce((_, { data, error, isFetching, isFetched }) => {
+                seen.push({ data, error, isFetching, isFetched })
+                return [<title key="t">{data?.name ?? "Loading"}</title>]
+            })
+            const result = getMetaData(matches, {}, location)
+            expect(seen).toEqual([{ data: undefined, error: undefined, isFetching: false, isFetched: false }])
+            expect(result[0].props.children).toBe("Loading")
+        })
     })
 })

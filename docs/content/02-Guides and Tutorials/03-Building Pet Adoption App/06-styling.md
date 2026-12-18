@@ -101,11 +101,14 @@ body {
 
 ## Register the Stylesheet
 
-Import the CSS in `client/styles.js`:
+Import the CSS in `client/styles.js`, below the import the starter already has:
 
 ```javascript title="client/styles.js"
+import "@css/base/index.scss";
 import "@css/base/pet-styles.css";
 ```
+
+Files under `src/static/css` are global stylesheets. A plain `.scss` file anywhere else, such as next to a component, is treated as a CSS module and its class names are scoped.
 
 ---
 

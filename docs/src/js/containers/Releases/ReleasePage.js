@@ -84,7 +84,7 @@ const VersionSwitcher = ({ current }) => {
 
     return (
         <details ref={ref} className={styles.switcher}>
-            <summary aria-label={`Version ${current.version}, switch release`}>
+            <summary aria-label={`v${current.version}, switch release`}>
                 v{current.version}
                 <svg viewBox="0 0 12 12" aria-hidden="true">
                     <path

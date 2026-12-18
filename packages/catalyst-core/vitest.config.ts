@@ -58,6 +58,13 @@ export default defineConfig({
                 // docs tooling / the docs-drift check), not framework
                 // runtime -- same rationale as excluding scripts/**.
                 "src/errors/generateDocs.js",
+                // The native bridge and its hooks talk to the Android and iOS
+                // shells. The auto-attach tests import catalyst-core/hooks,
+                // which loads every hook; without this exclude the web
+                // number would count ~1,700 lines these unit tests are not
+                // meant to exercise. They are covered by the device tests.
+                "src/native/bridge/**",
+                "src/native/plugin-bridge/**",
             ],
         },
         projects: [
