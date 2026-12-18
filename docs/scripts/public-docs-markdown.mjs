@@ -200,6 +200,7 @@ export function anchorSection(text, anchor) {
         if (section.anchor === anchor) return section.text
     }
     const masked = maskFencedAndInlineCode(text)
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp - anchor comes from the repo's own docs contract and goes through escapeRegExp, so it matches literally; this only runs in the docs check.
     const explicit = new RegExp(`<[^>]+\\bid\\s*=\\s*["']${escapeRegExp(anchor)}["'][^>]*>`, 'i').exec(masked)
     if (!explicit) return null
     const after = explicit.index + explicit[0].length
@@ -210,6 +211,7 @@ export function anchorSection(text, anchor) {
 export function mentions(text, value) {
     // The docs must present the symbol as code, not happen to use the same word in prose.
     const left = value === 'init' ? '[\\w:/-]' : '[\\w.:/-]'
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp - value is a symbol name from the repo's own public surface and goes through escapeRegExp, so it matches literally; this only runs in the docs check.
     const token = new RegExp(`(?<!${left})${escapeRegExp(value)}(?![\\w.:/-])`)
     let block = null
     const body = []

@@ -71,11 +71,11 @@
         "node": ">=22.12"
     },
     "dependencies": {
-        "@vitejs/plugin-react": "^4.4.1",
         "ansis": "^4.3.1",
         "body-parser": "^1.20.9",
         "compression": "^1.8.2",
         "cookie-parser": "^1.4.6",
+        "esbuild": "^0.28.2",
         "express": "^4.22.3",
         "express-static-gzip": "^2.1.7",
         "magic-string": "^0.30.21",
@@ -85,16 +85,17 @@
         "sanitize-html": "^2.18.1",
         "sass": "^1.89.2",
         "ua-parser-js": "^1.0.37",
-        "vite": "^6.4.5",
         "vite-plugin-svgr": "^5.0.0",
         "winston": "^3.11.0",
         "winston-daily-rotate-file": "^5.0.0"
     },
     "peerDependencies": {
         "@types/react": "^19.0.0",
+        "@vitejs/plugin-react": "^4.4.1 || ^6.3.1",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
-        "react-router": "^7.18.2"
+        "react-router": "^7.18.2",
+        "vite": "^6.4.5 || ^8.4.2"
     },
     "peerDependenciesMeta": {
         "@types/react": {
@@ -116,6 +117,7 @@
         "@types/node": "^22.20.1",
         "@types/react": "^19.2.18",
         "@types/react-dom": "^19.2.5",
+        "@vitejs/plugin-react": "^4.4.1",
         "@vitest/coverage-v8": "4.1.11",
         "eslint": "^8.26.0",
         "eslint-plugin-babel": "^5.3.1",
@@ -132,6 +134,7 @@
         "react-dom": "19.2.9",
         "react-router": "^7.18.2",
         "typescript": "^7.0.2",
+        "vite": "^6.4.5",
         "vitest": "4.1.11"
     },
     "lint-staged": {

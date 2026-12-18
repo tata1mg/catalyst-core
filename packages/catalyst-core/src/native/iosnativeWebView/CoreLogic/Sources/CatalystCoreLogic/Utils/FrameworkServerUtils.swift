@@ -120,7 +120,8 @@ public class FrameworkServerUtils {
     var servedFiles: [String: ServedFile] = [:]
     let fileQueue = DispatchQueue(label: "framework.server.files", attributes: .concurrent)
 
-    // Cache directory
+    // Cache directory. Guarded by fileQueue: startServer() writes it while the async cleanup that
+    // stopServer() queued may still be reading it, and an unsynchronised URL write/read over-releases it.
     private var cacheDirectory: URL?
 
     // Cleanup timer
@@ -299,7 +300,7 @@ public class FrameworkServerUtils {
      * @return URL where the file can be accessed, or nil if failed
      */
     public func copyAndServeFile(originalFile: URL, fileName: String, mimeType: String) -> String? {
-        guard isServerRunning, let cacheDirectory = cacheDirectory else {
+        guard isServerRunning, let cacheDirectory = fileQueue.sync(execute: { self.cacheDirectory }) else {
             logger.error("Cannot copy and serve file - server not running or cache not initialized")
             return nil
         }
@@ -382,7 +383,7 @@ public class FrameworkServerUtils {
      * Validate file path for security - prevent path traversal attacks
      */
     private func validateFilePath(_ fileUrl: URL) -> Bool {
-        guard let cacheDirectory = cacheDirectory else {
+        guard let cacheDirectory = fileQueue.sync(execute: { self.cacheDirectory }) else {
             logger.error("Cache directory not initialized")
             return false
         }
@@ -416,12 +417,9 @@ public class FrameworkServerUtils {
             throw FrameworkServerError.cacheInitializationFailed("Documents directory unavailable")
         }
 
-        self.cacheDirectory = documentsDirectory.appendingPathComponent("framework_server_files", isDirectory: true)
-
-        guard let cacheDirectory = self.cacheDirectory else {
-            logger.error("Failed to create cache directory path")
-            throw FrameworkServerError.cacheInitializationFailed("Cache directory path creation failed")
-        }
+        let cacheDirectory = documentsDirectory.appendingPathComponent("framework_server_files", isDirectory: true)
+        // Barrier: waits for any cleanup queued by an earlier stopServer() before replacing the URL.
+        fileQueue.sync(flags: .barrier) { self.cacheDirectory = cacheDirectory }
 
         if !FileManager.default.fileExists(atPath: cacheDirectory.path) {
             try FileManager.default.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)

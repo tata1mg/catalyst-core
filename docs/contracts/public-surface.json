@@ -41,6 +41,14 @@
       "verification": "reference check"
     },
     {
+      "id": "cli:migrate",
+      "source": "packages/catalyst-core/bin/catalyst.js#migrate",
+      "page": "16-CLI.md",
+      "anchor": "catalyst-migrate-check",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
       "id": "cli:plugin",
       "source": "packages/catalyst-core/bin/catalyst.js#plugin",
       "changeType": "patch",

@@ -1,6 +1,7 @@
 "use strict"
 
 const { ANSI } = require("./theme.js")
+const { extractViteErrors } = require("./viteBuildErrors.js")
 
 /**
  * Pull the real errors out of a native build's output.
@@ -67,10 +68,15 @@ const MAX_ERRORS = 5
 
 /**
  * @param {string} output - everything the build printed
- * @returns {Array<{file?: string, line?: number, column?: number, message: string}>}
+ * @param {object} [options]
+ * @param {"native"|"vite"} [options.toolchain]
+ * @param {"rollup"|"rolldown"} [options.bundler] - "rolldown" for a Vite 8 build
+ * @returns {Array<{file?: string, line?: number, column?: number, message: string} & Partial<import("./viteBuildErrors.js").BundleCause>>}
  */
-function extractBuildErrors(output, { toolchain = "native" } = {}) {
+function extractBuildErrors(output, { toolchain = "native", bundler = "rollup" } = {}) {
     if (!output) return []
+    // Only Vite 8 uses the Rolldown parser. Vite 6 uses the pattern extraction below.
+    if (toolchain === "vite" && bundler === "rolldown") return extractViteErrors(output, bundler, MAX_ERRORS)
 
     const patterns = toolchain === "vite" ? VITE_ERROR_PATTERNS : ERROR_PATTERNS
     // Vite's report sits under "error during build:"; the build log above it

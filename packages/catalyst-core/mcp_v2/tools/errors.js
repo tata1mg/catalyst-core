@@ -45,7 +45,7 @@ function handle_explain_error({ code } = {}) {
         return {
             code,
             is_catalyst_owned: false,
-            note: `"${code}" is not a catalyst-owned error code. It likely came from an upstream tool (Vite, Rollup, Xcode, Gradle, etc). Catalyst does not reinterpret foreign error codes — check the upstream tool's own documentation for this code.`,
+            note: `"${code}" is not a catalyst-owned error code. If this came from an upstream tool (such as Rollup, Rolldown, Xcode or Gradle), check that tool's documentation. explain_error only looks up codes in the Catalyst registry.`,
         }
     }
 

@@ -1,10 +1,11 @@
 import path from "path"
 import { spawn } from "child_process"
 import { arrayToObject, loaderImportArg, resolveOutputMode } from "./scriptUtils.js"
+import { resolveViteToolchainOrExit } from "../vite/toolchain.js"
 import { runStaticPreflightOrExit, reportSetupChecks } from "./preflight.js"
 import { fileURLToPath } from "url"
 import { dirname } from "path"
-import { readFileSync } from "fs"
+import { readFileSync, realpathSync } from "fs"
 import { createRequire } from "module"
 
 const __filename = fileURLToPath(import.meta.url)
@@ -31,6 +32,11 @@ async function start() {
     // or moduleAliases) with a coded, doc-linked error before spawning the server.
     runStaticPreflightOrExit()
     reportSetupChecks()
+
+    // The app must declare a supported Vite; checked before the server is spawned.
+    const vite = resolveViteToolchainOrExit()
+    // Vite 8: the real path, so server.fs.allow matches the real paths Vite resolves to.
+    const appRoot = vite.major === 8 ? realpathSync(process.env.PWD || process.cwd()) : process.env.PWD
 
     const commandLineArguments = process.argv.slice(2)
     const argumentsObject = arrayToObject(commandLineArguments)
@@ -70,7 +76,7 @@ async function start() {
                 CATALYST_WRAPPED: "1",
                 // When the command was run, so "Ready in" counts the whole wait.
                 CATALYST_STARTED_AT: String(Math.round(performance.timeOrigin)),
-                src_path: process.env.PWD,
+                src_path: appRoot,
                 NODE_ENV: "development",
                 APPLICATION: name || "catalyst_app",
                 CATALYST_OUTPUT_MODE: outputMode,
@@ -86,7 +92,12 @@ async function start() {
         }
     )
 
-    superviseServer(child, { scope: "dev server", label: "development server" })
+    superviseServer(child, {
+        scope: "dev server",
+        label: "development server",
+        // Vite 8 only: a native crash of its dependency scan ends the server by a signal.
+        ...(vite.major === 8 ? { nameSignal: true } : {}),
+    })
 }
 
 start()
