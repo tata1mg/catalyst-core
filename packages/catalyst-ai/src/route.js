@@ -543,6 +543,9 @@ const ANTHROPIC_DEFAULT_STREAM_MAX_TOKENS = 64_000
 // take them, so only the newer families are excluded (Fable, Mythos, Opus 4.7+/5, Sonnet 5+, Haiku 5+).
 const NO_SAMPLING_RE = /^claude-(fable|mythos|opus-(4-[78]|5)|sonnet-5|haiku-5)/
 
+// Claude 4.5 and 4.6 models return HTTP 400 when both temperature and top_p are sent; send only one (prefer temperature).
+const SINGLE_SAMPLING_RE = /^claude-(opus|sonnet|haiku)-4-[56](?:$|-)/
+
 // usage: input_tokens EXCLUDES cached reads and cache writes, which Anthropic reports separately. promptTokens is
 // normalized to include them (as OpenAI and Gemini do) with cachedTokens the cached-read subset. output_tokens includes
 // thinking tokens and the API does not break them out, so reasoningTokens stays 0 and thinking is billed as output.
@@ -561,14 +564,17 @@ function normalizeAnthropicUsage(usage, model) {
 function anthropicBody({ model, messages, genConfig, stream }) {
     const { system, messages: turns } = media.mapAnthropicMessages(messages)
     const sampling = !NO_SAMPLING_RE.test(model)
+    const singleSampling = SINGLE_SAMPLING_RE.test(model)
+    const sendTemperature = sampling && genConfig?.temperature != null
+    const sendTopP = sampling && genConfig?.topP != null && (!singleSampling || !sendTemperature)
     return {
         model,
         max_tokens: genConfig?.maxTokens || (stream ? ANTHROPIC_DEFAULT_STREAM_MAX_TOKENS : ANTHROPIC_DEFAULT_MAX_TOKENS),
         messages: turns,
         ...(system && { system }),
         ...(stream && { stream: true }),
-        ...(sampling && genConfig?.temperature != null && { temperature: genConfig.temperature }),
-        ...(sampling && genConfig?.topP != null && { top_p: genConfig.topP }),
+        ...(sendTemperature && { temperature: genConfig.temperature }),
+        ...(sendTopP && { top_p: genConfig.topP }),
         // Structured outputs: genConfig.responseSchema is a JSON Schema object the reply must match.
         ...(genConfig?.responseSchema && typeof genConfig.responseSchema === "object" && {
             output_config: { format: { type: "json_schema", schema: genConfig.responseSchema } },

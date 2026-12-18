@@ -158,20 +158,31 @@ describe("anthropic provider", () => {
     it("sampling parameters are sent only to models that still accept them", async () => {
         // A new Response for every call: a body can be read only once, so one shared object would make every call after the first fail.
         fetchMock.mockImplementation(async () => ok({ content: [{ type: "text", text: "x" }], usage: {} }))
-        const call = async (model: string) => {
+        const call = async (model: string, genConfig: Record<string, unknown> = { temperature: 0.2, topP: 0.9, maxTokens: 512 }) => {
             fetchMock.mockClear()
-            await invoke(makeReq({ model, messages: [{ role: "user", content: "hi" }], genConfig: { temperature: 0.2, topP: 0.9, maxTokens: 512 } }, "generate"))
+            await invoke(makeReq({ model, messages: [{ role: "user", content: "hi" }], genConfig }, "generate"))
             return sent().body
         }
-        for (const model of ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-1", "claude-opus-4-8"]) {
+        for (const model of ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-1", "claude-opus-4-8", "claude-opus-4-7"]) {
             const body = await call(model)
             expect(body).not.toHaveProperty("temperature")
             expect(body).not.toHaveProperty("top_p")
             expect(body.max_tokens).toBe(512)
         }
-        for (const model of ["claude-opus-4-6", "claude-sonnet-4-6", "claude-haiku-4-5"]) {
-            expect(await call(model)).toMatchObject({ temperature: 0.2, top_p: 0.9 })
+        for (const model of ["claude-sonnet-4-6", "claude-opus-4-6", "claude-opus-4-5", "claude-haiku-4-5", "claude-haiku-4-5-20251001"]) {
+            const both = await call(model)
+            expect(both.temperature).toBe(0.2)
+            expect(both).not.toHaveProperty("top_p")
+
+            const zeroTemp = await call(model, { temperature: 0, topP: 0.9 })
+            expect(zeroTemp.temperature).toBe(0)
+            expect(zeroTemp).not.toHaveProperty("top_p")
+
+            const topPOnly = await call(model, { topP: 0.9 })
+            expect(topPOnly.top_p).toBe(0.9)
+            expect(topPOnly).not.toHaveProperty("temperature")
         }
+        expect(await call("claude-3-5-sonnet-20241022")).toMatchObject({ temperature: 0.2, top_p: 0.9 })
     })
 
     it("images and PDFs become base64 source blocks placed before the text", async () => {
