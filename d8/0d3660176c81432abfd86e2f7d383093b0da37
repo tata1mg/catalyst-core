@@ -1,0 +1,23 @@
+packages/catalyst-core/src/scripts/build.js
+  s_1d7a3a545e352d::t_c8b98f0a4280ac 243,248,552
+packages/catalyst-core/src/scripts/preflight.js
+  s_1d7a3a545e352d::t_c58c2999f1dfcd 195,236
+packages/catalyst-core/src/vite/routeFetcherHmrPlugin.js
+  s_1d7a3a545e352d::t_f3385770689999 168
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d80d3660176c81432abfd86e2f7d383093b0da37",
+  "prompts": {},
+  "sessions": {
+    "s_1d7a3a545e352d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1186c001-203b-470b-94fd-078c29842c90",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
