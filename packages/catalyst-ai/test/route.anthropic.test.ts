@@ -169,7 +169,7 @@ describe("anthropic provider", () => {
             expect(body).not.toHaveProperty("top_p")
             expect(body.max_tokens).toBe(512)
         }
-        for (const model of ["claude-sonnet-4-6", "claude-opus-4-6", "claude-opus-4-5", "claude-haiku-4-5", "claude-haiku-4-5-20251001"]) {
+        for (const model of ["claude-sonnet-4-6", "claude-opus-4-6", "claude-opus-4-5", "claude-haiku-4-5", "claude-haiku-4-5-20251001", "claude-3-5-sonnet-20241022"]) {
             const both = await call(model)
             expect(both.temperature).toBe(0.2)
             expect(both).not.toHaveProperty("top_p")
@@ -182,7 +182,6 @@ describe("anthropic provider", () => {
             expect(topPOnly.top_p).toBe(0.9)
             expect(topPOnly).not.toHaveProperty("temperature")
         }
-        expect(await call("claude-3-5-sonnet-20241022")).toMatchObject({ temperature: 0.2, top_p: 0.9 })
     })
 
     it("images and PDFs become base64 source blocks placed before the text", async () => {
