@@ -263,7 +263,28 @@ class NativeBridge: NSObject, BridgeCommandHandlerDelegate, BridgeFileHandlerDel
 
 // MARK: - WKScriptMessageHandler
 extension NativeBridge: WKScriptMessageHandler {
+    private func shouldDropRestrictedCommand(_ command: String, for message: WKScriptMessage) -> Bool {
+        guard Self.microphoneCommands.contains(command),
+              !PluginBridgeOriginPolicy.isAllowed(
+                  isMainFrame: message.isMainFrame,
+                  sourceURL: message.sourceURL,
+                  trustedURL: trustedOriginURL,
+                  allowedUrlRules: allowedUrlRules
+              ) else {
+            return false
+        }
+        logger.warning("Ignored \(command) from an origin that is not the app's own page")
+        return true
+    }
+
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        // Check origin before emitting any validation error callback so an external page or iframe cannot even probe
+        // microphone/speech bridge schemas.
+        if let rawCommand = (message.body as? [String: Any])?["command"] as? String,
+           shouldDropRestrictedCommand(rawCommand, for: message) {
+            return
+        }
+
         // Use the new BridgeMessageValidator
         let validationResult = BridgeMessageValidator.validate(message: message)
 
@@ -280,16 +301,8 @@ extension NativeBridge: WKScriptMessageHandler {
             return
         }
 
-        // Commands that open the microphone only run for the app's own main-frame page. The bridge object is exposed
-        // to every page the web view loads, so an external page or an iframe must not be able to start recording.
-        if Self.microphoneCommands.contains(command),
-           !PluginBridgeOriginPolicy.isAllowed(
-               isMainFrame: message.isMainFrame,
-               sourceURL: message.sourceURL,
-               trustedURL: trustedOriginURL,
-               allowedUrlRules: allowedUrlRules
-           ) {
-            logger.warning("Ignored \(command) from an origin that is not the app's own page")
+        // Commands that open the microphone only run for the app's own main-frame page (second check covers JSON-string bodies).
+        if shouldDropRestrictedCommand(command, for: message) {
             return
         }
 

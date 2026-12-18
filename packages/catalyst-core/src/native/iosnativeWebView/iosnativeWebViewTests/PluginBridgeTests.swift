@@ -131,9 +131,12 @@ final class PluginBridgeTests: XCTestCase {
     @MainActor
     func testOrigin_ExplicitPrefixRuleIsServedWhileSubstringAndBareRulesStayDropped() async {
         let rules = ["https://partner.example.com/*", "*other.example.com*", "https://bare.example.com"]
-        XCTAssertTrue(await bridgeAnswers(sourceURL: URL(string: "https://partner.example.com/view"), allowedUrlRules: rules))
-        XCTAssertFalse(await bridgeAnswers(sourceURL: URL(string: "https://other.example.com/"), allowedUrlRules: rules))
-        XCTAssertFalse(await bridgeAnswers(sourceURL: URL(string: "https://bare.example.com/"), allowedUrlRules: rules))
+        let partnerAllowed = await bridgeAnswers(sourceURL: URL(string: "https://partner.example.com/view"), allowedUrlRules: rules)
+        XCTAssertTrue(partnerAllowed)
+        let substringAllowed = await bridgeAnswers(sourceURL: URL(string: "https://other.example.com/"), allowedUrlRules: rules)
+        XCTAssertFalse(substringAllowed)
+        let bareAllowed = await bridgeAnswers(sourceURL: URL(string: "https://bare.example.com/"), allowedUrlRules: rules)
+        XCTAssertFalse(bareAllowed)
     }
 
 
@@ -189,10 +192,14 @@ final class PluginBridgeTests: XCTestCase {
     @MainActor
     func testRealWebView_ExplicitPrefixRuleGetsReplyWhileLookalikeAndSubstringDoNot() async {
         let rules = ["https://partner.example.com/*", "*evil.example.net*", "https://bare.example.com"]
-        XCTAssertTrue(await realPageGetsReply(baseURL: "https://partner.example.com/view", subframe: false, allowedUrlRules: rules))
-        XCTAssertFalse(await realPageGetsReply(baseURL: "https://partner.example.com.attacker.invalid/", subframe: false, allowedUrlRules: rules))
-        XCTAssertFalse(await realPageGetsReply(baseURL: "https://evil.example.net/", subframe: false, allowedUrlRules: rules))
-        XCTAssertFalse(await realPageGetsReply(baseURL: "https://bare.example.com/", subframe: false, allowedUrlRules: rules))
+        let partnerReplied = await realPageGetsReply(baseURL: "https://partner.example.com/view", subframe: false, allowedUrlRules: rules)
+        XCTAssertTrue(partnerReplied)
+        let lookalikeReplied = await realPageGetsReply(baseURL: "https://partner.example.com.attacker.invalid/", subframe: false, allowedUrlRules: rules)
+        XCTAssertFalse(lookalikeReplied)
+        let substringReplied = await realPageGetsReply(baseURL: "https://evil.example.net/", subframe: false, allowedUrlRules: rules)
+        XCTAssertFalse(substringReplied)
+        let bareReplied = await realPageGetsReply(baseURL: "https://bare.example.com/", subframe: false, allowedUrlRules: rules)
+        XCTAssertFalse(bareReplied)
     }
 
     @MainActor

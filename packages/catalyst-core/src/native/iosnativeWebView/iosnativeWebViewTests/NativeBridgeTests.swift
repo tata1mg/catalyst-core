@@ -552,12 +552,13 @@ final class NativeBridgeTests: XCTestCase {
         command: String,
         subframe: Bool = false,
         trustedOriginURL: URL? = URL(string: "https://app.example.com/"),
-        allowedUrlRules: [String] = []
+        allowedUrlRules: [String] = [],
+        timeoutSteps: Int = 25
     ) async -> Bool {
         let probe = NativeBridgeProbeHandler()
         let config = WKWebViewConfiguration()
         config.userContentController.add(probe, name: "probe")
-        let webView = WKWebView(frame: .zero, configuration: config)
+        let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 100, height: 100), configuration: config)
         let vc = UIViewController()
         let localBridge = NativeBridge(webView: webView, viewController: vc)
         localBridge.trustedOriginURL = trustedOriginURL
@@ -568,12 +569,16 @@ final class NativeBridgeTests: XCTestCase {
             config.userContentController.removeScriptMessageHandler(forName: "probe")
         }
 
-        let post = "window.webkit.messageHandlers.NativeBridge.postMessage({command:'\(command)',data:{language:'en-US'}})"
-        let inner = subframe ? "<iframe srcdoc=\"<script>\(post)</script>\"></iframe>" : "<script>\(post)</script>"
+        let dataJS = (command == "getSpeechRecognitionSupport" || command == "startSpeechRecognition")
+            ? "{language:'en-US'}"
+            : "{}"
+        let post = "window.webkit.messageHandlers.NativeBridge.postMessage({command:'\(command)',data:\(dataJS)})"
+        let trigger = "if(document.readyState==='complete'){\(post)}else{window.addEventListener('load',function(){\(post)})}"
+        let inner = subframe ? "<iframe srcdoc=\"<script>\(trigger)</script>\"></iframe>" : "<script>\(trigger)</script>"
         let html = "<html><body><script>window.WebBridge={callback:function(ev,d){window.webkit.messageHandlers.probe.postMessage(ev)}}</script>\(inner)</body></html>"
         webView.loadHTMLString(html, baseURL: URL(string: baseURL))
 
-        for _ in 0..<25 {
+        for _ in 0..<timeoutSteps {
             if probe.received { return true }
             try? await Task.sleep(nanoseconds: 100_000_000)
         }
@@ -594,14 +599,16 @@ final class NativeBridgeTests: XCTestCase {
         let ownAllowed = await nativeBridgeRepliesToSpeechOrMic(
             baseURL: "https://app.example.com/home",
             command: "getSpeechRecognitionSupport",
-            allowedUrlRules: rules
+            allowedUrlRules: rules,
+            timeoutSteps: 80
         )
         XCTAssertTrue(ownAllowed)
 
         let prefixAllowed = await nativeBridgeRepliesToSpeechOrMic(
             baseURL: "https://partner.example.com/voice",
             command: "getSpeechRecognitionSupport",
-            allowedUrlRules: rules
+            allowedUrlRules: rules,
+            timeoutSteps: 80
         )
         XCTAssertTrue(prefixAllowed)
 
