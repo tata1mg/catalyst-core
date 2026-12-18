@@ -158,12 +158,13 @@ final class SpeechRecognitionManager {
         guard !finished else { return }
         if let result = result {
             let text = result.bestTranscription.formattedString
-            lastText = text
+            let resolved = SpeechRecognitionPolicy.resolveTranscript(incoming: text, lastNonEmpty: lastText)
+            lastText = resolved.lastNonEmpty
             if result.isFinal {
-                finish(with: text)
+                finish(with: resolved.resolved)
                 return
             }
-            if !text.isEmpty {
+            if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 send("SPEECH_RECOGNITION_PARTIAL", SpeechRecognitionPolicy.textPayload(text))
                 restartSilenceTimer()
             }

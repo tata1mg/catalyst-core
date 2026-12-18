@@ -101,4 +101,26 @@ final class SpeechRecognitionPolicyTests: XCTestCase {
         XCTAssertEqual(refused["reason"] as? String, "ON_DEVICE_UNAVAILABLE")
         XCTAssertNil(refused["installed"])
     }
+
+    func testResolveTranscriptKeepsLastNonEmptyTextWhenFinalIsEmptyOrWhitespace() {
+        let partial = Policy.resolveTranscript(incoming: "hello world", lastNonEmpty: "")
+        XCTAssertEqual(partial.lastNonEmpty, "hello world")
+        XCTAssertEqual(partial.resolved, "hello world")
+
+        let emptyPartial = Policy.resolveTranscript(incoming: "", lastNonEmpty: partial.lastNonEmpty)
+        XCTAssertEqual(emptyPartial.lastNonEmpty, "hello world")
+        XCTAssertEqual(emptyPartial.resolved, "hello world")
+
+        let emptyFinal = Policy.resolveTranscript(incoming: "   ", lastNonEmpty: emptyPartial.lastNonEmpty)
+        XCTAssertEqual(emptyFinal.lastNonEmpty, "hello world")
+        XCTAssertEqual(emptyFinal.resolved, "hello world")
+
+        let updatedFinal = Policy.resolveTranscript(incoming: "hello world!", lastNonEmpty: emptyPartial.lastNonEmpty)
+        XCTAssertEqual(updatedFinal.lastNonEmpty, "hello world!")
+        XCTAssertEqual(updatedFinal.resolved, "hello world!")
+
+        let nothingHeard = Policy.resolveTranscript(incoming: "", lastNonEmpty: "")
+        XCTAssertEqual(nothingHeard.lastNonEmpty, "")
+        XCTAssertEqual(nothingHeard.resolved, "")
+    }
 }
