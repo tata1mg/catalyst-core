@@ -65,3 +65,7 @@ On Vite 8, Catalyst also reads `compilerOptions.paths` from the app's `tsconfig.
 - When `_moduleAliases` and `paths` define the same prefix, `_moduleAliases` wins.
 - Files under `server/` are loaded by Node, not Vite, so they only see `_moduleAliases`.
 - Vite 6 does not read `paths`. Use `_moduleAliases`.
+
+## Keep aliases inside the app root
+
+Point every alias, in `_moduleAliases` or `tsconfig.json` `paths`, at a file or folder inside the app root. Catalyst does not check this. If an alias points outside, such as `"@x/*": ["../../outside/*"]`, each file you import through it is bundled into the client or server build, and `catalyst start` serves it to the browser under `/@fs/`.
