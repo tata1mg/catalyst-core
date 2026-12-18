@@ -14,16 +14,34 @@ describe("WORKER_SCRIPT", () => {
         expect(WORKER_SCRIPT).not.toMatch(/\b_?(objectSpread|defineProperty|asyncToGenerator)\w*\(/) // other injected helpers
     })
 
-    it("installs resumable fetch from the minified bundle inside a fresh worker", async () => {
-        const bundled = buildSync({
-            entryPoints: [path.resolve(__dirname, "../src/webWorkerScript.js")],
+    const entry = path.resolve(__dirname, "../src/webWorkerScript.js")
+
+    const productionBundles = {
+        esbuild: () => buildSync({
+            entryPoints: [entry],
             bundle: true,
             minify: true,
             format: "cjs",
             write: false,
-        })
+        }).outputFiles[0].text,
+        Vite: async () => {
+            const { build: viteBuild } = await import("vite")
+            const result = await viteBuild({
+                configFile: false,
+                logLevel: "silent",
+                build: { lib: { entry, formats: ["cjs"] }, minify: true, write: false },
+            })
+            const output = Array.isArray(result) ? result[0] : result
+            if (!output || !("output" in output)) throw new Error("Missing Vite build output")
+            const workerModule = output.output.find((output) => output.type === "chunk" && output.isEntry)
+            if (!workerModule || workerModule.type !== "chunk") throw new Error("Missing the Vite worker module")
+            return workerModule.code
+        },
+    }
+
+    it.each(Object.entries(productionBundles))("installs resumable fetch from the minified %s bundle inside a fresh worker", async (_bundler, bundle) => {
         const module = { exports: {} as { WORKER_SCRIPT: string } }
-        vm.runInNewContext(bundled.outputFiles[0].text, { module, exports: module.exports })
+        vm.runInNewContext(await bundle(), { module, exports: module.exports })
 
         const posted: Array<{ msg?: string }> = []
         const directory = {

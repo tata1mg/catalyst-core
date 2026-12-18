@@ -14,8 +14,8 @@ import crypto from "node:crypto"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { build } from "vite"
-import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import { build, type InlineConfig } from "vite"
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
 import { stableChunkNamesPlugin } from "../../src/vite/stable-chunk-names-plugin.js"
 import { scriptIntegrityPlugin } from "../../src/vite/script-integrity-plugin.js"
 
@@ -395,5 +395,38 @@ describe("stable-chunk-names plugin build environment", () => {
         // nothing to rewrite is not a failure, even in strict mode
         const strictBuild = await buildApp(dir, { on: true, strict: true })
         expect(strictBuild.files).toEqual(offBuild.files)
+    }, 60_000)
+})
+
+describe("app-scoped worker build format", () => {
+    it.each([
+        ["image app", { "web-txt2img": "^0.3.1" }, "es"],
+        ["plain app", {}, undefined],
+    ] as const)("selects the worker format and builds a worker for a %s", async (_name, dependencies, format) => {
+        const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "catalyst-worker-build-")))
+        vi.stubEnv("src_path", root)
+        vi.resetModules()
+        try {
+            write(root, "package.json", JSON.stringify({ dependencies }))
+            write(root, "index.html", '<script type="module" src="/main.js"></script>')
+            write(root, "main.js", 'new Worker(new URL("./worker.js", import.meta.url), { type: "module" })')
+            write(root, "worker.js", "web-txt2img" in dependencies
+                ? 'self.onmessage = async () => self.postMessage((await import("./worker-dependency.js")).value)'
+                : "self.onmessage = () => self.postMessage(42)")
+            write(root, "worker-dependency.js", "export const value = 42")
+
+            const { sharedViteConfig } = await import("../../src/vite/vite.config.js")
+            expect(sharedViteConfig.worker?.format).toBe(format)
+            const result = await build({
+                root, configFile: false, logLevel: "silent", worker: sharedViteConfig.worker as InlineConfig["worker"], build: { write: false },
+            })
+            expect("output" in result).toBe(true)
+            if (!("output" in result)) throw new Error("Expected a single build output")
+            expect(result.output.some(({ fileName }) => /^assets\/worker-/.test(fileName))).toBe(true)
+            expect(result.output.some(({ fileName }) => /^assets\/worker-dependency-/.test(fileName))).toBe(format === "es")
+        } finally {
+            vi.unstubAllEnvs()
+            fs.rmSync(root, { recursive: true, force: true })
+        }
     }, 60_000)
 })

@@ -39,3 +39,19 @@ describe("on-device model registry", () => {
         }
     })
 })
+
+describe("catalyst-core peer compatibility", () => {
+    const { satisfies } = require("semver")
+    const range = require("../package.json").peerDependencies["catalyst-core"]
+
+    it.each([
+        "1.3.4-canary.1", "1.3.4-canary.2", "1.4.0-canary.1",
+        "1.4.0-canary.3", "1.4.1-canary.2", "1.4.0",
+    ])("accepts catalyst-core %s", (version) => {
+        expect(satisfies(version, range)).toBe(true)
+    })
+
+    it("rejects an unsupported legacy version", () => {
+        expect(satisfies("0.2.9", range)).toBe(false)
+    })
+})

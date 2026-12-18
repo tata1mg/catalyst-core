@@ -9,10 +9,44 @@ const usage = (over: Record<string, unknown> = {}) => ({
     provider: "gemini", model: "gemini-3.5-flash", promptTokens: 1_000_000, cachedTokens: 0, completionTokens: 0, reasoningTokens: 0, ...over,
 })
 
+// Standard rates by model from https://platform.claude.com/docs/en/about-claude/pricing.
+const claudeRates = [
+    ["claude-fable-5-2", 8, 0.2, 40],
+    ["claude-fable-5-1", 10, 0.25, 50],
+    ["claude-fable-5", 10, 1, 50],
+    ["claude-opus-5-5", 4, 0.2, 20],
+    ["claude-opus-5", 5, 0.5, 25],
+    ["claude-opus-4-8", 5, 0.5, 25],
+    ["claude-opus-4-7", 5, 0.5, 25],
+    ["claude-opus-4-6", 5, 0.5, 25],
+    ["claude-opus-4-5", 5, 0.5, 25],
+    ["claude-opus-4-5-20251101", 5, 0.5, 25],
+    ["claude-sonnet-5-5", 2, 0.1, 10],
+    ["claude-sonnet-5", 2, 0.2, 10],
+    ["claude-sonnet-4-6", 3, 0.3, 15],
+    ["claude-sonnet-4-5", 3, 0.3, 15],
+    ["claude-sonnet-4-5-20250929", 3, 0.3, 15],
+    ["claude-haiku-5-5", 0.1, 0.01, 0.5],
+    ["claude-haiku-4-5", 1, 0.1, 5],
+    ["claude-haiku-4-5-20251001", 1, 0.1, 5],
+] as const
+
 describe("pricing tables", () => {
     it("pricing.js (server) and metrics.js (browser) carry identical prices", async () => {
         const { PRICING } = await metrics
         expect(PRICING).toEqual(pricing.PRICING)
+    })
+
+    it("covers every built-in Claude model with a known-cost case", () => {
+        const claudeModels = Object.keys(pricing.PRICING).filter((model) => model.startsWith("claude-"))
+        expect(claudeModels.sort()).toEqual(claudeRates.map(([model]) => model).sort())
+    })
+
+    it.each(claudeRates)("prices uncached input, cache hits and output for %s", async (model, input, cached, output) => {
+        const m = await cm(usage({
+            provider: "anthropic", model, promptTokens: 50_000, cachedTokens: 10_000, completionTokens: 5_000,
+        }))
+        expect(m.cost).toBeCloseTo(0.04 * input + 0.01 * cached + 0.005 * output, 8)
     })
 
     it("every entry states an audio-input rate explicitly (a number or null), never leaves it implied", () => {

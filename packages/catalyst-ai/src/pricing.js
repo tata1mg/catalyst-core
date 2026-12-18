@@ -27,7 +27,7 @@ Object.assign(PRICING, {
     "claude-fable-5-1": { input: 10.0, cachedInput: 0.25, output: 50.0, audioInput: null },
     "claude-opus-5-5": { input: 4.0, cachedInput: 0.2, output: 20.0, audioInput: null },
     "claude-opus-5": { input: 5.0, cachedInput: 0.5, output: 25.0, audioInput: null },
-    "claude-sonnet-5-5": { input: 2.0, cachedInput: 0.2, output: 10.0, audioInput: null },
+    "claude-sonnet-5-5": { input: 2.0, cachedInput: 0.1, output: 10.0, audioInput: null },
     "claude-sonnet-5": { input: 2.0, cachedInput: 0.2, output: 10.0, audioInput: null },
     "claude-haiku-5-5": { input: 0.1, cachedInput: 0.01, output: 0.5, audioInput: null },
 })

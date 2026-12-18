@@ -38,6 +38,23 @@ describe("POST /:provider/generate: maxTokens", () => {
         expect(none.statusCode).toBe(200)
     })
 
+    it("forwards exactly 64,000 tokens at the default ceiling", async () => {
+        const body = { messages: [{ role: "user", content: "hi" }], genConfig: { maxTokens: 64_000 } }
+        expect((await post("anthropic", body)).statusCode).toBe(200)
+        expect(fetch).toHaveBeenCalledTimes(1)
+        const sent = JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body))
+        expect(sent.max_tokens).toBe(64_000)
+    })
+
+    it("rejects oversize requests without sending them when valid calls run concurrently", async () => {
+        const body = { messages: [{ role: "user", content: "hi" }] }
+        const limits = [64_000, 64_001, 1024, 10_000_000]
+        const results = await Promise.all(limits.map((maxTokens) => post("anthropic", { ...body, genConfig: { maxTokens } })))
+        expect(results.map(({ statusCode }) => statusCode)).toEqual([200, 400, 200, 400])
+        const sent = vi.mocked(fetch).mock.calls.map(([, options]) => JSON.parse(String(options?.body)).max_tokens)
+        expect(sent.sort((a, b) => a - b)).toEqual([1024, 64_000])
+    })
+
     it("allows a configured ceiling up to the published model maximum", async () => {
         const config = JSON.parse(process.env.AI_CONFIG!)
         config.maxOutputTokens = 200_000
