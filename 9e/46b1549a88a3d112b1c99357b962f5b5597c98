@@ -1,0 +1,29 @@
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_212616f9d48ba3::t_4e4198fb7cab0d 2076,2139
+packages/catalyst-core/mcp_v2/lib/browser-context.js
+  s_212616f9d48ba3::t_1284151b00acbe 302,311-313
+packages/catalyst-core/mcp_v2/lib/report-adapters/wpt.js
+  s_212616f9d48ba3::t_be9f5c71990c87 40-42
+packages/catalyst-core/mcp_v2/mcp.js
+  s_212616f9d48ba3::t_451a245003994e 146
+packages/catalyst-core/mcp_v2/test/browser-performance.test.ts
+  s_212616f9d48ba3::t_d3431edeeca95a 532,536-550,553-556,559-564,567,569,576-578
+packages/catalyst-core/mcp_v2/tools/browser.js
+  s_212616f9d48ba3::t_4f0dce40fcb9b0 37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9e46b1549a88a3d112b1c99357b962f5b5597c98",
+  "prompts": {},
+  "sessions": {
+    "s_212616f9d48ba3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "032a63f7-2e04-4fcf-99fa-df66531cea9e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

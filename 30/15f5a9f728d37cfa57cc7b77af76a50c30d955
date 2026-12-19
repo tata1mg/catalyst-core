@@ -1,0 +1,30 @@
+packages/catalyst-ai/test/route.anthropic.test.ts
+  h_d7d9de1560f99e 187-210
+packages/catalyst-ai/test/route.media.test.ts
+  h_d7d9de1560f99e 33-37,122-213
+packages/catalyst-core/src/native/androidProject/app/src/test/java/io/yourname/androidproject/NativeBridgeTest.kt
+  h_d7d9de1560f99e 3-4,471-503
+packages/catalyst-core/src/native/androidProject/app/src/test/java/io/yourname/androidproject/SpeechRecognitionManagerTest.kt
+  h_d7d9de1560f99e 119-137
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/FrameworkServerUtilsNativeAITests.swift
+  h_d7d9de1560f99e 227-237,239-242
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/SpeechRecognitionPolicyTests.swift
+  h_d7d9de1560f99e 126-142
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebViewTests/NativeBridgeTests.swift
+  h_d7d9de1560f99e 545-644,688-694
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebViewTests/PluginBridgeTests.swift
+  h_d7d9de1560f99e 145,150-155,189-197
+packages/catalyst-core/test/server/aiBodyParser.test.ts
+  h_d7d9de1560f99e 82-97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3015f5a9f728d37cfa57cc7b77af76a50c30d955",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

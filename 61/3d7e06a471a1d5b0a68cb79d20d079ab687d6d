@@ -1,0 +1,19 @@
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/SpeechRecognitionPolicyTests.swift
+  s_d463a6d6d33232::t_b55d1c49c8cc32 137-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "613d7e06a471a1d5b0a68cb79d20d079ab687d6d",
+  "prompts": {},
+  "sessions": {
+    "s_d463a6d6d33232": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ad286fcc-1913-4125-a394-45954439256a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+packages/catalyst-core/mcp_v2/mcp.js
+  s_212616f9d48ba3::t_8cdb3cff495ecb 146,198-201,221-225
+packages/catalyst-core/mcp_v2/test/browser-performance.test.ts
+  s_212616f9d48ba3::t_2cc794443c9d68 561,563,602
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "78b4d60206a66f500ad1c2934db5cb6e03db52f4",
+  "prompts": {},
+  "sessions": {
+    "s_212616f9d48ba3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "032a63f7-2e04-4fcf-99fa-df66531cea9e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

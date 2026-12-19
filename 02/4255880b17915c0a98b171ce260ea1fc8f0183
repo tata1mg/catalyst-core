@@ -1,0 +1,14 @@
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/WebPermissionPolicy.kt
+  h_d7d9de1560f99e 28-32,50-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "024255880b17915c0a98b171ce260ea1fc8f0183",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

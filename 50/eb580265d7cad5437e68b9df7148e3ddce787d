@@ -1,0 +1,24 @@
+packages/catalyst-core/src/webmcp/registry.dom.test.js
+  h_d7d9de1560f99e 40,188-290
+packages/catalyst-core/test/cli/appConfig.test.ts
+  h_d7d9de1560f99e 1-96
+packages/catalyst-core/test/scripts/preServerInit.test.ts
+  h_d7d9de1560f99e 8-13,17,21-23,26-32,52,54,66-67,69,95-138
+packages/catalyst-core/test/scripts/preflight.test.ts
+  h_d7d9de1560f99e 2,6,8,14,124-193,393-399,413-416
+packages/catalyst-core/test/server/aiBodyParser.config.test.ts
+  h_d7d9de1560f99e 1-10,48-109
+packages/catalyst-core/test/server/scriptUtils.test.ts
+  h_d7d9de1560f99e 88-98,112-124
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "50eb580265d7cad5437e68b9df7148e3ddce787d",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

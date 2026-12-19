@@ -1,0 +1,21 @@
+docs/scripts/public-docs-markdown.mjs
+  s_e3e59c5e638429::t_8680d47b2e5dfd 203,214
+packages/catalyst-core/src/scripts/generateOfflineManifest.js
+  s_e3e59c5e638429::t_ddfa065f0bf802 112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "abcd92b4b8abe893e3c71ea8ee2993a732b7327c",
+  "prompts": {},
+  "sessions": {
+    "s_e3e59c5e638429": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9156304a-b6fb-4b7f-abc0-2cf3cd8a4d8e",
+        "model": "unknown"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}
