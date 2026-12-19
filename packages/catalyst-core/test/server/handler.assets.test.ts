@@ -321,6 +321,10 @@ describe("SSR handler — deferred assets discovered during render", () => {
         // first visit (not yet route-cached), and its JS as a module script.
         const deferredStyleIdx = html.indexOf("<style>.widget{color:blue}</style>")
         expect(deferredStyleIdx).toBeGreaterThan(htmlEnd)
+        // ...followed by a disabled marker link, so Vite's preload helper does not fetch it again.
+        expect(html.slice(deferredStyleIdx)).toContain(
+            '<link rel="stylesheet" type="text/x-inlined" href="http://localhost/assets/widget.def456.css" disabled data-inlined>'
+        )
         expect(html).toContain(
             '<script type="module" src="http://localhost/assets/widget.def456.js"></script>'
         )
@@ -356,6 +360,11 @@ describe("SSR handler — deferred assets discovered during render", () => {
         const styleIdx = secondHtml.indexOf("<style>.widget{color:blue}</style>")
         expect(styleIdx).toBeGreaterThan(-1)
         expect(styleIdx).toBeLessThan(headEnd)
+        const markerIdx = secondHtml.indexOf(
+            'type="text/x-inlined" href="http://localhost/assets/widget.def456.css"'
+        )
+        expect(markerIdx).toBeGreaterThan(styleIdx)
+        expect(markerIdx).toBeLessThan(headEnd)
         // No second post-body <style> for the same CSS.
         expect(secondHtml.indexOf("<style>.widget{color:blue}</style>", htmlEnd)).toBe(-1)
 
@@ -388,6 +397,7 @@ describe("SSR handler — deferred assets discovered during render", () => {
         // registerDeferredAssetsForRoute.
         expect(html.indexOf("<style>.widget{color:blue}</style>")).toBeGreaterThan(htmlEnd)
         expect(html).not.toContain("widget.def456.js")
+        expect(html).not.toContain("text/x-inlined")
     })
 })
 

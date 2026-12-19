@@ -33,6 +33,8 @@ import {
     generateModulePreloadLinkElements,
     generateLinkHeader,
     generateCustomLinkHeader,
+    generateInlinedCssMarkerElements,
+    generateInlinedCssMarkerStrings,
 } from "./extract.js"
 import {
     isPPREnabled,
@@ -546,6 +548,15 @@ const routeCacheScript = (requestCache: any, req: any, nonceAttr = "") => {
         : `<script${nonceAttr}>window.cachedData=${serializeForScript({ [cacheKey]: routeCache })}</script>`
 }
 
+// CSS streamed after the shell: a <style> plus, for browsers, a disabled marker link per file so
+// Vite's preload helper does not download the same CSS again when the route's JS loads.
+const inlinedCssChunk = (cssPaths: string[], buildDir: string, chunkExtractor: any, isBot: boolean) => {
+    const inlined: string[] = []
+    const style = `<style>${readCssFromDisk(cssPaths, buildDir, inlined)}</style>`
+    if (isBot || !chunkExtractor) return style
+    return style + generateInlinedCssMarkerStrings(inlined.map((p) => chunkExtractor.toCssUrl(p)))
+}
+
 // Shared <head>/<body> props for every render path.
 const buildShellStart = (
     req: any,
@@ -563,11 +574,15 @@ const buildShellStart = (
 
     // Inline critical CSS from disk (small thanks to natural code-splitting)
     const buildDir = path.join(process.env.src_path!, process.env.BUILD_OUTPUT_PATH || "build")
-    const inlineCss = readCssFromDisk(criticalAssets.css, buildDir)
+    const inlinedCssPaths: string[] = []
+    const inlineCss = readCssFromDisk(criticalAssets.css, buildDir, inlinedCssPaths)
 
     const deferredRouteKey = getDeferredRouteKey(req, allMatches)
     const deferredCssPaths = getCachedDeferredCssPathsForRoute(deferredRouteKey)
-    const deferredRouteInlineCss = readCssFromDisk(deferredCssPaths, buildDir)
+    const deferredRouteInlineCss = readCssFromDisk(deferredCssPaths, buildDir, inlinedCssPaths)
+    const inlinedCssMarkers = chunkExtractor
+        ? generateInlinedCssMarkerElements(inlinedCssPaths.map((p) => chunkExtractor.toCssUrl(p)))
+        : []
 
     const integrityManifest = getIntegrityManifest()
     const jsScripts = generateScriptElements(criticalAssets.scripts, nonce, integrityManifest)
@@ -577,7 +592,10 @@ const buildShellStart = (
         nonce,
         integrityManifest
     )
-    const deferredPreloadUrls = getDeferredPreloadScriptUrls(deferredRouteKey, criticalAssets.js)
+    const deferredPreloadUrls = [
+        ...(chunkExtractor ? chunkExtractor.getStaticImportPreloadUrls() : []),
+        ...getDeferredPreloadScriptUrls(deferredRouteKey, criticalAssets.js),
+    ]
     const deferredPreloadLinks = generateModulePreloadLinkElements(
         deferredPreloadUrls,
         "deferred-js",
@@ -593,6 +611,7 @@ const buildShellStart = (
         shellStart: renderStart({
             inlineCss,
             deferredRouteInlineCss,
+            inlinedCssMarkers,
             jsScripts,
             criticalPreloadLinks,
             deferredPreloadLinks,
@@ -619,6 +638,7 @@ const renderDocument = (finalProps: any) => {
                 isBot={finalProps.isBot}
                 inlineCss={finalProps.inlineCss}
                 deferredRouteInlineCss={finalProps.deferredRouteInlineCss}
+                inlinedCssMarkers={finalProps.inlinedCssMarkers}
                 jsScripts={finalProps.jsScripts}
                 criticalPreloadLinks={finalProps.criticalPreloadLinks}
                 deferredPreloadLinks={finalProps.deferredPreloadLinks}
@@ -731,7 +751,7 @@ const _renderMarkUp = async (
                         isBot
                     )
                     if (newCssPaths.length) {
-                        this.push(`<style>${readCssFromDisk(newCssPaths, buildDir)}</style>`)
+                        this.push(inlinedCssChunk(newCssPaths, buildDir, chunkExtractor, isBot))
                     }
                     if (!isBot) {
                         this.push(generateScriptStrings(deferredAssets.scripts, nonce, integrityManifest))
@@ -870,7 +890,7 @@ const _renderMarkUpStatic = async (
         }
         const { newCssPaths } = registerDeferredAssetsForRoute(deferredRouteKey, deferredAssets, isBot)
         if (newCssPaths.length) {
-            trailerParts.push(`<style>${readCssFromDisk(newCssPaths, buildDir)}</style>`)
+            trailerParts.push(inlinedCssChunk(newCssPaths, buildDir, chunkExtractor, isBot))
         }
         trailerParts.push(generateScriptStrings(deferredAssets.scripts, undefined, integrityManifest))
 
@@ -1284,7 +1304,7 @@ const _renderMarkUpPPR = async ({ req, res, store, allMatches, cachedRoutes, wai
                         (cssPath: string) => cssPath && !shellCss.has(cssPath)
                     )
                     if (missingCss.length) {
-                        this.push(`<style>${readCssFromDisk(missingCss, buildDir)}</style>`)
+                        this.push(inlinedCssChunk(missingCss, buildDir, chunkExtractor, false))
                     }
                     this.push(guard.scripts(appNonce))
                     this.push(generateScriptStrings(deferredAssets.scripts, appNonce, integrityManifest))

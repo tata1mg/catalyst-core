@@ -1,3 +1,4 @@
+import path from "path"
 import React from "react"
 import { Writable } from "node:stream"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -711,6 +712,32 @@ describe("SSR handler — PPR and static routes with CSP_NONCE_ENABLE and runInP
         const second = await get("/ppr-split", { cookies: USER_A })
         const third = await get("/ppr-split", { cookies: USER_A })
         expect([first.mode, second.mode, third.mode]).toEqual(["ppr-miss", "ppr-miss", "ppr-hit"])
+        vi.doUnmock("../../src/server/manifestCache.js")
+    })
+
+    it("marks CSS it inlines with a disabled link, after the body on a miss and in the shell's head on a hit", async () => {
+        const routes: any = await import("./fixtures/template/src/js/routes/index.jsx")
+        vi.doMock("../../src/server/manifestCache.js", () => ({
+            getManifest: () => ({
+                [routes.userWidgetKey(USER_A.user)]: { file: "widget-a.js", css: ["widget-a.css"] },
+            }),
+            getAssetManifest: () => ({}),
+            getIntegrityManifest: () => ({}),
+        }))
+        ;(process as any).cssFileCache = { [path.join(process.cwd(), "build", "widget-a.css")]: ".wa{}" }
+        const marker =
+            /<link rel="stylesheet" type="text\/x-inlined" href="[^"]*widget-a\.css" disabled[^>]*>/
+        const get = await load()
+        const first = await get("/ppr-split", { cookies: USER_A })
+        expect(first.mode).toBe("ppr-miss")
+        const firstTail = first.html.slice(first.html.indexOf("<style>.wa{}</style>"))
+        expect(firstTail).toMatch(marker)
+        await get("/ppr-split", { cookies: USER_A })
+        const third = await get("/ppr-split", { cookies: USER_A })
+        expect(third.mode).toBe("ppr-hit")
+        expect(headOf(third.html)).toContain(".wa{}")
+        expect(headOf(third.html)).toMatch(marker)
+        expect(third.html.match(new RegExp(marker.source, "g"))).toHaveLength(1)
         vi.doUnmock("../../src/server/manifestCache.js")
     })
 
