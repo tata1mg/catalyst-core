@@ -1,3 +1,4 @@
+/* global globalThis */
 import React, { Suspense, useLayoutEffect } from "react"
 import { hydrateRoot } from "react-dom/client"
 import { renderToString } from "react-dom/server"
@@ -136,11 +137,16 @@ describe("PPRHydrationBoundary", () => {
         const hydratePPRPage = async () => {
             const order = []
             let seenByFirstMicrotask = null
+            let firstMicrotaskRan
+            const firstMicrotask = new Promise((resolve) => {
+                firstMicrotaskRan = resolve
+            })
             function OutsideBoundary() {
                 useLayoutEffect(() => {
                     order.push("root commit")
                     queueMicrotask(() => {
                         seenByFirstMicrotask = [...order]
+                        firstMicrotaskRan()
                     })
                 }, [])
                 return <span>header</span>
@@ -164,26 +170,29 @@ describe("PPRHydrationBoundary", () => {
             const serverParagraph = container.querySelector("p")
             const recoverableErrors = []
             window.__CATALYST_PPR__ = true
-            const root = hydrateRoot(
-                container,
-                <>
-                    <OutsideBoundary />
-                    <PPRHydrationBoundary>
-                        <InsideBoundary />
-                    </PPRHydrationBoundary>
-                </>,
-                { onRecoverableError: (error) => recoverableErrors.push(error) }
-            )
-            await new Promise((resolve) => setTimeout(resolve, 50))
-            const result = {
-                seenByFirstMicrotask,
-                order,
-                keptServerDom: container.querySelector("p") === serverParagraph,
-                recoverableErrors,
+            let root
+            try {
+                root = hydrateRoot(
+                    container,
+                    <>
+                        <OutsideBoundary />
+                        <PPRHydrationBoundary>
+                            <InsideBoundary />
+                        </PPRHydrationBoundary>
+                    </>,
+                    { onRecoverableError: (error) => recoverableErrors.push(error) }
+                )
+                await firstMicrotask
+                return {
+                    seenByFirstMicrotask,
+                    order,
+                    keptServerDom: container.querySelector("p") === serverParagraph,
+                    recoverableErrors,
+                }
+            } finally {
+                root?.unmount()
+                container.remove()
             }
-            root.unmount()
-            container.remove()
-            return result
         }
 
         it("hydrates the boundary in the same task as the root commit, keeping the server DOM", async () => {
