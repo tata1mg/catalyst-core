@@ -565,27 +565,32 @@ public class FrameworkServerUtils {
         }
 
         newListener.stateUpdateHandler = { [weak self, weak newListener] state in
-            // NWListener delivers state changes asynchronously, so a cancelled
-            // or failed listener can report after stopServer() -> startServer()
-            // has already installed a replacement. Only the current listener
-            // may flip isServerRunning; a stale callback would otherwise mark a
-            // healthy new server as stopped.
-            let isCurrent = { self?.listener === newListener }
-            switch state {
-            case .ready:
-                logger.debug("NW server ready on port \(self?.serverPort ?? 0)")
-            case .failed(let error):
-                logger.error("NW server failed: \(error.localizedDescription)")
-                if isCurrent() { self?.isServerRunning = false }
-            case .cancelled:
-                logger.debug("NW server cancelled")
-                if isCurrent() { self?.isServerRunning = false }
-            default:
-                break
-            }
+            self?.handleListenerStateChange(state, on: newListener)
         }
 
         newListener.start(queue: .global(qos: .utility))
+    }
+
+    /// Internal for the same reason as handleConnectionStateChange.
+    func handleListenerStateChange(_ state: NWListener.State, on changedListener: NWListener?) {
+        // NWListener delivers state changes asynchronously, so a cancelled
+        // or failed listener can report after stopServer() -> startServer()
+        // has already installed a replacement. Only the current listener
+        // may flip isServerRunning; a stale callback would otherwise mark a
+        // healthy new server as stopped.
+        let isCurrent = { self.listener === changedListener }
+        switch state {
+        case .ready:
+            logger.debug("NW server ready on port \(self.serverPort)")
+        case .failed(let error):
+            logger.error("NW server failed: \(error.localizedDescription)")
+            if isCurrent() { isServerRunning = false }
+        case .cancelled:
+            logger.debug("NW server cancelled")
+            if isCurrent() { isServerRunning = false }
+        default:
+            break
+        }
     }
 
     private func handleNewConnection(_ connection: NWConnection) {

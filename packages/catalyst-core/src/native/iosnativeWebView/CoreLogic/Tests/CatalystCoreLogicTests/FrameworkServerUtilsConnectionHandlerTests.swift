@@ -101,6 +101,30 @@ final class FrameworkServerUtilsConnectionHandlerTests: XCTestCase {
         }
     }
 
+    // MARK: - Listener state
+
+    /// With the server stopped there is no installed listener, so `nil` is the current one.
+    func testListenerStateFailedOrCancelled_CurrentListener_MarksServerStopped() {
+        frameworkServer.stopServer()
+
+        for state in [NWListener.State.failed(.posix(.EADDRINUSE)), .cancelled] {
+            frameworkServer.isServerRunning = true
+            frameworkServer.handleListenerStateChange(state, on: nil)
+            XCTAssertFalse(frameworkServer.isRunning())
+        }
+    }
+
+    func testListenerStateFailedOrCancelled_StaleListener_KeepsServerRunning() throws {
+        let staleListener = try NWListener(using: .tcp)
+        frameworkServer.stopServer()
+        frameworkServer.isServerRunning = true
+
+        frameworkServer.handleListenerStateChange(.failed(.posix(.EADDRINUSE)), on: staleListener)
+        frameworkServer.handleListenerStateChange(.cancelled, on: staleListener)
+
+        XCTAssertTrue(frameworkServer.isRunning())
+    }
+
     // MARK: - Port selection
 
     /// findAvailablePort() must skip a port that is already bound. Which ports
