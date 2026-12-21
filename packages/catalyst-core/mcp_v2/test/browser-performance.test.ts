@@ -25,6 +25,11 @@ function tmpProject(files: Record<string, string>) {
 
 // ── report_path sandbox ──────────────────────────────────────────────────────
 
+// confirm_site is remembered on disk: keep every test out of the package directory.
+beforeAll(() => {
+    process.env.CATALYST_MCP_SITES_FILE = path.join(tmpProject({}), "sites.json")
+})
+
 describe("readReportFile", () => {
     const report = JSON.stringify({ metrics: { lcp: 1000 } })
 
@@ -252,10 +257,6 @@ describe("performance_check asks which site a report is for", () => {
         process.env.CATALYST_MCP_SITES_FILE = sitesFile
         perf.init({ dir: root })
     })
-    afterAll(() => {
-        delete process.env.CATALYST_MCP_SITES_FILE
-    })
-
     it("asks instead of rating a host nobody has vouched for", async () => {
         const out = await call({ report: report("https://catalyst.shop.example/") })
         expect(out.status).toBe("needs_confirmation")
