@@ -10,7 +10,8 @@ const { fromPsi } = require("../lib/report-adapters/psi.js")
 const { fromWpt } = require("../lib/report-adapters/wpt.js")
 const { evalCondition } = require("../lib/recipe-engine.js")
 const perf = require("../tools/performance.js")
-const { choosePlaybook } = require("../tools/browser.js")
+const browser = require("../tools/browser.js")
+const { choosePlaybook } = browser
 const { parseRoutes, resolveTarget, staticFindings, buildProjectContext } = require("../lib/browser-context.js")
 const { makeProjectHelpers } = require("../lib/helpers.js")
 
@@ -296,6 +297,53 @@ describe("performance_check asks which site a report is for", () => {
     it("ignores a malformed confirm_site", async () => {
         const out = await call({ report: report("https://bad.example/"), confirm_site: "bad.example/evil path" })
         expect(out.status).toBe("needs_confirmation")
+    })
+})
+
+describe("WebMCP is optional", () => {
+    const base = {
+        "config/config.json": JSON.stringify({ NODE_SERVER_PORT: 3005 }),
+        "package.json": JSON.stringify({ name: "app", version: "1.0.0" }),
+        "src/js/routes/index.js": `import Home from "@containers/Home"\nconst routes = [{ path: "/", component: Home }]\nexport default routes`,
+        "src/js/containers/Home.js": "x",
+    }
+    const without = tmpProject({ ...base, "src/js/containers/App/index.js": "export default () => null" })
+    const withIt = tmpProject({
+        ...base,
+        "src/js/containers/App/index.js": `import { WebMcpProvider } from "catalyst-core/webmcp"\nimport { installShim } from "catalyst-core/webmcp/shim"\ninstallShim()\nexport default () => <WebMcpProvider routes={routes}><Outlet /></WebMcpProvider>`,
+    })
+
+    it("offers to add it, asking first, when the app does not mount it", async () => {
+        perf.init({ dir: without })
+        const plan = await perf.handle_performance_check({ project_path: without })
+        expect(plan.webmcp.status).toBe("not_mounted")
+        expect(plan.webmcp.offer.ask_first).toMatch(/developer agrees/)
+        expect(plan.webmcp.use).toMatch(/Nothing here needs it/)
+        // setup steps come from the knowledge base, not a second copy here
+        expect(plan.webmcp.offer.how).toMatchObject({ tool: "query_knowledge", section: "webmcp" })
+        // the plan itself is complete without it
+        expect(plan.plan.length).toBeGreaterThan(0)
+        expect(plan.requires).toBeTruthy()
+    })
+
+    it("says get_runtime_snapshot is available when it is mounted", async () => {
+        perf.init({ dir: withIt })
+        const plan = await perf.handle_performance_check({ project_path: withIt })
+        expect(plan.webmcp.status).toBe("mounted")
+        expect(plan.webmcp.shim_installed).toBe(true)
+        expect(plan.webmcp.provider_files[0]).toMatch(/App/)
+        expect(plan.webmcp.offer).toBeUndefined()
+    })
+
+    it("plan_browser_debug works the same with and without it", async () => {
+        for (const dir of [without, withIt]) {
+            browser.init({ dir })
+            const out = await browser.handle_plan_browser_debug({ project_path: dir, query: "home page is slow", url: "http://localhost:3005/" })
+            expect(out.error).toBeUndefined()
+            expect(out.directions.length).toBeGreaterThan(0)
+            expect(out.verify.length).toBeGreaterThan(0)
+            expect(out.webmcp.status).toBe(dir === withIt ? "mounted" : "not_mounted")
+        }
     })
 })
 

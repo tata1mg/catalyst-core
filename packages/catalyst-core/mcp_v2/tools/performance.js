@@ -13,7 +13,7 @@
 const fs = require("fs")
 const path = require("path")
 const { findCatalystRoot } = require("../lib/helpers")
-const { buildProjectContext, matchRoute, probeDevServer, routeUsesSplit } = require("../lib/browser-context")
+const { buildProjectContext, matchRoute, probeDevServer, routeUsesSplit, webmcpStatus } = require("../lib/browser-context")
 const { toNormalized, readReportFile } = require("../lib/report-adapters/detect")
 const { runRecipes, missingMetrics, delta, rate, CORE_METRICS } = require("../lib/recipe-engine")
 
@@ -137,6 +137,7 @@ async function planStage(args, ctx) {
         requires: _requires,
         protocol: { collect_rules: _protocol.collect_rules, chrome_devtools_notes: _protocol.chrome_devtools_notes, observer_note: _protocol.observer_note, budgets_note: _protocol.budgets_note },
         metrics: _protocol.metrics,
+        webmcp: webmcpStatus(ctx),
         plan,
         needs_sample_values: needsSampleValues,
         report_shape: { ..._protocol.report_shape, build: checks.build },

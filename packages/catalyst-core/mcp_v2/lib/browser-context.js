@@ -402,7 +402,39 @@ function routeUsesSplit(ctx, routePath) {
     return new RegExp(`const\\s+${r.componentName}\\s*=\\s*split\\(`).test(routesText)
 }
 
+/**
+ * Is WebMCP wired into this app? Purely informational: every direction the tools give
+ * works without it (Chrome DevTools MCP collects the same evidence), so this only
+ * tells the agent whether get_runtime_snapshot can be used, or offers to add it.
+ */
+function webmcpStatus(ctx) {
+    const grep = ctx && ctx.helpers && ctx.helpers.grepSrc
+    if (typeof grep !== "function") return null
+    const provider = grep(/<WebMcpProvider[\s>]/)
+    const shim = grep(/installShim\s*\(/)
+    if (provider.length) {
+        return {
+            status: "mounted",
+            provider_files: provider.slice(0, 3),
+            shim_installed: shim.length > 0,
+            use: "In a dev build the page registers get_runtime_snapshot (route-data keys, fetch errors, data shapes, Web Vitals). Call it first if it is listed; if it is not, carry on with the DevTools directions, which collect the same evidence.",
+        }
+    }
+    return {
+        status: "not_mounted",
+        use: "WebMCP is not set up in this app. Nothing here needs it: follow the DevTools directions.",
+        offer: {
+            what: "Mounting WebMcpProvider (dev builds) adds get_runtime_snapshot: route-data keys, fetch failures, data shapes (never values) and Web Vitals in one call, instead of several DevTools steps.",
+            ask_first: "Only add it if the developer agrees. Do not edit code unprompted.",
+            // The setup steps live in the knowledge base (one copy, no drift): the agent fetches them.
+            how: { tool: "query_knowledge", query: "WebMCP setup WebMcpProvider installShim", section: "webmcp" },
+            docs: "/content/webmcp",
+        },
+    }
+}
+
 module.exports = {
+    webmcpStatus,
     ROUTE_ALIASES,
     ROUTE_DATA_FIELDS,
     buildProjectContext,

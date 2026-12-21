@@ -18,6 +18,7 @@ const {
     staticFindings,
     probeDevServer,
     fillTemplate,
+    webmcpStatus,
 } = require("../lib/browser-context")
 
 const PLAYBOOKS_PATH = path.join(__dirname, "..", "browser-playbooks.json")
@@ -153,6 +154,7 @@ async function handle_plan_browser_debug(args = {}) {
         preconditions,
         page_handling: _data.page_handling,
         observer: _data.observer,
+        webmcp: webmcpStatus(ctx),
         inspect_rules: _data.inspect_rules,
         static_findings: findings,
         directions: filled.directions,
