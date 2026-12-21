@@ -1,0 +1,57 @@
+packages/catalyst-core/mcp_v2/lib/browser-context.js
+  s_725e246b8858b4::t_cad62776f59548 23-30,42-43,73-74,90,96-97,327,386,397,400-401,403-411,418,424,445-447,458,462-463
+  s_725e246b8858b4::t_d710e022e95f10 398-399,402
+  s_725e246b8858b4::t_04ae479919c171 120-146,148-168
+packages/catalyst-core/mcp_v2/lib/report-adapters/lighthouse.js
+  s_725e246b8858b4::t_d710e022e95f10 54-55
+packages/catalyst-core/mcp_v2/lib/helpers.js
+  s_725e246b8858b4::t_cad62776f59548 200,203,211
+packages/catalyst-core/mcp_v2/test/browser-performance.test.ts
+  s_725e246b8858b4::t_047415eb5c41f5 525-538
+  s_725e246b8858b4::t_4ae74f6040664a 15,88-100,209-245,473-524,607,627-639
+packages/catalyst-core/mcp_v2/mcp.js
+  s_725e246b8858b4::t_d710e022e95f10 18,77-78,80-82,89
+packages/catalyst-core/src/webmcp/runtimeSnapshot.test.js
+  s_725e246b8858b4::t_1654960e2bfbc5 233-269
+  s_725e246b8858b4::t_047415eb5c41f5 270-278
+packages/catalyst-core/mcp_v2/tools/browser.js
+  s_725e246b8858b4::t_cad62776f59548 119-122
+packages/catalyst-core/mcp_v2/test/startup.test.ts
+  s_725e246b8858b4::t_047415eb5c41f5 23-25,34-35,39,41
+  s_725e246b8858b4::t_c91da30eb282ae 1-22,26-33,36-38,40,42-61
+packages/catalyst-core/mcp_v2/setup.js
+  s_725e246b8858b4::t_d710e022e95f10 30
+packages/catalyst-core/mcp_v2/tools/performance.js
+  s_725e246b8858b4::t_c98a04a40abf4c 15,47-70,78,94,129-132,251,258-264,268-269,290,295-299,349-360,362,436-437,439-442
+packages/catalyst-core/src/webmcp/runtimeSnapshot.js
+  s_725e246b8858b4::t_047415eb5c41f5 226,232,255
+  s_725e246b8858b4::t_907d81d8756357 29-31,39-41,51,57-63,68-73,227-229,231,233-235,247
+docs/content/15-MCP.md
+  s_75e60e73563025::t_e75dca3f804dba 123,134,168,175
+packages/catalyst-core/mcp_v2/benchmark-protocol.json
+  s_75e60e73563025::t_5e61cbc14a0cbd 116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a415c543393fc7276ae3cd95a7406a951634daa8",
+  "prompts": {},
+  "sessions": {
+    "s_725e246b8858b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a297f5-027a-7fc2-8035-2a2abb7ca482",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    },
+    "s_75e60e73563025": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e0fe0afb-cfb4-4698-ac36-23794552e82c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
