@@ -1,0 +1,21 @@
+docs/package-lock.json
+  s_81e6b9e70a383d::t_5320048e4a4e98 30,9197-9199
+docs/package.json
+  s_81e6b9e70a383d::t_25336ecab8dafa 46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5e603d3f5e9423efc2354f34e350e08201ad6472",
+  "prompts": {},
+  "sessions": {
+    "s_81e6b9e70a383d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "71ef29c7-0ac3-4697-9c57-cd42acae6dc4",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}

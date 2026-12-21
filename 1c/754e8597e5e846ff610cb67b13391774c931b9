@@ -1,0 +1,21 @@
+docs/server/contentSecurityPolicy.test.js
+  s_4cc0f3d36bfd35::t_c26e739b1cf51d 39-41
+docs/scripts/check-video-metadata.test.mjs
+  s_4cc0f3d36bfd35::t_c8745876c2430e 114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1c754e8597e5e846ff610cb67b13391774c931b9",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

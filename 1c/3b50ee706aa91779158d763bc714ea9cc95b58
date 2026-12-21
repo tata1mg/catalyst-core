@@ -1,0 +1,119 @@
+packages/catalyst-core/src/vite/routeFetcherHmrPlugin.js
+  s_11df1eb6ea4d34::t_bc2b4d724e25ec 124-125
+  s_11df1eb6ea4d34::t_a428a805bae7ef 102-104
+  s_11df1eb6ea4d34::t_14073c85819a03 99-101
+  s_11df1eb6ea4d34::t_3a70537f8ae30f 105-107,121-123
+  s_11df1eb6ea4d34::t_afaab09ff5b455 126-128
+  s_11df1eb6ea4d34::t_f66e320a1dbbe2 3-4,23-24,97-98,108-120,129-157,163-165,176,306,308,314,372-373,402-433
+packages/catalyst-core/test/vite/stableChunkNamesBuild.test.ts
+  s_11df1eb6ea4d34::t_7dd8c3322f6f32 191
+  s_11df1eb6ea4d34::t_e8d0f82cc51f4d 188
+  s_11df1eb6ea4d34::t_c84109806eff44 198
+  s_11df1eb6ea4d34::t_ca462a51089b76 21,90-91,98-99,102,122,125,131-132,135-160,428-481
+packages/catalyst-core/test/vite/routeFetcherHmrPlugin.test.js
+  s_11df1eb6ea4d34::t_2f188dd2b7b885 57,66,126-127,143-146,150,160,164-167,174,177,180,190-193,196,202,213-216,219-220,267-270,275-276,289-291,305,317,320,341,350,353,357,364-367,369-387,412,427,430,440-441,457-459,483,506,509,516,531-534,549,556,562,568,580-581,620-623,628-629,641-643,658,664,674,688,691,700-701,709-712,735-736,764,779
+  s_11df1eb6ea4d34::t_6dbf3a317c5322 54-56
+  s_11df1eb6ea4d34::t_3c91c8951bb23b 58-60,63-65
+  s_11df1eb6ea4d34::t_21eb45eb35a5eb 67-69
+  s_11df1eb6ea4d34::t_fb6199a8c09ef8 125
+  s_11df1eb6ea4d34::t_f3e046b084feb7 128-129
+  s_11df1eb6ea4d34::t_7b6c784441b20e 140-142
+  s_11df1eb6ea4d34::t_c200bc7d794702 147-149
+  s_11df1eb6ea4d34::t_39d9fd55927264 151-152
+  s_11df1eb6ea4d34::t_ce173250842db2 158-159
+  s_11df1eb6ea4d34::t_65b35c7dc2004b 161-163
+  s_11df1eb6ea4d34::t_05c180d1ded58d 168-173
+  s_11df1eb6ea4d34::t_50dcc35ad2eb7a 175-176
+  s_11df1eb6ea4d34::t_d56e9043619d28 178-179
+  s_11df1eb6ea4d34::t_aa992e7706c968 181-183,187-189
+  s_11df1eb6ea4d34::t_3415a8e3750116 194-195
+  s_11df1eb6ea4d34::t_c10c17b27e8b4e 197-201
+  s_11df1eb6ea4d34::t_d74b0b95b64b67 203-205,210-212
+  s_11df1eb6ea4d34::t_fbf1a98c150c5b 217-218
+  s_11df1eb6ea4d34::t_99151030ef1d26 221-223
+  s_11df1eb6ea4d34::t_3e3ea59eaa663c 264-266
+  s_11df1eb6ea4d34::t_b983d878e86383 271-274
+  s_11df1eb6ea4d34::t_349fc7acc69c22 277-279,286-288
+  s_11df1eb6ea4d34::t_f1e16650347a80 302-304
+  s_11df1eb6ea4d34::t_a9dbd418706415 306-308
+  s_11df1eb6ea4d34::t_f635117985c6ec 314-316
+  s_11df1eb6ea4d34::t_d14c5f45e9ae20 318-319
+  s_11df1eb6ea4d34::t_e48c0e5de8ac4b 321-323
+  s_11df1eb6ea4d34::t_0fb7997b19406a 338-340
+  s_11df1eb6ea4d34::t_698717f8412462 342-344
+  s_11df1eb6ea4d34::t_623510ca96ab23 349
+  s_11df1eb6ea4d34::t_b0cc791cc36cfe 351-352
+  s_11df1eb6ea4d34::t_b20bd34c7041c6 354-356
+  s_11df1eb6ea4d34::t_ce853dfb902a63 358-363
+  s_11df1eb6ea4d34::t_5b6ed597b67177 368
+  s_11df1eb6ea4d34::t_f8d2bcce7b804e 388-389
+  s_11df1eb6ea4d34::t_19df978adc96fb 409-411
+  s_11df1eb6ea4d34::t_a3d96e8080b6ec 413-415
+  s_11df1eb6ea4d34::t_d5102a528087c5 424-426
+  s_11df1eb6ea4d34::t_dd4476325fdc82 428-429
+  s_11df1eb6ea4d34::t_024e2ff74fea68 431-433,437-439
+  s_11df1eb6ea4d34::t_ff226e5ca59d4b 442-444,454-456
+  s_11df1eb6ea4d34::t_47d8a549d0d646 480-482
+  s_11df1eb6ea4d34::t_fb25804f582d5d 484
+  s_11df1eb6ea4d34::t_9a0e12f6d84afa 503-505
+  s_11df1eb6ea4d34::t_06a0f028ba8c81 507-508
+  s_11df1eb6ea4d34::t_8125cc37116e2e 510-515
+  s_11df1eb6ea4d34::t_1350c52b4c3f4c 517-519,528-530
+  s_11df1eb6ea4d34::t_5e3d8049d46b4e 546-548
+  s_11df1eb6ea4d34::t_e4cdf1bd9e80d2 550-552
+  s_11df1eb6ea4d34::t_91b20e4dd059bf 554-555
+  s_11df1eb6ea4d34::t_ef38773640928b 557-561
+  s_11df1eb6ea4d34::t_f1e18cec1ef0c9 563-567
+  s_11df1eb6ea4d34::t_eaee3d4093cf93 569-571,577-579
+  s_11df1eb6ea4d34::t_013c0326cafe91 582-584,617-619
+  s_11df1eb6ea4d34::t_f0905b104efe2e 624-627
+  s_11df1eb6ea4d34::t_867eb152f30d77 630-632,638-640
+  s_11df1eb6ea4d34::t_1492a60a004f86 655-657
+  s_11df1eb6ea4d34::t_c3cb30d78b30f7 659-663
+  s_11df1eb6ea4d34::t_48b5174bccf534 665
+  s_11df1eb6ea4d34::t_14f5459ffc4a29 671-673
+  s_11df1eb6ea4d34::t_13922200440416 685-687
+  s_11df1eb6ea4d34::t_285bff59e7ba97 689-690
+  s_11df1eb6ea4d34::t_b845d914f02e64 692-694,697-699
+  s_11df1eb6ea4d34::t_e2c95e12d35855 702-704,706-708
+  s_11df1eb6ea4d34::t_8d0129931fac03 713-715
+  s_11df1eb6ea4d34::t_43f04cd294dadb 732-734
+  s_11df1eb6ea4d34::t_ec6bc95b3a495a 737-739
+  s_11df1eb6ea4d34::t_b058ed22d3e5bc 761-763
+  s_11df1eb6ea4d34::t_ef14f53f28775c 776-778
+  s_11df1eb6ea4d34::t_54ba6b00a0e6f7 1,7-37,52-53,61-62,70-122,135-139,184-186,206-209,224-227,234-263,280-285,294-295,301,313,327-332,337,395-399,404-408,423,434-436,445-453,461-463,470-479,491-502,520-527,536-545,572-576,585-616,633-637,646-648,654,670,676-677,695-696,705,716-719,725-731,746-751,759-760,766-768,773-775,781
+docs/content/08-Deployment/01-Deployment.md
+  s_11df1eb6ea4d34::t_c9b61f689a4a73 95-96
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_11df1eb6ea4d34::t_852c37f37da255 36-37
+packages/catalyst-core/changelog.md
+  s_11df1eb6ea4d34::t_97aa4914b19d92 9
+packages/catalyst-core/context.md
+  s_11df1eb6ea4d34::t_6432709ba3ddbb 145
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_11df1eb6ea4d34::t_6324248b64a9b5 2076
+packages/catalyst-core/src/vite/stable-chunk-names-plugin.js
+  s_11df1eb6ea4d34::t_23b8f8e7c12ab1 26-31,35-36,342-349
+packages/catalyst-core/src/vite/vite.config.client.js
+  s_11df1eb6ea4d34::t_6cf4efd6d48d97 100-101
+packages/catalyst-core/test/vite/pluginHookFilters.test.ts
+  s_11df1eb6ea4d34::t_08648d3f8b1f74 21-24
+packages/catalyst-core/test/vite/workspaceVite8.js
+  s_11df1eb6ea4d34::t_f6e3066bfe2e74 1-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1c3b50ee706aa91779158d763bc714ea9cc95b58",
+  "prompts": {},
+  "sessions": {
+    "s_11df1eb6ea4d34": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c7b0ed80-f550-42ea-a774-5f1c5b2333d5",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+.github/workflows/node.js.yml
+  s_4cc0f3d36bfd35::t_96bc4d5902c3b5 50-54,56-58,61-63,90,178-211
+  s_4cc0f3d36bfd35::t_ce5fcdd0536e89 212
+.github/scripts/comment-only-change.mjs
+  s_4cc0f3d36bfd35::t_f1d5cb8880cbe0 1-132
+.github/scripts/comment-only-change.test.mjs
+  s_4cc0f3d36bfd35::t_db6e5eb798e2a5 1-158
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "06a7debc053a73f38082e21336b27fdaf3a001e5",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

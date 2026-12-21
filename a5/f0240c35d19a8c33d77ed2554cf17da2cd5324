@@ -1,0 +1,19 @@
+"docs/content/02-Guides and Tutorials/15-Ship-React-Web-App.md"
+  s_4cc0f3d36bfd35::t_095b2e1a276cec 11,31-32,36,44,46,48,50,52-55,57,59,68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a5f0240c35d19a8c33d77ed2554cf17da2cd5324",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

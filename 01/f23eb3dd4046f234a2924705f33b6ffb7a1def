@@ -1,0 +1,31 @@
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_212616f9d48ba3::t_6113f0e61ed6d5 2135-2142
+packages/catalyst-core/mcp_v2/lib/browser-context.js
+  s_212616f9d48ba3::t_7aba216123cabc 297-306,311
+packages/catalyst-core/mcp_v2/lib/report-adapters/detect.js
+  s_212616f9d48ba3::t_28b4ff2992fee6 21,47
+packages/catalyst-core/mcp_v2/lib/report-adapters/wpt.js
+  s_212616f9d48ba3::t_655c9d052b278b 41,43
+packages/catalyst-core/mcp_v2/mcp.js
+  s_212616f9d48ba3::t_4613f7c2502936 146
+packages/catalyst-core/mcp_v2/test/browser-performance.test.ts
+  s_212616f9d48ba3::t_60ea1a7a8fd8ab 531-565
+packages/catalyst-core/mcp_v2/tools/performance.js
+  s_212616f9d48ba3::t_68aa96aa1d32cb 120-123
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "01f23eb3dd4046f234a2924705f33b6ffb7a1def",
+  "prompts": {},
+  "sessions": {
+    "s_212616f9d48ba3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "032a63f7-2e04-4fcf-99fa-df66531cea9e",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

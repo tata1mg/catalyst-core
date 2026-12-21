@@ -1,0 +1,27 @@
+docs/src/js/containers/Releases/ReleaseTitleCard.js
+  s_4cc0f3d36bfd35::t_96c3ccf4c82fe6 1-14
+docs/src/js/containers/Releases/ReleasesIndex.js
+  s_4cc0f3d36bfd35::t_96c3ccf4c82fe6 4,60,63-66
+docs/scripts/check-release-cards.test.mjs
+  s_4cc0f3d36bfd35::t_96c3ccf4c82fe6 1-52
+docs/package.json
+  s_4cc0f3d36bfd35::t_96c3ccf4c82fe6 8
+docs/src/js/containers/Releases/Releases.scss
+  s_4cc0f3d36bfd35::t_96c3ccf4c82fe6 347-352,354,356-363,366-367,369-384
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f54fe6fc94bb8e8faf81bd4208bc54a618555b48",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+docs/content/16-CLI.md
+  h_0113b381db1609 121-122
+examples/error-catalog/scripts/toolchain.js
+  h_0113b381db1609 13-18
+packages/catalyst-core/changelog.md
+  h_0113b381db1609 13
+packages/catalyst-core/src/vite/node-loader.mjs
+  h_0113b381db1609 287-292,295-297
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e888d86ea1f6d1562823440337243f7e742943f6",
+  "prompts": {},
+  "humans": {
+    "h_0113b381db1609": {
+      "author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}

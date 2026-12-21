@@ -1,0 +1,20 @@
+packages/catalyst-core/src/server/expressServer.ts
+  h_d7d9de1560f99e 16,243
+packages/catalyst-core/src/server/utils/aiBodyParser.ts
+  h_d7d9de1560f99e 2,38-56,58-59,68-73
+packages/catalyst-core/test/server/aiBodyParser.config.test.ts
+  h_d7d9de1560f99e 12,21-33,36
+packages/catalyst-core/test/server/aiBodyParser.test.ts
+  h_d7d9de1560f99e 12-13,16-20,32,40,43,57,59-63,74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "016b88e98d622fcad703d0a189b98f81bb0e1abb",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

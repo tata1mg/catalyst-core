@@ -1,0 +1,29 @@
+"docs/content/07-Lazy Loading/01-Code-Splitting.md"
+  s_456a42b8285c88::t_a150cbd9bdece3 78-80,87-88
+"docs/content/09-Core Concepts/07-Rendering-Modes.md"
+  s_456a42b8285c88::t_c19b42dabc9362 126
+"docs/content/11-API Reference/03-File-Conventions.md"
+  s_456a42b8285c88::t_408d872b2c8220 157
+docs/release-stories/1.4.0.mdx
+  s_456a42b8285c88::t_f9471309894535 36-38
+packages/catalyst-core/context.md
+  s_456a42b8285c88::t_3ad55c72b28261 211
+packages/catalyst-core/mcp_v2/tools/config.js
+  s_456a42b8285c88::t_4a42cc465f5d2e 729-731,751
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2626c00ec9fbc4c97b7de58cd0fba9946ddac915",
+  "prompts": {},
+  "sessions": {
+    "s_456a42b8285c88": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3544fe82-dd04-47a0-8787-397a1f9e30c2",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

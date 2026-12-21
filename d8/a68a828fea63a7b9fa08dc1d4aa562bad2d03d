@@ -1,0 +1,21 @@
+docs/package-lock.json
+  s_e3e59c5e638429::t_da2658cda52539 8228-8230
+package-lock.json
+  s_e3e59c5e638429::t_cb7c7b8e3f5445 179-181,207-209,261-263,291-293,318-320,1835-1837,5801-5803,7443-7445,10148-10150,10387-10389,11753-11755
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d8a68a828fea63a7b9fa08dc1d4aa562bad2d03d",
+  "prompts": {},
+  "sessions": {
+    "s_e3e59c5e638429": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9156304a-b6fb-4b7f-abc0-2cf3cd8a4d8e",
+        "model": "unknown"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}

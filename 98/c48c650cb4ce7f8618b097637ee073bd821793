@@ -1,0 +1,23 @@
+docs/src/js/components/docs/ErrorPage.js
+  s_4cc0f3d36bfd35::t_5607a968dce70d 7,102-106,203-208
+docs/src/js/data/errorsRoute.js
+  s_4cc0f3d36bfd35::t_43edcb58ed5ba7 108,112-117
+docs/src/js/data/errorsRoute.test.js
+  s_4cc0f3d36bfd35::t_da8b9393c4a039 3,105-115
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "98c48c650cb4ce7f8618b097637ee073bd821793",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

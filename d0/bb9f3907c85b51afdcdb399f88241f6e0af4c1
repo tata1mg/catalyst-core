@@ -1,0 +1,28 @@
+docs/scripts/check-public-docs.test.mjs
+  s_4cc0f3d36bfd35::t_f36fbd94159133 171-179
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_4cc0f3d36bfd35::t_70359d2ce446fb 85-102
+docs/scripts/public-surface.mjs
+  s_4cc0f3d36bfd35::t_3489e1e7d3f864 86-87
+  s_4cc0f3d36bfd35::t_5a45954e2abeaf 66-68,117-121
+docs/contracts/public-surface.json
+  s_4cc0f3d36bfd35::t_d7c9bed62e530b 1461,1469,1477,1485,1493,1501,1509,1517,1525,1533,1541,1549,1557,1565,1573,1581,1589,1597,1605
+  s_4cc0f3d36bfd35::t_70359d2ce446fb 1526-1527,1534-1535,1542-1543,1550-1551,1558-1559,1566-1567,1574-1575,1582-1583,1590-1591,1598-1599,1606-1607,1672-1675
+  s_4cc0f3d36bfd35::t_12ff29a50b34c1 1458-1460,1462-1468,1470-1476,1478-1484,1486-1492,1494-1500,1502-1508,1510-1516,1518-1524,1528-1532,1536-1540,1544-1548,1552-1556,1560-1564,1568-1572,1576-1580,1584-1588,1592-1596,1600-1604,1608-1609,1656-1671
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d0bb9f3907c85b51afdcdb399f88241f6e0af4c1",
+  "prompts": {},
+  "sessions": {
+    "s_4cc0f3d36bfd35": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "971a3360-a601-473e-aff6-761096c66d4a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

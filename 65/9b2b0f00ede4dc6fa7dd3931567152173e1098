@@ -1,0 +1,23 @@
+packages/catalyst-core/src/native/bridge/hooks/index.ts
+  s_d463a6d6d33232::t_df98581969d085 10-13,16-19,22,24,26,30,33-42,44-52
+docs/contracts/public-surface.json
+  s_d463a6d6d33232::t_df98581969d085 1219-1402
+"docs/content/11-API Reference/01-Hooks/05-AI-Hooks.md"
+  s_d463a6d6d33232::t_df98581969d085 4,101,105,109,113-145,149-181
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "659b2b0f00ede4dc6fa7dd3931567152173e1098",
+  "prompts": {},
+  "sessions": {
+    "s_d463a6d6d33232": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ad286fcc-1913-4125-a394-45954439256a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
