@@ -6,7 +6,7 @@
 
 - Catalyst MCP: `plan_browser_debug` returns a Catalyst-specific playbook for a problem in the running app (directions, route component, static findings, verify checks). The agent collects the evidence with Chrome DevTools MCP, or the developer does it by hand.
 - Catalyst MCP: `performance_check` plans a benchmark, or analyses measured numbers or a Lighthouse / PageSpeed Insights / WebPageTest JSON (a `.json` file inside the project) and returns ranked findings with a Catalyst fix. `compare_with` gives a before/after delta.
-- Catalyst MCP: `performance_check` asks which site a report is for. A host that is not local, not in `config.json` and not confirmed returns `needs_confirmation` instead of findings; answer with `confirm_site` (remembered) or `foreign_report: true`.
+- Catalyst MCP: `performance_check` asks which site a report is for. A host that is not local, not in `config.json` and not confirmed returns `needs_confirmation` instead of findings; answer with `confirm_site` or `foreign_report: true`. The response says whether the confirmation was saved.
 - Catalyst MCP docs and playbooks: how to choose a separate Chrome instance or attach to your own (remote debugging), and how to allow Chrome DevTools MCP's `evaluate_script` tool.
 - WebMCP: dev builds register `get_runtime_snapshot`, which returns route-data keys, fetch errors, data shapes and Web Vitals. It is not registered in production builds.
 - WebMCP docs: where to mount `WebMcpProvider` (once, above keyed wrappers), how to check it works, and the `Duplicate tool name` troubleshooting.
@@ -15,6 +15,10 @@
 ### Behaviour changes
 
 - Catalyst MCP intent classification: runtime queries ("widget not populating", "homepage loading slow") are no longer rejected as out of scope, and the two new tools skip the out-of-scope check.
+
+### Fixed
+
+- WebMCP releases registrations through their abort signals so provider remounts avoid `Duplicate tool name` errors in native WebMCP browsers. Async registration rejections are caught and logged.
 
 ## [1.4.1] - 2026-12-16
 

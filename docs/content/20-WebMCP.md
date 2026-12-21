@@ -52,13 +52,18 @@ The provider registers three built-in tools for you: `navigate`, `get_current_ro
 Mount `WebMcpProvider` once, above any element that remounts on navigation (such as a wrapper with `key={pathname}` or `key={pageKey}`). Remounting the provider re-registers its tools on every navigation; keep the provider outside the keyed wrapper:
 
 ```jsx
-const App = () => (
-    <WebMcpProvider routes={routes}>
-        <div key={location.pathname}>
-            <Outlet />
-        </div>
-    </WebMcpProvider>
-)
+import { Outlet, useLocation } from "react-router"
+
+const App = () => {
+    const { pathname } = useLocation()
+    return (
+        <WebMcpProvider routes={routes}>
+            <div key={pathname}>
+                <Outlet />
+            </div>
+        </WebMcpProvider>
+    )
+}
 ```
 
 ### Check that it works

@@ -11,9 +11,13 @@
 const TAG_VENDORS =
     /(gtm\.js|\/gtag\/|googletagmanager|google-analytics|googleadservices|doubleclick|facebook\.net|connect\.facebook|fbevents|clarity\.ms|hotjar|segment\.(io|com)|clevertap|moengage|appsflyer|branch\.io|newrelic|nr-data|sentry-cdn|cdn\.mxpnl|mixpanel|amplitude)/i
 
-/** last two host labels, a rough registrable domain (good enough to tell sites apart). */
+const COUNTRY_SECOND_LEVELS = new Set(["ac", "co", "com", "edu", "gov", "net", "org"])
+
+/** Approximate the registrable domain, including common two-level country suffixes. */
 function siteOf(host) {
-    return String(host || "").split(".").slice(-2).join(".")
+    const labels = String(host || "").replace(/\.$/, "").split(".")
+    const countrySuffix = /^[a-z]{2}$/.test(labels.at(-1)) && COUNTRY_SECOND_LEVELS.has(labels.at(-2))
+    return labels.slice(countrySuffix ? -3 : -2).join(".")
 }
 
 function isThirdParty(assetUrl, pageUrl) {

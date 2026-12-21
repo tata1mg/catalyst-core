@@ -199,11 +199,15 @@ const MEASURE_SIGNALS = /\b(report|results?|benchmark\w*|measure|compare|analy[s
 // A failing page ("returns 500", "no results", "regressed ... error") is a runtime symptom even when
 // the wording also says "upgrade" or "load".
 const FUNCTIONAL_FAILURE = /\breturns?\s+(a\s+)?[45]\d\d\b|\bno\s+results\b|\bregress\w*\b.*\b(error|fail\w*|broke\w*|crash\w*|[45]\d\d)\b/i
+const PAGE_SLOWNESS = /\bslow\b/i
+const INTERACTION_HANDLER = /\b(?:click|tap)\s+handler\b/i
 
 function classifyIntent(query) {
     const intents = []
     for (const [intent, pattern] of Object.entries(INTENT_PATTERNS)) {
-        if (pattern.test(query)) intents.push(intent)
+        if (pattern.test(query) || (intent === "performance" && PAGE_SLOWNESS.test(query) && !INTERACTION_HANDLER.test(query))) {
+            intents.push(intent)
+        }
     }
     // guidance matches "show me", so it would win over browser for runtime queries.
     if (intents[0] === "guidance" && intents.includes("browser") && !CONCEPTUAL_QUERY.test(query)) {
@@ -885,7 +889,7 @@ const TOOLS = [
                 confirm_site: {
                     oneOf: [{ type: "string" }, { type: "array", items: { type: "string" } }],
                     description:
-                        "ANALYZE: host(s) the developer confirmed are THIS project's deployed site. Pass it after a needs_confirmation answer; it is remembered.",
+                        "ANALYZE: host(s) the developer confirmed are THIS project's deployed site. Pass it after a needs_confirmation answer. The response says whether it was remembered.",
                 },
                 foreign_report: {
                     type: "boolean",

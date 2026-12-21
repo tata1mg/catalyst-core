@@ -46,7 +46,7 @@ function choosePlaybook({ playbook, error_text, query }, data) {
     const byId = Object.fromEntries(data.playbooks.map((p) => [p.id, p]))
     const hints = []
 
-    if (playbook && byId[playbook]) return { pb: byId[playbook], confidence: "given", hints }
+    if (playbook && Object.prototype.hasOwnProperty.call(byId, playbook)) return { pb: byId[playbook], confidence: "given", hints }
 
     if (error_text) {
         for (const rule of data.error_text_rules) {

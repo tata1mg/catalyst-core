@@ -11,6 +11,7 @@
  */
 
 const fs = require("fs")
+const os = require("node:os")
 const path = require("path")
 const { findCatalystRoot, makeProjectHelpers } = require("../lib/helpers")
 const { buildProjectContext, matchRoute, probeDevServer, routeUsesSplit, webmcpStatus } = require("../lib/browser-context")
@@ -24,8 +25,8 @@ const PLAYBOOKS_PATH = path.join(__dirname, "..", "browser-playbooks.json")
 
 const PLAN_KEYS = ["routes", "profiles", "runs", "route_params", "label"]
 
-// Hosts a developer confirmed as "this project's site" (kept next to kb_misses.json, gitignored).
-const sitesPath = () => process.env.CATALYST_MCP_SITES_FILE || path.join(__dirname, "..", "confirmed-sites.json")
+// Keep confirmed sites across package installs, indexed by canonical project root.
+const sitesPath = () => process.env.CATALYST_MCP_SITES_FILE || path.join(os.homedir(), ".catalyst-mcp", "confirmed-sites.json")
 
 let _projectInfo = null
 let _protocol = null
@@ -198,27 +199,35 @@ function hostOf(u) {
     }
 }
 
-function readConfirmedSites(root) {
+function readConfirmedSites(file) {
     try {
-        const all = JSON.parse(fs.readFileSync(sitesPath(), "utf8"))
-        return Array.isArray(all[root]) ? all[root] : []
+        const all = JSON.parse(fs.readFileSync(file, "utf8"))
+        return all && typeof all === "object" && !Array.isArray(all) ? all : {}
     } catch {
-        return []
+        return {}
     }
 }
 
-function saveConfirmedSites(root, hosts) {
-    let all = {}
+function saveConfirmedSites(file, all) {
+    const dir = path.dirname(file)
+    let stage
     try {
-        all = JSON.parse(fs.readFileSync(sitesPath(), "utf8"))
+        fs.mkdirSync(dir, { recursive: true, mode: 0o700 })
+        stage = fs.mkdtempSync(path.join(dir, ".confirmed-sites-"))
+        const stagedFile = path.join(stage, "sites.json")
+        fs.writeFileSync(stagedFile, JSON.stringify(all, null, 2), { mode: 0o600 })
+        fs.renameSync(stagedFile, file)
+        return true
     } catch {
-        all = {}
-    }
-    all[root] = [...new Set(hosts)].sort()
-    try {
-        fs.writeFileSync(sitesPath(), JSON.stringify(all, null, 2))
-    } catch {
-        // read-only install: the confirmation still applies to this call
+        return false
+    } finally {
+        if (stage) {
+            try {
+                fs.rmSync(stage, { recursive: true, force: true })
+            } catch {
+                // A cache cleanup error does not change whether the write succeeded.
+            }
+        }
     }
 }
 
@@ -304,6 +313,13 @@ function pickBefore(candidates, after, onAmbiguous) {
 }
 
 function analyzeStage(args, ctx) {
+    let explicitRoute = null
+    if (args.route != null && args.route !== "") {
+        if (typeof args.route !== "string" || /:\/\/|\s/.test(args.route)) {
+            return { stage: "analyze", error: "route must be a path without a scheme or whitespace." }
+        }
+        explicitRoute = args.route.startsWith("/") ? args.route : "/" + args.route
+    }
     const opts = { build: args.build }
     const loaded = loadReports(args.report_path != null ? args.report_path : args.report, ctx, opts)
     if (loaded.error) return { stage: "analyze", error: loaded.error }
@@ -313,15 +329,28 @@ function analyzeStage(args, ctx) {
     const reports = loaded.reports.map((r) => ({
         ...r,
         build: r.kind === "field" ? r.build || "prod" : args.build || r.build || "unknown",
-        url: r.url || args.url || (args.route ? ctx.baseUrl + args.route : null),
+        url: r.url || args.url || (explicitRoute ? ctx.baseUrl + explicitRoute : null),
         metrics: { ...(r.metrics || {}) },
     }))
 
     // Which site is each report for? Config hosts may be staging or test URLs, so they are
     // only hints: a host nobody has vouched for is asked about, never assumed.
-    const confirmed = readConfirmedSites(ctx.root)
+    const file = sitesPath()
+    const allConfirmed = readConfirmedSites(file)
+    const confirmed = Array.isArray(allConfirmed[ctx.root]) ? allConfirmed[ctx.root] : []
     const confirmNow = [].concat(args.confirm_site == null ? [] : args.confirm_site).map(normHost).filter(Boolean)
-    if (confirmNow.length) saveConfirmedSites(ctx.root, [...confirmed, ...confirmNow])
+    const notes = []
+    const confirmation = {}
+    if (args.confirm_site != null) {
+        if (confirmNow.length) {
+            allConfirmed[ctx.root] = [...new Set([...confirmed, ...confirmNow])].sort()
+            confirmation.remembered = saveConfirmedSites(file, allConfirmed)
+            if (!confirmation.remembered) notes.push("Could not save the confirmed site. The confirmation applies to this request only.")
+        } else {
+            confirmation.remembered = false
+            notes.push("No valid confirm_site hostname was supplied.")
+        }
+    }
     const projectHosts = new Set([...ctx.localHosts, ...confirmed, ...confirmNow])
     const configHosts = [...(ctx.configHosts || [])].filter((h) => !projectHosts.has(h)).sort()
     const known = new Set([...projectHosts, ...configHosts])
@@ -334,9 +363,11 @@ function analyzeStage(args, ctx) {
             // this project's own hosts; config.json hosts (APIs, CDNs, staging) are accepted too but listed apart
             known_hosts: [...projectHosts].sort(),
             config_hosts: configHosts,
+            ...confirmation,
+            ...(notes.length ? { notes } : {}),
             question: `This report is for ${unknownHosts.join(", ")}. This project runs on ${[...projectHosts].sort().join(", ")}; other URLs in config.json (APIs, CDNs, staging) are accepted too. Is ${unknownHosts.join(", ")} this app's deployed site?`,
             how_to_continue: [
-                "If it is this app (a deployed or staging site): ask the developer if you cannot tell from context, then call performance_check again with the same input and confirm_site set to the host. It is remembered for this project.",
+                "If it is this app (a deployed or staging site): ask the developer if you cannot tell from context, then call performance_check again with the same input and confirm_site set to the host. Check remembered to see whether the confirmation was saved.",
                 "If it is another site: call again with foreign_report: true. The numbers are still rated, but no findings point at this project's files.",
             ],
         }
@@ -345,7 +376,6 @@ function analyzeStage(args, ctx) {
         for (const r of reports) if (hostOf(r.url) && !known.has(hostOf(r.url))) r._foreign = true
     }
 
-    const notes = []
     const labByPage = new Map()
     for (const report of reports) {
         if (report.kind !== "lab" || typeof report.metrics.lcp !== "number") continue
@@ -359,7 +389,7 @@ function analyzeStage(args, ctx) {
     }
     const splitByComponent = new Map()
     const results = reports.map((report) => {
-        const facts = factsFor(report, ctx, labByPage, splitByComponent, args.route ? String(args.route) : null)
+        const facts = factsFor(report, ctx, labByPage, splitByComponent, explicitRoute)
         const findings = runRecipes(report, _recipes, thresholds(), facts, ctx.generation)
         const ratings = {}
         for (const k of [...CORE_METRICS, "inp"]) {
@@ -470,6 +500,7 @@ function analyzeStage(args, ctx) {
 
     return {
         stage: "analyze",
+        ...confirmation,
         format: loaded.format,
         results,
         next_evidence: nextEvidence,

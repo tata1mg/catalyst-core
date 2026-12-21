@@ -72,7 +72,7 @@
             "poor": 700,
             "layer": "JS & hydration",
             "budget": true,
-            "how_to_measure": "sum of transferSize / 1024 for 'resource' entries with initiatorType 'script'"
+            "how_to_measure": "Sum transferSize / 1024 for scripts. Use Network resource type or known JS URLs (including .js/.mjs, modulepreloads and imports), since initiatorType 'script' misses modules loaded via links. If cross-origin scripts have zero transferSize and encodedBodySize (sizes hidden without Timing-Allow-Origin), report null or flag the measured sum as an undercount in notes."
         },
         "transfer_kb": {
             "unit": "KB",
@@ -80,7 +80,7 @@
             "poor": 3000,
             "layer": "assets",
             "budget": true,
-            "how_to_measure": "navigation transferSize plus the sum of transferSize for all 'resource' entries, / 1024"
+            "how_to_measure": "Sum navigation and resource transferSize, then divide by 1024. Treat zero-sized cross-origin entries with zero encodedBodySize as unknown (sizes are hidden without Timing-Allow-Origin). Report null or flag the measured sum as an undercount in notes. Body sizes alone do not measure transferred bytes."
         },
         "requests": {
             "unit": "count",

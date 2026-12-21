@@ -298,7 +298,7 @@ describe("performance_check asks which site a report is for", () => {
     const root = tmpProject({
         "config/config.json": JSON.stringify({ NODE_SERVER_PORT: 3005, API_URL: "https://api.staging.shop.example/", WEBVIEW_CONFIG: { BASE: "https://staging.shop.example" } }),
         "package.json": JSON.stringify({ name: "app", version: "1.0.0" }),
-        "src/js/routes/index.js": `import Home from "@containers/Home"\nconst routes = [{ path: "/", component: Home }]\nexport default routes`,
+        "src/js/routes/index.js": `import Home from "@containers/Home"\nimport Product from "@containers/Product"\nconst routes = [{ path: "/", component: Home }, { path: "/product", component: Product }]\nexport default routes`,
     })
     const report = (url: string) => ({ source: "t", kind: "lab", build: "prod", url, profile: "mobile", metrics: { lcp: 3000 } })
     const call = (a: any) => perf.handle_performance_check({ project_path: root, ...a })
@@ -329,6 +329,8 @@ describe("performance_check asks which site a report is for", () => {
         const first = await call({ report: report("https://www.shop.example/"), confirm_site: "www.shop.example" })
         expect(first.status).toBeUndefined()
         expect(first.results).toHaveLength(1)
+        expect(first.remembered).toBe(true)
+        expect(JSON.parse(fs.readFileSync(sitesFile, "utf8"))[root]).toContain("www.shop.example")
         const again = await call({ report: report("https://www.shop.example/") })
         expect(again.status).toBeUndefined()
     })
@@ -348,9 +350,55 @@ describe("performance_check asks which site a report is for", () => {
     })
 
     it("an explicit route does not bypass the host check", async () => {
-        const out = await call({ report: report("https://catalyst.shop.example/"), route: "/" })
+        const out = await call({ report: report("https://catalyst.shop.example/product"), route: "product" })
         expect(out.status).toBe("needs_confirmation")
         expect(out.results).toBeUndefined()
+    })
+
+    it("normalizes a relative route for report URLs and route facts", async () => {
+        const out = await call({ report: report(null as any), route: "product" })
+        expect(out.results[0].url).toBe("http://localhost:3005/product")
+        expect(out.results[0].facts.route).toBe("/product")
+        expect(out.remeasure[0].url).toBe("http://localhost:3005/product")
+        const home = await call({ report: report(null as any), route: "" })
+        expect(home.results[0].url).toBeNull()
+    })
+
+    it.each(["https://elsewhere.example/path", "product details"])("rejects %s as a route", async (route) => {
+        expect(await call({ report: report(null as any), route })).toMatchObject({
+            stage: "analyze", error: expect.stringMatching(/route.*path/i),
+        })
+    })
+
+    it("applies confirmation for the current request when persistence fails", async () => {
+        const blocked = tmpProject({})
+        vi.stubEnv("CATALYST_MCP_SITES_FILE", blocked)
+        const url = "https://temporary.shop.example/"
+        try {
+            const out = await call({ report: report(url), confirm_site: "temporary.shop.example" })
+            expect(out.results).toHaveLength(1)
+            expect(out.remembered).toBe(false)
+            expect(out.notes).toContainEqual(expect.stringMatching(/could not save.*this request/i))
+            expect((await call({ report: report(url) })).status).toBe("needs_confirmation")
+        } finally {
+            vi.unstubAllEnvs()
+        }
+    })
+
+    it("defaults to a per-user cache keyed by project root", async () => {
+        const home = tmpProject({})
+        const homedir = vi.spyOn(os, "homedir").mockReturnValue(home)
+        vi.stubEnv("CATALYST_MCP_SITES_FILE", undefined)
+        const host = "cached.shop.example"
+        const input = report(`https://${host}/`)
+        try {
+            expect((await call({ report: input, confirm_site: host })).remembered).toBe(true)
+            const cache = path.join(home, ".catalyst-mcp", "confirmed-sites.json")
+            expect(JSON.parse(fs.readFileSync(cache, "utf8"))).toEqual({ [root]: [host] })
+        } finally {
+            vi.unstubAllEnvs()
+            homedir.mockRestore()
+        }
     })
 
     it("ignores a malformed confirm_site", async () => {
@@ -483,6 +531,25 @@ export default routes`,
         ])
     })
 
+    it("keeps a trailing index child on its enclosing layout", () => {
+        const dir = tmpProject({ "src/js/routes/index.js": `
+            import Layout from "../Layout"
+            import Deals from "../Deals"
+            import LabHome from "../LabHome"
+            import After from "../After"
+            export default [
+                { path: "/lab", component: Layout, children: [
+                    { path: "a", component: Deals },
+                    { index: true, component: LabHome },
+                ] },
+                { path: "/after", component: After },
+            ]` })
+        const ctx = buildProjectContext(dir, {})
+        expect(resolveTarget({ route: "/lab" }, ctx)).toMatchObject({ component_file: "src/js/LabHome", layout_file: "src/js/Layout" })
+        expect(resolveTarget({ route: "/lab/a" }, ctx)).toMatchObject({ component_file: "src/js/Deals", layout_file: null, parent_route: "/lab" })
+        expect(resolveTarget({ route: "/after" }, ctx)).toMatchObject({ component_file: "src/js/After", layout_file: null })
+    })
+
     it("uses index.jsx for route facts, split detection and missing-route notes", () => {
         const dir = tmpProject({
             "src/js/routes/index.jsx": `const Home = split(() => import("../Home")); export default [{ path: "/", component: Home }]`,
@@ -568,6 +635,11 @@ describe("choosePlaybook", () => {
         expect(choosePlaybook({ query: "console error on the cart page" }, data).pb.id).toBe("CONSOLE_ERRORS")
     })
 
+    it.each(["constructor", "toString"])("falls through for an inherited playbook ID %s", (playbook) => {
+        const query = "console error on the cart page"
+        expect(choosePlaybook({ playbook, query }, data)).toEqual(choosePlaybook({ query }, data))
+    })
+
     it("the runtime snapshot fallback passes the tool object from getTools()", () => {
         expect(JSON.stringify(data)).toMatch(/getTools\(\)/)
         expect(JSON.stringify(data)).not.toMatch(/executeTool\('get_runtime_snapshot'/)
@@ -591,6 +663,14 @@ describe("classifyIntent", () => {
         expect(classifyIntent("compare performance after the refactor").primary).toBe("performance")
         expect(classifyIntent("analyze this lighthouse report").primary).toBe("performance")
         expect(classifyIntent("what is the LCP of my page?").primary).toBe("performance")
+    })
+
+    it.each(["my page is slow", "page is slow"])("routes %s to performance_check", (query) => {
+        expect(classifyIntent(query)).toMatchObject({ primary: "performance", next_action: expect.stringMatching(/^performance_check/) })
+    })
+
+    it.each(["widget is not populating", "the click handler is slow"])("routes %s to plan_browser_debug", (query) => {
+        expect(classifyIntent(query)).toMatchObject({ primary: "browser", next_action: expect.stringMatching(/^plan_browser_debug/) })
     })
 })
 
@@ -698,6 +778,12 @@ describe("antigravity findings", () => {
         expect(isThirdParty("https://cdn.other.com/a.js", "https://www.shop.example/")).toBe(true)
         expect(isThirdParty("https://static.shop.example/app.js", "https://www.shop.example/")).toBe(false)
         expect(isThirdParty("/static/app.js", "https://www.shop.example/")).toBe(false)
+    })
+
+    it.each(["co.in", "co.uk", "com.au", "org.uk"])("distinguishes registrants under %s", (suffix) => {
+        const page = `https://www.shop.${suffix}/`
+        expect(isThirdParty(`https://cdn.adnetwork.${suffix}/a.js`, page)).toBe(true)
+        expect(isThirdParty(`https://static.shop.${suffix}/app.js`, page)).toBe(false)
     })
 
     it("flags heavy third-party JS and lists scripts only as evidence", async () => {
