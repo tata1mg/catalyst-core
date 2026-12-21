@@ -1,10 +1,11 @@
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { parseAst } from "vite"
+import { build, parseAst } from "vite"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { manifestCategorizationPlugin } from "../../src/vite/manifest-categorization-plugin.js"
 import { isVite8 } from "../../src/vite/toolchain.js"
+import { loadWorkspaceVite8 } from "./workspaceVite8.js"
 
 vi.mock("../../src/vite/toolchain.js", async (importOriginal) => {
     const actual = await importOriginal<typeof import("../../src/vite/toolchain.js")>()
@@ -341,6 +342,115 @@ describe("edge cases", () => {
         const { ssrTrue, ssrFalse } = readCategories()
         expect(ssrTrue).toEqual({})
         expect(ssrFalse).toEqual({})
+    })
+})
+
+// mweb's shape: the entry imports the `app` chunk, which holds a split() target and imports the network
+// vendor. Rollup also writes that vendor import into the entry; Rolldown leaves it in `app` alone.
+describe("a chunk the entry reaches only through a split chunk", () => {
+    function writeApp() {
+        const files = {
+            "client/index.js": 'import { start } from "../src/app.js"\nstart()\n',
+            "src/app.js": [
+                'import { request } from "../vendor/network.js"',
+                'import { split } from "./split.js"',
+                'import Loader from "./Loader.js"',
+                'const L = split(() => import("./Loader.js"))',
+                'const Page = split(() => import("./Page.js"))',
+                "export const start = () => request(L, Page, Loader)",
+            ].join("\n"),
+            "src/split.js": "export const split = (load) => ({ load })\n",
+            "src/Loader.js": 'export default () => "loader"\n',
+            "src/Page.js": [
+                'import { request } from "../vendor/network.js"',
+                'import { chart } from "../vendor/chart.js"',
+                "export default () => request(chart)",
+            ].join("\n"),
+            "vendor/network.js": "export const request = (...args) => globalThis.send(args)\n",
+            "vendor/chart.js": "export const chart = () => globalThis.draw()\n",
+        }
+        for (const [file, content] of Object.entries(files)) {
+            fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true })
+            fs.writeFileSync(path.join(dir, file), content)
+        }
+    }
+
+    const chunkGroups: Array<[string, RegExp]> = [
+        ["vendor-network", /\/vendor\/network\.js$/],
+        ["vendor-chart", /\/vendor\/chart\.js$/],
+        ["app", /\/src\/(app|split|Loader)\.js$/],
+    ]
+
+    async function essentialChunks(vite8?: any) {
+        vi.mocked(isVite8).mockReturnValue(Boolean(vite8))
+        writeApp()
+        await (vite8 ? vite8.build : build)({
+            root: dir,
+            configFile: false,
+            logLevel: "silent",
+            plugins: [manifestCategorizationPlugin()],
+            build: {
+                outDir: path.join(dir, "build"),
+                minify: false,
+                modulePreload: false,
+                manifest: true,
+                [vite8 ? "rolldownOptions" : "rollupOptions"]: {
+                    input: { main: path.join(dir, "client/index.js") },
+                    output: {
+                        entryFileNames: "[name].js",
+                        chunkFileNames: "[name].js",
+                        ...(vite8
+                            ? {
+                                  codeSplitting: {
+                                      groups: chunkGroups.map(([name, test], i) => ({
+                                          name,
+                                          test,
+                                          priority: chunkGroups.length - i,
+                                      })),
+                                  },
+                              }
+                            : { manualChunks: (id: string) => chunkGroups.find(([, t]) => t.test(id))?.[0] }),
+                    },
+                },
+            },
+        })
+        const { essential, ssrTrue } = readCategories()
+        // `app` counts as a split chunk because of Loader: the case the walk used to stop at.
+        expect(Object.values<any>(ssrTrue).map((chunk) => chunk.file)).toContain("app.js")
+        return Object.values<any>(essential)
+            .map((chunk) => chunk.file)
+            .sort()
+    }
+
+    it("is essential on Vite 6", async () => {
+        expect(await essentialChunks()).toEqual(["main.js", "vendor-network.js"])
+    })
+
+    it("is essential on Vite 8 too, and a page's own vendor is not", async () => {
+        const { vite } = await loadWorkspaceVite8()
+        const essential = await essentialChunks(vite)
+        expect(essential.filter((file) => file !== "rolldown-runtime.js")).toEqual([
+            "main.js",
+            "vendor-network.js",
+        ])
+    })
+
+    it("is added on Vite 8 only, for the same bundle", async () => {
+        vi.spyOn(console, "debug").mockImplementation(() => {})
+        const essentialOf = async (vite8: boolean) => {
+            vi.mocked(isVite8).mockReturnValue(vite8)
+            const plugin = manifestCategorizationPlugin()
+            transform(plugin, 'split(() => import("./A"))', src("Routes.js"))
+            await buildEnd(plugin, () => ({ id: src("A.js") }))
+            const bundle = appBundle()
+            bundle["assets/entry.js"].imports = ["assets/A.js"]
+            generateBundle(plugin, bundle)
+            writeBuildFile(".vite/manifest.json", "{}")
+            plugin.closeBundle()
+            return Object.keys(readCategories().essential).sort()
+        }
+        expect(await essentialOf(false)).toEqual(["assets/entry.js"])
+        expect(await essentialOf(true)).toEqual(["assets/aOnly.js", "assets/entry.js", "assets/vendor.js"])
     })
 })
 

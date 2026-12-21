@@ -9,7 +9,7 @@
  **/
 import path from "path"
 import fs from "fs"
-import { filteredHook } from "./toolchain.js"
+import { filteredHook, isVite8 } from "./toolchain.js"
 
 /**
  * Walk an AST node and invoke the visitor for every node.
@@ -63,6 +63,20 @@ export function manifestCategorizationPlugin(options = {}) {
         for (const [fileName, chunk] of Object.entries(bundle)) {
             if (chunk.type !== "chunk") continue
             chunkDependencies.set(fileName, new Set(chunk.imports || []))
+        }
+
+        // Vite 8: Rollup writes an entry's transitive static imports into the entry itself, Rolldown does
+        // not (rolldown#10820). Without them the walk below stops at the `app` chunk when that chunk also
+        // holds a split target, and a vendor only `app` imports loses its preload.
+        if (isVite8()) {
+            for (const [fileName, chunk] of Object.entries(bundle)) {
+                if (chunk.type !== "chunk" || !chunk.isEntry) continue
+                const deps = chunkDependencies.get(fileName)
+                // A Set's iterator also visits the values added while it runs.
+                for (const dep of deps) {
+                    for (const next of chunkDependencies.get(dep) || []) deps.add(next)
+                }
+            }
         }
 
         // Identify which chunks are split targets
