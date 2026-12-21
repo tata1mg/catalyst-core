@@ -294,6 +294,12 @@ describe("performance_check asks which site a report is for", () => {
         expect(out.notes.join(" ")).toMatch(/different sites/)
     })
 
+    it("an explicit route does not bypass the host check", async () => {
+        const out = await call({ report: report("https://catalyst.shop.example/"), route: "/" })
+        expect(out.status).toBe("needs_confirmation")
+        expect(out.results).toBeUndefined()
+    })
+
     it("ignores a malformed confirm_site", async () => {
         const out = await call({ report: report("https://bad.example/"), confirm_site: "bad.example/evil path" })
         expect(out.status).toBe("needs_confirmation")
