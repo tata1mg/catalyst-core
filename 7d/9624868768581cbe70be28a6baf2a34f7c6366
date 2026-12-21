@@ -1,0 +1,48 @@
+"docs/content/11-API Reference/01-Hooks/02-Media-and-Files-Hooks.md"
+  h_d7d9de1560f99e 236
+"docs/content/11-API Reference/02-Configuration.mdx"
+  h_d7d9de1560f99e 199
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/CustomWebview.kt
+  h_d7d9de1560f99e 1414-1416
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/MainActivity.kt
+  h_d7d9de1560f99e 447
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/NativeBridge.kt
+  h_d7d9de1560f99e 147
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/plugins/PluginBridge.kt
+  h_d7d9de1560f99e 9,104-110,114-124
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/WebPermissionPolicy.kt
+  h_d7d9de1560f99e 29-33,35-39,41-70,78,82
+packages/catalyst-core/src/native/androidProject/app/src/test/java/io/yourname/androidproject/WebPermissionPolicyTest.kt
+  h_d7d9de1560f99e 95-130
+packages/catalyst-core/src/native/androidProject/app/src/test/java/io/yourname/androidproject/plugins/PluginBridgeTest.kt
+  h_d7d9de1560f99e 20,79-83,89,98-104,245,260,271,294,316,336,345,353-388
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/MediaPermissionPolicy.swift
+  h_d7d9de1560f99e 54-57,59-65
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/PluginBridgeOriginPolicy.swift
+  h_d7d9de1560f99e 15,18-19,22-24,31-62,65-68
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/MediaPermissionPolicyTests.swift
+  h_d7d9de1560f99e 83-106
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/PluginBridgeOriginPolicyTests.swift
+  h_d7d9de1560f99e 7,11-12,67-116
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/Plugins/PluginBridge.swift
+  h_d7d9de1560f99e 56-57,59,70-71,75,191-192
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/WebView/NativeBridge.swift
+  h_d7d9de1560f99e 60-65,89,91,93,95,286-291
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/WebView/WebView.swift
+  h_d7d9de1560f99e 25-30,244-250
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/WebView/WebViewNavigationDelegate.swift
+  h_d7d9de1560f99e 17,23,28,577
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebViewTests/PluginBridgeTests.swift
+  h_d7d9de1560f99e 81-92,131-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7d9624868768581cbe70be28a6baf2a34f7c6366",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

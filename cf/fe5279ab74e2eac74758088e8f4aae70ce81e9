@@ -1,0 +1,23 @@
+packages/catalyst-core/src/vite/vite.config.js
+  s_d463a6d6d33232::t_fa2dc33856fb4c 10,406
+packages/catalyst-core/src/vite/workerFormat.js
+  s_d463a6d6d33232::t_8fc78f490bd5e1 1-20
+packages/catalyst-core/test/vite/stableChunkNamesBuild.test.ts
+  s_d463a6d6d33232::t_0ebff47dbbaab8 17-18,21,403-411,426-427,429
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cffe5279ab74e2eac74758088e8f4aae70ce81e9",
+  "prompts": {},
+  "sessions": {
+    "s_d463a6d6d33232": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ad286fcc-1913-4125-a394-45954439256a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

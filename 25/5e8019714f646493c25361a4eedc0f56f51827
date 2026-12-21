@@ -1,0 +1,30 @@
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/FrameworkServerUtils+Requests.swift
+  h_d7d9de1560f99e 61-62,68-77,82-94,97-99,105-107,112-114,119,121-122,126-139
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/FrameworkServerUtils.swift
+  h_d7d9de1560f99e 137-138,144-145,148-151,230,232-236
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/MediaPermissionPolicy.swift
+  h_d7d9de1560f99e 59-64,66
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/FrameworkServerUtilsNativeAITests.swift
+  h_d7d9de1560f99e 245-290,302,316-318,320-321,323-325,327,338-354
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/MediaPermissionPolicyTests.swift
+  h_d7d9de1560f99e 107-128
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/WebView/WebViewNavigationDelegate.swift
+  h_d7d9de1560f99e 574-591,599,609-611
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebViewTests/NativeBridgeTests.swift
+  h_d7d9de1560f99e 603,611
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebViewTests/PluginBridgeTests.swift
+  h_d7d9de1560f99e 148,167,176,195
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebViewTests/WebViewTests.swift
+  h_d7d9de1560f99e 401-426
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "255e8019714f646493c25361a4eedc0f56f51827",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
