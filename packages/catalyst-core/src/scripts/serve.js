@@ -1,6 +1,6 @@
 import path from "path"
 import { spawn } from "child_process"
-import { arrayToObject, loaderImportArg, resolveOutputMode } from "./scriptUtils.js"
+import { arrayToObject, runtimeLoaderArgs, resolveOutputMode } from "./scriptUtils.js"
 import { runStaticPreflightOrExit, checkBuildMatchesConfig, renderRegistryError } from "./preflight.js"
 import { fileURLToPath, pathToFileURL } from "url"
 import { dirname } from "path"
@@ -16,7 +16,10 @@ const { superviseServer, ensurePortFree } = requireCjs("../cli/devOutput.js")
 const { loadAppConfig } = requireCjs("../cli/appConfig.js")
 const { appRoot } = requireCjs("../cli/platform.js")
 
-const loaderPath = path.resolve(__dirname, "../../dist/vite/node-loader.mjs")
+const loaders = {
+    node: path.resolve(__dirname, "../../dist/vite/node-loader.mjs"),
+    bun: path.resolve(__dirname, "../../dist/vite/bun-loader.mjs"),
+}
 // A URL: --import takes a module specifier, and C:\ reads as a scheme.
 const preInitUrl = pathToFileURL(path.resolve(__dirname, "preServerInit.js")).href
 
@@ -85,8 +88,7 @@ async function startProd() {
             // The loader goes first: register() only applies to modules
             // imported after it, and preServerInit imports server/index.js,
             // which may use the app's aliases.
-            "--import",
-            loaderImportArg(loaderPath),
+            ...runtimeLoaderArgs(loaders),
             "--import",
             preInitUrl,
             "./dist/server/expressServer.js",

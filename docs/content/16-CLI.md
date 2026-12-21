@@ -103,6 +103,20 @@ Generated applications wrap web and native commands in `package.json`:
 }
 ```
 
+## Running on Bun
+
+The web commands also run on [Bun](https://bun.sh) 1.5 or later. Add `--bun`, so the `catalyst` script runs on Bun instead of the Node its first line asks for:
+
+```shell title="terminal"
+bun --bun run build    # catalyst build
+bun --bun run serve    # catalyst serve
+bun --bun run start    # catalyst start
+```
+
+`bunx --bun catalyst <command>` works the same way. Without `--bun` the command runs on Node. Every process Catalyst starts for the command (the bundler, the server) then runs on Bun too.
+
+Nothing in the app changes: Express, your middleware in `server/server.js`, `_moduleAliases` and the Vite build work as they do on Node. Catalyst renders with React's standard server build on both runtimes, never React's Bun-specific build. The native commands (`buildApp`, `setupEmulator`) are not tested on Bun yet.
+
 ## Universal App Commands
 
 | Command | Purpose |

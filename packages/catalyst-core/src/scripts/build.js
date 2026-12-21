@@ -1,6 +1,13 @@
 import path from "path"
 import { spawn } from "child_process"
-import { arrayToObject, loaderImportArg, resolveOutputMode, getDebugEnvInfo } from "./scriptUtils.js"
+import {
+    arrayToObject,
+    isBunRuntime,
+    loaderImportArg,
+    resolveOutputMode,
+    runtimeLoaderArgs,
+    getDebugEnvInfo,
+} from "./scriptUtils.js"
 import { fileURLToPath } from "url"
 import { dirname } from "path"
 import { readFileSync, readdirSync, existsSync, rmSync } from "fs"
@@ -30,7 +37,13 @@ const { bundleWarnings } = requireCjs("../cli/buildWarnings.js")
 const { extractBuildErrors, outputTail } = requireCjs("../cli/buildErrors.js")
 const { hintFor } = requireCjs("../cli/hints.js")
 const { appRoot } = requireCjs("../cli/platform.js")
-const loaderPath = path.resolve(__dirname, "../../dist/vite/node-loader.mjs")
+const loaders = {
+    node: path.resolve(__dirname, "../../dist/vite/node-loader.mjs"),
+    bun: path.resolve(__dirname, "../../dist/vite/bun-loader.mjs"),
+}
+// Node takes the loader through NODE_OPTIONS (see baseEnv). Bun ignores
+// NODE_OPTIONS, so on Bun every build step gets --preload in its own args.
+const preloadArgs = isBunRuntime() ? runtimeLoaderArgs(loaders, true) : []
 
 // A missing or malformed config used to throw a raw ENOENT/SyntaxError stack at
 // module load, before any output at all. Note the "utf-8" was being passed as
@@ -430,7 +443,7 @@ async function build() {
         NODE_ENV: "production",
         VITE_BUILD_MODE: "true",
         APPLICATION: name || "catalyst_app",
-        NODE_OPTIONS: `--import ${loaderImportArg(loaderPath)}`,
+        ...(isBunRuntime() ? {} : { NODE_OPTIONS: `--import ${loaderImportArg(loaders.node)}` }),
         CATALYST_OUTPUT_MODE: outputMode,
         ...argumentsObject,
         filterKeys: JSON.stringify([
@@ -442,8 +455,8 @@ async function build() {
         ]),
     }
 
-    const serverBuildArgs = [viteBinPath, "build", "--config", "./dist/vite/vite.config.server.js", "--ssr"]
-    const clientBuildArgs = [viteBinPath, "build", "--config", "./dist/vite/vite.config.client.js"]
+    const serverBuildArgs = [...preloadArgs, viteBinPath, "build", "--config", "./dist/vite/vite.config.server.js", "--ssr"]
+    const clientBuildArgs = [...preloadArgs, viteBinPath, "build", "--config", "./dist/vite/vite.config.client.js"]
     const spawnBase = { cwd: dirname }
 
     // A live row while the bundles build: a large app takes tens of seconds
@@ -516,7 +529,7 @@ async function build() {
         const manifest = new Spinner().start("Generating offline manifest")
         try {
             await runBuildStep(
-                ["./dist/scripts/generateOfflineManifest.js"],
+                [...preloadArgs, "./dist/scripts/generateOfflineManifest.js"],
                 { ...spawnBase, env: baseEnv },
                 "Generating the offline manifest"
             )

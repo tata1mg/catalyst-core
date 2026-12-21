@@ -31,6 +31,12 @@ fi
 cd "$FIXTURE_DIR"
 npm install --no-save --package-lock=false "$CORE_TARBALL"
 
-# Run fixture app checks
-npm run build
+# Run fixture app checks. CATALYST_RUNTIME=bun builds and serves the fixture
+# on Bun instead of Node; playwright.config.js reads it to pick the server.
+if [ "${CATALYST_RUNTIME:-node}" = "bun" ]; then
+    bun --version
+    bun --bun run build
+else
+    npm run build
+fi
 npm run test

@@ -1,12 +1,14 @@
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
+import { pathToFileURL } from "node:url"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
     arrayToObject,
     getDebugEnvInfo,
     printBundleInformation,
     resolveOutputMode,
+    runtimeLoaderArgs,
 } from "../../src/scripts/scriptUtils.js"
 
 // Small helpers consumed by validator.js / handler.jsx at module load
@@ -19,6 +21,25 @@ describe("arrayToObject", () => {
     })
     it("returns {} for an empty array", () => {
         expect(arrayToObject([])).toEqual({})
+    })
+})
+
+describe("runtimeLoaderArgs", () => {
+    const loaders = {
+        node: path.resolve("/core/dist/vite/node-loader.mjs"),
+        bun: path.resolve("/core/dist/vite/bun-loader.mjs"),
+    }
+
+    it("registers node-loader through --import on Node", () => {
+        const args = runtimeLoaderArgs(loaders, false)
+        expect(args[0]).toBe("--import")
+        expect(args[1]).toMatch(/^data:text\/javascript,/)
+        expect(decodeURIComponent(args[1])).toContain(pathToFileURL(loaders.node).href)
+    })
+
+    // Bun accepts module.register() but never runs the hooks.
+    it("preloads bun-loader on Bun", () => {
+        expect(runtimeLoaderArgs(loaders, true)).toEqual(["--preload", loaders.bun])
     })
 })
 
