@@ -1,0 +1,27 @@
+packages/catalyst-core/src/webmcp/shim.test.js
+  s_725e246b8858b4::t_b6afd2d6921c28 1-77
+packages/catalyst-core/src/webmcp/runtimeSnapshot.test.js
+  s_725e246b8858b4::t_e0bae2a92ecaca 211-232
+packages/catalyst-core/src/webmcp/registry.dom.test.js
+  s_725e246b8858b4::t_e2b7ed18f0f412 149,151,167
+  s_725e246b8858b4::t_e0bae2a92ecaca 147-148,150,152-166,168-174
+packages/catalyst-core/src/webmcp/registry.test.js
+  s_725e246b8858b4::t_e2b7ed18f0f412 344
+  s_725e246b8858b4::t_e0bae2a92ecaca 340-343,345-358,369-398
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3081b27a90ba5c11adf3121f3fd712e838e3a0c3",
+  "prompts": {},
+  "sessions": {
+    "s_725e246b8858b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a297f5-027a-7fc2-8035-2a2abb7ca482",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

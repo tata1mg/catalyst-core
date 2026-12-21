@@ -1,0 +1,19 @@
+packages/catalyst-core/src/cli/migratePatterns.js
+  s_d242be5e7cfdf1::t_da3d109cb707d8 268-272
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c84c9fa0c40f13e0cc711b6bb3217324de1ffc7c",
+  "prompts": {},
+  "sessions": {
+    "s_d242be5e7cfdf1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "719a6e16-590f-4dab-9fd9-97e11c4c9fed",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}

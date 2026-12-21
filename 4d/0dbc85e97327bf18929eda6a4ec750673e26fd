@@ -1,0 +1,25 @@
+examples/useai/IOS_DEVICE_TEST.md
+  s_d463a6d6d33232::t_365dfcab8f5fed 65
+  s_d463a6d6d33232::t_77b607015c978f 19
+  s_d463a6d6d33232::t_5cb0286492cacf 44
+  s_d463a6d6d33232::t_3c7093136e9566 55
+  s_d463a6d6d33232::t_370c3bbedc21ec 17-18
+  s_d463a6d6d33232::t_7afd06903e3d42 124
+  s_d463a6d6d33232::t_1e76ee39c8a7a0 83-94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4d0dbc85e97327bf18929eda6a4ec750673e26fd",
+  "prompts": {},
+  "sessions": {
+    "s_d463a6d6d33232": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ad286fcc-1913-4125-a394-45954439256a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

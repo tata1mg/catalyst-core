@@ -1,0 +1,16 @@
+packages/catalyst-ai/src/route.js
+  h_d7d9de1560f99e 564-565,567
+packages/catalyst-ai/test/route.anthropic.test.ts
+  h_d7d9de1560f99e 172
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a967ab0363b47df3fbfd6b0fa907302a06dab323",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

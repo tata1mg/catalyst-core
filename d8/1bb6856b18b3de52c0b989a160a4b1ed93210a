@@ -1,0 +1,22 @@
+packages/catalyst-core/changelog.md
+  s_9fa0bab8dda47b::t_a8bbdf9bbcd088 7
+packages/catalyst-core/src/web-router/components/PPR.test.jsx
+  s_9fa0bab8dda47b::t_a8bbdf9bbcd088 140-143,149,173-194
+  s_9fa0bab8dda47b::t_22ac5b32b9abc6 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d81bb6856b18b3de52c0b989a160a4b1ed93210a",
+  "prompts": {},
+  "sessions": {
+    "s_9fa0bab8dda47b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5951e1c8-0766-4171-a64e-b7b4a432889c",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}

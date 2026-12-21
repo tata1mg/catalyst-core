@@ -1,0 +1,28 @@
+packages/catalyst-ai/test/resumableFetch.test.ts
+  s_d463a6d6d33232::t_43194c2a00814c 445,448-452,472-496
+  s_d463a6d6d33232::t_bf6d11e294fd10 497
+packages/catalyst-ai/test/upstream.test.ts
+  s_d463a6d6d33232::t_43194c2a00814c 2,77-97
+  s_d463a6d6d33232::t_5465c0935092ed 98
+packages/catalyst-ai/test/promptApiEngine.test.ts
+  s_d463a6d6d33232::t_43194c2a00814c 29-30,123-156
+  s_d463a6d6d33232::t_05d96478ef058f 157-158
+packages/catalyst-ai/test/cloudMedia.test.ts
+  s_d463a6d6d33232::t_43194c2a00814c 264-287
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "414a8794a6a473aef2317755d43a0eab3f474f07",
+  "prompts": {},
+  "sessions": {
+    "s_d463a6d6d33232": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ad286fcc-1913-4125-a394-45954439256a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

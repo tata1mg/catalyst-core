@@ -1,0 +1,24 @@
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebViewTests/NativeBridgeTests.swift
+  h_d7d9de1560f99e 554,564-565,574,577-580,582-584,645-696
+  h_d7d9de1560f99e 38,65-66,82-83,99-100,123-124,140-141,166,191-192,238,403,445,478,507,531,714-715,719-725
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/NativeBridge.kt
+  h_d7d9de1560f99e 408-411,426-429
+packages/catalyst-core/src/native/androidProject/app/src/test/java/io/yourname/androidproject/NativeBridgeTest.kt
+  h_d7d9de1560f99e 3-4,6-8,13-22,519-582
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/WebView/NativeBridge.swift
+  h_d7d9de1560f99e 93-100,271-272,316-317
+  h_d7d9de1560f99e 285-292
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/WebView/BridgeMessageValidator.swift
+  h_d7d9de1560f99e 253
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "dc531a62e16eed48bac9e8b2005617921bdc9da7",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

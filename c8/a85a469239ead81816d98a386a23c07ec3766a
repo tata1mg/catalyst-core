@@ -1,0 +1,30 @@
+docs/.gitignore
+  h_d7d9de1560f99e 20
+docs/package.json
+  h_d7d9de1560f99e 8
+docs/scripts/check-docs-fulltext.test.mjs
+  h_d7d9de1560f99e 1-324
+docs/scripts/generate-docs-manifest.mjs
+  h_d7d9de1560f99e 12-13,17-20,184-187,204-205,227,275,286-288,352,365-367,409,421-422,590,592,602-616,627-635,637-642,660
+docs/server/server.js
+  h_d7d9de1560f99e 159-163
+docs/src/js/docsFullText.js
+  h_d7d9de1560f99e 1-168
+docs/src/js/layouts/DocsLayout.js
+  h_d7d9de1560f99e 10,14-23,59-68,174-181,183-186
+docs/src/js/routes/index.js
+  h_d7d9de1560f99e 2,10-18
+docs/src/js/search.js
+  h_d7d9de1560f99e 2,9-10,12-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c8a85a469239ead81816d98a386a23c07ec3766a",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

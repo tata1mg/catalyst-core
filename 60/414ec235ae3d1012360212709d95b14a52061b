@@ -1,0 +1,32 @@
+docs/content/15-MCP.md
+  s_75e60e73563025::t_448354a3629b73 148-149
+packages/catalyst-core/changelog.md
+  s_75e60e73563025::t_b4268dc0824367 9
+packages/catalyst-core/mcp_v2/lib/browser-context.js
+  s_75e60e73563025::t_6e752e2a3dccc3 49-62,82
+packages/catalyst-core/mcp_v2/mcp.js
+  s_75e60e73563025::t_6e752e2a3dccc3 883-892
+packages/catalyst-core/mcp_v2/.gitignore
+  s_75e60e73563025::t_6e752e2a3dccc3 4
+packages/catalyst-core/mcp_v2/tools/performance.js
+  s_75e60e73563025::t_f3b782e8380c42 28,176,186,192
+  s_75e60e73563025::t_6e752e2a3dccc3 27,29,165-175,177-185,187-191,193-203,228-229,291-314,324,393-397
+packages/catalyst-core/mcp_v2/test/browser-performance.test.ts
+  s_75e60e73563025::t_f3b782e8380c42 167,213,215,241-300,492,494,523
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "60414ec235ae3d1012360212709d95b14a52061b",
+  "prompts": {},
+  "sessions": {
+    "s_75e60e73563025": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e0fe0afb-cfb4-4698-ac36-23794552e82c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
