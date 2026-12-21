@@ -76,7 +76,7 @@ const makeApp = (
     {
         vite,
         reactPlugin,
-        manifest = { devDependencies: { vite: "^6.4.5" } },
+        manifest = { devDependencies: { vite: "^6.4.6" } },
     }: {
         vite?: string
         reactPlugin?: string | null
@@ -190,7 +190,7 @@ describe("assertReactPluginMatches", () => {
 })
 
 describe("resolveInstalledVite", () => {
-    it.each(["6.4.5", "6.4.6", "6.9.0", "8.4.2", "8.4.3", "8.9.0"])("accepts Vite %s", (version) => {
+    it.each(["6.4.6", "6.4.7", "6.9.0", "8.4.2", "8.4.3", "8.9.0"])("accepts Vite %s", (version) => {
         const { from } = makeApp({ vite: version })
 
         expect(resolveInstalledVite(from).version).toBe(version)
@@ -200,7 +200,9 @@ describe("resolveInstalledVite", () => {
     it.each([
         "5.4.0",
         "6.4.4",
-        "6.4.5-rc.0",
+        // CVE-2026-140097 is fixed in 6.4.6.
+        "6.4.5",
+        "6.4.6-rc.0",
         "7.0.0",
         "7.3.8",
         "8.0.0",
@@ -221,7 +223,7 @@ describe("resolveInstalledVite", () => {
 
         expect(error?.code).toBe("CATALYST_VITE_UNSUPPORTED")
         expect(error?.message).toContain(version)
-        expect(error?.hint).toMatch(/vite@\^6\.4\.5.*vite@\^8\.4\.2/)
+        expect(error?.hint).toMatch(/vite@\^6\.4\.6.*vite@\^8\.4\.2/)
         expect(error?.hint).toContain("@vitejs/plugin-react@^4.4.1")
         expect(error?.hint).toContain("@vitejs/plugin-react@^6.3.1")
     })
@@ -252,7 +254,7 @@ describe("findViteDeclaration", () => {
         const root = tempRoot()
         writeJson(path.join(root, "package.json"), {
             workspaces: ["apps/*"],
-            devDependencies: { vite: "^6.4.5" },
+            devDependencies: { vite: "^6.4.6" },
         })
         fs.mkdirSync(path.join(root, "node_modules", "catalyst-core"), { recursive: true })
         const app = path.join(root, "apps", "web")
@@ -270,7 +272,7 @@ describe("findViteDeclaration", () => {
         const outer = tempRoot()
         writeJson(path.join(outer, "package.json"), {
             name: "unrelated",
-            devDependencies: { vite: "^6.4.5" },
+            devDependencies: { vite: "^6.4.6" },
         })
         const { app } = makeApp({ manifest: {} }, path.join(outer, "app"))
 
@@ -279,7 +281,7 @@ describe("findViteDeclaration", () => {
 
     it("prefers the app's own declaration over an ancestor's", () => {
         const root = tempRoot()
-        writeJson(path.join(root, "package.json"), { devDependencies: { vite: "^6.4.5" } })
+        writeJson(path.join(root, "package.json"), { devDependencies: { vite: "^6.4.6" } })
         fs.mkdirSync(path.join(root, "node_modules", "catalyst-core"), { recursive: true })
         const app = path.join(root, "apps", "web")
         writeJson(path.join(app, "package.json"), { dependencies: { vite: "^8.4.2" } })
@@ -289,7 +291,7 @@ describe("findViteDeclaration", () => {
 
     it("skips a folder whose package.json is missing or unreadable", () => {
         const root = tempRoot()
-        writeJson(path.join(root, "package.json"), { devDependencies: { vite: "^6.4.5" } })
+        writeJson(path.join(root, "package.json"), { devDependencies: { vite: "^6.4.6" } })
         fs.mkdirSync(path.join(root, "node_modules", "catalyst-core"), { recursive: true })
         const app = path.join(root, "apps", "web")
         write(path.join(app, "package.json"), "{ not json")
@@ -309,7 +311,7 @@ describe("assertViteDeclared", () => {
     })
 
     // npm installs a peer the app never declared, and it takes the newest match:
-    // Vite 8 for catalyst-core's `^6.4.5 || ^8.4.2`. The installed tree cannot tell
+    // Vite 8 for catalyst-core's `^6.4.6 || ^8.4.2`. The installed tree cannot tell
     // that apart from a declared Vite, so the app's own package.json is the check.
     it("fails with CATALYST_VITE_UNDECLARED even though a vite is installed", () => {
         const { app } = makeApp({ vite: "8.4.2", manifest: { dependencies: { react: "19.0.0" } } })
@@ -375,7 +377,7 @@ describe("resolveViteToolchainOrExit", () => {
         expect(stderr.replace(/\s+/g, " ")).toContain("npm install -D")
         // The diagnostic wraps the hint, so look for each package spec on its own.
         for (const spec of [
-            "vite@^6.4.5",
+            "vite@^6.4.6",
             "@vitejs/plugin-react@^4.4.1",
             "vite@^8.4.2",
             "@vitejs/plugin-react@^6.3.1",
@@ -410,14 +412,14 @@ describe("resolveViteToolchainOrExit", () => {
     // npm refuses every other pair when it installs, but `--force` and `--legacy-peer-deps` skip that, so
     // the gate has to. Each Vite below meets each plugin below, and a pair that is not on the list
     // cannot get through because each half is fine on its own.
-    it("lets exactly Vite ^6.4.5 with plugin ^4.4.1 and Vite ^8.4.2 with plugin ^6.3.1 through", () => {
+    it("lets exactly Vite ^6.4.6 with plugin ^4.4.1 and Vite ^8.4.2 with plugin ^6.3.1 through", () => {
         const vites = [
             "5.4.0",
             "6.4.4",
             "6.4.5",
             "6.4.6",
             "6.9.0",
-            "6.4.5-rc.0",
+            "6.4.6-rc.0",
             "7.3.8",
             "8.0.0",
             "8.3.8",
@@ -447,8 +449,6 @@ describe("resolveViteToolchainOrExit", () => {
         }
 
         expect(working).toEqual([
-            "vite 6.4.5 + plugin 4.4.1",
-            "vite 6.4.5 + plugin 4.7.0",
             "vite 6.4.6 + plugin 4.4.1",
             "vite 6.4.6 + plugin 4.7.0",
             "vite 6.9.0 + plugin 4.4.1",
@@ -515,15 +515,15 @@ describe("resolveViteToolchainOrExit", () => {
         const from = path.join(root, "node_modules", "catalyst-core")
         fs.mkdirSync(from, { recursive: true })
         const app = path.join(root, "apps", "web")
-        writeJson(path.join(app, "package.json"), { name: "web", dependencies: { vite: "^6.4.5" } })
-        installVite(app, "6.4.5")
+        writeJson(path.join(app, "package.json"), { name: "web", dependencies: { vite: "^6.4.6" } })
+        installVite(app, "6.4.6")
 
         const { exited, exitCode, stderr } = run(from, app)
 
         expect(exited).toBe(true)
         expect(exitCode).toBe(1)
         expectCode(stderr, "PREFLIGHT-036")
-        expect(stderr).toContain("The app's own Vite is 6.4.5")
+        expect(stderr).toContain("The app's own Vite is 6.4.6")
         expect(stderr).toContain("catalyst-core would run on Vite 8.4.2")
     })
 
@@ -557,14 +557,14 @@ describe("resolveViteToolchainOrExit", () => {
     })
 
     it("does not swallow an error that is not about the toolchain", () => {
-        const { app, from } = makeApp({ vite: "6.4.5" })
+        const { app, from } = makeApp({ vite: "6.4.6" })
         write(path.join(app, "node_modules", "vite", "package.json"), "{ not json")
 
         expect(() => run(from, app)).toThrow()
     })
 
     it("does not swallow an unreadable @vitejs/plugin-react manifest either", () => {
-        const { app, from } = makeApp({ vite: "6.4.5" })
+        const { app, from } = makeApp({ vite: "6.4.6" })
         write(path.join(app, "node_modules", "@vitejs", "plugin-react", "package.json"), "{ not json")
 
         expect(() => run(from, app)).toThrow()

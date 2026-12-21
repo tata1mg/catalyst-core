@@ -13,7 +13,7 @@ to reproduce here are tracked in the ledger.
 
 ## Coverage
 
-119 / 119 codes accounted for: **78 with a scenario**, **41 in the LEDGER**
+120 / 120 codes accounted for: **79 with a scenario**, **41 in the LEDGER**
 as `not-example-reproducible`. The reasons are recorded in [scenarios/index.js](scenarios/index.js),
 and the completeness test compares coverage to the generated error index.
 
@@ -100,6 +100,7 @@ terminalProgress.js import casing` — the ANDROID-000 / IOS-000 scenarios here
 | `IOS-004`            | —                                                                            | —              | No iOS simulator runtime installed                                      | **LEDGER: not-example-reproducible** |
 | `IOS-005`            | —                                                                            | —              | App icon is not usable                                                  | **LEDGER: not-example-reproducible** |
 | `IOS-006`            | —                                                                            | —              | App icon has transparency                                               | **LEDGER: not-example-reproducible** |
+| `IOS-007`            | iOS build on a machine that is not a Mac                                     | build-native   | iOS builds need macOS and Xcode                                         | scenario (Linux, Windows)            |
 | `IOS-010`            | Signed release build with no development team                                | build-native   | iOS code signing is not set up                                          | scenario                             |
 | `IOS-011`            | App Store Connect API key in credentials/ios/ with no issuer ID              | build-native   | App Store Connect API key settings are incomplete or wrong              | scenario                             |
 | `IOS-012`            | —                                                                            | —              | Manual signing inputs are incomplete or wrong                           | **LEDGER: not-example-reproducible** |
@@ -182,7 +183,7 @@ terminalProgress.js import casing` — the ANDROID-000 / IOS-000 scenarios here
 ## Running
 
 Run these commands from `examples/error-catalog`. The default pair is Vite
-`^6.4.5` with `@vitejs/plugin-react@^4.4.1`. To use Vite 8, run
+`^6.4.6` with `@vitejs/plugin-react@^4.4.1`. To use Vite 8, run
 `npm run toolchain:vite8` to select `vite@^8.4.2` and `@vitejs/plugin-react@^6.3.1`
 before installing or syncing. Use `npm run toolchain:vite6` to switch back.
 Both runners print the versions they test. CI runs both pairs.

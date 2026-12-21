@@ -39,12 +39,13 @@ const { loadAppConfig } = requireCjs("../cli/appConfig.js")
 const { bundleWarnings } = requireCjs("../cli/buildWarnings.js")
 const { extractBuildErrors, outputTail } = requireCjs("../cli/buildErrors.js")
 const { hintFor } = requireCjs("../cli/hints.js")
+const { appRoot } = requireCjs("../cli/platform.js")
 const loaderPath = path.resolve(__dirname, "../../dist/vite/node-loader.mjs")
 
 // A missing or malformed config used to throw a raw ENOENT/SyntaxError stack at
 // module load, before any output at all. Note the "utf-8" was being passed as
 // JSON.parse's reviver argument, not as the read encoding.
-const configJSON = loadAppConfig(process.env.PWD || process.cwd())
+const configJSON = loadAppConfig(appRoot())
 
 /**
  * A child's exit code, or 1 when there is not a usable one.
@@ -164,7 +165,12 @@ function removeBuildOutput(appRoot, buildOutputPath) {
 }
 
 function shortenPaths(text, cwd) {
-    return String(text).split(`${cwd}/`).join("")
+    // Every spelling: on Windows the bundler reports C:\app\, C:/app/ and the mixed
+    // C:\app/src (a native root joined to a forward-slash module path).
+    return [`${cwd}${path.sep}`, `${cwd}/`, `${cwd.split(path.sep).join("/")}/`].reduce(
+        (shortened, prefix) => shortened.split(prefix).join(""),
+        String(text)
+    )
 }
 
 /** A step's own last words, fenced under the diagnostic that names it. */
@@ -182,7 +188,7 @@ function bundlePath(file, cwd) {
     if (!file) return
     // Upstream paths such as ../../src/Foo.js are relative to the child CLI,
     // not the app; Vite also prints app-relative src/Foo.js for some errors.
-    const root = file.startsWith("../") ? catalystRoot : cwd
+    const root = /^\.\.[\\/]/.test(file) ? catalystRoot : cwd
     // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - file is a build-tool diagnostic path, only used to display a location.
     return path.resolve(root, file)
 }
@@ -295,12 +301,12 @@ function locateImport(filePath, message) {
 function resolveCauseFile(rawFile, cwd) {
     if (!rawFile) return undefined
     // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - rawFile is a build-tool diagnostic path, only used to display a location.
-    const fromCwd = path.resolve(cwd, rawFile.replace(/^(\.\.\/)+/, ""))
+    const fromCwd = path.resolve(cwd, rawFile.replace(/^(\.\.[\\/])+/, ""))
     if (existsSync(fromCwd)) return fromCwd
     // Vite runs with cwd = catalystRoot; when catalyst-core is linked outside
     // the app (e.g. a monorepo or pnpm store), Rollup's relative path walks
     // up from catalystRoot rather than node_modules/catalyst-core.
-    if (rawFile.startsWith("../")) {
+    if (/^\.\.[\\/]/.test(rawFile)) {
         // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - rawFile is a build-tool diagnostic path, only used to display a location.
         const fromCatalyst = path.resolve(catalystRoot, rawFile)
         if (existsSync(fromCatalyst)) return fromCatalyst
@@ -614,7 +620,7 @@ async function build() {
     const vite8 = vite.major === 8
     const bundler = vite8 ? "rolldown" : "rollup"
     // Vite 8: the real path, so asset keys are relative to where the bundler resolves modules.
-    const appRoot = vite8 ? realpathSync(process.env.PWD || process.cwd()) : process.env.PWD
+    const appDir = vite8 ? realpathSync(appRoot()) : appRoot()
     // Only Vite 8 promotes an inherited output override like a KEY=value argument.
     const argumentsObject =
         vite8 && process.env.BUILD_OUTPUT_PATH
@@ -622,7 +628,7 @@ async function build() {
             : cliArgs
 
     // Read package.json
-    const packageJson = JSON.parse(readFileSync(path.join(appRoot, "package.json"), "utf-8"))
+    const packageJson = JSON.parse(readFileSync(path.join(appDir, "package.json"), "utf-8"))
     const { name } = packageJson
 
     process.stdout.write(header("catalyst build", vite8 ? "production, vite 8" : "production"))
@@ -630,18 +636,18 @@ async function build() {
     const configuredOutput = configJSON.BUILD_OUTPUT_PATH || "build"
     const buildOutputPath = vite8
         ? resolveBuildOutputDir({
-              appRoot,
+              appRoot: appDir,
               env: { ...process.env, ...argumentsObject },
               appConfig: configJSON,
           })
-        : path.join(appRoot, configuredOutput)
+        : path.join(appDir, configuredOutput)
     let manifest
     let failureCode
     let succeeded = false
     try {
         if (vite8) {
             const cleaning = Date.now()
-            if (removeBuildOutput(appRoot, buildOutputPath)) {
+            if (removeBuildOutput(appDir, buildOutputPath)) {
                 console.log(step("Cleaned previous output", Date.now() - cleaning))
             }
         } else if (existsSync(buildOutputPath)) {
@@ -656,7 +662,7 @@ async function build() {
             // bundler would drop colour. Forward our own terminal's answer, so a
             // redirect to a file still comes out plain.
             ...(process.stdout.isTTY && !process.env.NO_COLOR ? { FORCE_COLOR: "1" } : {}),
-            src_path: appRoot,
+            src_path: appDir,
             NODE_ENV: "production",
             VITE_BUILD_MODE: "true",
             APPLICATION: name || "catalyst_app",
@@ -718,8 +724,8 @@ async function build() {
             bundling.stop("fail", "Build failed")
             process.stderr.write(
                 vite8
-                    ? reportBundleFailures(failures, appRoot, outputMode, bundler)
-                    : reportRollupBundleFailures(failures, appRoot, outputMode)
+                    ? reportBundleFailures(failures, appDir, outputMode, bundler)
+                    : reportRollupBundleFailures(failures, appDir, outputMode)
             )
             // On Vite 8 the coded diagnostics are above, so recognised failures
             // are not labelled BUNDLE-000 here. On Vite 6 the full output below
@@ -759,7 +765,7 @@ async function build() {
         }
 
         // Lets `serve` refuse a build that no longer matches config/config.json.
-        writeBuildInfo(appRoot, configJSON, argumentsObject)
+        writeBuildInfo(appDir, configJSON, argumentsObject)
 
         if (offlineSnapshotsDisabled) {
             console.log(
@@ -772,7 +778,7 @@ async function build() {
                 if (outcome) {
                     if (outcome.error) throw outcome.error
                     const { buildDir, routes } = outcome.result
-                    writeOfflineManifestFiles({ appRoot, buildDir, routes })
+                    writeOfflineManifestFiles({ appRoot: appDir, buildDir, routes })
                 } else {
                     // On Vite 6 the plain child still does the whole step, including the writes.
                     await runBuildStep(
@@ -784,7 +790,7 @@ async function build() {
             } catch (error) {
                 publishing.stop("fail", "Generating offline manifest failed", outcome?.elapsed)
                 if (vite8) {
-                    reportManifestFailure(error, appRoot, outputMode)
+                    reportManifestFailure(error, appDir, outputMode)
                 } else {
                     // Vite 6: an uncoded diagnostic, then the step's output.
                     process.stderr.write(
@@ -806,7 +812,7 @@ async function build() {
 
         printAssetTable(
             buildOutputPath,
-            vite8 ? path.relative(appRoot, buildOutputPath) || "." : configuredOutput
+            vite8 ? path.relative(appDir, buildOutputPath) || "." : configuredOutput
         )
 
         console.log(
@@ -819,7 +825,7 @@ async function build() {
 
         // Setup that leaves a feature silently doing nothing. Printed last, so it
         // is still there when only the end of the output is read (`| tail`).
-        reportSetupChecks(process.env.PWD)
+        reportSetupChecks(appRoot())
     } finally {
         if (vite8 && !succeeded) {
             if (manifest) {
@@ -828,7 +834,7 @@ async function build() {
                 await outcome // settles after close, including on cancellation
             }
             try {
-                removeBuildOutput(appRoot, buildOutputPath)
+                removeBuildOutput(appDir, buildOutputPath)
             } catch {
                 // Cleanup must not hide the original failure or its exit code.
             }

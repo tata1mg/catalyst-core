@@ -4,6 +4,7 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import { PassThrough } from "node:stream"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
+import { stubPlatform } from "../onPlatform"
 
 // start.js runs on import; the preflight is stubbed and spawn is recorded so
 // the test can check how the dev server is started.
@@ -63,6 +64,8 @@ beforeEach(() => {
     writeFileSync(path.join(appDir, "config", "config.json"), JSON.stringify({}))
     writeFileSync(path.join(appDir, "package.json"), JSON.stringify({ name: "fixture-app" }))
     process.env.PWD = appDir
+    // appRoot() reads PWD or the working directory, depending on the platform.
+    vi.spyOn(process, "cwd").mockReturnValue(appDir)
     // A CATALYST_VITE in the caller's shell must not reach the assertions below.
     vi.stubEnv("CATALYST_VITE", undefined)
     spawned.length = 0
@@ -152,6 +155,22 @@ it.each([
             expect(options.env.src_path).toBe(major === 8 ? appDir : link)
         } finally {
             rmSync(link)
+        }
+    }
+)
+
+it.each([6, 8])(
+    "runs in the working directory on Windows, where PWD can be stale, on Vite %i",
+    async (major) => {
+        const restore = stubPlatform("win32")
+        process.env.PWD = path.join(appDir, "another-project")
+        toolchain.major = major
+        try {
+            const { options } = await startWith([])
+
+            expect(options.env.src_path).toBe(appDir)
+        } finally {
+            restore()
         }
     }
 )

@@ -70,6 +70,7 @@ const vite8Only = new Set(["server-chunk.js", "own-commonjs-helper.js"])
 function vite8LoaderCopy(root: string) {
     for (const file of [
         "vite/node-loader.mjs",
+        "vite/dependencyPath.mjs",
         "vite/toolchain.js",
         "vite/moduleAliases.js",
         "errors/registry.js",

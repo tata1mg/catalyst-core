@@ -96,7 +96,7 @@ A failed `catalyst build` prints the bundler's own message under an error code, 
 ```json title="package.json"
 {
   "devDependencies": {
-    "vite": "^6.4.5",
+    "vite": "^6.4.6",
     "@vitejs/plugin-react": "^4.4.1"
   }
 }
@@ -116,7 +116,7 @@ To opt in to Vite 8 (Rolldown and Oxc), replace both versions:
 Run `npm install` and rebuild before serving. To switch back, restore the Vite 6 pair and rebuild. No flag or environment variable is needed.
 
 - The app has to declare `vite`. For a project that does not, npm can install the newest Vite it finds for the peer, which is Vite 8, so `catalyst build` and `catalyst start` stop with the options to add before they change anything. Apps from `create-catalyst-app` declare Vite 6 and its plugin.
-- Only those two pairs work: Vite `^6.4.5` with `@vitejs/plugin-react@^4.4.1`, and Vite `^8.4.2` with `@vitejs/plugin-react@^6.3.1`. The plugin has one major per Vite. npm refuses every other pair with an `ERESOLVE` error: Vite 6 with plugin 6.x, Vite 8 with plugin 4.x, plugin 5.x with either, Vite 7, and any version below those ranges. A fresh install of a project that declares Vite 6 without the plugin fails the same way, because npm picks the newest plugin, whose peer is Vite 8. Declare the plugin next to `vite`.
+- Only those two pairs work: Vite `^6.4.6` with `@vitejs/plugin-react@^4.4.1`, and Vite `^8.4.2` with `@vitejs/plugin-react@^6.3.1`. The plugin has one major per Vite. npm refuses every other pair with an `ERESOLVE` error: Vite 6 with plugin 6.x, Vite 8 with plugin 4.x, plugin 5.x with either, Vite 7, and any version below those ranges. A fresh install of a project that declares Vite 6 without the plugin fails the same way, because npm picks the newest plugin, whose peer is Vite 8. Declare the plugin next to `vite`.
 - If a pair npm refuses gets installed anyway (`npm install --force`, say, or `--legacy-peer-deps`), `catalyst build` and `catalyst start` stop before they clean or spawn anything. The message names the version they found and the plugin or Vite to install. `catalyst serve` runs no such check: it serves a build that `catalyst build` already made.
 - Declare `react-router` in `dependencies` as well. It is a peer of `catalyst-core` (`^7.18.2`), as before. If it is missing or too old, `catalyst start` and `catalyst serve` stop at startup and print the install command. Apps from `create-catalyst-app` declare it.
 - `npm install --legacy-peer-deps` ignores peer dependencies completely, so npm installs none of `vite`, `@vitejs/plugin-react` or `react-router` for you. Declare all three in `package.json`.
@@ -190,6 +190,8 @@ In an interactive terminal (`stdin` and `stdout` are both TTYs and `CI` is unset
 | `ANDROID_SERIAL` | Target ADB device serial when multiple Android devices or emulators are connected with `--device` |
 
 See [Universal App Deployment](/content/Deployment/universal-app-deployment) for CI and store release workflows, and [Running Universal Apps](/content/Guides%20and%20Tutorials/First%20Universal%20App/RunUniversalApp) for local debugging.
+
+The iOS commands need macOS and Xcode. On Windows and Linux, `catalyst buildApp` and `catalyst setupEmulator` skip iOS and run Android, and `buildApp:ios` and `setupEmulator:ios` exit with [IOS-007](/errors/IOS/IOS-007).
 
 ## Production Web Flow
 

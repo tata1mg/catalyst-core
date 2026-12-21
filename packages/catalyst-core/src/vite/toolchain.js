@@ -17,7 +17,7 @@ import { ERROR_CODES, getDefinition, getDocUrl } from "../errors/registry.js"
  * build and start also check the app's own package.json (assertViteDeclared).
  *
  * `@vitejs/plugin-react` is a peer too, and it has one major per Vite. Only two
- * pairs work (TOOLCHAINS): Vite ^6.4.5 with plugin ^4.4.1, and Vite ^8.4.2 with
+ * pairs work (TOOLCHAINS): Vite ^6.4.6 with plugin ^4.4.1, and Vite ^8.4.2 with
  * plugin ^6.3.1. npm refuses any other pair when it installs, but `--force` or
  * `--legacy-peer-deps` can still produce one, so build and start check the
  * installed pair as well (assertReactPluginMatches).
@@ -26,7 +26,7 @@ import { ERROR_CODES, getDefinition, getDocUrl } from "../errors/registry.js"
  * so anything it imports ends up in the app's server bundle.
  */
 
-const VITE_6 = "^6.4.5"
+const VITE_6 = "^6.4.6"
 const VITE_8 = "^8.4.2"
 const REACT_PLUGIN_6 = "^4.4.1"
 const REACT_PLUGIN_8 = "^6.3.1"
@@ -55,7 +55,7 @@ const DEPENDENCY_FIELDS = ["dependencies", "devDependencies", "optionalDependenc
 
 const catalystRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 
-const defaultAppRoot = () => process.env.PWD || process.cwd()
+const defaultAppRoot = () => createRequire(import.meta.url)("../cli/platform.js").appRoot()
 
 /** True when `version`, a stable release, is inside `range`, which has the form `^X.Y.Z`. */
 function inCaretRange(version, range) {

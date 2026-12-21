@@ -27,7 +27,7 @@ const installedManifest = (name: string) => {
 
 describe("catalyst-core's package.json", () => {
     it("takes Vite from the app: a required peer on Vite 6 or Vite 8, not a dependency", () => {
-        expect(SUPPORTED_VITE_RANGE).toBe("^6.4.5 || ^8.4.2")
+        expect(SUPPORTED_VITE_RANGE).toBe("^6.4.6 || ^8.4.2")
         expect(pkg.peerDependencies.vite).toBe(SUPPORTED_VITE_RANGE)
         expect(pkg.dependencies).not.toHaveProperty("vite")
         expect(pkg.optionalDependencies).toBeUndefined()
@@ -76,7 +76,7 @@ describe("catalyst-core's package.json", () => {
             const range = installedManifest(name).peerDependencies?.vite
             if (!range) continue
             checked.push(name)
-            for (const supported of ["6.4.5", "8.4.2"]) {
+            for (const supported of ["6.4.6", "8.4.2"]) {
                 expect(semver.satisfies(supported, range), `${name} peers vite ${range}`).toBe(true)
             }
         }

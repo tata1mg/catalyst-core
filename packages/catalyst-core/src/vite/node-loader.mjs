@@ -5,6 +5,7 @@ import { createRequire } from "module"
 import { randomUUID } from "crypto"
 import { getModuleAliases } from "./moduleAliases.js"
 import { isVite8, requireFromVite } from "./toolchain.js"
+import { isDependencyPath } from "./dependencyPath.mjs"
 
 // Cache for loaded aliases
 let aliasCache = null
@@ -505,7 +506,7 @@ export async function load(url, context, defaultLoad) {
         return defaultLoad(url, context)
     }
 
-    const isNodeModule = filePath.includes("/node_modules/")
+    const isNodeModule = isDependencyPath(filePath)
 
     // --- CJS detection and wrapping ---
     // For node_modules: check via package.json "type" field

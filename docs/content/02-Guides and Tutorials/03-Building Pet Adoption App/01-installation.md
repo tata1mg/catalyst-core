@@ -14,7 +14,7 @@ Let's scaffold the Pet Adoption app and verify your local Catalyst environment b
 ## System Requirements
 
 - **Node.js `22.12` or later** (required by `catalyst-core` `package.json` `engines.node`).
-- macOS or Linux (Windows users should use WSL2).
+- macOS, Linux or Windows.
 
 ## Create the Starter Project
 
