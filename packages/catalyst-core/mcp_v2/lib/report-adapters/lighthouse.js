@@ -51,7 +51,8 @@ function lcpPhases(audits, notes) {
         const audit = audits[id]
         const tables = (audit && audit.details && audit.details.items) || []
         for (const t of tables) {
-            for (const row of (t && t.items) || []) {
+            for (const row of Array.isArray(t?.items) ? t.items : [t]) {
+                if (!row) continue
                 const key = PHASE_KEYS[String(row.subpart || row.phase || row.label || "").toLowerCase()]
                 const ms = typeof row.timing === "number" ? row.timing : row.duration
                 if (key && typeof ms === "number" && out[key] == null) out[key] = Math.round(ms)

@@ -197,9 +197,10 @@ function makeProjectHelpers(root) {
     /**
      * Walk src/**\/*.{js,jsx,ts,tsx} and return relative paths that match pattern.
      */
-    function grepSrc(pattern) {
+    function grepSrc(pattern, limit = Infinity) {
         const matches = []
         function walk(dir) {
+            if (matches.length >= limit) return
             let entries
             try {
                 entries = fs.readdirSync(dir, { withFileTypes: true })
@@ -207,6 +208,7 @@ function makeProjectHelpers(root) {
                 return
             }
             for (const e of entries) {
+                if (matches.length >= limit) return
                 if (e.name === "node_modules" || e.name === ".git") continue
                 const full = `${dir}${path.sep}${e.name}`
                 if (e.isDirectory()) {

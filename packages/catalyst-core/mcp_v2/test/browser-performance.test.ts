@@ -12,7 +12,7 @@ const { evalCondition } = require("../lib/recipe-engine.js")
 const perf = require("../tools/performance.js")
 const browser = require("../tools/browser.js")
 const { choosePlaybook } = browser
-const { parseRoutes, resolveTarget, staticFindings, buildProjectContext } = require("../lib/browser-context.js")
+const { parseRoutes, resolveTarget, staticFindings, buildProjectContext, routeUsesSplit } = require("../lib/browser-context.js")
 const { makeProjectHelpers } = require("../lib/helpers.js")
 
 function tmpProject(files: Record<string, string>) {
@@ -83,6 +83,19 @@ describe("fromLighthouse ttfb", () => {
             })
         )
         expect(r.metrics.ttfb).toBe(2200)
+    })
+
+    it("reads direct LCP phase rows alongside nested groups", () => {
+        const r = fromLighthouse(lhr({
+            "lcp-breakdown-insight": { details: { items: [
+                { subpart: "timeToFirstByte", duration: 1200 },
+                { items: [{ phase: "resource load delay", timing: 350 }] },
+                { label: "resource load duration", duration: 500 },
+                { subpart: "elementRenderDelay", duration: 950 },
+            ] } },
+        }))
+        expect(r.metrics.ttfb).toBe(1200)
+        expect(r.metrics.lcp_phases).toEqual({ ttfb: 1200, load_delay: 350, load_time: 500, render_delay: 950 })
     })
 
     it("falls back to server-response-time with a note when there is no breakdown", () => {
@@ -191,6 +204,43 @@ export default routes`,
             compare_with: [lab("http://localhost:3005/", 1000), lab("http://localhost:3005/product", 3000)],
         })
         expect(out.delta[0].metrics.lcp).toMatchObject({ before: 3000, after: 2000, direction: "improved" })
+    })
+
+    it("rejects compare_with without a primary report", async () => {
+        expect(await call({ compare_with: lab("http://localhost:3005/", 1000) })).toEqual({
+            stage: null, error: "compare_with needs report or report_path",
+        })
+    })
+
+    it("refuses multiple exact earlier reports and explains the ambiguity", async () => {
+        const url = "http://localhost:3005/product"
+        const earlier = [lab(url, 1000), lab(url, 2000)]
+        expect(perf.pickBefore(earlier, lab(url, 1100))).toBeNull()
+        const out = await call({ report: lab(url, 1100), compare_with: earlier })
+        expect(out.delta).toEqual([])
+        expect(out.notes).toContain(`compare_with: 2 earlier lab reports match ${url}; pass exactly one`)
+    })
+
+    it("requires a trusted or standalone Catalyst project as the report root", async () => {
+        const report = lab("http://localhost:3005/", 1000)
+        const standalone = tmpProject({
+            "package.json": JSON.stringify({ dependencies: { "catalyst-core": "1.4.1" } }),
+            "config/config.json": "{}",
+        })
+        for (const project_path of [path.parse(root).root, tmpProject({ "package.json": "{}" })]) {
+            expect(await call({ project_path, report })).toMatchObject({ stage: "analyze", error: expect.stringMatching(/project_path.*Catalyst/) })
+        }
+        for (const project_path of [root, path.join(root, "src"), standalone]) {
+            expect((await call({ project_path, report })).results).toHaveLength(1)
+        }
+    })
+
+    it("uses lab evidence from the same host and path only", async () => {
+        const field = { source: "psi", kind: "field", url: "http://localhost:3005/product", metrics: { lcp: 4500 } }
+        const foreignLab = lab("http://127.0.0.1:3005/product", 900)
+        const localLab = lab(field.url, 4000)
+        expect((await call({ report: [field, foreignLab] })).results[0].facts.lab_lcp_good).toBeNull()
+        expect((await call({ report: [field, foreignLab, localLab] })).results[0].facts.lab_lcp_good).toBe(false)
     })
 
     it("does not pair the same path on different hosts", () => {
@@ -420,6 +470,72 @@ export default routes`,
         expect(t.pathname).toBe("/constructor")
         expect(typeof t.pathname).toBe("string")
     })
+
+    it("restores the parent for a relative sibling after nested children", () => {
+        const root = tmpProject({ "src/js/routes/index.js": `export default [
+            { path: "/docs", component: Docs, children: [
+                { path: "guide", component: Guide, children: [{ path: "intro", component: Intro }] },
+                { path: "faq", component: Faq },
+            ] },
+        ]` })
+        expect(buildProjectContext(root, {}).routes.map(({ path, parentPath }: any) => [path, parentPath])).toEqual([
+            ["/docs", null], ["/docs/guide", "/docs"], ["/docs/guide/intro", "/docs/guide"], ["/docs/faq", "/docs"],
+        ])
+    })
+
+    it("uses index.jsx for route facts, split detection and missing-route notes", () => {
+        const dir = tmpProject({
+            "src/js/routes/index.jsx": `const Home = split(() => import("../Home")); export default [{ path: "/", component: Home }]`,
+        })
+        const ctx = buildProjectContext(dir, {})
+        expect(resolveTarget({ route: "/" }, ctx).component_file).toBe("src/js/Home")
+        expect(routeUsesSplit(ctx, "/", "Home")).toBe(true)
+        expect(resolveTarget({ route: "/missing" }, ctx).notes).toContain("Path not found in src/js/routes/index.jsx.")
+    })
+})
+
+describe("bounded project scans and dev-server probes", () => {
+    it("stops reading matching source files at the requested limit", () => {
+        const dir = tmpProject({ "src/a/first.js": "needle", "src/b/second.ts": "needle", "src/third.jsx": "needle" })
+        const read = vi.spyOn(fs, "readFileSync")
+        try {
+            expect(makeProjectHelpers(dir).grepSrc(/needle/, 1)).toHaveLength(1)
+            expect(read.mock.calls.filter(([file]) => String(file).startsWith(dir))).toHaveLength(1)
+        } finally {
+            read.mockRestore()
+        }
+    })
+
+    it("skips automatic probes for non-loopback configured hosts", async () => {
+        const dir = tmpProject({ "config/config.json": JSON.stringify({ NODE_SERVER_HOSTNAME: "remote.example", NODE_SERVER_PORT: 3005 }) })
+        const fetch = vi.fn(async () => new Response(""))
+        vi.stubGlobal("fetch", fetch)
+        browser.init({ dir })
+        perf.init({ dir })
+        try {
+            const debug = await browser.handle_plan_browser_debug({ query: "page slow", route: "/" })
+            expect(debug.target.dev_server).toMatchObject({ probed: false, note: expect.stringMatching(/loopback/) })
+            const plan = await perf.handle_performance_check({ routes: ["/"] })
+            expect(plan.checks).toMatchObject({ server: "skipped", warnings: [expect.stringMatching(/loopback/)] })
+            expect(fetch).not.toHaveBeenCalled()
+        } finally {
+            vi.unstubAllGlobals()
+        }
+    })
+
+    it.each(["localhost", "127.0.0.1", "[::1]"])("probes %s with the configured port and manual redirects", async (host) => {
+        const dir = tmpProject({ "config/config.json": JSON.stringify({ NODE_SERVER_HOSTNAME: host, NODE_SERVER_PORT: 4123 }) })
+        const fetch = vi.fn(async () => new Response('<script src="/@react-refresh"></script>'))
+        vi.stubGlobal("fetch", fetch)
+        browser.init({ dir })
+        try {
+            const out = await browser.handle_plan_browser_debug({ query: "page slow", route: "/product" })
+            expect(out.target.dev_server).toMatchObject({ probed: true, up: true, mode: "dev" })
+            expect(fetch).toHaveBeenCalledExactlyOnceWith(new URL(`http://${host}:4123/product`), expect.objectContaining({ redirect: "manual" }))
+        } finally {
+            vi.unstubAllGlobals()
+        }
+    })
 })
 
 describe("staticFindings", () => {
@@ -488,7 +604,7 @@ describe("trial findings", () => {
         "src/js/layouts/Layout.js": "x",
         "src/js/routes/index.js": `
 import Layout from "../layouts/Layout"
-import Landing from "@containers/Landing"
+const Landing = split(() => import("@containers/Landing"))
 const routes = [{ path: "/", component: Layout, children: [{ index: true, component: Landing }] }, { path: "*", component: Landing }]
 export default routes`,
     })
@@ -508,7 +624,19 @@ export default routes`,
 
     it("facts name the index child at a layout's own path", async () => {
         const out = await call({ report: { kind: "lab", url: "http://localhost:3005/", metrics: { lcp: 900 } } })
-        expect(out.results[0].facts.component_file).toBe("src/js/containers/Landing.js")
+        expect(out.results[0].facts).toMatchObject({ component_file: "src/js/containers/Landing.js", route_uses_split: true })
+    })
+
+    it("reads the route source once while analyzing repeated reports for a route", async () => {
+        const reports = Array.from({ length: 4 }, () => ({ kind: "lab", url: "http://localhost:3005/", metrics: { lcp: 900 } }))
+        const read = vi.spyOn(fs, "readFileSync")
+        try {
+            const out = await call({ report: reports })
+            expect(out.results.map((r: any) => r.facts.route_uses_split)).toEqual([true, true, true, true])
+            expect(read.mock.calls.filter(([file]) => String(file).endsWith("/src/js/routes/index.js"))).toHaveLength(1)
+        } finally {
+            read.mockRestore()
+        }
     })
 
     it("marks a cross-tool delta as not comparable", async () => {

@@ -12,7 +12,7 @@
 
 const fs = require("fs")
 const path = require("path")
-const { findCatalystRoot } = require("../lib/helpers")
+const { findCatalystRoot, makeProjectHelpers } = require("../lib/helpers")
 const { buildProjectContext, matchRoute, probeDevServer, routeUsesSplit, webmcpStatus } = require("../lib/browser-context")
 const { toNormalized, readReportFile } = require("../lib/report-adapters/detect")
 const { runRecipes, missingMetrics, delta, rate, CORE_METRICS } = require("../lib/recipe-engine")
@@ -44,9 +44,30 @@ function init(projectInfo, { protocol, recipes } = {}) {
 }
 
 function projectContext(project_path) {
-    const info = project_path ? { dir: path.resolve(project_path) } : _projectInfo || findCatalystRoot()
-    if (!info || !info.dir) return null
-    return buildProjectContext(info.dir, info)
+    const info = _projectInfo || findCatalystRoot()
+    if (project_path == null) return info?.dir ? buildProjectContext(info.dir, info) : null
+
+    const error = { error: "project_path must be the initialized Catalyst project, a directory inside it, or another Catalyst project." }
+    let root
+    try {
+        root = fs.realpathSync(project_path)
+        if (root === path.parse(root).root || !fs.statSync(root).isDirectory()) return error
+        if (info?.dir) {
+            const relative = path.relative(fs.realpathSync(info.dir), root)
+            if (!relative) return buildProjectContext(root, info)
+            if (relative !== ".." && !relative.startsWith(".." + path.sep) && !path.isAbsolute(relative)) {
+                return buildProjectContext(root)
+            }
+        }
+    } catch {
+        return error
+    }
+    const helpers = makeProjectHelpers(root)
+    const pkg = helpers.readJson("package.json")
+    const deps = { ...pkg?.dependencies, ...pkg?.devDependencies }
+    const cfg = helpers.readJson("config/config.json")
+    if (!(deps["catalyst-core"] || deps["catalyst-core-internal"]) || !cfg || typeof cfg !== "object" || Array.isArray(cfg)) return error
+    return buildProjectContext(root)
 }
 
 /** reject calls that mix plan inputs with report inputs. */
@@ -54,6 +75,7 @@ function validateStage(args) {
     const hasReport = args.report != null
     const hasPath = args.report_path != null
     const planGiven = PLAN_KEYS.filter((k) => args[k] != null)
+    if (args.compare_with != null && !hasReport && !hasPath) return { error: "compare_with needs report or report_path" }
     if (hasReport && hasPath) return { error: "Pass either `report` or `report_path`, not both." }
     if ((hasReport || hasPath) && planGiven.length) {
         return {
@@ -69,6 +91,7 @@ async function handle_performance_check(args = {}) {
     if (v.error) return { stage: null, error: v.error }
     const ctx = projectContext(args.project_path)
     if (!ctx) return { stage: v.stage, error: "Not a Catalyst project." }
+    if (ctx.error) return { stage: v.stage, error: ctx.error }
     return v.stage === "plan" ? planStage(args, ctx) : analyzeStage(args, ctx)
 }
 
@@ -103,9 +126,10 @@ async function planStage(args, ctx) {
     const webmcp = webmcpStatus(ctx)
 
     // Build check against the running app.
-    const probe = await probeDevServer(ctx.baseUrl + "/")
-    const checks = { server: probe.up ? "up" : "down", build: "unknown", warnings: [] }
-    if (!probe.up) checks.warnings.push("The app is not reachable. Start it (`npm run build && npm run serve` for real numbers).")
+    const probe = await probeDevServer(ctx)
+    const checks = { server: probe.probed ? (probe.up ? "up" : "down") : "skipped", build: "unknown", warnings: [] }
+    if (!probe.probed) checks.warnings.push(probe.note)
+    else if (!probe.up) checks.warnings.push("The app is not reachable. Start it (`npm run build && npm run serve` for real numbers).")
     else if (ctx.generation === "legacy") checks.warnings.push(_protocol.build_check.legacy_note)
     else if (probe.mode === "dev") {
         checks.build = "dev"
@@ -224,27 +248,25 @@ function isLocalUrl(u, ctx) {
 }
 
 /** project facts that recipes can use (`fact` conditions). */
-function factsFor(report, ctx, siblings, explicitRoute) {
+function factsFor(report, ctx, labByPage, splitByComponent, explicitRoute) {
     const pathname = explicitRoute || pathnameOf(report.url)
     // A report for another site is not attributed to this project's routes, unless the
     // caller names the project route it belongs to (`route`), e.g. a deployed-site report.
     // A report marked foreign (the developer said it is not this project's site) never is.
     const match = !report._foreign && pathname && (explicitRoute || isLocalUrl(report.url, ctx)) ? matchRoute(pathname, ctx.routes) : null
     const route = match ? match.route : null
-    // The lab report must be for the same page as the field report.
-    const lab = siblings.find(
-        (r) =>
-            r !== report &&
-            r.kind === "lab" &&
-            typeof (r.metrics || {}).lcp === "number" &&
-            pathname != null &&
-            pathnameOf(r.url) === pathname
-    )
+    const useIndex = route?.indexComponentName && route.path === pathname
+    const componentName = route ? (useIndex ? route.indexComponentName : route.componentName) : null
+    if (componentName && !splitByComponent.has(componentName)) {
+        splitByComponent.set(componentName, routeUsesSplit(ctx, route.path, componentName))
+    }
+    const [firstLab, secondLab] = labByPage.get(pageKey(report.url)) || []
+    const lab = firstLab === report ? secondLab : firstLab
     return {
         route: route ? route.path : null,
         // at a layout's own path the page is its index child (same rule as plan_browser_debug).
-        component_file: route ? (route.indexComponentFile && route.path === pathname ? route.indexComponentFile : route.componentFile) : null,
-        route_uses_split: route ? routeUsesSplit(ctx, route.path) : null,
+        component_file: route ? (useIndex ? route.indexComponentFile : route.componentFile) : null,
+        route_uses_split: splitByComponent.get(componentName) ?? null,
         lab_lcp_good: lab ? rate("lcp", lab.metrics.lcp, thresholds()) === "good" : null,
     }
 }
@@ -265,12 +287,16 @@ function pageKey(u) {
     }
 }
 
-function pickBefore(candidates, after) {
+function pickBefore(candidates, after, onAmbiguous) {
     const sameKind = candidates.filter((x) => x.kind === after.kind && x.profile === after.profile)
     const wanted = pageKey(after.url)
     if (wanted != null) {
         const same = sameKind.filter((x) => pageKey(x.url) === wanted)
-        if (same.length) return same[0]
+        if (same.length === 1) return same[0]
+        if (same.length > 1) {
+            onAmbiguous?.(same.length)
+            return null
+        }
         const noUrl = sameKind.filter((x) => pageKey(x.url) == null)
         return noUrl.length === 1 ? noUrl[0] : null
     }
@@ -320,8 +346,20 @@ function analyzeStage(args, ctx) {
     }
 
     const notes = []
+    const labByPage = new Map()
+    for (const report of reports) {
+        if (report.kind !== "lab" || typeof report.metrics.lcp !== "number") continue
+        const page = pageKey(report.url)
+        if (page == null) continue
+        const labs = labByPage.get(page) || []
+        // Keep the first eligible lab and the next one for when the first
+        // lab is itself the report being analyzed.
+        if (labs.length < 2) labs.push(report)
+        labByPage.set(page, labs)
+    }
+    const splitByComponent = new Map()
     const results = reports.map((report) => {
-        const facts = factsFor(report, ctx, reports, args.route ? String(args.route) : null)
+        const facts = factsFor(report, ctx, labByPage, splitByComponent, args.route ? String(args.route) : null)
         const findings = runRecipes(report, _recipes, thresholds(), facts, ctx.generation)
         const ratings = {}
         for (const k of [...CORE_METRICS, "inp"]) {
@@ -395,8 +433,13 @@ function analyzeStage(args, ctx) {
         else {
             deltaOut = []
             for (const after of reports) {
-                const b = pickBefore(before.reports, after)
+                let exactMatches = 0
+                const b = pickBefore(before.reports, after, (count) => { exactMatches = count })
                 if (!b) {
+                    if (exactMatches > 1) {
+                        notes.push(`compare_with: ${exactMatches} earlier ${after.kind} reports match ${after.url}; pass exactly one`)
+                        continue
+                    }
                     const otherHost = before.reports.map((x) => hostOf(x.url)).find((h) => h && h !== hostOf(after.url))
                     if (hostOf(after.url) && otherHost) {
                         notes.push(`compare_with: the earlier report is for ${otherHost} but this one is for ${hostOf(after.url)}; they are different sites, so no delta.`)

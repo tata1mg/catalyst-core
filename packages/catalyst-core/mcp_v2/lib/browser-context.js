@@ -20,6 +20,14 @@ const ROUTE_ALIASES = { home: "/", homepage: "/", landing: "/", root: "/", index
 const ROUTE_DATA_FIELDS = new Set(["data", "error", "isFetching", "isFetched", "refetch", "clear"])
 
 const SOURCE_EXTENSIONS = ["", ".js", ".jsx", ".ts", ".tsx", "/index.js", "/index.jsx", "/index.ts", "/index.tsx"]
+const ROUTE_ENTRYPOINTS = [".js", ".jsx", ".ts", ".tsx"].map((ext) => "src/js/routes/index" + ext)
+
+function loopbackOrigin(host) {
+    if (host === "localhost") return "http://localhost"
+    if (host === "127.0.0.1") return "http://127.0.0.1"
+    if (host === "[::1]") return "http://[::1]"
+    return null
+}
 
 /**
  * build the project context once per call.
@@ -31,7 +39,8 @@ function buildProjectContext(root, projectInfo) {
     const pkg = h.readJson("package.json") || {}
 
     // Config values end up in a URL the probe fetches, so accept only a plain hostname and a numeric port.
-    const host = /^[A-Za-z0-9.-]+$/.test(String(cfg.NODE_SERVER_HOSTNAME || "")) ? String(cfg.NODE_SERVER_HOSTNAME) : "localhost"
+    const configuredHost = String(cfg.NODE_SERVER_HOSTNAME || "localhost").toLowerCase()
+    const host = configuredHost === "[::1]" || /^[a-z0-9.-]+$/.test(configuredHost) ? configuredHost : "localhost"
     const portNum = Number(cfg.NODE_SERVER_PORT)
     const port = Number.isInteger(portNum) && portNum > 0 && portNum < 65536 ? portNum : 3005
     const baseUrl = `http://${host}:${port}`
@@ -61,7 +70,8 @@ function buildProjectContext(root, projectInfo) {
     })(cfg, 0)
 
     const aliases = pkg._moduleAliases || {}
-    const routesText = h.readText("src/js/routes/index.js") || ""
+    const routesFile = ROUTE_ENTRYPOINTS.find(h.fileExists) || null
+    const routesText = routesFile ? h.readText(routesFile) || "" : ""
     const routes = parseRoutes(routesText, aliases, h)
 
     // Installed version from findCatalystRoot, else the declared catalyst-core dependency
@@ -77,11 +87,14 @@ function buildProjectContext(root, projectInfo) {
         root,
         helpers: h,
         config: { host, port, apiUrl: cfg.API_URL || null },
+        probeOrigin: loopbackOrigin(configuredHost),
         baseUrl,
         localHosts,
         configHosts,
         apiHost,
         aliases,
+        routesFile,
+        routesText,
         routes,
         generation: catalystGeneration(version),
     }
@@ -104,36 +117,55 @@ function parseRoutes(text, aliases, helpers) {
     text = inlineSpreads(text, "src/js/routes", aliases, helpers, imports, unresolvedSpreads, 0)
 
     const routes = []
-    // Nested routes: a relative child path ("deals") is joined to the most recent route
-    // that declared `children` ("/lab" → "/lab/deals"). Heuristic, but matches how the
-    // template and examples write nested routes.
-    let parent = null
-    const re = /path:\s*["']([^"']+)["']([\s\S]*?)(?=path:\s*["']|$)/g
-    for (const m of text.matchAll(re)) {
-        const body = m[2]
-        const comp = body.match(/component:\s*(\w+)/)
-        const componentName = comp ? comp[1] : null
-        const spec = componentName ? imports[componentName] : null
-        const raw = m[1]
-        // `{ index: true, component: X }` child: the page rendered at the parent's own path.
-        const indexChild = body.match(/\{[^{}]*\bindex:\s*true\b[^{}]*\}/)
-        const indexComp = indexChild ? indexChild[0].match(/component:\s*(\w+)/) : null
-        const indexName = indexComp ? indexComp[1] : null
-        const indexSpec = indexName ? imports[indexName] : null
-        const isRelative = !raw.startsWith("/")
-        const fullPath = isRelative && parent ? `${parent.path.replace(/\/$/, "")}/${raw}` : raw
-        const route = {
-            path: fullPath,
-            componentName,
-            componentFile: spec ? resolveModuleFile(spec, aliases, helpers) : null,
-            indexComponentName: indexName,
-            indexComponentFile: indexSpec ? resolveModuleFile(indexSpec, aliases, helpers) : null,
-            hasChildren: /children\s*:/.test(body),
-            parentPath: isRelative && parent ? parent.path : null,
+    const objects = []
+    const stack = []
+    // Track the array that owns each route object. Ignore brackets in strings
+    // and comments so closing a child array restores the surrounding parent.
+    const tokens = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\x60(?:\\.|[^\x60\\])*\x60|\b(?:path|component|index|children)\s*:|[{}\[\]]/g
+    for (const token of text.matchAll(tokens)) {
+        const value = token[0]
+        const top = stack.at(-1)
+        if (value === "{") {
+            const entry = { parent: top?.owner }
+            stack.push({ close: "}", entry })
+            objects.push(entry)
+        } else if (value === "[") {
+            stack.push({ close: "]", owner: top?.entry?.childrenStart === token.index ? top.entry : null })
+        } else if (value === top?.close) {
+            stack.pop()
+        } else if (top?.entry && value.endsWith(":")) {
+            const rest = text.slice(token.index + value.length)
+            const entry = top.entry
+            if (value.startsWith("path")) entry.rawPath = /^\s*["']([^"']+)["']/.exec(rest)?.[1]
+            if (value.startsWith("component")) entry.componentName = /^\s*(\w+)/.exec(rest)?.[1] || null
+            if (value.startsWith("index")) entry.index = /^\s*true\b/.test(rest)
+            if (value.startsWith("children")) {
+                entry.hasChildren = true
+                const bracket = /^\s*\[/.exec(rest)
+                if (bracket) entry.childrenStart = token.index + value.length + bracket[0].length - 1
+            }
         }
-        routes.push(route)
-        if (route.hasChildren) parent = route
-        else if (!isRelative) parent = null
+    }
+    for (const entry of objects) {
+        if (entry.index && !entry.rawPath && entry.parent) entry.parent.indexComponentName = entry.componentName
+    }
+    const componentFile = (name) => name && imports[name] ? resolveModuleFile(imports[name], aliases, helpers) : null
+    for (const entry of objects) {
+        const raw = entry.rawPath
+        if (!raw) continue
+        const parentPath = !raw.startsWith("/") ? entry.parent?.fullPath || null : null
+        entry.fullPath = parentPath ? parentPath.replace(/\/$/, "") + "/" + raw : raw
+        const componentName = entry.componentName || null
+        const indexComponentName = entry.indexComponentName || null
+        routes.push({
+            path: entry.fullPath,
+            componentName,
+            componentFile: componentFile(componentName),
+            indexComponentName,
+            indexComponentFile: componentFile(indexComponentName),
+            hasChildren: Boolean(entry.hasChildren),
+            parentPath,
+        })
     }
     routes.unresolvedSpreads = unresolvedSpreads
     return routes
@@ -292,7 +324,7 @@ function resolveTarget({ url, route } = {}, ctx) {
         notes.push(`Nested route: the parent ${match.route.parentPath} has its own route-data entry.`)
     }
     if (!match) {
-        notes.push("Path not found in src/js/routes/index.js.")
+        notes.push(ctx.routesFile ? `Path not found in ${ctx.routesFile}.` : "No src/js/routes/index route table found (.js, .jsx, .ts, .tsx).")
         const spreads = (ctx.routes && ctx.routes.unresolvedSpreads) || []
         if (spreads.length) {
             notes.push(
@@ -351,7 +383,7 @@ function staticFindings(ctx, target, elementHint) {
     findings.candidate_files = []
     if (elementHint) {
         const escaped = String(elementHint).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-        findings.candidate_files = h.grepSrc(new RegExp(escaped, "i")).slice(0, 10)
+        findings.candidate_files = h.grepSrc(new RegExp(escaped, "i"), 10)
     } else {
         findings.candidate_files_note = "No element_hint given, so no files were searched. Pass element_hint (the widget or button name) to fill candidate_files."
     }
@@ -362,19 +394,34 @@ function staticFindings(ctx, target, elementHint) {
  * probe the local dev server (1.5 s timeout).
  * `/@react-refresh` in the HTML only exists in dev builds (FastRefresh.tsx).
  */
-async function probeDevServer(url, timeoutMs = 1500) {
+async function probeDevServer(ctx, targetUrl = ctx.baseUrl, timeoutMs = 1500) {
+    const skipped = { probed: false, note: "Dev-server probe skipped: only HTTP loopback hosts are probed." }
+    if (!ctx.probeOrigin) return skipped
+    const target = new URL(targetUrl)
+    const origin = loopbackOrigin(target.hostname)
+    if (!origin || target.protocol !== "http:") return skipped
+    // Build the fetch URL from a fixed origin and validated components.
+    const port = Number(target.port || 80)
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+        return { probed: false, note: "Dev-server probe skipped: the port is invalid." }
+    }
+    const url = new URL(origin)
+    url.port = String(port)
+    url.pathname = target.pathname
+    url.search = target.search
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), timeoutMs)
     try {
         const res = await fetch(url, { signal: controller.signal, redirect: "manual" })
         const html = await res.text().catch(() => "")
         return {
+            probed: true,
             up: true,
             status: res.status,
             mode: html.includes("/@react-refresh") ? "dev" : "production",
         }
     } catch {
-        return { up: false, mode: "unknown" }
+        return { probed: true, up: false, mode: "unknown" }
     } finally {
         clearTimeout(timer)
     }
@@ -395,11 +442,9 @@ function fillTemplate(value, vars) {
 }
 
 /** does this route's component use split()? (for recipes) */
-function routeUsesSplit(ctx, routePath) {
-    const routesText = ctx.helpers.readText("src/js/routes/index.js") || ""
-    const r = ctx.routes.find((x) => x.path === routePath)
-    if (!r || !r.componentName) return null
-    return new RegExp(`const\\s+${r.componentName}\\s*=\\s*split\\(`).test(routesText)
+function routeUsesSplit(ctx, routePath, componentName = ctx.routes.find((r) => r.path === routePath)?.componentName) {
+    if (!componentName) return null
+    return new RegExp(`const\\s+${componentName}\\s*=\\s*split\\(`).test(ctx.routesText)
 }
 
 /**
@@ -410,13 +455,12 @@ function routeUsesSplit(ctx, routePath) {
 function webmcpStatus(ctx) {
     const grep = ctx && ctx.helpers && ctx.helpers.grepSrc
     if (typeof grep !== "function") return null
-    const provider = grep(/<WebMcpProvider[\s>]/)
-    const shim = grep(/installShim\s*\(/)
+    const provider = grep(/<WebMcpProvider[\s>]/, 3)
     if (provider.length) {
         return {
             status: "mounted",
-            provider_files: provider.slice(0, 3),
-            shim_installed: shim.length > 0,
+            provider_files: provider,
+            shim_installed: grep(/installShim\s*\(/, 1).length > 0,
             use: "In a dev build the page registers get_runtime_snapshot (route-data keys, fetch errors, data shapes, Web Vitals). Call it first if it is listed; if it is not, carry on with the DevTools directions, which collect the same evidence.",
         }
     }

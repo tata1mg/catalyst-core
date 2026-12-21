@@ -26,6 +26,9 @@
 
 const MAX_DEPTH = 4
 const MAX_KEYS = 50
+const MAX_SHAPE_NODES = 2000
+const MAX_ROUTE_ENTRIES = 50
+const TRUNCATED = "truncated"
 // The provider can remount on navigation, but buffered vitals still belong to the same document.
 const documentRoutes = new WeakMap()
 
@@ -33,7 +36,9 @@ const documentRoutes = new WeakMap()
  * Describe a value's shape: keys and types only, at most 4 levels deep; arrays become
  * `array(n)<shape of first item>`; at most 50 keys per object. Never returns values.
  */
-export function describeShape(value, depth = 0) {
+export function describeShape(value, depth = 0, budget = { remaining: MAX_SHAPE_NODES }) {
+    if (budget.remaining === 0) return TRUNCATED
+    budget.remaining--
     if (value === null) return "null"
     if (value === undefined) return "undefined"
     const t = typeof value
@@ -43,15 +48,27 @@ export function describeShape(value, depth = 0) {
     if (depth >= MAX_DEPTH) return Array.isArray(value) ? `array(${value.length})` : "object"
     if (Array.isArray(value)) {
         if (!value.length) return "array(0)"
-        const inner = describeShape(value[0], depth + 1)
+        const inner = budget.remaining ? describeShape(value[0], depth + 1, budget) : TRUNCATED
         return `array(${value.length})<${typeof inner === "string" ? inner : inline(inner)}>`
     }
     // no prototype: a `__proto__` key in the data must stay an ordinary key.
     const out = Object.create(null)
     const keys = Object.keys(value)
-    for (const k of keys.slice(0, MAX_KEYS)) out[k] = describeShape(value[k], depth + 1)
+    for (const k of keys.slice(0, MAX_KEYS)) {
+        if (budget.remaining === 0) {
+            out["…"] = TRUNCATED
+            return out
+        }
+        out[k] = describeShape(value[k], depth + 1, budget)
+    }
     if (keys.length > MAX_KEYS) out["…"] = `${keys.length - MAX_KEYS} more keys`
     return out
+}
+
+function* orderedRouteKeys(data, matchedKeys) {
+    const preferred = new Set([...matchedKeys].reverse())
+    for (const key of preferred) if (Object.hasOwn(data, key)) yield key
+    for (const key in data) if (Object.hasOwn(data, key) && !preferred.has(key)) yield key
 }
 
 // `{ id: number, name: string }` — compact form for an array's item shape.
@@ -206,8 +223,16 @@ export function runtimeSnapshotTool(getFacts, getRouteData, getVitals, routeKeyO
                 notes.push(`route data unavailable: ${err && err.message}`)
             }
             let lostMessage = false
-            for (const [key, entry] of Object.entries(all)) {
+            let routesTruncated = false
+            const shapeBudget = { remaining: MAX_SHAPE_NODES }
+            for (const key of orderedRouteKeys(all, matchedKeys)) {
+                const entry = all[key]
                 if (!entry || typeof entry !== "object") continue
+                if (routeData.length === MAX_ROUTE_ENTRIES) {
+                    routesTruncated = true
+                    notes.push(`Route data truncated to ${MAX_ROUTE_ENTRIES} entries (current and matched entries first).`)
+                    break
+                }
                 const hasError = entry.error != null
                 const message = entry.error instanceof Error ? entry.error.message : null
                 if (hasError && !message) lostMessage = true
@@ -219,7 +244,7 @@ export function runtimeSnapshotTool(getFacts, getRouteData, getVitals, routeKeyO
                     error_message: message,
                     isFetching: Boolean(entry.isFetching),
                     isFetched: Boolean(entry.isFetched),
-                    data_shape: describeShape(entry.data),
+                    data_shape: shapeBudget.remaining ? describeShape(entry.data, 0, shapeBudget) : TRUNCATED,
                 })
             }
             if (lostMessage) {
@@ -227,7 +252,7 @@ export function runtimeSnapshotTool(getFacts, getRouteData, getVitals, routeKeyO
                     "error is set but its message was lost in serialisation (SSR); check the server terminal."
                 )
             }
-            if (routeData.length && routeData.every(({ data_shape }) => data_shape === "undefined" || data_shape === "null")) {
+            if (!routesTruncated && routeData.length && routeData.every(({ data_shape }) => data_shape === "undefined" || data_shape === "null")) {
                 notes.push(
                     "No route data on this page (all entries are empty). This page may load its data through its own state (Redux, serverFetcher), so look there for data problems."
                 )

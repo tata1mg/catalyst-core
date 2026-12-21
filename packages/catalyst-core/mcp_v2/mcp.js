@@ -15,6 +15,7 @@
 const fs = require("fs")
 const path = require("path")
 const readline = require("readline")
+const { spawnSync } = require("node:child_process")
 
 const { findCatalystRoot } = require("./lib/helpers")
 const { openDatabase } = require("./lib/db")
@@ -73,19 +74,19 @@ const dbMissing = !fs.existsSync(DB_PATH)
 const dbEmpty = !dbMissing && fs.statSync(DB_PATH).size === 0
 
 if (dbMissing || dbEmpty) {
-    // stdout is the JSON-RPC channel: setup's progress output must go to stderr or a
-    // strict client sees non-protocol lines before the first response.
-    // (setup.js keeps logging after require() returns, so this is not restored.)
-    console.log = (...a) => console.error(...a)
+    // Keep setup progress off the server's JSON-RPC stdout channel.
+    const setupPath = path.join(MCP_DIR, "setup.js")
     try {
-        require("./setup")
+        const setup = spawnSync(process.execPath, [setupPath], { stdio: ["ignore", 2, 2] })
+        if (setup.error) throw setup.error
+        if (setup.status !== 0) throw new Error(setup.signal ? `setup terminated by ${setup.signal}` : `setup exited with status ${setup.status}`)
     } catch (setupErr) {
         process.stderr.write(
             JSON.stringify({
                 jsonrpc: "2.0",
                 error: {
                     code: -32000,
-                    message: `context.db ${dbEmpty ? "is empty" : "not found"} at ${DB_PATH}. Auto-setup failed: ${setupErr.message}. Run manually: node ${path.join(MCP_DIR, "setup.js")}`,
+                    message: `context.db ${dbEmpty ? "is empty" : "not found"} at ${DB_PATH}. Auto-setup failed: ${setupErr.message}. Run manually: node ${setupPath}`,
                 },
                 id: null,
             }) + "\n"

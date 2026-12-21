@@ -230,6 +230,52 @@ describe("runtimeSnapshotTool", () => {
         expect(out._notes).toEqual(['No route data for the current key "/shop?a=1". Existing keys: /previous.'])
     })
 
+    it("keeps the current and matched entries when capping a large route cache", async () => {
+        const cache = Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`/cached/${i}`, { data: i }]))
+        cache["index/?a=1"] = { data: { parent: true } }
+        cache["/shop?a=1"] = { data: { current: true } }
+        const out = await run(facts, cache, null)
+
+        expect(out.route_data).toHaveLength(50)
+        expect(out.route_data.slice(0, 2).map(({ key }) => key)).toEqual(["/shop?a=1", "index/?a=1"])
+        expect(out.route_data[0].data_shape).toEqual({ current: "boolean" })
+        expect(out._notes).toContain("Route data truncated to 50 entries (current and matched entries first).")
+    })
+
+    it("shares a bounded shape traversal across route entries", async () => {
+        let reads = 0
+        const wide = (depth) => Object.fromEntries(Array.from({ length: 20 }, (_, i) => [
+            `key${i}`, depth ? wide(depth - 1) : null,
+        ]))
+        const leaf = wide(2)
+        for (const container of Object.values(leaf)) {
+            for (const branch of Object.values(container)) {
+                for (const key of Object.keys(branch)) {
+                    Object.defineProperty(branch, key, { enumerable: true, get() { reads++; return "private"; } })
+                }
+            }
+        }
+        const out = await run(facts, {
+            "/shop?a=1": { data: leaf },
+            "index/?a=1": { data: { cached: true } },
+        }, null)
+
+        expect(reads).toBeGreaterThan(0)
+        expect(reads).toBeLessThanOrEqual(2000)
+        expect(out.route_data[0].data_shape.key0.key0.key0).toBe("string")
+        expect(out.route_data[1].data_shape).toBe("truncated")
+        expect(JSON.stringify(out)).not.toContain("private")
+    })
+
+    it("does not claim unused route data when the populated entry may be beyond the cap", async () => {
+        const cache = Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`/cached/${i}`, { data: null }]))
+        cache["/more"] = { data: { populated: true } }
+        const out = await run({ pathname: "/shop" }, cache, null)
+
+        expect(out.route_data).toHaveLength(50)
+        expect(out._notes).toEqual(["Route data truncated to 50 entries (current and matched entries first)."])
+    })
+
     it("explains route data when every entry has an empty shape", async () => {
         const out = await run(facts, { "/shop?a=1": { data: undefined }, "index/?a=1": { data: null } }, null)
         expect(out._notes).toEqual([emptyRouteDataNote])

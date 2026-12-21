@@ -116,10 +116,10 @@ async function handle_plan_browser_debug(args = {}) {
     const preconditions = []
     let devServer = { probed: false }
     if (!target.read_only) {
-        const probe = await probeDevServer(target.url)
-        devServer = { probed: true, ...probe }
-        if (!probe.up) preconditions.push("The dev server is not reachable. Ask the developer to run `npm run start`.")
-        if (probe.mode === "production") preconditions.push("Production build: React component names in the fiber tree will be minified.")
+        devServer = await probeDevServer(ctx, target.url)
+        if (!devServer.probed) preconditions.push(devServer.note)
+        else if (!devServer.up) preconditions.push("The dev server is not reachable. Ask the developer to run `npm run start`.")
+        if (devServer.mode === "production") preconditions.push("Production build: React component names in the fiber tree will be minified.")
     }
 
     // 6. Fill in placeholders

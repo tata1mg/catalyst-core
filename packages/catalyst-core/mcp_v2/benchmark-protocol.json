@@ -113,7 +113,7 @@
         "List the 5 largest assets (url, type, KB)."
     ],
 
-    "observer_note": "If the page exposes get_runtime_snapshot (dev builds only), its vitals can replace the collect function. Production builds don't register it, so production numbers always come from the collect function.",
+    "observer_note": "If exposed (dev builds only), get_runtime_snapshot can supply ttfb, fcp, lcp, cls, and inp. Still collect tbt, js_kb, transfer_kb, requests, and any available LCP phases or largest assets.",
 
     "report_shape": {
         "source": "agent",
