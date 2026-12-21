@@ -1,0 +1,42 @@
+benchmarks/harness/video.mjs
+  s_52d49a1a79d53d::t_05d171d707aa21 1-307
+  s_52d49a1a79d53d::t_9c3cc28b3f87d1 308-311
+benchmarks/harness/compare.mjs
+  s_52d49a1a79d53d::t_86a586e42edad9 1-34
+benchmarks/harness/early-input.mjs
+  s_52d49a1a79d53d::t_5408286fd0ee32 2,4,43-45,66
+benchmarks/harness/lib.mjs
+  s_52d49a1a79d53d::t_ad1a8888624596 9-13,69-78,80-81,84,89-93,136-162
+benchmarks/harness/record.mjs
+  s_52d49a1a79d53d::t_4a5a30a52910c5 11-12,71
+benchmarks/harness/run.mjs
+  s_52d49a1a79d53d::t_f241f228dadea9 2-3,8,10,72-74
+benchmarks/harness/screencast.mjs
+  s_52d49a1a79d53d::t_8d7e029a835839 1-55
+benchmarks/harness/summary.mjs
+  s_52d49a1a79d53d::t_50b1582f16e5c3 6,16-18,69,94-111
+benchmarks/pokedex/.gitignore
+  s_52d49a1a79d53d::t_769e9a1803909d 5-6
+benchmarks/pokedex/app/client/index.js
+  s_52d49a1a79d53d::t_2d41c492dc077b 4,14-15,17-21
+benchmarks/pokedex/app/package.json
+  s_52d49a1a79d53d::t_098c92fe5315a5 20-22
+benchmarks/pokedex/fetch.mjs
+  s_52d49a1a79d53d::t_1a3b48a54ed864 12-22,28-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e1e512beb70c4f5b521e3d296f37dcda6aa2f802",
+  "prompts": {},
+  "sessions": {
+    "s_52d49a1a79d53d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6018fc21-d651-43db-8934-0be1e708ed4e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}
