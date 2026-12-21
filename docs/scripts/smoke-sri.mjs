@@ -14,6 +14,7 @@ const fail = (msg) => {
 }
 
 const attr = (tag, name) => {
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp - The attribute name is a literal passed by this script.
     const match = new RegExp(`\\b${name}=(?:"([^"]*)"|'([^']*)')`, 'i').exec(tag)
     return match ? (match[1] ?? match[2] ?? '') : null
 }
