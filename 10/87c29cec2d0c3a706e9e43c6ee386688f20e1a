@@ -1,0 +1,19 @@
+packages/catalyst-core/mcp_v2/test/browser-performance.test.ts
+  s_75e60e73563025::t_cc19e802fbf315 28-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1087c29cec2d0c3a706e9e43c6ee386688f20e1a",
+  "prompts": {},
+  "sessions": {
+    "s_75e60e73563025": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e0fe0afb-cfb4-4698-ac36-23794552e82c",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
