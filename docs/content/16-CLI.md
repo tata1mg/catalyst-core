@@ -144,6 +144,8 @@ In an interactive terminal (`stdin` and `stdout` are both TTYs and `CI` is unset
 
 See [Universal App Deployment](/content/Deployment/universal-app-deployment) for CI and store release workflows, and [Running Universal Apps](/content/Guides%20and%20Tutorials/First%20Universal%20App/RunUniversalApp) for local debugging.
 
+The iOS commands need macOS and Xcode. On Windows and Linux, `catalyst buildApp` and `catalyst setupEmulator` skip iOS and run Android, and `buildApp:ios` and `setupEmulator:ios` exit with [IOS-007](/errors/IOS/IOS-007).
+
 ## Production Web Flow
 
 1. Run `catalyst build` (runs parallel Vite client and SSR builds, copies static outputs, and generates offline snapshots unless `OFFLINE_SNAPSHOTS_ENABLE` is `false`).

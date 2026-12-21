@@ -86,6 +86,8 @@ beforeEach(() => {
     writeFileSync(path.join(appDir, "config", "config.json"), JSON.stringify({ BUILD_OUTPUT_PATH: "build" }))
     writeFileSync(path.join(appDir, "package.json"), JSON.stringify({ name: "fixture-app" }))
     process.env.PWD = appDir
+    // appRoot() reads PWD or the working directory, depending on the platform.
+    vi.spyOn(process, "cwd").mockReturnValue(appDir)
     stderr = ""
     vi.spyOn(process.stderr, "write").mockImplementation(((chunk: string) => {
         stderr += String(chunk)
@@ -144,7 +146,8 @@ describe("catalyst build failure output", () => {
         expect(text).toContain("error BUNDLE-001  server + client bundle")
         expect(text).toContain("errors/BUNDLE/BUNDLE-001.md")
         expect(text).toContain('"Link" is not exported by "core"')
-        expect(text).toContain("at src/Header.js:1:10")
+        // The location is printed with the machine's own separators (src\Header.js on Windows).
+        expect(text).toContain(`at ${path.join("src", "Header.js")}:1:10`)
         expect(text).toMatch(/>\s+1 │ import \{ Link \}/)
         expect(text).toContain("^")
         expect(text).toContain("Check the module's exports")
@@ -171,7 +174,7 @@ describe("catalyst build failure output", () => {
         const text = plain(stderr)
         expect(text).toContain("error BUNDLE-002")
         expect(text).toContain("errors/BUNDLE/BUNDLE-002.md")
-        expect(text).toContain("at src/App.js:3:21")
+        expect(text).toContain(`at ${path.join("src", "App.js")}:3:21`)
         expect(text).toMatch(/>\s+3 │ import missing from "\.\/missing"/)
         expect(text).toContain("^")
         expect(text).toContain("Check the import path and package.json _moduleAliases")
@@ -196,7 +199,7 @@ describe("catalyst build failure output", () => {
         expect(await runBuild()).toBe(1)
         const text = plain(stderr)
         expect(text).toContain("error BUNDLE-002")
-        expect(text).toContain("at src/Dynamic.js:4:34")
+        expect(text).toContain(`at ${path.join("src", "Dynamic.js")}:4:34`)
         expect(text).toMatch(/>\s+4 │ export const load = \(\) => import\('\.\/gone'\)/)
     })
 
@@ -213,7 +216,7 @@ describe("catalyst build failure output", () => {
         expect(await runBuild()).toBe(1)
         const text = plain(stderr)
         expect(text).toContain("error BUNDLE-002")
-        expect(text).toContain("at src/Linked.js:1:18")
+        expect(text).toContain(`at ${path.join("src", "Linked.js")}:1:18`)
         expect(text).toMatch(/>\s+1 │ import nope from "\.\/missing-linked"/)
     })
 
@@ -238,7 +241,7 @@ describe("catalyst build failure output", () => {
         const text = plain(stderr)
         expect(text).toContain("error BUNDLE-002  server + client bundle")
         expect(text).toContain("errors/BUNDLE/BUNDLE-002.md")
-        expect(text).toContain("at src/js/containers/Home/Home.js:2:17")
+        expect(text).toContain(`at ${path.join("src", "js", "containers", "Home", "Home.js")}:2:17`)
         expect(text).toMatch(/>\s+2 │ import foo from "not-a-real-pkg"/)
         expect(text).toContain("npm install not-a-real-pkg")
         expect(text).not.toContain("BUNDLE-000")

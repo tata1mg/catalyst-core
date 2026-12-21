@@ -1,10 +1,10 @@
 # Error Catalog Example (`examples/error-catalog`)
 
 A standalone Catalyst app whose scenarios reproduce a **real developer
-mistake** for every one of the framework's 106 error codes, then assert the dev
+mistake** for every one of the framework's 111 error codes, then assert the dev
 sees the right coded error (message + doc URL).
 
-- **`npm run test:error`**: runs all 106, one block per code: the mistake, what
+- **`npm run test:error`**: runs all 111, one block per code: the mistake, what
   the dev sees, and PASS / FAIL / SKIP. This is the command to run.
 - **`npm run demo`** — interactive walk of the server-reachable scenarios only
   (the `cli` / `http` tiers); other kinds are contract assertions, see
@@ -13,7 +13,7 @@ sees the right coded error (message + doc URL).
 
 ## Coverage
 
-106 / 106 codes accounted for: **71 reproduced by a scenario**, **35 in the
+111 / 111 codes accounted for: **75 reproduced by a scenario**, **36 in the
 LEDGER** as `not-example-reproducible` — each with a specific reason below, not
 a hand-wave.
 
@@ -55,7 +55,7 @@ a hand-wave.
 terminalProgress.js import casing` — the ANDROID-000 / IOS-000 scenarios here
    are what surfaced it (first CI exercise of `buildApp:*` on Linux).
 
-## The 106-code ledger
+## The 111-code ledger
 
 | Code                 | Dev mistake                                                                  | Tier           | What the dev sees                                                       | Coverage                             |
 | -------------------- | ---------------------------------------------------------------------------- | -------------- | ----------------------------------------------------------------------- | ------------------------------------ |
@@ -96,6 +96,7 @@ terminalProgress.js import casing` — the ANDROID-000 / IOS-000 scenarios here
 | `IOS-004`            | —                                                                            | —              | No iOS simulator runtime installed                                      | **LEDGER: not-example-reproducible** |
 | `IOS-005`            | —                                                                            | —              | App icon is not usable                                                  | **LEDGER: not-example-reproducible** |
 | `IOS-006`            | —                                                                            | —              | App icon has transparency                                               | **LEDGER: not-example-reproducible** |
+| `IOS-007`            | iOS build on a machine that is not a Mac                                     | build-native   | iOS builds need macOS and Xcode                                         | **LEDGER: not-example-reproducible** |
 | `IOS-010`            | Signed release build with no development team                                | build-native   | iOS code signing is not set up                                          | scenario                             |
 | `IOS-011`            | App Store Connect API key in credentials/ios/ with no issuer ID              | build-native   | App Store Connect API key settings are incomplete or wrong              | scenario                             |
 | `IOS-012`            | —                                                                            | —              | Manual signing inputs are incomplete or wrong                           | **LEDGER: not-example-reproducible** |
@@ -176,7 +177,7 @@ terminalProgress.js import casing` — the ANDROID-000 / IOS-000 scenarios here
 npm run sync-core
 npm run sync-packages
 
-# All 106, human-readable
+# All 111, human-readable
 npm run test:error
 
 # One code
