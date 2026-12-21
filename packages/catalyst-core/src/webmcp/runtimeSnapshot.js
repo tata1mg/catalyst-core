@@ -26,6 +26,8 @@
 
 const MAX_DEPTH = 4
 const MAX_KEYS = 50
+// The provider can remount on navigation, but buffered vitals still belong to the same document.
+const documentRoutes = new WeakMap()
 
 /**
  * Describe a value's shape: keys and types only, at most 4 levels deep; arrays become
@@ -86,14 +88,35 @@ export function startVitals() {
             }
         }
     }
-    if (typeof window === "undefined" || typeof PerformanceObserver === "undefined") return read
+    if (typeof window === "undefined") return read
 
+    const page = window
+    const canObserve = typeof PerformanceObserver !== "undefined"
+    let initialRoute = page.location ? page.location.pathname + page.location.search : null
     try {
         const nav = performance.getEntriesByType("navigation")[0]
-        if (nav) v.ttfb = Math.round(nav.responseStart)
+        if (nav && canObserve) v.ttfb = Math.round(nav.responseStart)
+        // Use the document URL even when the tracker starts after a client-side navigation.
+        if (nav?.name) {
+            const url = new URL(nav.name)
+            initialRoute = url.pathname + url.search
+        }
     } catch {
         /* navigation timing unavailable */
     }
+    let documentRoute = documentRoutes.get(page)
+    if (!documentRoute) {
+        documentRoute = { initialRoute, hasNavigated: false }
+        documentRoutes.set(page, documentRoute)
+    }
+    read.hasNavigated = (pathname, search = "") => {
+        if (documentRoute.initialRoute && pathname && pathname + search !== documentRoute.initialRoute) {
+            documentRoute.hasNavigated = true
+        }
+        return documentRoute.hasNavigated
+    }
+    read.hasNavigated(page.location?.pathname, page.location?.search)
+    if (!canObserve) return read
 
     const observe = (type, onEntries, extra = {}) => {
         try {
@@ -204,6 +227,11 @@ export function runtimeSnapshotTool(getFacts, getRouteData, getVitals, routeKeyO
                     "error is set but its message was lost in serialisation (SSR); check the server terminal."
                 )
             }
+            if (routeData.length && routeData.every(({ data_shape }) => data_shape === "undefined" || data_shape === "null")) {
+                notes.push(
+                    "No route data on this page (all entries are empty). This page may load its data through its own state (Redux, serverFetcher), so look there for data problems."
+                )
+            }
 
             // 4. Missing current entry
             if (currentKey && !routeData.some((r) => r.key === currentKey)) {
@@ -216,6 +244,11 @@ export function runtimeSnapshotTool(getFacts, getRouteData, getVitals, routeKeyO
             let vitals = null
             try {
                 vitals = getVitals ? getVitals() : null
+                if (getVitals?.hasNavigated?.(route.pathname, route.search)) {
+                    notes.push(
+                        "Web Vitals cover the whole document session since first load, not just this route (client-side navigations add to LCP/CLS). For this route's own numbers, reload the page on it."
+                    )
+                }
             } catch {
                 notes.push("vitals unavailable")
             }

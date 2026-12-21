@@ -132,6 +132,12 @@ describe("startVitals readings", () => {
 })
 
 describe("runtimeSnapshotTool", () => {
+    afterEach(() => vi.unstubAllGlobals())
+
+    const vitalsNote =
+        "Web Vitals cover the whole document session since first load, not just this route (client-side navigations add to LCP/CLS). For this route's own numbers, reload the page on it."
+    const emptyRouteDataNote =
+        "No route data on this page (all entries are empty). This page may load its data through its own state (Redux, serverFetcher), so look there for data problems."
     const keyOf = (m, search) => `${m.route.index ? "index" : ""}${m.pathname}${search}`
     const facts = {
         pathname: "/shop",
@@ -176,6 +182,46 @@ describe("runtimeSnapshotTool", () => {
         const out = await run(facts, {}, null)
         expect(out._notes.join(" ")).toMatch(/No route data for the current key "\/shop\?a=1"/)
         expect(out.vitals).toBeNull()
+    })
+
+    it("adds the document vitals note once after navigation and keeps it when returning to the initial route", async () => {
+        const location = { pathname: "/shop", search: "?a=1" }
+        vi.stubGlobal("window", { location })
+        vi.stubGlobal("PerformanceObserver", undefined)
+        vi.stubGlobal("performance", { getEntriesByType: () => [{ name: "https://example.test/shop?a=1" }] })
+        const snapshot = (read) => runtimeSnapshotTool(() => location, () => ({}), read, keyOf).execute()
+        const read = startVitals()
+        expect((await snapshot(read))._notes).toBeUndefined()
+
+        location.search = "?a=2"
+        expect((await snapshot(read))._notes).toEqual([vitalsNote])
+
+        location.search = "?a=1"
+        expect((await snapshot(startVitals()))._notes).toEqual([vitalsNote])
+    })
+
+    it("uses the original document URL when the tracker starts on a later route", async () => {
+        vi.stubGlobal("window", { location: { pathname: "/shop", search: "?a=1" } })
+        vi.stubGlobal("PerformanceObserver", undefined)
+        vi.stubGlobal("performance", { getEntriesByType: () => [{ name: "https://example.test/" }] })
+        const tool = runtimeSnapshotTool(() => ({ pathname: "/shop", search: "?a=1" }), () => ({}), startVitals(), keyOf)
+        expect((await tool.execute())._notes).toEqual([vitalsNote])
+    })
+
+    it("explains route data when every entry has an empty shape", async () => {
+        const out = await run(facts, { "/shop?a=1": { data: undefined }, "index/?a=1": { data: null } }, null)
+        expect(out._notes).toEqual([emptyRouteDataNote])
+    })
+
+    it("omits the empty route data note when an entry has data", async () => {
+        const out = await run(facts, { "/shop?a=1": { data: false }, "index/?a=1": { data: null } }, null)
+        expect(out._notes).toBeUndefined()
+    })
+
+    it("omits the empty route data note when there are no entries", async () => {
+        const out = await run({ pathname: "/shop" }, { refetch: () => {} }, null)
+        expect(out.route_data).toEqual([])
+        expect(out._notes).toBeUndefined()
     })
 
     it("never throws when the getters fail", async () => {
