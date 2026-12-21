@@ -164,6 +164,7 @@ export default routes`,
                 { source: "psi", kind: "field", build: "prod", url: "https://shop.example/", metrics: { lcp: 3000 } },
             ],
             build: "dev",
+            confirm_site: "shop.example",
         })
         expect(out.results.find((r: any) => r.kind === "lab").build).toBe("dev")
         expect(out.results.find((r: any) => r.kind === "field").build).toBe("prod")
@@ -209,8 +210,9 @@ export default routes`,
     })
 
     it("a report for another site gets no route facts from this project", async () => {
-        const out = await call({ report: lab("https://other.example/", 1000, { metrics: { js_kb: 900, lcp: 1000 } }) })
+        const out = await call({ report: lab("https://other.example/", 1000, { metrics: { js_kb: 900, lcp: 1000 } }), foreign_report: true })
         expect(out.results[0].facts.route).toBeNull()
+        expect(out.notes.join(" ")).toMatch(/not this project's site/)
         expect(out.results[0].findings.map((f: any) => f.recipe)).not.toContain("large-js-no-split")
     })
 
@@ -233,6 +235,66 @@ export default routes`,
     it("report_path outside the project root is refused", async () => {
         const out = await call({ report_path: "/etc/hosts.json" })
         expect(out.error).toMatch(/inside the project root|not found/)
+    })
+})
+
+describe("performance_check asks which site a report is for", () => {
+    const root = tmpProject({
+        "config/config.json": JSON.stringify({ NODE_SERVER_PORT: 3005, API_URL: "https://api.staging.shop.example/", WEBVIEW_CONFIG: { BASE: "https://staging.shop.example" } }),
+        "package.json": JSON.stringify({ name: "app", version: "1.0.0" }),
+        "src/js/routes/index.js": `import Home from "@containers/Home"\nconst routes = [{ path: "/", component: Home }]\nexport default routes`,
+    })
+    const report = (url: string) => ({ source: "t", kind: "lab", build: "prod", url, profile: "mobile", metrics: { lcp: 3000 } })
+    const call = (a: any) => perf.handle_performance_check({ project_path: root, ...a })
+    let sitesFile = ""
+    beforeAll(() => {
+        sitesFile = path.join(tmpProject({}), "sites.json")
+        process.env.CATALYST_MCP_SITES_FILE = sitesFile
+        perf.init({ dir: root })
+    })
+    afterAll(() => {
+        delete process.env.CATALYST_MCP_SITES_FILE
+    })
+
+    it("asks instead of rating a host nobody has vouched for", async () => {
+        const out = await call({ report: report("https://catalyst.shop.example/") })
+        expect(out.status).toBe("needs_confirmation")
+        expect(out.report_hosts).toEqual(["catalyst.shop.example"])
+        expect(out.known_hosts).toContain("localhost")
+        expect(out.results).toBeUndefined()
+        expect(out.how_to_continue.join(" ")).toMatch(/confirm_site/)
+    })
+
+    it("accepts local hosts and config.json hosts without asking (they are hints)", async () => {
+        expect((await call({ report: report("http://localhost:3005/") })).status).toBeUndefined()
+        expect((await call({ report: report("https://staging.shop.example/") })).status).toBeUndefined()
+    })
+
+    it("confirm_site maps findings and is remembered for the next call", async () => {
+        const first = await call({ report: report("https://www.shop.example/"), confirm_site: "www.shop.example" })
+        expect(first.status).toBeUndefined()
+        expect(first.results).toHaveLength(1)
+        const again = await call({ report: report("https://www.shop.example/") })
+        expect(again.status).toBeUndefined()
+    })
+
+    it("foreign_report rates the numbers but gives no file recommendations", async () => {
+        const out = await call({ report: report("https://other.example/"), foreign_report: true })
+        expect(out.results[0].ratings.lcp.rating).not.toBe("good")
+        expect(out.results[0].facts.route).toBeNull()
+    })
+
+    it("says which hosts differ in compare_with", async () => {
+        const out = await call({
+            report: report("http://localhost:3005/"),
+            compare_with: report("https://www.shop.example/"),
+        })
+        expect(out.notes.join(" ")).toMatch(/different sites/)
+    })
+
+    it("ignores a malformed confirm_site", async () => {
+        const out = await call({ report: report("https://bad.example/"), confirm_site: "bad.example/evil path" })
+        expect(out.status).toBe("needs_confirmation")
     })
 })
 
@@ -427,9 +489,9 @@ describe("antigravity findings", () => {
     })
 
     it("an explicit route gives route facts to a deployed-site report", async () => {
-        const without = await call({ report: deployed() })
+        const without = await call({ report: deployed(), confirm_site: "www.shop.example" })
         expect(without.results[0].facts.route).toBeNull()
-        const withRoute = await call({ report: deployed(), route: "/" })
+        const withRoute = await call({ report: deployed(), route: "/", confirm_site: "www.shop.example" })
         expect(withRoute.results[0].facts.route).toBe("/")
         expect(withRoute.results[0].facts.component_file).toBe("src/js/containers/Home.js")
     })
@@ -458,6 +520,7 @@ describe("antigravity findings", () => {
                     { url: "/gtm.js", type: "script", kb: 200, third_party: true },
                 ],
             }),
+            confirm_site: "www.shop.example",
         })
         const f = out.results[0].findings
         expect(f.map((x: any) => x.recipe)).toContain("third-party-js")

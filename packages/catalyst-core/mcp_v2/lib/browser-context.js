@@ -46,6 +46,20 @@ function buildProjectContext(root, projectInfo) {
         apiHost = null
     }
 
+    // Every URL host in config.json (API, staging, test...). Hints only: they may not be this project's site.
+    const configHosts = new Set()
+    ;(function collect(v, depth) {
+        if (typeof v === "string") {
+            if (/^https?:\/\//i.test(v)) {
+                try {
+                    configHosts.add(new URL(v).hostname.toLowerCase())
+                } catch {}
+            }
+        } else if (v && typeof v === "object" && depth < 3) {
+            for (const k of Object.keys(v)) collect(v[k], depth + 1)
+        }
+    })(cfg, 0)
+
     const aliases = pkg._moduleAliases || {}
     const routesText = h.readText("src/js/routes/index.js") || ""
     const routes = parseRoutes(routesText, aliases, h)
@@ -65,6 +79,7 @@ function buildProjectContext(root, projectInfo) {
         config: { host, port, apiUrl: cfg.API_URL || null },
         baseUrl,
         localHosts,
+        configHosts,
         apiHost,
         aliases,
         routes,

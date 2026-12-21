@@ -24,6 +24,9 @@ const PLAYBOOKS_PATH = path.join(__dirname, "..", "browser-playbooks.json")
 
 const PLAN_KEYS = ["routes", "profiles", "runs", "route_params", "label"]
 
+// Hosts a developer confirmed as "this project's site" (kept next to kb_misses.json, gitignored).
+const sitesPath = () => process.env.CATALYST_MCP_SITES_FILE || path.join(__dirname, "..", "confirmed-sites.json")
+
 let _projectInfo = null
 let _protocol = null
 let _recipes = null
@@ -159,6 +162,45 @@ function loadReports(input, ctx, opts) {
     return { format: "inline", reports }
 }
 
+function hostOf(u) {
+    if (!u) return null
+    try {
+        return new URL(u).hostname.toLowerCase()
+    } catch {
+        return null
+    }
+}
+
+function readConfirmedSites(root) {
+    try {
+        const all = JSON.parse(fs.readFileSync(sitesPath(), "utf8"))
+        return Array.isArray(all[root]) ? all[root] : []
+    } catch {
+        return []
+    }
+}
+
+function saveConfirmedSites(root, hosts) {
+    let all = {}
+    try {
+        all = JSON.parse(fs.readFileSync(sitesPath(), "utf8"))
+    } catch {
+        all = {}
+    }
+    all[root] = [...new Set(hosts)].sort()
+    try {
+        fs.writeFileSync(sitesPath(), JSON.stringify(all, null, 2))
+    } catch {
+        // read-only install: the confirmation still applies to this call
+    }
+}
+
+/** a plain hostname only (no scheme, path or port). */
+function normHost(h) {
+    const x = String(h || "").trim().toLowerCase()
+    return /^[a-z0-9.-]+$/.test(x) ? x : null
+}
+
 function pathnameOf(u) {
     if (!u) return null
     try {
@@ -183,7 +225,8 @@ function factsFor(report, ctx, siblings, explicitRoute) {
     const pathname = explicitRoute || pathnameOf(report.url)
     // A report for another site is not attributed to this project's routes, unless the
     // caller names the project route it belongs to (`route`), e.g. a deployed-site report.
-    const match = pathname && (explicitRoute || isLocalUrl(report.url, ctx)) ? matchRoute(pathname, ctx.routes) : null
+    // A report marked foreign (the developer said it is not this project's site) never is.
+    const match = !report._foreign && pathname && (explicitRoute || isLocalUrl(report.url, ctx)) ? matchRoute(pathname, ctx.routes) : null
     const route = match ? match.route : null
     // The lab report must be for the same page as the field report.
     const lab = siblings.find(
@@ -245,6 +288,30 @@ function analyzeStage(args, ctx) {
         metrics: { ...(r.metrics || {}) },
     }))
 
+    // Which site is each report for? Config hosts may be staging or test URLs, so they are
+    // only hints: a host nobody has vouched for is asked about, never assumed.
+    const confirmed = readConfirmedSites(ctx.root)
+    const confirmNow = [].concat(args.confirm_site == null ? [] : args.confirm_site).map(normHost).filter(Boolean)
+    if (confirmNow.length) saveConfirmedSites(ctx.root, [...confirmed, ...confirmNow])
+    const known = new Set([...ctx.localHosts, ...(ctx.configHosts || []), ...confirmed, ...confirmNow])
+    const unknownHosts = [...new Set(reports.map((r) => hostOf(r.url)).filter((h) => h && !known.has(h)))]
+    if (unknownHosts.length && args.foreign_report !== true) {
+        return {
+            stage: "analyze",
+            status: "needs_confirmation",
+            report_hosts: unknownHosts,
+            known_hosts: [...known].sort(),
+            question: `This report is for ${unknownHosts.join(", ")}. This project is known as ${[...known].sort().join(", ")}. Is ${unknownHosts.join(", ")} this app's deployed site?`,
+            how_to_continue: [
+                "If it is this app (a deployed or staging site): ask the developer if you cannot tell from context, then call performance_check again with the same input and confirm_site set to the host. It is remembered for this project.",
+                "If it is another site: call again with foreign_report: true. The numbers are still rated, but no findings point at this project's files.",
+            ],
+        }
+    }
+    if (args.foreign_report === true) {
+        for (const r of reports) if (hostOf(r.url) && !known.has(hostOf(r.url))) r._foreign = true
+    }
+
     const notes = []
     const results = reports.map((report) => {
         const facts = factsFor(report, ctx, reports, args.route ? String(args.route) : null)
@@ -254,6 +321,7 @@ function analyzeStage(args, ctx) {
             const r = rate(k, report.metrics[k], thresholds())
             if (r) ratings[k] = { value: report.metrics[k], rating: r }
         }
+        if (report._foreign) notes.push(`${report.url}: not this project's site, so findings do not point at its files.`)
         if (report.kind === "field") notes.push(`${report.url || "report"}: field data (real users, 75th percentile).`)
         for (const n of report.notes || []) notes.push(n)
         // The report's own largest assets answer "which scripts?" so the agent isn't asked again.
@@ -322,6 +390,11 @@ function analyzeStage(args, ctx) {
             for (const after of reports) {
                 const b = pickBefore(before.reports, after)
                 if (!b) {
+                    const otherHost = before.reports.map((x) => hostOf(x.url)).find((h) => h && h !== hostOf(after.url))
+                    if (hostOf(after.url) && otherHost) {
+                        notes.push(`compare_with: the earlier report is for ${otherHost} but this one is for ${hostOf(after.url)}; they are different sites, so no delta.`)
+                        continue
+                    }
                     notes.push(
                         `compare_with: no earlier ${after.kind} report for ${after.url || "this page"}${after.profile ? ` (${after.profile})` : ""}; no delta.`
                     )

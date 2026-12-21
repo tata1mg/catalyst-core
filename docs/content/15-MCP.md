@@ -145,6 +145,8 @@ Without Chrome DevTools MCP the agent gives you the same directions to follow by
 - "Performance report for the homepage and /products, mobile and desktop"
 - "Here's our Lighthouse report ./reports/home-lh.json, why is LCP poor?"
 
+**Which site is the report for?** `performance_check` checks the host of every report. `localhost`, the dev host and any host that appears in `config/config.json` pass silently (config hosts are only hints, since they may be staging or test URLs). Any other host returns `status: "needs_confirmation"` with the question and no findings, so a report for another site (for example `catalyst.example.com` analyzed inside `www.example.com`'s project) is never mapped onto this project's files. The agent answers from context or asks you, then calls again with `confirm_site: "<host>"` (this project's deployed site; remembered in `confirmed-sites.json`) or `foreign_report: true` (a different site: numbers are rated, no file recommendations). `compare_with` says which hosts differ instead of just "no delta".
+
 `report_path` must point to a `.json` file inside your project (under 20 MB); files elsewhere on disk are refused. WebPageTest support covers the current export (`data.medians` + `data.runs`); the older `jsonResult.php` shape is refused with a message.
 
 **`get_runtime_snapshot` (WebMCP, dev builds only)** — when your app mounts `WebMcpProvider`, dev builds register this tool. It returns the page's route-data keys, whether each fetch failed, the shape of the data (never values) and Web Vitals in one call, so the agent doesn't have to dig through `window.__ROUTER_INITIAL_DATA__`. Chrome DevTools MCP's WebMCP support is experimental and behind a flag; everything works without it.

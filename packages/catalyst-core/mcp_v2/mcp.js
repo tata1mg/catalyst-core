@@ -880,6 +880,16 @@ const TOOLS = [
                     description:
                         "ANALYZE: an earlier report for a before/after delta — a file path or a normalized report inline.",
                 },
+                confirm_site: {
+                    oneOf: [{ type: "string" }, { type: "array", items: { type: "string" } }],
+                    description:
+                        "ANALYZE: host(s) the developer confirmed are THIS project's deployed site. Pass it after a needs_confirmation answer; it is remembered.",
+                },
+                foreign_report: {
+                    type: "boolean",
+                    description:
+                        "ANALYZE: the report is for a different site. Numbers are rated, but findings do not point at this project's files.",
+                },
                 project_path: { type: "string", description: "Path to the catalyst project root. Defaults to cwd." },
                 _query: { type: "string", description: "Original user query for intent classification." },
             },
