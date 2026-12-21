@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [1.5.0] - 2026-12-21
 
 ### Windows support
 
@@ -13,6 +13,8 @@ iOS still needs macOS and Xcode. On Windows and Linux, `catalyst buildApp` and `
 - `buildApp:android` no longer depends on `rsync`, `find`, `mv` or `sh`, and an SDK or app path with spaces no longer breaks it, on any platform.
 - `new-route` exits non-zero when it fails. It used to exit 0 with nothing created.
 - `create-catalyst-app` removes its `temp-*` folder when it fails.
+- `vite` is now `^6.4.6`, which fixes CVE-2026-140097.
+- Unpacking `CATALYST_ANDROID_CREDENTIALS` also refuses archive entries with a backslash path or a drive letter.
 
 ## [1.4.1] - 2026-12-16
 
