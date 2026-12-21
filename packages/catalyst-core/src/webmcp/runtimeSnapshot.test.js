@@ -208,6 +208,28 @@ describe("runtimeSnapshotTool", () => {
         expect((await tool.execute())._notes).toEqual([vitalsNote])
     })
 
+    it("remembers the initial route across tracker restarts when the navigation URL is invalid", async () => {
+        const location = { pathname: "/shop", search: "" }
+        vi.stubGlobal("window", { location })
+        vi.stubGlobal("PerformanceObserver", undefined)
+        vi.stubGlobal("performance", { getEntriesByType: () => [{ name: "invalid-url" }] })
+        const snapshot = (read) => runtimeSnapshotTool(() => location, () => ({}), read, keyOf).execute()
+        const first = startVitals()
+        expect((await snapshot(first))._notes).toBeUndefined()
+
+        location.pathname = "/cart"
+        const afterRemount = await snapshot(startVitals())
+        expect(afterRemount.vitals).toEqual({ ttfb: null, fcp: null, lcp: null, cls: null, inp: null })
+        expect(afterRemount._notes).toEqual([vitalsNote])
+    })
+
+    it("lists retained route-data keys when the current entry is missing", async () => {
+        const out = await run(facts, { "/previous": { data: { items: [] } } }, null)
+
+        expect(out.route_data).toMatchObject([{ key: "/previous", current: false }])
+        expect(out._notes).toEqual(['No route data for the current key "/shop?a=1". Existing keys: /previous.'])
+    })
+
     it("explains route data when every entry has an empty shape", async () => {
         const out = await run(facts, { "/shop?a=1": { data: undefined }, "index/?a=1": { data: null } }, null)
         expect(out._notes).toEqual([emptyRouteDataNote])

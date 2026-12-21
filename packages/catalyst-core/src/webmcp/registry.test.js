@@ -337,6 +337,25 @@ describe("registry with native-style asynchronous registration", () => {
         expect(tools.get("native_tool").description).toBe("refreshed")
     })
 
+    it("keeps a remounted owner when its old registration rejects after cleanup", async () => {
+        const owner = newOwnerKey()
+        const nativeRegister = vi.spyOn(api, "registerTool").mockImplementationOnce((_tool, { signal }) =>
+            new Promise((_, reject) => {
+                signal.addEventListener("abort", () => reject(signal.reason), { once: true })
+            })
+        )
+        registerTool(owner, "", spec("native_tool"))
+        const oldSignal = nativeRegister.mock.calls[0][1].signal
+        const replacement = registerTool(owner, "", spec("native_tool"))
+        await flush()
+
+        expect(oldSignal.aborted).toBe(true)
+        expect(warn).toHaveBeenCalledExactlyOnceWith('[webmcp] tool "%s" was rejected by the browser:', "native_tool", oldSignal.reason)
+        expect(inspect().tools.map(({ receiptId }) => receiptId)).toEqual([replacement.receipt.id])
+        expect(tools.size).toBe(1)
+        await expect(invokeTool("native_tool")).resolves.toBe("ran native_tool")
+    })
+
     it("forgets a refused schema refresh", async () => {
         const owner = newOwnerKey()
         registerTool(owner, "", spec("native_tool"))
@@ -346,6 +365,36 @@ describe("registry with native-style asynchronous registration", () => {
         expect(warn).toHaveBeenCalledTimes(1)
         expect(inspect().tools).toEqual([])
         expect(tools.size).toBe(0)
+    })
+
+    it("aborts both registration attempts and forgets the tool when a schema refresh throws synchronously", async () => {
+        const owner = newOwnerKey()
+        const nativeRegister = vi.spyOn(api, "registerTool")
+        registerTool(owner, "", spec("native_tool"))
+        const oldSignal = nativeRegister.mock.calls[0][1].signal
+        const failure = new TypeError("Invalid schema")
+        nativeRegister.mockImplementationOnce(() => { throw failure })
+
+        updateToolSpec(owner, { description: "refreshed" })
+
+        expect(oldSignal.aborted).toBe(true)
+        expect(nativeRegister.mock.calls[1][1].signal.aborted).toBe(true)
+        expect(warn).toHaveBeenCalledExactlyOnceWith('[webmcp] tool "%s" was rejected by the browser:', "native_tool", failure)
+        expect(inspect().tools).toEqual([])
+        expect(tools.size).toBe(0)
+        await expect(invokeTool("native_tool")).rejects.toMatchObject({ code: "WEBMCP_TOOL_NOT_FOUND" })
+    })
+
+    it("rejects execution through a browser handle retained after its owner unmounts", async () => {
+        const owner = newOwnerKey()
+        const execute = vi.fn()
+        registerTool(owner, "", spec("native_tool", execute))
+        const staleTool = tools.get("native_tool")
+        unregisterTool(owner)
+
+        await expect(staleTool.execute()).rejects.toMatchObject({ code: "WEBMCP_ABORTED" })
+        expect(execute).not.toHaveBeenCalled()
+        expect(tools.has("native_tool")).toBe(false)
     })
 })
 

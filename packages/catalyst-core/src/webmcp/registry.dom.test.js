@@ -144,6 +144,34 @@ describe("registry with a DOM", () => {
         expect(res.error.message).toBe("backend down")
     })
 
+    it("finishes framework cleanup when the unregister fallback throws", () => {
+        let registrationSignal
+        let abortedBeforeFallback
+        const unregister = vi.fn(() => {
+            abortedBeforeFallback = registrationSignal.aborted
+            throw new Error("Backend unavailable")
+        })
+        document.modelContext = {
+            registerTool: (_spec, { signal }) => {
+                registrationSignal = signal
+                return "legacy-receipt"
+            },
+            unregisterTool: unregister,
+        }
+        const owner = newOwnerKey()
+        registerTool(owner, "", makeSpec())
+        const unreg = listen("webmcp:unregister")
+        try {
+            expect(() => unregisterTool(owner)).not.toThrow()
+            expect(unregister).toHaveBeenCalledExactlyOnceWith("t")
+            expect(abortedBeforeFallback).toBe(true)
+            expect(inspect().tools).toEqual([])
+            expect(unreg.events).toEqual([{ name: "t", id: "legacy-receipt" }])
+        } finally {
+            unreg.off()
+        }
+    })
+
     it("updateToolSpec re-registers only on a real change", () => {
         const calls = []
         document.modelContext = {
