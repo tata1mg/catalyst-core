@@ -1,0 +1,19 @@
+docs/lighthouse-baseline.json
+  s_75e60e73563025::t_5c8890b2efda0b 22,32,42,52,62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c6bc6784a39ce6776a2afb27588b22d72c84ae8a",
+  "prompts": {},
+  "sessions": {
+    "s_75e60e73563025": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e0fe0afb-cfb4-4698-ac36-23794552e82c",
+        "model": "unknown"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
