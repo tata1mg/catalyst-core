@@ -7,6 +7,7 @@
 - Catalyst MCP: `plan_browser_debug` returns a Catalyst-specific playbook for a problem in the running app (directions, route component, static findings, verify checks). The agent collects the evidence with Chrome DevTools MCP, or the developer does it by hand.
 - Catalyst MCP: `performance_check` plans a benchmark, or analyses measured numbers or a Lighthouse / PageSpeed Insights / WebPageTest JSON (a `.json` file inside the project) and returns ranked findings with a Catalyst fix. `compare_with` gives a before/after delta.
 - Catalyst MCP: `performance_check` asks which site a report is for. A host that is not local, not in `config.json` and not confirmed returns `needs_confirmation` instead of findings; answer with `confirm_site` (remembered) or `foreign_report: true`.
+- Catalyst MCP docs and playbooks: how to choose a separate Chrome instance or attach to your own (remote debugging), and how to allow Chrome DevTools MCP's `evaluate_script` tool.
 - WebMCP: dev builds register `get_runtime_snapshot`, which returns route-data keys, fetch errors, data shapes and Web Vitals. It is not registered in production builds.
 - `generateRouteKey` is exported from the router module.
 

@@ -27,6 +27,16 @@
                 "fix": "Pass the script inline instead of as a file path."
             },
             {
+                "symptom": "evaluate_script fails with 'Permission denied' or 'Matches user-configured deny rule'.",
+                "cause": "The MCP client is configured to deny (or never allow) Chrome DevTools MCP's evaluate_script tool. It is how the agent reads page state, including WebMCP's get_runtime_snapshot.",
+                "fix": "Do not retry. Tell the developer to allow that one tool: Claude Code permissions.allow mcp__chrome-devtools__evaluate_script; Antigravity permissions.allow mcp(chrome_devtools/evaluate_script) (or Always allow on the prompt). A deny rule overrides an allow rule, so it must be removed. Meanwhile carry on with the traces, network and console tools, and give the developer the page-script steps to run by hand in DevTools."
+            },
+            {
+                "symptom": "The browser tools cannot connect, or Chrome keeps asking permission to be controlled.",
+                "cause": "The server runs with --autoConnect or --browser-url (remote debugging into the developer's own Chrome), which needs remote debugging switched on in Chrome and an approval per connection.",
+                "fix": "Ask the developer to switch it on at chrome://inspect/#remote-debugging and approve the prompt, or to use a separate Chrome instead (a chrome-devtools entry with --isolated). Use the separate instance for performance numbers."
+            },
+            {
                 "symptom": "get_runtime_snapshot is not in the browser tools list.",
                 "cause": "Chrome DevTools MCP's WebMCP support is experimental: it needs Chrome 150+ started with --enable-features=WebMCP and the server started with --categoryExperimentalWebmcp. It is also only registered in dev builds.",
                 "fix": "Call it from a read-only page script instead: const tool = (await document.modelContext.getTools()).find((t) => t.name === 'get_runtime_snapshot'); then document.modelContext.executeTool(tool, {}). Current WebMCP takes the tool object from getTools(); the catalyst-core shim also accepts the name string. If that is missing too, the page is a production build or doesn't use WebMcpProvider; follow the normal directions."

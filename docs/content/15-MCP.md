@@ -135,6 +135,31 @@ Use an absolute path for the Catalyst server: clients such as Claude Desktop sta
 
 Without Chrome DevTools MCP the agent gives you the same directions to follow by hand in DevTools.
 
+### Choosing how the browser is driven
+
+Chrome DevTools MCP can drive a Chrome of its own or attach to the one you already use. Pick per task:
+
+| Mode | Flag in the `chrome-devtools` entry | Use it for |
+|------|-------------------------------------|------------|
+| Separate instance (default) | none, or `--isolated` (temporary profile) or `--user-data-dir=<path>` (a profile you sign in to once) | Performance numbers: no extensions, no sign-in state, repeatable. |
+| Attach to your Chrome (remote debugging) | `--autoConnect`, or `--browser-url=http://127.0.0.1:9222` when you start Chrome with `--remote-debugging-port=9222` | Bugs that need your signed-in session or a state that is hard to recreate. |
+
+`--autoConnect` needs remote debugging switched on in Chrome (`chrome://inspect/#remote-debugging`), and Chrome asks you to allow each connection. Numbers measured in your own Chrome include your extensions and cache, so use a separate instance for benchmarks.
+
+Some clients start Chrome DevTools MCP for you with fixed flags (Antigravity's built-in server uses `--autoConnect`). To choose the mode yourself, add your own `chrome-devtools` entry with the flags above.
+
+### Allow `evaluate_script`
+
+Reading page state (route data, Web Vitals, `get_runtime_snapshot`) goes through Chrome DevTools MCP's `evaluate_script` tool. If your client denies it, the agent can still trace and read the network, but it cannot read the page's own state, and it will tell you "permission denied". Allow that one tool, not every browser action:
+
+- **Claude Code** (`.claude/settings.json` or `/permissions`): add `mcp__chrome-devtools__evaluate_script` to `permissions.allow`.
+- **Antigravity** (`permissions.allow` in its `settings.json`, or "Always allow" on the prompt): add `mcp(chrome_devtools/evaluate_script)`. The server name in the rule is the name your client gives the server.
+- **Other clients:** allow the `evaluate_script` tool of the `chrome-devtools` server.
+
+If a rule that denies it exists, remove it: a deny rule wins over an allow rule. `evaluate_script` runs JavaScript in the page you are debugging, so allow it only for local and staging URLs you trust.
+
+To call WebMCP tools such as `get_runtime_snapshot` directly (not through `evaluate_script`), start Chrome 150 or later with `--enable-features=WebMCP` and add `--categoryExperimentalWebmcp` to the `chrome-devtools` entry. WebMCP support in Chrome DevTools MCP is experimental.
+
 **`plan_browser_debug`** — something is wrong in the page. Returns a playbook (widget data mismatch, data not loading, hydration, blank page, …) with directions, the route's component file, static findings from your code and checks to run after the fix.
 
 - "The Top deals widget on the homepage is not populating"
