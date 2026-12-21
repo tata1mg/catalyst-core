@@ -29,12 +29,13 @@ const { loadAppConfig } = requireCjs("../cli/appConfig.js")
 const { bundleWarnings } = requireCjs("../cli/buildWarnings.js")
 const { extractBuildErrors, outputTail } = requireCjs("../cli/buildErrors.js")
 const { hintFor } = requireCjs("../cli/hints.js")
+const { appRoot } = requireCjs("../cli/platform.js")
 const loaderPath = path.resolve(__dirname, "../../dist/vite/node-loader.mjs")
 
 // A missing or malformed config used to throw a raw ENOENT/SyntaxError stack at
 // module load, before any output at all. Note the "utf-8" was being passed as
 // JSON.parse's reviver argument, not as the read encoding.
-const configJSON = loadAppConfig(process.env.PWD || process.cwd())
+const configJSON = loadAppConfig(appRoot())
 
 // Resolve vite's actual JS entry point rather than spawning the "vite" command name,
 // which on Windows only resolves via the npm-installed .cmd shim (i.e. requires a shell).
@@ -111,7 +112,12 @@ function runBuildStep(args, options, label = "Build step") {
  * the bundles they broke become a dim suffix rather than a second block.
  */
 function shortenPaths(text, cwd) {
-    return String(text).split(`${cwd}/`).join("")
+    // Every spelling: on Windows the bundler reports C:\app\, C:/app/ and the mixed
+    // C:\app/src (a native root joined to a forward-slash module path).
+    return [`${cwd}${path.sep}`, `${cwd}/`, `${cwd.split(path.sep).join("/")}/`].reduce(
+        (shortened, prefix) => shortened.split(prefix).join(""),
+        String(text)
+    )
 }
 
 /** A step's own last words, fenced under the diagnostic that names it. */
@@ -234,12 +240,12 @@ function locateImport(filePath, message) {
 function resolveCauseFile(rawFile, cwd) {
     if (!rawFile) return undefined
     // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - rawFile is a build-tool diagnostic path, only used to display a location.
-    const fromCwd = path.resolve(cwd, rawFile.replace(/^(\.\.\/)+/, ""))
+    const fromCwd = path.resolve(cwd, rawFile.replace(/^(\.\.[\\/])+/, ""))
     if (existsSync(fromCwd)) return fromCwd
     // Vite runs with cwd = catalystRoot; when catalyst-core is linked outside
     // the app (e.g. a monorepo or pnpm store), Rollup's relative path walks
     // up from catalystRoot rather than node_modules/catalyst-core.
-    if (rawFile.startsWith("../")) {
+    if (/^\.\.[\\/]/.test(rawFile)) {
         // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - rawFile is a build-tool diagnostic path, only used to display a location.
         const fromCatalyst = path.resolve(catalystRoot, rawFile)
         if (existsSync(fromCatalyst)) return fromCatalyst
@@ -399,14 +405,15 @@ async function build() {
     const argumentsObject = arrayToObject(commandLineArguments)
     const outputMode = resolveOutputMode(process.argv)
     const dirname = path.resolve(__dirname, "../../")
+    const appDir = appRoot()
 
     // Read package.json
-    const packageJson = JSON.parse(readFileSync(path.join(process.env.PWD, "package.json"), "utf-8"))
+    const packageJson = JSON.parse(readFileSync(path.join(appDir, "package.json"), "utf-8"))
     const { name } = packageJson
 
     process.stdout.write(header("catalyst build", "production"))
 
-    const buildOutputPath = path.join(process.env.PWD, configJSON.BUILD_OUTPUT_PATH || "build")
+    const buildOutputPath = path.join(appDir, configJSON.BUILD_OUTPUT_PATH || "build")
     if (existsSync(buildOutputPath)) {
         const cleaning = Date.now()
         rmSync(buildOutputPath, { recursive: true, force: true })
@@ -419,7 +426,7 @@ async function build() {
         // bundler would drop colour. Forward our own terminal's answer, so a
         // redirect to a file still comes out plain.
         ...(process.stdout.isTTY && !process.env.NO_COLOR ? { FORCE_COLOR: "1" } : {}),
-        src_path: process.env.PWD,
+        src_path: appDir,
         NODE_ENV: "production",
         VITE_BUILD_MODE: "true",
         APPLICATION: name || "catalyst_app",
@@ -465,7 +472,7 @@ async function build() {
 
     if (failures.length > 0) {
         bundling.stop("fail", "Build failed")
-        process.stderr.write(reportBundleFailures(failures, process.env.PWD, outputMode))
+        process.stderr.write(reportBundleFailures(failures, appDir, outputMode))
         // --verbose/--debug add the registry code and the bundler's full
         // output under the extracted errors.
         if (outputMode !== "default") {
@@ -497,7 +504,7 @@ async function build() {
     }
 
     // Lets `serve` refuse a build that no longer matches config/config.json.
-    writeBuildInfo(process.env.PWD, configJSON, argumentsObject)
+    writeBuildInfo(appDir, configJSON, argumentsObject)
 
     // Same rule as isOfflineSnapshotsEnabled in vite.config.js.
     const offlineSnapshotsDisabled = [false, "false"].includes(configJSON.OFFLINE_SNAPSHOTS_ENABLE)
@@ -542,7 +549,7 @@ async function build() {
 
     // Setup that leaves a feature silently doing nothing. Printed last, so it
     // is still there when only the end of the output is read (`| tail`).
-    reportSetupChecks(process.env.PWD)
+    reportSetupChecks(appRoot())
 }
 
 build().catch((err) => {
