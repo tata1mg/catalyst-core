@@ -1,0 +1,19 @@
+benchmarks/DISCUSSION.md
+  s_52d49a1a79d53d::t_9ba9638ab92f40 92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "47f8181420fd0fc672be30cac4b4c0fda6029a8d",
+  "prompts": {},
+  "sessions": {
+    "s_52d49a1a79d53d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6018fc21-d651-43db-8934-0be1e708ed4e",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}
