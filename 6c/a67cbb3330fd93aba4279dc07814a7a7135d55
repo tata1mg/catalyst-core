@@ -1,0 +1,19 @@
+docs/content/12-Migration/07-1.4.1-to-1.5.0.md
+  s_1d7a3a545e352d::t_bcbdf713dbcee3 1-52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6ca67cbb3330fd93aba4279dc07814a7a7135d55",
+  "prompts": {},
+  "sessions": {
+    "s_1d7a3a545e352d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1186c001-203b-470b-94fd-078c29842c90",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
