@@ -141,7 +141,8 @@ async function handle_plan_browser_debug(args = {}) {
         vars
     )
 
-    // 7. Return
+    // 7. Return. The observer direction only makes sense when WebMCP is wired in.
+    const webmcp = webmcpStatus(ctx)
     return {
         playbook: pb.id,
         title: pb.title,
@@ -153,8 +154,8 @@ async function handle_plan_browser_debug(args = {}) {
         requires: _data.requires,
         preconditions,
         page_handling: _data.page_handling,
-        observer: _data.observer,
-        webmcp: webmcpStatus(ctx),
+        observer: webmcp && webmcp.status === "not_mounted" ? _data.observer_without_webmcp : _data.observer,
+        webmcp,
         inspect_rules: _data.inspect_rules,
         static_findings: findings,
         directions: filled.directions,

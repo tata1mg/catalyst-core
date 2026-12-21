@@ -36,6 +36,8 @@
 
     "page_handling": "Prefer a tab already showing the target URL (keeps login and cart state). Ask the developer before any click that submits, pays, deletes or sends data. If target.read_only is true, only read.",
 
+    "observer_without_webmcp": "WebMCP is not set up in this app, so the page has no runtime snapshot tool: collect the evidence with the directions below.",
+
     "observer": "If the page exposes the WebMCP tool get_runtime_snapshot (dev builds), call it first: it answers the route-data, error and vitals directions. Use the other directions only for what it doesn't cover.",
 
     "inspect_rules": [

@@ -263,6 +263,9 @@ describe("performance_check asks which site a report is for", () => {
         expect(out.status).toBe("needs_confirmation")
         expect(out.report_hosts).toEqual(["catalyst.shop.example"])
         expect(out.known_hosts).toContain("localhost")
+        // config.json hosts are listed apart, not as "this project is known as"
+        expect(out.known_hosts).not.toContain("staging.shop.example")
+        expect(out.config_hosts).toContain("staging.shop.example")
         expect(out.results).toBeUndefined()
         expect(out.how_to_continue.join(" ")).toMatch(/confirm_site/)
     })
@@ -323,6 +326,7 @@ describe("WebMCP is optional", () => {
         perf.init({ dir: without })
         const plan = await perf.handle_performance_check({ project_path: without })
         expect(plan.webmcp.status).toBe("not_mounted")
+        expect(JSON.stringify(plan.protocol)).not.toMatch(/get_runtime_snapshot/)
         expect(plan.webmcp.offer.ask_first).toMatch(/developer agrees/)
         expect(plan.webmcp.use).toMatch(/Nothing here needs it/)
         // setup steps come from the knowledge base, not a second copy here
@@ -339,6 +343,7 @@ describe("WebMCP is optional", () => {
         expect(plan.webmcp.shim_installed).toBe(true)
         expect(plan.webmcp.provider_files[0]).toMatch(/App/)
         expect(plan.webmcp.offer).toBeUndefined()
+        expect(JSON.stringify(plan.protocol)).toMatch(/get_runtime_snapshot/)
     })
 
     it("plan_browser_debug works the same with and without it", async () => {
@@ -349,6 +354,8 @@ describe("WebMCP is optional", () => {
             expect(out.directions.length).toBeGreaterThan(0)
             expect(out.verify.length).toBeGreaterThan(0)
             expect(out.webmcp.status).toBe(dir === withIt ? "mounted" : "not_mounted")
+            // the observer direction mentions get_runtime_snapshot only when it can exist
+            expect(/get_runtime_snapshot/.test(out.observer)).toBe(dir === withIt)
         }
     })
 })

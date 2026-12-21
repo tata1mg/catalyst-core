@@ -503,6 +503,7 @@ const TOOLS = [
                         "transport_architecture",
                         "webview_config",
                         "version_migration",
+                        "webmcp",
                     ],
                     description:
                         "Optional: only pass when you are certain of the section. Omit if unsure — wrong section returns zero results.",

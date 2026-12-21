@@ -100,6 +100,8 @@ async function planStage(args, ctx) {
         else targets.push({ route: r, path: filled })
     }
 
+    const webmcp = webmcpStatus(ctx)
+
     // Build check against the running app.
     const probe = await probeDevServer(ctx.baseUrl + "/")
     const checks = { server: probe.up ? "up" : "down", build: "unknown", warnings: [] }
@@ -135,9 +137,9 @@ async function planStage(args, ctx) {
         label: args.label || null,
         checks,
         requires: _requires,
-        protocol: { collect_rules: _protocol.collect_rules, chrome_devtools_notes: _protocol.chrome_devtools_notes, observer_note: _protocol.observer_note, budgets_note: _protocol.budgets_note },
+        protocol: { collect_rules: _protocol.collect_rules, chrome_devtools_notes: _protocol.chrome_devtools_notes, ...(webmcp && webmcp.status === "not_mounted" ? {} : { observer_note: _protocol.observer_note }), budgets_note: _protocol.budgets_note },
         metrics: _protocol.metrics,
-        webmcp: webmcpStatus(ctx),
+        webmcp,
         plan,
         needs_sample_values: needsSampleValues,
         report_shape: { ..._protocol.report_shape, build: checks.build },
@@ -294,15 +296,19 @@ function analyzeStage(args, ctx) {
     const confirmed = readConfirmedSites(ctx.root)
     const confirmNow = [].concat(args.confirm_site == null ? [] : args.confirm_site).map(normHost).filter(Boolean)
     if (confirmNow.length) saveConfirmedSites(ctx.root, [...confirmed, ...confirmNow])
-    const known = new Set([...ctx.localHosts, ...(ctx.configHosts || []), ...confirmed, ...confirmNow])
+    const projectHosts = new Set([...ctx.localHosts, ...confirmed, ...confirmNow])
+    const configHosts = [...(ctx.configHosts || [])].filter((h) => !projectHosts.has(h)).sort()
+    const known = new Set([...projectHosts, ...configHosts])
     const unknownHosts = [...new Set(reports.map((r) => hostOf(r.url)).filter((h) => h && !known.has(h)))]
     if (unknownHosts.length && args.foreign_report !== true) {
         return {
             stage: "analyze",
             status: "needs_confirmation",
             report_hosts: unknownHosts,
-            known_hosts: [...known].sort(),
-            question: `This report is for ${unknownHosts.join(", ")}. This project is known as ${[...known].sort().join(", ")}. Is ${unknownHosts.join(", ")} this app's deployed site?`,
+            // this project's own hosts; config.json hosts (APIs, CDNs, staging) are accepted too but listed apart
+            known_hosts: [...projectHosts].sort(),
+            config_hosts: configHosts,
+            question: `This report is for ${unknownHosts.join(", ")}. This project runs on ${[...projectHosts].sort().join(", ")}; other URLs in config.json (APIs, CDNs, staging) are accepted too. Is ${unknownHosts.join(", ")} this app's deployed site?`,
             how_to_continue: [
                 "If it is this app (a deployed or staging site): ask the developer if you cannot tell from context, then call performance_check again with the same input and confirm_site set to the host. It is remembered for this project.",
                 "If it is another site: call again with foreign_report: true. The numbers are still rated, but no findings point at this project's files.",
