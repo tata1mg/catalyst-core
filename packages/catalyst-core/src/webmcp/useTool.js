@@ -30,7 +30,7 @@ import { registerTool, unregisterTool, updateToolRoute, updateToolSpec, newOwner
  *     WEBMCP_ABORTED bug fixed earlier: an agent call in flight against the
  *     old AbortController would be orphaned the instant a dep (e.g. cart
  *     quantity) changed mid-call. Swapping in place keeps the same
- *     AbortController and receipt across a deps change, so an in-flight call
+ *     execution signal across a deps change, so an in-flight call
  *     always completes against a live entry.
  *
  * @param {{

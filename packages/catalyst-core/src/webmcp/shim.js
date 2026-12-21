@@ -18,7 +18,7 @@
  *   - Installs only when there is no native implementation — unless forced
  *     via `?webmcp=shim` or `localStorage.webmcp=shim` (useful for demoing/
  *     testing the shim path even on a browser that does have native support).
- *   - `registerTool(spec)` returns a *registration receipt* — `{ id, name,
+ *   - `registerTool(spec, { signal })` returns a *registration receipt* — `{ id, name,
  *     registeredAt, unregister() }` — deliberately distinct from the value
  *     `executeTool` resolves to: discovery/registration is distinguishable
  *     from successful execution.
@@ -46,39 +46,40 @@ function shimForced() {
 }
 
 function createShim() {
-    /** name -> { spec, id, registeredAt } */
+    /** name -> { spec, id, registeredAt, unregister } */
     const tools = new Map()
 
     const api = {
         __isWebMcpShim: true,
 
-        registerTool(spec) {
+        registerTool(spec, { signal } = {}) {
             if (!spec || typeof spec.name !== "string" || !spec.name) {
                 throw new Error("registerTool: spec.name is required")
             }
             if (typeof spec.execute !== "function") {
                 throw new Error(`registerTool("${spec.name}"): spec.execute must be a function`)
             }
+            signal?.throwIfAborted()
             // Last-registration-wins at this layer; the framework layer decides
             // whether a same-name collision across owners is an error.
-            const replaced = tools.has(spec.name)
+            const replaced = tools.get(spec.name)?.unregister() ?? false
+            const name = spec.name
             const id = nextId()
             const registeredAt = Date.now()
-            tools.set(spec.name, { spec, id, registeredAt })
+            const unregister = () => {
+                signal?.removeEventListener("abort", unregister)
+                if (tools.get(name)?.id !== id) return false
+                return tools.delete(name)
+            }
+            tools.set(name, { spec, id, registeredAt, unregister })
+            signal?.addEventListener("abort", unregister, { once: true })
 
             return {
                 id,
-                name: spec.name,
+                name,
                 registeredAt,
                 replaced,
-                unregister: () => {
-                    const cur = tools.get(spec.name)
-                    if (cur && cur.id === id) {
-                        tools.delete(spec.name)
-                        return true
-                    }
-                    return false
-                },
+                unregister,
             }
         },
 

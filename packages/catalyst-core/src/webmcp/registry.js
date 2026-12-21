@@ -18,7 +18,7 @@
 
 import { WebMcpError, WEBMCP_ERROR_CODES, toWebMcpError } from "./errors.js"
 
-/** ownerKey -> { name, routePath, receipt, abortController, spec } */
+/** ownerKey -> { name, routePath, receipt, abortController, executionController, spec } */
 const live = new Map()
 let _ownerSeq = 0
 let _callSeq = 0
@@ -176,6 +176,7 @@ export function registerTool(ownerKey, routePath, spec) {
     }
 
     const abortController = new AbortController()
+    const executionController = new AbortController()
 
     // The mutable, user-facing half of the spec. updateToolSpec() swaps
     // fields on this object in place, then re-registers with the backend so
@@ -193,12 +194,8 @@ export function registerTool(ownerKey, routePath, spec) {
     // (b) a call that arrives after this owner is genuinely gone from the
     // registry is rejected, (c) thrown errors become WebMcpError.
     //
-    // Note: we check `live` membership, NOT `abortController.signal.aborted`.
-    // A native `document.modelContext` keeps its own reference to this wrapped
-    // execute; if the hook re-registers (StrictMode double-invoke, a transient
-    // re-render) the old controller is aborted but the tool is still very much
-    // usable under a fresh entry. Only a real unmount / route-reap removes the
-    // owner from `live`, and that is the true "no longer active" signal.
+    // The registration signal is replaced during a schema refresh. Execution
+    // keeps its own signal so that refreshes do not abort in-flight calls.
     function buildWrappedSpec() {
         return {
             name: spec.name,
@@ -222,7 +219,7 @@ export function registerTool(ownerKey, routePath, spec) {
                     // updateToolSpec() mutates it still validates + dispatches
                     // against whatever is current right now — not what was
                     // current when this particular wrapper was built.
-                    const signal = current ? current.abortController.signal : abortController.signal
+                    const signal = current ? current.executionController.signal : executionController.signal
                     const argErr = shallowValidate(userSpec.inputSchema, args)
                     if (argErr) throw argErr
                     const result = await userSpec.execute(args, { signal })
@@ -246,7 +243,7 @@ export function registerTool(ownerKey, routePath, spec) {
 
     let rawReceipt
     try {
-        rawReceipt = api.registerTool(wrappedSpec)
+        rawReceipt = api.registerTool(wrappedSpec, { signal: abortController.signal })
     } catch (err) {
         return { ok: false, error: toWebMcpError(err) }
     }
@@ -257,16 +254,19 @@ export function registerTool(ownerKey, routePath, spec) {
     // best-effort `api.unregisterTool(name)` when the receipt can't do it.
     const receipt = normaliseReceipt(rawReceipt, spec.name, api)
 
-    live.set(ownerKey, {
+    const entry = {
         name: spec.name,
         routePath: routePath || "",
         receipt,
         abortController,
+        executionController,
         spec: wrappedSpec,
         userSpec,
         api,
         buildWrappedSpec,
-    })
+    }
+    live.set(ownerKey, entry)
+    watchRegistration(rawReceipt, ownerKey, entry)
     emit("webmcp:register", {
         id: receipt.id,
         name: spec.name,
@@ -289,26 +289,20 @@ export function updateToolRoute(ownerKey, routePath) {
 
 /**
  * Swap description/inputSchema/annotations on a live tool — used by
- * useTool(spec, deps) when a dep changes. Two things happen, both without
- * touching `ownerKey` or `abortController`:
+ * useTool(spec, deps) when a dep changes. The owner and execution signal
+ * stay the same across the refresh:
  *
  *   1. `entry.userSpec` is mutated in place, so a call ALREADY in flight
  *      (dispatched through the OLD wrappedSpec.execute closure, which reads
  *      userSpec by reference) validates + resolves against the new schema
  *      the instant this runs — it never sees a torn-down registration.
- *   2. The backend registration is refreshed: the old receipt is
- *      unregistered and a fresh wrappedSpec is registered under the SAME
+ *   2. The old backend registration is released and a fresh wrappedSpec
+ *      is registered with a new registration signal under the SAME
  *      `live` entry, so `document.modelContext` actually serves the updated
  *      description/inputSchema to the agent. Mutating `userSpec` alone (as
  *      an earlier version of this function did) only fixed our own
  *      validation — the backend had already captured the stale schema at
  *      the original `registerTool` call and never saw the update.
- *
- * This is NOT the WEBMCP_ABORTED bug from useTool's mount effect: that bug
- * was re-running `registerTool` with a FRESH ownerKey/AbortController on
- * every route recompute. Here the owner and controller are identical across
- * the swap — `live.get(ownerKey)` still resolves for an in-flight call, and
- * `current.abortController` is the same object before and after.
  *
  * `execute` itself is deliberately NOT accepted here — useTool's own
  * specRef-through-liveSpec.execute indirection already means every call
@@ -335,29 +329,21 @@ export function updateToolSpec(ownerKey, { description, inputSchema, annotations
     if (inputSchema !== undefined) entry.userSpec.inputSchema = inputSchema
     if (annotations !== undefined) entry.userSpec.annotations = annotations
 
-    // Re-register with the backend so the agent-visible schema updates too.
-    // Best-effort teardown of the old receipt (native impls vary in whether
-    // unregister exists/throws); the new registerTool call is what actually
-    // matters — the old entry in `live` is overwritten with the new receipt
-    // and wrappedSpec, everything else (ownerKey, abortController) untouched.
-    try {
-        entry.receipt && entry.receipt.unregister && entry.receipt.unregister()
-    } catch {
-        /* best effort, same as unregisterTool */
-    }
+    releaseRegistration(entry)
     const newWrappedSpec = entry.buildWrappedSpec()
+    const abortController = new AbortController()
     let rawReceipt
     try {
-        rawReceipt = entry.api.registerTool(newWrappedSpec)
-    } catch {
-        // Backend rejected the re-register (e.g. a transient native error).
-        // Leave the entry's userSpec updated (our own validation is still
-        // correct) but keep the OLD receipt/spec live rather than losing the
-        // registration entirely.
+        rawReceipt = entry.api.registerTool(newWrappedSpec, { signal: abortController.signal })
+    } catch (err) {
+        abortController.abort()
+        rejectRegistration(ownerKey, entry, err)
         return
     }
     entry.receipt = normaliseReceipt(rawReceipt, entry.name, entry.api)
+    entry.abortController = abortController
     entry.spec = newWrappedSpec
+    watchRegistration(rawReceipt, ownerKey, entry)
     emit("webmcp:register", {
         id: entry.receipt.id,
         name: entry.name,
@@ -370,14 +356,39 @@ export function updateToolSpec(ownerKey, { description, inputSchema, annotations
 export function unregisterTool(ownerKey) {
     const entry = live.get(ownerKey)
     if (!entry) return
+    releaseRegistration(entry)
+    forgetTool(ownerKey, entry)
+}
+
+function releaseRegistration(entry) {
     entry.abortController.abort()
     try {
         entry.receipt && entry.receipt.unregister && entry.receipt.unregister()
     } catch {
         /* native impl may not expose unregister on the receipt — best effort */
     }
+}
+
+function forgetTool(ownerKey, entry) {
     live.delete(ownerKey)
+    entry.executionController.abort()
     emit("webmcp:unregister", { id: entry.receipt && entry.receipt.id, name: entry.name })
+}
+
+function rejectRegistration(ownerKey, entry, err, abortController = entry.abortController) {
+    console.warn('[webmcp] tool "%s" was rejected by the browser:', entry.name, err)
+    // An older attempt may reject after a remount or schema refresh.
+    if (live.get(ownerKey) !== entry || entry.abortController !== abortController) return
+    // Release only this attempt's signal. A name-based unregister could
+    // remove the browser's existing tool that caused the rejection.
+    abortController.abort()
+    forgetTool(ownerKey, entry)
+}
+
+function watchRegistration(rawReceipt, ownerKey, entry) {
+    if (typeof rawReceipt?.then !== "function") return
+    const abortController = entry.abortController
+    Promise.resolve(rawReceipt).catch((err) => rejectRegistration(ownerKey, entry, err, abortController))
 }
 
 /**
@@ -488,7 +499,7 @@ export function inspect() {
             routePath: e.routePath,
             receiptId: e.receipt && e.receipt.id,
             registeredAt: e.receipt && e.receipt.registeredAt,
-            aborted: e.abortController.signal.aborted,
+            aborted: e.executionController.signal.aborted,
         })),
     }
 }

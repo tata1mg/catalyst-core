@@ -9,6 +9,7 @@
 - Catalyst MCP: `performance_check` asks which site a report is for. A host that is not local, not in `config.json` and not confirmed returns `needs_confirmation` instead of findings; answer with `confirm_site` (remembered) or `foreign_report: true`.
 - Catalyst MCP docs and playbooks: how to choose a separate Chrome instance or attach to your own (remote debugging), and how to allow Chrome DevTools MCP's `evaluate_script` tool.
 - WebMCP: dev builds register `get_runtime_snapshot`, which returns route-data keys, fetch errors, data shapes and Web Vitals. It is not registered in production builds.
+- WebMCP docs: where to mount `WebMcpProvider` (once, above keyed wrappers), how to check it works, and the `Duplicate tool name` troubleshooting.
 - `generateRouteKey` is exported from the router module.
 
 ### Behaviour changes

@@ -8,7 +8,7 @@
  *   - a same-name collision across two owners is rejected, not silently
  *     clobbered.
  */
-import { describe, it, expect, beforeEach } from "vitest"
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
 import {
     registerTool,
     unregisterTool,
@@ -20,6 +20,7 @@ import {
     __resetForTests,
     __getBackendTools,
 } from "./registry.js"
+import { installShim } from "./shim.js"
 
 const spec = (name, execute = async () => `ran ${name}`) => ({
     name,
@@ -216,6 +217,155 @@ describe("registry in-memory fallback backend (no document.modelContext)", () =>
         expect(res.ok).toBe(false)
         expect(res.error.code).toBe("WEBMCP_DUPLICATE_TOOL")
     })
+})
+
+describe("registry with native-style asynchronous registration", () => {
+    let tools
+    let rejects
+    let api
+    let warn
+    const flush = () => new Promise((resolve) => setImmediate(resolve))
+
+    beforeEach(() => {
+        __resetForTests()
+        tools = new Map()
+        rejects = []
+        api = {
+            async registerTool(tool, { signal } = {}) {
+                if (tools.has(tool.name)) {
+                    const error = new DOMException("Duplicate tool name", "InvalidStateError")
+                    rejects.push(error)
+                    throw error
+                }
+                tools.set(tool.name, tool)
+                signal?.addEventListener("abort", () => tools.delete(tool.name), { once: true })
+            },
+        }
+        vi.stubGlobal("document", Object.assign(new EventTarget(), { modelContext: api }))
+        warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    })
+
+    afterEach(() => {
+        __resetForTests()
+        vi.unstubAllGlobals()
+        vi.restoreAllMocks()
+    })
+
+    it("releases the browser name when the owner unregisters", async () => {
+        const first = newOwnerKey()
+        expect(registerTool(first, "", spec("native_tool")).ok).toBe(true)
+        await flush()
+        unregisterTool(first)
+        expect(tools.size).toBe(0)
+
+        expect(registerTool(newOwnerKey(), "", spec("native_tool")).ok).toBe(true)
+        await flush()
+        expect(tools.size).toBe(1)
+        expect(rejects).toEqual([])
+        expect(warn).not.toHaveBeenCalled()
+    })
+
+    it("handles immediate mount, cleanup, and remount cycles without a native rejection", async () => {
+        for (let i = 0; i < 2; i++) {
+            const owner = newOwnerKey()
+            registerTool(owner, "", spec("native_tool"))
+            unregisterTool(owner)
+        }
+        registerTool(newOwnerKey(), "", spec("native_tool"))
+        await flush()
+        expect(tools.size).toBe(1)
+        expect(inspect().tools).toHaveLength(1)
+        expect(rejects).toEqual([])
+        expect(warn).not.toHaveBeenCalled()
+    })
+
+    it("logs a native duplicate once and removes only the refused entry", async () => {
+        const original = spec("native_tool")
+        await api.registerTool(original)
+        const onUnregister = vi.fn()
+        document.addEventListener("webmcp:unregister", onUnregister)
+
+        const result = registerTool(newOwnerKey(), "", spec("native_tool"))
+        expect(result.ok).toBe(true)
+        await flush()
+
+        expect(warn).toHaveBeenCalledExactlyOnceWith('[webmcp] tool "%s" was rejected by the browser:', "native_tool", rejects[0])
+        expect(rejects[0]).toMatchObject({ name: "InvalidStateError", message: "Duplicate tool name" })
+        expect(inspect().tools).toEqual([])
+        expect(tools.get("native_tool")).toBe(original)
+        expect(onUnregister).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+            detail: { name: "native_tool", id: result.receipt.id },
+        }))
+    })
+
+    it("refreshes one native registration without aborting in-flight execution", async () => {
+        const owner = newOwnerKey()
+        let executionSignal
+        let finish
+        const gate = new Promise((resolve) => { finish = resolve })
+        registerTool(owner, "", spec("native_tool", async (_, { signal }) => {
+            executionSignal = signal
+            await gate
+            return !signal.aborted
+        }))
+        const inFlight = invokeTool("native_tool")
+
+        updateToolSpec(owner, { description: "refreshed" })
+        await flush()
+        expect(rejects).toEqual([])
+        expect(tools.size).toBe(1)
+        expect(tools.get("native_tool").description).toBe("refreshed")
+        expect(inspect().tools).toHaveLength(1)
+        finish()
+        await expect(inFlight).resolves.toBe(true)
+        unregisterTool(owner)
+        expect(executionSignal.aborted).toBe(true)
+        expect(tools.size).toBe(0)
+    })
+
+    it("keeps a newer schema refresh when the older attempt rejects late", async () => {
+        const owner = newOwnerKey()
+        let rejectOld
+        vi.spyOn(api, "registerTool").mockImplementationOnce(() => new Promise((_, reject) => { rejectOld = reject }))
+        registerTool(owner, "", spec("native_tool"))
+        updateToolSpec(owner, { description: "refreshed" })
+        rejectOld(new DOMException("Duplicate tool name", "InvalidStateError"))
+        await flush()
+
+        expect(warn).toHaveBeenCalledTimes(1)
+        expect(inspect().tools).toHaveLength(1)
+        expect(tools.get("native_tool").description).toBe("refreshed")
+    })
+
+    it("forgets a refused schema refresh", async () => {
+        const owner = newOwnerKey()
+        registerTool(owner, "", spec("native_tool"))
+        vi.spyOn(api, "registerTool").mockRejectedValueOnce(new DOMException("Duplicate tool name", "InvalidStateError"))
+        updateToolSpec(owner, { description: "refreshed" })
+        await flush()
+        expect(warn).toHaveBeenCalledTimes(1)
+        expect(inspect().tools).toEqual([])
+        expect(tools.size).toBe(0)
+    })
+})
+
+it("aborts a shim registration without removing a replacement", () => {
+    vi.stubGlobal("document", {})
+    try {
+        const { api } = installShim()
+        const first = new AbortController()
+        const second = new AbortController()
+        api.registerTool(spec("shim_tool"), { signal: first.signal })
+        const replacement = api.registerTool(spec("shim_tool"), { signal: second.signal })
+        first.abort()
+        expect(api.getTools().map(({ id }) => id)).toEqual([replacement.id])
+        second.abort()
+        expect(api.getTools()).toEqual([])
+        expect(replacement.unregister()).toBe(false)
+        expect(() => api.registerTool(spec("shim_tool"), { signal: second.signal })).toThrow()
+    } finally {
+        vi.unstubAllGlobals()
+    }
 })
 
 describe("required-argument validation", () => {
