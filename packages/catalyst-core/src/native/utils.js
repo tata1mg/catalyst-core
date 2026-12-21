@@ -330,8 +330,8 @@ async function runInteractiveCommand(
         // `process` for the whole function body.
         // `env` is how secrets reach a child (ORG_GRADLE_PROJECT_*): never argv,
         // where ps and the failure echo would show them.
-        // nosemgrep: javascript.lang.security.detect-child-process.detect-child-process - Native build commands are fixed internal commands passed with argv arrays.
         const invocation = spawnInvocation(command, args)
+        // nosemgrep: javascript.lang.security.detect-child-process.detect-child-process - Native build commands are fixed internal commands passed with argv arrays.
         const child = spawn(invocation.command, invocation.args, {
             stdio: ["pipe", "pipe", "pipe"],
             ...(env ? { env } : {}),
@@ -463,8 +463,8 @@ async function runInheritedCommand(command, args, { env, cwd } = {}) {
     return withSpinnersPaused(
         () =>
             new Promise((resolve, reject) => {
-                // nosemgrep: javascript.lang.security.detect-child-process.detect-child-process - Fixed setup commands with argv arrays, run after the user agreed.
                 const invocation = spawnInvocation(command, args)
+                // nosemgrep: javascript.lang.security.detect-child-process.detect-child-process - Fixed setup commands with argv arrays, run after the user agreed.
                 const child = spawn(invocation.command, invocation.args, {
                     stdio: "inherit",
                     ...(env ? { env } : {}),

@@ -22,7 +22,7 @@ function run(command, args, options = {}) {
     let result
     if (command === "npm") {
         const npm = npmInvocation(args)
-        // nosemgrep: javascript.lang.security.audit.spawn-shell-true.spawn-shell-true - fixed setup commands; see npmInvocation.
+        // nosemgrep: javascript.lang.security.audit.spawn-shell-true.spawn-shell-true, javascript.lang.security.detect-child-process.detect-child-process - fixed setup commands; see npmInvocation.
         result = spawnSync(npm.file, npm.args, {
             cwd: repoRoot,
             stdio: "inherit",

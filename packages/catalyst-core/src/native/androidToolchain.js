@@ -94,8 +94,8 @@ function resolveJavaHome({
         if (java && java.trim()) add(path.dirname(path.dirname(java.trim())), "PATH")
     } else if (platform === "win32") {
         // Android Studio's JBR, which nothing puts on PATH, then any java on PATH.
-        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - Paths come from env vars naming the machine's own program folders, never remote input.
         if (env.ProgramFiles)
+            // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - Paths come from env vars naming the machine's own program folders, never remote input.
             add(path.join(env.ProgramFiles, "Android", "Android Studio", "jbr"), "Android Studio")
         if (env.LOCALAPPDATA) {
             // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - Paths come from env vars naming the machine's own program folders, never remote input.
@@ -108,6 +108,7 @@ function resolveJavaHome({
         // Newest name first; the version check below still decides.
         const vendorDirs = [
             [env.ProgramFiles, "Microsoft"],
+            // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - Paths come from env vars, the user's own SDK location or the project dir, never remote input.
             [env.LOCALAPPDATA && path.join(env.LOCALAPPDATA, "Programs"), "Microsoft"],
             [env.ProgramFiles, "Eclipse Adoptium"],
             [env.ProgramFiles, "Zulu"],
@@ -630,6 +631,7 @@ async function ensureAndroidSdk({
         if (!sdkmanager)
             throw nativeError(
                 "ANDROID-009",
+                // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - Paths come from env vars, the user's own SDK location or the project dir, never remote input.
                 `no sdkmanager under ${path.join(sdkPath, "cmdline-tools", "latest")}`
             )
     }
@@ -673,6 +675,7 @@ async function ensureAndroidSdk({
         if (!avdmanager)
             throw nativeError(
                 "ANDROID-009",
+                // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - Paths come from env vars, the user's own SDK location or the project dir, never remote input.
                 `no avdmanager under ${path.join(sdkPath, "cmdline-tools", "latest")}`
             )
         log(`Creating the "${avdName}" emulator`)

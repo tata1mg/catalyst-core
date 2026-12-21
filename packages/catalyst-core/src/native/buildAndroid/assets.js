@@ -16,6 +16,7 @@ function createAssetsPhase(ctx) {
         progress.log("Copying build assets to Android project...", "info")
         try {
             const sourcePath = path.join(process.cwd(), "build")
+            // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - Paths come from env vars, the user's own SDK location or the project dir, never remote input.
             const destPath = path.join(pwd, "androidProject", "app", "src", "main", "assets", "build")
             const excludedFiles = new Set(["route-manifest.json.gz", "route-manifest.json.br"])
 

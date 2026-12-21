@@ -119,8 +119,9 @@ function packCredentials(platform, { cwd = process.cwd() } = {}) {
 function unsafeEntries(listing, verbose) {
     const names = listing.split("\n").filter(Boolean)
     const bad = names.filter((name) => {
-        const clean = name.replace(/^\.\//, "")
-        return clean.startsWith("/") || clean.split("/").includes("..")
+        // Windows tar also takes a backslash as a separator, and drive-letter paths.
+        const clean = name.replace(/\\/g, "/").replace(/^\.\//, "")
+        return clean.startsWith("/") || /^[A-Za-z]:/.test(clean) || clean.split("/").includes("..")
     })
     // Long listings start each line with the entry type: "-" file, "d" folder.
     const links = verbose

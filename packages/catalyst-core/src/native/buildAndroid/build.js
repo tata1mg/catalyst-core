@@ -290,6 +290,7 @@ function createBuildPhase(ctx) {
             // Gradle needs the SDK location in local.properties. Only
             // setupEmulator:android wrote it, so building without a prior
             // setup died in gradle despite a configured sdkPath.
+            // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - Paths come from env vars, the user's own SDK location or the project dir, never remote input.
             const projectDir = path.join(pwd, "androidProject")
             if (androidConfig.sdkPath) ensureLocalProperties(projectDir, androidConfig.sdkPath)
 
@@ -442,6 +443,7 @@ function createBuildPhase(ctx) {
         try {
             if (!signing) throw new Error("No upload key resolved for the release build")
             // Same as buildApp: gradle needs local.properties on a fresh machine.
+            // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - Paths come from env vars, the user's own SDK location or the project dir, never remote input.
             const projectDir = path.join(pwd, "androidProject")
             if (androidConfig.sdkPath) ensureLocalProperties(projectDir, androidConfig.sdkPath)
 
