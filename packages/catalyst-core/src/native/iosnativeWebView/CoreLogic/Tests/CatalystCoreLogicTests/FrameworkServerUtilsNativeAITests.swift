@@ -220,6 +220,74 @@ final class FrameworkServerUtilsNativeAITests: XCTestCase {
         XCTAssertTrue(reply.contains("413"))
     }
 
+    func testStream_ThirtySecondAudioSizedBodyOver1MB_Returns200() async throws {
+        try requireRunningServer()
+        server.setNativeAiSupplier(stubSupplier(tokens: ["transcribed"]))
+
+        // Realistic 16 kHz mono 16-bit PCM WAV base64 fixture sizes (~1.024 MB for 24s, ~1.28 MB for 30s).
+        for byteCount in [1_024_000, 1_280_000] {
+            let payload = String(repeating: "A", count: byteCount)
+            let body = #"{"prompt":"\#(payload)"}"#
+            let head = "POST /framework-\(server.getSessionId())/ai/stream HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: \(body.utf8.count)\r\n\r\n"
+            let reply = try Self.rawExchange(port: server.getServerPort(), writes: [head, body], pauseBetween: 0.02)
+
+            XCTAssertTrue(reply.contains("200 OK"), "failed for byteCount=\(byteCount)")
+            XCTAssertTrue(reply.contains("\"token\":\"transcribed\""))
+            XCTAssertTrue(reply.contains("\"done\":true"))
+        }
+
+        // Exact boundary + 1 still returns 413 Payload Too Large.
+        let overLimitHead = "POST /framework-\(server.getSessionId())/ai/stream HTTP/1.1\r\nContent-Length: \((20 * 1024 * 1024) + 1)\r\n\r\n"
+        let overReply = try Self.rawExchange(port: server.getServerPort(), writes: [overLimitHead], pauseBetween: 0)
+        XCTAssertTrue(overReply.contains("413"))
+    }
+
+    func testPost_NonAIRoute_OverSmallLimitRejected413BeforeBuffering() async throws {
+        try requireRunningServer()
+        let unknownHead = "POST /unknown/upload HTTP/1.1\r\nHost: localhost\r\nContent-Length: 2097152\r\n\r\n"
+        let unknownReply = try Self.rawExchange(port: server.getServerPort(), writes: [unknownHead], pauseBetween: 0)
+        XCTAssertTrue(unknownReply.contains("413"), "Expected 413 on unknown route >64KB, got: \(unknownReply)")
+
+        let statusHead = "POST /framework-\(server.getSessionId())/status HTTP/1.1\r\nHost: localhost\r\nContent-Length: 100000\r\n\r\n"
+        let statusReply = try Self.rawExchange(port: server.getServerPort(), writes: [statusHead], pauseBetween: 0)
+        XCTAssertTrue(statusReply.contains("413"), "Expected 413 on non-AI status route >64KB, got: \(statusReply)")
+    }
+
+    func testPost_TotalPendingBodyBudget_RejectsOverflowWith503AndReleasesAfterCompletion() async throws {
+        try requireRunningServer()
+        server.setNativeAiSupplier(stubSupplier(tokens: ["budget-ok"]))
+        server.maxTotalPendingBodyBytes = 1024
+        defer { server.maxTotalPendingBodyBytes = FrameworkServerUtils.defaultMaxTotalPendingBodyBytes }
+
+        // Open request 1 and hold it mid-body so it reserves 700 bytes of the 1024-byte budget.
+        let body1 = #"{"prompt":""# + String(repeating: "a", count: 700 - #"{"prompt":""}"#.utf8.count) + #""}"#
+        let head1 = "POST /framework-\(server.getSessionId())/ai/generate HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: \(body1.utf8.count)\r\n\r\n"
+        let splitIdx = body1.index(body1.startIndex, offsetBy: 12)
+        let firstPart = String(body1[..<splitIdx])
+        let secondPart = String(body1[splitIdx...])
+
+        let fd1 = try Self.openSocket(port: server.getServerPort())
+        defer { close(fd1) }
+        try Self.sendChunk(fd1, head1 + firstPart)
+        try await Task.sleep(nanoseconds: 150_000_000)
+
+        // Second overlapping request declaring 500 bytes exceeds 1024 (700 + 500 = 1200) -> 503 immediately.
+        let head2 = "POST /framework-\(server.getSessionId())/ai/generate HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: 500\r\n\r\n"
+        let reply2 = try Self.rawExchange(port: server.getServerPort(), writes: [head2], pauseBetween: 0)
+        XCTAssertTrue(reply2.contains("503"), "Expected 503 when total pending budget exceeded, got: \(reply2)")
+
+        // Complete request 1 -> returns 200 and releases its reservation.
+        try Self.sendChunk(fd1, secondPart)
+        let reply1 = Self.readAll(fd1)
+        XCTAssertTrue(reply1.contains("HTTP/1.1 200") && reply1.contains("\"budget-ok\""), "First request should finish cleanly, got: \(reply1)")
+
+        // Now a 500-byte request fits in budget again and succeeds.
+        let body3 = #"{"prompt":""# + String(repeating: "b", count: 500 - #"{"prompt":""}"#.utf8.count) + #""}"#
+        let head3 = "POST /framework-\(server.getSessionId())/ai/generate HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nContent-Length: \(body3.utf8.count)\r\n\r\n"
+        let reply3 = try Self.rawExchange(port: server.getServerPort(), writes: [head3, body3], pauseBetween: 0.02)
+        XCTAssertTrue(reply3.contains("HTTP/1.1 200") && reply3.contains("\"budget-ok\""), "Follow-up request after release should pass, got: \(reply3)")
+    }
+
     func testPost_ClientClosesBeforeSendingDeclaredBody_Returns400() async throws {
         try requireRunningServer()
         server.setNativeAiSupplier(stubSupplier(tokens: ["must not run"]))
@@ -231,13 +299,9 @@ final class FrameworkServerUtilsNativeAITests: XCTestCase {
         XCTAssertFalse(reply.contains("must not run"))
     }
 
-    /// Writes each chunk on a plain TCP socket (with a pause between), then reads until the server closes.
-    private static func rawExchange(
-        port: UInt16, writes: [String], pauseBetween: TimeInterval, halfCloseAfterWrites: Bool = false
-    ) throws -> String {
+    private static func openSocket(port: UInt16) throws -> Int32 {
         let fd = socket(AF_INET, SOCK_STREAM, 0)
         guard fd != -1 else { throw XCTSkip("socket() failed") }
-        defer { close(fd) }
         var tv = timeval(tv_sec: 5, tv_usec: 0)
         setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
         var addr = sockaddr_in()
@@ -249,15 +313,18 @@ final class FrameworkServerUtilsNativeAITests: XCTestCase {
                 connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
             }
         }
-        guard connected == 0 else { throw XCTSkip("connect() failed") }
-
-        for chunk in writes {
-            _ = chunk.withCString { send(fd, $0, strlen($0), 0) }
-            if pauseBetween > 0 { Thread.sleep(forTimeInterval: pauseBetween) }
+        guard connected == 0 else {
+            close(fd)
+            throw XCTSkip("connect() failed")
         }
+        return fd
+    }
 
-        if halfCloseAfterWrites { shutdown(fd, SHUT_WR) }
+    private static func sendChunk(_ fd: Int32, _ chunk: String) throws {
+        _ = chunk.withCString { send(fd, $0, strlen($0), 0) }
+    }
 
+    private static func readAll(_ fd: Int32) -> String {
         var received = Data()
         var buffer = [UInt8](repeating: 0, count: 4096)
         while true {
@@ -266,6 +333,23 @@ final class FrameworkServerUtilsNativeAITests: XCTestCase {
             received.append(buffer, count: bytesRead)
         }
         return String(decoding: received, as: UTF8.self)
+    }
+
+    /// Writes each chunk on a plain TCP socket (with a pause between), then reads until the server closes.
+    private static func rawExchange(
+        port: UInt16, writes: [String], pauseBetween: TimeInterval, halfCloseAfterWrites: Bool = false
+    ) throws -> String {
+        let fd = try openSocket(port: port)
+        defer { close(fd) }
+
+        for chunk in writes {
+            try sendChunk(fd, chunk)
+            if pauseBetween > 0 { Thread.sleep(forTimeInterval: pauseBetween) }
+        }
+
+        if halfCloseAfterWrites { shutdown(fd, SHUT_WR) }
+
+        return readAll(fd)
     }
 
     // MARK: - OPTIONS preflight / generate / URL

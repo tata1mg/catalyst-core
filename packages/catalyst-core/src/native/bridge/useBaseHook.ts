@@ -1,5 +1,6 @@
 import { useState, useCallback } from "react"
 import nativeBridge from "./utils/NativeBridge.js"
+import WebBridge from "./WebBridge.js"
 import { translateError, isDevelopment } from "./errors"
 import type { StandardError } from "./errors"
 
@@ -82,6 +83,11 @@ interface UseBaseHookOptions extends WebFallbackOptions {
     hasWebFallback?: boolean
 }
 
+// Every native hook goes through this module, so loading any of them in a
+// browser attaches the bridge. The app does not have to call WebBridge.init().
+// Does nothing during a server render.
+WebBridge.ensureAttached()
+
 /**
  * Base hook utility that provides standardized interface for all Catalyst hooks
  * Handles environment detection, error standardization, and common state management
@@ -93,6 +99,9 @@ export const useBaseHook = (
     hookName: string,
     { hasWebFallback = false, webFallback }: UseBaseHookOptions = {}
 ) => {
+    // Covers a bridge removed after this module loaded. A no-op otherwise.
+    WebBridge.ensureAttached()
+
     // Environment detection — live check at call time, never stale from SSR
     const isNative = useCallback(() => {
         if (typeof window === "undefined") return false

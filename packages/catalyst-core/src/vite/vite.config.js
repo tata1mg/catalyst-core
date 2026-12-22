@@ -2,9 +2,12 @@ import { defineConfig, transformWithEsbuild, defaultServerConditions } from "vit
 import react from "@vitejs/plugin-react"
 import svgr from "vite-plugin-svgr"
 import { builtinModules, createRequire } from "node:module"
+import { routeFetcherHmrPlugin } from "./routeFetcherHmrPlugin.js"
 import { loadCustomViteConfig } from "./loadCustomViteConfig.js"
 import { resolveDevBase, buildDevServer } from "./resolveDevServerConfig.js"
 import { getModuleAliases } from "./moduleAliases.js"
+import { publicRouting } from "./publicRouting.js"
+import { resolveWorkerOptions } from "./workerFormat.js"
 
 /**
  * Treat all .scss imports as CSS modules (webpack compat).
@@ -250,7 +253,8 @@ export const getClientEnvVariables = () => {
     }
     const aiPublicConfig = {}
     if (aiConfig.browser) aiPublicConfig.browser = aiConfig.browser
-    if (aiConfig.routing && typeof aiConfig.routing === "object") aiPublicConfig.routing = aiConfig.routing
+    // Known routing fields only: the whole object would also ship anything else someone put in it (a header, an endpoint, a token).
+    if (aiConfig.routing && typeof aiConfig.routing === "object") aiPublicConfig.routing = publicRouting(aiConfig.routing)
     // Per-model prices set by the developer (catalyst-ai pricing). Not secret; the browser needs them for cost metrics and routing.
     if (aiConfig.pricing && typeof aiConfig.pricing === "object" && !Array.isArray(aiConfig.pricing)) aiPublicConfig.pricing = aiConfig.pricing
     envVarDefinitions[`process.env.AI_PUBLIC_CONFIG`] = JSON.stringify(JSON.stringify(aiPublicConfig))
@@ -399,6 +403,7 @@ export const isNodeOnlyExternal = (id) =>
 // Exported for the production build (vite.config.client.js spreads this in).
 // Does NOT include `base` or `server` — those differ between dev and prod.
 export const sharedViteConfig = {
+    ...resolveWorkerOptions(process.env.src_path || process.cwd()),
     // Parallel `vite build` (SSR + client) must use separate dirs or Vite will block on shared `node_modules/.vite`.
     cacheDir: path.join(
         process.env.src_path,
@@ -463,6 +468,7 @@ export const sharedViteConfig = {
         // `include` extends the default regex so Fast Refresh also wraps .js
         // files (their JSX has already been transformed by jsxInJsPlugin above).
         react({ include: /\.(mdx|js|jsx|ts|tsx)$/ }),
+        ...(isProduction ? [] : [routeFetcherHmrPlugin()]),
         // Default: SVG → React component. Use `*.svg?url` (or `?raw`) for asset URL / raw source.
         // Keep `*.svg?react` so explicit imports still work. Exclude node_modules so deps keep normal asset handling.
         svgr({

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import manifest from '../../generated/docsManifest.json'
 import versions from '../../generated/versions.json'
@@ -11,12 +11,7 @@ import { loadErrorsCatalog, groupByCategory } from '../../data/errorsCatalog'
  *
  * The "Error reference" group is the framework error catalog. It sits just
  * above the "MCP Integration" page (found by URL, not index, so it survives
- * manifest reordering). Its contents come from the live `errors/index.json`
- * fetch (see data/errorsCatalog.js), not the manifest — so on `/content/...`
- * pages, where no route fetcher has run, the catalog is lazy-loaded the first
- * time the group is expanded (post-hydration, cached, sentinel-safe). On
- * `/errors...` pages the page itself already has the data and passes it in via
- * `errorsCatalog`.
+ * manifest reordering). The catalog is bundled with the docs.
  */
 
 const ERRORS_BASE = '/errors'
@@ -159,36 +154,19 @@ const ErrorCategory = ({ category, codes, catalog, currentCode, depth }) => {
 /**
  * The "Error reference" group. Clicking the label navigates to /errors AND
  * toggles the tree (consistent with how other categories toggle on click); the
- * caret toggles expansion in place without navigating. `catalog` is passed in
- * on /errors pages; on other pages it's fetched on first expand.
+ * caret toggles expansion in place without navigating.
  */
-const ErrorReferenceGroup = ({ currentUrl, errorsCatalog }) => {
+const { data: catalog } = loadErrorsCatalog()
+const groups = groupByCategory(catalog)
+
+const ErrorReferenceGroup = ({ currentUrl }) => {
     const onErrorsPage = currentUrl.startsWith(ERRORS_BASE)
     const [open, setOpen] = useState(onErrorsPage)
-    const [fetched, setFetched] = useState(null)
-
-    const catalog = errorsCatalog || fetched
-
-    useEffect(() => {
-        if (!open || catalog) return
-        let cancelled = false
-        loadErrorsCatalog().then((res) => {
-            if (!cancelled && res.ok) setFetched(res.data)
-        })
-        return () => {
-            cancelled = true
-        }
-    }, [open, catalog])
 
     const currentCode = useMemo(() => {
         const m = currentUrl.match(/^\/errors\/[^/]+\/([^/]+)$/)
         return m ? m[1] : null
     }, [currentUrl])
-
-    const groups = useMemo(
-        () => (catalog ? groupByCategory(catalog) : []),
-        [catalog]
-    )
 
     return (
         <div className="docs-sidebar-category depth-0">
@@ -214,27 +192,16 @@ const ErrorReferenceGroup = ({ currentUrl, errorsCatalog }) => {
             </div>
             {open && (
                 <div className="docs-sidebar-level">
-                    {catalog ? (
-                        groups.map(({ category, codes }) => (
-                            <ErrorCategory
-                                key={category}
-                                category={category}
-                                codes={codes}
-                                catalog={catalog}
-                                currentCode={currentCode}
-                                depth={1}
-                            />
-                        ))
-                    ) : (
-                        <div
-                            className="errors-sidebar-skeleton"
-                            aria-hidden="true"
-                        >
-                            {Array.from({ length: 6 }).map((_, i) => (
-                                <div key={i} className="errors-skeleton-row" />
-                            ))}
-                        </div>
-                    )}
+                    {groups.map(({ category, codes }) => (
+                        <ErrorCategory
+                            key={category}
+                            category={category}
+                            codes={codes}
+                            catalog={catalog}
+                            currentCode={currentCode}
+                            depth={1}
+                        />
+                    ))}
                 </div>
             )}
         </div>
@@ -249,7 +216,6 @@ const DocsSidebar = ({
     version = LATEST_LABEL,
     mobileOpen,
     onClose,
-    errorsCatalog,
 }) => {
     const tree = useMemo(() => buildTree(version), [version])
 
@@ -283,10 +249,7 @@ const DocsSidebar = ({
                     currentUrl={currentUrl}
                     depth={0}
                 />
-                <ErrorReferenceGroup
-                    currentUrl={currentUrl}
-                    errorsCatalog={errorsCatalog}
-                />
+                <ErrorReferenceGroup currentUrl={currentUrl} />
                 {after.length > 0 && (
                     <TreeLevel
                         node={{ items: after }}

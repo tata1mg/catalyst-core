@@ -28,6 +28,7 @@ function getSentryInstance() {
 
 const Sentry = getSentryInstance()
 
+/** @docs export:catalyst-core/sentry:init */
 export function init() {
     if (sentryInitialized) {
         console.warn("Sentry has already been initialized")
@@ -76,18 +77,22 @@ export function init() {
     }
 }
 
+/** @docs export:catalyst-core/sentry:captureException */
 export function captureException(error, context = {}) {
     Sentry.captureException(error, context)
 }
 
+/** @docs export:catalyst-core/sentry:captureMessage */
 export function captureMessage(message, level = "info") {
     Sentry.captureMessage(message, level)
 }
 
+/** @docs export:catalyst-core/sentry:addBreadcrumb */
 export function addBreadcrumb(breadcrumb) {
     Sentry.addBreadcrumb(breadcrumb)
 }
 
+/** @docs export:catalyst-core/sentry:ErrorBoundary */
 export class ErrorBoundary extends React.Component {
     constructor(props) {
         super(props)
@@ -117,6 +122,7 @@ export class ErrorBoundary extends React.Component {
     }
 }
 
+/** @docs export:catalyst-core/sentry:default */
 export default {
     init,
     captureException,

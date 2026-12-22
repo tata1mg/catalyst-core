@@ -1,7 +1,7 @@
 # Catalyst Core — Claude Context Reference
 
 > Machine-first. Dense. No prose filler. Read this when MCP is unavailable.
-> Source: https://github.com/tata1mg/catalyst-core | Version: 1.2.0
+> Source: https://github.com/tata1mg/catalyst-core | Version: 1.4.0
 
 ---
 
@@ -12,7 +12,8 @@ React SSR framework + universal native app builder (Android/iOS via WebView).
 
 Key exports from `catalyst-core` package:
 
-- `catalyst-core` — SSR engine. Exports exactly eight names: `RouterDataProvider`, `useCurrentRouteData`, `useRouterData`, `MetaTag`, `split`, `hydrationReady`, `Head`, `Body`. No default export.
+- `catalyst-core` — SSR engine. Exports `RouterDataProvider`, `useCurrentRouteData`, `useRouterData`, `useRouterState` (1.0.2+), `MetaTag`, `split`, `hydrationReady`, `Head`, `Body`, and from 1.4.0 the PPR names `PPRHydrationBoundary`, `PPRDynamic`, `usePPRRouteData`, `clearPPRCache`, `usePPRPhase`, `useIsPPRShell`. No default export.
+- `react`, `react-dom` — peer dependencies from 1.4.0 (`^19.0.0`; exact `19.0.0` dependencies before). The app's own copy is the only one. PPR needs 19.2+
 - `react-router` — peer dependency (`^7.18.2`). `Outlet`, `Link`, `useNavigate`, `useParams` and all other router names are imported from here, not from `catalyst-core`. The one exception is `RouterProvider`, which `client/index.js` imports from `react-router/dom`, the DOM build that wires React DOM's `flushSync` into the router.
 - `catalyst-core/hooks` — native bridge hooks: `useCamera`, `useFilePicker`, `useHapticFeedback`, `useDeviceInfo`, `useIntent`
 - `catalyst-core/WebBridge` — low-level WebBridge (JS↔native), prefer hooks over this
@@ -73,6 +74,16 @@ Key exports from `catalyst-core` package:
     "API_URL": "https://api.example.com",
     "CLIENT_ENV_VARIABLES": ["API_URL"],
 
+    "CSP_NONCE_ENABLE": false,
+    "SCRIPT_INTEGRITY_ENABLE": false,
+    "OFFLINE_SNAPSHOTS_ENABLE": true,
+
+    "PPR_ENABLE": false,
+    "CLOUDFLARE_EARLY_HINTS_ENABLE": false,
+    "EARLY_HINTS_LINKS": [],
+    "PRELOAD_STATIC_IMPORTS_ENABLE": false,
+    "STABLE_CHUNK_NAMES_ENABLE": false,
+
     "WEBVIEW_CONFIG": {
         "appId": "com.yourcompany.myapp",
         "appName": "MyApp",
@@ -101,6 +112,11 @@ Key exports from `catalyst-core` package:
 
         "notifications": {
             "enabled": false
+        },
+
+        "location": {
+            "enabled": false,
+            "usageDescription": "Shown in the iOS location prompt"
         }
     }
 }
@@ -116,6 +132,17 @@ Key exports from `catalyst-core` package:
 - `android.buildType` / `ios.buildType`: leave `"debug"` or omit; `"release"` is deprecated, use `--release`
 - `CLIENT_ENV_VARIABLES`: only listed keys are sent to browser bundle — security boundary
 - `accessControl.enabled: false` → all URLs allowed; `true` → only allowedUrls pass
+- `CSP_NONCE_ENABLE: true` (1.3.0+): every script and modulepreload tag Catalyst renders carries a per-request nonce, not styles. The `Content-Security-Policy` header is the app's to set. From 1.3.2 Catalyst sets `res.locals.cspNonce` before the app's middlewares run, so a middleware from `addMiddlewares` can read it and send it in the header. To use your own nonce, assign `res.locals.cspNonce` in the middleware on every request; Catalyst uses that value for the tags (a value outside the base64 alphabet is replaced). In 1.3.0 and 1.3.1 the value is set after the app's middlewares, so a middleware that only reads it gets `undefined` (header `'nonce-undefined'`): upgrade, or generate the nonce in the middleware
+- `SCRIPT_INTEGRITY_ENABLE: true` (1.3.1+): `catalyst build` writes sha384 hashes to `build/.vite/integrity.json`; the production server adds `integrity` + `crossorigin="anonymous"` to the script and modulepreload tags in the document. Read at build time: rebuild after turning it on (flag on + no file → startup warning, scripts served without integrity). Not covered: scripts loaded by static `import` or `import()`, CSS, scripts added in `server/document.js`. No effect in `catalyst start`. Assets on another origin need CORS headers
+- `OFFLINE_SNAPSHOTS_ENABLE: false` (1.3.0+): the build skips `catalyst-sw.js` and `catalyst-offline-manifest.json` and the client never registers the worker; route `offline` flags are ignored. For apps that ship their own service worker
+- `location.enabled: true` (1.3.0+): adds the Android location permissions and the WebView geolocation prompt, and `NSLocationWhenInUseUsageDescription` on iOS (`location.usageDescription` sets the text). Off → `navigator.geolocation` requests in the app are denied
+- Camera and microphone (1.3.3+, no config): every app declares both; `getUserMedia` in the app prompts for the runtime permission on Android and shows the iOS prompt. Needs a secure page (HTTPS or localhost), so it fails in a debug build on a physical iPhone, which loads the dev server over http
+- `<input type="file">` (1.3.3+, no config): opens the system file picker on Android, filtered by MIME types in `accept` (any extension in `accept` → all files); `capture` is ignored on Android
+- `PPR_ENABLE: true` (1.4.0+): turns on partial prerendering for routes with `renderMode = "ppr"`. Needs React 19.2+ and `<PPRHydrationBoundary>` around the hydrated root; on an older React those routes stream as before and the server logs one error. Tuning: `PPR_SHELL_CACHE_MAX` (50), `PPR_SHELL_BUILDS_MAX` (8), `PPR_RESUME_TIMEOUT_MS` (15000), `PPR_LEARN_PRELOADS` (on)
+- Static page cache (1.4.0+, no flag; per route with `renderMode = "static"`): `STATIC_PAGE_CACHE_MAX` (50 pages), `STATIC_PAGE_CACHE_MAX_BYTES` (64 MiB), `STATIC_PAGE_CACHE_TTL_MS` (unset → until evicted or restart). In memory, per process
+- `CLOUDFLARE_EARLY_HINTS_ENABLE: true` (1.4.0+): every 2xx page response carries a `Link` header with the route's scripts, `EARLY_HINTS_LINKS` entries (`{ url, rel: "preconnect" | "preload", as?, type?, crossorigin?, fetchPriority? }`) and `getEarlyHintLinks` entries, for a CDN to replay as a `103`. Only the JSON boolean `true` turns it on; `"true"` leaves it off. Nothing in it may be per user. Budget: `EARLY_HINTS_MAX_LINK_BYTES` (4096), `EARLY_HINTS_MAX_DEFERRED_LINKS` (10)
+- `PRELOAD_STATIC_IMPORTS_ENABLE: true` (1.4.0+): renders `<link rel="modulepreload">` in the head for the route's static imports. Boolean only
+- `STABLE_CHUNK_NAMES_ENABLE: true` (1.4.0+): a change to one lazy page no longer renames shared chunks and their importers, so returning visitors keep them cached. Acts only on a shared chunk with 20+ static importers; smaller apps build as before. `STABLE_CHUNK_NAMES_STRICT: true` fails the build instead of warning. Rebuild after changing
 
 ---
 
@@ -174,11 +201,19 @@ export const onFetcherSuccess = ({ req, res, store }) => {} // route serverFetch
 export const onFetcherError = ({ req, res, store, error }) => {} // route data or page prep (metadata, assets) failed
 export const onRenderError = ({ req, res, store, error }) => {} // React server render failed
 export const onRequestError = ({ req, res, error }) => {} // anything else in the request threw
+// 1.4.0+, all optional:
+export const getEarlyHintLinks = ({ req, res, matches }) => [] // extra Link header entries; awaited on every page request, keep it synchronous
+export const getPPRShellKey = ({ req, res, store, matches }) => "" // what the PPR shell varies by (language, platform); null → streaming
+export const getPPRPreloadKey = ({ req, res, store }) => "" // what changes image URLs but not the shell
+export const beforePPRFlush = ({ req, res, store }) => {} // last point to set headers/cookies on a PPR response; not awaited
 ```
 
-- Request hooks are not awaited: keep them synchronous. Use `req.originalUrl` (`req.path` is `/` inside hooks). Sending a response ends the request
+- Request hooks are not awaited: keep them synchronous. The one exception is `getEarlyHintLinks`, which is awaited (1.4.0+). Use `req.originalUrl` (`req.path` is `/` inside hooks). Sending a response ends the request
 - `onServerError` is read but never called in practice (Express 4 never passes an error to `listen`)
 - A throwing hook is logged and skipped: PROCESS-001 (preServerInit), PROCESS-002 (request hooks)
+- A `server/index.js` that exists but fails to import stops startup with the import error (1.3.0+); before 1.3.0 it was skipped. From 1.1.0 to 1.2.1 an import of a `_moduleAliases` alias in it failed this way, so `preServerInit` never ran
+- `Otel.init({ errorSampling: { ENABLED: true } })` (1.3.0+): unsampled traces wait in memory until the request ends and the failed ones are exported; the server logs a memory heartbeat while it is on
+- `setMetaData` tags are rendered by `MetaTag` only, apart from the title (1.3.0+). `<script type="application/ld+json">` renders in the page body, not `<head>`
 
 ---
 
@@ -218,6 +253,21 @@ App.serverSideFunction = ({ store, req, res }) => new Promise((resolve) => resol
 
 export default App
 ```
+
+**Rendering mode per route (1.4.0+):**
+
+```js
+Home.renderMode = "ppr" // shell from cache, app streamed in; needs PPR_ENABLE + React 19.2
+Home.pprFallback = <HomeSkeleton /> // what the shell shows until the app arrives
+Pricing.renderMode = "static" // whole page rendered once, replayed to everyone
+```
+
+- Unset → streaming, as before 1.4.0. Response header `x-rendering-mode`: `ppr-hit` / `ppr-miss` / `static-cache-hit` / `static-cache-miss`, absent on streaming
+- `"static"` only for pages identical for every visitor: never for anything that depends on user, session, cookies, locale, device or an A/B bucket. `App.serverSideFunction` still runs per request
+- `"ppr"`: status and redirects decided in a `serverFetcher` are sent as `200` and replayed in the browser; decide real `301`/`404` in `onRouteMatch` or `App.serverSideFunction`, or keep the route on streaming. Only the title is in `<head>`; other `setMetaData` tags arrive in the body. Bots always get the streaming path
+- Per-request markup in a custom Document (CSRF input, per-user script) on a PPR route goes inside `<PPRDynamic>`
+- `Component.pprLearnPreloads = true`: preload the route's priority image from the shared head. Only when that image is the same for every visitor
+- On a `split()` route: `renderMode`, `pprFallback`, `pprLearnPreloads` go on the wrapper in the routes file; `serverFetcher` / `clientFetcher` go on the page component in its own file (on the wrapper they never run); `setMetaData` works on either
 
 **Navigation:**
 
@@ -324,25 +374,25 @@ const info = await getDeviceInfo()
 
 ### Tier 2 — Native Build (first native build won't run without these)
 
-| ID                 | Task                                                                                                                                                  | Key check      |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| T9_WEBVIEW_ANDROID | WEBVIEW_CONFIG.appId (not com.example.*), appName, url (https origin)                                                                                 | all 3 fields   |
-| T10_WEBVIEW_IOS    | T9 fields + WEBVIEW_CONFIG.ios.developmentTeam (iPhone and release builds)                                                                            | team ID set    |
-| T11_ACCESS_CONTROL | WEBVIEW_CONFIG.accessControl.enabled=true + allowedUrls non-empty                                                                                     | both set       |
-| T12_SPLASH_SCREEN  | WEBVIEW_CONFIG.splashScreen set (images optional; HTML splash in public/splashscreen.html)                                                            | config present |
-| T13_ANDROID_ICONS  | 1.2.0+: public/icon.png (square PNG >= 1024px, else ANDROID-010) or public/android/appIcons/icon-{density}.png; before 1.2.0 all 5 icon-{density}.png | icon present   |
-| T14_IOS_ICONS      | 1.2.0+: public/icon.png (else IOS-005; alpha fails a release with IOS-006) or public/ios/appIcons/icon-{WxH}-{scale}.png; before 1.2.0 all 9 sizes    | icon present   |
-| T15_OFFLINE_HTML   | public/offline.html                                                                                                                                   | file exists    |
+| ID                 | Task                                                                                                                                                                                                                                                          | Key check      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| T9_WEBVIEW_ANDROID | WEBVIEW_CONFIG.appId (not com.example.*), appName, url (https origin)                                                                                                                                                                                         | all 3 fields   |
+| T10_WEBVIEW_IOS    | T9 fields + WEBVIEW_CONFIG.ios.developmentTeam (iPhone and release builds)                                                                                                                                                                                    | team ID set    |
+| T11_ACCESS_CONTROL | WEBVIEW_CONFIG.accessControl.enabled=true + allowedUrls non-empty                                                                                                                                                                                             | both set       |
+| T12_SPLASH_SCREEN  | WEBVIEW_CONFIG.splashScreen set (images optional; HTML splash in public/splashscreen.html)                                                                                                                                                                    | config present |
+| T13_ANDROID_ICONS  | 1.2.0+: public/icon.png (square PNG >= 1024px, else ANDROID-010) or public/android/appIcons/icon-{density}.png; before 1.2.0 all 5 icon-{density}.png                                                                                                         | icon present   |
+| T14_IOS_ICONS      | 1.2.0+: public/icon.png (else IOS-005; alpha fails a release with IOS-006) or public/ios/appIcons/icon-{WxH}-{scale}.png (iPhone sizes only: needs ios.deviceFamily iphone on 1.3.2+, else an App Store release fails with IOS-017); before 1.2.0 all 9 sizes | icon present   |
+| T15_OFFLINE_HTML   | public/offline.html                                                                                                                                                                                                                                           | file exists    |
 
 ### Tier 3 — Enhancements (feature-gated, only if feature is used)
 
-| ID                    | Task                               | Trigger                                     | Correct pattern |
-| --------------------- | ---------------------------------- | ------------------------------------------- | --------------- |
-| T17a_USE_FILEPICKER   | `<input type="file">` found        | useFilePicker from catalyst-core/hooks      |
-| T17b_USE_CAMERA       | `<input capture>` found            | useCamera from catalyst-core/hooks          |
-| T18_USE_HAPTIC        | navigator.vibrate() found          | useHapticFeedback from catalyst-core/hooks  |
-| T19_USE_NOTIFICATIONS | push notification code found       | notifications.enabled=true + Firebase files |
-| T20_USE_DEVICE_INFO   | navigator.userAgent sniffing found | window.**PLATFORM**                         |
+| ID                    | Task                                 | Trigger                                     | Correct pattern |
+| --------------------- | ------------------------------------ | ------------------------------------------- | --------------- |
+| T17a_USE_FILEPICKER   | `<input type="file">` found (<1.3.3) | useFilePicker from catalyst-core/hooks      |
+| T17b_USE_CAMERA       | `<input capture>` found              | useCamera from catalyst-core/hooks          |
+| T18_USE_HAPTIC        | navigator.vibrate() found            | useHapticFeedback from catalyst-core/hooks  |
+| T19_USE_NOTIFICATIONS | push notification code found         | notifications.enabled=true + Firebase files |
+| T20_USE_DEVICE_INFO   | navigator.userAgent sniffing found   | window.**PLATFORM**                         |
 
 **depends_on graph:**
 
@@ -424,6 +474,12 @@ Older apps have `buildApp:android` / `buildApp:ios` scripts: same commands.
 
 Use MCP `debug_issue` with symptom text. Matches via keyword scoring against known_errors table.
 
+### Build errors (1.4.0+):
+
+- BUNDLE-001: an import names something its module does not export. Fix the name at the file and line shown, or install a dependency version that exports it
+- BUNDLE-002: an import could not be resolved (wrong path, alias missing from `_moduleAliases`, package not installed)
+- BUNDLE-000: any other bundler error. Before 1.4.0 the two above were also BUNDLE-000
+
 ### Most common native build errors:
 
 **Android SDK error**
@@ -446,6 +502,8 @@ Use MCP `debug_issue` with symptom text. Matches via keyword scoring against kno
 
 - ANDROID-010 / IOS-005: `public/icon.png` is not a PNG, not square or under 1024px
 - IOS-006: `public/icon.png` has an alpha channel; flatten it before an iOS release
+- IOS-016: `ios.deviceFamily` is not `iphone`, `ipad` or `universal` (1.3.2+)
+- IOS-017: an App Store release targets iPad but `public/ios/appIcons` has iPhone sizes only; set `ios.deviceFamily` to `iphone` or use `public/icon.png` (1.3.2+)
 
 **Blank page on native / hydration mismatch**
 
@@ -470,8 +528,8 @@ Use MCP `debug_issue` with symptom text. Matches via keyword scoring against kno
 
 **File picker / camera silently does nothing on Android**
 
-- `<input type="file">` / `<input capture>` unreliable in WebView
-- Replace with `useFilePicker().execute()` / `useCamera().execute()`
+- Before 1.3.3, `<input type="file">` does nothing in the Android app: upgrade, or use `useFilePicker().execute()`
+- `<input capture>` is ignored on Android in every version: use `useCamera().execute()`
 
 **`window.WebBridge is not defined`**
 

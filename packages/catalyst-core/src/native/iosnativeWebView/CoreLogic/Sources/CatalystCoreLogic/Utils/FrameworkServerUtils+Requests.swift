@@ -58,38 +58,83 @@ extension FrameworkServerUtils {
 
         let headerData = buffer[buffer.startIndex..<headerEnd.lowerBound]
         let body = buffer[headerEnd.upperBound...]
-        guard let expected = Self.contentLength(inHeaders: headerData) else {
+        guard let expected = Self.contentLength(inHeaders: headerData),
+              let route = Self.requestRoute(inHeaders: headerData) else {
             discardPendingRequest(for: connection)
             sendHTTPResponse(on: connection, statusCode: CatalystConstants.ErrorCodes.badRequest, body: "Bad Request")
             return
         }
 
-        if expected > Self.maxBodyBytes {
+        let isAIPost = isAIPostRoute(method: route.method, path: route.path)
+        if isAIPost, !Self.isLoopbackPeer(connection.endpoint) {
+            discardPendingRequest(for: connection)
+            sendHTTPResponse(on: connection, statusCode: 403, body: "Forbidden")
+            return
+        }
+
+        let routeLimit = isAIPost ? Self.maxAIBodyBytes : Self.maxNonAIBodyBytes
+        let declaredOrBuffered = max(expected, body.count)
+        if declaredOrBuffered > routeLimit {
             discardPendingRequest(for: connection)
             sendHTTPResponse(on: connection, statusCode: 413, body: "Payload Too Large")
             return
         }
+
+        requestStateLock.lock()
+        let otherReserved = pendingBodyReservations.reduce(into: 0) { sum, entry in
+            if entry.key != key { sum += entry.value }
+        }
+        if otherReserved + declaredOrBuffered > maxTotalPendingBodyBytes {
+            pendingRequests.removeValue(forKey: key)
+            pendingBodyReservations.removeValue(forKey: key)
+            requestStateLock.unlock()
+            sendHTTPResponse(on: connection, statusCode: 503, body: "Service Unavailable")
+            return
+        }
+
         if body.count < expected {
             if isComplete {
+                pendingRequests.removeValue(forKey: key)
+                pendingBodyReservations.removeValue(forKey: key)
+                requestStateLock.unlock()
                 // The client closed the connection before sending the declared body: reject rather than
                 // handle a truncated request.
-                discardPendingRequest(for: connection)
                 sendHTTPResponse(on: connection, statusCode: CatalystConstants.ErrorCodes.badRequest, body: "Bad Request")
                 return
             }
-            requestStateLock.lock(); pendingRequests[key] = buffer; requestStateLock.unlock()
+            pendingRequests[key] = buffer
+            pendingBodyReservations[key] = expected
+            requestStateLock.unlock()
             receiveHTTPRequest(on: connection)
             return
         }
 
-        discardPendingRequest(for: connection)
+        pendingRequests.removeValue(forKey: key)
+        pendingBodyReservations.removeValue(forKey: key)
+        requestStateLock.unlock()
         dispatchRequest(headerData: Data(headerData), body: Data(body.prefix(max(expected, 0))), isComplete: isComplete, on: connection)
     }
 
     func discardPendingRequest(for connection: NWConnection) {
+        let key = ObjectIdentifier(connection)
         requestStateLock.lock()
-        pendingRequests.removeValue(forKey: ObjectIdentifier(connection))
+        pendingRequests.removeValue(forKey: key)
+        pendingBodyReservations.removeValue(forKey: key)
         requestStateLock.unlock()
+    }
+
+    static func requestRoute(inHeaders headerData: Data) -> (method: String, path: String)? {
+        guard let text = String(data: headerData, encoding: .utf8),
+              let requestLine = text.components(separatedBy: "\r\n").first else { return nil }
+        let components = requestLine.components(separatedBy: " ")
+        guard components.count >= 2, !components[0].isEmpty, !components[1].isEmpty else { return nil }
+        return (method: components[0], path: components[1])
+    }
+
+    func isAIPostRoute(method: String, path: String) -> Bool {
+        guard method == "POST" else { return false }
+        let aiPrefix = "/framework-\(sessionId)/ai/"
+        return path == aiPrefix + "stream" || path == aiPrefix + "generate"
     }
 
     /// The declared body length: 0 when there is no Content-Length header, nil when it is malformed or negative

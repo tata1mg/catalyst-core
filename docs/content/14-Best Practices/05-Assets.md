@@ -1,5 +1,7 @@
 ---
-title: Assets
+title: "Asset Best Practices: Public, Bundled, Native"
+sidebar_label: "Assets"
+description: "Choose where assets live in Catalyst: public files served as-is, bundled app assets, and native-only assets, to avoid broken URLs and bloat."
 slug: Assets
 id: Assets
 ---
@@ -20,7 +22,7 @@ Use `public/` for files that must be served as-is:
 - static share images
 - `offline.html` for native offline fallback
 
-```
+```text
 public/
 ├── favicon.ico
 ├── manifest.json
@@ -29,67 +31,66 @@ public/
     └── logo.png
 ```
 
-Access them at the root path:
+In development, `public/` is served at the root path. In production, Catalyst serves built client assets under `build/client/assets` and offline files by default, so extra `public/` folders need an `express.static` mount in `addMiddlewares` (`server/server.js`):
+
+```javascript title="server/server.js"
+import express from "express";
+import path from "path";
+
+export function addMiddlewares(app) {
+  app.use("/images", express.static(path.join(__dirname, "../public/images")));
+}
+```
+
+Once mounted, reference them from JSX or your document shell:
 
 ```jsx
-<img src="/images/logo.png" alt="Logo" />
-<link rel="icon" href="/favicon.ico" />
+function BrandAssets() {
+  return (
+    <>
+      <img src="/images/logo.png" alt="Logo" />
+      <link rel="icon" href="/favicon.ico" />
+    </>
+  );
+}
 ```
 
 ### Imported assets in app code
 
-Import assets from source when they are part of the application UI. This lets webpack fingerprint and bundle them correctly.
+Import assets from source when they are part of the application UI so Vite fingerprints and bundles them:
 
-```jsx
-import logo from "@static/images/logo.png";
+```jsx title="src/js/containers/Header/Header.js"
+import logo from "./logo.png";
 
 function Header() {
   return <img src={logo} alt="Logo" />;
 }
 ```
 
+A fresh app defines only the aliases `@api`, `@containers`, `@server`, `@config`, `@css` and `@routes` (plus `@store` in Redux templates). Add custom aliases to `_moduleAliases` in `package.json`.
+
 ### Native assets
 
-Some universal app assets are discovered from the filesystem during native builds. They are not configured through config keys:
+Universal app assets discovered from the filesystem during native builds (no extra config keys needed):
 
-- app icons in `public/android/appIcons/` and `public/ios/appIcons/`
-- splash images in `public/android/splashscreen.*` and `public/ios/splashscreen.*`
+- app icons in `public/android/appIcons/` and `public/ios/appIcons/` (use the single 1024x1024 `public/icon.png` if targeting iPad via `WEBVIEW_CONFIG.ios.deviceFamily`)
+- splash images in `public/android/splashscreen.*` and `public/ios/splashscreen.*`, and optional `public/splashscreen.html`
 - notification icons in `public/notification-icon.*` and `public/notification-large.*`
 - offline fallback page at `public/offline.html`
 
-Do not add custom config paths for these assets. Catalyst native build scripts discover them by location and naming pattern.
-
 ## Configure Asset Delivery Correctly
 
-For production builds, make sure the emitted asset host is correct:
-
-```json
+```json title="config/config.json"
 {
   "PUBLIC_STATIC_ASSET_URL": "https://cdn.example.com",
   "PUBLIC_STATIC_ASSET_PATH": "/assets/"
 }
 ```
 
-If the asset URL is wrong, SSR may work while styles, chunks, or images fail after hydration.
+If `PUBLIC_STATIC_ASSET_URL` is wrong, SSR HTML loads while scripts, CSS, and hashed images fail to resolve.
 
 ## Caching Guidance
 
-- fingerprinted bundled assets are good candidates for aggressive CDN caching
-- cache large static resources intentionally rather than blanket-caching everything
-- for universal apps, use `cachePattern` for high-value static assets only
-- verify that your cache patterns match filenames, not assumptions about full URLs
-
-## Practical Recommendations
-
-- keep `public/` for truly public files, not for every image in the app
-- import UI assets from source code when you want bundling and hashing
-- optimize image size before commit rather than relying on runtime delivery alone
-- test `offline.html` on an actual offline device flow, not just in browser devtools
-- treat native icons and splash assets as release artifacts and validate them in the packaged app
-
-## Best Practices
-
-1. **Use `public/` selectively** for files that must keep a stable URL.
-2. **Import app-owned assets in code** when you want bundling and cache-safe filenames.
-3. **Use a CDN in production** by setting `PUBLIC_STATIC_ASSET_URL` correctly.
-4. **Keep native asset naming exact** because build-time discovery depends on it.
+- Fingerprinted bundled assets can use long-lived immutable CDN caching (`max-age=31536000, immutable`).
+- For universal apps, configure `WEBVIEW_CONFIG.android.cachePattern` / `WEBVIEW_CONFIG.ios.cachePattern` intentionally rather than wildcarding API endpoints.
+- Test `public/offline.html` natively without connectivity.

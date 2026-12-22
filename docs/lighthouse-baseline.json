@@ -1,0 +1,83 @@
+{
+  "tolerance": 0.03,
+  "runs": 3,
+  "local": {
+    "floors": {
+      "performance": 0.65,
+      "accessibility": 0.98,
+      "best-practices": 0.95,
+      "seo": 0.98
+    },
+    "warnings": [
+      "performance"
+    ],
+    "routes": {
+      "/": {
+        "scores": {
+          "performance": 0.71,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "maxLargestJsBytes": 584197,
+        "maxTotalBytes": 920931
+      },
+      "/releases": {
+        "scores": {
+          "performance": 0.88,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "maxLargestJsBytes": 584197,
+        "maxTotalBytes": 1456499
+      },
+      "/releases/1.3.4": {
+        "scores": {
+          "performance": 0.78,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "maxLargestJsBytes": 584197,
+        "maxTotalBytes": 987929
+      },
+      "/content/Introduction/why-catalyst": {
+        "scores": {
+          "performance": 0.99,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "maxLargestJsBytes": 584197,
+        "maxTotalBytes": 921023
+      },
+      "/content/API%20Reference/hooks": {
+        "scores": {
+          "performance": 0.99,
+          "accessibility": 1,
+          "best-practices": 1,
+          "seo": 1
+        },
+        "maxLargestJsBytes": 584197,
+        "maxTotalBytes": 923550
+      }
+    }
+  },
+  "prod": {
+    "floors": {
+      "performance": 0.85,
+      "accessibility": 0.98,
+      "best-practices": 0.78,
+      "seo": 0.98
+    },
+    "warnings": [],
+    "routes": {
+      "/": {},
+      "/releases": {},
+      "/releases/1.3.4": {},
+      "/content/Introduction/why-catalyst": {},
+      "/content/API%20Reference/hooks": {}
+    }
+  }
+}

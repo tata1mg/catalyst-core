@@ -1,13 +1,15 @@
 ---
-title: Navigation
+title: "Navigation and Links in Catalyst"
+sidebar_label: "Navigation"
 slug: navigation
 id: navigation
 sidebar_position: 2
+description: "Navigate in Catalyst apps with React Router's Link component and useNavigate hook, pass state, replace history, and redirect from fetchers."
 ---
 
 # Navigation
 
-The examples use the integrated router in Catalyst `0.3.x`. For `0.2.x`, keep the equivalent imports
+The examples use the integrated router in Catalyst `1.x`. For legacy `0.2.x`, keep the equivalent imports
 from `@tata1mg/router` until upgrading.
 
 Catalyst builds on [React Router v7](https://reactrouter.com) for navigation. React Router is a peer dependency, so install it alongside Catalyst and import router components and hooks from `react-router` directly:
@@ -77,7 +79,7 @@ navigate("/login", { replace: true });
 
 ## Navigation in Fetchers
 
-Both `clientFetcher` and `serverFetcher` receive a `navigate` function for redirects:
+`clientFetcher` receives a `navigate` function. `serverFetcher` has no `navigate`; it receives the Express `res` object and redirects with `res.redirect()`:
 
 ### Client Fetcher
 
@@ -96,14 +98,14 @@ Home.clientFetcher = async ({ navigate }) => {
 
 ### Server Fetcher
 
-On the server, `navigate` triggers an HTTP redirect:
+On the server, use `res.redirect()` to send an HTTP redirect:
 
 ```javascript
-Home.serverFetcher = async ({ navigate }) => {
+Home.serverFetcher = async ({ res }) => {
   const isAuthenticated = await checkServerAuth();
 
   if (!isAuthenticated) {
-    navigate("/login");
+    res.redirect("/login");
     return;
   }
 

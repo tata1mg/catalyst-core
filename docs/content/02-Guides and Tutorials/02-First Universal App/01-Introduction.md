@@ -1,5 +1,7 @@
 ---
-title: First Universal App
+title: "Build Your First Catalyst Universal App"
+sidebar_label: "First Universal App"
+description: "Create a Catalyst universal app and run it on web, Android and iOS, then build for release and call native device APIs."
 slug: first-universal-app
 id: first-universal-app
 ---
@@ -10,7 +12,7 @@ This guide gives a clean first-flow for building a Catalyst universal app for We
 
 ## Prerequisites
 
-- Node.js 22 or newer
+- Node.js 22.12 or later
 - For iOS: macOS with Xcode installed. You never need to open it.
 - For Android: nothing else. Android Studio is optional; the first build installs the JDK, SDK and emulator it needs.
 
@@ -77,7 +79,18 @@ Uploading to Google Play and App Store Connect is manual. [Releasing a Full App]
 
 ## Step 6: Native APIs
 
-Use hooks from `catalyst-core/hooks` for platform-native features.
+Use hooks from `catalyst-core/hooks` for platform-native features. The hooks connect to the native bridge themselves when they load, so there is no setup step. Calling `WebBridge.init()` in `client/index.js` is optional; it still works and returns `{ bridge, platform, getDeviceInfo }`.
+
+```jsx
+import { useNetworkStatus } from "catalyst-core/hooks"
+
+export function OfflineBanner() {
+    const { online } = useNetworkStatus()
+    return online ? null : <div>You are offline</div>
+}
+```
+
+Inside the app a hook talks to the device. In a browser, hooks with a web fallback (such as `useNetworkStatus`) use it, and the others do nothing and log a warning in the console.
 
 - [Hooks Overview](/content/API%20Reference/hooks)
 
@@ -85,4 +98,4 @@ Use hooks from `catalyst-core/hooks` for platform-native features.
 
 - [Performance Profiling](/content/Core%20Concepts/performance-profiling)
 - [Universal App Deployment](/content/Deployment/universal-app-deployment)
-- [Best Practices for Universal Apps](/content/Best%20Practices/universal-app)
+- [Best Practices for Universal Apps](/content/Best%20Practices/universal-app-best-practices)

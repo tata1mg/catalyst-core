@@ -1,0 +1,97 @@
+<Kicker>
+Everything in 1.4.0 is about how soon a page starts arriving and how much of it a returning visitor already has. Each feature is off until it is turned on, and the public API has no breaking changes. `react` and `react-dom` are now peer dependencies, so the app's own React is the only copy.
+</Kicker>
+
+<Section eyebrow="01 / Try it" title="One line on a route, one flag in config.">
+
+<Snippets>
+
+<Snippet label="src/js/routes/index.js" note="A cached shell first, the app streamed in">
+
+```javascript
+const Home = split(() => import("@containers/Home/Home"))
+Home.renderMode = "ppr"
+Home.pprFallback = <HomeSkeleton />
+```
+
+</Snippet>
+
+<Snippet label="config/config.json" note="PPR needs React 19.2">
+
+```json
+{
+    "PPR_ENABLE": true,
+    "CLOUDFLARE_EARLY_HINTS_ENABLE": true,
+    "STABLE_CHUNK_NAMES_ENABLE": true
+}
+```
+
+</Snippet>
+
+<Snippet label="client/index.js" note="Once, around the hydrated root">
+
+```jsx
+import { hydrationReady, PPRHydrationBoundary } from "catalyst-core"
+
+hydrationReady().then(() => {
+    hydrateRoot(container, <PPRHydrationBoundary>{Application}</PPRHydrationBoundary>)
+})
+```
+
+</Snippet>
+
+</Snippets>
+
+For partial prerendering, install React 19.2 with `npm install react@19.2.9 react-dom@19.2.9`. Details: [Rendering Modes](/content/Core%20Concepts/rendering-modes), [Early Hints](/content/API%20Reference/configuration-api#early-hints) and the [upgrade notes](/content/Migration/0.0.1-beta.4#upgrading-from-13x-to-140).
+
+</Section>
+
+<Section eyebrow="02 / What's new" title="Sooner first bytes, and less to download again.">
+
+<Features>
+
+<Feature title="Partial prerendering" code={'Home.renderMode = "ppr"'} by="AshrefRaj" pr="606">
+
+The document and a skeleton for the route are prerendered once and kept in memory. A request gets that shell as soon as `App.serverSideFunction` has run, before the route's data is fetched, and the app streams in when the data is ready. Existing `serverFetcher` and `clientFetcher` code works unchanged. Bots get the streaming path, with every tag in the head and real status codes. See [Rendering Modes](/content/Core%20Concepts/rendering-modes) for what a shared shell means for meta tags, status codes and per-request markup.
+
+</Feature>
+
+<Feature title="Static pages" code={'Pricing.renderMode = "static"'} by="AshrefRaj" pr="606">
+
+A page that is the same for every visitor can be rendered once and replayed from memory, with no data fetch and no render on later requests. `App.serverSideFunction` still runs each time, so redirects and auth checks apply. The cache is bounded by `STATIC_PAGE_CACHE_MAX`, `STATIC_PAGE_CACHE_MAX_BYTES` and an optional `STATIC_PAGE_CACHE_TTL_MS`.
+
+</Feature>
+
+<Feature title="Early Hints" code="CLOUDFLARE_EARLY_HINTS_ENABLE" by="AshrefRaj" pr="605">
+
+Every page response carries a `Link` header with the route's scripts and the entries the app adds through `EARLY_HINTS_LINKS` or the `getEarlyHintLinks` hook. A CDN with Early Hints replays it as a `103` to later visitors, so the browser downloads scripts while the server is still rendering. With `SCRIPT_INTEGRITY_ENABLE`, the entries carry the scripts' hashes.
+
+</Feature>
+
+<Feature title="Chunk names that survive a release" code="STABLE_CHUNK_NAMES_ENABLE" by="AshrefRaj" pr="642">
+
+A change to one lazily loaded page no longer renames the shared chunks that load it and every chunk that imports them. Returning visitors keep those files in cache after a release. It acts on apps with 20 or more lazily loaded pages and widgets, and smaller apps build as before.
+
+</Feature>
+
+</Features>
+
+</Section>
+
+<Section eyebrow="03 / Also new" title="Smaller things, sorted.">
+
+<Fixes>
+
+<Fix by="akshat-OwO" pr="591">In development, an edit to a fetcher applies without a restart. An edited `clientFetcher` runs again in place, and an edited `serverFetcher` reloads the page when its data is on screen.</Fix>
+
+<Fix by="akshat-OwO" pr="589">A failed build names a missing export as `BUNDLE-001` and an unresolved import as `BUNDLE-002`, with the file, the line and a code frame.</Fix>
+
+<Fix by="AshrefRaj" pr="605">`PRELOAD_STATIC_IMPORTS_ENABLE` renders a `modulepreload` link for each of a route's static imports, so the browser fetches them alongside the route chunk.</Fix>
+
+<Fix by="AshrefRaj" pr="606">`react` and `react-dom` are peer dependencies (`^19.0.0`). New apps are created with React 19.2.9 and `<PPRHydrationBoundary>` in place.</Fix>
+
+</Fixes>
+
+</Section>
+
+<Thanks release="1.4.0" people={["AshrefRaj", "akshat-OwO", "mayansharma"]} />

@@ -1,5 +1,7 @@
 # Creating a Catalyst App
 
+`create-catalyst-app` requires Node.js 22 or later. Node.js 20 support has been dropped.
+
 Scaffold your Catalyst app swiftly with `create-catalyst-app`. This tool expedites the process by initializing your project with predefined configurations. To kickstart your project, execute the following command:
 
 ```bash

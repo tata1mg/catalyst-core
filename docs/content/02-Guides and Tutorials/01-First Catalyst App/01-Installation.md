@@ -1,11 +1,13 @@
 ---
-title: Installation
+title: "Install Catalyst: System Requirements"
+sidebar_label: "Installation"
+description: "Check Catalyst system requirements (Node 22.12 or later on macOS and Linux, WSL on Windows) and install it to create a new React SSR app."
 slug: installation
 id: installation
 ---
 ### System Requirements
 
-* Node version [20.4.0](https://nodejs.org/docs/latest-v20.x/api/index.html) or later
+* Node version [22.12](https://nodejs.org/docs/latest-v22.x/api/index.html) or later
 * Supported platforms: macOS, Linux.
 
 For windows users, we recommend using Windows Subsystem for Linux (WSL) for the best development experience.
@@ -20,12 +22,12 @@ npx create-catalyst-app@latest
 
 Upon successful installation, you will see the following prompts in your terminal:
 
-* Enter the name of your Catalyst application
-* Enter a description for your application
-* Enable TypeScript support? (Y/n)
-* Include Tailwind CSS? (Y/n)
-* Add MCP (Model Context Protocol) support? (Y/n)
-* Choose a state management option
+* What is your project named?
+* What is your project description?
+* Would you like to use TypeScript?
+* Would you like to use Tailwind CSS?
+* Choose state management (None, Redux or Redux Toolkit)
+* Would you like to set up an MCP server?
 
 Once the packages are installed, move into the new project folder and start the development server with the following command:
 
@@ -47,4 +49,4 @@ Catalyst comes with built-in support for:
 
 All these options can be configured when creating an app using `create-catalyst-app` and choosing these options during the setup process.
 
-When you choose the MCP option, a local `mcp.js` file is created and can be linked to any MCP supporting client like Claude Desktop, Cursor, or Deputy Dev.
+When you choose the MCP option, Catalyst configures `node_modules/catalyst-core/mcp_v2/mcp.js` inside your project and prints the entry to add to MCP clients like Claude Desktop, Cursor, or Deputy Dev (see [MCP Integration](/content/mcp-integration)). Every new app also gets an `AGENTS.md`, which tells AI coding agents to use the Catalyst MCP server, and a `CLAUDE.md` that points Claude Code to it.

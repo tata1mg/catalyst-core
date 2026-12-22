@@ -34,3 +34,20 @@ export const githubReleaseUrl = (tag) =>
 
 export const npmUrl = (version) =>
     `https://www.npmjs.com/package/catalyst-core/v/${version}`
+
+/**
+ * schema.org VideoObject for a release film, for search engines. `pageUrl` is
+ * the page the player is on (a release page or the releases index).
+ */
+export const releaseVideoObject = (release, title, pageUrl, siteUrl) => ({
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: `${title} release film`,
+    description: release.summary,
+    thumbnailUrl: [`${siteUrl}${release.poster}`],
+    uploadDate: release.date,
+    ...(release.videoSeconds ? { duration: `PT${release.videoSeconds}S` } : {}),
+    contentUrl: release.video,
+    url: pageUrl,
+    inLanguage: 'en',
+})

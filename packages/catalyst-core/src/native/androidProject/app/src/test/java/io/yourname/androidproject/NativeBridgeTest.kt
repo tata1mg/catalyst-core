@@ -1,8 +1,25 @@
 package io.yourname.androidproject
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.webkit.PermissionRequest
+import android.webkit.WebView
+import androidx.activity.result.ActivityResultLauncher
+import androidx.core.content.ContextCompat
+import io.yourname.androidproject.utils.WebPermissionPolicy
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
+import org.mockito.Mockito.mockStatic
+import org.mockito.kotlin.any
+import org.mockito.kotlin.doAnswer
+import org.mockito.kotlin.doReturn
+import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
+import org.mockito.kotlin.times
+import org.mockito.kotlin.verify
+import org.mockito.kotlin.whenever
+import java.util.Properties
 
 /**
  * Unit tests for NativeBridge
@@ -465,5 +482,102 @@ class NativeBridgeTest {
         assertEquals("NOTIFICATION", permissionResult.getString("permission"))
         assertFalse(permissionResult.getBoolean("granted"))
         assertEquals("USER_DENIED", permissionResult.getString("reason"))
+    }
+
+    @Test
+    fun `items 8 and 9 origin gate matrix allows own origin and explicit prefix rules but rejects lookalikes and unsafe rules`() {
+        val appUrl = "https://app.example.com/start"
+        val rules = WebPermissionPolicy.parseAllowedUrlRules(
+            "https://partner.example.com/*, *evil.example.net*, *.sub.example.com, https://bare.example.com, https://partner.example.com/path/*"
+        )
+        // Own origin + explicit prefix allowed
+        assertTrue(WebPermissionPolicy.isTrustedOrigin("https://app.example.com/other", appUrl, rules))
+        assertTrue(WebPermissionPolicy.isTrustedOrigin("https://partner.example.com/voice", appUrl, rules))
+
+        // Foreign, lookalike, substring/suffix/bare, scheme/port mismatches rejected (10x stress)
+        val rejected = listOf(
+            "https://evil.example.net/",
+            "https://partner.example.com.attacker.invalid/",
+            "https://a.sub.example.com/",
+            "https://bare.example.com/",
+            "http://partner.example.com/",
+            "https://partner.example.com:8443/"
+        )
+        repeat(10) {
+            for (badOrigin in rejected) {
+                assertFalse("Should reject $badOrigin", WebPermissionPolicy.isTrustedOrigin(badOrigin, appUrl, rules))
+                val granted = WebPermissionPolicy.grantable(
+                    arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE, PermissionRequest.RESOURCE_VIDEO_CAPTURE),
+                    hasCamera = true,
+                    hasMicrophone = true,
+                    originTrusted = WebPermissionPolicy.isTrustedOrigin(badOrigin, appUrl, rules)
+                )
+                assertArrayEquals(emptyArray<String>(), granted)
+            }
+        }
+    }
+
+    @Test
+    fun `row 28 camera bridge commands ignore untrusted origins and allow own or explicit prefix origins`() {
+        val permissionLauncher: ActivityResultLauncher<String> = mock()
+        val mainActivity: MainActivity = mock {
+            on { properties } doReturn Properties()
+        }
+        doAnswer { invocation ->
+            (invocation.arguments[0] as Runnable).run()
+            null
+        }.whenever(mainActivity).runOnUiThread(any())
+        whenever(
+            mainActivity.registerForActivityResult<String, Boolean>(
+                any<androidx.activity.result.contract.ActivityResultContract<String, Boolean>>(),
+                any()
+            )
+        ).thenReturn(permissionLauncher)
+
+        val webView: WebView = mock()
+        val props = Properties().apply {
+            setProperty("accessControl.enabled", "true")
+            setProperty(
+                "accessControl.allowedUrls",
+                "https://partner.example.com/*, *evil.example.net*, *.sub.example.com, https://bare.example.com, https://partner.example.com/path/*"
+            )
+        }
+        val bridge = NativeBridge(mainActivity, webView, props)
+        bridge.setTrustedAppUrl("https://app.example.com/start")
+
+        mockStatic(ContextCompat::class.java).use { contextCompat ->
+            contextCompat.`when`<Int> { ContextCompat.checkSelfPermission(any(), any()) }
+                .thenReturn(PackageManager.PERMISSION_DENIED)
+
+            val untrustedOrigins = listOf(
+                null,
+                "",
+                "file:///android_asset/index.html",
+                "https://evil.example.net/",
+                "https://partner.example.com.attacker.invalid/",
+                "https://a.sub.example.com/",
+                "https://bare.example.com/",
+                "http://partner.example.com/",
+                "https://partner.example.com:8443/"
+            )
+            for (badUrl in untrustedOrigins) {
+                whenever(webView.url).thenReturn(badUrl)
+                bridge.openCamera("{}")
+                bridge.requestCameraPermission("{}")
+            }
+            verify(permissionLauncher, never()).launch(any())
+            verify(webView, never()).evaluateJavascript(any(), any())
+
+            // Own origin and explicit prefix rules are trusted and trigger permissionLauncher.launch(CAMERA)
+            whenever(webView.url).thenReturn("https://app.example.com/camera")
+            bridge.openCamera("{}")
+            bridge.requestCameraPermission("{}")
+
+            whenever(webView.url).thenReturn("https://partner.example.com/camera")
+            bridge.openCamera("{}")
+            bridge.requestCameraPermission("{}")
+
+            verify(permissionLauncher, times(4)).launch(Manifest.permission.CAMERA)
+        }
     }
 }

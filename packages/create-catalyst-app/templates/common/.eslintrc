@@ -1,6 +1,22 @@
 {
     "rules": {
-        "react-hooks/exhaustive-deps": "error" // Checks effect dependencies
+        "react-hooks/exhaustive-deps": "error", // Checks effect dependencies
+        // React 19 ignores propTypes, and the app does not depend on prop-types.
+        "react/prop-types": "off",
+        "no-restricted-syntax": [
+            "error",
+            {
+                // <a href="/path"> and <a href={`/path/${id}`}>. Not flagged: external and
+                // protocol-relative URLs, #hash links, anchors with target or download,
+                // and an href held in a variable.
+                "selector": "JSXOpeningElement[name.name='a']:not(:has(JSXAttribute[name.name=/^(target|download)$/])) > JSXAttribute[name.name='href']:matches([value.value=/^[\\u002F](?![\\u002F])/], [value.expression.value=/^[\\u002F](?![\\u002F])/], [value.expression.quasis.0.value.raw=/^[\\u002F](?![\\u002F])/])",
+                "message": "Use <Link to=\"...\"> from react-router for a link inside the app. A plain <a href> reloads the whole page."
+            },
+            {
+                "selector": "AssignmentExpression[left.property.name='title']:matches([left.object.name='document'], [left.object.property.name='document'])",
+                "message": "Do not assign document.title. Set the title with Page.setMetaData, so the server-rendered HTML has it too."
+            }
+        ]
     },
     "env": {
         "browser": true,

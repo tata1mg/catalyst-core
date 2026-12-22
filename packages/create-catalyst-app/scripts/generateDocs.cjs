@@ -42,18 +42,34 @@ function readExistingIndex() {
     }
 }
 
+// Keys stay where they already are, so regenerating changes only the entries
+// that changed. Deleting this package's keys and adding them back moved them
+// to the end, and each of the two generators that share index.json then
+// reordered the other's entries on every run. A new code goes after the last
+// entry of its category.
+function mergeIndex(existing, owned, ownedCategories) {
+    const entries = Object.entries(existing)
+        .filter(([code, entry]) => !ownedCategories.has(entry.category) || owned[code])
+        .map(([code, entry]) => [code, owned[code] || entry])
+    for (const [code, entry] of Object.entries(owned)) {
+        if (entries.some(([existingCode]) => existingCode === code)) continue
+        let last = -1
+        entries.forEach(([, other], i) => {
+            if (other.category === entry.category) last = i
+        })
+        entries.splice(last === -1 ? entries.length : last + 1, 0, [code, entry])
+    }
+    return Object.fromEntries(entries)
+}
+
 function generateDocs() {
     clearGeneratedCategoryDirs()
 
     // Merge into the shared errors/index.json rather than overwriting it —
-    // catalyst-core's own generateDocs.js owns every other category.
-    const index = readExistingIndex()
-    // Drop this package's own entries first, so a code removed from
-    // ERROR_DEFINITIONS does not linger in the index.
+    // catalyst-core's own generateDocs.js owns every other category. A code
+    // removed from ERROR_DEFINITIONS is dropped by the merge.
     const ownedCategories = new Set(Object.values(ERROR_DEFINITIONS).map((d) => d.category))
-    for (const code of Object.keys(index)) {
-        if (ownedCategories.has(index[code].category)) delete index[code]
-    }
+    const owned = {}
 
     for (const [code, def] of Object.entries(ERROR_DEFINITIONS)) {
         const dir = path.join(ERRORS_DIR, def.category)
@@ -61,7 +77,7 @@ function generateDocs() {
         const filePath = path.join(dir, `${code}.md`)
         writeFileSync(filePath, renderMarkdown(code, def))
 
-        index[code] = {
+        owned[code] = {
             category: def.category,
             message: def.defaultMessage,
             details: def.defaultDetails,
@@ -70,8 +86,9 @@ function generateDocs() {
         }
     }
 
+    const index = mergeIndex(readExistingIndex(), owned, ownedCategories)
     mkdirSync(ERRORS_DIR, { recursive: true })
-    writeFileSync(INDEX_PATH, JSON.stringify(index, null, 4))
+    writeFileSync(INDEX_PATH, `${JSON.stringify(index, null, 4)}\n`)
 
     return { count: Object.keys(ERROR_DEFINITIONS).length, errorsDir: ERRORS_DIR }
 }

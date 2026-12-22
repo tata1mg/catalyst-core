@@ -1,11 +1,12 @@
 import WebKit
+import AVFoundation
 import os
 import UIKit
 import CatalystCoreLogic
 
 private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.app", category: "WebViewNavigation")
 
-class WebViewNavigationDelegate: NSObject, WKNavigationDelegate {
+class WebViewNavigationDelegate: NSObject, WKNavigationDelegate, WKUIDelegate {
     private var viewModel: WebViewModel
     private let offlineFileName = "offline.html"
     private let offlineSubdirectory = "offline"
@@ -13,16 +14,18 @@ class WebViewNavigationDelegate: NSObject, WKNavigationDelegate {
     private var offlineSnapshotVisibleURL: String?
     private var lastTargetURL: URL?
     private let initialURL: URL?
+    private let allowedUrlRules: [String]
     private weak var cameraManager: NativeCameraManager?
     private var pageLoadStartMs: Int64?
     private var didEmitColdStart = false
     private var hasStartedProfilerNavigation = false
 
-    init(viewModel: WebViewModel, initialURL: URL?, cameraManager: NativeCameraManager? = nil) {
+    init(viewModel: WebViewModel, initialURL: URL?, cameraManager: NativeCameraManager? = nil, allowedUrlRules: [String] = []) {
         self.viewModel = viewModel
         self.initialURL = initialURL
         self.lastTargetURL = initialURL
         self.cameraManager = cameraManager
+        self.allowedUrlRules = allowedUrlRules
         super.init()
     }
 
@@ -551,5 +554,61 @@ class WebViewNavigationDelegate: NSObject, WKNavigationDelegate {
         }
         components.fragment = nil
         return components.url?.absoluteString ?? url.absoluteString
+    }
+}
+
+// MARK: - WKUIDelegate
+
+extension WebViewNavigationDelegate {
+    /// getUserMedia: grant the microphone once the app holds it (the page asks through the bridge first), refuse it
+    /// when the user said no, and leave anything else to WebKit. See MediaPermissionPolicy; Android makes the same
+    /// call in WebPermissionPolicy.
+    @available(iOS 15.0, *)
+    func webView(
+        _ webView: WKWebView,
+        requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+        initiatedByFrame frame: WKFrameInfo,
+        type: WKMediaCaptureType,
+        decisionHandler: @escaping (WKPermissionDecision) -> Void
+    ) {
+        decisionHandler(mediaCaptureDecision(originURL: origin.originURL, isMainFrame: frame.isMainFrame, type: type))
+    }
+
+    @available(iOS 15.0, *)
+    internal func mediaCaptureDecision(
+        originURL: URL?,
+        isMainFrame: Bool,
+        type: WKMediaCaptureType
+    ) -> WKPermissionDecision {
+        // The app holding the permission is not enough: only the app's own top-level frame (or an explicit prefix
+        // rule from accessControl.allowedUrls) may capture. Any other origin or subframe is refused outright.
+        guard MediaPermissionPolicy.isTrustedOrigin(
+            origin: originURL,
+            appURL: initialURL,
+            allowedUrlRules: allowedUrlRules,
+            isMainFrame: isMainFrame
+        ) else {
+            return .deny
+        }
+        let kind: MediaCaptureKind
+        switch type {
+        case .camera: kind = .camera
+        case .microphone: kind = .microphone
+        case .cameraAndMicrophone: kind = .cameraAndMicrophone
+        @unknown default:
+            return .prompt
+        }
+        let camera: MediaAuthorization
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized: camera = .authorized
+        case .notDetermined: camera = .notDetermined
+        default: camera = .denied
+        }
+        let microphone = MicrophonePermission.authorization()
+        switch MediaPermissionPolicy.decision(for: kind, camera: camera, microphone: microphone) {
+        case .grant: return .grant
+        case .deny: return .deny
+        case .prompt: return .prompt
+        }
     }
 }

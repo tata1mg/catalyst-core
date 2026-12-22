@@ -133,4 +133,5 @@ const configureLogger = (config = {}) => {
     return Logger
 }
 
+/** @docs export:catalyst-core/logger:configureLogger */
 export { configureLogger }

@@ -11,8 +11,9 @@ import fs from "fs"
 import { toMountPathPrefix } from "../vite/resolveDevServerConfig.js"
 import { validateMiddleware, handleError, safeCall } from "./utils/validator.js"
 import { botDetectionMiddleware } from "./utils/botDetectionMiddleware.js"
+import { cspNonceMiddleware } from "./utils/cspNonce.js"
 import { cjsRequire } from "./utils/cjsRequire.js"
-import { mountAIBodyParser, parseAIConfig } from "./utils/aiBodyParser.js"
+import { isCatalystAIInstalled, mountAIBodyParser, parseAIConfig, resolveAIBasePath } from "./utils/aiBodyParser.js"
 
 const { header, row, glyph, t, GUTTER, duration } = cjsRequire("../../cli/theme.js")
 const { diagnostic, runtimeFailure } = cjsRequire("../../cli/diagnostic.js")
@@ -51,7 +52,9 @@ function reportRuntimeError({ error, code, docs, scope }: any) {
     }
     const fingerprint = `${code}|${error?.message ?? String(error)}|${String(error?.stack || "").split("\n")[1] || ""}`
     if (fingerprint === lastReport && outputMode === "default") {
-        process.stderr.write(`${GUTTER}${t.bad(glyph.fail)} ${t.dim(`Same error again${scope ? `  ${scope}` : ""}`)}\n`)
+        process.stderr.write(
+            `${GUTTER}${t.bad(glyph.fail)} ${t.dim(`Same error again${scope ? `  ${scope}` : ""}`)}\n`
+        )
         return
     }
     lastReport = fingerprint
@@ -63,10 +66,7 @@ function reportRuntimeError({ error, code, docs, scope }: any) {
             docs,
             scope,
             mode: outputMode,
-            env:
-                outputMode === "debug"
-                    ? { node: process.version, platform: process.platform }
-                    : undefined,
+            env: outputMode === "debug" ? { node: process.version, platform: process.platform } : undefined,
             cwd: process.env.src_path || process.cwd(),
         })
     )
@@ -128,7 +128,7 @@ function mountAIRouter(app: any) {
             return
         }
 
-        const aiBasePath = aiConfig.basePath || "/ai"
+        const aiBasePath = resolveAIBasePath(aiConfig.basePath)
         app.use(aiBasePath, aiRouter)
     } catch (mountErr) {
         console.error("[catalyst-core/ai] Failed to mount AI router:", mountErr)
@@ -190,7 +190,10 @@ process.on("uncaughtException", (err, origin) => {
         process.exit(1)
     }
 
-    reportRuntimeError({ error: err, scope: origin === "unhandledRejection" ? "unhandled rejection" : "uncaught exception" })
+    reportRuntimeError({
+        error: err,
+        scope: origin === "unhandledRejection" ? "unhandled rejection" : "uncaught exception",
+    })
 })
 
 process.on("unhandledRejection", (err: any) => {
@@ -219,13 +222,7 @@ const __dirname = path.dirname(__filename)
 
 const isProduction = process.env.NODE_ENV === "production"
 
-function serveBuildFile(
-    app: any,
-    buildPath: string,
-    urlPath: string,
-    fileName: string,
-    headers: any = {}
-) {
+function serveBuildFile(app: any, buildPath: string, urlPath: string, fileName: string, headers: any = {}) {
     app.get(urlPath, (_req: any, res: any, next: any) => {
         // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - fileName is always a hardcoded literal passed at each serveBuildFile call site, never derived from the request.
         const filePath = path.join(buildPath, fileName)
@@ -243,7 +240,7 @@ async function createServer() {
 
     // The AI route takes image/audio bodies, far above the default 100 kb. Its larger JSON limit is scoped to the AI
     // base path and must come before the global parser below (which skips bodies that are already parsed).
-    mountAIBodyParser(app, parseAIConfig(process.env.AI_CONFIG))
+    mountAIBodyParser(app, parseAIConfig(process.env.AI_CONFIG), { installed: isCatalystAIInstalled() })
 
     // This middleware is being used to extract the body of the request
     app.use(bodyParser.json())
@@ -253,6 +250,11 @@ async function createServer() {
 
     // This middleware is being used to parse cookies!
     app.use(cookieParser())
+
+    // Before the app's middlewares, so they can read res.locals.cspNonce and
+    // set a matching Content-Security-Policy header (no-op unless
+    // CSP_NONCE_ENABLE is on).
+    app.use(cspNonceMiddleware)
 
     // All the middlewares defined by the user will run here.
     {
@@ -416,7 +418,9 @@ async function createServer() {
         // lines unreliable, and the guesswork mis-filed the rule and the URL.
         const wrapped = process.env.CATALYST_WRAPPED === "1"
         if (wrapped) process.stdout.write(`${BANNER_START}\n`)
-        process.stdout.write(header(`catalyst ${isDev ? "start" : "serve"}`, isDev ? "development" : "production"))
+        process.stdout.write(
+            header(`catalyst ${isDev ? "start" : "serve"}`, isDev ? "development" : "production")
+        )
         console.log(`${GUTTER}${t.ok(glyph.done)} Ready in ${t.bold(duration(elapsed))}\n`)
 
         // An app can bind to a LAN address rather than localhost, in which case

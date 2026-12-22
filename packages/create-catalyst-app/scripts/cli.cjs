@@ -1,14 +1,21 @@
 #!/usr/bin/env node
+// tar 8 (and this CLI) require Node 22+. Check before loading any dependency.
+if (parseInt(process.versions.node.split(".")[0], 10) < 22) {
+    console.error(
+        `create-catalyst-app requires Node.js 22 or later (found ${process.versions.node}). Please upgrade Node and retry.`
+    )
+    process.exit(1)
+}
 const { execFileSync, execSync } = require("child_process")
 const Commander = require("commander")
 const { Option } = require("commander")
 // @clack/prompts is ESM-only. require() of ESM is only on by default from
-// Node 20.19 / 22.12 (engines allows >=20.12), so it is imported lazily in the
+// Node 20.19 / 22.12 (engines now requires >=22), so it is imported lazily in the
 // scaffold action -- the only path that uses it.
 /** @type {typeof import("@clack/prompts")} */
 let clack
 const { red, green, cyan, gray, bold } = require("ansis")
-const tar = require("tar")
+const { extractScaffoldArchive, extractMcpArchive } = require("./extractArchives.cjs")
 const path = require("path")
 const fs = require("fs")
 var validate = require("validate-npm-package-name")
@@ -22,6 +29,8 @@ const {
     getDebugEnvInfo,
 } = require("./errors.cjs")
 const { applyAppIdentity } = require("./appIdentity.cjs")
+const { resolveStateManagement } = require("./options.cjs")
+const { writeAgentFiles } = require("./agentFiles.cjs")
 const outputMode = resolveOutputMode(process.argv)
 // Colored (red) prefix only applies in default mode — verbose/debug boxes
 // own their coloring internally (see errors.cjs#box).
@@ -50,12 +59,11 @@ const program = new Commander.Command()
     .usage(`${green("[folderName]")} [options]`)
     .action((name) => (projectName = name))
     .addOption(new Option("-y, --yes [yes]", "Use default configuration"))
+    // No default here: without -s (and without -y) the prompt asks for it.
     .addOption(
         new Option(
             "-s, --state-management [stateManagement]",
-            "Specify state management (rtk, redux, or none)",
-            /^(rtk|redux|none)$/i,
-            "none"
+            "Specify state management (rtk, redux, or none). Asked if left out"
         )
     )
     .action(async (folderName = null, cmd) => {
@@ -65,7 +73,7 @@ const program = new Commander.Command()
                 language: null,
                 tailWindSupport: null,
                 description: null,
-                stateManagement: cmd.stateManagement,
+                stateManagement: null,
                 mcpSupport: null,
             }
 
@@ -83,6 +91,8 @@ const program = new Commander.Command()
 
             // Use options provided through commander or prompt the user
             validateOptions(cmd)
+            // -s wins, -y means "none", otherwise null and the prompt asks.
+            config.stateManagement = resolveStateManagement(cmd)
 
             if (cmd.yes) {
                 clack.log.info("Using default configuration")
@@ -92,7 +102,8 @@ const program = new Commander.Command()
                     language: "js",
                     tailWindSupport: false,
                     description: "Default catalyst app",
-                    stateManagement: "none",
+                    // An explicit -s still wins over the default.
+                    stateManagement: config.stateManagement,
                     mcpSupport: true,
                 }
             }
@@ -148,7 +159,7 @@ const program = new Commander.Command()
             const subDirectoriesToExtract = [commonCodeDirectory, selectedTemplateCode]
             if (tailWindSupport) subDirectoriesToExtract.push(tailwindCodeDirectory)
 
-            const extractionDestination = `/${projectName}/`
+            const extractionDestination = projectName
             let tempDir
             ;(() => {
                 try {
@@ -279,24 +290,12 @@ const program = new Commander.Command()
             // Function to extract subdirectory from npm package and delete tar file
             function extractSubdirectory(packageFilePath) {
                 try {
-                    tar.extract({
-                        file: packageFilePath,
-                        sync: true,
-                        cwd: path.join(process.cwd()),
-                        filter: (entryPath, entry) => {
-                            const shouldExtract = subDirectoriesToExtract.reduce((acc, item) => {
-                                return acc || entryPath.startsWith(item)
-                            }, false)
-                            if (!shouldExtract) return false
-                            if (entry.path.startsWith(commonCodeDirectory)) {
-                                entry.path = entry.path.replace(commonCodeDirectory, extractionDestination)
-                            } else if (entry.path.startsWith(selectedTemplateCode)) {
-                                entry.path = entry.path.replace(selectedTemplateCode, extractionDestination)
-                            } else if (entry.path.startsWith(tailwindCodeDirectory)) {
-                                entry.path = entry.path.replace(tailwindCodeDirectory, extractionDestination)
-                            }
-                            return true
-                        },
+                    extractScaffoldArchive(packageFilePath, path.join(process.cwd()), {
+                        subDirectoriesToExtract,
+                        commonCodeDirectory,
+                        selectedTemplateCode,
+                        tailwindCodeDirectory,
+                        extractionDestination,
                     })
                 } catch (e) {
                     throw createError("CCA-007", { cause: e })
@@ -315,29 +314,76 @@ program
     .description("Set up MCP server in an existing catalyst project")
     .action(() => {
         try {
-            const mcpDir = path.join(process.cwd(), "node_modules", "catalyst-core", "mcp_v2")
+            // The server lives in the app's node_modules/catalyst-core, so an
+            // empty folder or a folder that is not a Catalyst app has nowhere
+            // to put it. Say so instead of failing on the download below.
+            let appPkg = null
+            try {
+                appPkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), "package.json"), "utf8"))
+            } catch {
+                appPkg = null
+            }
+            if (!appPkg || !{ ...appPkg.dependencies, ...appPkg.devDependencies }["catalyst-core"]) {
+                throw createError("CCA-008", {
+                    message: "This folder is not a Catalyst app",
+                    details: `${process.cwd()} has no package.json that depends on catalyst-core. The MCP server is set up inside an app, in node_modules/catalyst-core/mcp_v2.`,
+                    suggestedAction:
+                        "Run `npx create-catalyst-app catalyst-mcp` from your app's folder, or create an app with `npx create-catalyst-app@latest my-app` and answer yes when it asks about the MCP server.",
+                })
+            }
+            const catalystCoreDir = path.join(process.cwd(), "node_modules", "catalyst-core")
+            if (!fs.existsSync(path.join(catalystCoreDir, "package.json"))) {
+                throw createError("CCA-008", {
+                    message: "catalyst-core is not installed",
+                    details: `package.json depends on catalyst-core, but ${catalystCoreDir} does not exist.`,
+                    suggestedAction:
+                        "Run `npm install`, then run `npx create-catalyst-app catalyst-mcp` again.",
+                })
+            }
+
+            const mcpDir = path.join(catalystCoreDir, "mcp_v2")
             const setupPath = path.join(mcpDir, "setup.js")
 
             if (!fs.existsSync(setupPath)) {
                 console.log(cyan("mcp_v2 not found in catalyst-core. Downloading from GitHub..."))
-                const catalystCoreDir = path.join(process.cwd(), "node_modules", "catalyst-core")
                 const tarballUrl = "https://github.com/tata1mg/catalyst-core/archive/refs/heads/main.tar.gz"
                 const tarballPath = path.join(catalystCoreDir, "_mcp_v2_tarball.tar.gz")
                 const repoMcpDir = "catalyst-core-main/packages/catalyst-core/mcp_v2"
                 execSync(`curl -fsSL "${tarballUrl}" -o "${tarballPath}"`, { stdio: "inherit" })
                 fs.mkdirSync(mcpDir, { recursive: true })
-                tar.extract({
-                    file: tarballPath,
-                    cwd: mcpDir,
-                    sync: true,
-                    strip: 4,
-                    filter: (entryPath) => entryPath === repoMcpDir || entryPath.startsWith(`${repoMcpDir}/`),
-                })
+                extractMcpArchive(tarballPath, mcpDir, repoMcpDir)
                 fs.unlinkSync(tarballPath)
                 console.log(cyan("mcp_v2 downloaded successfully."))
             }
 
             runMcpSetup(mcpDir)
+
+            // New apps get these from the template; give existing apps the same.
+            try {
+                const { agents, claude } = writeAgentFiles(
+                    process.cwd(),
+                    path.join(__dirname, "../templates/common")
+                )
+                console.log(
+                    cyan(
+                        {
+                            written: "Wrote AGENTS.md",
+                            appended: "Added the Catalyst section to AGENTS.md",
+                            present: "AGENTS.md already has the Catalyst section",
+                        }[agents]
+                    )
+                )
+                if (claude === "written") console.log(cyan("Wrote CLAUDE.md"))
+                if (claude === "no-reference") {
+                    console.log(
+                        cyan(
+                            "CLAUDE.md does not mention AGENTS.md. Claude Code reads CLAUDE.md, so add a line `@AGENTS.md` to it."
+                        )
+                    )
+                }
+            } catch (error) {
+                console.warn(`Could not write AGENTS.md or CLAUDE.md: ${error.message}`)
+            }
         } catch (error) {
             const catalystError = error instanceof CCAError ? error : createError("CCA-008", { cause: error })
             printError(catalystError)
@@ -354,17 +400,26 @@ program.parse(process.argv)
  *   it (printed only on failure); otherwise it streams, for `catalyst-mcp`.
  */
 function runMcpSetup(mcpDir, cwd = process.cwd(), { quiet = false } = {}) {
+    // The MCP server uses Node's built-in SQLite, which has full-text search
+    // from Node 22.16. Older Node needs better-sqlite3 as a fallback.
+    const [major, minor] = process.versions.node.split(".").map(Number)
+    const needsNativeSqlite = major < 22 || (major === 22 && minor < 16)
+
     const pkgPath = `${mcpDir}${path.sep}package.json`
     const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"))
-    pkg.dependencies["better-sqlite3"] = "^12.8.0"
-    fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2))
-
-    const mcpNodeModules = `${mcpDir}${path.sep}node_modules`
-    let needsInstall = !fs.existsSync(mcpNodeModules)
+    if (needsNativeSqlite) {
+        pkg.dependencies = { ...pkg.dependencies, "better-sqlite3": "^12.8.0" }
+        fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2))
+    }
 
     const say = (message) => (quiet ? null : console.log(cyan(message)))
 
-    if (!needsInstall) {
+    // Nothing to install unless the server declares runtime dependencies.
+    const mcpNodeModules = `${mcpDir}${path.sep}node_modules`
+    const hasDependencies = Object.keys(pkg.dependencies || {}).length > 0
+    let needsInstall = hasDependencies && !fs.existsSync(mcpNodeModules)
+
+    if (needsNativeSqlite && !needsInstall) {
         try {
             execSync(`node -e "require('better-sqlite3')"`, { cwd: mcpDir, stdio: "pipe" })
         } catch {
@@ -377,14 +432,14 @@ function runMcpSetup(mcpDir, cwd = process.cwd(), { quiet = false } = {}) {
     if (!quiet) {
         if (needsInstall) {
             say("Installing mcp_v2 dependencies...")
-            execSync("npm install", { cwd: mcpDir, stdio: "inherit" })
+            execSync("npm install --omit=dev", { cwd: mcpDir, stdio: "inherit" })
         }
         execFileSync(process.execPath, [`${mcpDir}${path.sep}setup.js`], { cwd, stdio: "inherit" })
         return ""
     }
 
     let transcript = ""
-    if (needsInstall) transcript += runQuiet(`npm install --no-audit --no-fund`, { cwd: mcpDir })
+    if (needsInstall) transcript += runQuiet(`npm install --omit=dev --no-audit --no-fund`, { cwd: mcpDir })
     transcript += runQuiet(`"${process.execPath}" "${mcpDir}${path.sep}setup.js"`, { cwd })
     return transcript
 }
@@ -543,11 +598,6 @@ function validateOptions(cmd) {
     // Validate language option
     if (cmd.lang && !["js", "ts"].includes(cmd.lang.toLowerCase())) {
         throw createError("CCA-003")
-    }
-
-    // Validate state management option
-    if (cmd.stateManagement && !["rtk", "redux", "none"].includes(cmd.stateManagement.toLowerCase())) {
-        throw createError("CCA-004")
     }
 
     if (cmd.yes && typeof cmd.yes !== "boolean") {

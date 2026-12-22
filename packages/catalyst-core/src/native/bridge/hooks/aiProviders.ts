@@ -28,7 +28,7 @@ export type RoutingPlatform = "ios" | "android" | "web-desktop" | "web-mobile"
 export function isMobileWeb(env: { uaMobile?: boolean; userAgent?: string; platform?: string; maxTouchPoints?: number }): boolean {
     if (typeof env.uaMobile === "boolean") return env.uaMobile
     if (/Android|iPhone|iPad|iPod|Mobile|Silk/i.test(env.userAgent || "")) return true
-    return env.platform === "MacIntel" && (env.maxTouchPoints || 0) > 1
+    return env.platform === "MacIntel" && (env.maxTouchPoints || 0) > 0
 }
 
 /** resolvePlatform, with the browser split into desktop and mobile (they have different models to offer). */
@@ -40,7 +40,8 @@ export function resolveRoutingPlatform(shell: { android: boolean; ios: boolean }
 
 export function resolveMode(provider: string | undefined): "local" | "native" | "cloud" {
     if (provider === "transformers" || provider === "prompt-api") return "local"
-    if (provider !== undefined && Object.prototype.hasOwnProperty.call(NATIVE_ENGINE_BY_PROVIDER, provider)) return "native"
+    if (provider !== undefined && Object.prototype.hasOwnProperty.call(NATIVE_ENGINE_BY_PROVIDER, provider))
+        return "native"
     return "cloud"
 }
 
@@ -52,8 +53,8 @@ export function resolveNativeEngine(
 ): string | undefined {
     const aliasEngine =
         provider !== undefined && Object.prototype.hasOwnProperty.call(NATIVE_ENGINE_BY_PROVIDER, provider)
-        ? NATIVE_ENGINE_BY_PROVIDER[provider]
-        : undefined
+            ? NATIVE_ENGINE_BY_PROVIDER[provider]
+            : undefined
     return explicitEngine ?? aliasEngine ?? config?.engine
 }
 
@@ -61,7 +62,8 @@ export function resolveNativeEngine(
  * Image/audio may go to a cloud provider only when the caller picked cloud explicitly. When native or web was
  * requested but is unavailable, useAI falls back to the cloud hook; that fallback must refuse media.
  */
-export function allowCloudMedia(mode: "local" | "native" | "cloud"): boolean {
-    return mode === "cloud"
+export function allowCloudMedia(mode: "local" | "native" | "cloud", explicitProvider = true): boolean {
+    // resolveMode() answers "cloud" for no provider at all; that default is not a choice, so it must not enable media.
+    return mode === "cloud" && explicitProvider
 }
 

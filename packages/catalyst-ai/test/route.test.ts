@@ -111,6 +111,16 @@ describe("validateRequestBody()", () => {
         const result = validateRequestBody({ body: { messages: [{ role: "user", content: "hi" }], model: "gpt-4o-mini" } }, cfg)
         expect(result).toBeNull()
     })
+
+    it("accepts the developer role and still rejects unknown roles", () => {
+        const valid = validateRequestBody(
+            { body: { messages: [{ role: "developer", content: "Be concise." }, { role: "user", content: "hi" }], model: "gpt-4o-mini" } },
+            cfg
+        )
+        expect(valid).toBeNull()
+        expect(validateRequestBody({ body: { messages: [{ role: "tool", content: "hi" }], model: "gpt-4o-mini" } }, cfg)).toMatch(/message role/)
+        expect(validateRequestBody({ body: { messages: [{ role: "admin", content: "hi" }], model: "gpt-4o-mini" } }, cfg)).toMatch(/message role/)
+    })
 })
 
 describe("usage normalization — every provider/API shape maps to the same {model, promptTokens, cachedTokens, completionTokens, reasoningTokens} shape", () => {

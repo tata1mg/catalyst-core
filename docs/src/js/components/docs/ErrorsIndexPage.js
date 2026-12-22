@@ -1,28 +1,10 @@
-import React, { useCallback, useMemo, useState } from 'react'
-import { useCurrentRouteData } from 'catalyst-core'
+import React, { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import DocsSidebar from './DocsSidebar'
-import ErrorsUnavailable from './ErrorsUnavailable'
 import { loadErrorsCatalog, groupByCategory } from '../../data/errorsCatalog'
 
-/**
- * `/errors` landing — the whole catalog, searchable and category-filterable,
- * grouped by category.
- *
- * The docs sidebar stays put; its Error reference group gets the fetched
- * catalog so it opens fully populated. Data comes from the live GitHub fetch
- * (serverFetcher on direct hit, clientFetcher on nav). Search + category
- * filter are client-only state over the in-memory catalog — SSR renders the
- * full list so a direct hit from a terminal link is complete and indexable.
- */
-
-const Skeleton = () => (
-    <div className="error-article-skeleton" aria-hidden="true">
-        {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="errors-skeleton-row w-90" />
-        ))}
-    </div>
-)
+const { data: catalog } = loadErrorsCatalog()
+const allGroups = groupByCategory(catalog)
 
 const textMatches = (code, entry, q) => {
     if (!q) return true
@@ -49,21 +31,10 @@ const FilterIcon = () => (
 )
 
 const ErrorsIndexPage = () => {
-    const { data, isFetching, refetch } = useCurrentRouteData()
     const [sidebarOpen, setSidebarOpen] = useState(false)
     const [query, setQuery] = useState('')
     const [activeCategories, setActiveCategories] = useState([])
     const [filterOpen, setFilterOpen] = useState(false)
-
-    const retry = useCallback(() => refetch && refetch(), [refetch])
-
-    const catalog = data && data.ok ? data.catalog : null
-    const unavailable = data && data.ok === false
-
-    const allGroups = useMemo(
-        () => (catalog ? groupByCategory(catalog) : []),
-        [catalog]
-    )
 
     const toggleCategory = (category) =>
         setActiveCategories((prev) =>
@@ -73,7 +44,6 @@ const ErrorsIndexPage = () => {
         )
 
     const filteredGroups = useMemo(() => {
-        if (!catalog) return []
         return allGroups
             .filter(
                 (g) =>
@@ -87,7 +57,7 @@ const ErrorsIndexPage = () => {
                 ),
             }))
             .filter((g) => g.codes.length > 0)
-    }, [allGroups, catalog, query, activeCategories])
+    }, [query, activeCategories])
 
     const hasFilters = query !== '' || activeCategories.length > 0
 
@@ -112,7 +82,6 @@ const ErrorsIndexPage = () => {
 
             <DocsSidebar
                 currentUrl="/errors"
-                errorsCatalog={catalog}
                 mobileOpen={sidebarOpen}
                 onClose={() => setSidebarOpen(false)}
             />
@@ -131,145 +100,123 @@ const ErrorsIndexPage = () => {
                         link printed alongside the error in your terminal.
                     </p>
 
-                    {unavailable ? (
-                        <ErrorsUnavailable reason={data.reason} onRetry={retry} />
-                    ) : isFetching || !data ? (
-                        <Skeleton />
-                    ) : (
-                        <>
-                            <div className="errors-toolbar">
-                                <input
-                                    type="search"
-                                    className="errors-search"
-                                    placeholder="Search errors by code or message…"
-                                    value={query}
-                                    onChange={(e) => setQuery(e.target.value)}
-                                    aria-label="Search errors"
-                                />
+                    <div className="errors-toolbar">
+                        <input
+                            type="search"
+                            className="errors-search"
+                            placeholder="Search errors by code or message…"
+                            value={query}
+                            onChange={(e) => setQuery(e.target.value)}
+                            aria-label="Search errors"
+                        />
+                        <button
+                            type="button"
+                            className={`errors-filter-btn ${activeCategories.length ? 'has-active' : ''} ${filterOpen ? 'open' : ''}`}
+                            onClick={() => setFilterOpen((v) => !v)}
+                            aria-expanded={filterOpen}
+                            aria-label="Filter by category"
+                        >
+                            <FilterIcon />
+                            Category
+                            {activeCategories.length > 0 && (
+                                <span className="errors-filter-dot" />
+                            )}
+                        </button>
+                    </div>
+
+                    {filterOpen && (
+                        <div
+                            className="errors-filter-panel"
+                            role="group"
+                            aria-label="Categories"
+                        >
+                            {allGroups.map(({ category }) => (
+                                <label
+                                    key={category}
+                                    className="errors-filter-option"
+                                >
+                                    <input
+                                        type="checkbox"
+                                        checked={activeCategories.includes(
+                                            category
+                                        )}
+                                        onChange={() =>
+                                            toggleCategory(category)
+                                        }
+                                    />
+                                    {category}
+                                </label>
+                            ))}
+                            {activeCategories.length > 0 && (
                                 <button
                                     type="button"
-                                    className={`errors-filter-btn ${activeCategories.length ? 'has-active' : ''} ${filterOpen ? 'open' : ''}`}
-                                    onClick={() => setFilterOpen((v) => !v)}
-                                    aria-expanded={filterOpen}
-                                    aria-label="Filter by category"
+                                    className="errors-filter-clear"
+                                    onClick={() =>
+                                        setActiveCategories([])
+                                    }
                                 >
-                                    <FilterIcon />
-                                    Category
-                                    {activeCategories.length > 0 && (
-                                        <span className="errors-filter-dot" />
-                                    )}
+                                    Clear
                                 </button>
-                            </div>
+                            )}
+                        </div>
+                    )}
 
-                            {filterOpen && (
-                                <div
-                                    className="errors-filter-panel"
-                                    role="group"
-                                    aria-label="Categories"
+                    {activeCategories.length > 0 && (
+                        <div className="errors-active-filters">
+                            {activeCategories.map((category) => (
+                                <button
+                                    key={category}
+                                    type="button"
+                                    className="errors-active-chip"
+                                    onClick={() =>
+                                        toggleCategory(category)
+                                    }
+                                    aria-label={`Remove ${category} filter`}
                                 >
-                                    {allGroups.map(({ category }) => (
-                                        <label
-                                            key={category}
-                                            className="errors-filter-option"
-                                        >
-                                            <input
-                                                type="checkbox"
-                                                checked={activeCategories.includes(
-                                                    category
-                                                )}
-                                                onChange={() =>
-                                                    toggleCategory(category)
-                                                }
-                                            />
-                                            {category}
-                                        </label>
-                                    ))}
-                                    {activeCategories.length > 0 && (
-                                        <button
-                                            type="button"
-                                            className="errors-filter-clear"
-                                            onClick={() =>
-                                                setActiveCategories([])
-                                            }
-                                        >
-                                            Clear
-                                        </button>
-                                    )}
-                                </div>
-                            )}
+                                    {category} ×
+                                </button>
+                            ))}
+                        </div>
+                    )}
 
-                            {activeCategories.length > 0 && (
-                                <div className="errors-active-filters">
-                                    {activeCategories.map((category) => (
-                                        <button
-                                            key={category}
-                                            type="button"
-                                            className="errors-active-chip"
-                                            onClick={() =>
-                                                toggleCategory(category)
-                                            }
-                                            aria-label={`Remove ${category} filter`}
-                                        >
-                                            {category} ×
-                                        </button>
+                    {filteredGroups.length === 0 ? (
+                        <p className="errors-empty">
+                            {hasFilters
+                                ? 'No errors match your search.'
+                                : 'No errors in the catalog.'}
+                        </p>
+                    ) : (
+                        filteredGroups.map(({ category, codes }) => (
+                            <section
+                                key={category}
+                                id={category}
+                                className="errors-category-block"
+                            >
+                                <h2>{category}</h2>
+                                <ul className="errors-code-list">
+                                    {codes.map((code) => (
+                                        <li key={code}>
+                                            <Link
+                                                to={`/errors/${category}/${code}`}
+                                            >
+                                                <span className="errors-code-msg">
+                                                    {catalog[code].message}
+                                                </span>
+                                                <span className="errors-code">
+                                                    {code}
+                                                </span>
+                                            </Link>
+                                        </li>
                                     ))}
-                                </div>
-                            )}
-
-                            {filteredGroups.length === 0 ? (
-                                <p className="errors-empty">
-                                    {hasFilters
-                                        ? 'No errors match your search.'
-                                        : 'No errors in the catalog.'}
-                                </p>
-                            ) : (
-                                filteredGroups.map(({ category, codes }) => (
-                                    <section
-                                        key={category}
-                                        id={category}
-                                        className="errors-category-block"
-                                    >
-                                        <h2>{category}</h2>
-                                        <ul className="errors-code-list">
-                                            {codes.map((code) => (
-                                                <li key={code}>
-                                                    <Link
-                                                        to={`/errors/${category}/${code}`}
-                                                    >
-                                                        <span className="errors-code-msg">
-                                                            {catalog[code].message}
-                                                        </span>
-                                                        <span className="errors-code">
-                                                            {code}
-                                                        </span>
-                                                    </Link>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </section>
-                                ))
-                            )}
-                        </>
+                                </ul>
+                            </section>
+                        ))
                     )}
                 </article>
             </div>
         </div>
     )
 }
-
-// See ErrorPage — same loadable shim so the fetcher is picked up with a
-// synchronous import.
-ErrorsIndexPage.load = () => Promise.resolve({ default: ErrorsIndexPage })
-
-const fetchData = async () => {
-    const res = await loadErrorsCatalog()
-    return res.ok
-        ? { ok: true, catalog: res.data }
-        : { ok: false, reason: res.reason, status: res.status }
-}
-
-ErrorsIndexPage.serverFetcher = fetchData
-ErrorsIndexPage.clientFetcher = fetchData
 
 ErrorsIndexPage.setMetaData = () => [
     <title key="title">Error reference | Catalyst</title>,

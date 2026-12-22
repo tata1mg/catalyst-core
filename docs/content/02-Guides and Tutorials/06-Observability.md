@@ -1,5 +1,7 @@
 ---
-title: OpenTelemetry Integration
+title: "OpenTelemetry Tracing for Catalyst"
+sidebar_label: "OpenTelemetry Integration"
+description: "Add OpenTelemetry tracing to a Catalyst server from preServerInit(), with configuration options, error sampling and local collector verification."
 slug: opentelemetry-integration
 id: opentelemetry-integration
 ---
@@ -12,10 +14,10 @@ Catalyst applications can be instrumented with OpenTelemetry from the server sta
 
 ## Installation
 
-Install the required OpenTelemetry packages for automatic instrumentation:
+Install the required OpenTelemetry packages for automatic instrumentation and OTLP export (both gRPC and HTTP exporters are imported by `catalyst-core/otel`):
 
 ```bash
-npm install @opentelemetry/auto-instrumentations-node @opentelemetry/sdk-node
+npm install @opentelemetry/auto-instrumentations-node @opentelemetry/sdk-node @opentelemetry/exporter-trace-otlp-grpc @opentelemetry/exporter-metrics-otlp-grpc @opentelemetry/exporter-trace-otlp-http @opentelemetry/exporter-metrics-otlp-http
 ```
 
 ## Quick Setup
@@ -26,10 +28,12 @@ Import the OpenTelemetry SDK from catalyst-core:
 import Otel from "catalyst-core/otel";
 ```
 
-Initialize OpenTelemetry in your `preServerInit()` function in `server/index.js`:
+Tracing is opt-in. Set `"OTEL_ENABLE": true` in `config/config.json`; without it `Otel.init()` does nothing.
+
+Initialize OpenTelemetry in your named `preServerInit()` export in `server/index.js`:
 
 ```javascript
-const preServerInit = () => {
+export const preServerInit = () => {
     Otel.init();
 };
 ```
@@ -54,12 +58,14 @@ Initializing telemetry later in the request lifecycle risks missing early startu
 You can customize the OpenTelemetry setup by passing a configuration object to `Otel.init()`:
 
 ```javascript
-const preServerInit = () => {
+export const preServerInit = () => {
     Otel.init({
         serviceName: "my-service",
         serviceVersion: "1.0.0",
         environment: "production",
+        traceProtocol: "http",
         traceUrl: "http://localhost:4318/v1/traces",
+        metricProtocol: "http",
         metricUrl: "http://localhost:4318/v1/metrics",
         traceHeaders: {
             "Authorization": "Bearer your-token"
@@ -67,8 +73,7 @@ const preServerInit = () => {
         metricHeaders: {
             "Authorization": "Bearer your-token"
         },
-        exportIntervalMillis: 5000,
-        exportTimeoutMillis: 30000
+        exportIntervalMillis: 5000
     });
 };
 ```
@@ -77,15 +82,17 @@ const preServerInit = () => {
 
 | Option | Type | Description | Default |
 |--------|------|-------------|---------|
-| `serviceName` | string | Name of your service | `"catalyst-app"` |
+| `serviceName` | string | Name of your service | `"catalyst-server"` |
 | `serviceVersion` | string | Version of your service | `"1.0.0"` |
 | `environment` | string | Environment (dev, staging, prod) | `"development"` |
-| `traceUrl` | string | OTLP trace export endpoint | `"http://localhost:4318/v1/traces"` |
-| `metricUrl` | string | OTLP metric export endpoint | `"http://localhost:4318/v1/metrics"` |
+| `traceProtocol` | string | `"grpc"` or `"http"` | `"grpc"` |
+| `traceUrl` | string | OTLP trace export endpoint | `"http://localhost:4317"` |
+| `metricProtocol` | string | `"grpc"` or `"http"`. Metrics stay off when omitted | none |
+| `metricUrl` | string | OTLP metric export endpoint | `"http://localhost:4317"` |
 | `traceHeaders` | object | Headers for trace export | `{}` |
 | `metricHeaders` | object | Headers for metric export | `{}` |
 | `exportIntervalMillis` | number | Metric export interval in ms | `10000` |
-| `exportTimeoutMillis` | number | Export timeout in ms | `10000` |
+| `batchProcessorConfig` | object | Passed to the trace `BatchSpanProcessor` (for example `maxQueueSize`, `scheduledDelayMillis`) | `{}` |
 | `samplingRate` | number | Head-sampling rate in `[0, 1]` for normal traffic | `1.0` |
 | `errorSampling` | object | Status-aware error sampling, described below | off |
 | `enableMemoryDiagnostics` | boolean | Periodic memory heartbeat and high-memory warnings. Needs `errorSampling.ENABLED` | `true` |
@@ -104,7 +111,7 @@ Otel.init({
         RATE_4XX: 0.2, // promote a share of 4xx roots
         EXPORT_FULL_TRACE_ON_ERROR: false, // on promotion, export every buffered span, not just the root and error spans
         PROMOTE_HANDLED_ERRORS: false, // also promote 2xx roots whose child spans errored
-        REPORT_ACTUAL_PROMOTION_RATE: false, // put the promotion rate, not samplingRate, in the exported sample_rate
+        REPORT_ACTUAL_PROMOTION_RATE: false, // when true, put the promotion rate, not samplingRate, in the exported sample_rate
         SKIP_PROMOTION_CODES: [408, 504, 524, 598, 599], // never promoted
         PROMOTE_BOT_TRAFFIC: false, // bot traffic (http.response.is_bot) is not promoted
     },
@@ -114,6 +121,26 @@ Otel.init({
 Every `errorSampling` key is optional. The values above are the defaults, except `RATE_4XX`, which defaults to `samplingRate`.
 
 While error sampling is on, the server also logs a memory heartbeat every `diagnosticsIntervalMillis` with RSS, heap, and trace buffer size, and warns when memory gets close to the container limit.
+
+## Tracing Helpers & Response Flush Middleware
+
+In addition to `Otel.init()`, `catalyst-core/otel` exports helper instrumentation APIs (`packages/catalyst-core/src/otel.js`):
+
+- `withObservability(serviceName, fn, spanName?)`: wraps a sync or async function in an active OpenTelemetry span, records exceptions, and returns an async wrapper function.
+- `withSyncObservability(serviceName, fn, spanName?)`: wraps a **synchronous** function in an active span while preserving synchronous return values and call-site behavior.
+- `responseFlushMiddleware(serviceName, flushName?, compressName?)`: Express middleware that records `response.compress` (gzip/brotli) and `response.flush` (socket egress) sibling spans. Catalyst mounts `responseFlushMiddleware` automatically right before `compression()` inside `expressServer.ts` when `OTEL_ENABLE` is `true`.
+
+```javascript
+import { withObservability, withSyncObservability } from "catalyst-core/otel";
+
+const loadCatalog = withObservability("my-service", async (id) => {
+  return fetchCatalog(id);
+}, "catalog.load");
+
+const parsePayload = withSyncObservability("my-service", (raw) => {
+  return JSON.parse(raw);
+}, "catalog.parse");
+```
 
 ## Production Guidance
 
@@ -128,14 +155,14 @@ For more control over the OpenTelemetry configuration, you can set it up manuall
 
 ```javascript
 import { NodeSDK } from '@opentelemetry/sdk-node';
-import { Resource } from '@opentelemetry/resources';
+import { resourceFromAttributes } from '@opentelemetry/resources';
 import { ATTR_SERVICE_NAME } from '@opentelemetry/semantic-conventions';
 import { SimpleSpanProcessor } from '@opentelemetry/sdk-trace-node';
-import { OTLPTraceExporter } from '@opentelemetry/exporter-otlp-http';
+import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 
-const preServerInit = () => {
+export const preServerInit = () => {
     const sdk = new NodeSDK({
-        resource: new Resource({
+        resource: resourceFromAttributes({
             [ATTR_SERVICE_NAME]: 'catalyst-app',
         }),
         spanProcessor: new SimpleSpanProcessor(new OTLPTraceExporter()),
@@ -250,12 +277,12 @@ For quick debugging without external dependencies, use the console exporter:
 ```javascript
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { ConsoleSpanExporter } from '@opentelemetry/sdk-trace-node';
-import { Resource } from '@opentelemetry/resources';
+import { resourceFromAttributes } from '@opentelemetry/resources';
 import { ATTR_SERVICE_NAME } from '@opentelemetry/semantic-conventions';
 
-const preServerInit = () => {
+export const preServerInit = () => {
     const sdk = new NodeSDK({
-        resource: new Resource({
+        resource: resourceFromAttributes({
             [ATTR_SERVICE_NAME]: 'catalyst-app-debug',
         }),
         traceExporter: new ConsoleSpanExporter(),

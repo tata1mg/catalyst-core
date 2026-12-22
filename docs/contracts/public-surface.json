@@ -1,0 +1,1862 @@
+{
+  "entries": [
+    {
+      "id": "cli:build",
+      "source": "packages/catalyst-core/bin/catalyst.js#build",
+      "page": "16-CLI.md",
+      "anchor": "core-commands",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "cli:buildApp",
+      "source": "packages/catalyst-core/bin/catalyst.js#buildApp",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "16-CLI.md",
+      "anchor": "universal-app-commands"
+    },
+    {
+      "id": "cli:buildApp:android",
+      "source": "packages/catalyst-core/bin/catalyst.js#buildApp:android",
+      "page": "16-CLI.md",
+      "anchor": "universal-app-commands",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "cli:buildApp:ios",
+      "source": "packages/catalyst-core/bin/catalyst.js#buildApp:ios",
+      "page": "16-CLI.md",
+      "anchor": "universal-app-commands",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "cli:credentials:export",
+      "source": "packages/catalyst-core/bin/catalyst.js#credentials:export",
+      "page": "16-CLI.md",
+      "anchor": "universal-app-commands",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "cli:plugin",
+      "source": "packages/catalyst-core/bin/catalyst.js#plugin",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "16-CLI.md",
+      "anchor": "core-commands"
+    },
+    {
+      "id": "cli:plugins",
+      "source": "packages/catalyst-core/bin/catalyst.js#plugins",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "16-CLI.md",
+      "anchor": "core-commands"
+    },
+    {
+      "id": "cli:serve",
+      "source": "packages/catalyst-core/bin/catalyst.js#serve",
+      "page": "16-CLI.md",
+      "anchor": "core-commands",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "cli:serve:inspect",
+      "source": "packages/catalyst-core/bin/catalyst.js#serve:inspect",
+      "page": "16-CLI.md",
+      "anchor": "core-commands",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "cli:setupEmulator",
+      "source": "packages/catalyst-core/bin/catalyst.js#setupEmulator",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "16-CLI.md",
+      "anchor": "universal-app-commands"
+    },
+    {
+      "id": "cli:setupEmulator:android",
+      "source": "packages/catalyst-core/bin/catalyst.js#setupEmulator:android",
+      "page": "16-CLI.md",
+      "anchor": "universal-app-commands",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "cli:setupEmulator:ios",
+      "source": "packages/catalyst-core/bin/catalyst.js#setupEmulator:ios",
+      "page": "16-CLI.md",
+      "anchor": "universal-app-commands",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "cli:start",
+      "source": "packages/catalyst-core/bin/catalyst.js#start",
+      "page": "16-CLI.md",
+      "anchor": "core-commands",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:AI_CONFIG",
+      "source": "packages/catalyst-core/src/server/expressServer.ts#AI_CONFIG",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "optional-security-offline-observability-and-ai-keys"
+    },
+    {
+      "id": "config:API_URL",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#API_URL",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "required-web-runtime-keys",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:APPLICATION",
+      "source": "packages/catalyst-core/src/server/expressServer.ts#APPLICATION",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "optional-security-offline-observability-and-ai-keys"
+    },
+    {
+      "id": "config:BUILD_OUTPUT_PATH",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#BUILD_OUTPUT_PATH",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "required-web-runtime-keys",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:CLIENT_ENV_VARIABLES",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#CLIENT_ENV_VARIABLES",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "required-web-runtime-keys",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:CSP_NONCE_ENABLE",
+      "source": "packages/catalyst-core/src/server/utils/cspNonce.ts#CSP_NONCE_ENABLE",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "optional-security-offline-observability-and-ai-keys",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:NODE_SERVER_HOSTNAME",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#NODE_SERVER_HOSTNAME",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "required-web-runtime-keys",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:NODE_SERVER_PORT",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#NODE_SERVER_PORT",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "required-web-runtime-keys",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:OFFLINE_SNAPSHOTS_ENABLE",
+      "source": "packages/catalyst-core/src/vite/vite.config.js#OFFLINE_SNAPSHOTS_ENABLE",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "optional-security-offline-observability-and-ai-keys",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:OTEL_ENABLE",
+      "source": "packages/catalyst-core/src/server/expressServer.ts#OTEL_ENABLE",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "optional-security-offline-observability-and-ai-keys"
+    },
+    {
+      "id": "config:PUBLIC_STATIC_ASSET_PATH",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#PUBLIC_STATIC_ASSET_PATH",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "required-web-runtime-keys",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:PUBLIC_STATIC_ASSET_URL",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#PUBLIC_STATIC_ASSET_URL",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "required-web-runtime-keys",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:SCRIPT_INTEGRITY_ENABLE",
+      "source": "packages/catalyst-core/src/vite/script-integrity-plugin.js#SCRIPT_INTEGRITY_ENABLE",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "optional-security-offline-observability-and-ai-keys",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:SENTRY_CONFIG",
+      "source": "packages/catalyst-core/src/sentry.js#SENTRY_CONFIG",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "optional-security-offline-observability-and-ai-keys",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:SERVICE_NAME",
+      "source": "packages/catalyst-core/src/server/expressServer.ts#SERVICE_NAME",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "optional-security-offline-observability-and-ai-keys"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "location",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.accessControl",
+      "source": "packages/catalyst-core/src/native/nativeConfig.js#WEBVIEW_CONFIG.accessControl",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "webview_config",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.accessControl.allowedUrls",
+      "source": "packages/catalyst-core/src/native/nativeConfig.js#WEBVIEW_CONFIG.accessControl.allowedUrls",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "access-control",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.ai.enabled",
+      "source": "packages/catalyst-core/src/native/buildAndroid/index.js#WEBVIEW_CONFIG.ai.enabled",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.allowPrivateHost",
+      "source": "packages/catalyst-core/src/native/nativeConfig.js#WEBVIEW_CONFIG.allowPrivateHost",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.android",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.appName",
+      "source": "packages/catalyst-core/src/native/nativeConfig.js#WEBVIEW_CONFIG.android.appName",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.buildOptimisation",
+      "source": "packages/catalyst-core/src/native/buildAndroid/index.js#WEBVIEW_CONFIG.android.buildOptimisation",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.buildType",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.android.buildType",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.emulatorName",
+      "source": "packages/catalyst-core/src/native/buildAndroid/build.js#WEBVIEW_CONFIG.android.emulatorName",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.keystore",
+      "source": "packages/catalyst-core/src/native/buildAndroid/signing.js#WEBVIEW_CONFIG.android.keystore",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.keystore.alias",
+      "source": "packages/catalyst-core/src/native/buildAndroid/signing.js#WEBVIEW_CONFIG.android.keystore.alias",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.keystore.storePassword",
+      "source": "packages/catalyst-core/src/native/buildAndroid/signing.js#WEBVIEW_CONFIG.android.keystore.storePassword",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.keystoreConfig",
+      "source": "packages/catalyst-core/src/native/buildAndroid/signing.js#WEBVIEW_CONFIG.android.keystoreConfig",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.keystoreConfig.keyAlias",
+      "source": "packages/catalyst-core/src/native/buildAndroid/signing.js#WEBVIEW_CONFIG.android.keystoreConfig.keyAlias",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.keystoreConfig.organizationInfo",
+      "source": "packages/catalyst-core/src/native/buildAndroid/signing.js#WEBVIEW_CONFIG.android.keystoreConfig.organizationInfo",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.keystoreConfig.storePassword",
+      "source": "packages/catalyst-core/src/native/buildAndroid/signing.js#WEBVIEW_CONFIG.android.keystoreConfig.storePassword",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.keystoreConfig.validityYears",
+      "source": "packages/catalyst-core/src/native/buildAndroid/signing.js#WEBVIEW_CONFIG.android.keystoreConfig.validityYears",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.newProjectName",
+      "source": "packages/catalyst-core/src/native/buildAndroid/build.js#WEBVIEW_CONFIG.android.newProjectName",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.outputPath",
+      "source": "packages/catalyst-core/src/native/buildAndroid/build.js#WEBVIEW_CONFIG.android.outputPath",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.overwriteExisting",
+      "source": "packages/catalyst-core/src/native/buildAndroid/build.js#WEBVIEW_CONFIG.android.overwriteExisting",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.packageName",
+      "source": "packages/catalyst-core/src/native/nativeConfig.js#WEBVIEW_CONFIG.android.packageName",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.projectPath",
+      "source": "packages/catalyst-core/src/native/buildAndroid/build.js#WEBVIEW_CONFIG.android.projectPath",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.sdkPath",
+      "source": "packages/catalyst-core/src/native/buildAndroid/build.js#WEBVIEW_CONFIG.android.sdkPath",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.security",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/security/SecurityCheckManager.kt#WEBVIEW_CONFIG.android.security",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.android.security.mode",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/security/SecurityCheckManager.kt#WEBVIEW_CONFIG.android.security.mode",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.apiBaseUrl",
+      "source": "packages/catalyst-core/src/native/nativeConfig.js#WEBVIEW_CONFIG.apiBaseUrl",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.appId",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.appId",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.appInfo",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.appInfo",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.appName",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.appName",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.cache",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/WebCacheManager.kt#WEBVIEW_CONFIG.cache",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "native-caching-cache--cachepattern",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.cache.maxAge",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/WebCacheManager.kt#WEBVIEW_CONFIG.cache.maxAge",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "native-caching-cache--cachepattern",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.cache.maxSize",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/WebCacheManager.kt#WEBVIEW_CONFIG.cache.maxSize",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "native-caching-cache--cachepattern",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.cache.memoryFraction",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/WebCacheManager.kt#WEBVIEW_CONFIG.cache.memoryFraction",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "native-caching-cache--cachepattern",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.cache.staleWhileRevalidate",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/WebCacheManager.kt#WEBVIEW_CONFIG.cache.staleWhileRevalidate",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "native-caching-cache--cachepattern",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.edgeToEdge",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/EdgeToEdgeUtils.kt#WEBVIEW_CONFIG.edgeToEdge",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.edgeToEdge.enabled",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/EdgeToEdgeUtils.kt#WEBVIEW_CONFIG.edgeToEdge.enabled",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.edgeToEdge.statusBarStyle",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/EdgeToEdgeUtils.kt#WEBVIEW_CONFIG.edgeToEdge.statusBarStyle",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.googleSignIn",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/NativeBridge.kt#WEBVIEW_CONFIG.googleSignIn",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.googleSignIn.clientId",
+      "source": "packages/catalyst-core/src/native/buildIos/config.js#WEBVIEW_CONFIG.googleSignIn.clientId",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.googleSignIn.enabled",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/NativeBridge.kt#WEBVIEW_CONFIG.googleSignIn.enabled",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.googleSignIn.iosClientId",
+      "source": "packages/catalyst-core/src/native/buildIos/config.js#WEBVIEW_CONFIG.googleSignIn.iosClientId",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.googleSignIn.webClientId",
+      "source": "packages/catalyst-core/src/native/buildIos/config.js#WEBVIEW_CONFIG.googleSignIn.webClientId",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.initial_url",
+      "source": "packages/catalyst-core/src/native/nativeConfig.js#WEBVIEW_CONFIG.initial_url",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.ios",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.ios",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "ios-fields"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.ios.appName",
+      "source": "packages/catalyst-core/src/native/nativeConfig.js#WEBVIEW_CONFIG.ios.appName",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.ios.buildType",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.ios.buildType",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "ios-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.ios.bundleIdentifier",
+      "source": "packages/catalyst-core/src/native/nativeConfig.js#WEBVIEW_CONFIG.ios.bundleIdentifier",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.ios.cachePattern",
+      "source": "packages/catalyst-core/src/native/buildIos/config.js#WEBVIEW_CONFIG.ios.cachePattern",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "ios-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.ios.deployment",
+      "source": "packages/catalyst-core/src/native/buildIos/config.js#WEBVIEW_CONFIG.ios.deployment",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "ios-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.ios.deployment.swiftVersion",
+      "source": "packages/catalyst-core/src/native/buildIos/config.js#WEBVIEW_CONFIG.ios.deployment.swiftVersion",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "ios-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.ios.deployment.target",
+      "source": "packages/catalyst-core/src/native/buildIos/config.js#WEBVIEW_CONFIG.ios.deployment.target",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "ios-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.ios.deviceFamily",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.ios.deviceFamily",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "ios-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.ios.version",
+      "source": "packages/catalyst-core/src/native/nativeConfig.js#WEBVIEW_CONFIG.ios.version",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "ios-fields"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.LOCAL_IP",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.LOCAL_IP",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.location.enabled",
+      "source": "packages/catalyst-core/src/native/buildIos/config.js#WEBVIEW_CONFIG.location.enabled",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "location",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.location.usageDescription",
+      "source": "packages/catalyst-core/src/native/buildIos/config.js#WEBVIEW_CONFIG.location.usageDescription",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "location"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.notifications",
+      "source": "packages/catalyst-core/src/native/buildAndroid/assets.js#WEBVIEW_CONFIG.notifications",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.notifications.color",
+      "source": "packages/catalyst-core/src/native/buildAndroid/assets.js#WEBVIEW_CONFIG.notifications.color",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.notifications.enabled",
+      "source": "packages/catalyst-core/src/native/buildIos/config.js#WEBVIEW_CONFIG.notifications.enabled",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.plugins",
+      "source": "packages/catalyst-core/src/scripts/plugins.js#WEBVIEW_CONFIG.plugins",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.port",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.port",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.profiler",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/MainActivity.kt#WEBVIEW_CONFIG.profiler",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.profiler.enabled",
+      "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/MainActivity.kt#WEBVIEW_CONFIG.profiler.enabled",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.splashScreen",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.splashScreen",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "splash-screen",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.splashScreen.backgroundColor",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.splashScreen.backgroundColor",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "splash-screen"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.splashScreen.cornerRadius",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.splashScreen.cornerRadius",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "splash-screen"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.splashScreen.imageHeight",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.splashScreen.imageHeight",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "splash-screen"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.splashScreen.imageWidth",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.splashScreen.imageWidth",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "splash-screen"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.splashScreen.minDuration",
+      "source": "packages/create-catalyst-app/templates/common/config/config.json#WEBVIEW_CONFIG.splashScreen.minDuration",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "splash-screen"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.url",
+      "source": "packages/catalyst-core/src/native/nativeConfig.js#WEBVIEW_CONFIG.url",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:WEBVIEW_CONFIG.useHttps",
+      "source": "packages/catalyst-core/src/native/nativeConfig.js#WEBVIEW_CONFIG.useHttps",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "entry:catalyst-core",
+      "source": "packages/catalyst-core/package.json#catalyst-core",
+      "page": "11-API Reference/00-Overview.md",
+      "anchor": "package-entrypoints--exports",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "entry:catalyst-core/errors",
+      "source": "packages/catalyst-core/package.json#catalyst-core/errors",
+      "page": "11-API Reference/05-Error-API.md",
+      "anchor": "error-api-catalyst-coreerrors",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "entry:catalyst-core/hooks",
+      "source": "packages/catalyst-core/package.json#catalyst-core/hooks",
+      "page": "11-API Reference/01-Hooks/00-Overview.md",
+      "anchor": "platform-support-matrix",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "entry:catalyst-core/logger",
+      "source": "packages/catalyst-core/package.json#catalyst-core/logger",
+      "page": "02-Guides and Tutorials/08-Logging.md",
+      "anchor": "logging",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "entry:catalyst-core/otel",
+      "source": "packages/catalyst-core/package.json#catalyst-core/otel",
+      "page": "02-Guides and Tutorials/06-Observability.md",
+      "anchor": "quick-setup",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "entry:catalyst-core/router/ClientRouter",
+      "source": "packages/catalyst-core/package.json#catalyst-core/router/ClientRouter",
+      "page": "03-Routing/03-Router-Data-Provider.md",
+      "anchor": "clientrouter-catalyst-corerouterclientrouter",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "entry:catalyst-core/sentry",
+      "source": "packages/catalyst-core/package.json#catalyst-core/sentry",
+      "page": "02-Guides and Tutorials/07-Sentry.md",
+      "anchor": "basic-setup",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "entry:catalyst-core/WebBridge",
+      "source": "packages/catalyst-core/package.json#catalyst-core/WebBridge",
+      "page": "11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md",
+      "anchor": "getdeviceinfo",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "entry:catalyst-core/webmcp",
+      "source": "packages/catalyst-core/package.json#catalyst-core/webmcp",
+      "page": "20-WebMCP.md",
+      "anchor": "setup",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "entry:catalyst-core/webmcp/shim",
+      "source": "packages/catalyst-core/package.json#catalyst-core/webmcp/shim",
+      "page": "20-WebMCP.md",
+      "anchor": "setup",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:Body",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:Body",
+      "page": "09-Core Concepts/01-App-Shell.md",
+      "anchor": "2-outer-html-document-serverdocumentjs",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:Head",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:Head",
+      "page": "09-Core Concepts/01-App-Shell.md",
+      "anchor": "2-outer-html-document-serverdocumentjs",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:hydrationReady",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:hydrationReady",
+      "page": "07-Lazy Loading/01-Code-Splitting.md",
+      "anchor": "route--component-usage",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:MetaTag",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:MetaTag",
+      "page": "14-Best Practices/01-Dynamic-Metadata.md",
+      "anchor": "core-practice",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:RouterDataProvider",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:RouterDataProvider",
+      "page": "03-Routing/03-Router-Data-Provider.md",
+      "anchor": "props",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:split",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:split",
+      "page": "07-Lazy Loading/01-Code-Splitting.md",
+      "anchor": "route--component-usage",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:useCurrentRouteData",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:useCurrentRouteData",
+      "page": "11-API Reference/01-Hooks/01-Route-Hooks.md",
+      "anchor": "usecurrentroutedata",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:useRouterData",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:useRouterData",
+      "page": "11-API Reference/01-Hooks/01-Route-Hooks.md",
+      "anchor": "userouterdata",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:useRouterState",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:useRouterState",
+      "page": "11-API Reference/01-Hooks/01-Route-Hooks.md",
+      "anchor": "userouterstate",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/errors:CatalystError",
+      "source": "packages/catalyst-core/src/errors/index.js#catalyst-core/errors:CatalystError",
+      "page": "11-API Reference/05-Error-API.md",
+      "anchor": "catalysterror",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/errors:createError",
+      "source": "packages/catalyst-core/src/errors/index.js#catalyst-core/errors:createError",
+      "page": "11-API Reference/05-Error-API.md",
+      "anchor": "createerror",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/errors:ERROR_CODES",
+      "source": "packages/catalyst-core/src/errors/index.js#catalyst-core/errors:ERROR_CODES",
+      "page": "11-API Reference/05-Error-API.md",
+      "anchor": "error_codes",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/errors:formatError",
+      "source": "packages/catalyst-core/src/errors/index.js#catalyst-core/errors:formatError",
+      "page": "11-API Reference/05-Error-API.md",
+      "anchor": "formaterror",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/errors:getDocUrl",
+      "source": "packages/catalyst-core/src/errors/index.js#catalyst-core/errors:getDocUrl",
+      "page": "11-API Reference/05-Error-API.md",
+      "anchor": "getdocurl",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/errors:wrapForeignError",
+      "source": "packages/catalyst-core/src/errors/index.js#catalyst-core/errors:wrapForeignError",
+      "page": "11-API Reference/05-Error-API.md",
+      "anchor": "wrapforeignerror",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/errors:wrapProviderError",
+      "source": "packages/catalyst-core/src/errors/index.js#catalyst-core/errors:wrapProviderError",
+      "page": "11-API Reference/05-Error-API.md",
+      "anchor": "wrapprovidererror",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/errors:wrapSSRError",
+      "source": "packages/catalyst-core/src/errors/index.js#catalyst-core/errors:wrapSSRError",
+      "page": "11-API Reference/05-Error-API.md",
+      "anchor": "wrapssrerror",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/logger:configureLogger",
+      "source": "packages/catalyst-core/src/logger.js#catalyst-core/logger:configureLogger",
+      "page": "02-Guides and Tutorials/08-Logging.md",
+      "anchor": "logging",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/otel:default",
+      "source": "packages/catalyst-core/src/otel.js#catalyst-core/otel:default",
+      "page": "02-Guides and Tutorials/06-Observability.md",
+      "anchor": "quick-setup",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/otel:responseFlushMiddleware",
+      "source": "packages/catalyst-core/src/otel.js#catalyst-core/otel:responseFlushMiddleware",
+      "page": "02-Guides and Tutorials/06-Observability.md",
+      "anchor": "tracing-helpers--response-flush-middleware",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/otel:withObservability",
+      "source": "packages/catalyst-core/src/otel.js#catalyst-core/otel:withObservability",
+      "page": "02-Guides and Tutorials/06-Observability.md",
+      "anchor": "tracing-helpers--response-flush-middleware",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/otel:withSyncObservability",
+      "source": "packages/catalyst-core/src/otel.js#catalyst-core/otel:withSyncObservability",
+      "page": "02-Guides and Tutorials/06-Observability.md",
+      "anchor": "tracing-helpers--response-flush-middleware",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/router/ClientRouter:default",
+      "source": "packages/catalyst-core/src/router/ClientRouter.ts#catalyst-core/router/ClientRouter:default",
+      "page": "03-Routing/03-Router-Data-Provider.md",
+      "anchor": "clientrouter-catalyst-corerouterclientrouter",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/sentry:addBreadcrumb",
+      "source": "packages/catalyst-core/src/sentry.js#catalyst-core/sentry:addBreadcrumb",
+      "page": "02-Guides and Tutorials/07-Sentry.md",
+      "anchor": "addbreadcrumb",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/sentry:captureException",
+      "source": "packages/catalyst-core/src/sentry.js#catalyst-core/sentry:captureException",
+      "page": "02-Guides and Tutorials/07-Sentry.md",
+      "anchor": "captureexception",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/sentry:captureMessage",
+      "source": "packages/catalyst-core/src/sentry.js#catalyst-core/sentry:captureMessage",
+      "page": "02-Guides and Tutorials/07-Sentry.md",
+      "anchor": "capturemessage",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/sentry:default",
+      "source": "packages/catalyst-core/src/sentry.js#catalyst-core/sentry:default",
+      "page": "02-Guides and Tutorials/07-Sentry.md",
+      "anchor": "initialization",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/sentry:ErrorBoundary",
+      "source": "packages/catalyst-core/src/sentry.js#catalyst-core/sentry:ErrorBoundary",
+      "page": "02-Guides and Tutorials/07-Sentry.md",
+      "anchor": "errorboundary",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/sentry:init",
+      "source": "packages/catalyst-core/src/sentry.js#catalyst-core/sentry:init",
+      "page": "02-Guides and Tutorials/07-Sentry.md",
+      "anchor": "initialization",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/WebBridge:default",
+      "source": "packages/catalyst-core/src/native/bridge/WebBridge.ts#catalyst-core/WebBridge:default",
+      "page": "11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md",
+      "anchor": "getdeviceinfo",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/webmcp:inspect",
+      "source": "packages/catalyst-core/src/webmcp/index.js#catalyst-core/webmcp:inspect",
+      "page": "20-WebMCP.md",
+      "anchor": "observation-testing--forcing-the-shim",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/webmcp:invokeTool",
+      "source": "packages/catalyst-core/src/webmcp/index.js#catalyst-core/webmcp:invokeTool",
+      "page": "20-WebMCP.md",
+      "anchor": "observation-testing--forcing-the-shim",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/webmcp:isNative",
+      "source": "packages/catalyst-core/src/webmcp/index.js#catalyst-core/webmcp:isNative",
+      "page": "20-WebMCP.md",
+      "anchor": "observation-testing--forcing-the-shim",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/webmcp:useTool",
+      "source": "packages/catalyst-core/src/webmcp/index.js#catalyst-core/webmcp:useTool",
+      "page": "20-WebMCP.md",
+      "anchor": "three-ways-to-author-tools",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/webmcp:WEBMCP_ERROR_CODES",
+      "source": "packages/catalyst-core/src/webmcp/index.js#catalyst-core/webmcp:WEBMCP_ERROR_CODES",
+      "page": "20-WebMCP.md",
+      "anchor": "errors",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/webmcp:WebMcpError",
+      "source": "packages/catalyst-core/src/webmcp/index.js#catalyst-core/webmcp:WebMcpError",
+      "page": "20-WebMCP.md",
+      "anchor": "errors",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/webmcp:WebMcpProvider",
+      "source": "packages/catalyst-core/src/webmcp/index.js#catalyst-core/webmcp:WebMcpProvider",
+      "page": "20-WebMCP.md",
+      "anchor": "setup",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/webmcp/shim:installShim",
+      "source": "packages/catalyst-core/src/webmcp/shim-entry.js#catalyst-core/webmcp/shim:installShim",
+      "page": "20-WebMCP.md",
+      "anchor": "setup",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:requestCameraPermission",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:requestCameraPermission",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/01-Hooks/02-Media-and-Files-Hooks.md",
+      "anchor": "requestcamerapermission"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:requestHapticFeedback",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:requestHapticFeedback",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md",
+      "anchor": "requesthapticfeedback"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:requestNotificationPermission",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:requestNotificationPermission",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/01-Hooks/04-Notifications-Auth-and-Intent-Hooks.md",
+      "anchor": "requestnotificationpermission"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useAI",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useAI",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "useai",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:codeStage",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:codeStage",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "codestage",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:deviceImageSupport",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:deviceImageSupport",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "deviceimagesupport",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:imageStage",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:imageStage",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "imagestage",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:jsonStage",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:jsonStage",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "jsonstage",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:registerDeviceImageEngine",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:registerDeviceImageEngine",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "registerdeviceimageengine",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:requestImage",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:requestImage",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "requestimage",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:requestMicrophonePermission",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:requestMicrophonePermission",
+      "page": "11-API Reference/01-Hooks/02-Media-and-Files-Hooks.md",
+      "anchor": "requestmicrophonepermission",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:requestSpeech",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:requestSpeech",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "requestspeech",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:runPipeline",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:runPipeline",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "runpipeline",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:speechStage",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:speechStage",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "speechstage",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:TranscribeError",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:TranscribeError",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "transcribeerror",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:transcribeStage",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:transcribeStage",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "transcribestage",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:unloadDeviceImage",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:unloadDeviceImage",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "unloaddeviceimage",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useAgent",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useAgent",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "useagent",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useImageGen",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useImageGen",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "useimagegen",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useLiveTranscribe",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useLiveTranscribe",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "uselivetranscribe",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useMicrophone",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useMicrophone",
+      "page": "11-API Reference/01-Hooks/02-Media-and-Files-Hooks.md",
+      "anchor": "usemicrophone",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:usePipeline",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:usePipeline",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "usepipeline",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useSpeech",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useSpeech",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "usespeech",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useSpeechRecognition",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useSpeechRecognition",
+      "page": "11-API Reference/01-Hooks/02-Media-and-Files-Hooks.md",
+      "anchor": "usespeechrecognition",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useTranscribe",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useTranscribe",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "usetranscribe",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useVision",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useVision",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "usevision",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:VisionError",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:VisionError",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "visionerror",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useCamera",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useCamera",
+      "page": "11-API Reference/01-Hooks/02-Media-and-Files-Hooks.md",
+      "anchor": "usecamera",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useCameraPermission",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useCameraPermission",
+      "page": "11-API Reference/01-Hooks/02-Media-and-Files-Hooks.md",
+      "anchor": "usecamerapermission",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useDataProtection",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useDataProtection",
+      "page": "11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md",
+      "anchor": "usedataprotection",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useDeviceInfo",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useDeviceInfo",
+      "page": "11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md",
+      "anchor": "usedeviceinfo",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useFilePicker",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useFilePicker",
+      "page": "11-API Reference/01-Hooks/02-Media-and-Files-Hooks.md",
+      "anchor": "usefilepicker",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useGoogleSignIn",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useGoogleSignIn",
+      "page": "11-API Reference/01-Hooks/04-Notifications-Auth-and-Intent-Hooks.md",
+      "anchor": "usegooglesignin",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useHapticFeedback",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useHapticFeedback",
+      "page": "11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md",
+      "anchor": "usehapticfeedback",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useIntent",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useIntent",
+      "page": "11-API Reference/01-Hooks/04-Notifications-Auth-and-Intent-Hooks.md",
+      "anchor": "useintent",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useNativeTransition",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useNativeTransition",
+      "page": "11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md",
+      "anchor": "usenativetransition",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useNetworkStatus",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useNetworkStatus",
+      "page": "11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md",
+      "anchor": "usenetworkstatus",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useNotification",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useNotification",
+      "page": "11-API Reference/01-Hooks/04-Notifications-Auth-and-Intent-Hooks.md",
+      "anchor": "usenotification",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useNotificationPermission",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useNotificationPermission",
+      "page": "11-API Reference/01-Hooks/04-Notifications-Auth-and-Intent-Hooks.md",
+      "anchor": "usenotificationpermission",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useSafeArea",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useSafeArea",
+      "page": "11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md",
+      "anchor": "usesafearea",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:useVideoStream",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:useVideoStream",
+      "page": "11-API Reference/01-Hooks/02-Media-and-Files-Hooks.md",
+      "anchor": "usevideostream",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "server-hook:onAppServerSideError",
+      "source": "packages/catalyst-core/src/server/utils/validator.ts#onAppServerSideError",
+      "page": "11-API Reference/04-SSR-Lifecycle.md",
+      "anchor": "server-hooks",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "server-hook:onAppServerSideSuccess",
+      "source": "packages/catalyst-core/src/server/utils/validator.ts#onAppServerSideSuccess",
+      "page": "11-API Reference/04-SSR-Lifecycle.md",
+      "anchor": "server-hooks",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "server-hook:onFetcherError",
+      "source": "packages/catalyst-core/src/server/utils/validator.ts#onFetcherError",
+      "page": "11-API Reference/04-SSR-Lifecycle.md",
+      "anchor": "server-hooks",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "server-hook:onFetcherSuccess",
+      "source": "packages/catalyst-core/src/server/utils/validator.ts#onFetcherSuccess",
+      "page": "11-API Reference/04-SSR-Lifecycle.md",
+      "anchor": "server-hooks",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "server-hook:onRenderError",
+      "source": "packages/catalyst-core/src/server/utils/validator.ts#onRenderError",
+      "page": "11-API Reference/04-SSR-Lifecycle.md",
+      "anchor": "server-hooks",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "server-hook:onRequestError",
+      "source": "packages/catalyst-core/src/server/utils/validator.ts#onRequestError",
+      "page": "11-API Reference/04-SSR-Lifecycle.md",
+      "anchor": "server-hooks",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "server-hook:onRouteMatch",
+      "source": "packages/catalyst-core/src/server/utils/validator.ts#onRouteMatch",
+      "page": "11-API Reference/04-SSR-Lifecycle.md",
+      "anchor": "server-hooks",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "server-hook:onServerError",
+      "source": "packages/catalyst-core/src/server/utils/validator.ts#onServerError",
+      "page": "11-API Reference/04-SSR-Lifecycle.md",
+      "anchor": "server-hooks",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "server-hook:preServerInit",
+      "source": "packages/catalyst-core/src/server/utils/validator.ts#preServerInit",
+      "page": "11-API Reference/04-SSR-Lifecycle.md",
+      "anchor": "server-hooks",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:PPRDynamic",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:PPRDynamic",
+      "page": "09-Core Concepts/07-Rendering-Modes.md",
+      "anchor": "partial-prerendering-ppr",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:PPRHydrationBoundary",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:PPRHydrationBoundary",
+      "page": "09-Core Concepts/07-Rendering-Modes.md",
+      "anchor": "partial-prerendering-ppr",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:usePPRRouteData",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:usePPRRouteData",
+      "page": "09-Core Concepts/07-Rendering-Modes.md",
+      "anchor": "usepprroutedata",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:usePPRPhase",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:usePPRPhase",
+      "page": "09-Core Concepts/07-Rendering-Modes.md",
+      "anchor": "other-ppr-helpers",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:useIsPPRShell",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:useIsPPRShell",
+      "page": "09-Core Concepts/07-Rendering-Modes.md",
+      "anchor": "other-ppr-helpers",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core:clearPPRCache",
+      "source": "packages/catalyst-core/src/index.tsx#catalyst-core:clearPPRCache",
+      "page": "09-Core Concepts/07-Rendering-Modes.md",
+      "anchor": "other-ppr-helpers",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "server-hook:getEarlyHintLinks",
+      "source": "packages/catalyst-core/src/server/utils/validator.ts#getEarlyHintLinks",
+      "page": "11-API Reference/04-SSR-Lifecycle.md",
+      "anchor": "early-hints-links",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:CATALYST_OUTPUT_MODE",
+      "source": "packages/catalyst-core/src/server/expressServer.ts#CATALYST_OUTPUT_MODE",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "optional-security-offline-observability-and-ai-keys",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:CLOUDFLARE_EARLY_HINTS_ENABLE",
+      "source": "packages/catalyst-core/src/server/renderer/handler.tsx#CLOUDFLARE_EARLY_HINTS_ENABLE",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "early-hints",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:EARLY_HINTS_LINKS",
+      "source": "packages/catalyst-core/src/server/renderer/handler.tsx#EARLY_HINTS_LINKS",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "early-hints",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:EARLY_HINTS_MAX_DEFERRED_LINKS",
+      "source": "packages/catalyst-core/src/server/renderer/handler.tsx#EARLY_HINTS_MAX_DEFERRED_LINKS",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "early-hints",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:EARLY_HINTS_MAX_LINK_BYTES",
+      "source": "packages/catalyst-core/src/server/renderer/handler.tsx#EARLY_HINTS_MAX_LINK_BYTES",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "early-hints",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:PRELOAD_STATIC_IMPORTS_ENABLE",
+      "source": "packages/catalyst-core/src/server/renderer/handler.tsx#PRELOAD_STATIC_IMPORTS_ENABLE",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "early-hints",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:STABLE_CHUNK_NAMES_ENABLE",
+      "source": "packages/catalyst-core/src/vite/vite.config.client.js#STABLE_CHUNK_NAMES_ENABLE",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "optional-security-offline-observability-and-ai-keys",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:STABLE_CHUNK_NAMES_STRICT",
+      "source": "packages/catalyst-core/src/vite/stable-chunk-names-plugin.js#STABLE_CHUNK_NAMES_STRICT",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "optional-security-offline-observability-and-ai-keys",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:PPR_ENABLE",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#PPR_ENABLE",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:PPR_LEARN_PRELOADS",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#PPR_LEARN_PRELOADS",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:PPR_PRERENDER_SETTLE_MS",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#PPR_PRERENDER_SETTLE_MS",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:PPR_PROGRESSIVE_CHUNK_SIZE",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#PPR_PROGRESSIVE_CHUNK_SIZE",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:PPR_RESUME_TIMEOUT_MS",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#PPR_RESUME_TIMEOUT_MS",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:PPR_REVEAL_THROTTLE",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#PPR_REVEAL_THROTTLE",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:PPR_SHELL_BUILDS_MAX",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#PPR_SHELL_BUILDS_MAX",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:PPR_SHELL_CACHE_MAX",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#PPR_SHELL_CACHE_MAX",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:STATIC_PAGE_CACHE_MAX",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#STATIC_PAGE_CACHE_MAX",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:STATIC_PAGE_CACHE_MAX_BYTES",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#STATIC_PAGE_CACHE_MAX_BYTES",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
+      "id": "config:STATIC_PAGE_CACHE_TTL_MS",
+      "source": "packages/catalyst-core/src/server/renderer/ppr.ts#STATIC_PAGE_CACHE_TTL_MS",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "partial-prerendering-and-static-cache",
+      "changeType": "minor",
+      "verification": "reference check"
+    }
+  ],
+  "ignored": [
+    {
+      "id": "entry:catalyst-core/package.json",
+      "reason": "Package metadata import used for tooling and version introspection; it exposes no Catalyst runtime API or CLI behavior."
+    },
+    {
+      "id": "export:catalyst-core/otel:IS_BOT_KEY",
+      "reason": "Private tracing context key written by src/server/utils/botDetectionMiddleware.ts:11–28 and read by the built-in span wrappers in src/otel.js:770,800. No app-facing hook or config contract."
+    },
+    {
+      "id": "export:catalyst-core/webmcp:buildInputSchema",
+      "reason": "Synthesizes route-tool input schemas inside src/webmcp/declarative.js:82–99 and :114. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1–40)."
+    },
+    {
+      "id": "export:catalyst-core/webmcp:declarativeToolFor",
+      "reason": "Converts a route declaration into a tool spec for provider registration in src/webmcp/WebMcpProvider.jsx:119–130. Applications supply the route tool declaration. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1–40)."
+    },
+    {
+      "id": "export:catalyst-core/webmcp:fillPath",
+      "reason": "Interpolates the route pattern during generated tool execution in src/webmcp/declarative.js:67–80,119. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1–40)."
+    },
+    {
+      "id": "export:catalyst-core/webmcp:flattenHeadElements",
+      "reason": "Normalizes collected head elements into the built-in page-info result in src/webmcp/pageInfo.js:37–80,110. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1–40)."
+    },
+    {
+      "id": "export:catalyst-core/webmcp:flattenRoutes",
+      "reason": "Flattens route definitions for the provider’s internal route list in src/webmcp/WebMcpProvider.jsx:105,182–213. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1–40)."
+    },
+    {
+      "id": "export:catalyst-core/webmcp:frameworkTools",
+      "reason": "Constructs the provider’s built-in tools in src/webmcp/declarative.js:157 onward and src/webmcp/WebMcpProvider.jsx:135–141. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1–40)."
+    },
+    {
+      "id": "export:catalyst-core/webmcp:pageInfoTool",
+      "reason": "Builds the framework-provided get_page_info tool at src/webmcp/pageInfo.js:86–110 and src/webmcp/WebMcpProvider.jsx:136–141. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1–40)."
+    },
+    {
+      "id": "export:catalyst-core/webmcp:paramNames",
+      "reason": "Extracts placeholders for generated schemas and navigation in src/webmcp/declarative.js:59–64,85,108. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1–40)."
+    },
+    {
+      "id": "export:catalyst-core/webmcp:toolNameFromPath",
+      "reason": "Derives a route tool name during registration in src/webmcp/declarative.js:49–56,107. The public entry-point comment describes provider and authoring APIs, and the repo call sites use this as framework plumbing (src/webmcp/index.js:1–40)."
+    },
+    {
+      "id": "config:APP_MOUNT_PATH",
+      "reason": "Set by the server itself from the Vite base path (server/expressServer.ts:328) and read by the document renderer. An app sets the base path through its Vite config, not this variable."
+    },
+    {
+      "id": "config:CATALYST_STARTED_AT",
+      "reason": "Process marker the CLI wrapper passes to the server it spawns (server/expressServer.ts:24) so uptime survives a restart. Not an app setting."
+    },
+    {
+      "id": "config:CATALYST_WRAPPED",
+      "reason": "Process marker set by the CLI wrapper (server/expressServer.ts:418) to tell the server it was started through it. Not an app setting."
+    },
+    {
+      "id": "config:CATALYST_VITE_CACHE_ID",
+      "reason": "Internal tooling switch that names the Vite cache folder (vite/vite.config.js:403), used by Catalyst's own test runs. Not an app setting."
+    },
+    {
+      "id": "config:AI_PUBLIC_CONFIG",
+      "reason": "Derived by Catalyst from the browser block of AI_CONFIG, which is documented, and exposed to the client (vite/vite.config.js). An app sets AI_CONFIG, not this variable."
+    }
+  ]
+}

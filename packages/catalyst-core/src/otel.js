@@ -761,6 +761,7 @@ function initializeCustomMetrics(serviceName, serviceVersion) {
  * @param {Function} fn - The synchronous function to wrap
  * @param {string} name - Span name (optional)
  * @returns {Function} Wrapped function (still synchronous)
+ * @docs export:catalyst-core/otel:withSyncObservability
  */
 export function withSyncObservability(serviceName, fn, name) {
     const tracer = trace.getTracer(serviceName)
@@ -791,6 +792,7 @@ export function withSyncObservability(serviceName, fn, name) {
  * @param {Function} fn - The function to wrap
  * @param {string} name - Span name (optional)
  * @returns {Function} Wrapped function
+ * @docs export:catalyst-core/otel:withObservability
  */
 export function withObservability(serviceName, fn, name) {
     const tracer = trace.getTracer(serviceName)
@@ -844,6 +846,7 @@ export function withObservability(serviceName, fn, name) {
  * @param {string} [flushName] - egress span name
  * @param {string} [compressName] - compression span name
  * @returns {Function} Express middleware
+ * @docs export:catalyst-core/otel:responseFlushMiddleware
  */
 export function responseFlushMiddleware(
     serviceName,
@@ -918,4 +921,5 @@ export function responseFlushMiddleware(
     }
 }
 
+/** @docs export:catalyst-core/otel:default */
 export default { init, withObservability, withSyncObservability, responseFlushMiddleware }

@@ -141,13 +141,19 @@ describe("generateConfigConstants: Swift properties", () => {
     it("adds the iOS keys after the shared ones, skipping build-only and duplicate keys", async () => {
         const { swift } = await constants({
             theme: "light",
-            ios: { theme: "dark", appName: "Acme", ascApiKey: "secret", exportMethod: "debugging" },
+            ios: {
+                theme: "dark",
+                appName: "Acme",
+                ascApiKey: "secret",
+                exportMethod: "debugging",
+                deviceFamily: "iphone",
+            },
         })
         expect(swift).toContain('    public static let theme = "light"')
         expect(swift).not.toContain('theme = "dark"')
         expect(swift).toContain("    // iOS-specific configuration")
         expect(swift).toContain('    public static let appName = "Acme"')
-        expect(swift).not.toMatch(/ascApiKey|exportMethod|secret/)
+        expect(swift).not.toMatch(/ascApiKey|exportMethod|deviceFamily|secret/)
     })
 })
 
@@ -339,7 +345,32 @@ describe("generateXCConfig", () => {
         expect(xcconfig).toMatch(/^CURRENT_PROJECT_VERSION = 11$/m)
         expect(xcconfig).toMatch(/^SWIFT_VERSION = 5\.9$/m)
         expect(xcconfig).toMatch(/^IPHONEOS_DEPLOYMENT_TARGET = 17\.0$/m)
+        // No ios.deviceFamily: universal, as before the key existed.
+        expect(xcconfig).toMatch(/^TARGETED_DEVICE_FAMILY = 1,2$/m)
         expect(recorder.events).toContain("status:xcconfig · Swift 5.9 · iOS 17.0")
+    })
+
+    it("targets the devices of the resolved ios.deviceFamily", async () => {
+        // deviceFamily is what resolveDeviceFamily returns (iosDeviceFamily.test.ts).
+        const targetedFor = async (targeted: string) => {
+            const projectDir = tempDir()
+            const { generateXCConfig } = createIosConfigPhase({
+                WEBVIEW_CONFIG: {},
+                iosConfig: {},
+                deviceFamily: { targeted },
+                PROJECT_DIR: projectDir,
+                progress: recordingProgress().progress,
+            })
+            await generateXCConfig()
+            const xcconfig = fs.readFileSync(
+                path.join(projectDir, "Configurations", "Shared.xcconfig"),
+                "utf8"
+            )
+            return xcconfig.match(/^TARGETED_DEVICE_FAMILY = (.*)$/m)?.[1]
+        }
+        expect(await targetedFor("1")).toBe("1")
+        expect(await targetedFor("2")).toBe("2")
+        expect(await targetedFor("1,2")).toBe("1,2")
     })
 
     it("names the file in the error and keeps the original error", async () => {

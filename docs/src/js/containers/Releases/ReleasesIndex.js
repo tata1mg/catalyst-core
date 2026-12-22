@@ -1,7 +1,8 @@
 import React from 'react'
 import { Link } from 'react-router'
 import ReleaseVideo from './ReleaseVideo'
-import { RELEASES, LATEST_RELEASE, formatDate } from './releaseData'
+import ReleaseTitleCard from './ReleaseTitleCard'
+import { RELEASES, LATEST_RELEASE, formatDate, releaseVideoObject } from './releaseData'
 import styles from './Releases.scss'
 
 /** /releases: the latest release with its film up front, then the rest. */
@@ -59,21 +60,10 @@ const ReleasesIndex = () => {
                             {earlier.map((page) => (
                                 <li key={page.url}>
                                     <Link to={page.url} className={styles.card}>
-                                        {page.release.poster ? (
-                                            <img
-                                                src={page.release.poster}
-                                                alt=""
-                                                loading="lazy"
-                                                className={styles.cardPoster}
-                                            />
-                                        ) : (
-                                            <span
-                                                className={`${styles.cardPoster} ${styles.cardPosterEmpty}`}
-                                                aria-hidden="true"
-                                            >
-                                                v{page.release.version}
-                                            </span>
-                                        )}
+                                        <ReleaseTitleCard
+                                            version={page.release.version}
+                                            tone={page.release.card?.tone}
+                                        />
                                         <span className={styles.cardBody}>
                                             <span className={styles.cardTitle}>
                                                 Catalyst {page.release.version}
@@ -113,6 +103,21 @@ ReleasesIndex.setMetaData = () => [
         name="description"
         content="What each version of Catalyst ships, with the release film for each one."
     />,
+    // The page plays the latest film in its featured slot.
+    ...(LATEST_RELEASE?.release?.video
+        ? [
+              <script key="ld-json" type="application/ld+json">
+                  {JSON.stringify(
+                      releaseVideoObject(
+                          LATEST_RELEASE.release,
+                          LATEST_RELEASE.title,
+                          'https://catalyst.1mg.com/releases',
+                          'https://catalyst.1mg.com'
+                      )
+                  )}
+              </script>,
+          ]
+        : []),
 ]
 
 export default ReleasesIndex

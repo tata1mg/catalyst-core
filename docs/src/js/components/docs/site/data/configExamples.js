@@ -16,7 +16,11 @@ const baseWebviewConfig = {
     },
     accessControl: {
         enabled: true,
-        allowedUrls: ['https://api.example.com/*', '*.cdn.example.com'],
+        allowedUrls: [
+            'https://www.myapp.com/*',
+            'https://api.example.com/*',
+            'https://cdn.example.com/*',
+        ],
     },
     splashScreen: {
         duration: 2000,
@@ -33,8 +37,7 @@ const appConfig = {
     NODE_SERVER_PORT: 3005,
     BUILD_OUTPUT_PATH: 'build',
     PUBLIC_STATIC_ASSET_PATH: '/assets/',
-    PUBLIC_STATIC_ASSET_URL: 'http://localhost:3006',
-    NODE_ENV: 'development',
+    PUBLIC_STATIC_ASSET_URL: 'http://localhost:3005',
     API_URL: 'https://api.example.com',
     ANALYTICS_ID: 'UA-123456',
     CLIENT_ENV_VARIABLES: ['API_URL', 'ANALYTICS_ID'],
@@ -48,18 +51,19 @@ const universalAppConfig = {
         appName: 'My Awesome App',
         android: {
             ...baseWebviewConfig.android,
-            cachePattern: '*.css,*.js',
+            cachePattern: ['*.css', '*.js'],
         },
         ios: {
             ...baseWebviewConfig.ios,
-            cachePattern: '*.css,*.js',
+            cachePattern: ['*.css', '*.js'],
         },
         accessControl: {
             enabled: true,
             allowedUrls: [
+                'https://www.myapp.com/*',
                 'https://api.myapp.com/*',
                 'https://cdn.myapp.com/*',
-                '*.cloudfront.net',
+                'https://d111111abcdef8.cloudfront.net/*',
             ],
         },
         notifications: {
@@ -74,7 +78,11 @@ const webviewConfigApi = {
         appInfo: 'android-5Feb2026-v2.1.0',
         accessControl: {
             enabled: true,
-            allowedUrls: ['*.yourdomain.com*', 'http://localhost:*'],
+            allowedUrls: [
+                'https://www.myapp.com/*',
+                'https://www.yourdomain.com/*',
+                'http://localhost:*',
+            ],
         },
         splashScreen: {
             ...baseWebviewConfig.splashScreen,

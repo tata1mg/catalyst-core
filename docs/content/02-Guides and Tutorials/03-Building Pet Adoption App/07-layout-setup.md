@@ -1,5 +1,7 @@
 ---
-title: Layout Setup
+title: "Shared Layout with Header and Footer"
+sidebar_label: "Layout Setup"
+description: "Create a shared Catalyst layout with a header and footer using React Router's Outlet, with the footer lazy-loaded through split()."
 slug: layout-setup
 id: layout-setup
 sidebar_position: 7
@@ -13,16 +15,16 @@ Create a shared layout with header and footer that wraps all pages.
 
 ## Create the Layout Component
 
-Create `src/js/layouts/MainLayout/MainLayout.js`:
+Create `src/js/containers/MainLayout/MainLayout.js`:
 
-```jsx title="src/js/layouts/MainLayout/MainLayout.js"
+```jsx title="src/js/containers/MainLayout/MainLayout.js"
 import React from "react";
 import { split } from "catalyst-core";
 import { Outlet } from "react-router";
-import Header from "../../components/Header/Header";
+import Header from "../Header/Header";
 
 // Lazy load the Footer component
-const Footer = split(() => import("../../components/Footer/Footer"), {
+const Footer = split(() => import("../Footer/Footer"), {
   fallback: <div>Loading footer...</div>,
   ssr: false,
 });
@@ -48,9 +50,9 @@ The `<Outlet />` component renders the matched child route.
 
 ## Create the Header Component
 
-Create `src/js/components/Header/Header.js`:
+Create `src/js/containers/Header/Header.js`:
 
-```jsx title="src/js/components/Header/Header.js"
+```jsx title="src/js/containers/Header/Header.js"
 import React from "react";
 import { Link } from "react-router";
 
@@ -76,9 +78,9 @@ export default Header;
 
 ## Create the Footer Component
 
-Create `src/js/components/Footer/Footer.js`:
+Create `src/js/containers/Footer/Footer.js`:
 
-```jsx title="src/js/components/Footer/Footer.js"
+```jsx title="src/js/containers/Footer/Footer.js"
 import React from "react";
 
 const Footer = () => {
@@ -99,9 +101,9 @@ export default Footer;
 
 ## Create an About Page
 
-Create `src/js/pages/About/About.js`:
+Create `src/js/containers/About/About.js`:
 
-```jsx title="src/js/pages/About/About.js"
+```jsx title="src/js/containers/About/About.js"
 import React from "react";
 
 const About = () => {
@@ -123,10 +125,12 @@ export default About;
 Update `src/js/routes/index.js` to use the layout:
 
 ```jsx title="src/js/routes/index.js"
-import MainLayout from "../layouts/MainLayout/MainLayout";
-import Home from "../pages/Home/Home";
-import BreedDetails from "../pages/BreedDetails/BreedDetails";
-import About from "../pages/About/About";
+import MainLayout from "../containers/MainLayout/MainLayout";
+import { split } from "catalyst-core";
+
+const Home = split(() => import("../containers/Home/Home"));
+const BreedDetails = split(() => import("../containers/BreedDetails/BreedDetails"));
+const About = split(() => import("../containers/About/About"));
 
 const routes = [
   {

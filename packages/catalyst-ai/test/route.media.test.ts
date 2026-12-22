@@ -30,7 +30,11 @@ describe("cloud route with media", () => {
     beforeEach(() => {
         process.env.AI_CONFIG = JSON.stringify({
             enabled: true,
-            providers: { openai: { apiKey: "sk", defaultModel: "gpt-4o-mini" }, gemini: { apiKey: "gm", defaultModel: "gemini-3.5-flash" } },
+            providers: {
+                openai: { apiKey: "sk", defaultModel: "gpt-4o-mini" },
+                gemini: { apiKey: "gm", defaultModel: "gemini-3.5-flash" },
+                anthropic: { apiKey: "sk-ant", defaultModel: "claude-opus-4-6" },
+            },
         })
     })
     afterEach(() => {
@@ -114,5 +118,97 @@ describe("cloud route with media", () => {
         const res = await invoke(makeReq({ messages: withAudio }, "openai", "stream"))
         expect(res.statusCode).toBe(400)
         expect(fetchMock).not.toHaveBeenCalled()
+    })
+
+    it("item 4: maps developer role and image_url parts end-to-end across OpenAI, Gemini, and Anthropic", async () => {
+        const remote = "https://example.com/chart.png"
+        const devAndDataImage = [
+            { role: "developer", content: "Return concise JSON." },
+            { role: "user", content: [{ type: "text", text: "analyse" }, { type: "image_url", image_url: { url: PNG } }] },
+        ]
+        const devAndRemoteImage = [
+            { role: "developer", content: "Return concise JSON." },
+            { role: "user", content: [{ type: "text", text: "analyse" }, { type: "image_url", image_url: { url: remote, detail: "high" } }] },
+        ]
+
+        // 1. OpenAI Chat (stateless): keeps developer role and image_url
+        let fetchMock = vi.fn().mockResolvedValue(ok({ choices: [{ message: { content: "ok" } }], usage: { prompt_tokens: 1, completion_tokens: 1 } }))
+        vi.stubGlobal("fetch", fetchMock)
+        let res = await invoke(makeReq({ messages: devAndRemoteImage }, "openai", "generate"))
+        expect(res.statusCode).toBe(200)
+        let sent = JSON.parse(fetchMock.mock.calls[0][1].body)
+        expect(sent.messages).toEqual(devAndRemoteImage)
+
+        // 2. OpenAI Responses (stateful): keeps developer role and maps image_url -> input_image
+        fetchMock = vi.fn().mockResolvedValue(ok({ id: "r_dev", output: [{ type: "message", content: [{ type: "output_text", text: "ok" }] }] }))
+        vi.stubGlobal("fetch", fetchMock)
+        res = await invoke(makeReq({ messages: devAndRemoteImage, conversationId: null }, "openai", "generate"))
+        expect(res.statusCode).toBe(200)
+        sent = JSON.parse(fetchMock.mock.calls[0][1].body)
+        expect(sent.input[0]).toEqual({ role: "developer", content: "Return concise JSON." })
+        expect(sent.input[1].content).toEqual([
+            { type: "input_text", text: "analyse" },
+            { type: "input_image", image_url: remote },
+        ])
+
+        // 3. Gemini stateless (generateContent): developer -> system_instruction, data image_url -> inlineData; remote http(s) -> 400 before fetch
+        fetchMock = vi.fn().mockResolvedValue(ok({ candidates: [{ content: { parts: [{ text: "ok" }] } }] }))
+        vi.stubGlobal("fetch", fetchMock)
+        res = await invoke(makeReq({ messages: devAndDataImage }, "gemini", "generate"))
+        expect(res.statusCode).toBe(200)
+        sent = JSON.parse(fetchMock.mock.calls[0][1].body)
+        expect(sent.system_instruction).toEqual({ parts: [{ text: "Return concise JSON." }] })
+        expect(sent.contents).toEqual([{ role: "user", parts: [{ text: "analyse" }, { inlineData: { mimeType: "image/png", data: "iVBORw0KGgo=" } }] }])
+
+        fetchMock.mockClear()
+        res = await invoke(makeReq({ messages: devAndRemoteImage }, "gemini", "generate"))
+        expect(res.statusCode).toBe(400)
+        expect(fetchMock).not.toHaveBeenCalled()
+
+        // 4. Gemini stateful (Interactions): developer -> string system_instruction, data image_url -> typed image block
+        fetchMock = vi.fn().mockResolvedValue(ok({ id: "i_dev", steps: [{ type: "model_output", content: [{ text: "ok" }] }] }))
+        vi.stubGlobal("fetch", fetchMock)
+        res = await invoke(makeReq({ messages: devAndDataImage, conversationId: null }, "gemini", "generate"))
+        expect(res.statusCode).toBe(200)
+        sent = JSON.parse(fetchMock.mock.calls[0][1].body)
+        expect(sent.system_instruction).toBe("Return concise JSON.")
+        expect(sent.input).toEqual([
+            { type: "text", text: "analyse" },
+            { type: "image", mime_type: "image/png", data: "iVBORw0KGgo=" },
+        ])
+
+        // 5. Anthropic Messages: developer -> top-level system, image_url (both data and url) -> base64/url source before text
+        fetchMock = vi.fn().mockResolvedValue(ok({ content: [{ type: "text", text: "ok" }], usage: { input_tokens: 1, output_tokens: 1 } }))
+        vi.stubGlobal("fetch", fetchMock)
+        res = await invoke(makeReq({ messages: devAndRemoteImage }, "anthropic", "generate"))
+        expect(res.statusCode).toBe(200)
+        sent = JSON.parse(fetchMock.mock.calls[0][1].body)
+        expect(sent.system).toBe("Return concise JSON.")
+        expect(sent.messages).toEqual([
+            {
+                role: "user",
+                content: [
+                    { type: "image", source: { type: "url", url: remote } },
+                    { type: "text", text: "analyse" },
+                ],
+            },
+        ])
+    })
+
+    it("handles 8 concurrent developer + image_url requests across providers cleanly", async () => {
+        const fetchMock = vi.fn(async (url: string) => {
+            if (url.includes("anthropic.com")) return ok({ content: [{ type: "text", text: "ant" }], usage: {} })
+            if (url.includes("googleapis.com")) return ok({ candidates: [{ content: { parts: [{ text: "gem" }] } }] })
+            return ok({ choices: [{ message: { content: "oai" } }], usage: {} })
+        })
+        vi.stubGlobal("fetch", fetchMock)
+        const payload = [
+            { role: "developer", content: "Concurrent check." },
+            { role: "user", content: [{ type: "text", text: "ping" }, { type: "image_url", image_url: { url: PNG } }] },
+        ]
+        const providers = ["openai", "gemini", "anthropic", "openai", "gemini", "anthropic", "openai", "anthropic"]
+        const results = await Promise.all(providers.map((p) => invoke(makeReq({ messages: payload }, p, "generate"))))
+        expect(results.every((r) => r.statusCode === 200)).toBe(true)
+        expect(fetchMock).toHaveBeenCalledTimes(8)
     })
 })
