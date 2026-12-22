@@ -197,8 +197,8 @@ describe("cloud route with media", () => {
 
     it("handles 8 concurrent developer + image_url requests across providers cleanly", async () => {
         const fetchMock = vi.fn(async (url: string) => {
-            if (url.includes("anthropic.com")) return ok({ content: [{ type: "text", text: "ant" }], usage: {} })
-            if (url.includes("googleapis.com")) return ok({ candidates: [{ content: { parts: [{ text: "gem" }] } }] })
+            if (new URL(url).hostname.endsWith("anthropic.com")) return ok({ content: [{ type: "text", text: "ant" }], usage: {} })
+            if (new URL(url).hostname.endsWith("googleapis.com")) return ok({ candidates: [{ content: { parts: [{ text: "gem" }] } }] })
             return ok({ choices: [{ message: { content: "oai" } }], usage: {} })
         })
         vi.stubGlobal("fetch", fetchMock)

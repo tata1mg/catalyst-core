@@ -559,6 +559,11 @@ const compileDoc = async (page) => {
         )
 }
 
+// JSON.stringify output is valid JS except for U+2028/U+2029 in older engines and a literal
+// </script> in HTML; escape those so a generated string literal can never break out.
+const jsStringLiteral = (value) =>
+    JSON.stringify(value).replace(/[\u2028\u2029<>]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)
+
 const compiledFileName = (page, index) =>
     `page-${index}-${page.sourcePath.replace(/\.mdx?$/, '').replace(/[^a-zA-Z0-9]+/g, '_')}.mjs`
 
@@ -637,8 +642,8 @@ const emit = async (pages, versions, errorCatalog) => {
         .map((page, index) => {
             const spec = `./docs/${compiledFileName(page, index)}`
             return shouldSplitPage(page)
-                ? `const Doc${index} = split(() => import(${JSON.stringify(spec)}), { ssr: true })`
-                : `import Doc${index} from ${JSON.stringify(spec)}`
+                ? `const Doc${index} = split(() => import(${jsStringLiteral(spec)}), { ssr: true })`
+                : `import Doc${index} from ${jsStringLiteral(spec)}`
         })
         .join('\n')
 
