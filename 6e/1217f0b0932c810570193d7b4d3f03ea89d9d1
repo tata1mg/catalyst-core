@@ -1,0 +1,19 @@
+docs/content/15-MCP.md
+  s_def3b43a08e6c5::t_54f8b06eca43eb 172-182
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6e1217f0b0932c810570193d7b4d3f03ea89d9d1",
+  "prompts": {},
+  "sessions": {
+    "s_def3b43a08e6c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d7e8c91-fc20-4585-a2d0-b306792805aa",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
