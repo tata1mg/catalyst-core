@@ -1,7 +1,7 @@
 {
-  "branch": "feat/windows-support",
+  "branch": "chore/release-prepare-doc-comment",
   "packages": {
-    "catalyst-core": "1.5.0",
-    "create-catalyst-app": "1.5.0"
+    "catalyst-core": "1.6.0",
+    "create-catalyst-app": "1.6.0"
   }
 }
