@@ -1112,6 +1112,31 @@
         ]
     },
     {
+        "section": "code_splitting",
+        "title": "Route code splitting with split() for a large bundle",
+        "content": "If one JS file or total transfer keeps pushing up your Lighthouse budget, code split route-level screens first. Use component: split(() => import(\"./Page.jsx\")) per route and keep SSR enabled (the default).\n\nWorked example: splitting a 166-page docs site. docs/scripts/generate-docs-manifest.mjs emits docs/src/js/generated/pages/route-N.jsx per page. A docs module imports the compiled MDX and exports makeDocPage(N, Doc), which supplies the page, setMetaData tags and JSON-LD. Its docsRoutes.jsx entry is { path, end, offline, component: split(() => import(\"./pages/route-N.jsx\")) }.\n\nIn SSR mode Catalyst awaits the matched route wrapper.load() before rendering. split() gives React the already-resolved module, so the first request after startup gets the full page and its <head>. Detected crawlers always get SSR. In the browser, window.__SSR_RENDERED_COMPONENTS__ tells split() which chunks to prefetch. Await hydrationReady() before hydrateRoot.\n\nMeasured main app chunk: 2.38 MB raw / 542 kB gzip to 843 kB raw / 223 kB gzip. Largest page chunk: 75 kB raw / 20 kB gzip. Search text is a separate lazy docsSearch chunk (~408 kB raw / ~117 kB Brotli). A cold crawl of all 169 pages matched the previous build on title, description, canonical, robots, og:title, h1, JSON-LD and word count.\n\nVerify: build, list chunk sizes from the build output, start a fresh server and crawl every route, then compare head tags and word counts with the previous build.",
+        "layer": "Runtime",
+        "source": "static",
+        "tags": [
+            "route",
+            "routes",
+            "split",
+            "code-splitting",
+            "route splitting",
+            "bundle",
+            "bundle size",
+            "bundle too big",
+            "Lighthouse budget",
+            "lazy",
+            "hydrationReady"
+        ],
+        "github_files": [
+            "docs/content/07-Lazy Loading/01-Code-Splitting.md",
+            "docs/scripts/generate-docs-manifest.mjs",
+            "packages/catalyst-core/src/web-router/components/Split.tsx"
+        ]
+    },
+    {
         "section": "dependencies",
         "title": "React and react-router versions",
         "content": "From catalyst-core 1.4.0, react and react-dom are peer dependencies of catalyst-core (^19.0.0): keep both in the app's dependencies; any React 19 works, partial prerendering (renderMode \"ppr\") needs 19.2 or newer, and new apps are created with 19.2.9. Before 1.4.0, apps pin react and react-dom exactly to 19.0.0 (no caret or tilde). Apps depend on react-router ^7.18.2 (a peer dependency of catalyst-core; the server exits at startup when it is missing or out of range). Do not install @tata1mg/router, @loadable/component or react-router-dom. npm ls react react-dom should show one React; duplicate trees cause invalid hook call or hydration errors. See 'Upgrading catalyst-core 1.3.x to 1.4.0'.",

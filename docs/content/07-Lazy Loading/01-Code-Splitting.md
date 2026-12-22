@@ -92,6 +92,35 @@ Product.setMetaData = (routeData, route) => [<title key="title">{route?.data?.na
 export default Product
 ```
 
+## Worked example: splitting a 166-page docs site
+
+The docs generator (`docs/scripts/generate-docs-manifest.mjs`) emits one module per page at `docs/src/js/generated/pages/route-N.jsx`. A docs module imports its compiled MDX and exports `makeDocPage(N, Doc)`, which supplies the page, its `setMetaData` tags, and JSON-LD. Each entry in `docsRoutes.jsx` holds just the route options and a dynamic import:
+
+```jsx title="docs/src/js/generated/docsRoutes.jsx"
+{
+  path: "/content/Lazy Loading/code-splitting",
+  end: true,
+  offline: true,
+  component: split(() => import("./pages/route-N.jsx")),
+}
+```
+
+In SSR mode, Catalyst awaits the matched route's `wrapper.load()` before rendering. `split()` gives React the resolved module, so the first request after a server start gets the full page and its `<head>`. Detected crawlers always get SSR. In the browser, `window.__SSR_RENDERED_COMPONENTS__` tells `split()` which chunks to prefetch. `hydrationReady()` waits for them before `hydrateRoot`.
+
+| Build output | Before | After |
+| --- | --- | --- |
+| Main app chunk | 2.38 MB raw / 542 kB gzip | 843 kB raw / 223 kB gzip |
+| Largest page chunk | | 75 kB raw / 20 kB gzip |
+| Lazy-loaded search text (`docsSearch`) | | ~408 kB raw / ~117 kB Brotli |
+
+A crawl from a fresh server covered all 169 pages. Title, description, canonical, robots, `og:title`, `h1`, JSON-LD, and word count matched the previous build on every page.
+
+Split route-level screens first when one JS file or total transfer keeps pushing up the Lighthouse budget. To verify the change:
+
+1. Build the app and list chunk sizes in the build output.
+2. Start a fresh server and crawl every route.
+3. Compare head tags and word counts with the previous build.
+
 ## Best Practices
 
 1. Split route-level screens first before wrapping small leaf widgets.
