@@ -40,7 +40,7 @@ const MASTER_FLOWS = {
             step: 1,
             cmd: "catalyst build",
             label: "Production build",
-            detail: "Runs parallel Vite client and SSR builds. Outputs client assets to build/client, the renderer to build/server, Vite manifests under build/.vite, and offline runtime files at the build root. Since 1.0.2 it prints one line per step with timing and, on failure, the extracted errors with file, line and a hint; --verbose or --debug add the error code (BUNDLE-000), its docs link and the bundler's full output. It also writes <BUILD_OUTPUT_PATH>/.catalyst-build.json with the config values inlined into the bundles.",
+            detail: "Runs parallel client and SSR builds with the app's supported Vite pair (Vite 6/Rollup or Vite 8/Rolldown). Outputs client assets to build/client, the renderer to build/server, Vite manifests under build/.vite, and offline runtime files at the build root. The default output includes the registry code and docs link on failure, with a file, line and hint when available. Known bundler causes use BUNDLE-001 (missing export) and BUNDLE-002 (unresolved import), plus BUNDLE-003 (syntax) and BUNDLE-004 (plugin) on Vite 8 only; BUNDLE-000 is the fallback. An offline manifest failure uses PROCESS-003. Add --verbose for the full tool output or --debug for stacks and the environment. It also writes <BUILD_OUTPUT_PATH>/.catalyst-build.json with the config values inlined into the bundles.",
         },
         {
             step: 2,

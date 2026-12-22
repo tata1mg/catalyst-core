@@ -123,7 +123,9 @@ if (typeof Bun !== "undefined") {
         name: "catalyst-module-resolution",
         setup(build) {
             if (aliases.length > 0) {
-                const filter = new RegExp(`^(?:${aliases.map(([alias]) => escapeRegExp(alias)).join("|")})(?:[/?]|$)`)
+                const filter = new RegExp(
+                    `^(?:${aliases.map(([alias]) => escapeRegExp(alias)).join("|")})(?:[/?]|$)`
+                )
                 build.onResolve({ filter }, (args) => {
                     const path = resolveAliasedSpecifier(args.path, aliases)
                     return path ? { path } : undefined

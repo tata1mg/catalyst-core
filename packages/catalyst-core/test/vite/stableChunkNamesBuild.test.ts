@@ -18,6 +18,7 @@ import { build } from "vite"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { stableChunkNamesPlugin } from "../../src/vite/stable-chunk-names-plugin.js"
 import { scriptIntegrityPlugin } from "../../src/vite/script-integrity-plugin.js"
+import { loadWorkspaceVite8 } from "./workspaceVite8.js"
 
 const PAGES = 22
 const ASSETS = "client/assets"
@@ -86,16 +87,19 @@ function writeApp(dir: string, edits: Edits = {}) {
     }
 }
 
+// `vite8`: build with this Vite 8 (Rolldown, Oxc, codeSplitting) as vite.config.client.js does, instead of the
+// Vite 6 this package resolves.
 async function buildApp(
     dir: string,
     {
         on,
         strict = false,
         extraPlugins = [] as any[],
-    }: { on: boolean; strict?: boolean; extraPlugins?: any[] }
+        vite8,
+    }: { on: boolean; strict?: boolean; extraPlugins?: any[]; vite8?: any }
 ) {
     const warnings: string[] = []
-    await build({
+    await (vite8 ? vite8.build : build)({
         root: dir,
         configFile: false,
         logLevel: "silent",
@@ -115,22 +119,45 @@ async function buildApp(
             outDir: path.join(dir, "build"),
             emptyOutDir: true,
             target: "esnext",
-            minify: "esbuild",
+            minify: vite8 ? "oxc" : "esbuild",
             modulePreload: false,
             manifest: true,
-            rollupOptions: {
+            [vite8 ? "rolldownOptions" : "rollupOptions"]: {
                 input: { main: path.join(dir, "client/index.js") },
                 output: {
                     format: "es",
                     entryFileNames: `${ASSETS}/[name]-[hash].js`,
                     chunkFileNames: `${ASSETS}/[name]-[hash].js`,
-                    assetFileNames: (a: { name?: string }) =>
-                        a.name?.endsWith(".css")
+                    assetFileNames: (a: { name?: string; names?: string[] }) =>
+                        (a.names?.[0] ?? a.name)?.endsWith(".css")
                             ? `${ASSETS}/css/[name]-[hash][extname]`
                             : `${ASSETS}/[name]-[hash][extname]`,
-                    // Catalyst puts catalyst-core into an `app` manual chunk; here the app's own hub module.
-                    manualChunks: (id: string) =>
-                        id.endsWith("/src/app.js") ? "app" : id.endsWith("/src/ui.js") ? "ui" : undefined,
+                    // Catalyst puts catalyst-core into an `app` chunk; here the app's own hub modules.
+                    ...(vite8
+                        ? {
+                              codeSplitting: {
+                                  groups: [
+                                      {
+                                          name: "app",
+                                          priority: 2,
+                                          test: (id: string) => id.endsWith("/src/app.js"),
+                                      },
+                                      {
+                                          name: "ui",
+                                          priority: 1,
+                                          test: (id: string) => id.endsWith("/src/ui.js"),
+                                      },
+                                  ],
+                              },
+                          }
+                        : {
+                              manualChunks: (id: string) =>
+                                  id.endsWith("/src/app.js")
+                                      ? "app"
+                                      : id.endsWith("/src/ui.js")
+                                        ? "ui"
+                                        : undefined,
+                          }),
                 },
             },
         },
@@ -158,16 +185,17 @@ function listFiles(buildDir: string) {
 
 const RUNNER = `
 const links = []
+// Vite 8's preload helper removes its load listener and reads event.type; Vite 6's does neither.
 const el = () => {
     const l = { listeners: {}, relList: { supports: () => false }, setAttribute() {},
-        addEventListener(t, f) { (l.listeners[t] ||= []).push(f) } }
+        addEventListener(t, f) { (l.listeners[t] ||= []).push(f) }, removeEventListener() {} }
     return l
 }
 globalThis.document = {
     createElement: el,
     getElementsByTagName: () => [],
     querySelector: () => null,
-    head: { appendChild(l) { links.push(l.href); setTimeout(() => (l.listeners.load || []).forEach((f) => f())) } },
+    head: { appendChild(l) { links.push(l.href); setTimeout(() => (l.listeners.load || []).forEach((f) => f({ type: "load" }))) } },
 }
 globalThis.window = globalThis
 globalThis.dispatchEvent = () => true
@@ -395,5 +423,59 @@ describe("stable-chunk-names plugin build environment", () => {
         // nothing to rewrite is not a failure, even in strict mode
         const strictBuild = await buildApp(dir, { on: true, strict: true })
         expect(strictBuild.files).toEqual(offBuild.files)
+    }, 60_000)
+})
+
+describe("stable-chunk-names plugin on a real Vite 8 build", () => {
+    // Not supported yet: Vite 8.4.2 marks each preload with __VITE_PRELOAD__ plus a hash, and Rolldown
+    // minifies after renderChunk, so the plugin leaves every hub as it is and says so. The tests pin that.
+    let vite8: any
+    const message =
+        /\[stable-chunk-names\] left every hub unchanged: Vite 8 \(Rolldown\) is not supported yet/
+
+    beforeAll(async () => {
+        vite8 = (await loadWorkspaceVite8()).vite
+    })
+
+    it("builds the same files as without the plugin, warns once, and writes no chunk table", async () => {
+        const dir = appDir("vite8-on")
+        const off = await buildApp(dir, { on: false, vite8 })
+        const onBuild = await buildApp(dir, { on: true, vite8 })
+        expect(onBuild.files).toEqual(off.files)
+        expect(onBuild.warnings.filter((w) => w.includes("[stable-chunk-names]"))).toEqual([
+            expect.stringMatching(message),
+        ])
+        const main = Object.keys(onBuild.files).find((f) => stem(f) === "main")!
+        expect(fs.readFileSync(path.join(dir, "build", main), "utf8")).not.toContain("__ccCM")
+        // the app, with its lazy imports as Vite 8 emits them, still loads every page
+        expect(run(dir)).toEqual(
+            expect.objectContaining({
+                p1: { value: "[u:p1]+w", css: expect.any(Array) },
+                shared: expect.anything(),
+            })
+        )
+    }, 60_000)
+
+    it("fails the build in strict mode, where the saving cannot happen", async () => {
+        await expect(buildApp(appDir("vite8-strict"), { on: true, strict: true, vite8 })).rejects.toThrow(
+            message
+        )
+    }, 60_000)
+
+    it("says nothing for an app with no hub, strict mode included", async () => {
+        const dir = appDir("vite8-small")
+        for (let i = 0; i < PAGES; i++)
+            write(
+                dir,
+                `src/pages/p${i}.js`,
+                i < 2
+                    ? `import { util } from "../app.js"\nexport default () => util("p${i}")\n`
+                    : `export default () => "p${i}"\n`
+            )
+        write(dir, "src/lib/shared.js", `export const s = "u:shared"\n`)
+        const off = await buildApp(dir, { on: false, vite8 })
+        const strictBuild = await buildApp(dir, { on: true, strict: true, vite8 })
+        expect(strictBuild.files).toEqual(off.files)
+        expect(strictBuild.warnings.filter((w) => w.includes("[stable-chunk-names]"))).toEqual([])
     }, 60_000)
 })

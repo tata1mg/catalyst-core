@@ -239,7 +239,7 @@ const TOOLS = [
     {
         name: "explain_error",
         description:
-            "Use when the developer has a specific catalyst-core error code (e.g. 'PREFLIGHT-001', 'BUNDLE-000') and wants to know what it means and how to fix it. Looks it up against the generated errors/ registry. If the code isn't catalyst-owned (e.g. a raw Vite/Rollup/Gradle/Xcode code), says so rather than guessing — those are not reinterpreted.",
+            "Explain a Catalyst error code (e.g. 'PREFLIGHT-031', 'BUNDLE-002') using the generated errors/ registry. The build CLI assigns these codes to known Rollup and Rolldown failures. If you only have an upstream tool's own code, this tool reports that it isn't in the Catalyst registry.",
         inputSchema: {
             type: "object",
             properties: {
