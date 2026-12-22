@@ -40,12 +40,21 @@ const SearchModal = ({ open, onClose }) => {
     const [active, setActive] = useState(0)
     const inputRef = useRef(null)
     const [texts, setTexts] = useState(null)
+    const [loadError, setLoadError] = useState(null)
+    const [attempt, setAttempt] = useState(0)
     const results = useMemo(() => search(query, texts), [query, texts])
 
-    // Search text is a separate chunk (#713): fetch it when the modal first opens.
+    // Search text is a separate chunk (#713): fetch it when the modal first
+    // opens. A failed load is kept (not swallowed) so the modal can say so and
+    // offer a retry; bumping `attempt` runs this effect again.
     useEffect(() => {
-        if (open && !texts) loadSearchText().then(setTexts, () => setTexts({}))
-    }, [open, texts])
+        if (!open || texts) return
+        setLoadError(null)
+        loadSearchText().then(setTexts, (error) => {
+            console.error('Failed to load the docs search index', error)
+            setLoadError(error)
+        })
+    }, [open, texts, attempt])
 
     useEffect(() => {
         if (open) {
@@ -119,7 +128,19 @@ const SearchModal = ({ open, onClose }) => {
                             </Link>
                         </li>
                     ))}
-                    {query.trim() && !texts && (
+                    {query.trim() && loadError && (
+                        <li className="search-empty" role="alert">
+                            Search is unavailable right now.{' '}
+                            <button
+                                type="button"
+                                className="search-retry"
+                                onClick={() => setAttempt((n) => n + 1)}
+                            >
+                                Retry
+                            </button>
+                        </li>
+                    )}
+                    {query.trim() && !texts && !loadError && (
                         <li className="search-empty" role="status">
                             Searching {index.length} pages…
                         </li>

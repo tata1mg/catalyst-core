@@ -10,9 +10,15 @@
  *
  *   src/js/generated/docsManifest.json  — url, title, description, category
  *                                         chain, order, toc,
- *                                         prev/next, source path
+ *                                         prev/next, source path (no search text)
+ *   src/js/generated/docsSearch.json    — url -> searchText, loaded lazily by
+ *                                         search.js for the search modal and the
+ *                                         WebMCP tools
  *   src/js/generated/docsRoutes.jsx     — one explicit route per page
- *                                         (ssr + offline) for the router
+ *                                         (ssr + offline), each a split() import
+ *   src/js/generated/pages/route-N.jsx  — per-page route module: compiled MDX,
+ *                                         <head> tags and JSON-LD
+ *   src/js/generated/pageFactories.jsx  — makeDocPage / makeReleasePage helpers
  *
  * release-pages.json adds one /releases/<version> announcement page per entry,
  * built from that version's section of the catalyst-core changelog.
