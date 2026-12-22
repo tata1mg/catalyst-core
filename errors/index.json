@@ -167,6 +167,48 @@
         "suggestedAction": "In the app shell (src/js/containers/App/index.js), import { installShim } from \"catalyst-core/webmcp/shim\" and call it before the provider mounts: `if (typeof document !== \"undefined\") installShim()`.",
         "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/PREFLIGHT/PREFLIGHT-024.md"
     },
+    "PREFLIGHT-031": {
+        "category": "PREFLIGHT",
+        "message": "This app does not declare Vite in package.json.",
+        "details": "catalyst-core runs on the Vite your app installs, so the app has to choose one.",
+        "suggestedAction": "Declare a supported pair of Vite and @vitejs/plugin-react in the app's package.json.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/PREFLIGHT/PREFLIGHT-031.md"
+    },
+    "PREFLIGHT-032": {
+        "category": "PREFLIGHT",
+        "message": "Vite is not installed.",
+        "details": "catalyst-core could not resolve the Vite that the app declared in package.json.",
+        "suggestedAction": "Run npm install --include=dev to install the app's declared build tools.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/PREFLIGHT/PREFLIGHT-032.md"
+    },
+    "PREFLIGHT-033": {
+        "category": "PREFLIGHT",
+        "message": "The installed Vite version is not supported by catalyst-core.",
+        "details": "catalyst-core supports the Vite ranges listed as peer dependencies in its package.json.",
+        "suggestedAction": "Install one of the supported Vite and @vitejs/plugin-react pairs listed in the error.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/PREFLIGHT/PREFLIGHT-033.md"
+    },
+    "PREFLIGHT-034": {
+        "category": "PREFLIGHT",
+        "message": "@vitejs/plugin-react is not installed.",
+        "details": "The React plugin must be installed alongside the Vite that catalyst-core uses.",
+        "suggestedAction": "Install the version of @vitejs/plugin-react listed for your Vite version in the error.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/PREFLIGHT/PREFLIGHT-034.md"
+    },
+    "PREFLIGHT-035": {
+        "category": "PREFLIGHT",
+        "message": "The installed @vitejs/plugin-react version does not go with the installed Vite.",
+        "details": "Each supported Vite major needs a matching version of @vitejs/plugin-react.",
+        "suggestedAction": "Install the @vitejs/plugin-react version recommended for your Vite in the error.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/PREFLIGHT/PREFLIGHT-035.md"
+    },
+    "PREFLIGHT-036": {
+        "category": "PREFLIGHT",
+        "message": "The app and catalyst-core resolve different Vite versions.",
+        "details": "Vite plugins may load the app's own Vite while catalyst-core loads another version.",
+        "suggestedAction": "Run one Vite: install vite where catalyst-core is installed, and in a workspace give every app the Vite at the workspace root.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/PREFLIGHT/PREFLIGHT-036.md"
+    },
     "PROCESS-001": {
         "category": "PROCESS",
         "message": "preServerInit threw an error during server startup",
@@ -181,10 +223,17 @@
         "suggestedAction": "Fix the error thrown inside the hook (see the cause above).",
         "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/PROCESS/PROCESS-002.md"
     },
+    "PROCESS-003": {
+        "category": "PROCESS",
+        "message": "Generating the offline manifest failed",
+        "details": "The production bundles built, but the step that loads app routes and writes the offline manifest failed.",
+        "suggestedAction": "Fix the error shown above and rebuild. If the app does not need offline snapshots, set OFFLINE_SNAPSHOTS_ENABLE to false in config/config.json.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/PROCESS/PROCESS-003.md"
+    },
     "BUNDLE-000": {
         "category": "BUNDLE",
         "message": "Build failed in an upstream bundler step",
-        "details": "This is a wrapper around an error from Vite/Rollup or another upstream build tool. See the printed upstream code/message for the actual cause — catalyst-core does not reinterpret it.",
+        "details": "The bundler reported a failure that did not match a more specific Catalyst error code.",
         "suggestedAction": "Read the upstream error message/code printed above and fix the underlying issue.",
         "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/BUNDLE/BUNDLE-000.md"
     },
@@ -201,6 +250,20 @@
         "details": "Wrong path, an alias missing from `package.json` `_moduleAliases`, or a dependency (including a Vite-based one) that is not installed.",
         "suggestedAction": "Check the import path and package.json _moduleAliases, or install the missing dependency.",
         "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/BUNDLE/BUNDLE-002.md"
+    },
+    "BUNDLE-003": {
+        "category": "BUNDLE",
+        "message": "Build failed: a source file could not be parsed or transformed",
+        "details": "The bundler or a source transform rejected the file before it could be included in the build.",
+        "suggestedAction": "Fix the syntax or unsupported construct named in the error, then rebuild.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/BUNDLE/BUNDLE-003.md"
+    },
+    "BUNDLE-004": {
+        "category": "BUNDLE",
+        "message": "Build failed: a Vite plugin reported an error",
+        "details": "A Vite or app plugin failed while processing a module or running a build hook.",
+        "suggestedAction": "Fix the plugin's reported error in the affected file, or check that plugin's configuration and version.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/BUNDLE/BUNDLE-004.md"
     },
     "IOS-000": {
         "category": "IOS",
