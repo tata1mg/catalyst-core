@@ -97,12 +97,18 @@ export default Product
 The docs generator (`docs/scripts/generate-docs-manifest.mjs`) emits one module per page at `docs/src/js/generated/pages/route-N.jsx`. A docs module imports its compiled MDX and exports `makeDocPage(N, Doc)`, which supplies the page, its `setMetaData` tags, and JSON-LD. Each entry in `docsRoutes.jsx` holds just the route options and a dynamic import:
 
 ```jsx title="docs/src/js/generated/docsRoutes.jsx"
-{
-  path: "/content/Lazy Loading/code-splitting",
-  end: true,
-  offline: true,
-  component: split(() => import("./pages/route-N.jsx")),
-}
+import { split } from "catalyst-core";
+
+const docsRoutes = [
+  {
+    path: "/content/Lazy Loading/code-splitting",
+    end: true,
+    offline: true,
+    component: split(() => import("./pages/route-43.jsx")),
+  },
+];
+
+export default docsRoutes;
 ```
 
 In SSR mode, Catalyst awaits the matched route's `wrapper.load()` before rendering. `split()` gives React the resolved module, so the first request after a server start gets the full page and its `<head>`. Detected crawlers always get SSR. In the browser, `window.__SSR_RENDERED_COMPONENTS__` tells `split()` which chunks to prefetch. `hydrationReady()` waits for them before `hydrateRoot`.
