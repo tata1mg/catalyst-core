@@ -44,7 +44,7 @@ const SearchModal = ({ open, onClose }) => {
 
     // Search text is a separate chunk (#713): fetch it when the modal first opens.
     useEffect(() => {
-        if (open && !texts) loadSearchText().then(setTexts, () => {})
+        if (open && !texts) loadSearchText().then(setTexts, () => setTexts({}))
     }, [open, texts])
 
     useEffect(() => {
@@ -119,7 +119,12 @@ const SearchModal = ({ open, onClose }) => {
                             </Link>
                         </li>
                     ))}
-                    {query && !results.length && (
+                    {query.trim() && !texts && (
+                        <li className="search-empty" role="status">
+                            Searching {index.length} pages…
+                        </li>
+                    )}
+                    {query && texts && !results.length && (
                         <li className="search-empty">
                             No results for “{query}”
                         </li>
