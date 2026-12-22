@@ -169,6 +169,17 @@ To call WebMCP tools such as `get_runtime_snapshot` directly (not through `evalu
 **`get_runtime_snapshot` (WebMCP, dev builds only)** — when your app mounts `WebMcpProvider`, dev builds register this tool. It returns route-data keys, fetch failures, data shapes (never values) and Web Vitals in one call. Chrome DevTools MCP's WebMCP support is experimental and behind a flag; everything works without it.
 
 
+### Further reading
+
+Chrome's own documentation for the browser side of this workflow:
+
+- [Get started with Chrome DevTools for agents](https://developer.chrome.com/blog/chrome-devtools-mcp): setup, tools and supported clients.
+- [Chrome DevTools for agents 1.0](https://developer.chrome.com/blog/devtools-for-agents-v1): agent skills and Lighthouse audits from the agent.
+- [LY Corporation](https://developer.chrome.com/blog/perf-reporting-devtools-for-agents) reports 96-98% less manual performance analysis from an agent that collects LCP, network and field data.
+- [WeTV](https://developer.chrome.com/blog/wetv-agentic-performance-debugging) reports a verified fix for a layout-shift regression in 30 minutes instead of 4 hours, using a CI agent.
+
+The last two figures are the companies' own and are not Catalyst measurements.
+
 ## Looking for WebMCP?
 
 This page covers the **MCP server that helps AI coding tools understand your Catalyst project** (build time, runs in Node). If you want your *running app* to expose tools to in-browser agents, see [WebMCP](/content/webmcp) instead. They are unrelated mechanisms that share a name.
