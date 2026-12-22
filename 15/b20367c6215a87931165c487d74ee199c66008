@@ -1,0 +1,19 @@
+"docs/content/07-Lazy Loading/01-Code-Splitting.md"
+  s_433756d1723a75::t_7b106e857ee4f5 100-111
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "15b20367c6215a87931165c487d74ee199c66008",
+  "prompts": {},
+  "sessions": {
+    "s_433756d1723a75": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "437e9162-4e6a-4cfb-b5b3-5bf01b024127",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
