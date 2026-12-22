@@ -11,7 +11,7 @@ id: hooks
 Catalyst hooks fall into three import groups:
 
 - **Route & router-context hooks** (`useRouterData`, `useCurrentRouteData`, `useRouterState`) exported from `"catalyst-core"`
-- **Native / universal bridge hooks and helpers** (18 exports) exported from `"catalyst-core/hooks"`
+- **Native / universal bridge hooks and helpers** exported from `"catalyst-core/hooks"`
 - **Direct WebBridge device info** (`WebBridge.getDeviceInfo()`) exported from `"catalyst-core/WebBridge"`
 
 Loading `catalyst-core/hooks` in the browser attaches the native bridge (`window.WebBridge`), so an app does not need to call `WebBridge.init()` before using a hook. `WebBridge.init()` from `catalyst-core/WebBridge` still works and is optional; call it when you want its return value, `{ bridge, platform, getDeviceInfo }`.
@@ -23,10 +23,10 @@ Standard React Router hooks (`useNavigate`, `useParams`, `useLocation`) are re-e
 | Family | Exports Covered | Guide |
 |--------|-----------------|-------|
 | Route Hooks | `useRouterData`, `useCurrentRouteData`, `useRouterState` (and link to `useTool`) | [Route Hooks](/content/11-API%20Reference/01-Hooks/01-Route-Hooks.md) |
-| Media & Files Hooks | `useCamera`, `useCameraPermission`, `requestCameraPermission`, `useVideoStream`, `useFilePicker` | [Media and Files Hooks](/content/11-API%20Reference/01-Hooks/02-Media-and-Files-Hooks.md) |
+| Media & Files Hooks | `useCamera`, `useCameraPermission`, `requestCameraPermission`, `useVideoStream`, `useFilePicker`, `useMicrophone`, `useSpeechRecognition`, `requestMicrophonePermission` | [Media and Files Hooks](/content/11-API%20Reference/01-Hooks/02-Media-and-Files-Hooks.md) |
 | Device & Platform Hooks | `useDeviceInfo`, `WebBridge.getDeviceInfo`, `useNetworkStatus`, `useSafeArea`, `useHapticFeedback`, `requestHapticFeedback`, `useNativeTransition`, `useDataProtection` | [Device and Platform Hooks](/content/11-API%20Reference/01-Hooks/03-Device-and-Platform-Hooks.md) |
 | Notifications, Sign-In & Intent | `useNotification`, `useNotificationPermission`, `requestNotificationPermission`, `useGoogleSignIn`, `useIntent` | [Notifications, Auth, and Intent Hooks](/content/11-API%20Reference/01-Hooks/04-Notifications-Auth-and-Intent-Hooks.md) |
-| AI Hooks | `useAI` (`openai`, `gemini`, `native`, `litert`, `foundation-models`, `transformers`) | [AI Hooks](/content/11-API%20Reference/01-Hooks/05-AI-Hooks.md) |
+| AI Hooks | `useAI`, `useVision`, `useTranscribe`, `useAgent`, `usePipeline`, `useImageGen`, `useSpeech`, `useLiveTranscribe`, `requestImage`, `requestSpeech` | [AI Hooks](/content/11-API%20Reference/01-Hooks/05-AI-Hooks.md) |
 
 ## Platform Support Matrix
 
@@ -53,9 +53,41 @@ Standard React Router hooks (`useNavigate`, `useParams`, `useLocation`) are re-e
 | `requestNotificationPermission` | `catalyst-core/hooks` | No | Yes | Yes |
 | `useGoogleSignIn` | `catalyst-core/hooks` | No | Yes | Yes |
 | `useIntent` | `catalyst-core/hooks` | No | Yes | Yes |
+| `useMicrophone` | `catalyst-core/hooks` | Partial | Yes | Yes |
+| `useSpeechRecognition` | `catalyst-core/hooks` | No | Yes | Yes |
+| `requestMicrophonePermission` | `catalyst-core/hooks` | No | Yes | Yes |
 | `useAI` | `catalyst-core/hooks` | Partial | Yes | Yes |
+| `useVision` | `catalyst-core/hooks` | Partial | Yes | Yes |
+| `useTranscribe` | `catalyst-core/hooks` | Partial | Yes | Yes |
+| `useAgent` | `catalyst-core/hooks` | Partial | Yes | Yes |
+| `usePipeline` | `catalyst-core/hooks` | Partial | Yes | Yes |
 
 `Partial` indicates browser fallback behavior that differs from native hardware or has browser API caveats (for example `<input type="file">` capture, `navigator.vibrate`, visibility-change blackout, or browser `getUserMedia` secure-context rules).
+
+### Requirements and fallbacks
+
+What each hook needs, what you get when it is missing, and what it falls back to. Loading `catalyst-core/hooks` attaches `WebBridge` automatically; hooks marked "renders" never throw when the native bridge is absent and report `isNative: false` / `isWeb: true`.
+
+| Hook | Needs | Without it | Web fallback |
+|------|-------|------------|--------------|
+| `useCamera`, `useCameraPermission` | Native bridge for the native camera | Renders; `isWeb: true`, native calls dispatch nothing | Browser capture where supported (`Partial`) |
+| `useFilePicker` | Native bridge for the native picker | Renders; `isWeb: true` | Hidden file input; `fileSrc` is an object URL |
+| `useHapticFeedback` | Native bridge | Renders; `isAvailable: false`; `execute` rejects `Native bridge not available` | None |
+| `useIntent`, `useGoogleSignIn` | Native shell and `WebBridge` | Renders (`isWeb: true`); native calls fail if shell is absent | None |
+| `useNotification`, `useNotificationPermission` | Native shell and `WebBridge` | Renders (`isWeb: true`); native calls fail if shell is absent | None |
+| `useNetworkStatus` | Nothing (native adds the network type) | Renders; uses the browser's online state | Browser online state |
+| `useDeviceInfo` | Nothing (native adds device details) | Renders; `isWeb: true` | Browser-derived info, can be turned off with `setWebFallback` |
+| `useDataProtection` | Native bridge | Renders; calls do nothing on web | None |
+| `useSafeArea` | Native bridge with edge-to-edge on | Renders; insets are `0` | `0` insets |
+| `useVideoStream` | Native bridge for native preview | Renders; `isWeb: true` | Browser camera stream (`mediaStream`) |
+| `useNativeTransition` | A router (`<Router>`) | Throws if there is no router | Plain navigation |
+| `useMicrophone` | Microphone permission; the native shell adds the permission prompt | Renders; `supported: false` when the browser cannot record | Browser `getUserMedia` |
+| `useSpeechRecognition` | The native app | Renders; `supported: false` | None |
+| `useAI`, `useVision`, `useTranscribe`, `useAgent` | `catalyst-ai` | `error` is a registry error with code `AI-010` that says `npm install catalyst-ai`. `generate` resolves `{ output: "", error }` and `run` resolves an error result with it; `scan` and `transcribe` resolve `null` and the hook's `error` holds it | Depends on the provider: see [Choosing a Hook](/content/Catalyst%20AI/choosing-a-hook) |
+| `useImageGen`, `useSpeech`, `useLiveTranscribe` | `catalyst-ai` | `error` is a plain string that says `npm install catalyst-ai`; `generate` / `speak` resolve with that string in `error` | Depends on the provider |
+| `requestImage`, `requestSpeech` | `catalyst-ai` | The call rejects with the `AI-010` error | None |
+
+A missing requirement is either a documented throw (the rows above that throw) or an `error` value with a message that says what to do.
 
 ## Shared Hook Contract & Categories
 

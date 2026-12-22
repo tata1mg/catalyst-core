@@ -1,4 +1,5 @@
 import React from 'react'
+import { split } from 'catalyst-core'
 import DocsLayout from '../layouts/DocsLayout'
 import NotFound from '../containers/NotFound'
 import Landing from '../containers/Landing/Landing'
@@ -6,14 +7,15 @@ import ErrorsIndexPage from '../components/docs/ErrorsIndexPage'
 import ErrorPage from '../components/docs/ErrorPage'
 import ReleasesIndex from '../containers/Releases/ReleasesIndex'
 import docsRoutes from '../generated/docsRoutes'
-import TryApp from '../containers/TryApp/TryApp'
-import Showcase from '../containers/Showcase/Showcase'
-import ShowcaseIndex from '../containers/Showcase/ShowcaseIndex'
-import VideoStreamShowcase from '../containers/Showcase/sections/VideoStreamShowcase'
-import FilePickerShowcase from '../containers/Showcase/sections/FilePickerShowcase'
-import GoogleSignInShowcase from '../containers/Showcase/sections/GoogleSignInShowcase'
-import NotificationShowcase from '../containers/Showcase/sections/NotificationShowcase'
-import AppHome from '../containers/AppHome/AppHome'
+
+const TryApp = split(() => import('../containers/TryApp/TryApp'), { ssr: true })
+const Showcase = split(() => import('../containers/Showcase/Showcase'), { ssr: true })
+const ShowcaseIndex = split(() => import('../containers/Showcase/ShowcaseIndex'), { ssr: true })
+const VideoStreamShowcase = split(() => import('../containers/Showcase/sections/VideoStreamShowcase'), { ssr: true })
+const FilePickerShowcase = split(() => import('../containers/Showcase/sections/FilePickerShowcase'), { ssr: true })
+const GoogleSignInShowcase = split(() => import('../containers/Showcase/sections/GoogleSignInShowcase'), { ssr: true })
+const NotificationShowcase = split(() => import('../containers/Showcase/sections/NotificationShowcase'), { ssr: true })
+const AppHome = split(() => import('../containers/AppHome/AppHome'), { ssr: true })
 
 // Companion surfaces: reachable by deep link but not part of the public
 // site's index (also excluded from the sitemap by the generator).

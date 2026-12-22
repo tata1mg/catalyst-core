@@ -18,6 +18,7 @@ import { build } from "vite"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { stableChunkNamesPlugin } from "../../src/vite/stable-chunk-names-plugin.js"
 import { scriptIntegrityPlugin } from "../../src/vite/script-integrity-plugin.js"
+import { resolveWorkerOptions } from "../../src/vite/workerFormat.js"
 import { loadWorkspaceVite8 } from "./workspaceVite8.js"
 
 const PAGES = 22
@@ -424,6 +425,45 @@ describe("stable-chunk-names plugin build environment", () => {
         const strictBuild = await buildApp(dir, { on: true, strict: true })
         expect(strictBuild.files).toEqual(offBuild.files)
     }, 60_000)
+})
+
+describe("app-scoped worker build format", () => {
+    it("uses Vite defaults when the app manifest is missing", () => {
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), "catalyst-worker-build-"))
+        try {
+            expect(resolveWorkerOptions(root)).toEqual({})
+        } finally {
+            fs.rmSync(root, { recursive: true, force: true })
+        }
+    })
+
+    it.each([
+        ["image app", { "web-txt2img": "^0.3.1" }, "es"],
+        ["plain app", {}, undefined],
+    ] as const)("selects the worker format and builds a worker for a %s", async (_name, dependencies, format) => {
+        const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "catalyst-worker-build-")))
+        try {
+            write(root, "package.json", JSON.stringify({ dependencies }))
+            write(root, "index.html", '<script type="module" src="/main.js"></script>')
+            write(root, "main.js", 'new Worker(new URL("./worker.js", import.meta.url), { type: "module" })')
+            write(root, "worker.js", "web-txt2img" in dependencies
+                ? 'self.onmessage = async () => self.postMessage((await import("./worker-dependency.js")).value)'
+                : "self.onmessage = () => self.postMessage(42)")
+            write(root, "worker-dependency.js", "export const value = 42")
+
+            const workerOptions = resolveWorkerOptions(root)
+            expect(workerOptions.worker?.format).toBe(format)
+            const result = await build({
+                root, configFile: false, logLevel: "silent", ...workerOptions, build: { write: false },
+            })
+            expect("output" in result).toBe(true)
+            if (!("output" in result)) throw new Error("Expected a single build output")
+            expect(result.output.some(({ fileName }) => /^assets\/worker-/.test(fileName))).toBe(true)
+            expect(result.output.some(({ fileName }) => /^assets\/worker-dependency-/.test(fileName))).toBe(format === "es")
+        } finally {
+            fs.rmSync(root, { recursive: true, force: true })
+        }
+    })
 })
 
 describe("stable-chunk-names plugin on a real Vite 8 build", () => {

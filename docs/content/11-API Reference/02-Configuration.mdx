@@ -196,7 +196,7 @@ Use `WEBVIEW_CONFIG.accessControl` to restrict outbound URLs inside the native W
 ```
 
 - `WEBVIEW_CONFIG.accessControl`: object controlling native URL whitelisting (`enabled: boolean`, `allowedUrls: string[] | string`).
-- `WEBVIEW_CONFIG.accessControl.allowedUrls`: list (or comma-separated string) of `*text*` (`contains`), `text*` (`prefix`), `*text` (`suffix`), or plain `text` (`contains`) patterns. Debug builds running against the local dev server automatically append the dev origin. Do not use substring rules (`*domain*` or `*.domain*`) as domain restrictions, because `contains` also matches lookalike attacker hosts such as `https://sub.yourdomain.com.attacker.invalid/`; prefer explicit `https://<host>/*` prefix rules.
+- `WEBVIEW_CONFIG.accessControl.allowedUrls`: list (or comma-separated string) of `*text*` (`contains`), `text*` (`prefix`), `*text` (`suffix`), or plain `text` (`contains`) patterns. Debug builds running against the local dev server automatically append the dev origin. Do not use substring rules (`*domain*` or `*.domain*`) as domain restrictions, because `contains` also matches lookalike attacker hosts such as `https://sub.yourdomain.com.attacker.invalid/`; prefer explicit `https://<host>/*` prefix rules. Explicit origin-prefix entries (`https://<host>/*` or `http://<host>[:<port>]/*`) are also honored (alongside the app's own origin) by the iOS and Android origin gates for plugin bridge calls, camera/microphone capture, and speech/microphone bridge commands; substring, suffix, wildcard-host/port, subpath, and bare patterns are ignored for those native capability gates.
 
 ### Splash Screen
 

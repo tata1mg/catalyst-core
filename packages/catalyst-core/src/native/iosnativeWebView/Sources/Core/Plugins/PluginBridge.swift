@@ -25,13 +25,38 @@ private struct PluginRequest {
 protocol PluginBridgeMessage {
     var name: String { get }
     var body: Any { get }
+    /// Whether the message came from the page's main frame rather than an iframe.
+    var isMainFrame: Bool { get }
+    /// Origin (scheme, host, port) of the frame that sent the message; nil when it is not an http(s) origin.
+    var sourceURL: URL? { get }
 }
 
-extension WKScriptMessage: PluginBridgeMessage {}
+extension WKSecurityOrigin {
+    /// This origin (scheme, host, port) as a URL; nil when it cannot be expressed as one. Pages served from the
+    /// offline cache run under a private scheme, so they are judged by the origin they stand in for.
+    var originURL: URL? {
+        var components = URLComponents()
+        components.scheme = `protocol`
+        components.host = host
+        components.port = port == 0 ? nil : port
+        guard let url = components.url else { return nil }
+        return OfflineCacheService.shared.originalURL(forOfflineURL: url) ?? url
+    }
+}
+
+extension WKScriptMessage: PluginBridgeMessage {
+    var isMainFrame: Bool { frameInfo.isMainFrame }
+
+    var sourceURL: URL? { frameInfo.securityOrigin.originURL }
+}
 
 final class PluginBridge: NSObject {
     private weak var webView: WKWebView?
     private weak var viewController: UIViewController?
+    /// The app's own origin (the URL the WebView was loaded with). Only its main frame (or an explicit origin-prefix
+    /// entry in `allowedUrlRules`) may drive plugins.
+    private let trustedOrigin: URL?
+    private let allowedUrlRules: [String]
     private var messageHandlerProxy: WeakScriptMessageHandler?
     private var isRegistered = false
 
@@ -42,9 +67,12 @@ final class PluginBridge: NSObject {
     private let errorEvent = "PLUGIN_BRIDGE_ERROR"
     private let systemPluginId = "__bridge__"
 
-    init(webView: WKWebView, viewController: UIViewController) {
+    /// A nil `trustedOrigin` with no explicit `allowedUrlRules` rejects every message (fail closed).
+    init(webView: WKWebView, viewController: UIViewController, trustedOrigin: URL?, allowedUrlRules: [String] = []) {
         self.webView = webView
         self.viewController = viewController
+        self.trustedOrigin = trustedOrigin
+        self.allowedUrlRules = allowedUrlRules
         super.init()
     }
 
@@ -155,6 +183,25 @@ final class PluginBridge: NSObject {
     }
 
     func handleMessage(_ message: PluginBridgeMessage) {
+        // Verify the sender before parsing anything. A rejected message gets no reply: the page is not one we
+        // trust, so it learns nothing about which plugins or commands exist.
+        guard PluginBridgeOriginPolicy.isAllowed(
+            isMainFrame: message.isMainFrame,
+            sourceURL: message.sourceURL,
+            trustedURL: trustedOrigin,
+            allowedUrlRules: allowedUrlRules
+        ) else {
+            pluginBridgeLogger.warning(
+                """
+                Rejected plugin message from untrusted origin \
+                \(message.sourceURL?.absoluteString ?? "unknown", privacy: .public) \
+                (mainFrame: \(message.isMainFrame)); \
+                trusted origin is \(self.trustedOrigin?.absoluteString ?? "none", privacy: .public)
+                """
+            )
+            return
+        }
+
         var request: PluginRequest?
 
         do {

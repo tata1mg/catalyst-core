@@ -77,7 +77,7 @@ final class FrameworkServerUtilsLoopbackTests: XCTestCase {
         let deadline = Date().addingTimeInterval(readinessTimeout)
         while Date() < deadline {
             if frameworkServer.isRunning(),
-               Self.canConnect(toLoopbackPort: frameworkServer.getServerPort()) {
+               Self.canConnect(to: "127.0.0.1", port: frameworkServer.getServerPort(), timeout: 2) {
                 return
             }
             Thread.sleep(forTimeInterval: 0.02)
@@ -93,22 +93,46 @@ final class FrameworkServerUtilsLoopbackTests: XCTestCase {
         throw XCTSkip("\(message) — skipping loopback test outside CI")
     }
 
-    private static func canConnect(toLoopbackPort port: UInt16) -> Bool {
-        let fd = socket(AF_INET, SOCK_STREAM, 0)
+    /// One probe for every address family: connects to `host` (an IPv4 or IPv6 literal) and gives up after `timeout`, so a filtered or
+    /// stale interface cannot hold a test worker for the kernel's TCP retransmission time.
+    private static func canConnect(to host: String, port: UInt16, timeout: TimeInterval = 1) -> Bool {
+        var storage = sockaddr_storage()
+        let length: socklen_t
+        let family: Int32
+        var v4 = sockaddr_in()
+        var v6 = sockaddr_in6()
+        if inet_pton(AF_INET, host, &v4.sin_addr) == 1 {
+            family = AF_INET
+            v4.sin_family = sa_family_t(AF_INET)
+            v4.sin_port = port.bigEndian
+            length = socklen_t(MemoryLayout<sockaddr_in>.size)
+            withUnsafeBytes(of: &v4) { raw in withUnsafeMutableBytes(of: &storage) { $0.copyMemory(from: raw) } }
+        } else if inet_pton(AF_INET6, host, &v6.sin6_addr) == 1 {
+            family = AF_INET6
+            v6.sin6_family = sa_family_t(AF_INET6)
+            v6.sin6_port = port.bigEndian
+            length = socklen_t(MemoryLayout<sockaddr_in6>.size)
+            withUnsafeBytes(of: &v6) { raw in withUnsafeMutableBytes(of: &storage) { $0.copyMemory(from: raw) } }
+        } else {
+            return false
+        }
+
+        let fd = socket(family, SOCK_STREAM, 0)
         guard fd != -1 else { return false }
         defer { close(fd) }
+        _ = fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK)
 
-        var addr = sockaddr_in()
-        addr.sin_family = sa_family_t(AF_INET)
-        addr.sin_port = port.bigEndian
-        addr.sin_addr.s_addr = inet_addr("127.0.0.1")
-
-        let result = withUnsafePointer(to: &addr) {
-            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                connect(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
-            }
+        let started = withUnsafePointer(to: &storage) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { connect(fd, $0, length) }
         }
-        return result == 0
+        if started == 0 { return true }
+        guard errno == EINPROGRESS else { return false }
+
+        var pending = pollfd(fd: fd, events: Int16(POLLOUT), revents: 0)
+        guard poll(&pending, 1, Int32(timeout * 1000)) == 1 else { return false } // deadline passed: nothing accepted
+        var error: Int32 = 0
+        var size = socklen_t(MemoryLayout<Int32>.size)
+        return getsockopt(fd, SOL_SOCKET, SO_ERROR, &error, &size) == 0 && error == 0
     }
 
     private func serveTemporaryFile(content: String, fileName: String, mimeType: String) throws -> String? {
@@ -356,5 +380,37 @@ final class FrameworkServerUtilsLoopbackTests: XCTestCase {
 
         let (afterResponse, _) = try await makeRequest(url: servedURL)
         XCTAssertEqual(afterResponse.statusCode, 404)
+    }
+
+    // MARK: - Listener binding (#521)
+
+    /// First IPv4 address on a non-loopback interface that is up, e.g. the Wi-Fi address.
+    private static func nonLoopbackIPv4() -> String? {
+        var head: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&head) == 0, let first = head else { return nil }
+        defer { freeifaddrs(head) }
+        for ptr in sequence(first: first, next: { $0.pointee.ifa_next }) {
+            let entry = ptr.pointee
+            guard let sa = entry.ifa_addr, sa.pointee.sa_family == sa_family_t(AF_INET),
+                  Int32(entry.ifa_flags) & IFF_UP != 0, Int32(entry.ifa_flags) & IFF_LOOPBACK == 0 else { continue }
+            var host = [CChar](repeating: 0, count: Int(NI_MAXHOST))
+            if getnameinfo(sa, socklen_t(sa.pointee.sa_len), &host, socklen_t(host.count), nil, 0, NI_NUMERICHOST) == 0 {
+                return String(cString: host)
+            }
+        }
+        return nil
+    }
+
+    func testListenerAcceptsLoopbackButNotTheNetworkAddress() throws {
+        try requireRunningServer()
+        let port = frameworkServer.getServerPort()
+        XCTAssertTrue(Self.canConnect(to: "127.0.0.1", port: port), "IPv4 loopback must be reachable")
+        // The listener is restricted to the loopback interface rather than to one address, so ::1 must work too.
+        XCTAssertTrue(Self.canConnect(to: "::1", port: port), "IPv6 loopback must be reachable")
+
+        guard let lan = Self.nonLoopbackIPv4() else {
+            throw XCTSkip("no non-loopback IPv4 interface on this machine to prove the negative case")
+        }
+        XCTAssertFalse(Self.canConnect(to: lan, port: port), "listener must not accept connections on \(lan)")
     }
 }

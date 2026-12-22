@@ -1,7 +1,18 @@
 import { useState, useRef, useCallback, useEffect } from "react"
 import { aggregateNativeSessionMetrics } from "./metrics.js"
+import { prepareAudioParts } from "./audioPrep.js"
+import { prepareImageParts } from "./imagePrep.js"
+import { PRE_PREP_LIMITS, assertEngineSupports, buildNativeBody, getModalities } from "./contentParts.js"
 import { getNativeAIPlatform, describeNativeAIUnavailable, initNativeAI, clearNativeConversation, pickNativeErrorCode } from "./nativeTransport.js"
+import { useNativeDownloadControl } from "./nativeDownloadControl.js"
 import { ERROR_CODES, createError } from "catalyst-core/errors"
+
+// Input modalities per native engine. Apple Foundation Models stays text-only until its image path is verified
+// (spike 0.4); LiteRT-LM (Android, and iOS "litert"/auto) takes image and audio with Gemma-4-class models.
+const NATIVE_INPUT_SUPPORT = {
+    "foundation-models": { text: true },
+    default: { text: true, image: true, audio: true },
+}
 
 const isKnownCode = (code) => Object.values(ERROR_CODES).includes(code)
 
@@ -36,6 +47,7 @@ const NATIVE_CALLBACKS = {
     ON_AI_ERROR: "ON_AI_ERROR",
 }
 
+/** @param {any} [options] Typed loosely: see the TypeScript 7 note on destructured defaults. */
 export function useNativeAI({
     genConfig: genConfigProp = {},
     attachmentComponents = {},
@@ -46,19 +58,39 @@ export function useNativeAI({
     engine,
     model,
     modelPath,
+    // useNetworkStatus() of the page: offline pauses the model download, back online resumes it.
+    network,
+    // Download policy for a weak or lost connection (AI_CONFIG.browser.download): minBytesPerSec, windowSec, resumeDelaySec, maxIdleRetries, heldRetrySec.
+    download,
 } = {}) {
     const hookGenConfig = { ...defaultGenConfig, ...genConfigProp }
 
-    const [output, setOutput] = useState("")
+    const [output, setOutputState] = useState("")
     const [streaming, setStreaming] = useState(false)
     const [loading, setLoading] = useState(false)
-    const [error, setError] = useState(null)
+    const [error, setErrorState] = useState(null)
+    // What the latest generate() call produced, so callers can await a result instead of watching state.
+    const outcomeRef = useRef({ output: "", error: null })
+    const setOutput = useCallback((value) => {
+        outcomeRef.current.output = value
+        setOutputState(value)
+    }, [])
+    const setError = useCallback((value) => {
+        outcomeRef.current.error = value
+        setErrorState(value)
+    }, [])
     const [modelReady, setModelReady] = useState(false)
+    // Which engine/model the ready signal belongs to. After a switch from A to B, modelReady can still describe A for one render.
+    const [readyKey, setReadyKey] = useState(null)
+    const selectionKey = `${engine ?? ""}|${model ?? ""}|${modelPath ?? ""}`
     const [nativeDownloadProgress, setNativeDownloadProgress] = useState(null)
     const [nativeLogs, setNativeLogs] = useState([])
     const [metrics, setMetrics] = useState(null)
 
     const abortControllerRef = useRef(null)
+    // One number per generate(). Preparing audio and images takes time, so an older call can finish after a newer one began;
+    // cancel() and reset() move it on too. A call that finds it is no longer the newest after preparing drops out.
+    const generationRef = useRef(0)
     const outputAccRef = useRef("")
     const rafRef = useRef(null)
     const nativeStreamUrlRef = useRef(null)
@@ -95,6 +127,7 @@ export function useNativeAI({
                 if (parsed?.url) {
                     nativeStreamUrlRef.current = parsed.url
                     setModelReady(true)
+                    setReadyKey(selectionKey)
                     setNativeDownloadProgress(null)
                 }
             } catch (_) {
@@ -150,6 +183,7 @@ export function useNativeAI({
             ...(engine !== undefined && { engine }),
             ...(model !== undefined && { model }),
             ...(modelPath !== undefined && { modelPath }),
+            ...(download !== undefined && { download }),
         })
 
         return () => {
@@ -161,13 +195,14 @@ export function useNativeAI({
             // generate() waits for the new session instead of using the previous engine.
             nativeStreamUrlRef.current = null
             setModelReady(false)
+            setReadyKey(null)
         }
         // Re-initialise when the engine/model selection changes (e.g. switching provider "litert" ->
         // "foundation-models"). attachmentComponents / systemPrompt are objects/strings that callers often
         // recreate every render, so they stay out of the dependencies and apply on the next (re)init.
     }, [enabled, engine, model, modelPath])
 
-    const generate = useCallback(
+    const run = useCallback(
         async ({ messages, genConfig: callGenConfig = {} }) => {
             const url = nativeStreamUrlRef.current
             if (!url) {
@@ -175,12 +210,38 @@ export function useNativeAI({
                 return
             }
 
+            // Take over before the first await: anything still running is superseded now, not after this call finishes preparing.
+            const generation = ++generationRef.current
+            if (abortControllerRef.current) { abortControllerRef.current.abort(); abortControllerRef.current = null }
+            // The aborted stream's AbortError handler returns without touching state, so clear it here: if this call
+            // then fails input preparation, nothing else would turn streaming off.
+            setStreaming(false)
+            setLoading(true)
+
+            const genConfig = { ...hookGenConfig, ...callGenConfig }
+            let nativeBody
+            try {
+                assertEngineSupports(getModalities(messages, PRE_PREP_LIMITS), NATIVE_INPUT_SUPPORT[engine] ?? NATIVE_INPUT_SUPPORT.default, "native")
+                const prepared = await prepareImageParts(
+                    await prepareAudioParts(messages, {
+                        onError: (e) => console.warn("[catalyst-ai] audio could not be normalised, sending the original:", e.message),
+                    }),
+                    { onError: (e) => console.warn("[catalyst-ai] image could not be resized, sending the original:", e.message) }
+                )
+                nativeBody = buildNativeBody(prepared, genConfig)
+            } catch (inputErr) {
+                if (generation === generationRef.current) {
+                    setError(inputErr)
+                    setLoading(false)
+                }
+                return
+            }
+            // A newer generate(), cancel() or reset() happened while this one was preparing: its result is stale.
+            if (generation !== generationRef.current) return
+
             if (abortControllerRef.current) abortControllerRef.current.abort()
             const controller = new AbortController()
             abortControllerRef.current = controller
-
-            const genConfig = { ...hookGenConfig, ...callGenConfig }
-            const prompt = messages.map((m) => `${m.role}: ${m.content}`).join("\n")
             const isStreamMode = genConfig.stream !== false
 
             setLoading(true)
@@ -194,7 +255,6 @@ export function useNativeAI({
             let ttftMs = null
 
             try {
-                const nativeBody = { prompt, genConfig }
                 if (sessionMode === "stateful" && conversationIdRef.current) {
                     nativeBody.conversationId = conversationIdRef.current
                 }
@@ -268,6 +328,13 @@ export function useNativeAI({
                                 continue
                             }
                             if (data.done) {
+                                // Tokens and `done` can arrive back to back, before the scheduled output flush has run. generate() returns
+                                // right after this, so the full text has to be in the result now, not on the next frame.
+                                if (rafRef.current) {
+                                    typeof cancelAnimationFrame !== "undefined" ? cancelAnimationFrame(rafRef.current) : clearTimeout(rafRef.current)
+                                    rafRef.current = null
+                                }
+                                setOutput(outputAccRef.current)
                                 setStreaming(false)
                                 const genMs = Math.round(performance.now() - t0)
                                 const tps = tokenCount > 0 ? parseFloat((tokenCount / (genMs / 1000)).toFixed(1)) : 0
@@ -317,7 +384,21 @@ export function useNativeAI({
                 if (abortControllerRef.current === controller) abortControllerRef.current = null
             }
         },
-        [hookGenConfig, sessionMode]
+        [hookGenConfig, sessionMode, engine]
+    )
+
+    /**
+     * Starts a generation and resolves when it has finished with `{ output, error }`: the final text, or the error
+     * that ended it (both empty when it was cancelled or superseded). The hook state updates as before.
+     */
+    const generate = useCallback(
+        async (args) => {
+            const outcome = { output: "", error: null }
+            outcomeRef.current = outcome
+            await run(args)
+            return outcome
+        },
+        [run]
     )
 
     const cancelRaf = () => {
@@ -327,12 +408,19 @@ export function useNativeAI({
     }
 
     const cancel = useCallback(() => {
+        // A cancelled call resolves with nothing: whatever had streamed in before is not its result.
+        outcomeRef.current.output = ""
+        outcomeRef.current.error = null
+        generationRef.current++
         cancelRaf()
         if (abortControllerRef.current) { abortControllerRef.current.abort(); abortControllerRef.current = null }
         setStreaming(false)
+        // A call still preparing audio/image input has loading=true; the bumped generation makes it return early without clearing it.
+        setLoading(false)
     }, [])
 
     const reset = useCallback(() => {
+        generationRef.current++
         cancelRaf()
         outputAccRef.current = ""
         if (abortControllerRef.current) { abortControllerRef.current.abort(); abortControllerRef.current = null }
@@ -345,14 +433,21 @@ export function useNativeAI({
         setLoading(false)
     }, [])
 
+    useNativeDownloadControl({ active: enabled && !modelReady, network })
+    const downloadPaused = nativeDownloadProgress?.phase === "paused"
+
     return {
         output,
         streaming,
         loading,
         error,
         modelReady,
+        readyKey,
         downloadProgress: null,
         nativeDownloadProgress,
+        // True while the model download waits for the connection; the reason is "offline", "weak" or "error".
+        downloadPaused,
+        downloadPauseReason: downloadPaused ? String(nativeDownloadProgress.detail || "").split(",")[0] || null : null,
         nativeLogs,
         metrics,
         isLocal: false,
