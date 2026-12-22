@@ -3,7 +3,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
     resolveAliasedSpecifier,
@@ -75,7 +75,9 @@ describe("resolveAliasedSpecifier", () => {
     })
 
     it("keeps a query on the resolved path", () => {
-        expect(resolveAliasedSpecifier("@api?raw", resolvedAliases(app))).toBe(path.join(app, "api.js") + "?raw")
+        expect(resolveAliasedSpecifier("@api?raw", resolvedAliases(app))).toBe(
+            path.join(app, "api.js") + "?raw"
+        )
     })
 
     // Bun reads `#` as part of a file name, and an alias may start with it.
@@ -100,7 +102,9 @@ describe("resolveRelativeFallback", () => {
     const importer = () => path.join(app, "src/js/containers/Home/index.jsx")
 
     it("finds ./x.jsx for a missing ./x.js", () => {
-        expect(resolveRelativeFallback("../Card.js", importer())).toBe(path.join(app, "src/js/containers/Card.jsx"))
+        expect(resolveRelativeFallback("../Card.js", importer())).toBe(
+            path.join(app, "src/js/containers/Card.jsx")
+        )
     })
 
     it("keeps a query on the stand-in", () => {
@@ -129,7 +133,9 @@ describe("resolveRelativeFallback", () => {
 
     it("still looks for a stand-in when a directory has the .js name", () => {
         fs.mkdirSync(path.join(app, "src/js/containers/Card.js"))
-        expect(resolveRelativeFallback("../Card.js", importer())).toBe(path.join(app, "src/js/containers/Card.jsx"))
+        expect(resolveRelativeFallback("../Card.js", importer())).toBe(
+            path.join(app, "src/js/containers/Card.jsx")
+        )
     })
 
     it("lets errors from Bun's resolver through instead of swapping", () => {
@@ -142,9 +148,83 @@ describe("resolveRelativeFallback", () => {
     it("defers to Bun when the literal path exists or the importer is a dependency", () => {
         expect(resolveRelativeFallback("../Card.jsx", importer())).toBeNull()
         expect(
-            resolveRelativeFallback("../Card.js", path.join(app, "node_modules/pkg/src/js/containers/Home/index.js"))
+            resolveRelativeFallback(
+                "../Card.js",
+                path.join(app, "node_modules/pkg/src/js/containers/Home/index.js")
+            )
         ).toBeNull()
         expect(resolveRelativeFallback("./x.js", undefined)).toBeNull()
+    })
+})
+
+// The hooks as registered, against a stand-in Bun, so this part is also checked
+// (and measured) where Bun is not installed. The tests below use a real Bun.
+describe("the registered plugin", () => {
+    type Hook = (args: { path: string; importer: string }) => { path: string } | undefined
+
+    async function register(resolveSync: (request: string, directory: string) => string) {
+        const hooks: { filter: RegExp; hook: Hook }[] = []
+        const onResolve = ({ filter }: { filter: RegExp }, hook: Hook) => hooks.push({ filter, hook })
+        vi.stubEnv("src_path", app)
+        vi.stubGlobal("Bun", {
+            resolveSync,
+            plugin: ({ setup }: { setup: (build: unknown) => void }) => setup({ onResolve }),
+        })
+        vi.resetModules()
+        await import("../../src/vite/bun-loader.mjs")
+        return hooks
+    }
+
+    const notFound = (specifier: string) =>
+        Object.assign(new Error("not found"), { code: "ERR_MODULE_NOT_FOUND", specifier })
+
+    afterEach(() => {
+        vi.unstubAllGlobals()
+        vi.unstubAllEnvs()
+        vi.resetModules()
+    })
+
+    it("sends only alias specifiers to the alias hook", async () => {
+        const [{ filter, hook }] = await register(() => "")
+        for (const path of ["@api", "@api?raw", "@containers/Card", "#internal"]) expect(path).toMatch(filter)
+        for (const path of ["@apis", "@api-client", "react", "./@api"]) expect(path).not.toMatch(filter)
+        const importer = path.join(app, "main.js")
+        expect(hook({ path: "@containers/Card", importer })).toEqual({
+            path: path.join(app, "src/js/containers/Card.jsx"),
+        })
+        expect(hook({ path: "@containers/Missing", importer })).toBeUndefined()
+    })
+
+    it("swaps .js for .jsx only when Bun cannot resolve the import", async () => {
+        const importer = path.join(app, "src/js/containers/main.js")
+        const request = { path: "./Card.js", importer }
+
+        const missing = await register((specifier) => {
+            throw notFound(specifier)
+        })
+        expect(missing[1].hook(request)).toEqual({ path: path.join(app, "src/js/containers/Card.jsx") })
+
+        const found = await register(() => "/resolved/by/bun.js")
+        expect(found[1].hook(request)).toBeUndefined()
+    })
+
+    it("stands aside while Bun runs the hook again for its own lookup", async () => {
+        const inner: unknown[] = []
+        const hooks = await register((specifier, directory) => {
+            inner.push(hooks[1].hook({ path: specifier, importer: directory }))
+            throw notFound(specifier)
+        })
+        const importer = path.join(app, "src/js/containers/main.js")
+        expect(hooks[1].hook({ path: "./Card.js", importer })).toBeDefined()
+        expect(inner).toEqual([undefined])
+    })
+
+    it("rethrows an error that is not about the requested file", async () => {
+        const hooks = await register(() => {
+            throw new Error("from another plugin")
+        })
+        const importer = path.join(app, "src/js/containers/main.js")
+        expect(() => hooks[1].hook({ path: "./Card.js", importer })).toThrow("from another plugin")
     })
 })
 
@@ -202,12 +282,19 @@ describe.skipIf(!hasBun)("bun --preload bun-loader.mjs", () => {
                 "console.log(JSON.stringify({ api, aliased, relative }))",
             ].join("\n")
         )
-        expect(runBun(path.join(app, "server/hash.js"))).toEqual({ api: "api", aliased: "file#1", relative: "file#1" })
+        expect(runBun(path.join(app, "server/hash.js"))).toEqual({
+            api: "api",
+            aliased: "file#1",
+            relative: "file#1",
+        })
     })
 
     it("swaps .js for .jsx when an empty directory has the .js name", () => {
         fs.mkdirSync(path.join(app, "src/js/containers/Card.js"))
-        write("server/dir.js", 'import { card } from "../src/js/containers/Card.js"\nconsole.log(JSON.stringify({ card }))')
+        write(
+            "server/dir.js",
+            'import { card } from "../src/js/containers/Card.js"\nconsole.log(JSON.stringify({ card }))'
+        )
         expect(runBun(path.join(app, "server/dir.js"))).toEqual({ card: "card" })
     })
 
@@ -247,7 +334,9 @@ describe.skipIf(!hasBun)("bun --preload bun-loader.mjs", () => {
             ].join("\n")
         )
         write("server/blocked.jsx", "export default 'blocked.jsx'\n")
-        expect(runBun(path.join(app, "server/plugins.js"), [path.join(app, "server/other-plugin.js")])).toEqual({
+        expect(
+            runBun(path.join(app, "server/plugins.js"), [path.join(app, "server/other-plugin.js")])
+        ).toEqual({
             card: "card",
             helper: "helper",
             blocked: "blocked by plugin",
