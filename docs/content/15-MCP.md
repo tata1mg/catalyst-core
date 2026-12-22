@@ -131,7 +131,7 @@ For browser debugging, Catalyst MCP inspects project facts and returns direction
 }
 ```
 
-`plan_browser_debug` and `performance_check` are registered only by `node_modules/catalyst-core/mcp_v2/mcp.js` — if your client still points at an older project-local `mcp/mcp.js`, replace it with this absolute path (clients such as Claude Desktop start from their own cwd, so relative paths do not resolve).
+`plan_browser_debug` and `performance_check` exist only in `node_modules/catalyst-core/mcp_v2/mcp.js`. If your client still points at an older project-local `mcp/mcp.js`, switch to this absolute path.
 
 Without Chrome DevTools MCP the agent gives you the same directions to follow by hand in DevTools.
 
@@ -146,35 +146,27 @@ Chrome DevTools MCP can drive a Chrome of its own or attach to the one you alrea
 
 `--autoConnect` needs remote debugging switched on in Chrome (`chrome://inspect/#remote-debugging`), and Chrome asks you to allow each connection. Numbers measured in your own Chrome include your extensions and cache, so use a separate instance for benchmarks.
 
-Some clients start Chrome DevTools MCP for you with fixed flags (Antigravity's built-in server uses `--autoConnect`). To choose the mode yourself, add your own `chrome-devtools` entry with the flags above.
-
 ### Allow `evaluate_script`
 
 Reading page state (route data, Web Vitals, `get_runtime_snapshot`) goes through Chrome DevTools MCP's `evaluate_script` tool. If your client denies it, the agent can still trace and read the network, but it cannot read the page's own state, and it will tell you "permission denied". Allow that one tool, not every browser action:
 
 - **Claude Code** (`.claude/settings.json` or `/permissions`): add `mcp__chrome-devtools__evaluate_script` to `permissions.allow`.
 - **Antigravity** (`permissions.allow` in its `settings.json`, or "Always allow" on the prompt): add `mcp(chrome_devtools/evaluate_script)`. The server name in the rule is the name your client gives the server.
-- **Other clients:** allow the `evaluate_script` tool of the `chrome-devtools` server.
+- **Other clients:** allow the `chrome-devtools` server's `evaluate_script` tool.
 
-If a rule that denies it exists, remove it: a deny rule wins over an allow rule. `evaluate_script` runs JavaScript in the page you are debugging, so allow it only for local and staging URLs you trust.
+If a rule that denies it exists, remove it: a deny rule wins over an allow rule. It runs JavaScript in the page, so allow it only for local and staging URLs you trust.
 
 To call WebMCP tools such as `get_runtime_snapshot` directly (not through `evaluate_script`), start Chrome 150 or later with `--enable-features=WebMCP` and add `--categoryExperimentalWebmcp` to the `chrome-devtools` entry. WebMCP support in Chrome DevTools MCP is experimental.
 
 **`plan_browser_debug`** — something is wrong in the page. Returns a playbook (widget data mismatch, data not loading, hydration, blank page, …) with directions, the route's component file, static findings from your code and checks to run after the fix.
 
-- "The Top deals widget on the homepage is not populating"
-- "Some error is coming on http://localhost:3005/products?cat=shoes"
+**`performance_check`** — numbers and what to fix. Call it without a report to get a measuring plan; call it with `report` (what the agent measured) or `report_path` (a Lighthouse, PageSpeed Insights or WebPageTest JSON) to get ranked, Catalyst-specific findings. Pass `compare_with` for a before/after delta: reports pair by kind, profile and host+path; unmatched or ambiguous earlier matches produce no delta, and differing tools or builds are marked non-comparable. Measure a production build; dev numbers are flagged.
 
-**`performance_check`** — numbers and what to fix. Call it without a report to get a measuring plan; call it with `report` (what the agent measured) or `report_path` (a Lighthouse, PageSpeed Insights or WebPageTest JSON) to get ranked, Catalyst-specific findings. Pass `compare_with` for a before/after delta: reports pair by kind, profile and host+path; unmatched or ambiguous earlier matches produce no delta, and differing tools or builds are marked non-comparable. Measure a production build (`npm run build && npm run serve`); dev numbers are flagged.
+**Which site is the report for?** `performance_check` checks every report's host. `localhost`, the dev host and hosts in `config/config.json` pass silently. Any other host returns `status: "needs_confirmation"` with no findings, so a report for another site is never mapped onto this project's files. The agent answers from context or asks you, then calls again with `confirm_site: "<host>"` (this project's deployed site; remembered in `confirmed-sites.json`) or `foreign_report: true` (a different site: numbers are rated, no file recommendations).
 
-- "Performance report for the homepage and /products, mobile and desktop"
-- "Here's our Lighthouse report ./reports/home-lh.json, why is LCP poor?"
+`report_path` and string `compare_with` paths must point to a `.json` file inside your project (under 20 MB); files elsewhere on disk are refused. WebPageTest support covers the current export; the older `jsonResult.php` shape is refused.
 
-**Which site is the report for?** `performance_check` checks the host of every report. `localhost`, the dev host and any host that appears in `config/config.json` pass silently (config hosts are only hints, since they may be staging or test URLs). Any other host returns `status: "needs_confirmation"` with the question and no findings, so a report for another site (for example `catalyst.example.com` analyzed inside `www.example.com`'s project) is never mapped onto this project's files. The agent answers from context or asks you, then calls again with `confirm_site: "<host>"` (this project's deployed site; remembered in `confirmed-sites.json`) or `foreign_report: true` (a different site: numbers are rated, no file recommendations). `compare_with` says which hosts differ instead of just "no delta".
-
-`report_path` and string `compare_with` paths must point to a `.json` file inside your project (under 20 MB); files elsewhere on disk are refused. WebPageTest support covers the current export (`data.medians` + `data.runs`); the older `jsonResult.php` shape is refused with a message.
-
-**`get_runtime_snapshot` (WebMCP, dev builds only)** — when your app mounts `WebMcpProvider`, dev builds register this tool. It returns the page's route-data keys, whether each fetch failed, the shape of the data (never values) and Web Vitals in one call, so the agent doesn't have to dig through `window.__ROUTER_INITIAL_DATA__`. Chrome DevTools MCP's WebMCP support is experimental and behind a flag; everything works without it.
+**`get_runtime_snapshot` (WebMCP, dev builds only)** — when your app mounts `WebMcpProvider`, dev builds register this tool. It returns route-data keys, fetch failures, data shapes (never values) and Web Vitals in one call. Chrome DevTools MCP's WebMCP support is experimental and behind a flag; everything works without it.
 
 
 ## Looking for WebMCP?

@@ -49,11 +49,9 @@ The provider registers three built-in tools for you: `navigate`, `get_current_ro
 
 ### Where to mount
 
-Mount `WebMcpProvider` once, above any element that remounts on navigation (such as a wrapper with `key={pathname}` or `key={pageKey}`). Remounting the provider re-registers its tools on every navigation; keep the provider outside the keyed wrapper:
+Mount `WebMcpProvider` once, outside any wrapper that remounts on navigation (such as one with `key={pathname}`), or its tools re-register on every navigation:
 
 ```jsx
-import { Outlet, useLocation } from "react-router"
-
 const App = () => {
     const { pathname } = useLocation()
     return (
@@ -68,22 +66,15 @@ const App = () => {
 
 ### Check that it works
 
-In a development build, run this in the page console:
+In a development build, run in the page console:
 
 ```js
 const tools = await document.modelContext.getTools()
 tools.map((t) => t.name)
-// ["navigate", "get_current_route", "get_page_info", "get_runtime_snapshot", ...]
 
 const snapshotTool = tools.find((t) => t.name === "get_runtime_snapshot")
 await document.modelContext.executeTool(snapshotTool, {})
 ```
-
-`executeTool` takes the tool object returned by `getTools()`; the Catalyst shim also accepts the tool name string. `get_runtime_snapshot` is registered in development builds only and returns the current route, route-data keys, fetch failures, data shapes (never values), and Web Vitals.
-
-Two notes on `get_runtime_snapshot`:
-- Web Vitals cover the whole document session, including after client-side navigation.
-- `"No route data"` appears when the page loads data through its own state (such as Redux or `serverFetcher` outside route data).
 
 ## Three ways to author tools
 
@@ -127,7 +118,7 @@ useTool({ name: "remove_from_cart", /* schema built from cartItemIds */ execute 
 
 - **Dev panel helpers:** `inspect()`, `invokeTool(name, args)`, and `isNative()` are exported from `catalyst-core/webmcp`. Note that `WebMcpProvider` passes `() => ({})` as `getRouteData` to the built-in `get_page_info` tool, so `setMetaData` runs without live fetched route data there.
 - **Document events:** Subscribe on `document` to `webmcp:register` (`{ id, name, routePath, replaced }`), `webmcp:unregister` (`{ id, name }`), `webmcp:execute:start` (`{ callId, name, args }`), and `webmcp:execute:end` (`{ callId, name, ok, result?, error? }`).
-- **Native and shim:** `installShim()` uses the browser's built-in WebMCP when present and installs the polyfill otherwise. Test in a browser with native WebMCP as well, because native implementations and the shim can differ. Force the shim with `?webmcp=shim` or `localStorage.setItem("webmcp", "shim")` before `installShim()` to compare.
+- **Native and shim:** `installShim()` uses the browser's built-in WebMCP when present and the polyfill otherwise. Force the shim with `?webmcp=shim` or `localStorage.setItem("webmcp", "shim")` before `installShim()` to compare.
 
 ## Errors
 
@@ -142,8 +133,7 @@ Throw `WebMcpError` with a code from `WEBMCP_ERROR_CODES` so the agent gets a st
 ## Troubleshooting
 
 - **`Uncaught (in promise) InvalidStateError: Duplicate tool name` on navigation.**
-  - **Cause:** `WebMcpProvider` remounts on navigation (for example, inside a keyed wrapper) on a `catalyst-core` version without the registry cleanup fix, or two mounted components register the same tool name.
-  - **Fix:** Mount `WebMcpProvider` once above any keyed wrapper, upgrade `catalyst-core`, and use `inspect()` to find duplicate tool names.
+  - **Fix:** Mount `WebMcpProvider` once above any keyed wrapper (see *Where to mount*), upgrade `catalyst-core`, and use `inspect()` to find tools registered twice.
 
 ## Design lessons
 
