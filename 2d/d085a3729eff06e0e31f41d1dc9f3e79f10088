@@ -1,0 +1,23 @@
+docs/src/js/components/Navbar.js
+  s_433756d1723a75::t_202bd340092a16 5,125-137
+  s_433756d1723a75::t_3a58cacdaf3b7f 138
+docs/src/js/components/SearchModal.js
+  s_433756d1723a75::t_202bd340092a16 122-127
+  s_433756d1723a75::t_ae1a0e82e5aec7 47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2dd085a3729eff06e0e31f41d1dc9f3e79f10088",
+  "prompts": {},
+  "sessions": {
+    "s_433756d1723a75": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "437e9162-4e6a-4cfb-b5b3-5bf01b024127",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
