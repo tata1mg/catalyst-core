@@ -454,7 +454,9 @@ describe("Error Catalog Contract Fixtures", () => {
 
     it(`completeness: covers all ${allCodes.length} error codes`, () => {
         const scenarioCodes = new Set(scenarios.map((s) => s.code))
-        expect(scenarioCodes.size, "Scenario codes must be unique").toBe(scenarios.length)
+        // A code may have several scenarios (AI-003 has one per request mistake), but each needs its own title.
+        const scenarioKeys = new Set(scenarios.map((s) => `${s.code}::${s.title}`))
+        expect(scenarioKeys.size, "Scenario code + title pairs must be unique").toBe(scenarios.length)
         let viaScenario = 0
         let viaLedger = 0
         const missing: string[] = []
