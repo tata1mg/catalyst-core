@@ -463,6 +463,8 @@ describe("app-scoped worker build format", () => {
         } finally {
             fs.rmSync(root, { recursive: true, force: true })
         }
+    })
+})
 
 describe("stable-chunk-names plugin on a real Vite 8 build", () => {
     // Not supported yet: Vite 8.4.2 marks each preload with __VITE_PRELOAD__ plus a hash, and Rolldown
