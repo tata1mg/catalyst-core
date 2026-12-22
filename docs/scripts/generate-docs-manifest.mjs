@@ -9,7 +9,7 @@
  * Docusaurus. It emits:
  *
  *   src/js/generated/docsManifest.json  — url, title, description, category
- *                                         chain, order, toc, searchText,
+ *                                         chain, order, toc,
  *                                         prev/next, source path
  *   src/js/generated/docsRoutes.jsx     — one explicit route per page
  *                                         (ssr + offline) for the router
@@ -531,15 +531,23 @@ const emit = async (pages, versions, errorCatalog) => {
     }
 
     // Internal-only bookkeeping; the manifest keeps the shape the app reads.
+    // searchText (up to 5,000 chars a page) lives in its own file, keyed by
+    // URL, and is dynamically imported by search.js. Keeping it out of
+    // docsManifest.json keeps ~340 KB out of the app chunk (#713).
+    const searchIndex = {}
     const manifest = pages.map(
-        ({ orderKey, absPath, raw, version, ...page }) => ({
-            ...page,
-            version: version.label,
-        })
+        ({ orderKey, absPath, raw, version, searchText, ...page }) => {
+            searchIndex[page.url] = searchText
+            return { ...page, version: version.label }
+        }
     )
     fs.writeFileSync(
         path.join(OUT_DIR, 'docsManifest.json'),
         JSON.stringify(manifest, null, 2)
+    )
+    fs.writeFileSync(
+        path.join(OUT_DIR, 'docsSearch.json'),
+        JSON.stringify(searchIndex)
     )
 
     const docsDir = path.join(OUT_DIR, 'docs')

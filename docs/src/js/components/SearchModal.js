@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
 import manifest from '../generated/docsManifest.json'
 import versions from '../generated/versions.json'
+import { loadSearchText } from '../search.js'
 
 /**
  * In-browser docs search (same model as the docs site's local-search plugin):
@@ -12,14 +13,14 @@ import versions from '../generated/versions.json'
 const LATEST = versions.find((version) => version.latest)?.label
 const index = manifest.filter((page) => page.version === LATEST)
 
-const search = (query) => {
+const search = (query, texts) => {
     const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
-    if (!terms.length) return []
+    if (!terms.length || !texts) return []
 
     return index
         .map((page) => {
             const title = page.title.toLowerCase()
-            const body = page.searchText.toLowerCase()
+            const body = (texts[page.url] || '').toLowerCase()
             let score = 0
             for (const term of terms) {
                 if (title.includes(term)) score += 10
@@ -38,7 +39,13 @@ const SearchModal = ({ open, onClose }) => {
     const [query, setQuery] = useState('')
     const [active, setActive] = useState(0)
     const inputRef = useRef(null)
-    const results = useMemo(() => search(query), [query])
+    const [texts, setTexts] = useState(null)
+    const results = useMemo(() => search(query, texts), [query, texts])
+
+    // Search text is a separate chunk (#713): fetch it when the modal first opens.
+    useEffect(() => {
+        if (open && !texts) loadSearchText().then(setTexts, () => {})
+    }, [open, texts])
 
     useEffect(() => {
         if (open) {
