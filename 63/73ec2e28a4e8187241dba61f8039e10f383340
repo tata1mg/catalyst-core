@@ -1,0 +1,25 @@
+docs/content/20-WebMCP.md
+  s_def3b43a08e6c5::t_b2ae542e49b8a2 136
+  s_def3b43a08e6c5::t_155e68ae8a09d5 52,69
+  s_def3b43a08e6c5::t_6572203b188b06 121
+docs/content/15-MCP.md
+  s_def3b43a08e6c5::t_2000be99da2aae 155,157,169
+  s_def3b43a08e6c5::t_6572203b188b06 134,163,167
+  s_def3b43a08e6c5::t_b2ae542e49b8a2 165
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6373ec2e28a4e8187241dba61f8039e10f383340",
+  "prompts": {},
+  "sessions": {
+    "s_def3b43a08e6c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d7e8c91-fc20-4585-a2d0-b306792805aa",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
