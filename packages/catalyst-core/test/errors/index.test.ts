@@ -96,7 +96,7 @@ describe("wrapForeignError()", () => {
         original.code = 1 // numeric, e.g. a spawned child's exit status — not a named identifier
         const wrapped = wrapForeignError("BUNDLE", original)
         expect(wrapped.message).not.toContain("1")
-        expect(wrapped.message).toBe("Build failed (upstream: Vite/Rollup)")
+        expect(wrapped.message).toBe("Build failed (upstream: bundler)")
     })
 
     it("handles an error with no .code at all", () => {

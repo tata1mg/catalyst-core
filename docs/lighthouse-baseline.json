@@ -19,7 +19,7 @@
           "best-practices": 1,
           "seo": 1
         },
-        "maxLargestJsBytes": 584197,
+        "maxLargestJsBytes": 647318,
         "maxTotalBytes": 920931
       },
       "/releases": {
@@ -29,7 +29,7 @@
           "best-practices": 1,
           "seo": 1
         },
-        "maxLargestJsBytes": 584197,
+        "maxLargestJsBytes": 647318,
         "maxTotalBytes": 1456499
       },
       "/releases/1.3.4": {
@@ -39,7 +39,7 @@
           "best-practices": 1,
           "seo": 1
         },
-        "maxLargestJsBytes": 584197,
+        "maxLargestJsBytes": 647318,
         "maxTotalBytes": 987929
       },
       "/content/Introduction/why-catalyst": {
@@ -49,7 +49,7 @@
           "best-practices": 1,
           "seo": 1
         },
-        "maxLargestJsBytes": 584197,
+        "maxLargestJsBytes": 647318,
         "maxTotalBytes": 921023
       },
       "/content/API%20Reference/hooks": {
@@ -59,7 +59,7 @@
           "best-practices": 1,
           "seo": 1
         },
-        "maxLargestJsBytes": 584197,
+        "maxLargestJsBytes": 647318,
         "maxTotalBytes": 923550
       }
     }

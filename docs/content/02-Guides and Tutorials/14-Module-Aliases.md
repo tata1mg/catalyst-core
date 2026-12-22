@@ -45,3 +45,27 @@ import "@css/base/layout.scss";
 `@css` (`src/static/css`) is excluded from Vite's CSS-module transform so stylesheets imported from `@css/...` apply globally via a side-effect import (use a `.module.scss` file or a component `.scss` outside `src/static/css` when you need a `styles` binding).
 
 Inside `server/index.js` and `server/server.js`, Catalyst's `node-loader.mjs` resolves `_moduleAliases` with extension probing (`.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, `.scss`) and `index.*` directory fallbacks automatically, so extensionless alias imports work cleanly under Node ESM.
+
+## tsconfig.json paths (Vite 8)
+
+On Vite 8, Catalyst also reads `compilerOptions.paths` from the app's `tsconfig.json`, in `catalyst start`, `catalyst build` and the offline manifest:
+
+```json
+{
+    "compilerOptions": {
+        "baseUrl": ".",
+        "allowJs": true,
+        "paths": { "@ui/*": ["src/ui/*"] }
+    }
+}
+```
+
+- `.ts` and `.tsx` files get these paths. `.js` and `.jsx` files get them only with `"allowJs": true`.
+- `jsconfig.json` is not read.
+- When `_moduleAliases` and `paths` define the same prefix, `_moduleAliases` wins.
+- Files under `server/` are loaded by Node, not Vite, so they only see `_moduleAliases`.
+- Vite 6 does not read `paths`. Use `_moduleAliases`.
+
+## Keep aliases inside the app root
+
+Point every alias, in `_moduleAliases` or `tsconfig.json` `paths`, at a file or folder inside the app root. Catalyst does not check this. If an alias points outside, such as `"@x/*": ["../../outside/*"]`, each file you import through it is bundled into the client or server build, and `catalyst start` serves it to the browser under `/@fs/`.

@@ -11,7 +11,7 @@ process.on("unhandledRejection", (error) => {
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const args = process.argv.slice(2)
-const webCommands = new Set(["build", "start", "serve", "serve:inspect", "plugin", "plugins"])
+const webCommands = new Set(["build", "start", "serve", "serve:inspect", "plugin", "plugins", "migrate"])
 const platformScripts = {
     "setupEmulator:ios": "../dist/native/setupEmulatorIos.js",
     "setupEmulator:android": "../dist/native/androidSetup.js",
@@ -59,6 +59,7 @@ const HELP = [
         [
             ["serve:inspect", "Serve with the Node inspector attached"],
             ["plugins", "Turn native plugins on or off"],
+            ["migrate check", "Scan the app for patterns that break on Vite 8"],
         ],
     ],
 ]
@@ -197,7 +198,11 @@ function runPlatformCommand(command) {
 }
 
 if (script === "buildApp" || script === "setupEmulator") {
-    for (const platform of ["ios", "android"]) {
+    // Xcode only exists on macOS. Failing on iOS here would mean never reaching
+    // Android, the platform this machine can actually build.
+    const onMac = process.platform === "darwin"
+    if (!onMac) console.log(`\n${GUTTER}${paint("dim", "Skipping iOS: it needs macOS and Xcode.")}`)
+    for (const platform of onMac ? ["ios", "android"] : ["android"]) {
         const result = runPlatformCommand(`${script}:${platform}`)
         if (result.status !== 0 || result.signal) handleProcessResult(result)
     }

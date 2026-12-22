@@ -1,6 +1,7 @@
 "use strict"
 
 const { GUTTER, glyph, t, ANSI, isVerbose } = require("./theme.js")
+const { isWindows, stopProcessCommand } = require("./platform.js")
 
 // Fences the dev server writes around its banner block, so the wrapper can
 // forward those lines verbatim rather than guessing from their text. Colour
@@ -410,8 +411,10 @@ function wireServerOutput(child) {
  * @param {string} options.label - what could not be started, for the spawn error
  * @param {boolean} [options.passthrough] - the child inherits stdio; its output
  *   is not wired or reworded, and only signals and the exit code are handled
+ * @param {boolean} [options.nameSignal] - when a signal ended the child, say which
+ *   one instead of "(code null)". Opt-in: Vite 6 keeps its existing message.
  */
-function superviseServer(child, { scope, label, passthrough = false }) {
+function superviseServer(child, { scope, label, passthrough = false, nameSignal = false }) {
     const { diagnostic } = require("./diagnostic.js")
     const { hintFor } = require("./hints.js")
 
@@ -443,11 +446,20 @@ function superviseServer(child, { scope, label, passthrough = false }) {
             // A passthrough child's own output already said why, unaltered.
             if (!passthrough && !state.sawDiagnostic) {
                 const known = hintFor(state.lastError || "")
+                const named = nameSignal && code === null && signal
                 process.stderr.write(
                     diagnostic({
-                        message: state.lastError || `The server exited unexpectedly (code ${code})`,
+                        message:
+                            state.lastError ||
+                            (named
+                                ? `The server was stopped by signal ${signal}`
+                                : `The server exited unexpectedly (code ${code})`),
                         scope,
-                        hint: known?.hint,
+                        hint:
+                            known?.hint ??
+                            (named && !state.lastError
+                                ? "The process ended without an error message. On Vite 8 a source file with one very long expression (tens of thousands of terms, such as generated data) can do this: split it or move the data to JSON. An out-of-memory kill looks the same."
+                                : undefined),
                         docs: known?.docs,
                     })
                 )
@@ -484,7 +496,7 @@ function ensurePortFree({ port, host, scope }) {
                     message: `Port ${numeric} is already in use${owner ? ` by ${owner.command} (pid ${owner.pid})` : ""}`,
                     scope,
                     hint: owner
-                        ? `Stop it with \`kill ${owner.pid}\`, or change NODE_SERVER_PORT and PUBLIC_STATIC_ASSET_URL in config/config.json.`
+                        ? `Stop it with \`${stopProcessCommand(owner.pid)}\`, or change NODE_SERVER_PORT and PUBLIC_STATIC_ASSET_URL in config/config.json.`
                         : "Stop whatever is using it, or change NODE_SERVER_PORT and PUBLIC_STATIC_ASSET_URL in config/config.json.",
                 })
             )
@@ -495,9 +507,53 @@ function ensurePortFree({ port, host, scope }) {
     })
 }
 
-/** The process listening on a port, via lsof; null where lsof is unavailable. */
+/**
+ * The pid listening on a port, from `netstat -ano`: Proto, Local Address,
+ * Foreign Address, State, PID. Matched on the address's last colon, which also
+ * handles [::]:3005. The state is not compared as a word because Windows
+ * translates it; only a listening socket has the wildcard foreign address.
+ */
+function listeningPidFromNetstat(output, port) {
+    for (const line of String(output).split(/\r?\n/)) {
+        const [proto, local, foreign, , pid] = line.trim().split(/\s+/)
+        if (!/^TCP/i.test(proto || "") || !pid) continue
+        if (local.endsWith(`:${port}`) && /:0$|:\*$/.test(foreign)) return pid
+    }
+    return null
+}
+
+/** The image name of a pid, from the CSV `tasklist` prints. */
+function imageNameFromTasklist(output) {
+    return /^"([^"]+)"/.exec(String(output).trim())?.[1] || null
+}
+
+/** portOwner for Windows, which has no lsof. netstat and tasklist ship with it. */
+function windowsPortOwner(port) {
+    const { execFileSync } = require("child_process")
+    const options = {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+        timeout: 3000,
+        windowsHide: true,
+    }
+    // No -p TCP: that hides IPv6, where a server on "localhost" usually is.
+    const pid = listeningPidFromNetstat(execFileSync("netstat", ["-ano"], options), port)
+    if (!pid) return null
+    let command = null
+    try {
+        command = imageNameFromTasklist(
+            execFileSync("tasklist", ["/FI", `PID eq ${pid}`, "/FO", "CSV", "/NH"], options)
+        )
+    } catch (error) {
+        // The pid alone is still enough to act on.
+    }
+    return { pid, command: command || "another process" }
+}
+
+/** The process listening on a port; null when that cannot be found out. */
 function portOwner(port) {
     try {
+        if (isWindows()) return windowsPortOwner(port)
         const { execFileSync } = require("child_process")
         const out = execFileSync("lsof", ["-nP", `-iTCP:${port}`, "-sTCP:LISTEN", "-Fpc"], {
             encoding: "utf8",
@@ -514,6 +570,8 @@ function portOwner(port) {
 
 module.exports = {
     ensurePortFree,
+    listeningPidFromNetstat,
+    imageNameFromTasklist,
     formatDevLine,
     createLineReader,
     wireServerOutput,

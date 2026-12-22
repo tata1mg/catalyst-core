@@ -1,6 +1,7 @@
 "use strict"
 
 const { ANSI } = require("./theme.js")
+const { extractViteErrors } = require("./viteBuildErrors.js")
 
 /**
  * Pull the real errors out of a native build's output.
@@ -20,11 +21,12 @@ const { ANSI } = require("./theme.js")
 // clang. `> Task :app:x FAILED` and `FAILURE:` are gradle's own markers.
 const ERROR_PATTERNS = [
     // Kotlin: e: file:///path/Foo.kt:12:5 Unresolved reference: bar
-    /^e:\s+(?:file:\/\/)?(?<file>[^\s:]+):(?<line>\d+):(?<column>\d+)\s+(?<message>.+)$/,
+    // Any path here may open with a Windows drive: file:///C:/path, C:\path.
+    /^e:\s+(?:file:\/\/)?(?<file>(?:\/?[A-Za-z]:)?[^\s:]+):(?<line>\d+):(?<column>\d+)\s+(?<message>.+)$/,
     // Swift / clang / javac: /path/Foo.swift:12:5: error: cannot find 'bar'
-    /^(?<file>[^\s:][^:]*):(?<line>\d+):(?<column>\d+):\s*(?:fatal\s+)?error:\s*(?<message>.+)$/i,
+    /^(?<file>(?:[A-Za-z]:)?[^\s:][^:]*):(?<line>\d+):(?<column>\d+):\s*(?:fatal\s+)?error:\s*(?<message>.+)$/i,
     // javac without a column
-    /^(?<file>[^\s:][^:]*):(?<line>\d+):\s*error:\s*(?<message>.+)$/i,
+    /^(?<file>(?:[A-Za-z]:)?[^\s:][^:]*):(?<line>\d+):\s*error:\s*(?<message>.+)$/i,
     // Gradle/AGP: "> Task :app:compileDebugKotlin FAILED" then a bare message
     /^\s*(?:>\s*)?(?:error|FAILURE):\s*(?<message>.+)$/i,
     // Xcode linker and codesign failures carry no file
@@ -47,13 +49,14 @@ const NOISE = [
 // junk drawer where every toolchain's noise matches every other's.
 const VITE_ERROR_PATTERNS = [
     // [plugin:name] Could not load /path (imported by other/path): ENOENT...
-    /\[(?:vite|plugin)[^\]]*\]\s*(?<message>Could not (?:load|resolve)[^:]*)(?::.*)?$/i,
+    // (a colon before a slash is a Windows drive, still part of the path)
+    /\[(?:vite|plugin)[^\]]*\]\s*(?<message>Could not (?:load|resolve)(?:[^:]|:[\\/])*)(?::.*)?$/i,
     // Failed to resolve import "x" from "y"
     /^(?<message>Failed to resolve (?:import|entry).+?)\.?$/i,
     // Rollup unresolved relative import, with the importing file.
     /^(?<message>Could not resolve "[^"]+") from "(?<file>[^"]+)"$/,
     // file.js:12:3: error: message   (esbuild transform failures)
-    /^(?<file>[^\s:][^:]*):(?<line>\d+):(?<column>\d+):\s*ERROR:\s*(?<message>.+)$/i,
+    /^(?<file>(?:[A-Za-z]:)?[^\s:][^:]*):(?<line>\d+):(?<column>\d+):\s*ERROR:\s*(?<message>.+)$/i,
     // file.js (3:9): "X" is not exported by "y", imported by "file.js"   (rollup MISSING_EXPORT)
     /^(?<file>\S.*?) \((?<line>\d+):(?<column>\d+)\): (?<message>"[^"]+" is not exported by "[^"]+")/,
     // Bare "error during build:" is a header, not a message -- see NOISE.
@@ -65,12 +68,22 @@ const IMPORTED_BY = /\(imported by ([^)]+)\)/
 
 const MAX_ERRORS = 5
 
+// A file URL's path keeps a slash in front of the drive (/C:/path) and encodes
+// its spaces. Neither is a path the OS can open.
+const DRIVE = /^\/([A-Za-z]:)/
+const fromOutput = (file) => (DRIVE.test(file) ? decodeURI(file.replace(DRIVE, "$1")) : file)
+
 /**
  * @param {string} output - everything the build printed
- * @returns {Array<{file?: string, line?: number, column?: number, message: string}>}
+ * @param {object} [options]
+ * @param {"native"|"vite"} [options.toolchain]
+ * @param {"rollup"|"rolldown"} [options.bundler] - "rolldown" for a Vite 8 build
+ * @returns {Array<{file?: string, line?: number, column?: number, message: string} & Partial<import("./viteBuildErrors.js").BundleCause>>}
  */
-function extractBuildErrors(output, { toolchain = "native" } = {}) {
+function extractBuildErrors(output, { toolchain = "native", bundler = "rollup" } = {}) {
     if (!output) return []
+    // Only Vite 8 uses the Rolldown parser. Vite 6 uses the pattern extraction below.
+    if (toolchain === "vite" && bundler === "rolldown") return extractViteErrors(output, bundler, MAX_ERRORS)
 
     const patterns = toolchain === "vite" ? VITE_ERROR_PATTERNS : ERROR_PATTERNS
     // Vite's report sits under "error during build:"; the build log above it
@@ -96,7 +109,7 @@ function extractBuildErrors(output, { toolchain = "native" } = {}) {
             seen.add(key)
 
             found.push({
-                file: file || (importedBy ? importedBy[1].trim() : undefined),
+                file: file ? fromOutput(file) : importedBy ? importedBy[1].trim() : undefined,
                 line: lineNo ? Number(lineNo) : undefined,
                 column: column ? Number(column) : undefined,
                 // The "(imported by x)" clause becomes the `file` above, so

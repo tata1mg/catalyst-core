@@ -25,13 +25,23 @@ export const ERROR_CODES = {
     PREFLIGHT_BUILD_STALE: "PREFLIGHT-022",
     PREFLIGHT_WEBMCP_PROVIDER_MISSING: "PREFLIGHT-023",
     PREFLIGHT_WEBMCP_SHIM_MISSING: "PREFLIGHT-024",
+    // 025–030 are reserved by the other preflight changes in flight.
+    PREFLIGHT_VITE_UNDECLARED: "PREFLIGHT-031",
+    PREFLIGHT_VITE_MISSING: "PREFLIGHT-032",
+    PREFLIGHT_VITE_UNSUPPORTED: "PREFLIGHT-033",
+    PREFLIGHT_VITE_PLUGIN_MISSING: "PREFLIGHT-034",
+    PREFLIGHT_VITE_PLUGIN_MISMATCH: "PREFLIGHT-035",
+    PREFLIGHT_VITE_MISMATCH: "PREFLIGHT-036",
 
     PROCESS_SERVER_INIT_FAILED: "PROCESS-001",
     PROCESS_USER_HOOK_FAILED: "PROCESS-002",
+    PROCESS_OFFLINE_MANIFEST_FAILED: "PROCESS-003",
 
     BUNDLE_UPSTREAM_ERROR: "BUNDLE-000",
     BUNDLE_MISSING_EXPORT: "BUNDLE-001",
     BUNDLE_UNRESOLVED_IMPORT: "BUNDLE-002",
+    BUNDLE_SYNTAX_ERROR: "BUNDLE-003",
+    BUNDLE_PLUGIN_ERROR: "BUNDLE-004",
     IOS_UPSTREAM_ERROR: "IOS-000",
     IOS_SIMULATOR_APP_NOT_FOUND: "IOS-001",
     IOS_XCODE_NOT_INSTALLED: "IOS-002",
@@ -39,6 +49,7 @@ export const ERROR_CODES = {
     IOS_SIMULATOR_RUNTIME_MISSING: "IOS-004",
     IOS_APP_ICON_INVALID: "IOS-005",
     IOS_APP_ICON_HAS_ALPHA: "IOS-006",
+    IOS_REQUIRES_MACOS: "IOS-007",
     IOS_SIGNING_NOT_SET_UP: "IOS-010",
     IOS_ASC_API_KEY_INVALID: "IOS-011",
     IOS_MANUAL_SIGNING_INVALID: "IOS-012",
@@ -269,6 +280,48 @@ export const ERROR_DEFINITIONS = {
             'In the app shell (src/js/containers/App/index.js), import { installShim } from "catalyst-core/webmcp/shim" and call it before the provider mounts: `if (typeof document !== "undefined") installShim()`.',
     },
 
+    [ERROR_CODES.PREFLIGHT_VITE_UNDECLARED]: {
+        category: "PREFLIGHT",
+        defaultMessage: "This app does not declare Vite in package.json.",
+        defaultDetails: "catalyst-core runs on the Vite your app installs, so the app has to choose one.",
+        suggestedAction:
+            "Declare a supported pair of Vite and @vitejs/plugin-react in the app's package.json.",
+    },
+    [ERROR_CODES.PREFLIGHT_VITE_MISSING]: {
+        category: "PREFLIGHT",
+        defaultMessage: "Vite is not installed.",
+        defaultDetails: "catalyst-core could not resolve the Vite that the app declared in package.json.",
+        suggestedAction: "Run npm install --include=dev to install the app's declared build tools.",
+    },
+    [ERROR_CODES.PREFLIGHT_VITE_UNSUPPORTED]: {
+        category: "PREFLIGHT",
+        defaultMessage: "The installed Vite version is not supported by catalyst-core.",
+        defaultDetails:
+            "catalyst-core supports the Vite ranges listed as peer dependencies in its package.json.",
+        suggestedAction:
+            "Install one of the supported Vite and @vitejs/plugin-react pairs listed in the error.",
+    },
+    [ERROR_CODES.PREFLIGHT_VITE_PLUGIN_MISSING]: {
+        category: "PREFLIGHT",
+        defaultMessage: "@vitejs/plugin-react is not installed.",
+        defaultDetails: "The React plugin must be installed alongside the Vite that catalyst-core uses.",
+        suggestedAction:
+            "Install the version of @vitejs/plugin-react listed for your Vite version in the error.",
+    },
+    [ERROR_CODES.PREFLIGHT_VITE_PLUGIN_MISMATCH]: {
+        category: "PREFLIGHT",
+        defaultMessage: "The installed @vitejs/plugin-react version does not go with the installed Vite.",
+        defaultDetails: "Each supported Vite major needs a matching version of @vitejs/plugin-react.",
+        suggestedAction: "Install the @vitejs/plugin-react version recommended for your Vite in the error.",
+    },
+    [ERROR_CODES.PREFLIGHT_VITE_MISMATCH]: {
+        category: "PREFLIGHT",
+        defaultMessage: "The app and catalyst-core resolve different Vite versions.",
+        defaultDetails: "Vite plugins may load the app's own Vite while catalyst-core loads another version.",
+        suggestedAction:
+            "Run one Vite: install vite where catalyst-core is installed, and in a workspace give every app the Vite at the workspace root.",
+    },
+
     [ERROR_CODES.PROCESS_SERVER_INIT_FAILED]: {
         category: "PROCESS",
         defaultMessage: "preServerInit threw an error during server startup",
@@ -284,11 +337,20 @@ export const ERROR_DEFINITIONS = {
         suggestedAction: "Fix the error thrown inside the hook (see the cause above).",
     },
 
+    [ERROR_CODES.PROCESS_OFFLINE_MANIFEST_FAILED]: {
+        category: "PROCESS",
+        defaultMessage: "Generating the offline manifest failed",
+        defaultDetails:
+            "The production bundles built, but the step that loads app routes and writes the offline manifest failed.",
+        suggestedAction:
+            "Fix the error shown above and rebuild. If the app does not need offline snapshots, set OFFLINE_SNAPSHOTS_ENABLE to false in config/config.json.",
+    },
+
     [ERROR_CODES.BUNDLE_UPSTREAM_ERROR]: {
         category: "BUNDLE",
         defaultMessage: "Build failed in an upstream bundler step",
         defaultDetails:
-            "This is a wrapper around an error from Vite/Rollup or another upstream build tool. See the printed upstream code/message for the actual cause — catalyst-core does not reinterpret it.",
+            "The bundler reported a failure that did not match a more specific Catalyst error code.",
         suggestedAction: "Read the upstream error message/code printed above and fix the underlying issue.",
     },
     [ERROR_CODES.BUNDLE_MISSING_EXPORT]: {
@@ -306,6 +368,20 @@ export const ERROR_DEFINITIONS = {
             "Wrong path, an alias missing from `package.json` `_moduleAliases`, or a dependency (including a Vite-based one) that is not installed.",
         suggestedAction:
             "Check the import path and package.json _moduleAliases, or install the missing dependency.",
+    },
+    [ERROR_CODES.BUNDLE_SYNTAX_ERROR]: {
+        category: "BUNDLE",
+        defaultMessage: "Build failed: a source file could not be parsed or transformed",
+        defaultDetails:
+            "The bundler or a source transform rejected the file before it could be included in the build.",
+        suggestedAction: "Fix the syntax or unsupported construct named in the error, then rebuild.",
+    },
+    [ERROR_CODES.BUNDLE_PLUGIN_ERROR]: {
+        category: "BUNDLE",
+        defaultMessage: "Build failed: a Vite plugin reported an error",
+        defaultDetails: "A Vite or app plugin failed while processing a module or running a build hook.",
+        suggestedAction:
+            "Fix the plugin's reported error in the affected file, or check that plugin's configuration and version.",
     },
     [ERROR_CODES.IOS_UPSTREAM_ERROR]: {
         category: "IOS",
@@ -365,6 +441,14 @@ export const ERROR_DEFINITIONS = {
             "App Store Connect rejects app icons with an alpha channel (ITMS-90717). public/icon.png has an alpha channel or a transparency chunk, which fails an iOS release build. Debug builds only warn.",
         suggestedAction:
             "Export public/icon.png without an alpha channel (flatten it onto a solid background), then rebuild.",
+    },
+    [ERROR_CODES.IOS_REQUIRES_MACOS]: {
+        category: "IOS",
+        defaultMessage: "iOS builds need macOS and Xcode",
+        defaultDetails:
+            "buildApp:ios and setupEmulator:ios drive Xcode and the iOS Simulator, which only run on macOS. Everything else, including the Android commands, works on this machine.",
+        suggestedAction:
+            "Build the iOS app on a Mac or a macOS CI runner. Plain catalyst buildApp and catalyst setupEmulator skip iOS on other systems and carry on with Android.",
     },
     [ERROR_CODES.IOS_SIGNING_NOT_SET_UP]: {
         category: "IOS",
@@ -466,9 +550,9 @@ export const ERROR_DEFINITIONS = {
         category: "ANDROID",
         defaultMessage: "No JDK 17 to 23 found",
         defaultDetails:
-            "Gradle 8.13 and the Android SDK tools need JDK 17 to 23. None was found in JAVA_HOME, /usr/libexec/java_home or Android Studio's bundled runtime (a JDK 24 or newer is skipped), and none could be installed: this is not macOS, Homebrew is missing, or the install was declined.",
+            "Gradle 8.13 and the Android SDK tools need JDK 17 to 23. None was found in JAVA_HOME, /usr/libexec/java_home, Android Studio's bundled runtime, the java on PATH or (on Windows) the usual JDK install folders (a JDK 24 or newer is skipped), and none could be installed: this is not macOS, Homebrew is missing, or the install was declined.",
         suggestedAction:
-            "Install JDK 17 or 21 (macOS: brew install --cask zulu@17; Linux: your distribution's openjdk-17-jdk package) and set JAVA_HOME, or run catalyst buildApp:android in a terminal, or with --yes, to install it.",
+            "Install JDK 17 or 21 (macOS: brew install --cask zulu@17; Linux: your distribution's openjdk-17-jdk package; Windows: Android Studio, or winget install Microsoft.OpenJDK.17) and set JAVA_HOME, or on macOS run catalyst buildApp:android in a terminal, or with --yes, to install it.",
     },
     [ERROR_CODES.ANDROID_SDK_SETUP_DECLINED]: {
         category: "ANDROID",

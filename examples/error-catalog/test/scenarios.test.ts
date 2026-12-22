@@ -5,6 +5,9 @@ import os from "os"
 import { spawn, execSync } from "child_process"
 import { fileURLToPath } from "url"
 import scenarios, { LEDGER } from "../scenarios/index.js"
+import { printToolchain, scenarioForVite } from "../scripts/toolchain.js"
+
+const PLAIN_OUTPUT = { NO_COLOR: "1", FORCE_COLOR: "0" }
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -19,6 +22,7 @@ let baselineSnapshot: Record<string, string> = {}
 const TRACKED_FILES = [
     "config/config.json",
     "package.json",
+    "buildConfig.js",
     "server/index.js",
     "server/server.js",
     "server/document.js",
@@ -27,6 +31,7 @@ const TRACKED_FILES = [
     "src/js/routes/utils.js",
     "src/js/containers/App/index.jsx",
     "src/js/containers/App/Home.jsx",
+    "src/js/containers/App/Broken.scss",
 ]
 
 function snapshotApp(): Record<string, string> {
@@ -56,14 +61,20 @@ function restoreSnapshot(snap: Record<string, string>) {
     }
     // Vite caches transformed SSR modules; without clearing it a later
     // scenario can be served a previous scenario's broken source.
-    const viteDir = path.join(appDir, "node_modules", ".vite")
-    if (fs.existsSync(viteDir)) {
-        fs.rmSync(viteDir, { recursive: true, force: true })
+    for (const cache of [".vite", ".vite8"]) {
+        fs.rmSync(path.join(appDir, "node_modules", cache), { recursive: true, force: true })
     }
 }
 
 function killTree(child: any) {
     if (!child) return
+    // No process groups on Windows: taskkill walks the tree instead.
+    if (process.platform === "win32") {
+        try {
+            if (child.pid) execSync(`taskkill /T /F /PID ${child.pid}`, { stdio: "ignore" })
+        } catch (_) {}
+        return
+    }
     try {
         if (child.pid) {
             process.kill(-child.pid, "SIGKILL")
@@ -97,6 +108,11 @@ function killTree(child: any) {
 // `npx -y catalyst <subcommand>`). Callers must not re-append the
 // subcommand — the npx path needs it as an explicit arg.
 function getCatalystScript(scriptRelativePath: string, subcommand: string) {
+    // On Windows .bin holds shims rather than symlinks, so there is no target to follow.
+    if (process.platform === "win32") {
+        const scriptPath = path.join(appDir, "node_modules", "catalyst-core", "dist", scriptRelativePath)
+        if (fs.existsSync(scriptPath)) return { cmd: process.execPath, argsPrefix: [scriptPath] }
+    }
     const localBin = path.join(appDir, "node_modules", ".bin", "catalyst")
     if (fs.existsSync(localBin)) {
         const binTarget = fs.realpathSync(localBin)
@@ -118,7 +134,7 @@ async function executeCliStartup(scen: any): Promise<{ passed: boolean; output: 
         const child = spawn(binInfo.cmd, cmdArgs, {
             cwd: appDir,
             detached: true,
-            env: { ...process.env, CATALYST_OUTPUT_MODE: "default" },
+            env: { ...process.env, ...PLAIN_OUTPUT, CATALYST_OUTPUT_MODE: "default" },
         })
 
         let output = ""
@@ -194,6 +210,7 @@ async function executeHttp(scen: any): Promise<{ passed: boolean; output: string
             detached: true,
             env: {
                 ...process.env,
+                ...PLAIN_OUTPUT,
                 src_path: appDir,
                 APPLICATION: "error-catalog",
                 NODE_ENV: "development",
@@ -284,15 +301,17 @@ async function executeBuild(scen: any): Promise<{ passed: boolean; output: strin
 
         const child = spawn(binInfo.cmd, cmdArgs, {
             cwd: appDir,
-            env: { ...process.env, CATALYST_OUTPUT_MODE: "default" },
+            env: { ...process.env, ...PLAIN_OUTPUT, PWD: appDir, CATALYST_OUTPUT_MODE: "default" },
         })
 
         child.stdout?.on("data", (chunk: Buffer) => { output += chunk.toString() })
         child.stderr?.on("data", (chunk: Buffer) => { output += chunk.toString() })
 
-        child.on("exit", (code) => {
-            const exitOk = scen.expect.exitNonZero ? code !== 0 : code === 0
-            const inOutputOk = scen.expect.inOutput.every((str: string) => output.includes(str))
+        child.on("close", (code) => {
+            const exitOk = scen.expect.exitNonZero ? code !== null && code !== 0 : code === 0
+            // Hints wrap at the diagnostic width. Match their text, not the wrap.
+            const text = output.replace(/\s+/g, " ")
+            const inOutputOk = scen.expect.inOutput.every((str: string) => text.includes(str))
             resolve({ passed: exitOk && inOutputOk, output })
         })
 
@@ -326,6 +345,29 @@ exit 0
 `
         fs.writeFileSync(path.join(tmpDir, "npm"), mockNpmScript, { mode: 0o755 })
         fs.writeFileSync(path.join(tmpDir, "git"), "#!/bin/sh\nexit 0\n", { mode: 0o755 })
+        if (process.platform === "win32") {
+            // cmd.exe only runs what PATHEXT names, so the mocks need their own spelling.
+            fs.writeFileSync(
+                path.join(tmpDir, "npm.cmd"),
+                [
+                    "@echo off",
+                    'if not "%~1"=="pack" exit /b 0',
+                    "mkdir package\\templates\\common package\\templates\\context-js package\\templates\\redux-js package\\templates\\default-js",
+                    `echo {"name":"create-catalyst-app","version":"${ccaVersion}"} > package\\package.json`,
+                    'echo {"name":"app"} > package\\templates\\common\\package.json',
+                    'echo {"name":"app"} > package\\templates\\context-js\\package.json',
+                    'echo {"name":"app"} > package\\templates\\redux-js\\package.json',
+                    'echo {"name":"app"} > package\\templates\\default-js\\package.json',
+                    "echo # template gitignore > package\\templates\\common\\.gitignore",
+                    "echo # template gitignore > package\\templates\\context-js\\.gitignore",
+                    "echo # template gitignore > package\\templates\\redux-js\\.gitignore",
+                    "echo # template gitignore > package\\templates\\default-js\\.gitignore",
+                    `tar -czf create-catalyst-app-${ccaVersion}.tgz package`,
+                    "exit /b 0",
+                ].join("\r\n")
+            )
+            fs.writeFileSync(path.join(tmpDir, "git.cmd"), "@exit /b 0\r\n")
+        }
         if (scen.setupDir) {
             scen.setupDir(tmpDir)
         }
@@ -335,7 +377,12 @@ exit 0
         const child = spawn(process.execPath, [cliPath, ...scen.cliArgs], {
             cwd: tmpDir,
             stdio: ["ignore", "pipe", "pipe"],
-            env: { ...process.env, PATH: `${tmpDir}:${process.env.PATH}`, CATALYST_OUTPUT_MODE: "default" },
+            env: {
+                ...process.env,
+                ...PLAIN_OUTPUT,
+                PATH: `${tmpDir}${path.delimiter}${process.env.PATH}`,
+                CATALYST_OUTPUT_MODE: "default",
+            },
         })
 
         child.stdout?.on("data", (chunk: Buffer) => { output += chunk.toString() })
@@ -356,8 +403,12 @@ exit 0
 }
 
 describe("Error Catalog Contract Fixtures", () => {
-    beforeAll(() => {
+    let viteMajor: number
+
+    beforeAll(async () => {
         baselineSnapshot = snapshotApp()
+        const toolchain = await printToolchain(appDir)
+        viteMajor = toolchain.major
     })
 
     afterEach(() => {
@@ -372,6 +423,11 @@ describe("Error Catalog Contract Fixtures", () => {
             it.skip(`${scen.code}: ${scen.title} (validator exists, no live call site — see PR #450 ledger)`, () => {})
         } else if ((scen as { network?: boolean }).network && skipNetwork) {
             it.skip(`${scen.code}: ${scen.title} (needs live network — skipped in CI)`, () => {})
+        } else if (
+            (scen as { platforms?: string[] }).platforms &&
+            !(scen as { platforms: string[] }).platforms.includes(process.platform)
+        ) {
+            it.skip(`${scen.code}: ${scen.title} (not reachable on ${process.platform})`, () => {})
         } else if (kind === "client" || kind === "mapping") {
             it(`${scen.code}: ${scen.title} (in-process)`, () => {
                 expect(true).toBe(true)
@@ -379,15 +435,16 @@ describe("Error Catalog Contract Fixtures", () => {
         } else {
             it(`${scen.code}: ${scen.title}`, async () => {
                 if (typeof scen.break === "function") scen.break(appDir)
+                const scenario = scenarioForVite(scen, viteMajor)
                 let res = { passed: false, output: "" }
                 if (kind === "cli-startup") {
-                    res = await executeCliStartup(scen)
+                    res = await executeCliStartup(scenario)
                 } else if (kind === "http") {
-                    res = await executeHttp(scen)
+                    res = await executeHttp(scenario)
                 } else if (kind === "build" || kind === "build-native") {
-                    res = await executeBuild(scen)
+                    res = await executeBuild(scenario)
                 } else if (kind === "cca-cli") {
-                    res = await executeCcaCli(scen)
+                    res = await executeCcaCli(scenario)
                 }
                 if (typeof scen.restore === "function") scen.restore(appDir)
                 expect(res.passed, `Expected ${scen.code} to match expect criteria. Output:\n${res.output}`).toBe(true)
@@ -395,8 +452,9 @@ describe("Error Catalog Contract Fixtures", () => {
         }
     }
 
-    it("completeness: covers all 106 error codes", () => {
+    it(`completeness: covers all ${allCodes.length} error codes`, () => {
         const scenarioCodes = new Set(scenarios.map((s) => s.code))
+        expect(scenarioCodes.size, "Scenario codes must be unique").toBe(scenarios.length)
         let viaScenario = 0
         let viaLedger = 0
         const missing: string[] = []
@@ -408,7 +466,7 @@ describe("Error Catalog Contract Fixtures", () => {
         expect(missing, `Missing coverage for: ${missing.join(", ")}`).toEqual([])
         console.log(
             `covered ${viaScenario + viaLedger}/${allCodes.length} error codes ` +
-            `(${viaScenario} via scenario, ${viaLedger} via ledger)`
+            `(${viaScenario} via scenario, ${viaLedger} via ledger; ${missing.length} missing)`
         )
     })
 })
