@@ -19,9 +19,9 @@ import Network
  * "happy path" tests below obtain a REAL NWPath from a short-lived
  * NWPathMonitor rather than hand-built fixtures. This means only whatever
  * interface type is actually active on the test-running machine gets
- * exercised (typically wifi or ethernet in this environment) — the
- * cellular/loopback/"other"/none branches of the interface-type mapping
- * are NOT exercised by this file. That is the honest, stated coverage gap
+ * exercised (typically wifi or ethernet in this environment), plus the
+ * no-interface branch via a never-started monitor. The branch bodies for
+ * cellular/loopback/"other" are NOT exercised by this file. That is the honest, stated coverage gap
  * for this file, not a hidden one.
  *
  * NetworkStatus's own struct/field access and the singleton's
@@ -102,6 +102,15 @@ final class NetworkMonitorTests: XCTestCase {
 
         XCTAssertEqual(first.isOnline, second.isOnline)
         XCTAssertEqual(first.type, second.type)
+    }
+
+    /// A monitor that was never started reports a path with no interface. NetworkMonitor only
+    /// sees that path when it reads currentPath before the first update, so it is driven here.
+    func testMapPathToStatus_PathWithoutInterface_IsOfflineWithNilType() {
+        let status = NetworkMonitor.mapPathToStatus(NWPathMonitor().currentPath)
+
+        XCTAssertFalse(status.isOnline)
+        XCTAssertNil(status.type)
     }
 
     // MARK: - NetworkStatus struct itself

@@ -27,15 +27,17 @@
         "@routes": "src/js/routes/"
     },
     "dependencies": {
-        "catalyst-core": "1.5.0",
+        "catalyst-core": "1.6.0",
         "react": "19.2.9",
         "react-dom": "19.2.9",
         "react-router": "^7.18.2"
     },
     "devDependencies": {
+        "@vitejs/plugin-react": "^4.4.1",
         "eslint": "^8.26.0",
         "eslint-plugin-react": "^7.34.1",
-        "eslint-plugin-react-hooks": "^4.6.0"
+        "eslint-plugin-react-hooks": "^4.6.0",
+        "vite": "^6.4.6"
     },
     "overrides": {
         "react-helmet-async": {

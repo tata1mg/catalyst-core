@@ -5,6 +5,7 @@ import crypto from "node:crypto"
 // without 'unsafe-inline'. Off by default. Same boolean contract as OTEL_ENABLE.
 export const isCspNonceEnabled = () => (process.env.CSP_NONCE_ENABLE as any) === true
 
+/** Returns a new random nonce: 16 random bytes, base64-encoded. Call once per request. */
 export const generateNonce = () => crypto.randomBytes(16).toString("base64")
 
 // A nonce goes into raw HTML strings as well as React props, so only the

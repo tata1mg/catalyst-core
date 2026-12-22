@@ -12,6 +12,10 @@ Follow the release notes below when upgrading across `1.x` versions. Legacy `0.0
 
 - **Latest release**: [Upgrading from 1.3.x to 1.4.0](/content/12-Migration/05-1.3.4-to-1.4.0.md) (`react` and `react-dom` become peer dependencies; partial prerendering, Early Hints and stable chunk names are opt-in). The previous release is covered in [Upgrading from 1.3.3 to 1.3.4](/content/12-Migration/04-1.3.3-to-1.3.4.md).
 
+## Vite 6 to Vite 8
+
+Run [`catalyst migrate check`](../16-CLI.md#catalyst-migrate-check) from the app root before switching to the Vite 8 pair. See [Vite Customization: Vite 6 to 8](../02-Guides%20and%20Tutorials/12-Vite-Customization.md#vite-6-to-8) for the patterns to fix and an example plugin that works on both majors. After switching, run `catalyst build` to catch Vite 8 warnings from plugins the static scan can't see.
+
 ## Upgrading From 1.4.0 To 1.4.1
 
 No code change is required. Three behaviours differ:

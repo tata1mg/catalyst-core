@@ -8,7 +8,7 @@ Build failed in an upstream bundler step
 
 ## Details
 
-This is a wrapper around an error from Vite/Rollup or another upstream build tool. See the printed upstream code/message for the actual cause — catalyst-core does not reinterpret it.
+The bundler reported a failure that did not match a more specific Catalyst error code.
 
 ## Suggested action
 
