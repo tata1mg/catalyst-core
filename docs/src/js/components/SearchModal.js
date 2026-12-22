@@ -70,7 +70,7 @@ const SearchModal = ({ open, onClose }) => {
             if (event.key === 'Escape') onClose()
             if (event.key === 'ArrowDown')
                 setActive((current) =>
-                    Math.min(current + 1, results.length - 1)
+                    Math.max(0, Math.min(current + 1, results.length - 1))
                 )
             if (event.key === 'ArrowUp')
                 setActive((current) => Math.max(current - 1, 0))
