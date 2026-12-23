@@ -109,6 +109,18 @@ describe("query_knowledge: answers carry the API and its setup", () => {
         expect(results[0].content).toContain("src/js/containers")
     })
 
+    it.each(["how do I code split routes", "my bundle is too big", "how do I split a route"])(
+        "recommends per-route splitting for %s",
+        async (query) => {
+            const results = await ask(query)
+            const example = results.slice(0, 3).find((r) => r.title.startsWith("Route code splitting"))
+            expect(example?.content).toContain('split(() => import("./pages/route-N.jsx"))')
+            expect(example?.content).toContain("wrapper.load()")
+            expect(example?.content).toContain("window.__SSR_RENDERED_COMPONENTS__")
+            expect(example?.content).toContain("169 pages")
+        }
+    )
+
     it("which aliases exist", async () => {
         const answer = text(await ask("which module aliases are required"))
         expect(answer).toContain('"@containers": "src/js/containers"')

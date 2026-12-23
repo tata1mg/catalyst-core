@@ -44,7 +44,7 @@ const DocsLayout = () => {
         },
         annotations: { readOnlyHint: true },
         execute: async ({ query, limit } = {}) => {
-            const results = search(query, limit ? { limit } : undefined)
+            const results = await search(query, limit ? { limit } : undefined)
             return {
                 query,
                 count: results.length,
@@ -146,7 +146,7 @@ const DocsLayout = () => {
             required: ['url'],
         },
         execute: async ({ url } = {}) => {
-            const doc = getDocByUrl(url)
+            const doc = await getDocByUrl(url)
             if (!doc) {
                 throw new WebMcpError(WEBMCP_ERROR_CODES.INVALID_ARGS, {
                     message: `"${url}" is not a known documentation page. Call search_docs to find a valid URL.`,

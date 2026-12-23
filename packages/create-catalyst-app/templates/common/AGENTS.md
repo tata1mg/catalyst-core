@@ -13,6 +13,7 @@ Before you finish, run `npm run build` and `npm run lint`, and fix what they rep
 Before you build something in this app, ask the Catalyst MCP server whether Catalyst already provides it and how to use it. Ask first, not after something fails.
 
 - `query_knowledge` answers how to do something in Catalyst, with the setup it needs. Ask in plain words, for example "how do I load data for a page".
+- When a bundle or Lighthouse budget grows, use `split()` per route. Ask `query_knowledge` "how do I split a route".
 - `debug_issue` helps with a failing build or a page that does not behave.
 - `check_config` checks `config/config.json`.
 - `performance_check` is for a slow page, a large JavaScript bundle, poor Web Vitals or a Lighthouse / PageSpeed Insights / WebPageTest report. Ask it before you guess at a cause.
