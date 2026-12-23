@@ -111,7 +111,7 @@ describe("catalyst-core's package.json", () => {
                 default: "./dist/router/ClientRouter.js",
             },
             "./WebBridge": {
-                types: "./dist/native/bridge/WebBridge.d.ts",
+                types: "./dist/WebBridge.d.ts",
                 default: "./dist/WebBridge.js",
             },
             "./hooks": {

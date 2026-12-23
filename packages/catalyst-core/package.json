@@ -27,7 +27,7 @@
             "default": "./dist/router/ClientRouter.js"
         },
         "./WebBridge": {
-            "types": "./dist/native/bridge/WebBridge.d.ts",
+            "types": "./dist/WebBridge.d.ts",
             "default": "./dist/WebBridge.js"
         },
         "./hooks": {
@@ -46,7 +46,7 @@
                 "./dist/native/bridge/hooks.d.ts"
             ],
             "WebBridge": [
-                "./dist/native/bridge/WebBridge.d.ts"
+                "./dist/WebBridge.d.ts"
             ],
             "router/ClientRouter": [
                 "./dist/router/ClientRouter.d.ts"
