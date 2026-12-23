@@ -46,6 +46,24 @@ function catalystGeneration(version) {
 }
 
 /**
+ * Find the installed catalyst-core package.json for `dir`, walking node_modules
+ * the way Node does. require.resolve("catalyst-core/package.json") fails with
+ * ERR_PACKAGE_PATH_NOT_EXPORTED when the package's "exports" map hides it
+ * (it does for github: installs), so read the file directly. Null if absent.
+ */
+function resolveInstalledCatalystPackage(dir) {
+    let current = path.resolve(dir)
+    for (;;) {
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - dir is the local project root; the rest are fixed literals.
+        const candidate = path.join(current, "node_modules", "catalyst-core", "package.json")
+        if (fs.existsSync(candidate)) return candidate
+        const parent = path.dirname(current)
+        if (parent === current) return null
+        current = parent
+    }
+}
+
+/**
  * Walk up the directory tree looking for a package.json that depends on Catalyst,
  * or the catalyst-core package source itself when developing this repo.
  * Returns { dir, pkg, catalystPackageName, catalystVersion, installedVersion, versionMeta } or null.
@@ -105,7 +123,8 @@ function findCatalystRoot() {
                         let installedVersion = null
                         let installed = false
                         try {
-                            const nmPkgPath = require.resolve("catalyst-core/package.json", { paths: [dir] })
+                            const nmPkgPath = resolveInstalledCatalystPackage(dir)
+                            if (!nmPkgPath) throw new Error("not installed")
                             const nmPkg = JSON.parse(fs.readFileSync(nmPkgPath, "utf8"))
                             installedVersion = nmPkg.version || null
                             installed = true
@@ -178,9 +197,10 @@ function makeProjectHelpers(root) {
     /**
      * Walk src/**\/*.{js,jsx,ts,tsx} and return relative paths that match pattern.
      */
-    function grepSrc(pattern) {
+    function grepSrc(pattern, limit = Infinity) {
         const matches = []
         function walk(dir) {
+            if (matches.length >= limit) return
             let entries
             try {
                 entries = fs.readdirSync(dir, { withFileTypes: true })
@@ -188,6 +208,7 @@ function makeProjectHelpers(root) {
                 return
             }
             for (const e of entries) {
+                if (matches.length >= limit) return
                 if (e.name === "node_modules" || e.name === ".git") continue
                 const full = `${dir}${path.sep}${e.name}`
                 if (e.isDirectory()) {
@@ -218,7 +239,8 @@ function makeProjectHelpers(root) {
  */
 function installedCatalystVersion(root) {
     try {
-        const pkgPath = require.resolve("catalyst-core/package.json", { paths: [root] })
+        const pkgPath = resolveInstalledCatalystPackage(root)
+        if (!pkgPath) throw new Error("not installed")
         const version = JSON.parse(fs.readFileSync(pkgPath, "utf8")).version
         if (version) return version
     } catch {
@@ -345,6 +367,7 @@ module.exports = {
     catalystGeneration,
     VITE_RUNTIME_VERSION,
     installedCatalystVersion,
+    resolveInstalledCatalystPackage,
     SINGLE_APP_ICON_MIN_VERSION,
     MIN_APP_ICON_SIZE,
     readPngInfo,

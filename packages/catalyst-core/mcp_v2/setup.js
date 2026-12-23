@@ -27,8 +27,7 @@ const DB_PATH = path.join(MCP_DIR, "context.db")
 const SCHEMA_PATH = path.join(MCP_DIR, "schema.sql")
 const KB_PATH = path.join(MCP_DIR, "knowledge-base.json")
 
-// mcp.js requires this file to set up a missing DB; stdout is its JSON-RPC
-// channel then, so progress goes to stderr.
+// mcp.js runs setup in a child process with its output sent to stderr.
 const log = require.main === module ? console.log : console.error
 
 // ── 2. DB init ────────────────────────────────────────────────────────────────

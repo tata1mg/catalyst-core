@@ -1405,7 +1405,7 @@
     {
         "section": "webmcp",
         "title": "WebMCP (experimental, 1.0.2) \u2014 Setup",
-        "content": "WebMCP lets a page expose tools (named actions with a JSON-schema input) to an AI agent running in the browser. It ships as catalyst-core/webmcp from 1.0.2 and is EXPERIMENTAL. It is not this MCP server: this server helps coding tools; WebMCP exposes the app's own actions to agents in the browser tab.\n\nSETUP, once, in the app shell src/js/containers/App/index.js (rendered inside RouterDataProvider by src/js/routes/utils.js). Call installShim() before the provider mounts; it uses the browser's built-in WebMCP when there is one and installs the shim otherwise, and is a no-op on the server. Wrap <Outlet /> in WebMcpProvider and pass the app's route table:\n\nimport React from \"react\"\nimport { Outlet } from \"react-router\"\nimport { WebMcpProvider } from \"catalyst-core/webmcp\"\nimport { installShim } from \"catalyst-core/webmcp/shim\"\nimport routes from \"@routes/index.js\"\n\nif (typeof document !== \"undefined\") installShim()\n\nconst App = () => (\n    <WebMcpProvider routes={routes}>\n        <Outlet />\n    </WebMcpProvider>\n)\nApp.serverSideFunction = () => Promise.resolve()\nexport default App\n\nDo not write App as ({ children }) => ...{children}: the server renders <App /> with no children and pages arrive through <Outlet />. filterNavigable (optional prop) keeps large page sets out of the navigate tool. catalyst start and catalyst build warn PREFLIGHT-023 when useTool is used and no file imports WebMcpProvider, and PREFLIGHT-024 when installShim is never imported.\n\nBUILT-IN TOOLS: navigate, get_current_route, get_page_info. Agent side: document.modelContext.getTools() and executeTool(name, args). Exports: WebMcpProvider, useTool, WebMcpError, WEBMCP_ERROR_CODES, inspect, invokeTool, isNative and route helpers; catalyst-core/webmcp/shim exports installShim.",
+        "content": "WebMCP lets a page expose tools (named actions with a JSON-schema input) to an AI agent running in the browser. It ships as catalyst-core/webmcp from 1.0.2 and is EXPERIMENTAL. It is not this MCP server: this server helps coding tools; WebMCP exposes the app's own actions to agents in the browser tab.\n\nSETUP, once, in the app shell src/js/containers/App/index.js (rendered inside RouterDataProvider by src/js/routes/utils.js). Call installShim() before the provider mounts; it uses the browser's built-in WebMCP when there is one and installs the shim otherwise, and is a no-op on the server. Wrap <Outlet /> in WebMcpProvider and pass the app's route table:\n\nimport React from \"react\"\nimport { Outlet } from \"react-router\"\nimport { WebMcpProvider } from \"catalyst-core/webmcp\"\nimport { installShim } from \"catalyst-core/webmcp/shim\"\nimport routes from \"@routes/index.js\"\n\nif (typeof document !== \"undefined\") installShim()\n\nconst App = () => (\n    <WebMcpProvider routes={routes}>\n        <Outlet />\n    </WebMcpProvider>\n)\nApp.serverSideFunction = () => Promise.resolve()\nexport default App\n\nWHERE TO MOUNT: mount WebMcpProvider once, above any wrapper that remounts on navigation (such as <div key={pathname}>). Remounting re-registers tools on every navigation. Do not write App as ({ children }) => ...{children}: the server renders <App /> with no children and pages arrive through <Outlet />. filterNavigable (optional prop) keeps large page sets out of the navigate tool. catalyst start and catalyst build warn PREFLIGHT-023 when useTool is used and no file imports WebMcpProvider, and PREFLIGHT-024 when installShim is never imported.\n\nBUILT-IN TOOLS AND VERIFY: navigate, get_current_route, get_page_info, plus get_runtime_snapshot in dev builds only. Check with await document.modelContext.getTools() and call document.modelContext.executeTool(tool, {}) using the tool object from getTools() (the shim also accepts the tool name string). get_runtime_snapshot returns route, route-data keys, fetch failures, data shapes (never values) and Web Vitals (vitals cover the whole document session after client-side navigation; 'No route data' appears when the page loads data through its own state such as Redux or serverFetcher). NATIVE AND SHIM: test in a browser with native WebMCP too because native and shim can differ; force the shim with ?webmcp=shim to compare. Exports: WebMcpProvider, useTool, WebMcpError, WEBMCP_ERROR_CODES, inspect, invokeTool, isNative and route helpers; catalyst-core/webmcp/shim exports installShim.",
         "layer": "Runtime",
         "source": "static",
         "tags": [
@@ -1422,7 +1422,8 @@
             "tools",
             "expose",
             "PREFLIGHT-023",
-            "PREFLIGHT-024"
+            "PREFLIGHT-024",
+            "get_runtime_snapshot"
         ],
         "github_files": [
             "docs/content/20-WebMCP.md",
@@ -1433,7 +1434,7 @@
     {
         "section": "webmcp",
         "title": "WebMCP \u2014 Authoring Tools (route tool, useTool, errors)",
-        "content": "SETUP (once, required for useTool): in src/js/containers/App/index.js call installShim() from catalyst-core/webmcp/shim (if (typeof document !== \"undefined\") installShim()) and wrap <Outlet /> in <WebMcpProvider routes={routes}> from catalyst-core/webmcp. Without the provider the tools are not tied to a route and catalyst build warns PREFLIGHT-023; without the shim, browsers with no built-in WebMCP do not see them (PREFLIGHT-024). See 'WebMCP (experimental, 1.0.2) \u2014 Setup'.\n\nThree ways to author WebMCP tools (catalyst-core 1.0.2+, experimental):\n\n1. DECLARATIVE, on the route: add `tool` to a route and Catalyst derives the name from the path (static segments joined by '_', '/' is 'home'), the input schema (path params required, `searchParams` optional) and an execute that navigates. Route tools default to annotations { readOnlyHint: true } and are available app-wide.\n{ path: '/products', component: ProductList, tool: { description: 'Browse the catalogue, optionally filtered.', searchParams: { category: { type: 'string', enum: ['footwear', 'apparel'] } } } }\n\n2. IMPERATIVE, in a component: useTool(spec) registers an action tool for the component's lifetime and removes it on unmount or when the user leaves the route. spec = { name, description, inputSchema, annotations?, execute }. Returns { status, receipt, error }; the receipt is a registration handle, not an execution result.\nuseTool({ name: 'add_to_cart', description: 'Add the current product to the cart.', inputSchema: { type: 'object', properties: { quantity: { type: 'number', minimum: 1 } } }, execute: async ({ quantity = 1 }) => { dispatch(addItem({ id, quantity })); return { added: true } } })\n\n3. STATEFUL, with deps: useTool(spec, deps) refreshes description, inputSchema, annotations and execute in place when a dep changes (for example an enum of cart item ids), so a call already in flight still completes.\n\nERRORS: throw new WebMcpError with a code from WEBMCP_ERROR_CODES (TOOL_NOT_FOUND, INVALID_ARGS, EXECUTE_FAILED, ABORTED, DUPLICATE_TOOL; values are prefixed WEBMCP_, e.g. 'WEBMCP_INVALID_ARGS'). Arguments in the schema's `required` array are checked before execute runs.\n\nRULES: do side effects inside the tool (agents ignore 'now call X' hints in results). Mark intent with annotations: { readOnlyHint: true } for reads, { consequentialHint: true } for irreversible actions such as checkout. Keep names unique: route tool names must not collide with navigate, get_current_route or get_page_info; a collision logs a warning and the later tool is dropped.",
+        "content": "SETUP (once, required for useTool): in src/js/containers/App/index.js call installShim() from catalyst-core/webmcp/shim (if (typeof document !== \"undefined\") installShim()) and wrap <Outlet /> in <WebMcpProvider routes={routes}> from catalyst-core/webmcp, above any keyed wrapper that remounts on navigation. Without the provider the tools are not tied to a route and catalyst build warns PREFLIGHT-023; without the shim, browsers with no built-in WebMCP do not see them (PREFLIGHT-024). See 'WebMCP (experimental, 1.0.2) \u2014 Setup'.\n\nThree ways to author WebMCP tools (catalyst-core 1.0.2+, experimental):\n\n1. DECLARATIVE, on the route: add `tool` to a route and Catalyst derives the name from the path (static segments joined by '_', '/' is 'home'), the input schema (path params required, `searchParams` optional) and an execute that navigates. Route tools default to annotations { readOnlyHint: true } and are available app-wide.\n{ path: '/products', component: ProductList, tool: { description: 'Browse the catalogue, optionally filtered.', searchParams: { category: { type: 'string', enum: ['footwear', 'apparel'] } } } }\n\n2. IMPERATIVE, in a component: useTool(spec) registers an action tool for the component's lifetime and removes it on unmount or when the user leaves the route. spec = { name, description, inputSchema, annotations?, execute }. Returns { status, receipt, error }; the receipt is a registration handle, not an execution result.\nuseTool({ name: 'add_to_cart', description: 'Add the current product to the cart.', inputSchema: { type: 'object', properties: { quantity: { type: 'number', minimum: 1 } } }, execute: async ({ quantity = 1 }) => { dispatch(addItem({ id, quantity })); return { added: true } } })\n\n3. STATEFUL, with deps: useTool(spec, deps) refreshes description, inputSchema, annotations and execute in place when a dep changes (for example an enum of cart item ids), so a call already in flight still completes.\n\nERRORS: throw new WebMcpError with a code from WEBMCP_ERROR_CODES (TOOL_NOT_FOUND, INVALID_ARGS, EXECUTE_FAILED, ABORTED, DUPLICATE_TOOL; values are prefixed WEBMCP_, e.g. 'WEBMCP_INVALID_ARGS'). Arguments in the schema's `required` array are checked before execute runs.\n\nRULES: do side effects inside the tool (agents ignore 'now call X' hints in results). Mark intent with annotations: { readOnlyHint: true } for reads, { consequentialHint: true } for irreversible actions such as checkout. Keep names unique: route tool names must not collide with navigate, get_current_route or get_page_info; a collision logs a warning and the later tool is dropped.",
         "layer": "Runtime",
         "source": "static",
         "tags": [
@@ -1939,7 +1940,7 @@
     {
         "section": "known_errors",
         "title": "WebMCP tools from useTool are not visible to the agent",
-        "content": "Symptom: tools registered with useTool do not appear in document modelContext getTools, or catalyst build warns PREFLIGHT-023 or PREFLIGHT-024. Cause: WebMcpProvider is not mounted (PREFLIGHT-023) or installShim is never called (PREFLIGHT-024), so browsers without built-in WebMCP have no modelContext. Fix: in src/js/containers/App/index.js call installShim() from catalyst-core/webmcp/shim behind typeof document !== \"undefined\", and wrap <Outlet /> in <WebMcpProvider routes={routes}> from catalyst-core/webmcp.",
+        "content": "Symptom: tools registered with useTool do not appear in document modelContext getTools, or catalyst build warns PREFLIGHT-023 or PREFLIGHT-024. Cause: WebMcpProvider is not mounted (PREFLIGHT-023) or installShim is never called (PREFLIGHT-024), so browsers without built-in WebMCP have no modelContext. Fix: in src/js/containers/App/index.js call installShim() from catalyst-core/webmcp/shim behind typeof document !== \"undefined\", and wrap <Outlet /> in <WebMcpProvider routes={routes}> from catalyst-core/webmcp.\n\nSymptom: Uncaught (in promise) InvalidStateError: Duplicate tool name on navigation. Cause: WebMcpProvider remounts (for example inside a keyed wrapper such as <div key={pathname}>) on a catalyst-core version without the registry cleanup fix, or two mounted components register the same tool name. Fix: mount WebMcpProvider once above any keyed wrapper, upgrade catalyst-core, and find duplicate tool names with inspect().",
         "layer": "Runtime",
         "source": "static",
         "tags": [
@@ -1950,7 +1951,9 @@
             "installShim",
             "PREFLIGHT-023",
             "PREFLIGHT-024",
-            "agent"
+            "agent",
+            "InvalidStateError",
+            "Duplicate tool name"
         ]
     },
     {
@@ -2094,5 +2097,76 @@
             "docs/content/12-Migration/02-Version-Upgrades.md",
             "packages/catalyst-core/changelog.md"
         ]
+    },
+    {
+        "section": "data_fetching",
+        "title": "serverFetcher calls are not in the browser Network panel",
+        "content": "serverFetcher runs on the server during SSR, so its API calls never appear in the browser Network panel or in Chrome DevTools MCP network requests. Its result is serialised into window.__ROUTER_INITIAL_DATA__, keyed by `${pathname}${search}` (or `index${pathname}${search}` for routes with children); each entry is { data, error, isFetching, isFetched }. A thrown Error usually serialises to {} (only its own enumerable fields survive), so check `error` for non-null; the real message is only in the server terminal. clientFetcher runs on client navigation and does appear in the Network panel.",
+        "layer": "Runtime",
+        "source": "static",
+        "tags": [
+            "serverFetcher",
+            "clientFetcher",
+            "network",
+            "ssr",
+            "route data",
+            "__ROUTER_INITIAL_DATA__",
+            "devtools-mcp"
+        ]
+    },
+    {
+        "section": "observability",
+        "title": "Measure performance on a production build",
+        "content": "Numbers from `catalyst start` (dev build: unminified, React refresh, `/@react-refresh` in the HTML) are not representative. Run `npm run build && npm run serve` and measure that. performance_check flags dev builds and downgrades findings measured on them to 're-measure on a production build'.",
+        "layer": "Observability",
+        "source": "static",
+        "tags": [
+            "performance",
+            "benchmark",
+            "lighthouse",
+            "web vitals",
+            "production build",
+            "devtools-mcp"
+        ]
+    },
+    {
+        "section": "observability",
+        "title": "Using Chrome DevTools MCP with Catalyst MCP",
+        "content": "MCP servers cannot call each other; the agent combines them. For a runtime problem call plan_browser_debug: it returns Catalyst-specific directions (what to check, where Catalyst keeps it), project facts and verify checks, and the agent collects the evidence with Chrome DevTools MCP (preferred) or by hand. In dev builds the app's WebMCP tool get_runtime_snapshot returns route keys, route data shapes, errors and Web Vitals in one call. Setup: add { \"chrome-devtools\": { \"command\": \"npx\", \"args\": [\"-y\", \"chrome-devtools-mcp@latest\"] } } to the MCP client config.",
+        "layer": "Observability",
+        "source": "static",
+        "tags": [
+            "chrome devtools mcp",
+            "browser",
+            "debugging",
+            "plan_browser_debug",
+            "webmcp",
+            "get_runtime_snapshot",
+            "devtools-mcp"
+        ]
+    },
+    {
+        "section": "observability",
+        "title": "Analysing Lighthouse / PageSpeed Insights / WebPageTest reports",
+        "content": "performance_check analyses existing reports: pass report_path (a Lighthouse JSON, PageSpeed Insights API JSON or WebPageTest export, as a .json file inside the project) and it returns ranked Catalyst-specific findings (likely cause, fix for this Catalyst generation, files), next evidence and a re-measure step. PSI responses give both lab and field (real users, p75) data. WebPageTest: the export with data.medians and data.runs is supported; the older jsonResult.php shape is not. Pass compare_with (a path or an earlier report) for a before/after delta.",
+        "layer": "Observability",
+        "source": "static",
+        "tags": [
+            "lighthouse",
+            "pagespeed",
+            "psi",
+            "webpagetest",
+            "report",
+            "performance_check",
+            "devtools-mcp"
+        ]
+    },
+    {
+        "section": "observability",
+        "title": "Fixing what performance_check reports: third-party scripts, CLS, images and fonts",
+        "content": "Third-party scripts (tag managers, analytics): load them after the page is usable, not in the head. Add them from a client effect or an idle callback once the page is usable; async or defer only change when the script loads, they do not wait for the page to be usable; check how much of the JS total they are with performance_check third_party_js_kb before touching your own bundle. CLS: give every image and embed explicit width and height (or aspect-ratio), reserve space for late content such as banners and widgets, and keep a fallback with the same size while a split() widget loads. Images: size them to the slot they fill, use modern formats, lazy-load images below the fold with loading=\"lazy\", and do not lazy-load or delay the LCP image (fetchpriority=\"high\" on it). Fonts: preconnect to the font host in server/document.js Head, use font-display: swap, and preload only the one or two files the first paint needs. Re-measure with performance_check compare_with after each change.",
+        "layer": "Observability",
+        "source": "static",
+        "tags": ["performance", "third-party", "gtm", "cls", "images", "fonts", "lcp", "lazy loading", "defer", "devtools-mcp"]
     }
 ]

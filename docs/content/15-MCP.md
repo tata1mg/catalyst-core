@@ -118,6 +118,68 @@ In monorepo setups, run MCP setup from the Catalyst app package itself rather th
 - configure the MCP server per project, not as a generic shared script
 - if you use a monorepo, verify the client points to the Catalyst sub-package, not the repository root
 
+## Browser debugging, benchmarking and report analysis
+
+For browser debugging, Catalyst MCP inspects project facts and returns directions rather than controlling the browser; `performance_check` also reads local JSON reports, while [Chrome DevTools MCP](https://github.com/ChromeDevTools/chrome-devtools-mcp) collects browser evidence. Add both servers to your MCP client:
+
+```json
+{
+  "mcpServers": {
+    "catalyst": { "command": "node", "args": ["/absolute/path/to/your-app/node_modules/catalyst-core/mcp_v2/mcp.js"] },
+    "chrome-devtools": { "command": "npx", "args": ["-y", "chrome-devtools-mcp@latest"] }
+  }
+}
+```
+
+`plan_browser_debug` and `performance_check` exist only in `node_modules/catalyst-core/mcp_v2/mcp.js`. If your client still points at an older project-local `mcp/mcp.js`, switch to this absolute path.
+
+Without Chrome DevTools MCP the agent gives you the same directions to follow by hand in DevTools.
+
+### Choosing how the browser is driven
+
+Chrome DevTools MCP can drive a Chrome of its own or attach to the one you already use. Pick per task:
+
+| Mode | Flag in the `chrome-devtools` entry | Use it for |
+|------|-------------------------------------|------------|
+| Separate instance (default) | none, or `--isolated` (temporary profile) or `--user-data-dir=<path>` (a profile you sign in to once) | Performance numbers: no extensions, no sign-in state, repeatable. |
+| Attach to your Chrome (remote debugging) | `--autoConnect`, or `--browser-url=http://127.0.0.1:9222` when you start Chrome with `--remote-debugging-port=9222` | Bugs that need your signed-in session or a state that is hard to recreate. |
+
+`--autoConnect` needs remote debugging switched on in Chrome (`chrome://inspect/#remote-debugging`), and Chrome asks you to allow each connection. Numbers measured in your own Chrome include your extensions and cache, so use a separate instance for benchmarks.
+
+### Allow `evaluate_script`
+
+Reading page state (route data, Web Vitals, `get_runtime_snapshot`) goes through Chrome DevTools MCP's `evaluate_script` tool. If your client denies it, the agent can still trace and read the network, but it cannot read the page's own state, and it will tell you "permission denied". Allow that one tool, not every browser action:
+
+- **Claude Code** (`.claude/settings.json` or `/permissions`): add `mcp__chrome-devtools__evaluate_script` to `permissions.allow`.
+- **Antigravity** (`permissions.allow` in its `settings.json`, or "Always allow" on the prompt): add `mcp(chrome_devtools/evaluate_script)`. The server name in the rule is the name your client gives the server.
+- **Other clients:** allow the `chrome-devtools` server's `evaluate_script` tool.
+
+If a rule that denies it exists, remove it: a deny rule wins over an allow rule. It runs JavaScript in the page, so allow it only for local and staging URLs you trust.
+
+To call WebMCP tools such as `get_runtime_snapshot` directly (not through `evaluate_script`), start Chrome 150 or later with `--enable-features=WebMCP` and add `--categoryExperimentalWebmcp` to the `chrome-devtools` entry. WebMCP support in Chrome DevTools MCP is experimental.
+
+**`plan_browser_debug`** — something is wrong in the page. Returns a playbook (widget data mismatch, data not loading, hydration, blank page, …) with directions, the route's component file, static findings from your code and checks to run after the fix.
+
+**`performance_check`** — numbers and what to fix. Call it without a report to get a measuring plan; call it with `report` (what the agent measured) or `report_path` (a Lighthouse, PageSpeed Insights or WebPageTest JSON) to get ranked, Catalyst-specific findings. Pass `compare_with` for a before/after delta: reports pair by kind, profile and host+path; unmatched or ambiguous earlier matches produce no delta, and differing tools or builds are marked non-comparable. Measure a production build; dev numbers are flagged.
+
+**Which site is the report for?** `performance_check` checks every report's host. `localhost`, the dev host and hosts in `config/config.json` pass silently. Any other host returns `status: "needs_confirmation"` with no findings, so a report for another site is never mapped onto this project's files. The agent answers from context or asks you, then calls again with `confirm_site: "<host>"` (this project's deployed site; remembered in `confirmed-sites.json`) or `foreign_report: true` (a different site: numbers are rated, no file recommendations).
+
+`report_path` and string `compare_with` paths must point to a `.json` file inside your project (under 20 MB); files elsewhere on disk are refused. WebPageTest support covers the current export; the older `jsonResult.php` shape is refused.
+
+**`get_runtime_snapshot` (WebMCP, dev builds only)** — when your app mounts `WebMcpProvider`, dev builds register this tool. It returns route-data keys, fetch failures, data shapes (never values) and Web Vitals in one call. Chrome DevTools MCP's WebMCP support is experimental and behind a flag; everything works without it.
+
+
+### Further reading
+
+Chrome's own documentation for the browser side of this workflow:
+
+- [Get started with Chrome DevTools for agents](https://developer.chrome.com/blog/chrome-devtools-mcp): setup, tools and supported clients.
+- [Chrome DevTools for agents 1.0](https://developer.chrome.com/blog/devtools-for-agents-v1): agent skills and Lighthouse audits from the agent.
+- [LY Corporation](https://developer.chrome.com/blog/perf-reporting-devtools-for-agents) reports 96-98% less manual performance analysis from an agent that collects LCP, network and field data.
+- [WeTV](https://developer.chrome.com/blog/wetv-agentic-performance-debugging) reports a verified fix for a layout-shift regression in 30 minutes instead of 4 hours, using a CI agent.
+
+The last two figures are the companies' own and are not Catalyst measurements.
+
 ## Looking for WebMCP?
 
 This page covers the **MCP server that helps AI coding tools understand your Catalyst project** (build time, runs in Node). If you want your *running app* to expose tools to in-browser agents, see [WebMCP](/content/webmcp) instead. They are unrelated mechanisms that share a name.

@@ -10,9 +10,20 @@
 
 ### Added
 
+- Catalyst MCP: `plan_browser_debug` returns a Catalyst-specific playbook for a problem in the running app (directions, route component, static findings, verify checks). The agent collects the evidence with Chrome DevTools MCP, or the developer does it by hand.
+- Catalyst MCP: `performance_check` plans a benchmark, or analyses measured numbers or a Lighthouse / PageSpeed Insights / WebPageTest JSON (a `.json` file inside the project) and returns ranked findings with a Catalyst fix. `compare_with` gives a before/after delta.
+- Catalyst MCP: `performance_check` asks which site a report is for. A host that is not local, not in `config.json` and not confirmed returns `needs_confirmation` instead of findings; answer with `confirm_site` or `foreign_report: true`. The response says whether the confirmation was saved.
+- Catalyst MCP docs and playbooks: how to choose a separate Chrome instance or attach to your own (remote debugging), and how to allow Chrome DevTools MCP's `evaluate_script` tool.
+- WebMCP: dev builds register `get_runtime_snapshot`, which returns route-data keys, fetch errors, data shapes and Web Vitals. It is not registered in production builds.
+- WebMCP docs: where to mount `WebMcpProvider` (once, above keyed wrappers), how to check it works, and the `Duplicate tool name` troubleshooting.
+- `generateRouteKey` is exported from the router module.
 - Vite 8. `catalyst build` and `start` run on Vite 8, with Rolldown and Oxc, when the app installs it: declare `vite@^8.4.2` and `@vitejs/plugin-react@^6.3.1` in your app's `devDependencies` in place of `vite@^6.4.6` and `@vitejs/plugin-react@^4.4.1`, run `npm install` and rebuild before `catalyst serve`. There is no flag or environment variable, and going back is the same edit and a rebuild. Vite 8 caches under `node_modules/.vite8`, apart from Vite 6's `node_modules/.vite`. See the CLI reference.
 - Vite 8 migration safety. Run `catalyst migrate check` for a read-only scan before upgrading. Successful Vite 8 builds show ignored or deprecated config warnings from Vite and Rolldown with migration hints where available. Vite 6 build and dev behavior is unchanged.
 - Stable chunk names (`STABLE_CHUNK_NAMES_ENABLE`) work on Vite 6 only for now. On Vite 8 the build leaves every shared chunk as Vite emits it and warns, which is the same output as without the setting. `STABLE_CHUNK_NAMES_STRICT` fails that build. An app with no shared chunk builds as usual on both.
+
+### Behaviour changes
+
+- Catalyst MCP intent classification: runtime queries ("widget not populating", "homepage loading slow") are no longer rejected as out of scope, and the two new tools skip the out-of-scope check.
 
 ### Changed
 
@@ -22,6 +33,7 @@
 
 ### Fixed
 
+- WebMCP releases registrations through their abort signals so provider remounts avoid `Duplicate tool name` errors in native WebMCP browsers. Async registration rejections are caught and logged.
 - On Vite 8, a vendor chunk that the entry reaches only through the `app` chunk, such as `vendor-network` (axios), gets its `modulepreload` and script tags again, as on Vite 6. Vite 8 does not copy an entry's indirect imports into the entry the way Vite 6 does, so the build left that chunk out and the browser found it late. The built JS and the Vite 6 output are unchanged.
 - The module loader no longer treats an ESM app file as CommonJS when it defines its own `__commonJS` helper, as esbuild-bundled code can. Before, such a file could fail to load with `Identifier '.default' has already been declared`.
 

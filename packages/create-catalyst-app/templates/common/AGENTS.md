@@ -16,6 +16,8 @@ Before you build something in this app, ask the Catalyst MCP server whether Cata
 - When a bundle or Lighthouse budget grows, use `split()` per route. Ask `query_knowledge` "how do I split a route".
 - `debug_issue` helps with a failing build or a page that does not behave.
 - `check_config` checks `config/config.json`.
+- `performance_check` is for a slow page, a large JavaScript bundle, poor Web Vitals or a Lighthouse / PageSpeed Insights / WebPageTest report. Ask it before you guess at a cause.
+- `plan_browser_debug` is for a problem you can only see in the running page, such as data that does not load or a widget that stays empty.
 
 If its tools (named `mcp__catalyst__*`) are not connected, set it up: run `npx create-catalyst-app catalyst-mcp` in this folder and add the entry it prints to your MCP client.
 <!-- catalyst:agents:end -->
