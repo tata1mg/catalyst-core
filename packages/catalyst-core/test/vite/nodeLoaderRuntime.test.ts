@@ -71,6 +71,7 @@ function vite8LoaderCopy(root: string) {
     for (const file of [
         "vite/node-loader.mjs",
         "vite/dependencyPath.mjs",
+        "vite/resolveWithExtensions.mjs",
         "vite/toolchain.js",
         "vite/moduleAliases.js",
         "errors/registry.js",

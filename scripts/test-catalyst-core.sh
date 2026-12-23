@@ -170,6 +170,16 @@ for VITE_MAJOR in 6 8; do
     fi
     npm install --include=dev --no-save --package-lock=false "$CORE_TARBALL"
 
+    # CATALYST_RUNTIME=bun builds and serves the fixture on Bun instead of Node;
+    # playwright.config.js reads it to pick the server. The checks below compare
+    # the bundles and the Node server's memory, so they only run on Node.
+    if [ "${CATALYST_RUNTIME:-node}" = "bun" ]; then
+        printf '\nVite %s on Bun %s: build, serve and Playwright\n' "$VITE_MAJOR" "$(bun --version)"
+        bun --bun run build
+        npm run test
+        continue
+    fi
+
     # Home is a lazy server chunk: the log marker is reached when GET / renders it.
     cat >src/js/utils/evalProbe.js <<'JS'
 const probeBase = String(Math.floor(Math.random() * 1)) + "x"
@@ -227,6 +237,10 @@ JS
     check_eval_probe
     npm run test
 done
+
+if [ "${CATALYST_RUNTIME:-node}" = "bun" ]; then
+    exit 0
+fi
 
 # Vite 6 is a read-only reference. Gate only the Vite 8 build and serve results.
 node "$ROOT_DIR/scripts/measure-serve-memory.mjs" measure "$PACK_DIR/fixture-vite6" vite6-absent "$PACK_DIR/vite6-absent.json"

@@ -9,6 +9,7 @@ id: installation
 
 * Node version [22.12](https://nodejs.org/docs/latest-v22.x/api/index.html) or later
 * Supported platforms: macOS, Linux, Windows.
+* Optional: [Bun](https://bun.sh) 1.5 or later can run `catalyst start`, `build` and `serve`. See [Running on Bun](/content/cli-reference#running-on-bun).
 
 On Windows, Catalyst runs natively in PowerShell, Command Prompt or Git Bash, so WSL is not needed. Every command works there except the iOS ones, which need macOS and Xcode.
 
