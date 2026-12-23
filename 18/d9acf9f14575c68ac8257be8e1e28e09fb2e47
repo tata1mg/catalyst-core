@@ -1,0 +1,45 @@
+packages/catalyst-core/mcp_v2/benchmark-protocol.json
+  s_725e246b8858b4::t_73eb763a78cbee 75,83
+packages/catalyst-core/mcp_v2/tools/browser.js
+  s_725e246b8858b4::t_73eb763a78cbee 49
+packages/catalyst-core/mcp_v2/mcp.js
+  s_725e246b8858b4::t_73eb763a78cbee 202-203,208-210,892
+packages/catalyst-core/mcp_v2/test/browser-performance.test.ts
+  s_725e246b8858b4::t_5ecc638ea125ec 301,361,385-400
+  s_725e246b8858b4::t_b32b407073d1ea 332-333,353,358-360,362-384,401-403,534-552,638-642,667-674,783-787
+  s_725e246b8858b4::t_859f9e176b4b60 788
+docs/content/20-WebMCP.md
+  s_75e60e73563025::t_f0821d9a343f9c 55
+  s_75e60e73563025::t_12c51ae590b246 56-66
+packages/catalyst-core/mcp_v2/tools/performance.js
+  s_725e246b8858b4::t_a671bd0c3e2bf8 14,28-29,202,204-205,207,211-213,215-220,222-230,316-322,332,338-340,342-353,366-367,370,392,503
+packages/catalyst-core/mcp_v2/lib/report-adapters/party.js
+  s_725e246b8858b4::t_73eb763a78cbee 14-16,18-20
+packages/catalyst-core/changelog.md
+  s_725e246b8858b4::t_d4b3cffabc5e89 9
+  s_725e246b8858b4::t_73eb763a78cbee 19-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "18d9acf9f14575c68ac8257be8e1e28e09fb2e47",
+  "prompts": {},
+  "sessions": {
+    "s_725e246b8858b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a297f5-027a-7fc2-8035-2a2abb7ca482",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    },
+    "s_75e60e73563025": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e0fe0afb-cfb4-4698-ac36-23794552e82c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

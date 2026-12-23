@@ -1,0 +1,37 @@
+packages/catalyst-core/src/index.jsx
+  s_dbc1b8d9d00cc3::t_bed89b469ba4fc 1
+packages/catalyst-core/src/web-router/context.jsx
+  s_dbc1b8d9d00cc3::t_12427ca3471929 5
+packages/catalyst-core/src/vite/vite.config.js
+  s_dbc1b8d9d00cc3::t_e4eb22fad81711 291
+  s_dbc1b8d9d00cc3::t_9a27b0354ec7af 400
+packages/catalyst-core/src/web-router/components/MetaTag.jsx
+  s_dbc1b8d9d00cc3::t_bed89b469ba4fc 6
+packages/catalyst-core/src/web-router/hooks.jsx
+  s_dbc1b8d9d00cc3::t_bed89b469ba4fc 1
+packages/catalyst-core/src/server/renderer/handler.jsx
+  s_dbc1b8d9d00cc3::t_bed89b469ba4fc 7
+packages/catalyst-core/src/web-router/types/context.d.ts
+  s_dbc1b8d9d00cc3::t_12427ca3471929 3
+packages/catalyst-core/src/web-router/components/RouterDataProvider.jsx
+  s_dbc1b8d9d00cc3::t_d16d4a70412838 10
+  s_dbc1b8d9d00cc3::t_12427ca3471929 44-45,47,52,142,153,193,217,238
+package-lock.json
+  s_dbc1b8d9d00cc3::t_7dafb8401600ee 7115-7116,7120,7140-7141,7574-7578
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "cade3800f6eee34b21cc7b4c17846237c5dac0cc",
+  "prompts": {},
+  "sessions": {
+    "s_dbc1b8d9d00cc3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2be7ad0a-212a-4461-9e5c-1512c8a6b4a2",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

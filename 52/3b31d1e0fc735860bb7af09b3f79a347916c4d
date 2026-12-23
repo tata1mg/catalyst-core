@@ -1,16 +1,16 @@
 docs/Dockerfile
-  s_9acb6169a14e06::t_5f0444baa40cfd 37-39,45-48
+  s_461fa84f01c4d6::t_8752369773d305 37-39,45-48
 ---
 {
   "schema_version": "authorship/3.0.0",
-  "git_ai_version": "1.7.5",
+  "git_ai_version": "1.7.7",
   "base_commit_sha": "523b31d1e0fc735860bb7af09b3f79a347916c4d",
   "prompts": {},
   "sessions": {
-    "s_9acb6169a14e06": {
+    "s_461fa84f01c4d6": {
       "agent_id": {
         "tool": "claude",
-        "id": "7a5913c1-513e-46ed-bad7-4201d4fb76f5",
+        "id": "1bf68f06-105c-47fb-8e76-81b151da6814",
         "model": "claude-opus-5-5"
       },
       "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
