@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+# Drive the Catalyst docs site (docs/) as a production build for verification.
+#   verify-docs launch    build docs and start `catalyst serve` on $VERIFY_DOCS_PORT
+#   verify-docs doctor    read-only: is the running instance ours, current, and healthy?
+#   verify-docs drive <recipe> [args]   run a browser/HTTP recipe (see driver.mjs)
+#   verify-docs cleanup   stop the instance this run started, restore config.json
+#
+# Env:
+#   VERIFY_DOCS_PORT   port to serve on (default 3015; 3005 is the docs default and is
+#                      often held by someone's dev server, so it is avoided)
+#   VERIFY_DOCS_CORE   "local" (default): build against this checkout's catalyst-core
+#                      via sync-core, as CI does. "lockfile": use the published
+#                      catalyst-core pinned in docs/package-lock.json, as the
+#                      production image does.
+#   VERIFY_DOCS_HOME   state and evidence root (default ~/.cache/verify-docs)
+#   CHROME_PATH        Chrome binary for the driver (default: macOS Google Chrome)
+set -euo pipefail
+
+ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+DOCS="$ROOT/docs"
+PORT=${VERIFY_DOCS_PORT:-3015}
+CORE=${VERIFY_DOCS_CORE:-local}
+HOME_DIR=${VERIFY_DOCS_HOME:-$HOME/.cache/verify-docs}
+# State is per checkout + port, so two worktrees on two ports never share it.
+KEY=$(printf '%s:%s' "$ROOT" "$PORT" | shasum | cut -c1-10)
+STATE="$HOME_DIR/state/$KEY"
+BASE="http://localhost:$PORT"
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+
+die() { echo "verify-docs: $*" >&2; exit 1; }
+listener_pid() { lsof -nP -iTCP:"$PORT" -sTCP:LISTEN -t 2>/dev/null | head -1 || true; }
+descends_from() { # pid ancestor
+    local p=$1
+    while [ -n "$p" ] && [ "$p" -gt 1 ]; do
+        [ "$p" = "$2" ] && return 0
+        p=$(ps -o ppid= -p "$p" 2>/dev/null | tr -d ' ')
+    done
+    return 1
+}
+kill_tree() {
+    local kid
+    for kid in $(pgrep -P "$1" 2>/dev/null); do kill_tree "$kid"; done
+    kill "$1" 2>/dev/null || true
+}
+
+launch() {
+    [ -f "$STATE/pid" ] && kill -0 "$(cat "$STATE/pid")" 2>/dev/null &&
+        die "an instance from this checkout is already running on $PORT (run cleanup first)"
+    local held; held=$(listener_pid)
+    [ -n "$held" ] && die "port $PORT is held by pid $held, which this skill did not start. Pick another VERIFY_DOCS_PORT; never kill it."
+    mkdir -p "$STATE"
+
+    [ -d "$ROOT/node_modules" ] || (cd "$ROOT" && npm ci --no-audit --no-fund)
+    [ -d "$DOCS/node_modules" ] || npm --prefix "$DOCS" ci --no-audit --no-fund
+    case "$CORE" in
+        local) npm --prefix "$DOCS" run sync-core >"$STATE/sync-core.log" 2>&1 ||
+            die "sync-core failed, see $STATE/sync-core.log" ;;
+        # A prior sync-core leaves the local build in docs/node_modules; reinstall from
+        # the lockfile so the run really uses the published package.
+        lockfile) npm --prefix "$DOCS" ci --no-audit --no-fund >"$STATE/ci.log" 2>&1 ||
+            die "npm ci failed, see $STATE/ci.log" ;;
+        *) die "VERIFY_DOCS_CORE must be local or lockfile" ;;
+    esac
+
+    # config.json is gitignored and may be someone's; keep it and restore it on cleanup.
+    if [ -f "$DOCS/config/config.json" ] && [ ! -f "$STATE/config.json.orig" ]; then
+        cp "$DOCS/config/config.json" "$STATE/config.json.orig"
+    fi
+    sed "s/3005/$PORT/g" "$DOCS/config/config_template.json" >"$DOCS/config/config.json"
+
+    (cd "$ROOT" && npm run docs:build) >"$STATE/build.log" 2>&1 ||
+        die "docs build failed, see $STATE/build.log"
+
+    # exec so no wrapper shell lingers holding the caller's stdout (a pipe reader would
+    # otherwise wait forever); $! is then the server's own pid.
+    (cd "$DOCS" && exec nohup npm run serve </dev/null >"$STATE/serve.log" 2>&1) &
+    echo $! >"$STATE/pid"
+    git -C "$ROOT" rev-parse HEAD >"$STATE/revision"
+    echo "$CORE" >"$STATE/core"
+    echo "$PORT" >"$STATE/port"
+    for _ in $(seq 1 60); do
+        if curl -fs -o /dev/null "$BASE/" && curl -fs -o /dev/null "$BASE/sitemap.xml"; then
+            echo "ready: $BASE (pid $(cat "$STATE/pid"), core=$CORE)"
+            return 0
+        fi
+        kill -0 "$(cat "$STATE/pid")" 2>/dev/null || die "server exited, see $STATE/serve.log"
+        sleep 1
+    done
+    die "not ready after 60s, see $STATE/serve.log"
+}
+
+doctor() {
+    local ok=1 pid held core_ver
+    [ -f "$STATE/pid" ] || die "no instance launched from this checkout on port $PORT"
+    pid=$(cat "$STATE/pid")
+    if kill -0 "$pid" 2>/dev/null; then echo "ok   process $pid alive"; else echo "FAIL process $pid not running"; ok=0; fi
+    held=$(listener_pid)
+    if [ -n "$held" ] && descends_from "$held" "$pid"; then echo "ok   port $PORT owned by our process ($held)"
+    else echo "FAIL port $PORT listener (${held:-none}) is not ours"; ok=0; fi
+    if [ "$(cat "$STATE/revision")" = "$(git -C "$ROOT" rev-parse HEAD)" ]; then echo "ok   build matches HEAD $(cut -c1-8 "$STATE/revision")"
+    else echo "WARN build is from $(cut -c1-8 "$STATE/revision"), HEAD moved: relaunch to test HEAD"; fi
+    core_ver=$(node -p "require('$DOCS/node_modules/catalyst-core/package.json').version" 2>/dev/null || echo "?")
+    echo "info core=$(cat "$STATE/core") catalyst-core $core_ver"
+    if curl -fs -D "$STATE/doctor-headers.txt" -o "$STATE/doctor-home.html" "$BASE/"; then
+        echo "ok   GET / 200"
+        grep -q "__CATALYST_IS_BOT__" "$STATE/doctor-home.html" && echo "ok   page is a Catalyst SSR render" || { echo "FAIL / is not a Catalyst SSR page"; ok=0; }
+        grep -qi "^content-security-policy:" "$STATE/doctor-headers.txt" && echo "ok   CSP header present" || { echo "FAIL no CSP header (not a production serve?)"; ok=0; }
+    else echo "FAIL GET / did not return 200"; ok=0; fi
+    [ "$ok" = 1 ] || exit 1
+}
+
+drive() {
+    [ $# -ge 1 ] || die "usage: verify-docs drive <recipe> [args]"
+    local pw="$HOME_DIR/node"
+    if [ ! -d "$pw/node_modules/playwright-core" ]; then
+        mkdir -p "$pw" && (cd "$pw" && npm init -y >/dev/null && npm i --no-audit --no-fund playwright-core@1.49.1 >/dev/null)
+    fi
+    local run_id; run_id=${VERIFY_DOCS_RUN_ID:-$(date +%Y%m%d-%H%M%S)}
+    local out="$HOME_DIR/artifacts/$run_id"
+    mkdir -p "$out"
+    VERIFY_DOCS_PW="$pw" VERIFY_DOCS_OUT="$out" VERIFY_DOCS_BASE="$BASE" VERIFY_DOCS_ROOT="$ROOT" \
+        node "$SCRIPT_DIR/driver.mjs" "$@"
+}
+
+cleanup() {
+    if [ -f "$STATE/pid" ]; then
+        kill_tree "$(cat "$STATE/pid")"
+        echo "stopped pid $(cat "$STATE/pid")"
+    fi
+    if [ -f "$STATE/config.json.orig" ]; then
+        mv "$STATE/config.json.orig" "$DOCS/config/config.json" && echo "restored docs/config/config.json"
+    else
+        rm -f "$DOCS/config/config.json"
+    fi
+    rm -rf "$STATE"
+    echo "evidence kept in $HOME_DIR/artifacts"
+}
+
+case "${1:-}" in
+    launch) launch ;;
+    doctor) doctor ;;
+    drive) shift; drive "$@" ;;
+    cleanup) cleanup ;;
+    *) die "usage: verify-docs launch|doctor|drive <recipe>|cleanup" ;;
+esac
