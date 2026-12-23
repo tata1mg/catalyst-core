@@ -1,0 +1,19 @@
+docs/Dockerfile
+  s_def3b43a08e6c5::t_2ed31d656aebca 35-36,49-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ca88b65f2a9a26e8a7a9fb5dad6d4e9d74e120a4",
+  "prompts": {},
+  "sessions": {
+    "s_def3b43a08e6c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d7e8c91-fc20-4585-a2d0-b306792805aa",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+packages/catalyst-core/mcp_v2/test/knowledge.test.ts
+  s_725e246b8858b4::t_58f14fce280523 112-123
+packages/create-catalyst-app/templates/common/AGENTS.md
+  s_725e246b8858b4::t_58f14fce280523 16
+"docs/content/07-Lazy Loading/01-Code-Splitting.md"
+  s_725e246b8858b4::t_58f14fce280523 95-100,102-123
+  s_725e246b8858b4::t_e0835d46540cef 101
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_725e246b8858b4::t_1985e05694252e 1128
+  s_725e246b8858b4::t_3d89df73696d3a 1115-1127,1129-1138
+  s_433756d1723a75::t_67db0a9eeaec14 1114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "858f720b1c59fdc272470c78f2618fdf68f2cf19",
+  "prompts": {},
+  "sessions": {
+    "s_433756d1723a75": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "437e9162-4e6a-4cfb-b5b3-5bf01b024127",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    },
+    "s_725e246b8858b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a297f5-027a-7fc2-8035-2a2abb7ca482",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

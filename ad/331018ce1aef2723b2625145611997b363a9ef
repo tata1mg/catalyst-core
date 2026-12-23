@@ -1,0 +1,31 @@
+packages/catalyst-core/src/native/androidToolchain.js
+  s_1d7a3a545e352d::t_c1bd8ac8e33d40 98,111,634,678
+packages/catalyst-core/src/native/buildAndroid/assets.js
+  s_1d7a3a545e352d::t_d6ad21de5fea3a 19
+packages/catalyst-core/src/native/buildAndroid/build.js
+  s_1d7a3a545e352d::t_80f1d9f40d2c82 293,446
+packages/catalyst-core/src/native/credentials.js
+  s_1d7a3a545e352d::t_22dfaab1c855bc 122-124
+packages/catalyst-core/src/native/utils.js
+  s_1d7a3a545e352d::t_12f7af13b381d5 334,467
+scripts/create-release-sandbox.js
+  s_1d7a3a545e352d::t_3d0230772d16ae 105,140
+scripts/setup.js
+  s_1d7a3a545e352d::t_e103df634c31b4 25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ad331018ce1aef2723b2625145611997b363a9ef",
+  "prompts": {},
+  "sessions": {
+    "s_1d7a3a545e352d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1186c001-203b-470b-94fd-078c29842c90",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

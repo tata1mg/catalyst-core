@@ -1,0 +1,31 @@
+packages/catalyst-core/src/webmcp/runtimeSnapshot.js
+  s_725e246b8858b4::t_b06b75a9f71a38 29,91,93-94,98-103,117-119,230-234,247-251
+  s_725e246b8858b4::t_0bb121c3a36d61 30,95,107-116
+packages/catalyst-core/src/webmcp/runtimeSnapshot.test.js
+  s_725e246b8858b4::t_b200c6d9839752 135-140,187-225
+  s_75e60e73563025::t_692cbccf29aea1 226
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e7066959f04f09e70d49eec40dfb0209a9f8cdbb",
+  "prompts": {},
+  "sessions": {
+    "s_725e246b8858b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a297f5-027a-7fc2-8035-2a2abb7ca482",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    },
+    "s_75e60e73563025": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e0fe0afb-cfb4-4698-ac36-23794552e82c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
