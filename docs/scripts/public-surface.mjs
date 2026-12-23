@@ -19,6 +19,7 @@ const core = 'packages/catalyst-core'
 const source = core + '/src/'
 const entryOverrides = {
     './hooks': 'native/bridge/hooks/index.ts',
+    './WebBridge': 'native/bridge/WebBridge.ts',
     './sentry': 'sentry.js',
 }
 

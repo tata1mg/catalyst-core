@@ -4,6 +4,7 @@ import { hydrateRoot } from "react-dom/client"
 import { hydrationReady, PPRHydrationBoundary } from "catalyst-core"
 import { RouterProvider } from "react-router/dom"
 import clientRouter from "catalyst-core/router/ClientRouter"
+import "./webBridge.mjs"
 
 window.addEventListener("load", () => {
     hydrationReady().then(() => {
