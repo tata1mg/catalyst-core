@@ -1,0 +1,23 @@
+docs/package-lock.json
+  s_48bb2922047d59::t_c807b4c9c2e600 4244-4246,4251,4261-4272,4305-4307,4310,9625-9627
+package-lock.json
+  s_48bb2922047d59::t_86f612ce434e40 6833-6835,6840,6850-6861,6894-6896,6899,11671-11673
+docs/scripts/generate-docs-manifest.mjs
+  s_48bb2922047d59::t_bb9e003f2d40ca 695
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "775a5b7f60e8d348740450861c5cd7f6994144fe",
+  "prompts": {},
+  "sessions": {
+    "s_48bb2922047d59": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6e8d49c9-686b-48af-a076-6af546a0f456",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
