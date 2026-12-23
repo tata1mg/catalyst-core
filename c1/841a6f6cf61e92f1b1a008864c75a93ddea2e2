@@ -1,0 +1,31 @@
+docs/contracts/public-surface.json
+  s_4fd5333a6096f7::t_63c49f87acb48d 1125
+packages/catalyst-core/changelog.md
+  s_4fd5333a6096f7::t_2e168142b2f3bf 19
+packages/catalyst-core/package.json
+  s_4fd5333a6096f7::t_044dd95f1c013a 30,49
+packages/catalyst-core/scripts/check-consumer-types.mjs
+  s_4fd5333a6096f7::t_5018b1269e398f 13,162,247,252,277,480
+packages/catalyst-core/src/WebBridge.ts
+  s_4fd5333a6096f7::t_a70b659a8fe92f 1-3
+packages/catalyst-core/src/native/bridge/WebBridge.ts
+  s_4fd5333a6096f7::t_47ebaa551df6d0 67
+packages/catalyst-core/test/vite/toolchainPackage.test.ts
+  s_4fd5333a6096f7::t_a669afac35a89d 114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c1841a6f6cf61e92f1b1a008864c75a93ddea2e2",
+  "prompts": {},
+  "sessions": {
+    "s_4fd5333a6096f7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "67c7ff27-d95c-4e81-b580-89452309c578",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
