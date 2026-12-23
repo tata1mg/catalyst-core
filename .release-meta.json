@@ -1,7 +1,7 @@
 {
-  "branch": "chore/release-prepare-doc-comment",
+  "branch": "fix/webbridge-default-import-vite8",
   "packages": {
-    "catalyst-core": "1.6.0",
-    "create-catalyst-app": "1.6.0"
+    "catalyst-core": "1.6.1",
+    "create-catalyst-app": "1.6.1"
   }
 }
