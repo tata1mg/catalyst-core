@@ -16,6 +16,7 @@
 
 ### Fixed
 
+- `WebBridge.init()` works on Vite 8 in apps with `"type": "module"`. The default import of `catalyst-core/WebBridge` gave the whole module instead of the class, so the call threw `init is not a function` in the browser. TypeScript apps on `node16` or `nodenext` resolution can now call it too. Code that uses `WebBridge.default.init()` as a workaround must switch to `WebBridge.init()`.
 - On Vite 8, a vendor chunk that the entry reaches only through the `app` chunk, such as `vendor-network` (axios), gets its `modulepreload` and script tags again, as on Vite 6. Vite 8 does not copy an entry's indirect imports into the entry the way Vite 6 does, so the build left that chunk out and the browser found it late. The built JS and the Vite 6 output are unchanged.
 - The module loader no longer treats an ESM app file as CommonJS when it defines its own `__commonJS` helper, as esbuild-bundled code can. Before, such a file could fail to load with `Identifier '.default' has already been declared`.
 
