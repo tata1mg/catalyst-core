@@ -8,14 +8,32 @@ import manifest from './generated/docsManifest.json'
  * search_docs WebMCP tool (WebMcpTools.js) — one index, one ranking, so an
  * agent and a human searching the same term see the same results.
  */
-export function search(query, { limit = 10 } = {}) {
+let searchTextPromise
+/**
+ * The per-page search text, keyed by URL. Loaded on first use (modal open or a
+ * WebMCP tool call) so it stays out of the main app chunk.
+ */
+export function loadSearchText() {
+    if (!searchTextPromise) {
+        searchTextPromise = import('./generated/docsSearch.json')
+            .then((mod) => mod.default || mod)
+            .catch((error) => {
+                searchTextPromise = undefined
+                throw error
+            })
+    }
+    return searchTextPromise
+}
+
+export async function search(query, { limit = 10 } = {}) {
     const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
     if (!terms.length) return []
+    const texts = await loadSearchText()
 
     return manifest
         .map((page) => {
             const title = page.title.toLowerCase()
-            const body = page.searchText.toLowerCase()
+            const body = (texts[page.url] || '').toLowerCase()
             let score = 0
             for (const term of terms) {
                 if (title.includes(term)) score += 10
@@ -36,6 +54,9 @@ export function isKnownDocUrl(url) {
 }
 
 /** The full manifest entry for one page — used by get_doc_content to hand an agent real grounding text. */
-export function getDocByUrl(url) {
-    return manifest.find((page) => page.url === url) || null
+export async function getDocByUrl(url) {
+    const page = manifest.find((entry) => entry.url === url)
+    if (!page) return null
+    const texts = await loadSearchText()
+    return { ...page, searchText: texts[url] || '' }
 }

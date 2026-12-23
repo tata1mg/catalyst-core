@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useTheme } from './docs/ThemeContext'
 import SearchModal from './SearchModal'
+import { loadSearchText } from '../search.js'
 import manifest from '../generated/docsManifest.json'
 import versions from '../generated/versions.json'
 
@@ -120,6 +121,20 @@ const Navbar = ({ onToggleSidebar, hasSidebar }) => {
         versions.find((version) => String(version.major) === major) ?? LATEST
 
     const closeMenu = () => setMenuOpen(false)
+
+    // Warm the search text (a separate chunk, #713) once the page has settled,
+    // so most people find it cached by the time they open search. Idle-only:
+    // it never competes with first paint, and the modal still handles a
+    // search that starts before this finishes.
+    React.useEffect(() => {
+        const warm = () => loadSearchText().catch(() => {})
+        if (typeof window.requestIdleCallback === 'function') {
+            const id = window.requestIdleCallback(warm, { timeout: 5000 })
+            return () => window.cancelIdleCallback(id)
+        }
+        const id = setTimeout(warm, 3000)
+        return () => clearTimeout(id)
+    }, [])
 
     React.useEffect(() => {
         const onKey = (event) => {
