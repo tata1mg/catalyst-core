@@ -131,6 +131,19 @@ $border-radius: 8px;
 
 ---
 
+## How server rendering loads CSS
+
+You don't configure any of this; it explains what you see in the HTML.
+
+- **Inlined, not linked.** The CSS of the chunks a server render uses is inlined as `<style>` in the `<head>`. CSS of a chunk first seen during the render is streamed as a `<style>` after the document, and the next requests for that route inline it in the `<head>`.
+- **Order.** For each chunk, the CSS of the components it imports comes first and its own CSS last, and the app entry's CSS (your global styles from `client/styles.js`) comes before all of them. So, at equal specificity, a component's own rules override the components it imports, and component styles override global styles.
+- **No second download.** Each inlined file also gets a disabled marker, `<link rel="stylesheet" type="text/x-inlined" href="…" disabled data-inlined>`. When the chunk's JavaScript loads, Vite's preload helper finds the link and does not fetch that CSS again. The browser never applies or downloads the marker itself. Bots get no markers. Don't remove these links or query `link[rel=stylesheet]` expecting only real stylesheets.
+- **Preloaded imports.** Chunks that the app's entry chunks import statically get a `<link rel="modulepreload">`, so they download in parallel instead of after their importer.
+
+With [partial prerendering](/content/Core%20Concepts/rendering-modes), the same markers are part of the cached shell's `<head>`, and CSS streamed with the resumed content gets them too.
+
+---
+
 ## Third-Party Libraries
 
 Libraries like Material UI can be integrated without additional build configuration.
