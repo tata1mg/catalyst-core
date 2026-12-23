@@ -9,6 +9,12 @@ export interface SsrRequestContextValue {
     isBot: boolean
     /** This request's ChunkExtractor; split() registers rendered chunks with it. */
     chunkExtractor?: { addComponent(cacheKey: any): void } | null
+    /** Pre-computed meta tags from handler.tsx so <MetaTag /> skips repeating getMetaData on SSR. */
+    metaTags?: any[]
+    /** Pre-matched route chain from handler.tsx so ServerRouter skips re-running matchRoutes. */
+    matchedRoutes?: any[]
+    /** childrenIndex trail matching matchedRoutes for O(depth) ServerRouter verification. */
+    matchIndexPath?: number[]
 }
 
 export interface SsrRequestProviderProps {

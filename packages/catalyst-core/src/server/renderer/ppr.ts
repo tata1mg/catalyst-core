@@ -194,12 +194,15 @@ export const prepareReactScripts = (html: string, placeholder: string | null) =>
         : html
 }
 
+const SCRIPT_UNSAFE_RE = /[<\u2028\u2029]/
+const escapeScriptChar = (ch: string) =>
+    ch === "<" ? "\\u003c" : ch === "\u2028" ? "\\u2028" : "\\u2029"
+
 /** JSON for an inline <script>: no `</script>` breakout, no U+2028/9 line terminators. */
-export const serializeForScript = (value: unknown) =>
-    JSON.stringify(value === undefined ? null : value)
-        .replace(/</g, "\\u003c")
-        .replace(/\u2028/g, "\\u2028")
-        .replace(/\u2029/g, "\\u2029")
+export const serializeForScript = (value: unknown) => {
+    const json = JSON.stringify(value === undefined ? null : value)
+    return SCRIPT_UNSAFE_RE.test(json) ? json.replace(/[<\u2028\u2029]/g, escapeScriptChar) : json
+}
 
 const serializeCookie = (name: string, value: any, options: any = {}) => {
     const v = typeof value === "object" ? "j:" + JSON.stringify(value) : String(value)

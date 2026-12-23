@@ -52,6 +52,41 @@ const statusCakeBots = {
     StatusCake: "StatusCake",
 }
 
+const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
+const allBotTokens = [
+    ...Object.values(googleBots),
+    ...Object.values(aiCrawlerBots),
+    ...Object.values(statusCakeBots),
+]
+const ANY_BOT_RE = new RegExp(allBotTokens.map(escapeRegExp).join("|"))
+
+// Bounded LRU cache for ua-parser-js results (callers receive a shallow copy).
+const UA_CACHE_MAX = 1024
+const uaParseCache = new Map()
+
+function parseUserAgentCached(ua) {
+    const cached = uaParseCache.get(ua)
+    if (cached !== undefined) {
+        uaParseCache.delete(ua)
+        uaParseCache.set(ua, cached)
+        return cached
+    }
+    const parsed = parser(ua)
+    if (uaParseCache.size >= UA_CACHE_MAX) {
+        uaParseCache.delete(uaParseCache.keys().next().value)
+    }
+    uaParseCache.set(ua, parsed)
+    return parsed
+}
+
+/**
+ * Fast bot check using a single pre-compiled RegExp without invoking ua-parser-js.
+ * @param {string} ua - user agent
+ * @return {boolean}
+ */
+export const isBotUserAgent = (ua) => Boolean(ua && ANY_BOT_RE.test(ua))
+
 /**
  * check if user agent contains bot data
  * @param {string} ua - user agent
@@ -84,10 +119,14 @@ const getStatusCakeBot = (ua) => {
  * @return {object} - returns user agent
  */
 export const getUserAgentDetails = (ua) => {
-    const agentDetails = parser(ua)
-    const googleBot = getGoogleBot(ua)
-    const aiBot = getAICrawlerBot(ua)
-    const statusCakeBot = getStatusCakeBot(ua)
+    const safeUa = ua || ""
+    const agentDetails = parseUserAgentCached(safeUa)
+    if (!ANY_BOT_RE.test(safeUa)) {
+        return { ...agentDetails, googleBot: null, aiBot: null, statusCakeBot: null }
+    }
+    const googleBot = getGoogleBot(safeUa)
+    const aiBot = getAICrawlerBot(safeUa)
+    const statusCakeBot = getStatusCakeBot(safeUa)
 
     return { ...agentDetails, googleBot, aiBot, statusCakeBot }
 }

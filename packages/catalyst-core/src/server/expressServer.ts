@@ -11,7 +11,7 @@ import fs from "fs"
 import { toMountPathPrefix } from "../vite/resolveDevServerConfig.js"
 import { validateMiddleware, handleError, safeCall } from "./utils/validator.js"
 import { botDetectionMiddleware } from "./utils/botDetectionMiddleware.js"
-import { cspNonceMiddleware } from "./utils/cspNonce.js"
+import { cspNonceMiddleware, isCspNonceEnabled } from "./utils/cspNonce.js"
 import { cjsRequire } from "./utils/cjsRequire.js"
 
 const { header, row, glyph, t, GUTTER, duration } = cjsRequire("../../cli/theme.js")
@@ -221,14 +221,27 @@ const __dirname = path.dirname(__filename)
 
 const isProduction = process.env.NODE_ENV === "production"
 
-function serveBuildFile(app: any, buildPath: string, urlPath: string, fileName: string, headers: any = {}) {
-    app.get(urlPath, (_req: any, res: any, next: any) => {
-        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - fileName is always a hardcoded literal passed at each serveBuildFile call site, never derived from the request.
-        const filePath = path.join(buildPath, fileName)
-        if (!fs.existsSync(filePath)) return next()
-        res.set(headers)
-        // nosemgrep: javascript.express.security.audit.express-res-sendfile.express-res-sendfile - filePath is buildPath joined with a hardcoded literal fileName (see serveBuildFile call sites), never request-derived.
-        res.sendFile(filePath)
+function mountBuildFiles(
+    app: any,
+    buildPath: string,
+    files: { urlPath: string; fileName: string; headers: Record<string, string> }[]
+) {
+    const fileMap = new Map<string, { filePath: string; headers: Record<string, string> }>()
+    for (const entry of files) {
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - fileName is always a hardcoded literal passed at each mountBuildFiles call site, never derived from the request.
+        const filePath = path.join(buildPath, entry.fileName)
+        if (fs.existsSync(filePath)) {
+            fileMap.set(entry.urlPath, { filePath, headers: entry.headers })
+        }
+    }
+    if (fileMap.size === 0) return
+    app.use((req: any, res: any, next: any) => {
+        if (req.method !== "GET" && req.method !== "HEAD") return next()
+        const entry = fileMap.get(req.path)
+        if (!entry) return next()
+        res.set(entry.headers)
+        // nosemgrep: javascript.express.security.audit.express-res-sendfile.express-res-sendfile - filePath is buildPath joined with a hardcoded literal fileName, never request-derived.
+        res.sendFile(entry.filePath)
     })
 }
 
@@ -237,19 +250,41 @@ async function createServer() {
     const host = process.env.NODE_SERVER_HOSTNAME ?? "localhost"
     const app = express()
 
-    // This middleware is being used to extract the body of the request
-    app.use(bodyParser.json())
+    // Skip body parsing on GET/HEAD requests with no payload headers (common SSR hot path)
+    const jsonParser = bodyParser.json()
+    const rawParser = bodyParser.raw({ type: "application/*" })
+    const parseCookies = cookieParser()
+    const hasNoBody = (req: any) =>
+        (req.method === "GET" || req.method === "HEAD") &&
+        !req.headers["content-length"] &&
+        !req.headers["transfer-encoding"]
 
-    // // This middleware has been added to accommodate "byetstream array"
-    app.use(bodyParser.raw({ type: "application/*" }))
+    app.use((req: any, res: any, next: any) => {
+        if (hasNoBody(req)) {
+            if (req.body === undefined) req.body = {}
+            return next()
+        }
+        return jsonParser(req, res, (err: any) => {
+            if (err) return next(err)
+            return rawParser(req, res, next)
+        })
+    })
 
-    // This middleware is being used to parse cookies!
-    app.use(cookieParser())
+    // Parse cookies only when a Cookie header is present
+    app.use((req: any, res: any, next: any) => {
+        if (!req.headers.cookie) {
+            req.cookies = Object.create(null)
+            req.signedCookies = Object.create(null)
+            return next()
+        }
+        return parseCookies(req, res, next)
+    })
 
     // Before the app's middlewares, so they can read res.locals.cspNonce and
-    // set a matching Content-Security-Policy header (no-op unless
-    // CSP_NONCE_ENABLE is on).
-    app.use(cspNonceMiddleware)
+    // set a matching Content-Security-Policy header (only mounted when CSP_NONCE_ENABLE is on).
+    if (isCspNonceEnabled()) {
+        app.use(cspNonceMiddleware)
+    }
 
     // All the middlewares defined by the user will run here.
     {
@@ -263,11 +298,56 @@ async function createServer() {
     // response.compress + response.flush spans straddle compression — they
     // attribute the time past the `handler` span (gzip/brotli, then egress).
     // MUST be mounted immediately before compression() so its outer res.end
-    // hook reliably wraps compression's patch (no-op when OTEL off).
-    app.use(responseFlushMiddleware(SSR_SERVICE, "response.flush", "response.compress"))
+    // hook reliably wraps compression's patch (only mounted when OTEL on).
+    const compressionMw = compression()
+    if ((process.env.OTEL_ENABLE as any) === true) {
+        app.use(responseFlushMiddleware(SSR_SERVICE, "response.flush", "response.compress"))
+        app.use(compressionMw)
+    } else {
+        // Lazy compression wrapper: if a response calls res.end() directly with
+        // Content-Encoding already set (fast-path SSR, static cache hits, expressStaticGzip)
+        // or with no Accept-Encoding header, skip compression()/onHeaders/Negotiator entirely.
+        app.use((req: any, res: any, next: any) => {
+            if (!req.headers["accept-encoding"]) {
+                return next()
+            }
+            const origWrite = res.write
+            const origEnd = res.end
+            let delegated = false
 
-    // The middleware will attempt to compress response bodies for all request that traverse through the middleware
-    app.use(compression())
+            const restore = () => {
+                res.write = origWrite
+                res.end = origEnd
+            }
+
+            res.write = function (this: any, ...args: any[]) {
+                restore()
+                if (this.getHeader?.("content-encoding") || this.headersSent) {
+                    return origWrite.apply(this, args)
+                }
+                delegated = true
+                let ret: any
+                compressionMw(req, this, () => {
+                    ret = this.write.apply(this, args)
+                })
+                return ret
+            }
+
+            res.end = function (this: any, ...args: any[]) {
+                restore()
+                if (delegated || this.getHeader?.("content-encoding") || this.headersSent) {
+                    return origEnd.apply(this, args)
+                }
+                let ret: any
+                compressionMw(req, this, () => {
+                    ret = this.end.apply(this, args)
+                })
+                return ret
+            }
+
+            next()
+        })
+    }
 
     let vite: any
 
@@ -281,16 +361,26 @@ async function createServer() {
             .replace(/^\/+|\/+$/g, "")
             .replace(/\/+/g, "/")}/client/assets`
 
-        serveBuildFile(app, buildPath, "/catalyst-offline-manifest.json", "catalyst-offline-manifest.json", {
-            "cache-control": "no-store",
-        })
-        serveBuildFile(app, buildPath, "/catalyst-sw.js", "catalyst-sw.js", {
-            "cache-control": "no-cache",
-            "service-worker-allowed": "/",
-        })
-        serveBuildFile(app, buildPath, "/offline.html", "offline.html", {
-            "cache-control": "no-cache",
-        })
+        mountBuildFiles(app, buildPath, [
+            {
+                urlPath: "/catalyst-offline-manifest.json",
+                fileName: "catalyst-offline-manifest.json",
+                headers: { "cache-control": "no-store" },
+            },
+            {
+                urlPath: "/catalyst-sw.js",
+                fileName: "catalyst-sw.js",
+                headers: {
+                    "cache-control": "no-cache",
+                    "service-worker-allowed": "/",
+                },
+            },
+            {
+                urlPath: "/offline.html",
+                fileName: "offline.html",
+                headers: { "cache-control": "no-cache" },
+            },
+        ])
 
         // Serve static assets — prefers pre-compressed .br / .gz files generated at build time
         app.use(
@@ -351,32 +441,51 @@ async function createServer() {
 
     app.use(botDetectionMiddleware)
 
-    app.use("*", async (req: any, res: any, next: any) => {
-        try {
-            let render: any
-
-            if (isProduction) {
-                render = productionRender
-            } else {
-                // In development, load through Vite SSR per-request to support HMR
-                const rendererPath = path.join(__dirname, "./renderer/index.js")
-                render = await vite.ssrLoadModule(rendererPath)
-            }
-
-            // Render your app
-            if (render && render.default) {
-                await render.default(req, res, next)
-            } else {
+    if (isProduction) {
+        const prodHandler = productionRender && productionRender.default
+        // Keep "*" so Express sets req.baseUrl to the matched pathname and req.path to "/"
+        // (apps such as 1mg_web's Lab Test PDP check req.baseUrl for canonical URL redirects).
+        app.use("*", (req: any, res: any, next: any) => {
+            if (!prodHandler) {
                 console.error("Renderer not found or invalid")
                 res.status(500).send("Error loading renderer")
+                return
             }
-        } catch (err: any) {
-            // Reached when the renderer itself fails to load or throws before
-            // its own error handling -- e.g. a syntax error in an app module.
-            reportRuntimeError({ error: err, scope: `${req.method} ${req.originalUrl}` })
-            if (!res.headersSent) res.status(500).send("Internal Server Error")
-        }
-    })
+            try {
+                const result = prodHandler(req, res, next)
+                if (result && typeof result.catch === "function") {
+                    result.catch((err: any) => {
+                        reportRuntimeError({ error: err, scope: `${req.method} ${req.originalUrl}` })
+                        if (!res.headersSent) res.status(500).send("Internal Server Error")
+                    })
+                }
+            } catch (err: any) {
+                reportRuntimeError({ error: err, scope: `${req.method} ${req.originalUrl}` })
+                if (!res.headersSent) res.status(500).send("Internal Server Error")
+            }
+        })
+    } else {
+        app.use("*", async (req: any, res: any, next: any) => {
+            try {
+                // In development, load through Vite SSR per-request to support HMR
+                const rendererPath = path.join(__dirname, "./renderer/index.js")
+                const render = await vite.ssrLoadModule(rendererPath)
+
+                // Render your app
+                if (render && render.default) {
+                    await render.default(req, res, next)
+                } else {
+                    console.error("Renderer not found or invalid")
+                    res.status(500).send("Error loading renderer")
+                }
+            } catch (err: any) {
+                // Reached when the renderer itself fails to load or throws before
+                // its own error handling -- e.g. a syntax error in an app module.
+                reportRuntimeError({ error: err, scope: `${req.method} ${req.originalUrl}` })
+                if (!res.headersSent) res.status(500).send("Internal Server Error")
+            }
+        })
+    }
 
     // Express 4 never hands a bind failure to the listen callback: the
     // http.Server emits it. Unhandled, an address this machine does not have

@@ -34,6 +34,8 @@ export interface SplitComponent {
     load: () => Promise<any>
     /** Resolved path recorded for SSR asset tracking. */
     __cacheKey?: string
+    /** Cached resolved module namespace on the server in production (avoids re-invoking load()). */
+    __loadedModule?: any
     clientFetcher?: any
     serverFetcher?: any
     setMetaData?: SetMetaData
@@ -184,8 +186,18 @@ export const split = (
     // <meta>/<link> tags landed in <body>). Handing React an already-resolved thenable lets it
     // render the page in the shell instead.
     let loadedModule: any = null
+    let loadedPromise: Promise<any> | null = null
     const loadModule = () => {
-        if (process.env.NODE_ENV === "production") return importFn()
+        if (process.env.NODE_ENV === "production") {
+            return importFn().then((mod: any) => {
+                if (!loadedModule) {
+                    loadedModule = mod
+                    wrapper.__loadedModule = mod
+                    loadedPromise = Promise.resolve(mod)
+                }
+                return mod
+            })
+        }
         return importFn().then((mod: any) => {
             const hmr = hmrState()
             if (!hmr) return mod
@@ -250,11 +262,27 @@ export const split = (
     }
 
     const wrapper: SplitComponent = ({ fallback: fallbackProp, ...props }: any) => {
-        const { isBot: isBotFromContext } = useContext(SsrRequestContext)
+        const ssrRequest = useContext(SsrRequestContext)
+        const isBotFromContext = ssrRequest?.isBot
         const isBotFromWindow = typeof window !== "undefined" && window.__CATALYST_IS_BOT__ === true
         const isBot = Boolean(isBotFromContext || isBotFromWindow)
         const effectiveSsr = ssr || isBot
         const effectiveFallback = fallbackProp !== undefined ? fallbackProp : fallback
+
+        // Server fast path: once loaded in production, render the resolved component directly
+        // without useReducer, useEffect, <Split>, or <LazyComponent> overhead.
+        if (typeof window === "undefined" && process.env.NODE_ENV === "production" && effectiveSsr && loadedModule) {
+            const extractor = ssrRequest?.chunkExtractor || global.__CHUNK_EXTRACTOR__
+            if (extractor) {
+                extractor.addComponent(cacheKey)
+            }
+            const Component = loadedModule.default || loadedModule
+            return (
+                <Suspense fallback={effectiveFallback}>
+                    <Component {...props} />
+                </Suspense>
+            )
+        }
 
         const [, forceUpdate] = useReducer((x) => x + 1, 0)
         useEffect(() => {
@@ -299,11 +327,16 @@ export const split = (
     wrapper.load = () => {
         const cached = moduleCache.get(importFn)
         if (cached) return Promise.resolve(cached)
+        if (process.env.NODE_ENV === "production" && loadedPromise) return loadedPromise
         if (!loadInFlight) {
             loadInFlight = loadModule()
                 .then((mod: any) => {
                     copyRouteStatics(mod)
                     loadedModule = mod
+                    wrapper.__loadedModule = mod
+                    if (process.env.NODE_ENV === "production" && !loadedPromise) {
+                        loadedPromise = Promise.resolve(mod)
+                    }
                     if (typeof window !== "undefined") {
                         moduleCache.set(importFn, mod)
                     }

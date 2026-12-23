@@ -5,12 +5,13 @@ import { Provider } from "react-redux"
 import { Body } from "./document/Body.jsx"
 import { Head } from "./document/Head.jsx"
 
-import { StaticRouter, matchRoutes as NestedMatchRoutes } from "react-router"
+import { StaticRouter } from "react-router"
 import ServerRouter from "../../router/ServerRouter.js"
+import { fastMatchRoutesWithPath } from "../../router/fastMatchRoutes.js"
 // Namespace import: resumeToPipeableStream only exists from React 19.2.
 import * as ReactDOMServer from "react-dom/server"
 import { prerenderToNodeStream } from "react-dom/static"
-import { getUserAgentDetails } from "../utils/userAgentUtil.js"
+import { isBotUserAgent } from "../utils/userAgentUtil.js"
 import { generateNonce, isCspNonceEnabled, isValidNonce } from "../utils/cspNonce.js"
 import { generateRouteKey, serverDataFetcher } from "../../web-router/components/RouterDataProvider.jsx"
 import { getMetaData } from "../../web-router/utils/metaDataUtils.jsx"
@@ -27,13 +28,27 @@ import {
     generateScriptElements,
     generateScriptStrings,
     getDeferredRouteKey,
+    getDeferredRouteVersion,
     getCachedDeferredCssPathsForRoute,
     registerDeferredAssetsForRoute,
     getDeferredPreloadScriptUrls,
     generateModulePreloadLinkElements,
+    generateModulePreloadLinkStrings,
     generateLinkHeader,
     generateCustomLinkHeader,
 } from "./extract.js"
+import {
+    DEFAULT_SAFE_AREA_JSON,
+    inspectFastDocument,
+    inspectFastDocumentElement,
+    getOrBuildHeadShell,
+    renderTitleTags,
+    renderExtraChildren,
+    sendHeadAndTail,
+    sendFastHtml,
+    precompressStaticBuffer,
+    sendStaticCachedPage,
+} from "./fastHtml.js"
 import {
     isPPREnabled,
     PPR_PRERENDER_SETTLE_MS,
@@ -68,7 +83,7 @@ import { SsrRequestProvider } from "../../web-router/components/SsrRequestContex
 import { PPRRenderProvider, PPRRouteBoundary } from "../../web-router/components/PPR.jsx"
 import {
     PPRDataProvider,
-    createPPRRequestCache,
+    createLazyPPRRequestCache,
     getRequestCachedData,
     getRouteDataKey,
 } from "../../web-router/components/DataFetcher.jsx"
@@ -168,18 +183,25 @@ const sendFailure = (res: any, error: any) => {
 const DEFAULT_SAFE_AREA_INSETS = { top: 0, right: 0, bottom: 0, left: 0 }
 
 const parseSafeAreaFromHeaders = (req: any) => {
-    const readEdge = (header: string) => {
-        const raw = req.get(header) ?? req.headers[header.toLowerCase()]
+    const headers = req.headers
+    if (!headers) {
+        // Let malformed requests without headers throw inside _handler's REQUEST_HANDLING stage
+        req.get("X-Safe-Area-Top")
+        return null
+    }
+    const readEdge = (lower: string) => {
+        const raw = headers[lower]
+        if (raw === undefined) return null
         const value = Number(raw)
         return Number.isFinite(value) && value >= 0 ? value : null
     }
 
-    const top = readEdge("X-Safe-Area-Top")
-    const right = readEdge("X-Safe-Area-Right")
-    const bottom = readEdge("X-Safe-Area-Bottom")
-    const left = readEdge("X-Safe-Area-Left")
+    const top = readEdge("x-safe-area-top")
+    const right = readEdge("x-safe-area-right")
+    const bottom = readEdge("x-safe-area-bottom")
+    const left = readEdge("x-safe-area-left")
 
-    if (![top, right, bottom, left].some((value: any) => value !== null)) return null
+    if (top === null && right === null && bottom === null && left === null) return null
 
     return {
         top: top ?? 0,
@@ -195,7 +217,42 @@ const parseSafeAreaFromHeaders = (req: any) => {
 // in production, first SSR request in dev — rather than being re-reported on
 // every request or swallowed into onRequestError by _handler's try/catch.
 validateGetRoutes(getRoutes)
-validateConfigureStore(createStore)
+const configureStoreErrAtLoad = validateConfigureStore(createStore)
+const customDocErrAtLoad = CustomDocument ? validateCustomDocument(CustomDocument) : null
+
+// Routes that repeatedly suspend during renderToString fall back to streaming.
+// Use a retry threshold instead of a permanent 1-strike ban so routes whose cold
+// split() widgets resolve on Request #1 recover onto the sync fast path on Request #2+.
+const MAX_SYNC_SUSPENSE_FALLBACKS = 3
+const streamingRouteFailures = new Map<any, number>()
+let customDocFastMode: "unknown" | "fast-a" | "fast-b" = CustomDocument ? "unknown" : "fast-a"
+const BUILD_DIR_CACHED = path.join(process.env.src_path || "", process.env.BUILD_OUTPUT_PATH || "build")
+const PUBLIC_ASSET_PATH_CACHED = `${process.env.PUBLIC_STATIC_ASSET_URL || ""}${process.env.PUBLIC_STATIC_ASSET_PATH || ""}`
+const getBuildDir = () =>
+    process.env.NODE_ENV === "production"
+        ? BUILD_DIR_CACHED
+        : path.join(process.env.src_path!, process.env.BUILD_OUTPUT_PATH || "build")
+const getPublicAssetPath = () =>
+    process.env.NODE_ENV === "production"
+        ? PUBLIC_ASSET_PATH_CACHED
+        : `${process.env.PUBLIC_STATIC_ASSET_URL}${process.env.PUBLIC_STATIC_ASSET_PATH}`
+
+// Safe hook invocation helper that skips allocating Promises when a hook is unset.
+const callHookIfFn = (fn: any, arg: any) => {
+    if (typeof fn === "function") return safeCall(fn, arg)
+}
+
+const EMPTY_STRINGS: string[] = []
+
+// Avoid Express's slow res.set() normalization on real ServerResponse instances while
+// keeping unit-test spies that assign an own `res.set` mock working identically.
+const setHtmlContentType = (res: any) => {
+    if (Object.prototype.hasOwnProperty.call(res, "set") && typeof res.set === "function") {
+        res.set({ "content-type": "text/html; charset=utf-8" })
+    } else if (typeof res.setHeader === "function") {
+        res.setHeader("content-type", "text/html; charset=utf-8")
+    }
+}
 
 // Routes are static for the lifetime of the server — resolve once and reuse
 // the same instance per request to avoid per-request allocation.
@@ -355,12 +412,7 @@ const getRouteComponent = (allMatches: any) => {
 }
 const getRenderMode = (allMatches: any) => getRouteComponent(allMatches)?.renderMode
 
-const isBotRequest = (req: any) => {
-    const deviceDetails = getUserAgentDetails(req.headers["user-agent"] || "")
-    // Synthetic monitors (StatusCake) and AI crawlers also take the bot code path: no JS,
-    // and split(... ssr: false ...) widgets render on the server (via SsrRequestContext).
-    return !!(deviceDetails.googleBot || deviceDetails.aiBot || deviceDetails.statusCakeBot)
-}
+const isBotRequest = (req: any) => isBotUserAgent(req.headers?.["user-agent"] || "")
 
 // Never throws (Express accepts paths like `//[x`). The path is appended to a fixed origin, not
 // resolved against it, so `//host/x` keeps its own key.
@@ -372,9 +424,29 @@ const parseRequestUrl = (req: any): URL | null => {
         return null
     }
 }
-const getPathname = (req: any): string => parseRequestUrl(req)?.pathname ?? (req.path || "/")
+const getPathname = (req: any): string => {
+    const raw = req.originalUrl ?? req.url ?? "/"
+    if (typeof raw === "string" && raw.charCodeAt(0) === 47 && raw.charCodeAt(1) !== 47) {
+        const q = raw.indexOf("?")
+        const h = raw.indexOf("#")
+        if (q === -1 && h === -1) return raw
+        const end = q === -1 ? h : h === -1 ? q : q < h ? q : h
+        return end === 0 ? "/" : raw.slice(0, end)
+    }
+    return parseRequestUrl(req)?.pathname ?? (req.path || "/")
+}
 // Static pages: route fetchers read req.query, so the (sorted) query is part of the key.
 const getStaticCacheKey = (req: any) => {
+    const raw = req.originalUrl ?? req.url ?? "/"
+    if (
+        typeof raw === "string" &&
+        raw.charCodeAt(0) === 47 &&
+        raw.charCodeAt(1) !== 47 &&
+        !raw.includes("?") &&
+        !raw.includes("#")
+    ) {
+        return raw
+    }
     const url = parseRequestUrl(req)
     if (!url) return getPathname(req)
     url.searchParams.delete("__refresh_static_cache") // dev bypass refreshes the plain entry
@@ -382,6 +454,16 @@ const getStaticCacheKey = (req: any) => {
 }
 // usePPRRouteData results: same key as the client's (path + sorted query, see DataFetcher.tsx).
 const getRequestRouteDataKey = (req: any) => {
+    const raw = req.originalUrl ?? req.url ?? "/"
+    if (
+        typeof raw === "string" &&
+        raw.charCodeAt(0) === 47 &&
+        raw.charCodeAt(1) !== 47 &&
+        !raw.includes("?") &&
+        !raw.includes("#")
+    ) {
+        return raw
+    }
     const url = parseRequestUrl(req)
     return url ? getRouteDataKey(url) : getPathname(req)
 }
@@ -408,18 +490,14 @@ function collectStream(stream: any): Promise<Buffer> {
 }
 
 // ── Asset collection ───────────────────────────────────────────────────
-const _collectAssets = (req: any, allMatches: any) => {
-    const chunkExtractor = new ChunkExtractor({
-        manifest: getManifest() || {},
-        assetManifest: getAssetManifest() || {},
-        includeStaticImports: PRELOAD_STATIC_IMPORTS_ENABLE,
-    })
-
-    // Add route-matched CSS/JS to critical bucket (loaded in <head>)
-    chunkExtractor.preloadRouteCss(allMatches)
-
-    return chunkExtractor
-}
+const _collectAssets = (_req: any, allMatches: any) =>
+    ChunkExtractor.fromRoute(
+        getManifest() || {},
+        getAssetManifest() || {},
+        allMatches,
+        PRELOAD_STATIC_IMPORTS_ENABLE,
+        true
+    )
 
 const collectAssets = withSyncObservability(SSR_SERVICE, _collectAssets, "collectAssets")
 
@@ -522,11 +600,26 @@ const getComponent = (
     fetcherData: any,
     isBot: any,
     chunkExtractor?: any,
-    requestCache?: any
+    requestCache?: any,
+    ssrMetaTags?: any[],
+    matchedRoutes?: any[],
+    matchIndexPath?: number[],
+    routeDataKey?: string
 ) => (
     <div id="app">
-        <SsrRequestProviderAny value={{ isBot, chunkExtractor }}>
-            <PPRDataProvider cacheKey={getRequestRouteDataKey(req)} cache={requestCache}>
+        <SsrRequestProviderAny
+            value={{
+                isBot,
+                chunkExtractor,
+                metaTags: ssrMetaTags,
+                matchedRoutes,
+                matchIndexPath,
+            }}
+        >
+            <PPRDataProvider
+                cacheKey={routeDataKey ?? (() => getRequestRouteDataKey(req))}
+                cache={requestCache}
+            >
                 <ProviderAny store={store}>
                     <StaticRouterAny context={context} location={req.originalUrl}>
                         <ServerRouter store={store} intialData={fetcherData} />
@@ -538,8 +631,9 @@ const getComponent = (
 )
 
 // usePPRRouteData results for window.cachedData, so the client hydrates without refetching.
-const routeCacheScript = (requestCache: any, req: any, nonceAttr = "") => {
-    const cacheKey = getRequestRouteDataKey(req)
+const routeCacheScript = (requestCache: any, req: any, nonceAttr = "", routeDataKey?: string) => {
+    if (!requestCache?.data || requestCache.data.size === 0) return ""
+    const cacheKey = routeDataKey ?? getRequestRouteDataKey(req)
     const routeCache = getRequestCachedData(requestCache, cacheKey)
     return routeCache === undefined
         ? ""
@@ -562,7 +656,7 @@ const buildShellStart = (
         : { js: [], scripts: [], css: [] }
 
     // Inline critical CSS from disk (small thanks to natural code-splitting)
-    const buildDir = path.join(process.env.src_path!, process.env.BUILD_OUTPUT_PATH || "build")
+    const buildDir = getBuildDir()
     const inlineCss = readCssFromDisk(criticalAssets.css, buildDir)
 
     const deferredRouteKey = getDeferredRouteKey(req, allMatches)
@@ -609,8 +703,7 @@ const renderDocument = (finalProps: any) => {
     // IS exported but isn't callable, flag it (PREFLIGHT-021) and fall
     // back to the built-in document rather than crashing the render.
     if (CustomDocument) {
-        const customDocErr = validateCustomDocument(CustomDocument)
-        if (customDocErr) handleError(customDocErr)
+        if (customDocErrAtLoad) handleError(customDocErrAtLoad)
         else return CustomDocument(finalProps)
     }
     return (
@@ -640,6 +733,42 @@ const renderDocument = (finalProps: any) => {
     )
 }
 
+const buildTrailerHtml = (
+    chunkExtractor: any,
+    requestCache: any,
+    req: any,
+    deferredRouteKey: any,
+    buildDir: string,
+    isBot: boolean,
+    nonce: string | undefined,
+    integrityManifest: any,
+    routeDataKey?: string
+) => {
+    const deferredAssets = chunkExtractor
+        ? chunkExtractor.getDeferredAssets()
+        : { js: EMPTY_STRINGS, scripts: EMPTY_STRINGS, css: EMPTY_STRINGS }
+    const nonceAttr = nonce ? ` nonce="${nonce}"` : ""
+    let out = `<script${nonceAttr}>window.__CATALYST_IS_BOT__=${isBot ? "true" : "false"};</script>`
+    if (requestCache?.data && requestCache.data.size > 0) {
+        out += routeCacheScript(requestCache, req, nonceAttr, routeDataKey)
+    }
+    if (chunkExtractor) {
+        const renderedKeys = chunkExtractor.getRenderedComponentKeys()
+        // nosemgrep: javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag - renderedKeys are internal bundler component-module keys tracked by ChunkExtractor, never request/user input, and are JSON.stringify-escaped before embedding.
+        out += `<script${nonceAttr}>window.__SSR_RENDERED_COMPONENTS__=new Set(${renderedKeys.length ? JSON.stringify(renderedKeys) : "[]"})</script>`
+    }
+    if (deferredAssets.css.length || (!isBot && deferredAssets.js.length)) {
+        const { newCssPaths } = registerDeferredAssetsForRoute(deferredRouteKey, deferredAssets, isBot)
+        if (newCssPaths.length) {
+            out += `<style>${readCssFromDisk(newCssPaths, buildDir)}</style>`
+        }
+    }
+    if (!isBot && deferredAssets.scripts.length) {
+        out += generateScriptStrings(deferredAssets.scripts, nonce, integrityManifest)
+    }
+    return out
+}
+
 // ── Render and stream ──────────────────────────────────────────────────
 const _renderMarkUp = async (
     errorCode: any,
@@ -651,10 +780,15 @@ const _renderMarkUp = async (
     allMatches: any,
     context: any,
     chunkExtractor: any,
-    nonce?: string
+    nonce?: string,
+    matchIndexPath?: number[],
+    preParsedSafeArea?: any,
+    routeDataKey?: string
 ) => {
     const isBot = isBotRequest(req)
-    const safeArea = parseSafeAreaFromHeaders(req) || { ...DEFAULT_SAFE_AREA_INSETS }
+    const parsedSafeArea =
+        preParsedSafeArea !== undefined ? preParsedSafeArea : parseSafeAreaFromHeaders(req)
+    const safeArea = parsedSafeArea || DEFAULT_SAFE_AREA_INSETS
     const previousSafeArea = globalThis.__SAFE_AREA_INITIAL__
     globalThis.__SAFE_AREA_INITIAL__ = safeArea
 
@@ -666,7 +800,296 @@ const _renderMarkUp = async (
         }
     }
 
-    const { deferredRouteKey, buildDir, shellStart, integrityManifest } = buildShellStart(
+    const deferredRouteKey = getDeferredRouteKey(req, allMatches)
+    const buildDir = getBuildDir()
+    const integrityManifest = getIntegrityManifest()
+    const state = store.getState()
+    const requestCache = createLazyPPRRequestCache()
+    const status = errorCode || routeStatus(allMatches)
+    const leafRouteKey = allMatches?.length ? allMatches[allMatches.length - 1]?.route : null
+    const useSyncFastPath =
+        process.env.NODE_ENV !== "development" &&
+        (streamingRouteFailures.get(leafRouteKey) || 0) < MAX_SYNC_SUSPENSE_FALLBACKS &&
+        !customDocErrAtLoad
+
+    if (useSyncFastPath) {
+        const criticalAssets = chunkExtractor
+            ? chunkExtractor.getCriticalAssets()
+            : { js: EMPTY_STRINGS, scripts: EMPTY_STRINGS, css: EMPTY_STRINGS }
+        const deferredVersion = getDeferredRouteVersion(deferredRouteKey)
+        const deferredCssPaths =
+            deferredVersion > 0 ? getCachedDeferredCssPathsForRoute(deferredRouteKey) : EMPTY_STRINGS
+        const deferredPreloadUrls =
+            deferredVersion > 0
+                ? getDeferredPreloadScriptUrls(deferredRouteKey, criticalAssets.js)
+                : EMPTY_STRINGS
+        const publicAssetPath = getPublicAssetPath()
+
+        const jsx = getComponent(
+            store,
+            context,
+            req,
+            fetcherData,
+            isBot,
+            chunkExtractor,
+            requestCache,
+            metaTags,
+            allMatches,
+            matchIndexPath,
+            routeDataKey
+        )
+
+        const sendFastPathA = async (fastDoc: NonNullable<ReturnType<typeof inspectFastDocument>>) => {
+            const appHtml = ReactDOMServer.renderToString(jsx)
+            // If any Suspense boundary fell back to client rendering, fall back to streaming
+            if (appHtml.includes("<!--$!-->")) {
+                if (leafRouteKey) {
+                    streamingRouteFailures.set(leafRouteKey, (streamingRouteFailures.get(leafRouteKey) || 0) + 1)
+                }
+                return false
+            }
+            if (leafRouteKey) streamingRouteFailures.delete(leafRouteKey)
+            const headShell = getOrBuildHeadShell({
+                routeKey: deferredRouteKey || "__noroute__",
+                deferredVersion,
+                isBot,
+                hasNonce: Boolean(nonce),
+                htmlOpenTag: fastDoc.htmlOpenTag,
+                publicAssetPath,
+                criticalCss: criticalAssets.css,
+                deferredCssPaths,
+                criticalScripts: criticalAssets.scripts,
+                criticalJs: criticalAssets.js,
+                deferredPreloadUrls,
+                buildDir,
+                manifest: getManifest(),
+                assetManifest: getAssetManifest(),
+                integrityManifest,
+            })
+
+            const appIdx = appHtml.indexOf('<div id="app">')
+            const hoistedHead = appIdx > 0 ? appHtml.slice(0, appIdx) : ""
+            const appBody = appIdx > 0 ? appHtml.slice(appIdx) : appHtml
+
+            const nonceAttr = nonce ? ` nonce="${nonce}"` : ""
+            let dynamicTail = ""
+            if (nonce && !isBot) {
+                dynamicTail += generateModulePreloadLinkStrings(
+                    criticalAssets.js,
+                    nonce,
+                    integrityManifest
+                )
+                dynamicTail += generateModulePreloadLinkStrings(
+                    deferredPreloadUrls,
+                    nonce,
+                    integrityManifest
+                )
+            }
+            dynamicTail += renderTitleTags(metaTags)
+            if (hoistedHead) dynamicTail += hoistedHead
+            if (fastDoc.headChildren) dynamicTail += renderExtraChildren(fastDoc.headChildren)
+            if (nonce && !isBot) {
+                dynamicTail += generateScriptStrings(
+                    criticalAssets.scripts,
+                    nonce,
+                    integrityManifest
+                )
+            }
+
+            const safeAreaJson =
+                safeArea === DEFAULT_SAFE_AREA_INSETS
+                    ? DEFAULT_SAFE_AREA_JSON
+                    : JSON.stringify(safeArea)
+            dynamicTail +=
+                `</head><body><script${nonceAttr}>window.__SAFE_AREA_INITIAL__ = ${safeAreaJson}; window.__CATALYST_NATIVE_WEBVIEW__ = ${fastDoc.nativeWebView ? "true" : "false"}</script>` +
+                appBody +
+                `<script${nonceAttr}>window.__INITIAL_STATE__ = ${serializeForScript(state)};window.__STATUS_CODE__ = ${JSON.stringify(status || null)};window.__ROUTER_INITIAL_DATA__ = ${serializeForScript(fetcherData)}</script>`
+            if (fastDoc.bodyChildren) dynamicTail += renderExtraChildren(fastDoc.bodyChildren)
+            dynamicTail +=
+                "</body></html>" +
+                buildTrailerHtml(
+                    chunkExtractor,
+                    requestCache,
+                    req,
+                    deferredRouteKey,
+                    buildDir,
+                    isBot,
+                    nonce,
+                    integrityManifest,
+                    routeDataKey
+                )
+
+            setHtmlContentType(res)
+            res.status(status)
+            cleanupSafeArea()
+            await sendHeadAndTail(req, res, headShell.headBuf, dynamicTail)
+            return true
+        }
+
+        const sendFastPathB = async (docEl: any) => {
+            const docHtml = ReactDOMServer.renderToString(docEl)
+            if (docHtml.includes("<!--$!-->")) {
+                if (leafRouteKey) {
+                    streamingRouteFailures.set(leafRouteKey, (streamingRouteFailures.get(leafRouteKey) || 0) + 1)
+                }
+                return false
+            }
+            if (leafRouteKey) streamingRouteFailures.delete(leafRouteKey)
+            const trailer = buildTrailerHtml(
+                chunkExtractor,
+                requestCache,
+                req,
+                deferredRouteKey,
+                buildDir,
+                isBot,
+                nonce,
+                integrityManifest,
+                routeDataKey
+            )
+            setHtmlContentType(res)
+            res.status(status)
+            cleanupSafeArea()
+            await sendFastHtml(req, res, `<!DOCTYPE html>${docHtml}${trailer}`)
+            return true
+        }
+
+        try {
+            if (!CustomDocument) {
+                const fastDoc = inspectFastDocument(null, {
+                    metaTags,
+                    isBot,
+                    publicAssetPath,
+                    fetcherData,
+                    initialState: state,
+                    jsx,
+                    req,
+                    res,
+                    safeArea,
+                    statusCode: status,
+                    nonce,
+                })
+                if (fastDoc && (await sendFastPathA(fastDoc))) return
+            } else if (customDocFastMode === "fast-a") {
+                const shellProps: any = {
+                    inlineCss: readCssFromDisk(criticalAssets.css, buildDir),
+                    deferredRouteInlineCss: readCssFromDisk(deferredCssPaths, buildDir),
+                    jsScripts: null,
+                    criticalPreloadLinks: null,
+                    deferredPreloadLinks: null,
+                    metaTags,
+                    isBot,
+                    publicAssetPath,
+                    fetcherData,
+                    initialState: state,
+                    firstFoldCss: "",
+                    firstFoldJS: "",
+                    jsx,
+                    errorCode,
+                    req,
+                    res,
+                    safeArea,
+                    statusCode: status,
+                    nonce,
+                }
+                const docEl = CustomDocument(shellProps)
+                const fastDoc = inspectFastDocumentElement(docEl, shellProps)
+                if (fastDoc) {
+                    if (await sendFastPathA(fastDoc)) return
+                } else {
+                    // Request returned a non-fast-path document shape; fall back cleanly to Fast Path B
+                    customDocFastMode = "fast-b"
+                    const { shellStart } = buildShellStart(
+                        req,
+                        allMatches,
+                        chunkExtractor,
+                        metaTags,
+                        isBot,
+                        fetcherData,
+                        nonce
+                    )
+                    const shellEnd = renderEnd(state, res, jsx, errorCode, fetcherData)
+                    const fullProps: any = {
+                        ...shellStart,
+                        ...shellEnd,
+                        jsx,
+                        req,
+                        res,
+                        safeArea,
+                        statusCode: status,
+                        nonce,
+                    }
+                    if (await sendFastPathB(CustomDocument(fullProps))) return
+                }
+            } else if (customDocFastMode === "unknown") {
+                // Evaluate CustomDocument exactly once on the probe request so exotic documents
+                // (e.g. 1mg_web/mweb) never execute CustomDocument or readCssFromDisk twice.
+                const { shellStart } = buildShellStart(
+                    req,
+                    allMatches,
+                    chunkExtractor,
+                    metaTags,
+                    isBot,
+                    fetcherData,
+                    nonce
+                )
+                const shellEnd = renderEnd(state, res, jsx, errorCode, fetcherData)
+                const fullProps: any = {
+                    ...shellStart,
+                    ...shellEnd,
+                    jsx,
+                    req,
+                    res,
+                    safeArea,
+                    statusCode: status,
+                    nonce,
+                }
+                const docEl = CustomDocument(fullProps)
+                const fastDoc = inspectFastDocumentElement(docEl, fullProps)
+                if (fastDoc) {
+                    customDocFastMode = "fast-a"
+                    if (await sendFastPathA(fastDoc)) return
+                } else {
+                    customDocFastMode = "fast-b"
+                    if (await sendFastPathB(docEl)) return
+                }
+            } else {
+                // Fast Path B: exotic CustomDocument — render whole document synchronously with renderToString
+                const { shellStart } = buildShellStart(
+                    req,
+                    allMatches,
+                    chunkExtractor,
+                    metaTags,
+                    isBot,
+                    fetcherData,
+                    nonce
+                )
+                const shellEnd = renderEnd(state, res, jsx, errorCode, fetcherData)
+                const fullProps: any = {
+                    ...shellStart,
+                    ...shellEnd,
+                    jsx,
+                    req,
+                    res,
+                    safeArea,
+                    statusCode: status,
+                    nonce,
+                }
+                if (await sendFastPathB(renderDocument(fullProps))) return
+            }
+        } catch (fastErr: any) {
+            if (res.headersSent) {
+                cleanupSafeArea()
+                logSSRError("RENDER", fastErr, req)
+                callHookIfFn(onRenderError, { req, res, store, error: fastErr })
+                return Promise.reject(markRenderFailure(fastErr))
+            }
+            // Fall back to renderToPipeableStream so errors follow the exact streaming contract
+        }
+        // Reset extractor before streaming fallback so deferred assets aren't double-tracked
+        chunkExtractor = collectAssets(req, allMatches)
+    }
+
+    const { shellStart } = buildShellStart(
         req,
         allMatches,
         chunkExtractor,
@@ -676,14 +1099,23 @@ const _renderMarkUp = async (
         nonce
     )
 
-    const state = store.getState()
-    const requestCache = createPPRRequestCache()
-    const jsx = getComponent(store, context, req, fetcherData, isBot, chunkExtractor, requestCache)
+    const jsx = getComponent(
+        store,
+        context,
+        req,
+        fetcherData,
+        isBot,
+        chunkExtractor,
+        requestCache,
+        metaTags,
+        allMatches,
+        matchIndexPath,
+        routeDataKey
+    )
     const shellEnd = renderEnd(state, res, jsx, errorCode, fetcherData)
 
     // The response status also reaches the document as `statusCode`, which Body
     // exposes as window.__STATUS_CODE__. `errorCode` stays for custom documents.
-    const status = errorCode || routeStatus(allMatches)
     const finalProps: any = { ...shellStart, ...shellEnd, jsx, req, res, safeArea, statusCode: status, nonce }
 
     const CompleteDocument = () => renderDocument(finalProps)
@@ -704,39 +1136,19 @@ const _renderMarkUp = async (
                     cb(null, chunk)
                 },
                 flush(cb: any) {
-                    // Deferred assets — injected after body (non-blocking)
-                    const deferredAssets = chunkExtractor
-                        ? chunkExtractor.getDeferredAssets()
-                        : { js: [], scripts: [], css: [] }
-
-                    const nonceAttr = nonce ? ` nonce="${nonce}"` : ""
-
-                    // Tell client which components were SSR'd so split() can
-                    // eagerly import them (prevents Suspense fallback flash)
                     this.push(
-                        `<script${nonceAttr}>window.__CATALYST_IS_BOT__=${isBot ? "true" : "false"};</script>`
-                    )
-                    this.push(routeCacheScript(requestCache, req, nonceAttr))
-                    if (chunkExtractor) {
-                        const renderedKeys = chunkExtractor.getRenderedComponentKeys()
-                        this.push(
-                            // nosemgrep: javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag - renderedKeys are internal bundler component-module keys tracked by ChunkExtractor, never request/user input, and are JSON.stringify-escaped before embedding.
-                            `<script${nonceAttr}>window.__SSR_RENDERED_COMPONENTS__=new Set(${JSON.stringify(renderedKeys)})</script>`
+                        buildTrailerHtml(
+                            chunkExtractor,
+                            requestCache,
+                            req,
+                            deferredRouteKey,
+                            buildDir,
+                            isBot,
+                            nonce,
+                            integrityManifest,
+                            routeDataKey
                         )
-                    }
-
-                    const { newCssPaths } = registerDeferredAssetsForRoute(
-                        deferredRouteKey,
-                        deferredAssets,
-                        isBot
                     )
-                    if (newCssPaths.length) {
-                        this.push(`<style>${readCssFromDisk(newCssPaths, buildDir)}</style>`)
-                    }
-                    if (!isBot) {
-                        this.push(generateScriptStrings(deferredAssets.scripts, nonce, integrityManifest))
-                    }
-
                     cb()
                 },
             })
@@ -761,7 +1173,7 @@ const _renderMarkUp = async (
 
                 onError(error: any) {
                     logSSRError("RENDER", error, req)
-                    safeCall(onRenderError, { req, res, store, error })
+                    callHookIfFn(onRenderError, { req, res, store, error })
                     cleanupSafeArea()
                     tail.destroy(error)
                     reject(markRenderFailure(error))
@@ -771,7 +1183,7 @@ const _renderMarkUp = async (
     } catch (error: any) {
         cleanupSafeArea()
         logSSRError("RENDER", error, req)
-        safeCall(onRenderError, { req, res, store, error })
+        callHookIfFn(onRenderError, { req, res, store, error })
         return Promise.reject(markRenderFailure(error))
     }
 }
@@ -831,7 +1243,7 @@ const _renderMarkUpStatic = async (
 
     const status = errorCode || routeStatus(allMatches)
     const state = store.getState()
-    const requestCache = createPPRRequestCache()
+    const requestCache = createLazyPPRRequestCache()
     const jsx = getComponent(store, context, req, fetcherData, isBot, chunkExtractor, requestCache)
     const shellEnd = renderEnd(state, res, jsx, errorCode, fetcherData)
     const finalProps: any = { ...shellStart, ...shellEnd, jsx, req, res, safeArea, statusCode: status }
@@ -887,7 +1299,11 @@ const _renderMarkUpStatic = async (
                     `[Static] ${cacheKey}: page contains request cookie values (${leaked.join(", ")}); not caching`
                 )
             } else {
-                staticPageCache.set(cacheKey, { buffer, statusCode: status })
+                const compressed = precompressStaticBuffer(buffer)
+                staticPageCache.set(cacheKey, {
+                    ...compressed,
+                    statusCode: status,
+                })
             }
         }
 
@@ -1038,12 +1454,16 @@ const prerenderPPRShell = async ({
             return null
         }
 
+        const preludeFinal = prepareReactScripts(prelude, placeholder)
         return {
-            prelude: prepareReactScripts(prelude, placeholder),
+            prelude: preludeFinal,
+            preludeBuffer: placeholder ? null : Buffer.from(preludeFinal, "utf8"),
             preloadOffset: findHeadPreloadOffset(prelude),
             postponed: JSON.stringify(result.postponed),
             placeholder,
             signature,
+            deferredVersion: getDeferredRouteVersion(getDeferredRouteKey(req, allMatches)),
+            shellStart,
             cssPaths: deferredCssPaths,
             builtAt: Date.now(),
         }
@@ -1066,7 +1486,14 @@ const shellFailures = new Map<string, number>()
 const learnedPreloads = new PreloadLearner()
 
 /** Resolves true when the response was handled, false to use the classic path (never after a write). */
-const _renderMarkUpPPR = async ({ req, res, store, allMatches, cachedRoutes, waitForParallelWork }: any) => {
+const _renderMarkUpPPR = async ({
+    req,
+    res,
+    store,
+    allMatches,
+    cachedRoutes,
+    waitForParallelWork,
+}: any) => {
     let appKey: any = ""
     if (typeof getPPRShellKey === "function") {
         try {
@@ -1079,7 +1506,7 @@ const _renderMarkUpPPR = async ({ req, res, store, allMatches, cachedRoutes, wai
     }
 
     // before the prerender too, so the Document sees the same values in both renders
-    safeCall(beforePPRFlush, { req, res, store })
+    callHookIfFn(beforePPRFlush, { req, res, store })
     if (res.headersSent) return true
 
     // An invalid nonce would get no placeholder and leak into the shared shell: serve it classic.
@@ -1090,28 +1517,28 @@ const _renderMarkUpPPR = async ({ req, res, store, allMatches, cachedRoutes, wai
     const key = `${cacheKey}|${appKey ?? ""}${appNonce ? "|nonce" : ""}`
     const chunkExtractor = collectAssets(req, allMatches)
     const fallback = getRouteComponent(allMatches)?.pprFallback ?? null
-    // A split() route gets setMetaData only once its chunk has loaded, and the shell is built before
-    // the fetchers (which load it) run: load it first, or the cached shell has no <title>.
-    await loadRouteComponents(allMatches)
-    // No route data yet; the shell is shared by every query string of this path.
-    const metaTags = tracedGetMetaData(allMatches, {}, { pathname: cacheKey })
-
-    // Rebuild the shell when the route has learned new deferred CSS/JS since it was built.
     const deferredRouteKey = getDeferredRouteKey(req, allMatches)
-    const signature = cssSignature([
-        ...getCachedDeferredCssPathsForRoute(deferredRouteKey),
-        ...getDeferredPreloadScriptUrls(deferredRouteKey, []),
-    ])
+    const deferredVersion = getDeferredRouteVersion(deferredRouteKey)
 
     // Development (vite dev server): rebuild the shell on every request so code edits show up.
     if (process.env.NODE_ENV === "development") shellCache.delete(key)
     let shell = shellCache.get(key)
-    if (shell && shell.signature !== signature) {
+    if (shell && shell.deferredVersion !== deferredVersion) {
         shellCache.delete(key)
         shell = null
     }
     const hit = Boolean(shell)
+    let metaTags: any[] = []
     if (!shell) {
+        // A split() route gets setMetaData only once its chunk has loaded, and the shell is built before
+        // the fetchers (which load it) run: load it first, or the cached shell has no <title>.
+        await loadRouteComponents(allMatches)
+        // No route data yet; the shell is shared by every query string of this path.
+        metaTags = tracedGetMetaData(allMatches, {}, { pathname: cacheKey })
+        const signature = cssSignature([
+            ...getCachedDeferredCssPathsForRoute(deferredRouteKey),
+            ...getDeferredPreloadScriptUrls(deferredRouteKey, []),
+        ])
         // a key whose shell failed recently goes classic instead of retrying on every request
         const failedAt = shellFailures.get(key)
         if (failedAt !== undefined && Date.now() - failedAt < PPR_FAILED_RETRY_MS) return false
@@ -1139,7 +1566,9 @@ const _renderMarkUpPPR = async ({ req, res, store, allMatches, cachedRoutes, wai
         shellFailures.delete(key)
     }
 
-    const { buildDir, shellStart, integrityManifest } = buildShellStart(
+    const buildDir = getBuildDir()
+    const integrityManifest = getIntegrityManifest()
+    const shellStart = shell.shellStart || buildShellStart(
         req,
         allMatches,
         chunkExtractor,
@@ -1147,7 +1576,7 @@ const _renderMarkUpPPR = async ({ req, res, store, allMatches, cachedRoutes, wai
         false,
         {},
         appNonce
-    )
+    ).shellStart
 
     const guard = guardLateResponseCalls(res, getLogger())
     let statusCode = routeStatus(allMatches)
@@ -1213,10 +1642,14 @@ const _renderMarkUpPPR = async ({ req, res, store, allMatches, cachedRoutes, wai
     }
     const learnPreloads = preloadKey !== null
     const preloads = learnPreloads ? learnedPreloads.get(preloadKey as string).join("") : ""
-    res.write(applyNonce(insertAt(shell.prelude, shell.preloadOffset, preloads), shell.placeholder, appNonce))
+    if (!preloads && !shell.placeholder && shell.preludeBuffer) {
+        res.write(shell.preludeBuffer)
+    } else {
+        res.write(applyNonce(insertAt(shell.prelude, shell.preloadOffset, preloads), shell.placeholder, appNonce))
+    }
     if (typeof res.flush === "function") res.flush()
 
-    const requestCache = createPPRRequestCache()
+    const requestCache = createLazyPPRRequestCache()
     const tree = getPPRAppTree({
         store,
         req,
@@ -1409,13 +1842,14 @@ async function _handler(req: any, res: any) {
         // render) assumes a real store. Log the coded error and fail the
         // request with a 500 rather than rendering with `store = null`, which
         // surfaces as a confusing render-time crash further down.
-        const configureStoreErr = validateConfigureStore(createStore)
-        if (configureStoreErr) {
-            handleError(configureStoreErr)
+        if (configureStoreErrAtLoad) {
+            handleError(configureStoreErrAtLoad)
             if (!res.headersSent) res.status(500).send("Internal Server Error")
             return
         }
-        const store = await createStore({}, req, res)
+        const maybeStore = createStore({}, req, res)
+        const store =
+            maybeStore && typeof (maybeStore as any).then === "function" ? await maybeStore : maybeStore
 
         // res.locals.cspNonce is set before the app's middlewares run (see
         // cspNonceMiddleware) and may be replaced by the app's own nonce. Use it
@@ -1429,10 +1863,12 @@ async function _handler(req: any, res: any) {
         if (nonce) res.locals.cspNonce = nonce
 
         const cachedRoutes = getCachedRoutes()
-        const allMatches = cachedRoutes ? NestedMatchRoutes(cachedRoutes, req.originalUrl) || [] : []
+        const matchResult = cachedRoutes ? fastMatchRoutesWithPath(cachedRoutes, req.originalUrl) : null
+        const allMatches = matchResult ? matchResult.matches : []
+        const matchIndexPath = matchResult ? matchResult.indexPath : undefined
         let allTags: any = []
 
-        safeCall(onRouteMatch, { req, res, matches: allMatches, store })
+        callHookIfFn(onRouteMatch, { req, res, matches: allMatches, store })
 
         if (res.headersSent) return
 
@@ -1473,11 +1909,13 @@ async function _handler(req: any, res: any) {
         }
 
         const renderMode = getRenderMode(allMatches)
-        const hasSafeArea = parseSafeAreaFromHeaders(req) !== null
+        const parsedSafeArea = parseSafeAreaFromHeaders(req)
+        const hasSafeArea = parsedSafeArea !== null
 
         try {
-            await tracedAppServerSideFunction({ store, req, res, runInParallel })
-            safeCall(onAppServerSideSuccess, { req, res, store })
+            const maybeAppRes = tracedAppServerSideFunction({ store, req, res, runInParallel })
+            if (maybeAppRes && typeof maybeAppRes.then === "function") await maybeAppRes
+            callHookIfFn(onAppServerSideSuccess, { req, res, store })
 
             if (res.headersSent) {
                 // The response is already out, but registered work still finishes before the handler returns.
@@ -1500,8 +1938,7 @@ async function _handler(req: any, res: any) {
                     if (failed) throw failed.error
                     res.setHeader("x-rendering-mode", "static-cache-hit")
                     res.status(cached.statusCode)
-                    res.set({ "content-type": "text/html; charset=utf-8" })
-                    res.end(cached.buffer)
+                    sendStaticCachedPage(req, res, cached)
                     return
                 }
             }
@@ -1519,7 +1956,7 @@ async function _handler(req: any, res: any) {
                     })
                 } catch (error: any) {
                     logSSRError("RENDER", error, req)
-                    safeCall(onRenderError, { req, res, store, error })
+                    callHookIfFn(onRenderError, { req, res, store, error })
                     if (res.headersSent) {
                         if (!res.writableEnded) res.end()
                         if (parallelWork.length) await waitForParallelWork()
@@ -1535,19 +1972,20 @@ async function _handler(req: any, res: any) {
 
             // Page fetchers can now run while parallel work is still running.
             const fetcherResult = tracedServerDataFetcher(
-                { routes: cachedRoutes, req, res, url: req.originalUrl },
+                { routes: cachedRoutes, req, res, url: req.originalUrl, matchedRoutes: allMatches },
                 { store }
             )
             const parallelResult = waitForParallelWork()
 
             // Both finish before any fetcher hook runs or store state is serialized.
             // A fetcher rejection is ignored here and rethrown by the await below.
-            await fetcherResult.catch(() => {})
-            const failed = await parallelResult
-
-            // A response a fetcher already sent (e.g. a redirect) wins over a parallel failure.
-            // Otherwise it takes the same catch below as a rejected serverSideFunction.
-            if (failed && !res.headersSent) throw failed.error
+            if (parallelResult) {
+                await fetcherResult.catch(() => {})
+                const failed = await parallelResult
+                // A response a fetcher already sent (e.g. a redirect) wins over a parallel failure.
+                // Otherwise it takes the same catch below as a rejected serverSideFunction.
+                if (failed && !res.headersSent) throw failed.error
+            }
 
             try {
                 fetcherData = await fetcherResult
@@ -1569,7 +2007,7 @@ async function _handler(req: any, res: any) {
                 const chunkExtractor = collectAssets(req, allMatches)
 
                 if (err) {
-                    safeCall(onFetcherError, { req, res, store, error: err })
+                    callHookIfFn(onFetcherError, { req, res, store, error: err })
 
                     if (res.headersSent) return
 
@@ -1584,10 +2022,12 @@ async function _handler(req: any, res: any) {
                         allMatches,
                         context,
                         chunkExtractor,
-                        nonce
+                        nonce,
+                        matchIndexPath,
+                        parsedSafeArea
                     )
                 } else {
-                    safeCall(onFetcherSuccess, { req, res, store })
+                    callHookIfFn(onFetcherSuccess, { req, res, store })
 
                     if (res.headersSent) return
 
@@ -1601,13 +2041,15 @@ async function _handler(req: any, res: any) {
                         allMatches,
                         context,
                         chunkExtractor,
-                        nonce
+                        nonce,
+                        matchIndexPath,
+                        parsedSafeArea
                     )
                 }
             } catch (error: any) {
                 if (isRenderFailure(error)) throw error
                 logSSRError("FETCHER", error, req)
-                safeCall(onFetcherError, { req, res, store, error })
+                callHookIfFn(onFetcherError, { req, res, store, error })
 
                 if (res.headersSent) return
 
@@ -1622,7 +2064,9 @@ async function _handler(req: any, res: any) {
                     allMatches,
                     context,
                     chunkExtractor,
-                    nonce
+                    nonce,
+                    matchIndexPath,
+                    parsedSafeArea
                 )
             }
         } catch (error: any) {
@@ -1631,7 +2075,7 @@ async function _handler(req: any, res: any) {
             // serverSideFunction can throw with parallel work still running. A parallel failure is
             // only traced here; the hook below still gets the error this catch received.
             if (parallelWork.length) await waitForParallelWork()
-            safeCall(onAppServerSideError, { req, res, store, error })
+            callHookIfFn(onAppServerSideError, { req, res, store, error })
 
             if (res.headersSent) return
 
@@ -1647,12 +2091,14 @@ async function _handler(req: any, res: any) {
                 allMatches,
                 context,
                 chunkExtractor,
-                nonce
+                nonce,
+                matchIndexPath,
+                parsedSafeArea
             )
         }
     } catch (error: any) {
         logSSRError("REQUEST_HANDLING", error, req)
-        safeCall(onRequestError, { req, res, error })
+        callHookIfFn(onRequestError, { req, res, error })
         sendFailure(res, error)
     }
 }

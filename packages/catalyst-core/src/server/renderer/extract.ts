@@ -9,7 +9,7 @@ declare global {
     namespace NodeJS {
         interface Process {
             cssFileCache?: Record<string, string>
-            deferredAssetsByRoute?: Map<any, { css: Set<any>; js: Set<any> }>
+            deferredAssetsByRoute?: Map<any, { css: Set<any>; js: Set<any>; version: number }>
         }
     }
 }
@@ -24,11 +24,24 @@ if (!process.cssFileCache) process.cssFileCache = {}
 // process.cssFileCache inside readCssFromDisk (no repeat disk read).
 if (!process.deferredAssetsByRoute) process.deferredAssetsByRoute = new Map()
 
+// Cache joined CSS output tied to the current process.cssFileCache identity so resetting
+// process.cssFileCache in tests automatically invalidates derived joined strings.
+let joinedCssCacheOwner: Record<string, string> | null = null
+const joinedCssCache = new Map<string, string>()
+
+function ensureDeferredMap() {
+    if (!process.deferredAssetsByRoute) process.deferredAssetsByRoute = new Map()
+    return process.deferredAssetsByRoute
+}
+
 const routeRecord = (routeKey: any) => {
-    let rec = process.deferredAssetsByRoute!.get(routeKey)
+    const map = ensureDeferredMap()
+    let rec = map.get(routeKey)
     if (!rec) {
-        rec = { css: new Set(), js: new Set() }
-        process.deferredAssetsByRoute!.set(routeKey, rec)
+        rec = { css: new Set(), js: new Set(), version: 0 }
+        map.set(routeKey, rec)
+    } else if (rec.version === undefined) {
+        rec.version = 0
     }
     return rec
 }
@@ -39,11 +52,18 @@ export const getDeferredRouteKey = (req: any, allMatches: any = []) => {
     return allMatches?.length ? (allMatches[allMatches.length - 1]?.route?.path ?? null) : null
 }
 
+/** Monotonic version counter for a route's learned deferred assets (0 when none seen yet). */
+export const getDeferredRouteVersion = (routeKey: any): number => {
+    if (!routeKey) return 0
+    const rec = process.deferredAssetsByRoute?.get(routeKey)
+    return rec?.version || 0
+}
+
 /** CSS paths (manifest-relative) previously deferred on this route — for <head> inlining. */
 export const getCachedDeferredCssPathsForRoute = (routeKey: any) => {
     if (!routeKey) return []
-    const rec = process.deferredAssetsByRoute!.get(routeKey)
-    return rec ? [...rec.css] : []
+    const rec = process.deferredAssetsByRoute?.get(routeKey)
+    return rec && rec.css.size > 0 ? [...rec.css] : []
 }
 
 /**
@@ -57,19 +77,29 @@ export const registerDeferredAssetsForRoute = (
     { css = [], js = [] }: any = {},
     isBot = false
 ) => {
-    if (!routeKey) return { newCssPaths: [] }
+    if (!routeKey || (css.length === 0 && (isBot || js.length === 0))) return { newCssPaths: [] }
     const rec = routeRecord(routeKey)
     const newCssPaths: any[] = []
-    for (const p of css) {
+    let changed = false
+    for (let i = 0; i < css.length; i++) {
+        const p = css[i]
         if (!p) continue
-        if (!rec.css.has(p)) newCssPaths.push(p)
-        rec.css.add(p)
-    }
-    if (!isBot) {
-        for (const url of js) {
-            if (url) rec.js.add(url)
+        if (!rec.css.has(p)) {
+            newCssPaths.push(p)
+            rec.css.add(p)
+            changed = true
         }
     }
+    if (!isBot) {
+        for (let i = 0; i < js.length; i++) {
+            const url = js[i]
+            if (url && !rec.js.has(url)) {
+                rec.js.add(url)
+                changed = true
+            }
+        }
+    }
+    if (changed) rec.version++
     return { newCssPaths }
 }
 
@@ -81,22 +111,74 @@ export const registerDeferredAssetsForRoute = (
  */
 export const getDeferredPreloadScriptUrls = (routeKey: any, excludeUrls: any = []) => {
     if (!routeKey) return []
-    const rec = process.deferredAssetsByRoute!.get(routeKey)
-    if (!rec) return []
+    const rec = process.deferredAssetsByRoute?.get(routeKey)
+    if (!rec || rec.js.size === 0) return []
     const exclude = new Set(excludeUrls)
     return [...rec.js].filter((url: any) => url && !exclude.has(url))
 }
 
 const INTEGRITY_VALUE = /^sha(256|384|512)-[A-Za-z0-9+/]+={0,2}( sha(256|384|512)-[A-Za-z0-9+/]+={0,2})*$/
 
+interface ValidatedSri {
+    integrity: string
+    crossOrigin: "anonymous"
+    attrStr: string
+}
+
+const sriValidationCache = new WeakMap<object, Map<string, ValidatedSri | null>>()
+
 /**
  * Subresource Integrity attributes for a URL, from the integrity manifest
  * ({ [url]: "sha384-..." }). Returns null when the URL has no valid entry.
+ * Validated results are cached per integrityManifest object via WeakMap.
  */
+const getIntegrityEntry = (url: any, integrityManifest: any): ValidatedSri | null => {
+    if (!integrityManifest || typeof integrityManifest !== "object") return null
+    let map = sriValidationCache.get(integrityManifest)
+    if (!map) {
+        map = new Map()
+        sriValidationCache.set(integrityManifest, map)
+    }
+    const cached = map.get(url)
+    if (cached !== undefined) return cached
+    const integrity = integrityManifest[url]
+    const entry: ValidatedSri | null =
+        typeof integrity === "string" && INTEGRITY_VALUE.test(integrity)
+            ? {
+                  integrity,
+                  crossOrigin: "anonymous",
+                  attrStr: ` integrity="${integrity}" crossorigin="anonymous"`,
+              }
+            : null
+    map.set(url, entry)
+    return entry
+}
+
 const getIntegrityAttributes = (url: any, integrityManifest: any) => {
-    const integrity = integrityManifest?.[url]
-    if (typeof integrity !== "string" || !INTEGRITY_VALUE.test(integrity)) return null
-    return { integrity, crossOrigin: "anonymous" }
+    const entry = getIntegrityEntry(url, integrityManifest)
+    return entry ? { integrity: entry.integrity, crossOrigin: entry.crossOrigin } : null
+}
+
+/**
+ * HTML string form of <link rel="modulepreload"> tags (matches React 19 SSR output attribute casing).
+ */
+export const generateModulePreloadLinkStrings = (
+    jsUrls: any = [],
+    nonce?: string,
+    integrityManifest: any = {}
+) => {
+    if (!jsUrls || jsUrls.length === 0) return ""
+    const nonceAttr = nonce ? ` nonce="${nonce}"` : ""
+    const seen = new Set<any>()
+    let out = ""
+    for (let i = 0; i < jsUrls.length; i++) {
+        const url = jsUrls[i]
+        if (seen.has(url)) continue
+        seen.add(url)
+        const sri = getIntegrityEntry(url, integrityManifest)
+        out += `<link rel="modulepreload" href="${url}" fetchPriority="high"${nonceAttr}${sri ? sri.attrStr : ""}/>`
+    }
+    return out
 }
 
 /**
@@ -194,6 +276,16 @@ export const generateCustomLinkHeader = (links: EarlyHintLink[] = []) =>
 export const readCssFromDisk = (cssPaths: any = [], basePath?: string) => {
     if (!cssPaths.length) return ""
 
+    if (!process.cssFileCache) process.cssFileCache = {}
+    if (joinedCssCacheOwner !== process.cssFileCache) {
+        joinedCssCache.clear()
+        joinedCssCacheOwner = process.cssFileCache
+    }
+
+    const cacheKey = `${basePath || ""}\0${cssPaths.join("\0")}`
+    const cachedJoined = joinedCssCache.get(cacheKey)
+    if (cachedJoined !== undefined) return cachedJoined
+
     const seen = new Set()
     const chunks: any[] = []
 
@@ -206,18 +298,20 @@ export const readCssFromDisk = (cssPaths: any = [], basePath?: string) => {
         const filePath = path.isAbsolute(asset) ? asset : path.join(basePath!, asset.replace(/^\/+/, ""))
 
         try {
-            if (!process.cssFileCache![filePath]) {
-                process.cssFileCache![filePath] = fs.readFileSync(filePath, "utf8")
+            if (!process.cssFileCache[filePath]) {
+                process.cssFileCache[filePath] = fs.readFileSync(filePath, "utf8")
             }
-            if (process.cssFileCache![filePath]) {
-                chunks.push(process.cssFileCache![filePath])
+            if (process.cssFileCache[filePath]) {
+                chunks.push(process.cssFileCache[filePath])
             }
         } catch {
             // Silently skip unreadable assets in production
         }
     }
 
-    return chunks.join("\n")
+    const joined = chunks.join("\n")
+    joinedCssCache.set(cacheKey, joined)
+    return joined
 }
 
 // ── React elements (for SSR rendering inside <Head>) ───────────────────
@@ -254,12 +348,16 @@ export const generateCssLinkStrings = (cssUrls: any = []) =>
  * @param {object} [integrityManifest] - SRI hashes keyed by URL, set when SCRIPT_INTEGRITY_ENABLE is on.
  */
 export const generateScriptStrings = (jsUrls: any = [], nonce?: string, integrityManifest: any = {}) => {
+    if (!jsUrls || jsUrls.length === 0) return ""
     const nonceAttr = nonce ? ` nonce="${nonce}"` : ""
-    return [...new Set<any>(jsUrls)]
-        .map((url: any) => {
-            const sri = getIntegrityAttributes(url, integrityManifest)
-            const sriAttr = sri ? ` integrity="${sri.integrity}" crossorigin="${sri.crossOrigin}"` : ""
-            return `<script type="module"${nonceAttr}${sriAttr} src="${url}"></script>`
-        })
-        .join("")
+    const seen = new Set<any>()
+    let out = ""
+    for (let i = 0; i < jsUrls.length; i++) {
+        const url = jsUrls[i]
+        if (seen.has(url)) continue
+        seen.add(url)
+        const sri = getIntegrityEntry(url, integrityManifest)
+        out += `<script type="module"${nonceAttr}${sri ? sri.attrStr : ""} src="${url}"></script>`
+    }
+    return out
 }

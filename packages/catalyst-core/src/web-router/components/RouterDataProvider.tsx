@@ -6,11 +6,46 @@ import {
     useParams,
     useSearchParams,
     UNSAFE_RouteContext,
-    matchRoutes,
 } from "react-router"
 import type { Location, NavigateFunction, Params, RouteMatch, RouteObject } from "react-router"
 import { OneMgRouterContext } from "../context.jsx"
+import { fastMatchRoutes } from "../../router/fastMatchRoutes.js"
 import sanitizeHtml from "sanitize-html"
+
+// All 106 HTML4 legacy named character references that htmlparser2 (used by sanitize-html)
+// decodes even without a trailing semicolon (e.g. "&copy=1", "&reg=in", "&not=0").
+const LEGACY_ENTITY_RE =
+    /&(?:AElig|AMP|Aacute|Acirc|Agrave|Aring|Atilde|Auml|COPY|Ccedil|ETH|Eacute|Ecirc|Egrave|Euml|GT|Iacute|Icirc|Igrave|Iuml|LT|Ntilde|Oacute|Ocirc|Ograve|Oslash|Otilde|Ouml|QUOT|REG|THORN|Uacute|Ucirc|Ugrave|Uuml|Yacute|aacute|acirc|acute|aelig|agrave|amp|aring|atilde|auml|brvbar|ccedil|cedil|cent|copy|curren|deg|divide|eacute|ecirc|egrave|eth|euml|frac12|frac14|frac34|gt|iacute|icirc|iexcl|igrave|iquest|iuml|laquo|lt|macr|micro|middot|nbsp|not|ntilde|oacute|ocirc|ograve|ordf|ordm|oslash|otilde|ouml|para|plusmn|pound|quot|raquo|reg|sect|shy|sup1|sup2|sup3|szlig|thorn|times|uacute|ucirc|ugrave|uml|uuml|yacute|yen|yuml)/
+const NEEDS_SANITIZE_RE = /[<>&]/
+const HAS_SPECIAL_ENTITY_CHARS_RE = /[<>#;]/
+const SANITIZE_CACHE_MAX = 512
+const sanitizeCache = new Map<string, string>()
+
+function sanitizeRoutePart(value: string): string {
+    if (!value || !NEEDS_SANITIZE_RE.test(value)) return value
+    if (!HAS_SPECIAL_ENTITY_CHARS_RE.test(value) && !LEGACY_ENTITY_RE.test(value)) {
+        return value.replace(/&/g, "&amp;")
+    }
+    if (value.length <= 256) {
+        const cached = sanitizeCache.get(value)
+        if (cached !== undefined) {
+            sanitizeCache.delete(value)
+            sanitizeCache.set(value, cached)
+            return cached
+        }
+        const cleaned = sanitizeHtml(value)
+        if (sanitizeCache.size >= SANITIZE_CACHE_MAX) {
+            sanitizeCache.delete(sanitizeCache.keys().next().value as string)
+        }
+        sanitizeCache.set(value, cleaned)
+        return cleaned
+    }
+    return sanitizeHtml(value)
+}
+
+const NOOP = () => {}
+const SERVER_REFETCH_DATA = () => NOOP
+const SERVER_CLEAR = () => NOOP
 
 /**
  * Data a route fetcher produced, as exposed by useCurrentRouteData / useRouterData.
@@ -53,8 +88,8 @@ const INITIAL_DATA_STATE: RouteData = {
     error: null,
     isFetching: false,
     isFetched: false,
-    refetch: () => {},
-    clear: () => {},
+    refetch: NOOP,
+    clear: NOOP,
 }
 
 /**
@@ -89,6 +124,8 @@ export interface ServerFetchDataProps {
     req: any
     /** Express response object */
     res?: any
+    /** Pre-matched route array to skip re-running matchRoutes inside serverDataFetcher */
+    matchedRoutes?: RouteMatch[] | null
 }
 
 /**
@@ -103,8 +140,11 @@ export const serverDataFetcher = async (
 ): Promise<RoutesData> => {
     const routesData: RoutesData = {}
     const { routes, url, req, res: responseInstance } = serverFetchDataProps
-    const matchedRoutes = matchRoutes(routes, url)
-    if (matchedRoutes) {
+    const matchedRoutes =
+        serverFetchDataProps.matchedRoutes !== undefined
+            ? serverFetchDataProps.matchedRoutes
+            : fastMatchRoutes(routes, url)
+    if (matchedRoutes && matchedRoutes.length > 0) {
         const searchParams = req.query
         const params = matchedRoutes[matchedRoutes.length - 1].params
         // Key on the raw query string, as the browser does with location.search.
@@ -113,15 +153,34 @@ export const serverDataFetcher = async (
         const queryStart = url.indexOf("?")
         const searchParamsString =
             queryStart === -1 || queryStart === url.length - 1 ? "" : url.slice(queryStart)
-        await Promise.allSettled(
-            matchedRoutes.map(async (match) => {
-                const res = await fetchRouteData(
-                    { req, res: responseInstance, route: match.route, params, searchParams },
-                    fetcherArgs
-                )
-                routesData[generateRouteKey(match, searchParamsString)] = res
+        let pending: Promise<void>[] | null = null
+        for (let i = 0; i < matchedRoutes.length; i++) {
+            const match = matchedRoutes[i]
+            const key = generateRouteKey(match, searchParamsString)
+            const r: any = match.route
+            const rc: any = r.component || r.Component || r.element
+            const hasLoad = typeof rc?.load === "function"
+            const isProdLoaded = process.env.NODE_ENV === "production" && rc?.__loadedModule != null
+            if (!hasLoad || isProdLoaded) {
+                const mod = isProdLoaded ? rc.__loadedModule : null
+                const fetcher = typeof window === "undefined" ? mod?.default?.serverFetcher : mod?.default?.clientFetcher
+                if (!fetcher || typeof fetcher !== "function") {
+                    routesData[key] = { ...INITIAL_DATA_STATE, fetcherNotAvailable: true }
+                    continue
+                }
+            }
+            const p = fetchRouteData(
+                { req, res: responseInstance, route: match.route, params, searchParams },
+                fetcherArgs
+            ).then((res) => {
+                routesData[key] = res
             })
-        )
+            if (!pending) pending = [p]
+            else pending.push(p)
+        }
+        if (pending) {
+            await Promise.allSettled(pending)
+        }
     }
     return routesData
 }
@@ -141,8 +200,10 @@ const fetchRouteData = async (
     const { route } = routerProps
     const routeComponent = route.component || route.Component || route.element
     let component: any = null
-    // If component is imported through loadable
-    if (typeof routeComponent?.load === "function") {
+    if (process.env.NODE_ENV === "production" && routeComponent?.__loadedModule != null) {
+        component = routeComponent.__loadedModule
+    } else if (typeof routeComponent?.load === "function") {
+        // If component is imported through loadable
         try {
             component = await routeComponent.load()
         } catch (err) {
@@ -183,11 +244,14 @@ const fetcherVersion = (route: any): number => routeComponent(route)?.__fetcherV
  * @param routeContext route context object
  * @returns Array of matched routes
  */
-const getMatchedRoutes = ({ matches, outlet }: any): any[] => {
-    if (outlet) {
-        return getMatchedRoutes(outlet.props.routeContext)
+const getMatchedRoutes = (routeContext: any): any[] => {
+    if (!routeContext) return []
+    const { matches, outlet } = routeContext
+    const nextContext = outlet?.props?.routeContext ?? outlet?.props?.value
+    if (nextContext) {
+        return getMatchedRoutes(nextContext)
     }
-    return matches
+    return matches || []
 }
 
 /**
@@ -200,8 +264,8 @@ export const generateRouteKey = (match: RouteMatch, searchParamsString = ""): st
     const { pathname, route } = match
     // The key ends up JSON-serialized into an inline SSR <script> (fetcherData),
     // so strip markup from the request-controlled pathname and query string.
-    const sanitizedPathname = sanitizeHtml(pathname)
-    const sanitizedParams = sanitizeHtml(searchParamsString)
+    const sanitizedPathname = sanitizeRoutePart(pathname)
+    const sanitizedParams = sanitizeRoutePart(searchParamsString)
     if (route.children) {
         return `index${sanitizedPathname}${sanitizedParams}`
     }
@@ -230,6 +294,31 @@ export const RouterDataProvider = ({
     fetcherArgs = {},
     config = {},
 }: RouterDataProviderProps): any => {
+    // typeof window === "undefined" is process-invariant, keeping hook order identical per runtime.
+    if (typeof window === "undefined") {
+        const location = useLocation()
+        const params = useParams()
+        const navigate = useNavigate()
+        const routeContext = useContext(UNSAFE_RouteContext)
+        const matchedRoutes = getMatchedRoutes(routeContext)
+        return (
+            <OneMgRouterContext.Provider
+                value={{
+                    matchedRoutes,
+                    refetchData: SERVER_REFETCH_DATA,
+                    clear: SERVER_CLEAR,
+                    location,
+                    params,
+                    navigate,
+                }}
+            >
+                <RouterContext.Provider value={initialState as any}>
+                    {children}
+                </RouterContext.Provider>
+            </OneMgRouterContext.Provider>
+        )
+    }
+
     const match = useMatch("*")
     const location = useLocation()
     const params = useParams()
@@ -418,6 +507,20 @@ export const useCurrentRouteData = (): RouteData => {
 
     const routeKey = generateRouteKey(currentPageMatch, location.search)
     let currentPageData = context[routeKey]
+
+    if (typeof window === "undefined") {
+        if (!currentPageData) {
+            return INITIAL_DATA_STATE
+        }
+        if ("fetcherNotAvailable" in currentPageData) {
+            delete currentPageData.fetcherNotAvailable
+        }
+        return {
+            ...currentPageData,
+            refetch: NOOP,
+            clear: NOOP,
+        }
+    }
 
     useEffect(() => {
         if (currentPageData?.fetcherNotAvailable) {

@@ -2,11 +2,15 @@ import React, { useContext } from "react"
 import { PPRRenderContext } from "../../../web-router/components/PPR.jsx"
 
 const DEFAULT_SAFE_AREA = { top: 0, right: 0, bottom: 0, left: 0 }
+const DEFAULT_SAFE_AREA_JSON = '{"top":0,"right":0,"bottom":0,"left":0}'
 
 // React does not escape the body of an inline <script>, so a "</script>" inside
 // serialized state would end the block early. The JS parser reads \u003c back as
 // "<", so the payload the client sees is unchanged.
-const serialize = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c")
+const serialize = (value: unknown) => {
+    const json = JSON.stringify(value)
+    return json.includes("<") ? json.replace(/</g, "\\u003c") : json
+}
 
 /**
  * Body component which will be used in page component
@@ -42,7 +46,7 @@ export function Body(props) {
                 nonce={nonce}
                 /* eslint-disable-next-line risxss/catch-potential-xss-react */
                 dangerouslySetInnerHTML={{
-                    __html: `window.__SAFE_AREA_INITIAL__ = ${JSON.stringify(safeArea)}; window.__CATALYST_NATIVE_WEBVIEW__ = ${nativeWebView ? "true" : "false"}`,
+                    __html: `window.__SAFE_AREA_INITIAL__ = ${safeArea === DEFAULT_SAFE_AREA ? DEFAULT_SAFE_AREA_JSON : JSON.stringify(safeArea)}; window.__CATALYST_NATIVE_WEBVIEW__ = ${nativeWebView ? "true" : "false"}`,
                 }}
             />
             {process.env.NODE_ENV === "development" && (

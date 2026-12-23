@@ -1,4 +1,4 @@
-import { getUserAgentDetails } from "./userAgentUtil.js"
+import { isBotUserAgent } from "./userAgentUtil.js"
 
 // Loaded once at startup when OTEL is enabled; null otherwise.
 let _context: any, _trace: any, _IS_BOT_KEY: any
@@ -18,9 +18,7 @@ if ((process.env.OTEL_ENABLE as any) === true) {
 }
 
 export function botDetectionMiddleware(req: any, res: any, next: any) {
-    const ua = req.headers["user-agent"] || ""
-    const { googleBot, aiBot, statusCakeBot } = getUserAgentDetails(ua)
-    const isBot = !!(googleBot || aiBot || statusCakeBot)
+    const isBot = isBotUserAgent(req.headers["user-agent"] || "")
     res.locals.is_bot = isBot
 
     if (_context && _IS_BOT_KEY) {

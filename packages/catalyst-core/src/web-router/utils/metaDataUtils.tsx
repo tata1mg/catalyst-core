@@ -154,12 +154,12 @@ export function getMetaData(
         matchedRoutes?.forEach?.((match: any) => {
             const setMetaData = match?.route?.component?.setMetaData
             if (setMetaData) {
-                let tags = setMetaData(routeData, getSetMetaDataRoute(match, routeData, location))
-                allTags = [...allTags, tags]
+                const tags = setMetaData(routeData, getSetMetaDataRoute(match, routeData, location))
+                allTags.push(tags)
             }
         })
-        if (Array.isArray(allTags) && allTags.length > 0) {
-            let mergedTags = mergeHeadElements(...allTags)
+        if (allTags.length > 0) {
+            const mergedTags = mergeHeadElements(...allTags)
             allTags = mergedTags.map((el, index) =>
                 React.cloneElement(el, { "data-catalyst": true, key: index })
             )
