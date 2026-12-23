@@ -40,15 +40,18 @@ RUN npm install -g npm@12.0.2
 # the floor again: glob 14.0.6 (CVE-2026-137196, CVE-2026-144291) and minimatch
 # 11.0.10 (CVE-2026-140006, CVE-2026-140007, CVE-2026-141514). npm ci,
 # help-search and the docs build were checked against the swapped tree.
+# semver 7.8.6 fixes CVE-2026-137201 and postcss-selector-parser 7.1.8 fixes
+# CVE-2026-144684. Spectator's deploy gate also blocks on fixable Mediums.
 RUN npm install -g --prefix /tmp/npmpatch \
         undici@6.29.1 \
         ip-address@10.7.4 \
         brace-expansion@5.0.12 \
-        postcss-selector-parser@7.1.6 \
+        postcss-selector-parser@7.1.8 \
+        semver@7.8.6 \
         glob@14.0.6 \
         minimatch@11.0.10 \
         http-cache-semantics@4.3.0 && \
-    for pkg in undici ip-address brace-expansion postcss-selector-parser glob minimatch http-cache-semantics; do \
+    for pkg in undici ip-address brace-expansion postcss-selector-parser semver glob minimatch http-cache-semantics; do \
         rm -rf "/usr/local/lib/node_modules/npm/node_modules/$pkg" && \
         cp -R "/tmp/npmpatch/lib/node_modules/$pkg" \
               "/usr/local/lib/node_modules/npm/node_modules/$pkg"; \
