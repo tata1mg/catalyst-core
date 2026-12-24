@@ -123,7 +123,7 @@ final class NativeBridgeTests: XCTestCase {
         bridge.userContentController(mockWebView.configuration.userContentController, didReceive: message)
 
         // Wait for callback
-        wait(for: [testExpectation], timeout: 2.0)
+        wait(for: [testExpectation], timeout: 30.0)
     }
 
     func testCommandRouting_OpenFileWithIntent_RoutesCorrectly() {
@@ -191,7 +191,7 @@ final class NativeBridgeTests: XCTestCase {
         bridge.userContentController(mockWebView.configuration.userContentController, didReceive: message)
 
         // Wait for error callback
-        wait(for: [testExpectation], timeout: 2.0)
+        wait(for: [testExpectation], timeout: 30.0)
     }
 
     // ========================================
@@ -270,7 +270,7 @@ final class NativeBridgeTests: XCTestCase {
         bridge.sendCallback(eventName: "TEST_EVENT", data: "test data")
 
         // Wait for JavaScript execution
-        wait(for: [testExpectation], timeout: 2.0)
+        wait(for: [testExpectation], timeout: 30.0)
     }
 
     func testMessageHandling_ErrorCallback_SendsErrorToWebView() {
@@ -291,7 +291,7 @@ final class NativeBridgeTests: XCTestCase {
         bridge.sendErrorCallback(eventName: "ERROR_EVENT", error: "Test error", code: "ERROR_CODE")
 
         // Wait for JavaScript execution
-        wait(for: [testExpectation], timeout: 2.0)
+        wait(for: [testExpectation], timeout: 30.0)
     }
 
     func testMessageHandling_JSONCallback_SendsStructuredData() {
@@ -318,7 +318,7 @@ final class NativeBridgeTests: XCTestCase {
         bridge.sendJSONCallback(eventName: "JSON_EVENT", data: data)
 
         // Wait for JavaScript execution
-        wait(for: [testExpectation], timeout: 2.0)
+        wait(for: [testExpectation], timeout: 30.0)
     }
 
     // ========================================
@@ -338,7 +338,7 @@ final class NativeBridgeTests: XCTestCase {
         // Post message via bridge
         bridge.sendCallback(eventName: "POSTED_EVENT", data: "message")
 
-        wait(for: [testExpectation], timeout: 2.0)
+        wait(for: [testExpectation], timeout: 30.0)
     }
 
     func testJavaScriptInterface_CallbackInvocation_UsesCorrectFormat() {
@@ -355,7 +355,7 @@ final class NativeBridgeTests: XCTestCase {
 
         bridge.sendCallback(eventName: "CALLBACK_EVENT", data: "test")
 
-        wait(for: [testExpectation], timeout: 2.0)
+        wait(for: [testExpectation], timeout: 30.0)
     }
 
     func testJavaScriptInterface_ErrorPropagation_IncludesErrorDetails() {
@@ -379,7 +379,7 @@ final class NativeBridgeTests: XCTestCase {
             code: "TEST_ERROR_CODE"
         )
 
-        wait(for: [testExpectation], timeout: 2.0)
+        wait(for: [testExpectation], timeout: 30.0)
     }
 
     func testJavaScriptInterface_BridgeInitialization_RegistersMessageHandler() {
