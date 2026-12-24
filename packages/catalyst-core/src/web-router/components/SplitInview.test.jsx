@@ -109,4 +109,25 @@ describe("SplitInview", () => {
         )
         expect(ioOptions.threshold).toBe(0.5)
     })
+
+    it("shows the children once that observer reports an intersection, and stops watching", () => {
+        const onVisible = vi.fn()
+        render(
+            <SplitInview
+                fallback={<span>loading</span>}
+                rootOptions={{ threshold: 0.5 }}
+                onVisible={onVisible}
+            >
+                <span>real content</span>
+            </SplitInview>
+        )
+        const node = observedNodes[0]
+        act(() => fireIntersection(node, false))
+        expect(screen.getByText("loading")).toBeInTheDocument()
+
+        act(() => fireIntersection(node, true))
+        expect(screen.getByText("real content")).toBeInTheDocument()
+        expect(onVisible).toHaveBeenCalledTimes(1)
+        expect(observedNodes).toEqual([])
+    })
 })
