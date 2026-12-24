@@ -5,6 +5,7 @@ const {
     resolveInternalPluginsRoot,
     resolvePluginConfig,
     resolveAIPluginSource,
+    resolvePackagePluginRoots,
 } = require("./internalPluginUtils.js")
 const { formatBuildError, resolveOutputMode } = require("./buildErrorFormat.js")
 const { buildFailure } = require("../cli/diagnostic.js")
@@ -254,7 +255,7 @@ async function main() {
         const pluginConfig = { ...resolvePluginConfig(wvConfig), ...aiPlugin.toggles }
         const pluginComposition = composeIosPlugins({
             corePluginsRoot: resolveInternalPluginsRoot(catalystCorePath),
-            externalPluginRoots: aiPlugin.roots,
+            externalPluginRoots: [...resolvePackagePluginRoots(process.cwd()), ...aiPlugin.roots],
             iosProjectPath: PROJECT_DIR,
             pluginConfig,
             log: (message, status = "info") => progress.log(message, status),

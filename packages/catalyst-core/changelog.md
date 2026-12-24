@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- `catalyst-contacts`, a new opt-in package with a `useContacts` hook. `pick` opens the system contact picker, which needs no permission. `readAll` asks for the contacts permission and reads the whole address book. Install the package, set `WEBVIEW_CONFIG.plugins.contacts` to `true` and rebuild the apps. Apps that do not install it get no contacts permission. `WEBVIEW_CONFIG.contacts.usageDescription` sets the iOS permission text.
+- An npm package can ship native plugins for Android and iOS. It names the directory that holds them with `"catalyst": { "plugins": "plugins" }` in its `package.json`. The build and `catalyst plugins` find it when the app lists the package in `dependencies`, and `WEBVIEW_CONFIG.plugins` turns each plugin on, as for the internal ones.
+- `catalyst-core/PluginBridge`, the web side of the native plugins. `hasCommand` tells whether the installed app contains a plugin, on Android as well as iOS. `emit` returns the request's id and handlers receive it as `meta.requestId`.
+
 ### Fixed
 
 - `WebBridge.init()` works on Vite 8 in apps with `"type": "module"`. The default import of `catalyst-core/WebBridge` gave the whole module instead of the class, so the call threw `init is not a function` in the browser. TypeScript apps on `node16` or `nodenext` resolution can now call it too. Code that uses `WebBridge.default.init()` as a workaround must switch to `WebBridge.init()`.

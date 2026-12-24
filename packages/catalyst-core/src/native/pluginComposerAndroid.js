@@ -457,8 +457,16 @@ function updateProguardKeepRules(proguardPath, selectedClassNames, allKnownPlugi
     fs.writeFileSync(proguardPath, rules)
 }
 
-function composeAndroidPlugins({ corePluginsRoot, androidProjectPath, pluginConfig, log }) {
-    const discovered = discoverInternalPlugins(corePluginsRoot, log)
+function composeAndroidPlugins({
+    corePluginsRoot,
+    externalPluginRoots = [],
+    androidProjectPath,
+    pluginConfig,
+    log,
+}) {
+    const discovered = [corePluginsRoot, ...externalPluginRoots].flatMap((root) =>
+        discoverInternalPlugins(root, log)
+    )
     validatePlugins(discovered)
     const enabled = selectPluginsByConfig(discovered, pluginConfig, log)
     const selected = selectPluginsForPlatform(enabled, "android", log)

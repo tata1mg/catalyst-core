@@ -112,6 +112,23 @@ class PluginNativeBridge {
 
     init = () => this.ensureInitialized()
 
+    /**
+     * Whether this native build contains the plugin and the command. False in a browser, during a
+     * server render, and in an Android app built before the shell could report its plugins.
+     */
+    hasCommand = ({ pluginId, command } = {}) => {
+        let plugins = null
+        if (this.hasAndroidBridge()) {
+            plugins =
+                typeof window.PluginBridge.getPlugins === "function"
+                    ? JSON.parse(window.PluginBridge.getPlugins())
+                    : null
+        } else if (this.hasIOSBridge()) {
+            plugins = window.CatalystPlugins
+        }
+        return !!plugins?.[pluginId]?.includes(command)
+    }
+
     assertInitialized = () => {
         if (!this.isInitialized) {
             throw new Error("PluginBridge.init() must be called before using emit() or register()")
@@ -130,6 +147,7 @@ class PluginNativeBridge {
         }, 0)
     }
 
+    /** Returns the request's id, which the handlers get back as `meta.requestId`. */
     emit = ({ pluginId, command, data = null } = {}) => {
         const normalizedPluginId = this.normalizeRequiredString(pluginId, "pluginId")
         const normalizedCommand = this.normalizeRequiredString(command, "command")
@@ -149,12 +167,12 @@ class PluginNativeBridge {
 
         if (this.hasAndroidBridge()) {
             window.PluginBridge.emit(JSON.stringify(payload))
-            return
+            return payload.requestId
         }
 
         if (this.hasIOSBridge()) {
             window.webkit.messageHandlers.PluginBridge.postMessage(payload)
-            return
+            return payload.requestId
         }
 
         throw new Error("PluginBridge is not available in this environment")
@@ -175,8 +193,6 @@ class PluginNativeBridge {
     }
 
     dispatchCallback = (pluginId, eventName, payload, requestId = null, command = null) => {
-        void requestId
-
         const normalizedPluginId = typeof pluginId === "string" && pluginId.trim() ? pluginId.trim() : null
         const normalizedEventName =
             typeof eventName === "string" && eventName.trim() ? eventName.trim() : null
@@ -213,6 +229,7 @@ class PluginNativeBridge {
             pluginId: normalizedPluginId,
             eventName: normalizedEventName,
             command: normalizedCommand,
+            requestId,
         }
         toCall.forEach((handler) => {
             try {
@@ -226,5 +243,8 @@ class PluginNativeBridge {
 }
 
 const pluginNativeBridge = new PluginNativeBridge()
+
+// Named as well as default, for catalyst-core/PluginBridge: see src/WebBridge.ts.
+export { pluginNativeBridge as PluginBridge }
 
 export default pluginNativeBridge

@@ -504,4 +504,9 @@ class PluginBridgeTest {
 
         assertEquals(activity, context.context)
     }
+
+    @Test
+    fun `getPlugins returns an empty JSON object when no plugin is composed`() {
+        assertEquals("{}", PluginBridge(activity, webView, properties).getPlugins())
+    }
 }

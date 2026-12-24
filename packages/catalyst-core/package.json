@@ -30,6 +30,10 @@
             "types": "./dist/WebBridge.d.ts",
             "default": "./dist/WebBridge.js"
         },
+        "./PluginBridge": {
+            "types": "./dist/PluginBridge.d.ts",
+            "default": "./dist/PluginBridge.js"
+        },
         "./hooks": {
             "types": "./dist/native/bridge/hooks.d.ts",
             "default": "./dist/native/bridge/hooks.js"
@@ -47,6 +51,9 @@
             ],
             "WebBridge": [
                 "./dist/WebBridge.d.ts"
+            ],
+            "PluginBridge": [
+                "./dist/PluginBridge.d.ts"
             ],
             "router/ClientRouter": [
                 "./dist/router/ClientRouter.d.ts"

@@ -2,6 +2,7 @@
 
 const fs = require("fs")
 const path = require("path")
+const { createRequire } = require("module")
 
 function isDir(dirPath) {
     return fs.existsSync(dirPath) && fs.statSync(dirPath).isDirectory()
@@ -369,8 +370,42 @@ function resolveAIPluginSource(WEBVIEW_CONFIG, projectRoot, log = () => {}) {
     return { roots: [aiPluginsRoot], toggles: { ai: true } }
 }
 
+function readJsonIfPresent(filePath) {
+    return fs.existsSync(filePath) ? JSON.parse(fs.readFileSync(filePath, "utf8")) : null
+}
+
+/**
+ * An npm package can ship native plugins: it names the directory that holds them with
+ * `"catalyst": { "plugins": "plugins" }` in its package.json, laid out like internal-plugins.
+ * Returns that directory for each of the app's direct dependencies that has one. Installing the
+ * package only makes its plugins known; the app turns each on in WEBVIEW_CONFIG.plugins.
+ */
+function resolvePackagePluginRoots(projectRoot) {
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - fixed filename in the app's own directory.
+    const appManifestPath = path.join(projectRoot, "package.json")
+    const dependencies = Object.keys(readJsonIfPresent(appManifestPath)?.dependencies || {}).sort()
+    const appRequire = createRequire(appManifestPath)
+
+    return dependencies.flatMap((name) => {
+        // Looks in the parent node_modules too, where workspaces hoist packages.
+        const packageDir = (appRequire.resolve.paths(name) || [])
+            // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - name is a dependency the app itself declares.
+            .map((nodeModules) => path.join(nodeModules, name))
+            .find(isDir)
+        if (!packageDir) {
+            return []
+        }
+
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - fixed filename in an installed package.
+        const pluginsDir = readJsonIfPresent(path.join(packageDir, "package.json"))?.catalyst?.plugins
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - the installed package names its own directory.
+        return typeof pluginsDir === "string" ? [path.join(packageDir, pluginsDir)] : []
+    })
+}
+
 module.exports = {
     resolveAIPluginSource,
+    resolvePackagePluginRoots,
     discoverInternalPlugins,
     parsePluginManifest,
     resolvePluginConfig,
