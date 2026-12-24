@@ -2227,17 +2227,24 @@ jobs:
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-            # The cache mount keeps Trivy's vulnerability databases between
-            # the two scans; each `docker run --rm` otherwise starts empty
-            # and downloads them again. They are fetched while the image
-            # builds; if that fails, the scans download them as before.
+            # The image and Trivy's vulnerability databases stay in memory,
+            # about 4 GB. Writing them to the runner's disk and reading them
+            # back took 40 of the job's 110 seconds. Trivy reads the image
+            # from a file, so it is not stored in Docker first.
+            #
+            # The cache mount keeps the databases between the two scans; each
+            # `docker run --rm` otherwise starts empty and downloads them
+            # again. They are fetched while the image builds; if that fails,
+            # the scans download them as before.
             - name: Scan the docs image (deploy-gate parity)
               run: |
-                  mkdir -p "$RUNNER_TEMP/trivy-cache"
-                  TRIVY="docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $RUNNER_TEMP/trivy-cache:/root/.cache/trivy ghcr.io/aquasecurity/trivy:0.70.0 image"
+                  dir=/dev/shm/docs-scan
+                  mkdir -p "$dir/trivy-cache" "$dir/image"
+                  TRIVY="docker run --rm -v $dir/image:/image:ro -v $dir/trivy-cache:/root/.cache/trivy ghcr.io/aquasecurity/trivy:0.70.0 image"
                   ($TRIVY --download-db-only && $TRIVY --download-java-db-only) & databases=$!
-                  docker build --pull -f docs/Dockerfile -t catalyst-docs:ci .
+                  docker build --pull -f docs/Dockerfile \
+                    --output "type=docker,dest=$dir/image/docs.tar,compression=uncompressed,force-compression=true" .
                   wait "$databases" || true
-                  TRIVY="$TRIVY --scanners vuln --ignore-unfixed --skip-version-check"
-                  $TRIVY --severity LOW,MEDIUM catalyst-docs:ci || true
-                  $TRIVY --severity HIGH,CRITICAL --exit-code 1 catalyst-docs:ci
+                  TRIVY="$TRIVY --input /image/docs.tar --scanners vuln --ignore-unfixed --skip-version-check"
+                  $TRIVY --severity LOW,MEDIUM || true
+                  $TRIVY --severity HIGH,CRITICAL --exit-code 1
