@@ -101,6 +101,11 @@ class PluginBridge(
     private val pluginIdToClassName = GeneratedPluginIndex.pluginIdToClassName
     private val pluginToCommands = GeneratedPluginIndex.pluginToCommands
 
+    /** JSON of plugin id to command names, so JS can tell what this build contains. iOS injects the same as window.CatalystPlugins. */
+    @JavascriptInterface
+    fun getPlugins(): String =
+        JSONObject(pluginToCommands.mapValues { (_, commands) -> JSONArray(commands.sorted()) }).toString()
+
     @JavascriptInterface
     fun emit(payload: String?) {
         var request: PluginRequest? = null

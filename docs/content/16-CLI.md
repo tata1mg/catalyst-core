@@ -22,7 +22,7 @@ These commands apply to Catalyst `1.x`:
 | `catalyst build` | Create the production client, SSR, and offline-manifest build |
 | `catalyst serve` | Serve the production build after preflight checks |
 | `catalyst serve:inspect` | Serve the production build with the Node inspector (`--inspect`) attached |
-| `catalyst plugin` | Interactive TUI to enable or disable internal native plugins |
+| `catalyst plugin` | Interactive TUI to enable or disable native plugins |
 | `catalyst plugins` | Alias of `catalyst plugin` (listed in `catalyst --help`) |
 
 Run `catalyst --help` (or `-h`) for the full command list, or `catalyst --version` (or `-v`) to print the installed `catalyst-core` version. An unknown command suggests the closest valid command using edit-distance matching.
@@ -60,7 +60,7 @@ When invoking via npm scripts, pass flags after `--` (for example, `npm run buil
 ### Streaming and Interactive Exceptions
 
 - **`catalyst serve` / `catalyst serve:inspect`**: Once preflight checks finish and Express binds the port, stdout and stderr are inherited directly from the Node server process so log shippers (PM2, Docker, Datadog) receive raw JSON/text logs unchanged.
-- **`catalyst plugin` / `catalyst plugins`**: Launches an interactive terminal UI (`src/scripts/plugins.js`) that requires both `stdin` and `stdout` to be a TTY. It discovers internal plugins, reads existing `WEBVIEW_CONFIG.plugins` booleans from `config/config.json`, and supports keyboard controls (`up`/`down` move, `space`/`enter` toggle, `a` enable all, `n` disable all, `s` save and strip stale plugin keys, `q` exit without saving). When invoked without a TTY, it renders the current plugin state and exits cleanly without modifying `config/config.json`.
+- **`catalyst plugin` / `catalyst plugins`**: Launches an interactive terminal UI (`src/scripts/plugins.js`) that requires both `stdin` and `stdout` to be a TTY. It discovers the internal plugins and those shipped by packages in the app's `dependencies` (such as `catalyst-contacts`), reads existing `WEBVIEW_CONFIG.plugins` booleans from `config/config.json`, and supports keyboard controls (`up`/`down` move, `space`/`enter` toggle, `a` enable all, `n` disable all, `s` save and strip stale plugin keys, `q` exit without saving). When invoked without a TTY, it renders the current plugin state and exits cleanly without modifying `config/config.json`.
 - **`catalyst credentials:export <android|ios>`**: Writes only the single serialized credentials payload to `stdout` (so it can be piped to `pbcopy` or a secret manager) and prints setup guidance or error details to `stderr`.
 
 ## Environment Overrides (`KEY=value`)

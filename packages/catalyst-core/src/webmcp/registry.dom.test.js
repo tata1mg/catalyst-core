@@ -167,6 +167,56 @@ describe("registry with a DOM", () => {
         reg.off()
     })
 
+    it("keeps the old registration when the backend rejects the update", async () => {
+        const unregister = vi.fn()
+        const register = vi.fn(() => ({ id: "first", unregister }))
+        document.modelContext = { registerTool: register, getTools: () => [] }
+        const reg = listen("webmcp:register")
+        const k = newOwnerKey()
+        registerTool(k, "/p", makeSpec())
+        register.mockImplementation(() => {
+            throw new Error("backend down")
+        })
+
+        expect(() => updateToolSpec(k, { description: "new" })).not.toThrow()
+        expect(register).toHaveBeenCalledTimes(2)
+        expect(inspect().tools[0].receiptId).toBe("first")
+        expect(reg.events).toHaveLength(1)
+        await expect(invokeTool("t")).resolves.toBe("ok")
+        reg.off()
+    })
+
+    it("replaces the tool when the same owner registers again", () => {
+        const k = newOwnerKey()
+        registerTool(k, "/p", makeSpec())
+        expect(registerTool(k, "/q", makeSpec()).ok).toBe(true)
+        expect(inspect().tools.map((t) => t.routePath)).toEqual(["/q"])
+    })
+
+    it("refuses a call the backend makes after the tool is gone", async () => {
+        let backendSpec
+        document.modelContext = { registerTool: (s) => void (backendSpec = s), getTools: () => [] }
+        const execute = vi.fn()
+        const k = newOwnerKey()
+        registerTool(k, "", makeSpec({ execute }))
+        unregisterTool(k)
+        await expect(backendSpec.execute({})).rejects.toMatchObject({ code: "WEBMCP_ABORTED" })
+        expect(execute).not.toHaveBeenCalled()
+    })
+
+    it("reports a receipt that could not be unregistered", () => {
+        document.modelContext = {
+            registerTool: () => "id",
+            unregisterTool: () => {
+                throw new Error("unknown tool")
+            },
+            getTools: () => [],
+        }
+        expect(registerTool(newOwnerKey(), "", makeSpec()).receipt.unregister()).toBe(false)
+        delete document.modelContext.unregisterTool
+        expect(registerTool(newOwnerKey(), "", makeSpec({ name: "u" })).receipt.unregister()).toBe(false)
+    })
+
     it("aborts in-flight tool signals on unregister", async () => {
         let signal
         const k = newOwnerKey()

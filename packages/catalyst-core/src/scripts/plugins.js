@@ -6,7 +6,11 @@ import { fileURLToPath } from "node:url"
 import { bold, cyan, dim, green, red, yellow } from "ansis"
 
 const require = createRequire(import.meta.url)
-const { discoverInternalPlugins, resolveInternalPluginsRoot } = require("../native/internalPluginUtils.js")
+const {
+    discoverInternalPlugins,
+    resolveInternalPluginsRoot,
+    resolvePackagePluginRoots,
+} = require("../native/internalPluginUtils.js")
 
 const CONFIG_PATH = path.join(process.cwd(), "config", "config.json")
 const TICK = "x"
@@ -285,7 +289,9 @@ async function main() {
     const { raw: rawConfig, json: config } = readJsonFile(CONFIG_PATH, "App config")
     const catalystCoreRoot = fileURLToPath(new URL("../..", import.meta.url))
     const pluginsRoot = resolveInternalPluginsRoot(catalystCoreRoot)
-    const plugins = discoverInternalPlugins(pluginsRoot)
+    const plugins = [pluginsRoot, ...resolvePackagePluginRoots(process.cwd())].flatMap((root) =>
+        discoverInternalPlugins(root)
+    )
 
     if (plugins.length === 0) {
         console.log(yellow(`No internal plugins were discovered at ${pluginsRoot}`))

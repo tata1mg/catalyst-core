@@ -1,0 +1,53 @@
+{
+    "name": "catalyst-contacts",
+    "version": "0.1.0",
+    "description": "Contacts for catalyst-core apps: a useContacts hook over the iOS and Android address book",
+    "type": "module",
+    "main": "src/index.js",
+    "types": "src/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./src/index.d.ts",
+            "default": "./src/index.js"
+        },
+        "./package.json": "./package.json"
+    },
+    "catalyst": {
+        "plugins": "plugins"
+    },
+    "files": [
+        "src",
+        "plugins",
+        "!plugins/contacts/Package.swift",
+        "!plugins/contacts/Tests",
+        "!plugins/**/.build",
+        "README.md"
+    ],
+    "scripts": {
+        "test": "npm run test:types && vitest run",
+        "test:watch": "vitest",
+        "test:types": "tsc --noEmit"
+    },
+    "peerDependencies": {
+        "catalyst-core": ">=1.6.1",
+        "react": "^19.0.0"
+    },
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/tata1mg/catalyst-core.git",
+        "directory": "packages/catalyst-contacts"
+    },
+    "devDependencies": {
+        "@testing-library/dom": "10.4.1",
+        "@testing-library/react": "16.3.2",
+        "@types/node": "^22.20.1",
+        "@types/react": "^19.2.18",
+        "@vitest/coverage-v8": "4.1.11",
+        "jsdom": "30.0.1",
+        "react": "19.2.9",
+        "react-dom": "19.2.9",
+        "typescript": "^7.0.2",
+        "vitest": "4.1.11"
+    }
+}

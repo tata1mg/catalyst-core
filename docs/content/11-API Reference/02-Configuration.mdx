@@ -261,7 +261,8 @@ See [Cache Management](/content/02-Guides%20and%20Tutorials/02-First%20Universal
 | `WEBVIEW_CONFIG.edgeToEdge.enabled` | `boolean` | Enables Android/iOS edge-to-edge system bar drawing (`false` by default) |
 | `WEBVIEW_CONFIG.edgeToEdge.statusBarStyle` | `string` | Android status/navigation bar icon style: `"auto"` (default), `"dark-content"`, or `"light-content"` |
 | `WEBVIEW_CONFIG.ai.enabled` | `boolean` | Syncs the installed `catalyst-ai` native module into Android Gradle / iOS Xcode builds when `true` |
-| `WEBVIEW_CONFIG.plugins` | `object` | Map of `<pluginConfigKey>: boolean` managed interactively by `catalyst plugin` / `catalyst plugins` to compose internal Android and iOS plugins |
+| `WEBVIEW_CONFIG.plugins` | `object` | Map of `<pluginConfigKey>: boolean` managed interactively by `catalyst plugin` / `catalyst plugins` to compose Android and iOS plugins: the internal ones, and those of packages in the app's `dependencies` such as `catalyst-contacts` |
+| `WEBVIEW_CONFIG.contacts.usageDescription` | `string` | iOS contacts permission text, used when the `contacts` plugin from `catalyst-contacts` is on |
 
 ## Camera, Microphone, and File Inputs
 

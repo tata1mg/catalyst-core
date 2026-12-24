@@ -15,7 +15,11 @@ const {
 const { buildFailure } = require("../../cli/diagnostic.js")
 const TerminalProgress = require("../terminalProgress.js").default
 const { composeAndroidPlugins } = require("../pluginComposerAndroid.js")
-const { resolvePluginConfig, resolveInternalPluginsRoot } = require("../internalPluginUtils.js")
+const {
+    resolvePluginConfig,
+    resolveInternalPluginsRoot,
+    resolvePackagePluginRoots,
+} = require("../internalPluginUtils.js")
 
 const createConfigPhase = require("./config.js")
 const createAssetsPhase = require("./assets.js")
@@ -297,6 +301,7 @@ function createAndroidBuild(
             const pluginConfig = resolvePluginConfig(wvConfig)
             composeAndroidPlugins({
                 corePluginsRoot: resolveInternalPluginsRoot(catalystCorePath),
+                externalPluginRoots: resolvePackagePluginRoots(process.cwd()),
                 androidProjectPath: `${pwd}/androidProject`,
                 pluginConfig,
                 log: (message, status = "info") => progress.log(message, status),
@@ -430,6 +435,7 @@ function createAndroidBuild(
             const pluginConfig = resolvePluginConfig(wvConfig)
             composeAndroidPlugins({
                 corePluginsRoot: resolveInternalPluginsRoot(catalystCorePath),
+                externalPluginRoots: resolvePackagePluginRoots(process.cwd()),
                 androidProjectPath: `${pwd}/androidProject`,
                 pluginConfig,
                 log: (message, status = "info") => progress.log(message, status),

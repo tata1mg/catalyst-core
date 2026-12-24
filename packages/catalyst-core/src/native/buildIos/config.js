@@ -512,6 +512,10 @@ INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPo
                     WEBVIEW_CONFIG.location.usageDescription || DEFAULT_LOCATION_USAGE_DESCRIPTION
             }
             mergeIntoTopLevelObject(plistObject, pluginInfoPlist, "ios.infoPlist")
+            // The contacts plugin brings a generic text; App Review wants the app's own reason.
+            if (plistObject.NSContactsUsageDescription && WEBVIEW_CONFIG.contacts?.usageDescription) {
+                plistObject.NSContactsUsageDescription = WEBVIEW_CONFIG.contacts.usageDescription
+            }
             if (isGoogleSignInEnabled && resolvedReversedClientId) {
                 mergeUrlSchemes(plistObject, [{ name: "googleSignIn", schemes: [resolvedReversedClientId] }])
                 mergeQuerySchemes(plistObject, ["google", resolvedReversedClientId])

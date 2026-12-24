@@ -71,6 +71,13 @@ describe("declarative helpers", () => {
         expect(navigate).toHaveBeenCalledWith("/cart")
     })
 
+    it("frameworkTools: get_current_route returns what the app reports", async () => {
+        const current = { path: "/cart", params: {}, tools: ["checkout"] }
+        const [, currentRoute] = frameworkTools([{ path: "/cart" }], vi.fn(), () => current)
+        expect(currentRoute.name).toBe("get_current_route")
+        await expect(currentRoute.execute()).resolves.toBe(current)
+    })
+
     it("frameworkTools: navigate gives a distinct, actionable error for a route excluded via filterNavigable", async () => {
         const navigate = vi.fn()
         const navigableRoutes = [{ path: "/" }, { path: "/errors" }]

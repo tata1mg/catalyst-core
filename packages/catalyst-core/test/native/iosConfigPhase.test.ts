@@ -460,6 +460,41 @@ describe("updateInfoPlist", () => {
         expect(phase.restored).toEqual([phase.debugFile, phase.releaseFile])
     })
 
+    it("replaces the contacts plugin's permission text with the app's own, only when the plugin is on", async () => {
+        const WEBVIEW_CONFIG = { contacts: { usageDescription: "To know who your meetings are with" } }
+        const infoPlist = { NSContactsUsageDescription: "generic" }
+
+        const own = plistPhase({ WEBVIEW_CONFIG })
+        await own.updateInfoPlist({ infoPlist })
+        for (const plist of [own.debug(), own.release()]) {
+            expect(plist.NSContactsUsageDescription).toBe("To know who your meetings are with")
+        }
+
+        const generic = plistPhase()
+        await generic.updateInfoPlist({ infoPlist })
+        expect(generic.debug().NSContactsUsageDescription).toBe("generic")
+
+        const off = plistPhase({ WEBVIEW_CONFIG })
+        await off.updateInfoPlist()
+        expect(off.debug()).not.toHaveProperty("NSContactsUsageDescription")
+    })
+
+    it("adds the location text only when location is enabled", async () => {
+        const own = plistPhase({
+            WEBVIEW_CONFIG: { location: { enabled: true, usageDescription: "To find a shop near you" } },
+        })
+        await own.updateInfoPlist()
+        expect(own.debug().NSLocationWhenInUseUsageDescription).toBe("To find a shop near you")
+
+        const generic = plistPhase({ WEBVIEW_CONFIG: { location: { enabled: true } } })
+        await generic.updateInfoPlist()
+        expect(generic.debug().NSLocationWhenInUseUsageDescription).toEqual(expect.any(String))
+
+        const off = plistPhase()
+        await off.updateInfoPlist()
+        expect(off.debug()).not.toHaveProperty("NSLocationWhenInUseUsageDescription")
+    })
+
     it("skips a plist that does not exist", async () => {
         const phase = plistPhase({ debugPlist: null })
         await phase.updateInfoPlist()

@@ -1,0 +1,22 @@
+{
+    "id": "io.catalyst.contacts",
+    "configKey": "contacts",
+    "version": "0.1.0",
+    "displayName": "Contacts",
+    "description": "Reads contacts: the ones a person picks in the system picker, or the whole address book with permission.",
+    "category": "contacts",
+    "platforms": ["android", "ios"],
+    "commands": ["pick", "readAll"],
+    "android": {
+        "className": "io.yourname.androidproject.plugins.internal.contacts.ContactsPlugin",
+        "permissions": ["android.permission.READ_CONTACTS"],
+        "dependencies": []
+    },
+    "ios": {
+        "className": "ContactsPlugin",
+        "dependencies": [],
+        "infoPlist": {
+            "NSContactsUsageDescription": "This app uses your contacts to recognise the people you mention"
+        }
+    }
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest"
-import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from "fs"
+import { mkdtempSync, rmSync, mkdirSync, symlinkSync, writeFileSync } from "fs"
 import { tmpdir } from "os"
 import path from "path"
 import {
@@ -368,6 +368,12 @@ describe("runSetupChecks: WebMCP tools without WebMcpProvider (PREFLIGHT-023)", 
         writeSource("src/node_modules/pkg/index.js", TOOL_PAGE)
         writeSource("src/build/chunk.js", TOOL_PAGE)
         expect(codes()).toEqual([])
+    })
+
+    it("skips a source file that cannot be read, and still checks the rest", () => {
+        writeSource("src/js/containers/Cart/Cart.js", TOOL_PAGE)
+        symlinkSync(path.join(appDir, "gone.js"), path.join(appDir, "src", "dangling.js"))
+        expect(runSetupChecks(appDir).map((e) => e.code)).toEqual(["PREFLIGHT-023"])
     })
 
     it("reportSetupChecks prints a warning, not an error, and returns the count", () => {
