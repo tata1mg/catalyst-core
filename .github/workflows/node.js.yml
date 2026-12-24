@@ -65,6 +65,7 @@ jobs:
             ios: ${{ steps.native.outputs.ios }}
             docs: ${{ steps.filter.outputs.docs }}
             ai_android: ${{ steps.native.outputs.ai_android }}
+            contacts_android: ${{ steps.native.outputs.contacts_android }}
             android_release: ${{ steps.native.outputs.android_release }}
             ios_release: ${{ steps.native.outputs.ios_release }}
         steps:
@@ -143,6 +144,11 @@ jobs:
                         - 'packages/catalyst-core/src/native/iosnativeWebView/**'
                         # Generates the localhost.p12 the app target bundles.
                         - 'packages/catalyst-core/src/native/buildIos/localhostCert.js'
+                        # The iOS jobs test and compile the contacts plugin.
+                        - 'packages/catalyst-contacts/plugins/contacts/ios/**'
+                        - 'packages/catalyst-contacts/plugins/contacts/Tests/**'
+                        - 'packages/catalyst-contacts/plugins/contacts/Package.swift'
+                        - 'packages/catalyst-contacts/plugins/contacts/manifest.json'
                       # The optional catalyst-ai native library: its own sources,
                       # plus the androidProject build wiring that includes and
                       # links it (settings.gradle.kts / app build.gradle.kts /
@@ -157,6 +163,15 @@ jobs:
                         - 'packages/catalyst-core/src/native/androidProject/app/build.gradle.kts'
                         - 'packages/catalyst-core/src/native/androidProject/gradle/**'
                         - 'packages/catalyst-core/src/native/buildAndroid/**'
+                      # The contacts plugin's Kotlin, what composes it into the
+                      # Android project, and the project it is compiled in.
+                      contacts_android:
+                        - *workflows
+                        - 'packages/catalyst-contacts/plugins/contacts/android/**'
+                        - 'packages/catalyst-contacts/plugins/contacts/manifest.json'
+                        - 'packages/catalyst-core/src/native/androidProject/**'
+                        - 'packages/catalyst-core/src/native/pluginComposerAndroid.js'
+                        - 'packages/catalyst-core/src/native/internalPluginUtils.js'
                       # The release-build jobs run the CLI end to end on a
                       # fixture app, so besides the native projects they
                       # depend on the native build JS, the CLI, the error
@@ -210,6 +225,7 @@ jobs:
                   ANDROID: ${{ steps.filter.outputs.android }}
                   IOS: ${{ steps.filter.outputs.ios }}
                   AI_ANDROID: ${{ steps.filter.outputs.ai_android }}
+                  CONTACTS_ANDROID: ${{ steps.filter.outputs.contacts_android }}
                   ANDROID_RELEASE: ${{ steps.filter.outputs.android_release }}
                   IOS_RELEASE: ${{ steps.filter.outputs.ios_release }}
               run: |
@@ -223,6 +239,7 @@ jobs:
                       echo "android=$(off "$ANDROID")"
                       echo "ios=$(off "$IOS")"
                       echo "ai_android=$(off "$AI_ANDROID")"
+                      echo "contacts_android=$(off "$CONTACTS_ANDROID")"
                       echo "android_release=$(off "$ANDROID_RELEASE")"
                       echo "ios_release=$(off "$IOS_RELEASE")"
                   } >> "$GITHUB_OUTPUT"
@@ -1265,6 +1282,80 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
               run: gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
 
+    # The contacts plugin is Kotlin that only reaches an app when the app turns
+    # it on, so no other job compiles it. This composes it into the Android
+    # project the way a build does, then compiles and lints the app with it.
+    catalyst-contacts-android-compile:
+        needs: detect-changes
+        if: needs.detect-changes.outputs.contacts_android == 'true'
+        runs-on: ubuntu-latest
+        # actions: write for the fail-fast cancel step only -- see lint.
+        permissions:
+            contents: read
+            actions: write
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - name: Setup Node.js
+              uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+              with:
+                  node-version-file: ".nvmrc"
+
+            - name: Set up JDK 17
+              uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+              with:
+                  distribution: "temurin"
+                  java-version: "17"
+                  cache: gradle
+
+            # The composer needs only Node's own modules, so no npm ci.
+            - name: Compose the contacts plugin into androidProject
+              run: |
+                  node -e '
+                    const native = "./packages/catalyst-core/src/native"
+                    const { composeAndroidPlugins } = require(`${native}/pluginComposerAndroid.js`)
+                    composeAndroidPlugins({
+                      corePluginsRoot: `${native}/internal-plugins`,
+                      externalPluginRoots: ["packages/catalyst-contacts/plugins"],
+                      androidProjectPath: `${native}/androidProject`,
+                      pluginConfig: { contacts: true },
+                      log: console.log,
+                    })
+                  '
+
+            # Lint because it checks each Android API used against minSdk,
+            # which the compiler does not.
+            - name: Compile and lint :app with the contacts plugin
+              working-directory: packages/catalyst-core/src/native/androidProject
+              run: |
+                  chmod +x ./gradlew
+                  ./gradlew :app:compileDebugKotlin :app:lintDebug --console=plain
+
+            # Without these a compile that left the plugin out would pass.
+            - name: Assert the plugin and its permission are in the build
+              working-directory: packages/catalyst-core/src/native/androidProject/app/build
+              run: |
+                  set -euo pipefail
+                  find . -path "*/plugins/internal/contacts/ContactsPlugin.class" | grep . \
+                    || { echo "::error::ContactsPlugin was not compiled"; exit 1; }
+                  grep -rl --include=AndroidManifest.xml android.permission.READ_CONTACTS intermediates \
+                    || { echo "::error::READ_CONTACTS is not in the merged manifest"; exit 1; }
+
+            - name: Upload lint report
+              if: always()
+              uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+              with:
+                  name: contacts-android-lint-report
+                  path: packages/catalyst-core/src/native/androidProject/app/build/reports/lint-results-debug.html
+                  retention-days: 14
+
+            # Fail-fast cancel -- see the lint job for the rationale.
+            - name: Fail-fast -- cancel the rest of the run
+              if: failure()
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
+
     # Split from what was a single test-ios-unit job into two: CoreLogic
     # (this job) runs first, has zero dependencies, needs no simulator, and
     # is the only iOS target that can produce a real coverage percentage
@@ -1405,6 +1496,10 @@ jobs:
               with:
                   path: coverage-baseline-ios.json
                   key: coverage-baseline-ios-v1
+
+            # After the coverage steps: this package has no baseline of its own.
+            - name: Test the contacts plugin's Swift mapping
+              run: swift test --package-path packages/catalyst-contacts/plugins/contacts
 
             # Fail-fast cancel -- see the lint job for the rationale.
             - name: Fail-fast -- cancel the rest of the run
@@ -1719,6 +1814,39 @@ jobs:
                   path: coverage-baseline-ios-app.json
                   key: coverage-baseline-ios-app-v1
 
+            # After the tests and the coverage gate, so neither sees the plugin.
+            # Reuses their build, so only what the plugin changes is compiled.
+            - name: Compile the app with the contacts plugin
+              run: |
+                  set -o pipefail
+                  node -e '
+                    const native = "./packages/catalyst-core/src/native"
+                    const { composeIosPlugins } = require(`${native}/pluginComposerIos.js`)
+                    composeIosPlugins({
+                      corePluginsRoot: `${native}/internal-plugins`,
+                      externalPluginRoots: ["packages/catalyst-contacts/plugins"],
+                      iosProjectPath: `${native}/iosnativeWebView`,
+                      pluginConfig: { contacts: true },
+                      log: console.log,
+                    })
+                  '
+                  cd packages/catalyst-core/src/native/iosnativeWebView
+                  xcodebuild build \
+                    -project iosnativeWebView.xcodeproj \
+                    -scheme iosnativeWebView \
+                    -destination "generic/platform=iOS Simulator" \
+                    -clonedSourcePackagesDirPath .spm-cache \
+                    -disableAutomaticPackageResolution \
+                    -skipPackageUpdates \
+                    ARCHS=arm64 \
+                    COMPILATION_CACHE_ENABLE_CACHING=YES \
+                    COMPILATION_CACHE_CAS_PATH="$XCODE_CAS_DIR" \
+                    COMPILER_INDEX_STORE_ENABLE=NO \
+                    CODE_SIGNING_ALLOWED=NO \
+                    | tee "$RUNNER_TEMP/contacts-build.log" | xcbeautify --renderer github-actions
+                  grep -q "ContactsPlugin.swift" "$RUNNER_TEMP/contacts-build.log" \
+                    || { echo "::error::ContactsPlugin.swift was not compiled"; exit 1; }
+
             # Fail-fast cancel -- see the lint job for the rationale.
             - name: Fail-fast -- cancel the rest of the run
               if: failure()
@@ -1750,6 +1878,7 @@ jobs:
                 android-unit-and-coverage,
                 catalyst-ai-android-compile,
                 catalyst-ai-android-integration,
+                catalyst-contacts-android-compile,
                 ios-swiftlint,
                 ios-corelogic-and-coverage,
                 ios-app-simulator-tests,
@@ -1774,6 +1903,7 @@ jobs:
                   android_status="${{ needs.android-unit-and-coverage.result }}"
                   ai_android_compile_status="${{ needs.catalyst-ai-android-compile.result }}"
                   ai_android_integration_status="${{ needs.catalyst-ai-android-integration.result }}"
+                  contacts_android_compile_status="${{ needs.catalyst-contacts-android-compile.result }}"
                   ios_swiftlint_status="${{ needs.ios-swiftlint.result }}"
                   ios_corelogic_status="${{ needs.ios-corelogic-and-coverage.result }}"
                   ios_app_status="${{ needs.ios-app-simulator-tests.result }}"
@@ -1796,7 +1926,7 @@ jobs:
                   }
 
                   echo "Coverage summary:"
-                  report_platform "web (js unit tests, 3 workspaces aggregated)" "$web_status" "$web_pct"
+                  report_platform "web (js unit tests, 4 workspaces aggregated)" "$web_status" "$web_pct"
                   report_platform "web-integration-smoke (not a coverage platform, pass/fail only)" "$web_smoke_status" ""
                   report_platform "scaffold-and-ai-smoke (create-catalyst-app + catalyst-ai checks, pass/fail only)" "$scaffold_smoke_status" ""
                   report_platform "error-catalog (error-contract gate, pass/fail only)" "$error_catalog_status" ""
@@ -1804,6 +1934,7 @@ jobs:
                   report_platform "android (jacoco)" "$android_status" "$android_pct"
                   report_platform "catalyst-ai-android-compile (module compile gate, pass/fail only)" "$ai_android_compile_status" ""
                   report_platform "catalyst-ai-android-integration (scaffold+sync e2e, pass/fail only)" "$ai_android_integration_status" ""
+                  report_platform "catalyst-contacts-android-compile (plugin compile + lint gate, pass/fail only)" "$contacts_android_compile_status" ""
                   report_platform "ios-swiftlint (SwiftLint gate, pass/fail only)" "$ios_swiftlint_status" ""
                   report_platform "ios-corelogic (CatalystCoreLogic, llvm-cov)" "$ios_corelogic_status" "$ios_corelogic_pct"
                   report_platform "ios-app (iosnativeWebView.app target, xccov)" "$ios_app_status" "$ios_app_pct"
@@ -1822,7 +1953,7 @@ jobs:
                   fi
 
                   fail=0
-                  for pair in "lint:$lint_status" "web:$web_status" "web-integration-smoke:$web_smoke_status" "scaffold-and-ai-smoke:$scaffold_smoke_status" "error-catalog:$error_catalog_status" "android-lint:$android_lint_status" "android:$android_status" "catalyst-ai-android-compile:$ai_android_compile_status" "catalyst-ai-android-integration:$ai_android_integration_status" "ios-swiftlint:$ios_swiftlint_status" "ios-corelogic:$ios_corelogic_status" "ios-app:$ios_app_status" "android-release-build:$android_release_status" "ios-release-archive:$ios_release_status"; do
+                  for pair in "lint:$lint_status" "web:$web_status" "web-integration-smoke:$web_smoke_status" "scaffold-and-ai-smoke:$scaffold_smoke_status" "error-catalog:$error_catalog_status" "android-lint:$android_lint_status" "android:$android_status" "catalyst-ai-android-compile:$ai_android_compile_status" "catalyst-ai-android-integration:$ai_android_integration_status" "catalyst-contacts-android-compile:$contacts_android_compile_status" "ios-swiftlint:$ios_swiftlint_status" "ios-corelogic:$ios_corelogic_status" "ios-app:$ios_app_status" "android-release-build:$android_release_status" "ios-release-archive:$ios_release_status"; do
                     platform="${pair%%:*}"
                     status="${pair#*:}"
                     if [ "$status" != "success" ] && [ "$status" != "skipped" ]; then
