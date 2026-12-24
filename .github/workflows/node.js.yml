@@ -335,9 +335,10 @@ jobs:
             # `cancelled`, and fails naming every cancelled job, so the run
             # still has a clear red gate.
             #
-            # Every leaf job carries this exact step except ios-swiftlint:
-            # its container ships neither `gh` nor `curl`, so the
-            # fail-fast-swiftlint job (below) cancels on its behalf.
+            # Every leaf job carries this exact step except two, which have
+            # a paired `fail-fast-*` job (below) that cancels on their
+            # behalf: ios-swiftlint, whose container ships neither `gh` nor
+            # `curl`, and web-integration-smoke, whose token is read-only.
             - name: Fail-fast -- cancel the rest of the run
               if: failure()
               env:
@@ -513,10 +514,10 @@ jobs:
         needs: detect-changes
         if: needs.detect-changes.outputs.web == 'true'
         runs-on: ubuntu-latest
-        # actions: write for the fail-fast cancel step only -- see lint.
+        # Read-only: this runs the pull request's own scripts and installs
+        # packages without a lockfile.
         permissions:
             contents: read
-            actions: write
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -536,9 +537,23 @@ jobs:
             - name: Build and Test (catalyst-core Playwright fixture)
               run: node -v && chmod +x ./scripts/test-catalyst-core.sh && ./scripts/test-catalyst-core.sh
 
-            # Fail-fast cancel -- see the lint job for the rationale.
-            - name: Fail-fast -- cancel the rest of the run
-              if: failure()
+            # No inline fail-fast step: fail-fast-smoke (below) cancels on
+            # its behalf.
+
+    # Fail-fast for web-integration-smoke: that job's token cannot cancel a
+    # run, so a tiny ubuntu job does it. `needs` a single job so it fires the
+    # moment that job settles (a multi-need fail-fast job would wait for all
+    # needs). On success it `if:`s out and costs nothing; on the failure path
+    # it's one ~15s runner.
+    fail-fast-smoke:
+        needs: [web-integration-smoke]
+        if: always() && needs.web-integration-smoke.result == 'failure'
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            actions: write
+        steps:
+            - name: Cancel the run
               env:
                   GH_TOKEN: ${{ github.token }}
               run: gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
