@@ -1,0 +1,31 @@
+packages/catalyst-core/mcp_v2/lib/helpers.js
+  s_2ec3cca5cd93a5::t_f5cda313aed615 142-152,353
+packages/catalyst-core/mcp_v2/mcp.js
+  s_d13f62e3931cc2::t_627c40a1695413 19,832-864
+packages/catalyst-core/mcp_v2/test/required-arguments.test.ts
+  s_2ec3cca5cd93a5::t_d5844b4436e507 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "648fa83b88a2106f84c3507f3c650506ebbf6580",
+  "prompts": {},
+  "sessions": {
+    "s_2ec3cca5cd93a5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b6e467f0-a517-4980-b54b-60ee95ce776e",
+        "model": "unknown"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    },
+    "s_d13f62e3931cc2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "602aab17-e56d-4612-8eae-762e510b0efe",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
