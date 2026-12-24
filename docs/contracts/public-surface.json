@@ -265,6 +265,14 @@
       "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins"
     },
     {
+      "id": "config:WEBVIEW_CONFIG.contacts.usageDescription",
+      "source": "packages/catalyst-core/src/native/buildIos/config.js#WEBVIEW_CONFIG.contacts.usageDescription",
+      "changeType": "patch",
+      "verification": "reference check",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "notifications-google-sign-in-edge-to-edge-native-ai-and-plugins"
+    },
+    {
       "id": "config:WEBVIEW_CONFIG.allowPrivateHost",
       "source": "packages/catalyst-core/src/native/nativeConfig.js#WEBVIEW_CONFIG.allowPrivateHost",
       "page": "11-API Reference/02-Configuration.mdx",
@@ -865,6 +873,14 @@
       "verification": "reference check"
     },
     {
+      "id": "entry:catalyst-core/PluginBridge",
+      "source": "packages/catalyst-core/package.json#catalyst-core/PluginBridge",
+      "page": "11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md",
+      "anchor": "plugin-bridge",
+      "changeType": "minor",
+      "verification": "reference check"
+    },
+    {
       "id": "entry:catalyst-core/WebBridge",
       "source": "packages/catalyst-core/package.json#catalyst-core/WebBridge",
       "page": "11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md",
@@ -1118,6 +1134,14 @@
       "page": "02-Guides and Tutorials/07-Sentry.md",
       "anchor": "initialization",
       "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
+      "id": "export:catalyst-core/PluginBridge:default",
+      "source": "packages/catalyst-core/src/PluginBridge.ts#catalyst-core/PluginBridge:default",
+      "page": "11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md",
+      "anchor": "plugin-bridge",
+      "changeType": "minor",
       "verification": "reference check"
     },
     {

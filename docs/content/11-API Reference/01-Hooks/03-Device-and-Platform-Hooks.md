@@ -175,3 +175,35 @@ function PrivacyControls() {
   );
 }
 ```
+
+## `useContacts` (`catalyst-contacts`)
+
+Reads the phone's contacts. It lives in its own package, so that only apps that need contacts ask for the permission:
+
+```bash
+npm install catalyst-contacts
+```
+
+```json title="config/config.json"
+{
+  "WEBVIEW_CONFIG": {
+    "plugins": { "contacts": true },
+    "contacts": { "usageDescription": "We use your contacts to show who your meetings are with" }
+  }
+}
+```
+
+`pick()` opens the system contact picker and needs no permission. `readAll()` asks for the permission and returns every contact. Rebuild the native apps after enabling it. See the [package README](https://github.com/tata1mg/catalyst-core/blob/main/packages/catalyst-contacts/README.md) for the contact shape and the permission states.
+
+## Plugin Bridge
+
+`catalyst-core/PluginBridge` is the web side of the native plugins. App code normally uses a hook; a package that ships its own plugin uses the bridge to reach it.
+
+| Method | Description |
+|--------|-------------|
+| `init()` | Attaches the bridge in the browser. Call it before `emit` or `register`; safe to repeat. |
+| `hasCommand({ pluginId, command })` | Whether the installed app contains the plugin and command. `false` in a browser and during a server render. |
+| `emit({ pluginId, command, data })` | Sends a command and returns its request id. |
+| `register({ pluginId, eventName, command, handler })` | Calls `handler(payload, meta)` for each callback and returns a function that removes it. `meta.requestId` is the id `emit` returned. |
+
+A package ships plugins by naming their directory in its `package.json` with `"catalyst": { "plugins": "plugins" }`. Each subdirectory holds a `manifest.json` and the `android` and `ios` sources. The app lists the package in `dependencies` and turns each plugin on in `WEBVIEW_CONFIG.plugins`.

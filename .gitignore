@@ -165,3 +165,5 @@ packages/catalyst-ai/plugins/ai/.build/
 packages/catalyst-ai/plugins/ai/**/.build/
 !packages/catalyst-ai/plugins/ai/scripts/*.sh
 packages/catalyst-ai/plugins/ai/.swiftpm/
+packages/catalyst-contacts/plugins/contacts/.build/
+packages/catalyst-contacts/plugins/contacts/.swiftpm/

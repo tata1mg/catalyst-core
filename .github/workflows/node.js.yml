@@ -120,6 +120,7 @@ jobs:
                         - '!packages/catalyst-core/src/native/iosnativeWebView/**'
                         - 'packages/create-catalyst-app/**'
                         - 'packages/catalyst-ai/**'
+                        - 'packages/catalyst-contacts/**'
                         # READMEs are documentation, not code: a README-only
                         # change must not start the web chain.
                         - '!packages/**/README.md'
@@ -359,7 +360,7 @@ jobs:
             # total.lines.{total,covered,pct}) into one package-wide line
             # %, same sum-covered-over-sum-total approach as jacoco
             # (Android) and the SPM codecov JSON (iOS CoreLogic). Only the
-            # 3 npm workspaces are included -- mcp_v2 has no coverage
+            # 4 npm workspaces are included -- mcp_v2 has no coverage
             # output by design (see above).
             - name: Print coverage summary
               id: coverage
@@ -368,7 +369,7 @@ jobs:
                   import glob, json, os
                   covered = total = 0
                   paths = glob.glob("packages/*/coverage/coverage-summary.json")
-                  # catalyst-core, catalyst-ai, create-catalyst-app -- mcp_v2
+                  # catalyst-core, catalyst-ai, catalyst-contacts, create-catalyst-app -- mcp_v2
                   # is excluded by design (see above). Checking the exact
                   # count, not just non-empty: if one workspace's coverage
                   # report silently fails to generate (a swallowed script
@@ -376,7 +377,7 @@ jobs:
                   # fail the job), the aggregate would otherwise compute from
                   # whatever's left with no error, silently skewing the
                   # number this gate exists to protect.
-                  EXPECTED_WORKSPACES = 3
+                  EXPECTED_WORKSPACES = 4
                   if len(paths) != EXPECTED_WORKSPACES:
                       raise SystemExit(
                           f"Expected {EXPECTED_WORKSPACES} coverage-summary.json files under "
