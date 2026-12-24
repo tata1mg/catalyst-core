@@ -958,12 +958,11 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
               run: gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
 
-    # SwiftLint gate -- first job in the iOS chain
-    # (ios-swiftlint -> ios-corelogic-and-coverage -> ios-app-simulator-tests).
+    # SwiftLint gate, beside ios-corelogic-and-coverage and ios-app-tests.
     # Runs on ubuntu (SwiftLint ships a Linux binary) in the official
     # container pinned to the same version developers run locally, so CI
-    # and local agree exactly -- ~15s, and a lint failure here means the
-    # two macOS runners downstream never spin up. Gate contract: plain
+    # and local agree exactly -- ~15s, and a lint failure here cancels the
+    # macOS jobs (fail-fast-swiftlint). Gate contract: plain
     # `swiftlint lint` (no `--strict`), so `error`-severity violations fail
     # and warnings are reported but non-blocking; the .swiftlint.yml next
     # to the sources defines the thresholds and exclusions. NOTE: image is
@@ -1301,22 +1300,14 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
               run: gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
 
-    # Split from what was a single test-ios-unit job into two: CoreLogic
-    # (this job) runs first, has zero dependencies, needs no simulator, and
-    # is the only iOS target that can produce a real coverage percentage
-    # today. ios-app-simulator-tests (below) depends on this job passing before it
-    # pays for the much more expensive simulator boot + full UIKit build.
-    # This does cost a second macOS runner spin-up versus running
-    # both in one job's steps (a real wall-clock/minutes trade-off -- see
-    # the original single-job version's reasoning in git history) but
-    # gives CoreLogic its own pass/fail check and lets it feed the
-    # coverage regression gate independently of the simulator-based run.
+    # CoreLogic has no dependencies and needs neither a simulator nor the app,
+    # so it is its own job beside ios-app-tests, with its own pass/fail check
+    # and coverage baseline. That costs a second macOS runner.
     ios-corelogic-and-coverage:
-        # Parallel with ios-swiftlint and ios-app-simulator-tests. The three
-        # used to be chained, which put lint and this job (about 2 minutes
-        # together, plus two runner pickups) in front of the simulator job,
-        # the longest job in the pipeline. A lint failure still cancels the
-        # macOS jobs through fail-fast-swiftlint.
+        # Parallel with ios-swiftlint and ios-app-tests. The three used to be
+        # chained, which put lint and this job (about 2 minutes together,
+        # plus two runner pickups) in front of the app tests. A lint failure
+        # still cancels the macOS jobs through fail-fast-swiftlint.
         needs: detect-changes
         if: needs.detect-changes.outputs.ios == 'true'
         runs-on: macos-26
@@ -1449,19 +1440,24 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
               run: gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
 
-    # Simulator-based XCTest run of the app target, the longest job in the
-    # pipeline. What keeps it short:
-    #   - the simulator is picked and booted in the background while the
-    #     app compiles, instead of before it;
-    #   - compiler outputs come from Xcode's compilation cache, saved by
-    #     the last push to main;
-    #   - the tests run on that booted simulator, not on a clone of it.
-    ios-app-simulator-tests:
+    # XCTest run of the app target.
+    #
+    # Pull requests build the app for the Mac (Mac Catalyst) and run the
+    # tests right on the runner: the same sources, the same tests and the
+    # same line coverage, without an iOS simulator. Booting and driving one
+    # is what made this the longest job in the pipeline, 6 to 14 minutes for
+    # half a minute of tests. A push to main also runs them on the
+    # simulator, so every merge is still tested on iOS itself.
+    ios-app-tests:
         # Parallel with ios-swiftlint and ios-corelogic-and-coverage -- see
         # ios-corelogic-and-coverage.
         needs: detect-changes
         if: needs.detect-changes.outputs.ios == 'true'
         runs-on: macos-26
+        strategy:
+            fail-fast: false # The last step below cancels the whole workflow.
+            matrix:
+                target: ${{ fromJSON(github.event_name == 'pull_request' && '["mac"]' || '["mac", "simulator"]') }}
         # actions: write needed only for the release-time cache-delete
         # step below, same rationale as the other coverage-gated jobs.
         permissions:
@@ -1484,6 +1480,14 @@ jobs:
             - name: Select Xcode 26.5
               run: sudo xcode-select -s /Applications/Xcode_26.5.app && xcodebuild -version
 
+            # Apps are built from this project, so it stays iOS-only and Mac
+            # support is switched on in this checkout alone. A setting on the
+            # xcodebuild command line is not enough: Xcode picks the
+            # destination from what the project says it supports.
+            - name: Allow a Mac build in this checkout
+              if: matrix.target == 'mac'
+              run: echo 'SUPPORTS_MACCATALYST = YES' >> packages/catalyst-core/src/native/iosnativeWebView/Configurations/Shared.xcconfig
+
             # Pick an iPhone simulator and boot it, all in the background,
             # so the step returns at once and the build below starts while
             # CoreSimulator is still waking up (the first simctl call took
@@ -1505,6 +1509,7 @@ jobs:
             # first, then the first matching device within it.
             # Not `erase`-ing first: the runner is a fresh ephemeral VM.
             - name: Pick and boot an iOS simulator (background)
+              if: matrix.target == 'simulator'
               run: |
                   mkdir -p "$RUNNER_TEMP/sim"
                   cat > "$RUNNER_TEMP/sim/boot.sh" <<'EOF'
@@ -1559,15 +1564,16 @@ jobs:
             #
             # Pull requests restore and never save; a push to main builds
             # without restoring and saves, so the cache holds one build's
-            # outputs and does not grow from run to run.
+            # outputs and does not grow from run to run. Only the Mac build
+            # is saved, being the one pull requests make.
             - name: Restore the compilation cache
               if: github.event_name == 'pull_request'
               uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
                   path: ${{ env.XCODE_CAS_DIR }}
-                  key: xcode-cas-26.5-${{ github.sha }}
+                  key: xcode-cas-mac-26.5-${{ github.sha }}
                   restore-keys: |
-                      xcode-cas-26.5-
+                      xcode-cas-mac-26.5-
 
             # localhost.p12 (the in-app HTTPS server's self-signed identity) is
             # generated per build and not committed; the app target bundles
@@ -1584,6 +1590,11 @@ jobs:
             # destination would otherwise build x86_64 as well.
             # CODE_SIGNING_ALLOWED=NO skips signing entirely -- there's no
             # device to install a signed build on, only the simulator.
+            #
+            # A Mac app has to be signed to start, so that build gets an
+            # ad-hoc signature, which cannot carry the app's entitlements.
+            # The test target names no deployment target of its own; without
+            # one Xcode takes its SDK's, which can be newer than the runner.
             # -only-testing:iosnativeWebViewTests scopes the run to the
             # Tier 1 unit test target only -- the scheme also carries
             # iosnativeWebViewUITests, which is real-device/simulator
@@ -1602,10 +1613,25 @@ jobs:
               working-directory: packages/catalyst-core/src/native/iosnativeWebView
               run: |
                   set -o pipefail
+                  if [ "${{ matrix.target }}" = "mac" ]; then
+                    destination="platform=macOS,arch=arm64,variant=Mac Catalyst"
+                    settings=(
+                      SUPPORTS_MACCATALYST=YES
+                      CODE_SIGN_IDENTITY=-
+                      CODE_SIGN_ENTITLEMENTS=
+                      AD_HOC_CODE_SIGNING_ALLOWED=YES
+                      IPHONEOS_DEPLOYMENT_TARGET=17.5
+                      MACOSX_DEPLOYMENT_TARGET=14.5
+                    )
+                  else
+                    destination="generic/platform=iOS Simulator"
+                    settings=(CODE_SIGNING_ALLOWED=NO)
+                  fi
                   xcodebuild build-for-testing \
                     -project iosnativeWebView.xcodeproj \
                     -scheme iosnativeWebView \
-                    -destination "generic/platform=iOS Simulator" \
+                    -destination "$destination" \
+                    -derivedDataPath "$RUNNER_TEMP/DerivedData" \
                     -only-testing:iosnativeWebViewTests \
                     -clonedSourcePackagesDirPath .spm-cache \
                     -disableAutomaticPackageResolution \
@@ -1615,12 +1641,35 @@ jobs:
                     COMPILATION_CACHE_ENABLE_CACHING=YES \
                     COMPILATION_CACHE_CAS_PATH="$XCODE_CAS_DIR" \
                     COMPILER_INDEX_STORE_ENABLE=NO \
-                    CODE_SIGNING_ALLOWED=NO \
+                    "${settings[@]}" \
+                    | xcbeautify --renderer github-actions
+
+            # From the .xctestrun file the build wrote, so Xcode does not load
+            # the project and resolve its packages a second time.
+            #
+            # Outside a simulator the app has no sandbox, so it gets a
+            # throwaway home folder. Keep that when running this by hand.
+            - name: Run iosnativeWebViewTests on the Mac
+              if: matrix.target == 'mac'
+              working-directory: packages/catalyst-core/src/native/iosnativeWebView
+              env:
+                  TEST_RUNNER_CFFIXED_USER_HOME: ${{ runner.temp }}/home
+              run: |
+                  set -o pipefail
+                  mkdir -p "$TEST_RUNNER_CFFIXED_USER_HOME"
+                  xcodebuild test-without-building \
+                    -xctestrun "$RUNNER_TEMP"/DerivedData/Build/Products/*.xctestrun \
+                    -destination "platform=macOS,arch=arm64,variant=Mac Catalyst" \
+                    -only-testing:iosnativeWebViewTests \
+                    -parallel-testing-enabled NO \
+                    -enableCodeCoverage YES \
+                    -resultBundlePath TestResults.xcresult \
                     | xcbeautify --renderer github-actions
 
             # Collect the background step's result: up to 10 minutes for the
             # boot to finish, then its log either way.
             - name: Wait for the simulator
+              if: matrix.target == 'simulator'
               id: sim
               run: |
                   for _ in $(seq 1 300); do
@@ -1646,7 +1695,8 @@ jobs:
             # writes an .xcresult bundle carrying per-target line coverage,
             # parsed below via `xcrun xccov`. resultBundlePath must not
             # already exist, which is guaranteed here (fresh checkout).
-            - name: Run iosnativeWebViewTests (Tier 1 XCTest unit tests)
+            - name: Run iosnativeWebViewTests on the simulator
+              if: matrix.target == 'simulator'
               working-directory: packages/catalyst-core/src/native/iosnativeWebView
               run: |
                   set -o pipefail
@@ -1658,6 +1708,7 @@ jobs:
                     -project iosnativeWebView.xcodeproj \
                     -scheme iosnativeWebView \
                     -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.id }}" \
+                    -derivedDataPath "$RUNNER_TEMP/DerivedData" \
                     -only-testing:iosnativeWebViewTests \
                     -clonedSourcePackagesDirPath .spm-cache \
                     -disableAutomaticPackageResolution \
@@ -1670,11 +1721,11 @@ jobs:
             # Saved before the coverage gate below so a coverage failure on
             # main does not also cost the next pull requests their cache.
             - name: Save the compilation cache (main only)
-              if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+              if: matrix.target == 'mac' && github.event_name == 'push' && github.ref == 'refs/heads/main'
               uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
                   path: ${{ env.XCODE_CAS_DIR }}
-                  key: xcode-cas-26.5-${{ github.sha }}
+                  key: xcode-cas-mac-26.5-${{ github.sha }}
 
             # xccov's report JSON has one entry per built target (app,
             # unit test bundle, UI test bundle) -- filter to the app
@@ -1686,6 +1737,7 @@ jobs:
             # `targets: [{name, coveredLines, executableLines,
             # lineCoverage}]`, lineCoverage as a 0-1 fraction.
             - name: Print coverage summary
+              if: matrix.target == 'mac'
               id: coverage
               working-directory: packages/catalyst-core/src/native/iosnativeWebView
               run: |
@@ -1741,7 +1793,7 @@ jobs:
                   "
 
             - name: Update coverage baseline (main only)
-              if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+              if: matrix.target == 'mac' && github.event_name == 'push' && github.ref == 'refs/heads/main'
               env:
                   GH_TOKEN: ${{ github.token }}
               run: |
@@ -1749,7 +1801,7 @@ jobs:
                   gh cache delete coverage-baseline-ios-app-v1 --repo "${{ github.repository }}" || true
 
             - name: Save coverage baseline (main only)
-              if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+              if: matrix.target == 'mac' && github.event_name == 'push' && github.ref == 'refs/heads/main'
               uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
                   path: coverage-baseline-ios-app.json
@@ -1788,7 +1840,7 @@ jobs:
                 catalyst-ai-android-integration,
                 ios-swiftlint,
                 ios-corelogic-and-coverage,
-                ios-app-simulator-tests,
+                ios-app-tests,
                 android-release-build,
                 ios-release-archive,
             ]
@@ -1812,13 +1864,13 @@ jobs:
                   ai_android_integration_status="${{ needs.catalyst-ai-android-integration.result }}"
                   ios_swiftlint_status="${{ needs.ios-swiftlint.result }}"
                   ios_corelogic_status="${{ needs.ios-corelogic-and-coverage.result }}"
-                  ios_app_status="${{ needs.ios-app-simulator-tests.result }}"
+                  ios_app_status="${{ needs.ios-app-tests.result }}"
                   android_release_status="${{ needs.android-release-build.result }}"
                   ios_release_status="${{ needs.ios-release-archive.result }}"
                   web_pct="${{ needs.unit-and-contract-tests.outputs.line_pct }}"
                   android_pct="${{ needs.android-unit-and-coverage.outputs.line_pct }}"
                   ios_corelogic_pct="${{ needs.ios-corelogic-and-coverage.outputs.line_pct }}"
-                  ios_app_pct="${{ needs.ios-app-simulator-tests.outputs.line_pct }}"
+                  ios_app_pct="${{ needs.ios-app-tests.outputs.line_pct }}"
 
                   report_platform() {
                     name="$1"; status="$2"; pct="$3"
