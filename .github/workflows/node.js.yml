@@ -68,6 +68,7 @@ jobs:
             android_release: ${{ steps.native.outputs.android_release }}
             ios_release: ${{ steps.native.outputs.ios_release }}
             ios_build: ${{ steps.filter.outputs.ios_build }}
+            ios_project: ${{ steps.filter.outputs.ios_project }}
             # android / ios, off when those tests already passed on this
             # pull request with the same files (see the last step).
             android_tests: ${{ steps.tests.outputs.android }}
@@ -144,11 +145,13 @@ jobs:
                       android:
                         - *workflows
                         - 'packages/catalyst-core/src/native/androidProject/**'
-                      ios:
-                        - *workflows
+                      ios_project: &ios_project
                         - 'packages/catalyst-core/src/native/iosnativeWebView/**'
                         # Generates the localhost.p12 the app target bundles.
                         - 'packages/catalyst-core/src/native/buildIos/localhostCert.js'
+                      ios:
+                        - *workflows
+                        - *ios_project
                       # The optional catalyst-ai native library: its own sources,
                       # plus the androidProject build wiring that includes and
                       # links it (settings.gradle.kts / app build.gradle.kts /
@@ -1577,12 +1580,17 @@ jobs:
 
     # XCTest run of the app target.
     #
-    # Pull requests build the app for the Mac (Mac Catalyst) and run the
+    # Every run builds the app for the Mac (Mac Catalyst) and runs the
     # tests right on the runner: the same sources, the same tests and the
     # same line coverage, without an iOS simulator. Booting and driving one
     # is what made this the longest job in the pipeline, 6 to 14 minutes for
-    # half a minute of tests. A push to main also runs them on the
-    # simulator, so every merge is still tested on iOS itself.
+    # half a minute of tests.
+    #
+    # A pull request that changes the iOS project runs them on the simulator
+    # as well, and so does a push to main. Not only main: merging a prepared
+    # pull request publishes it to npm right away (release.yml), so an iOS
+    # change has to pass on iOS itself before the merge. The coverage steps
+    # belong to the Mac run alone.
     ios-app-tests:
         # Parallel with ios-swiftlint and ios-corelogic-and-coverage -- see
         # ios-corelogic-and-coverage.
@@ -1592,7 +1600,7 @@ jobs:
         strategy:
             fail-fast: false # The last step below cancels the whole workflow.
             matrix:
-                target: ${{ fromJSON(github.event_name == 'pull_request' && '["mac"]' || '["mac", "simulator"]') }}
+                target: ${{ fromJSON((github.event_name == 'pull_request' && needs.detect-changes.outputs.ios_project != 'true') && '["mac"]' || '["mac", "simulator"]') }}
         # actions: write needed only for the release-time cache-delete
         # step below, same rationale as the other coverage-gated jobs.
         permissions:
@@ -1699,16 +1707,16 @@ jobs:
             #
             # Pull requests restore and never save; a push to main builds
             # without restoring and saves, so the cache holds one build's
-            # outputs and does not grow from run to run. Only the Mac build
-            # is saved, being the one pull requests make.
+            # outputs and does not grow from run to run. The Mac and the
+            # simulator build each have their own.
             - name: Restore the compilation cache
               if: github.event_name == 'pull_request'
               uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
                   path: ${{ env.XCODE_CAS_DIR }}
-                  key: xcode-cas-mac-26.5-${{ github.sha }}
+                  key: xcode-cas-${{ matrix.target }}-26.5-${{ github.sha }}
                   restore-keys: |
-                      xcode-cas-mac-26.5-
+                      xcode-cas-${{ matrix.target }}-26.5-
 
             # localhost.p12 (the in-app HTTPS server's self-signed identity) is
             # generated per build and not committed; the app target bundles
@@ -1856,11 +1864,11 @@ jobs:
             # Saved before the coverage gate below so a coverage failure on
             # main does not also cost the next pull requests their cache.
             - name: Save the compilation cache (main only)
-              if: matrix.target == 'mac' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+              if: github.event_name == 'push' && github.ref == 'refs/heads/main'
               uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
                   path: ${{ env.XCODE_CAS_DIR }}
-                  key: xcode-cas-mac-26.5-${{ github.sha }}
+                  key: xcode-cas-${{ matrix.target }}-26.5-${{ github.sha }}
 
             # xccov's report JSON has one entry per built target (app,
             # unit test bundle, UI test bundle) -- filter to the app
@@ -1901,14 +1909,14 @@ jobs:
             # different (and today lower) number than CoreLogic's, not a
             # combined iOS figure.
             - name: Restore coverage baseline
-              if: github.event_name == 'pull_request'
+              if: matrix.target == 'mac' && github.event_name == 'pull_request'
               uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
                   path: coverage-baseline-ios-app.json
                   key: coverage-baseline-ios-app-v1
 
             - name: Enforce coverage does not regress vs last release
-              if: github.event_name == 'pull_request'
+              if: matrix.target == 'mac' && github.event_name == 'pull_request'
               run: |
                   CURRENT="${{ steps.coverage.outputs.line_pct }}"
                   if [ ! -f coverage-baseline-ios-app.json ]; then
