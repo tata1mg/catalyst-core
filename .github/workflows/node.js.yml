@@ -67,6 +67,8 @@ jobs:
             ai_android: ${{ steps.native.outputs.ai_android }}
             android_release: ${{ steps.native.outputs.android_release }}
             ios_release: ${{ steps.native.outputs.ios_release }}
+            # Whether a signed IPA can be checked, for ios-release-archive.
+            ios_signing: ${{ secrets.CATALYST_IOS_CREDENTIALS != '' && secrets.RELEASE_CHECK_IOS_APP_ID != '' }}
             ios_build: ${{ steps.filter.outputs.ios_build }}
             ios_project: ${{ steps.filter.outputs.ios_project }}
             # android / ios, off when those tests already passed on this
@@ -197,8 +199,7 @@ jobs:
                         - 'examples/catalyst-core-test/**'
                       # The part of ios_release that differs on a Mac. Not the
                       # workflows: a pull request that edits any of them would
-                      # then wait for a Mac on every push, and a push to main
-                      # always runs that job on one.
+                      # then wait for a Mac on every push.
                       ios_build:
                         - 'scripts/native-release-check.mjs'
                         - 'packages/catalyst-core/src/native/buildIos/**'
@@ -1131,13 +1132,12 @@ jobs:
     #
     # The three expected errors come from the CLI before it starts Xcode, so
     # they are the same on Linux. macOS runners are few and shared by the
-    # whole organisation, so a pull request takes one here only when it
-    # changes the iOS build code. A push to main always does, which is also
-    # where the signed IPA is checked.
+    # whole organisation, so this takes one only when the iOS build code
+    # changed, and on every push to main once those secrets are set.
     ios-release-archive:
         needs: detect-changes
         if: needs.detect-changes.outputs.ios_release == 'true'
-        runs-on: ${{ (github.event_name != 'pull_request' || needs.detect-changes.outputs.ios_build == 'true') && 'macos-26' || 'ubuntu-latest' }}
+        runs-on: ${{ (needs.detect-changes.outputs.ios_build == 'true' || (github.event_name != 'pull_request' && needs.detect-changes.outputs.ios_signing == 'true')) && 'macos-26' || 'ubuntu-latest' }}
         # actions: write for the fail-fast cancel step only -- see lint.
         permissions:
             contents: read
