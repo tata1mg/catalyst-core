@@ -68,6 +68,12 @@ jobs:
             android_release: ${{ steps.native.outputs.android_release }}
             ios_release: ${{ steps.native.outputs.ios_release }}
             ios_build: ${{ steps.filter.outputs.ios_build }}
+            # android / ios, off when those tests already passed on this
+            # pull request with the same files (see the last step).
+            android_tests: ${{ steps.tests.outputs.android }}
+            android_files: ${{ steps.tests.outputs.android_files }}
+            ios_tests: ${{ steps.tests.outputs.ios }}
+            ios_files: ${{ steps.tests.outputs.ios_files }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
@@ -235,6 +241,44 @@ jobs:
                       echo "android_release=$(off "$ANDROID_RELEASE")"
                       echo "ios_release=$(off "$IOS_RELEASE")"
                   } >> "$GITHUB_OUTPUT"
+
+            # Most pushes to a pull request leave the native projects as the
+            # previous push had them, and the iOS and Android test jobs read
+            # nothing else. When they already passed on this pull request
+            # with exactly these files, they are not run again. The note
+            # comes from coverage-summary, and caches keep pull requests
+            # apart: one cannot see another's. A push to main and "Re-run
+            # all jobs" run everything.
+            - name: Restore this pull request's native test passes
+              if: github.event_name == 'pull_request' && github.run_attempt == 1
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: native-passes
+                  key: native-passes-${{ github.run_id }}
+                  restore-keys: |
+                      native-passes-
+
+            - name: Skip native tests that passed with the same files
+              id: tests
+              env:
+                  ANDROID: ${{ steps.native.outputs.android }}
+                  IOS: ${{ steps.native.outputs.ios }}
+              run: |
+                  set -o pipefail
+                  native=packages/catalyst-core/src/native
+                  check() {
+                      name="$1"; run="$2"; shift 2
+                      files=$(git ls-files -s -- "$@" | sha256sum | cut -d' ' -f1)
+                      if [ "$run" = "true" ] && grep -qsx "$name $files" native-passes; then
+                          run=false
+                          echo "$name tests already passed on this pull request with the same files"
+                      fi
+                      echo "$name=$run" >> "$GITHUB_OUTPUT"
+                      echo "${name}_files=$files" >> "$GITHUB_OUTPUT"
+                  }
+                  # The same paths as the android and ios filters above.
+                  check android "$ANDROID" .github/workflows "$native/androidProject"
+                  check ios "$IOS" .github/workflows "$native/iosnativeWebView" "$native/buildIos/localhostCert.js"
 
     lint:
         needs: detect-changes
@@ -583,7 +627,7 @@ jobs:
         # Parallel with android-lint, like the web jobs: chaining it behind
         # lint added lint's 2-3 minutes to the Android path.
         needs: detect-changes
-        if: needs.detect-changes.outputs.android == 'true'
+        if: needs.detect-changes.outputs.android_tests == 'true'
         runs-on: ubuntu-latest
         # actions: write is needed only for the release-time cache-delete
         # step below (`gh cache delete`, which is an API write). Scoped to
@@ -759,7 +803,7 @@ jobs:
     # issues; warnings are reported but non-blocking.
     android-lint:
         needs: detect-changes
-        if: needs.detect-changes.outputs.android == 'true'
+        if: needs.detect-changes.outputs.android_tests == 'true'
         runs-on: ubuntu-latest
         # actions: write for the fail-fast cancel step only -- see lint.
         permissions:
@@ -970,7 +1014,7 @@ jobs:
     # for a lint tool, revisit if supply-chain policy tightens.
     ios-swiftlint:
         needs: detect-changes
-        if: needs.detect-changes.outputs.ios == 'true'
+        if: needs.detect-changes.outputs.ios_tests == 'true'
         runs-on: ubuntu-latest
         container:
             image: ghcr.io/realm/swiftlint:0.61.0
@@ -1309,7 +1353,7 @@ jobs:
         # plus two runner pickups) in front of the app tests. A lint failure
         # still cancels the macOS jobs through fail-fast-swiftlint.
         needs: detect-changes
-        if: needs.detect-changes.outputs.ios == 'true'
+        if: needs.detect-changes.outputs.ios_tests == 'true'
         runs-on: macos-26
         # actions: write needed only for the release-time cache-delete
         # step below, same rationale as android-unit-and-coverage.
@@ -1452,7 +1496,7 @@ jobs:
         # Parallel with ios-swiftlint and ios-corelogic-and-coverage -- see
         # ios-corelogic-and-coverage.
         needs: detect-changes
-        if: needs.detect-changes.outputs.ios == 'true'
+        if: needs.detect-changes.outputs.ios_tests == 'true'
         runs-on: macos-26
         strategy:
             fail-fast: false # The last step below cancels the whole workflow.
@@ -1846,11 +1890,14 @@ jobs:
             ]
         if: always()
         runs-on: ubuntu-latest
-        # Reads only the needs.* results and outputs: no checkout, no API calls.
+        # Reads only the needs.* results and outputs: no checkout.
         permissions:
             contents: read
         steps:
             - name: Report per-platform coverage and verify no regression
+              env:
+                  ANDROID_REUSED: ${{ needs.detect-changes.outputs.android == 'true' && needs.detect-changes.outputs.android_tests == 'false' }}
+                  IOS_REUSED: ${{ needs.detect-changes.outputs.ios == 'true' && needs.detect-changes.outputs.ios_tests == 'false' }}
               run: |
                   detect_status="${{ needs.detect-changes.result }}"
                   lint_status="${{ needs.lint.result }}"
@@ -1873,8 +1920,10 @@ jobs:
                   ios_app_pct="${{ needs.ios-app-tests.outputs.line_pct }}"
 
                   report_platform() {
-                    name="$1"; status="$2"; pct="$3"
-                    if [ "$status" = "skipped" ]; then
+                    name="$1"; status="$2"; pct="$3"; reused="${4:-false}"
+                    if [ "$status" = "skipped" ] && [ "$reused" = "true" ]; then
+                      echo "  $name: passed earlier on this PR with the same files"
+                    elif [ "$status" = "skipped" ]; then
                       echo "  $name: n/a (not run on this PR)"
                     elif [ -z "$pct" ]; then
                       echo "  $name: status=$status, no coverage number reported"
@@ -1888,13 +1937,13 @@ jobs:
                   report_platform "web-integration-smoke (not a coverage platform, pass/fail only)" "$web_smoke_status" ""
                   report_platform "scaffold-and-ai-smoke (create-catalyst-app + catalyst-ai checks, pass/fail only)" "$scaffold_smoke_status" ""
                   report_platform "error-catalog (error-contract gate, pass/fail only)" "$error_catalog_status" ""
-                  report_platform "android-lint (Android Lint gate, pass/fail only)" "$android_lint_status" ""
-                  report_platform "android (jacoco)" "$android_status" "$android_pct"
+                  report_platform "android-lint (Android Lint gate, pass/fail only)" "$android_lint_status" "" "$ANDROID_REUSED"
+                  report_platform "android (jacoco)" "$android_status" "$android_pct" "$ANDROID_REUSED"
                   report_platform "catalyst-ai-android-compile (module compile gate, pass/fail only)" "$ai_android_compile_status" ""
                   report_platform "catalyst-ai-android-integration (scaffold+sync e2e, pass/fail only)" "$ai_android_integration_status" ""
-                  report_platform "ios-swiftlint (SwiftLint gate, pass/fail only)" "$ios_swiftlint_status" ""
-                  report_platform "ios-corelogic (CatalystCoreLogic, llvm-cov)" "$ios_corelogic_status" "$ios_corelogic_pct"
-                  report_platform "ios-app (iosnativeWebView.app target, xccov)" "$ios_app_status" "$ios_app_pct"
+                  report_platform "ios-swiftlint (SwiftLint gate, pass/fail only)" "$ios_swiftlint_status" "" "$IOS_REUSED"
+                  report_platform "ios-corelogic (CatalystCoreLogic, llvm-cov)" "$ios_corelogic_status" "$ios_corelogic_pct" "$IOS_REUSED"
+                  report_platform "ios-app (iosnativeWebView.app target, xccov)" "$ios_app_status" "$ios_app_pct" "$IOS_REUSED"
                   report_platform "android-release-build (CLI release AAB checks, pass/fail only)" "$android_release_status" ""
                   report_platform "ios-release-archive (CLI release IPA checks, pass/fail only)" "$ios_release_status" ""
 
@@ -1923,6 +1972,36 @@ jobs:
                     exit 1
                   fi
                   echo "Coverage OK on every platform that reported it (or not applicable to this PR)."
+
+            # Read by detect-changes on the next push to this pull request.
+            # Also after a failure above: the native tests can have passed
+            # in a run that failed elsewhere. Written even when nothing
+            # passed: the newest note is the one that counts, so a failed
+            # re-run has to replace an earlier pass.
+            - name: Note the files the native tests passed with
+              if: always() && github.event_name == 'pull_request' && needs.detect-changes.result == 'success'
+              env:
+                  ANDROID_FILES: ${{ needs.detect-changes.outputs.android_files }}
+                  ANDROID_REUSED: ${{ needs.detect-changes.outputs.android == 'true' && needs.detect-changes.outputs.android_tests == 'false' }}
+                  ANDROID_PASSED: ${{ needs.android-lint.result == 'success' && needs.android-unit-and-coverage.result == 'success' }}
+                  IOS_FILES: ${{ needs.detect-changes.outputs.ios_files }}
+                  IOS_REUSED: ${{ needs.detect-changes.outputs.ios == 'true' && needs.detect-changes.outputs.ios_tests == 'false' }}
+                  IOS_PASSED: ${{ needs.ios-swiftlint.result == 'success' && needs.ios-corelogic-and-coverage.result == 'success' && needs.ios-app-tests.result == 'success' }}
+              run: |
+                  : > native-passes
+                  if [ "$ANDROID_PASSED" = "true" ] || [ "$ANDROID_REUSED" = "true" ]; then
+                    echo "android $ANDROID_FILES" >> native-passes
+                  fi
+                  if [ "$IOS_PASSED" = "true" ] || [ "$IOS_REUSED" = "true" ]; then
+                    echo "ios $IOS_FILES" >> native-passes
+                  fi
+
+            - name: Save the native test passes
+              if: always() && hashFiles('native-passes') != ''
+              uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: native-passes
+                  key: native-passes-${{ github.run_id }}-${{ github.run_attempt }}
 
     docs:
         # Docs depend only on detect-changes, not on the test/coverage jobs:
