@@ -22,7 +22,7 @@ trap 'exit 143' TERM
 
 check_eval_probe() {
     serve_log="$PACK_DIR/serve-vite$VITE_MAJOR.log"
-    # Use Node for HTTP and process-group cleanup; the CI container has no curl.
+    # Node for HTTP and process-group cleanup, so this needs no curl.
     node --input-type=module - "$VITE_MAJOR" "$serve_log" <<'JS' &
 import { spawn } from "node:child_process"
 import { once } from "node:events"
@@ -159,7 +159,8 @@ if [ -z "$CORE_TARBALL" ] || [ ! -f "$CORE_TARBALL" ]; then
     exit 1
 fi
 
-# Build both pairs in disposable copies of the fixture, then serve without the build tools.
+# One disposable copy of the fixture per supported pair, installed side by side.
+INSTALL_PIDS=
 for VITE_MAJOR in 6 8; do
     APP_DIR="$PACK_DIR/fixture-vite$VITE_MAJOR"
     mkdir "$APP_DIR"
@@ -168,7 +169,17 @@ for VITE_MAJOR in 6 8; do
     if [ "$VITE_MAJOR" = 8 ]; then
         npm pkg set devDependencies.vite="^8.4.2" devDependencies.@vitejs/plugin-react="^6.3.1"
     fi
-    npm install --include=dev --no-save --package-lock=false "$CORE_TARBALL"
+    npm install --include=dev --no-save --package-lock=false "$CORE_TARBALL" &
+    INSTALL_PIDS="$INSTALL_PIDS $!"
+done
+for INSTALL_PID in $INSTALL_PIDS; do
+    wait "$INSTALL_PID"
+done
+
+# Build each pair, then serve without the build tools.
+for VITE_MAJOR in 6 8; do
+    APP_DIR="$PACK_DIR/fixture-vite$VITE_MAJOR"
+    cd "$APP_DIR"
 
     # Home is a lazy server chunk: the log marker is reached when GET / renders it.
     cat >src/js/utils/evalProbe.js <<'JS'

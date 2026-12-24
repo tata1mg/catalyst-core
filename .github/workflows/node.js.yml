@@ -277,10 +277,9 @@ jobs:
             # `cancelled`, and fails naming every cancelled job, so the run
             # still has a clear red gate.
             #
-            # Every ubuntu/macOS leaf job carries this exact step. The two
-            # container jobs (ios-swiftlint, web-integration-smoke) ship
-            # neither `gh` nor `curl`, so each has a paired `fail-fast-*`
-            # ubuntu job (below) that cancels on its behalf.
+            # Every leaf job carries this exact step except ios-swiftlint:
+            # its container ships neither `gh` nor `curl`, so the
+            # fail-fast-swiftlint job (below) cancels on its behalf.
             - name: Fail-fast -- cancel the rest of the run
               if: failure()
               env:
@@ -448,43 +447,40 @@ jobs:
                   GH_TOKEN: ${{ github.token }}
               run: gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
 
-    # The Playwright fixture test, in the Playwright container. The
-    # create-catalyst-app and catalyst-ai checks that used to run after it
-    # in this job need no browser, so they are in scaffold-and-ai-smoke on a
-    # plain runner: they no longer wait for this container to be pulled or
-    # for the fixture test to finish.
+    # The Playwright fixture test. The create-catalyst-app and catalyst-ai
+    # checks need no browser, so they are in scaffold-and-ai-smoke and do not
+    # wait for this one to finish.
     web-integration-smoke:
         # Parallel with the other web jobs -- see the lint job.
         needs: detect-changes
         if: needs.detect-changes.outputs.web == 'true'
         runs-on: ubuntu-latest
-        container:
-            image: mcr.microsoft.com/playwright:v1.62.1-noble
-
-        steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-            - name: Build and Test (catalyst-core Playwright fixture)
-              run: node -v && chmod +x ./scripts/test-catalyst-core.sh && ./scripts/test-catalyst-core.sh
-
-            # No inline fail-fast step: this job runs in the playwright
-            # container, which ships neither gh nor curl. fail-fast-smoke
-            # (below) cancels on its behalf.
-
-    # Fail-fast for web-integration-smoke: it runs in a container without
-    # gh/curl, so a tiny ubuntu job does the cancel. `needs` a single job
-    # so it fires the moment that job settles (a multi-need fail-fast job
-    # would wait for all needs). On success it `if:`s out and costs
-    # nothing; on the failure path it's one ~15s runner.
-    fail-fast-smoke:
-        needs: [web-integration-smoke]
-        if: always() && needs.web-integration-smoke.result == 'failure'
-        runs-on: ubuntu-latest
+        # actions: write for the fail-fast cancel step only -- see lint.
         permissions:
             contents: read
             actions: write
         steps:
-            - name: Cancel the run
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            # Node 24 here; the other jobs that set Node up use .nvmrc.
+            - name: Setup Node.js
+              uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+              with:
+                  node-version: "24.18.1"
+
+            # Only the browser the fixture's Playwright version needs. Its
+            # container has all of them and took 28 seconds to pull.
+            - name: Install the Playwright browser
+              run: |
+                  version=$(node -p 'require("./examples/catalyst-core-test/package.json").devDependencies["@playwright/test"]')
+                  npx --yes "playwright@$version" install --only-shell chromium
+
+            - name: Build and Test (catalyst-core Playwright fixture)
+              run: node -v && chmod +x ./scripts/test-catalyst-core.sh && ./scripts/test-catalyst-core.sh
+
+            # Fail-fast cancel -- see the lint job for the rationale.
+            - name: Fail-fast -- cancel the rest of the run
+              if: failure()
               env:
                   GH_TOKEN: ${{ github.token }}
               run: gh run cancel "${{ github.run_id }}" --repo "${{ github.repository }}"
@@ -581,8 +577,8 @@ jobs:
         runs-on: ubuntu-latest
         # actions: write is needed only for the release-time cache-delete
         # step below (`gh cache delete`, which is an API write). Scoped to
-        # this job alone, not the workflow, so the container-based JS jobs
-        # (running third-party test scripts) don't inherit it.
+        # this job alone, not the workflow, so a job that does not need it
+        # does not inherit it.
         permissions:
             contents: read
             actions: write
