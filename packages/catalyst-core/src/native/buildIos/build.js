@@ -233,6 +233,16 @@ module.exports = function createBuildPhase(ctx) {
         progress.start("findApp")
         try {
             const DERIVED_DATA_DIR = path.join(os.homedir(), "Library/Developer/Xcode/DerivedData")
+            // Where makeBuildCommand told xcodebuild to put it. Searching takes seconds,
+            // and can find the app of another project.
+            const builtApp = path.join(
+                DERIVED_DATA_DIR,
+                `${PROJECT_NAME}-Build/Build/Products/Debug-iphonesimulator/${PROJECT_NAME}.app`
+            )
+            if (fs.existsSync(builtApp)) {
+                progress.complete("findApp")
+                return builtApp
+            }
             let APP_PATH = ""
             try {
                 APP_PATH = execSync(
@@ -310,9 +320,9 @@ module.exports = function createBuildPhase(ctx) {
                         stdio: ["ignore", "pipe", "ignore"],
                     }
                 ).toString()
-                if (launchResult.includes("already launched")) {
-                    break
-                }
+                // simctl prints "<bundle id>: <process id>" for an app that runs,
+                // also when it was running already.
+                if (/:\s*\d+\s*$/.test(launchResult)) return
             } catch (error) {
                 if (i === 9) progress.log("App launch may have failed or timed out", "warning")
             }

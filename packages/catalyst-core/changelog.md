@@ -6,6 +6,10 @@
 
 - Catalyst MCP: `query_knowledge` answers upgrade questions for every release from 1.3.4 to 1.8.0. It also has new entries for `usePipeline`, `useLiveTranscribe`, AI size limits, moving to Vite 8, Windows, `AGENTS.md`, and native features on a second address.
 
+### Fixed
+
+- `buildApp:ios` no longer waits about 10 seconds after the app has opened on the simulator. It also installs the app it just built instead of searching Xcode's DerivedData folder, which was slow and could find another project's app.
+
 ## [1.8.0] - 2026-12-28
 
 ### Added
