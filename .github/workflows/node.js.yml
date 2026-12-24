@@ -67,6 +67,7 @@ jobs:
             ai_android: ${{ steps.native.outputs.ai_android }}
             android_release: ${{ steps.native.outputs.android_release }}
             ios_release: ${{ steps.native.outputs.ios_release }}
+            ios_build: ${{ steps.filter.outputs.ios_build }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
@@ -185,6 +186,15 @@ jobs:
                         - 'packages/catalyst-core/scripts/**'
                         - 'packages/catalyst-core/package.json'
                         - 'examples/catalyst-core-test/**'
+                      # The part of ios_release that differs on a Mac. Not the
+                      # workflows: a pull request that edits any of them would
+                      # then wait for a Mac on every push, and a push to main
+                      # always runs that job on one.
+                      ios_build:
+                        - 'scripts/native-release-check.mjs'
+                        - 'packages/catalyst-core/src/native/buildIos/**'
+                        - 'packages/catalyst-core/src/native/buildAppIos.js'
+                        - 'packages/catalyst-core/src/native/iosToolchain.js'
                       # The docs image bakes in the catalyst-core changelog
                       # (docs/Dockerfile), so it counts as a docs change.
                       docs:
@@ -1007,10 +1017,16 @@ jobs:
     # RELEASE_CHECK_IOS_TEAM_ID for cloud signing); without them, as on fork
     # pull requests, it is skipped with a note. Standalone on its own
     # filter, for the same reason as the Android job.
+    #
+    # The three expected errors come from the CLI before it starts Xcode, so
+    # they are the same on Linux. macOS runners are few and shared by the
+    # whole organisation, so a pull request takes one here only when it
+    # changes the iOS build code. A push to main always does, which is also
+    # where the signed IPA is checked.
     ios-release-archive:
         needs: detect-changes
         if: needs.detect-changes.outputs.ios_release == 'true'
-        runs-on: macos-26
+        runs-on: ${{ (github.event_name != 'pull_request' || needs.detect-changes.outputs.ios_build == 'true') && 'macos-26' || 'ubuntu-latest' }}
         # actions: write for the fail-fast cancel step only -- see lint.
         permissions:
             contents: read
@@ -1021,6 +1037,7 @@ jobs:
             # Pinned like the other iOS jobs: an image update must not change
             # the SDK under the tests.
             - name: Select Xcode 26.5
+              if: runner.os == 'macOS'
               run: sudo xcode-select -s /Applications/Xcode_26.5.app && xcodebuild -version
 
             - name: Setup Node.js
@@ -1038,7 +1055,7 @@ jobs:
 
             - name: Release build checks
               env:
-                  CATALYST_IOS_CREDENTIALS: ${{ secrets.CATALYST_IOS_CREDENTIALS }}
+                  CATALYST_IOS_CREDENTIALS: ${{ runner.os == 'macOS' && secrets.CATALYST_IOS_CREDENTIALS || '' }}
                   RELEASE_CHECK_IOS_APP_ID: ${{ secrets.RELEASE_CHECK_IOS_APP_ID }}
                   RELEASE_CHECK_IOS_TEAM_ID: ${{ secrets.RELEASE_CHECK_IOS_TEAM_ID }}
               run: node scripts/native-release-check.mjs ios examples/catalyst-core-test
