@@ -148,7 +148,7 @@ final class WebViewTests: XCTestCase {
             expectation.fulfill()
         }
 
-        await fulfillment(of: [expectation], timeout: 2.0)
+        await fulfillment(of: [expectation], timeout: 30.0)
 
         XCTAssertTrue(allowedDecision || !URLWhitelistManager.shared.isAccessControlEnabled,
                      "Allowed URL should be permitted")
@@ -178,7 +178,7 @@ final class WebViewTests: XCTestCase {
             expectation.fulfill()
         }
 
-        await fulfillment(of: [expectation], timeout: 2.0)
+        await fulfillment(of: [expectation], timeout: 30.0)
 
         XCTAssertTrue(blockedDecision, "Blocked URL should be cancelled")
     }

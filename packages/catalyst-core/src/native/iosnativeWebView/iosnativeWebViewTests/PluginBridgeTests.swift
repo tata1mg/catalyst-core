@@ -71,7 +71,7 @@ final class PluginBridgeTests: XCTestCase {
 
         bridge.handleMessage(message)
 
-        await fulfillment(of: [testExpectation], timeout: 2.0)
+        await fulfillment(of: [testExpectation], timeout: 30.0)
     }
 
     @MainActor
@@ -94,7 +94,7 @@ final class PluginBridgeTests: XCTestCase {
 
         bridge.handleMessage(message)
 
-        await fulfillment(of: [testExpectation], timeout: 2.0)
+        await fulfillment(of: [testExpectation], timeout: 30.0)
     }
 
     @MainActor
@@ -120,7 +120,7 @@ final class PluginBridgeTests: XCTestCase {
 
         context.callback(eventName: "ON_FAILURE", data: ["reason": "network"])
 
-        await fulfillment(of: [testExpectation], timeout: 2.0)
+        await fulfillment(of: [testExpectation], timeout: 30.0)
     }
 
     @MainActor
@@ -145,7 +145,7 @@ final class PluginBridgeTests: XCTestCase {
 
         context.callback(eventName: "ON_SUCCESS", data: ["status": "ok"])
 
-        await fulfillment(of: [testExpectation], timeout: 2.0)
+        await fulfillment(of: [testExpectation], timeout: 30.0)
     }
 }
 

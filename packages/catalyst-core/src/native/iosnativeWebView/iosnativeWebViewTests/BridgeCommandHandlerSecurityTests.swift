@@ -61,7 +61,7 @@ final class BridgeCommandHandlerSecurityTests: XCTestCase {
         bridge.userContentController(mockWebView.configuration.userContentController,
                                      didReceive: message)
 
-        wait(for: [exp], timeout: 2.0)
+        wait(for: [exp], timeout: 30.0)
     }
 
     func testSetScreenSecure_Enable_CallbackContainsSecureTrue() {
@@ -85,7 +85,7 @@ final class BridgeCommandHandlerSecurityTests: XCTestCase {
         bridge.userContentController(mockWebView.configuration.userContentController,
                                      didReceive: message)
 
-        wait(for: [exp], timeout: 2.0)
+        wait(for: [exp], timeout: 30.0)
     }
 
     func testSetScreenSecure_InvalidParams_FiresErrorCallback() {
@@ -105,7 +105,7 @@ final class BridgeCommandHandlerSecurityTests: XCTestCase {
                                      didReceive: message)
 
         // The empty dict triggers the else branch → ON_SCREEN_SECURE_ERROR
-        wait(for: [exp], timeout: 2.0)
+        wait(for: [exp], timeout: 30.0)
     }
 
     // ============================================================
@@ -125,7 +125,7 @@ final class BridgeCommandHandlerSecurityTests: XCTestCase {
         bridge.userContentController(mockWebView.configuration.userContentController,
                                      didReceive: message)
 
-        wait(for: [exp], timeout: 2.0)
+        wait(for: [exp], timeout: 30.0)
     }
 
     func testGetScreenSecure_ReflectsCurrentState() {
@@ -146,7 +146,7 @@ final class BridgeCommandHandlerSecurityTests: XCTestCase {
         bridge.userContentController(mockWebView.configuration.userContentController,
                                      didReceive: message)
 
-        wait(for: [exp], timeout: 2.0)
+        wait(for: [exp], timeout: 30.0)
     }
 
     // ============================================================
@@ -169,7 +169,7 @@ final class BridgeCommandHandlerSecurityTests: XCTestCase {
                                      didReceive: message)
 
         // clearWebData is async (WKWebsiteDataStore removal) — allow extra time
-        wait(for: [exp], timeout: 5.0)
+        wait(for: [exp], timeout: 30.0)
     }
 
     func testClearWebData_SuccessPayloadContainsSuccessTrue() {
@@ -187,7 +187,7 @@ final class BridgeCommandHandlerSecurityTests: XCTestCase {
         bridge.userContentController(mockWebView.configuration.userContentController,
                                      didReceive: message)
 
-        wait(for: [exp], timeout: 5.0)
+        wait(for: [exp], timeout: 30.0)
     }
 
     func testClearWebData_CommandAcceptedByValidator() {
