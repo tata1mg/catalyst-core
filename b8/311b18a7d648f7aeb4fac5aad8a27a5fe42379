@@ -1,0 +1,29 @@
+.github/workflows/node.js.yml
+  s_ff5f7b0294ba89::t_8f0737c8b22304 280-282,450-452,458-461,465-477,481-483,580-581
+scripts/test-catalyst-core.sh
+  s_d13f62e3931cc2::t_8ba19ab7bb33ea 25,162-163,172-182
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b8311b18a7d648f7aeb4fac5aad8a27a5fe42379",
+  "prompts": {},
+  "sessions": {
+    "s_d13f62e3931cc2": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "602aab17-e56d-4612-8eae-762e510b0efe",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    },
+    "s_ff5f7b0294ba89": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "086aafe7-751b-4dad-af16-f273c5584ed3",
+        "model": "unknown"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
