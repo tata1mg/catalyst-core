@@ -836,6 +836,10 @@ jobs:
     # one legacy config with the prod host in LOCAL_IP and buildType
     # "release", which must pass with the deprecation warning.
     #
+    # The two builds do not depend on each other, so each has its own runner:
+    # one after the other, this was the last job to finish on most pull
+    # requests.
+    #
     # Standalone on its own filter (needs: detect-changes), like the
     # catalyst-ai jobs: it is about the native build JS as much as the
     # Android project, and a JS-only change should not pay for the Gradle
@@ -844,6 +848,10 @@ jobs:
         needs: detect-changes
         if: needs.detect-changes.outputs.android_release == 'true'
         runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false # The last step below cancels the whole workflow.
+            matrix:
+                build: [url, legacy]
         # actions: write for the fail-fast cancel step only -- see lint.
         permissions:
             contents: read
@@ -865,13 +873,12 @@ jobs:
                   # of the same androidProject, so the dependencies match.
                   cache: gradle
 
-            # Gradle build cache. The check builds the release twice, and each
-            # build starts with `gradlew clean`, so without it the second
-            # build recompiles everything the first just built. With
-            # org.gradle.caching on, a task whose inputs are unchanged takes
-            # its output from ~/.gradle/caches/build-cache-1 instead. Set in
-            # the runner's own gradle.properties, so what the CLI runs for an
-            # app developer is unchanged.
+            # Gradle build cache. The CLI starts a release build with
+            # `gradlew clean`, so without it every run compiles everything.
+            # With org.gradle.caching on, a task whose inputs are unchanged
+            # takes its output from ~/.gradle/caches/build-cache-1 instead.
+            # Set in the runner's own gradle.properties, so what the CLI runs
+            # for an app developer is unchanged.
             #
             # Kept across runs the same way as the coverage baselines: pull
             # requests restore and never save, so one cannot put task outputs
@@ -895,23 +902,40 @@ jobs:
 
             # Same install as scripts/test-catalyst-core.sh: the fixture gets
             # the tarball npm would publish, not a workspace symlink.
+            #
+            # Meanwhile Gradle starts, loads the build scripts and unpacks
+            # the dependencies. That was most of the first build's minute,
+            # needs nothing from npm, and the build picks up the running
+            # process. It uses a copy, because a build folder in the project
+            # itself would end up in the tarball. If it fails, the real build
+            # below hits the same problem and reports it.
             - name: Install the packed local catalyst-core into the fixture
               run: |
+                  cp -R packages/catalyst-core/src/native/androidProject "$RUNNER_TEMP/warm-up"
+                  (
+                      cd "$RUNNER_TEMP/warm-up"
+                      chmod +x gradlew
+                      ./gradlew :app:dataBindingMergeDependencyArtifactsRelease \
+                          :app:processReleaseResources :app:checkReleaseDuplicateClasses \
+                          -PcatalystBuildType=release --console=plain
+                  ) > "$RUNNER_TEMP/warm-up.log" 2>&1 & gradle=$!
                   npm ci
                   npm run prepare --workspace packages/catalyst-core
                   npm pack --workspace packages/catalyst-core --pack-destination "$RUNNER_TEMP" --ignore-scripts --silent
                   cd examples/catalyst-core-test
                   npm install --no-save --package-lock=false "$RUNNER_TEMP"/catalyst-core-*.tgz
+                  wait "$gradle" || tail -20 "$RUNNER_TEMP/warm-up.log"
 
             # ubuntu-latest ships the API 36 platform and build-tools, and
             # ANDROID_HOME points at them.
             - name: Release build checks
-              run: node scripts/native-release-check.mjs android examples/catalyst-core-test
+              run: node scripts/native-release-check.mjs android examples/catalyst-core-test ${{ matrix.build }}
 
             # always(): a job that failed after Gradle ran still has outputs
-            # worth keeping for the next pull requests.
+            # worth keeping for the next pull requests. One of the two is
+            # enough: they compile the same code.
             - name: Save the Gradle build cache (main only)
-              if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+              if: always() && matrix.build == 'url' && github.event_name == 'push' && github.ref == 'refs/heads/main'
               uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
                   path: ~/.gradle/caches/build-cache-1

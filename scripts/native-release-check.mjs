@@ -2,7 +2,7 @@
 // Release-build checks for the native CLI, run by the android-release-build
 // and ios-release-archive CI jobs and runnable locally:
 //
-//   node scripts/native-release-check.mjs android <app-dir>
+//   node scripts/native-release-check.mjs android <app-dir> [url|legacy]
 //   node scripts/native-release-check.mjs ios <app-dir>
 //   node scripts/native-release-check.mjs align <file.aab|file.apk>...
 //
@@ -10,7 +10,9 @@
 // examples/catalyst-core-test with the packed local core). Each scenario
 // writes its own WEBVIEW_CONFIG into config/config.json and runs the real
 // `catalyst buildApp:<platform> --release`; the original config is restored
-// at the end. Android signs with CATALYST_ANDROID_CREDENTIALS from the
+// at the end. Android makes two release builds; `url` or `legacy` makes just
+// that one, which is how CI runs them side by side.
+// Android signs with CATALYST_ANDROID_CREDENTIALS from the
 // environment, or with a throwaway key made here by keytool when it is not set.
 // iOS has no unsigned release, so its signed IPA check needs real signing
 // files: CATALYST_IOS_CREDENTIALS (`catalyst credentials:export ios`) plus
@@ -60,9 +62,9 @@ if (process.argv[2] === "align") {
     process.exit(0)
 }
 
-const [platform, appArg] = process.argv.slice(2)
-if (!["android", "ios"].includes(platform) || !appArg) {
-    console.error("Usage: node scripts/native-release-check.mjs <android|ios> <app-dir>")
+const [platform, appArg, onlyBuild] = process.argv.slice(2)
+if (!["android", "ios"].includes(platform) || !appArg || ![undefined, "url", "legacy"].includes(onlyBuild)) {
+    console.error("Usage: node scripts/native-release-check.mjs <android|ios> <app-dir> [url|legacy]")
     process.exit(2)
 }
 
@@ -283,7 +285,8 @@ async function checkAndroid() {
     )
 
     signing = signingEnv()
-    await expectAab("url", { ...dev, url: `https://${PROD_HOST}` })
+    if (onlyBuild !== "legacy") await expectAab("url", { ...dev, url: `https://${PROD_HOST}` })
+    if (onlyBuild === "url") return
     // Apps before 1.3.0 pointed LOCAL_IP itself at production and set
     // buildType "release": still a release, with a deprecation warning.
     await expectAab(
