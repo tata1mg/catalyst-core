@@ -1,0 +1,63 @@
+packages/catalyst-core/src/web-router/components/RouterDataProvider.test.jsx
+  s_a7822591e5d434::t_92b8a7a0bbf854 774-777
+  s_a66ec6dfb72566::t_1453361b9336da 137-149
+packages/catalyst-core/src/web-router/components/RouterDataProvider.tsx
+  s_a7822591e5d434::t_15c0ff40a87b95 370-372
+  s_a66ec6dfb72566::t_5082618e937257 350-354
+"docs/content/09-Core Concepts/06-Performance-Profiling.md"
+  s_a7822591e5d434::t_702dacc61a460d 72,108-109,123,134-162
+packages/catalyst-core/changelog.md
+  s_a7822591e5d434::t_28b6905b5af36b 8,20
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_a7822591e5d434::t_c374b9d22f194c 29
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/CustomWebview.kt
+  s_a7822591e5d434::t_449ca2ac3668a7 35,109-112,1201,1240
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/LaunchMilestones.kt
+  s_a7822591e5d434::t_93fae692d5651a 1-83
+packages/catalyst-core/src/native/bridge/perf/core/launch.ts
+  s_a7822591e5d434::t_55e8c1f9137e29 1-24
+packages/catalyst-core/src/native/bridge/perf/core/store.ts
+  s_a66ec6dfb72566::t_bf828aa03ffa67 3,21,57,85,99,330-334,536-537
+packages/catalyst-core/src/native/bridge/perf/core/summary.ts
+  s_a7822591e5d434::t_650c4d092185b3 169
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/BootTimingUtility.swift
+  s_a7822591e5d434::t_6f840cf8429c00 13-32
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/BootTimingUtilityTests.swift
+  s_a7822591e5d434::t_8b08cc742c9dc6 12,16,27,74-81
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/Utils/LaunchMilestones.swift
+  s_a7822591e5d434::t_5e91d8ead0dbd0 1-87
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/Utils/PerfEventBuffer.swift
+  s_a7822591e5d434::t_0c29631c8215be 185-187,192,194
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/WebView/WebView.swift
+  s_a7822591e5d434::t_cd66c4489fbce1 128-131
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/WebView/WebViewNavigationDelegate.swift
+  s_a7822591e5d434::t_4417302975b8d5 263-265,292,330-332
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebView/AppDelegate.swift
+  s_a7822591e5d434::t_5e4e115eee21ee 28
+packages/catalyst-core/test/native/perfLaunch.test.ts
+  s_a7822591e5d434::t_284bb87b5f96a9 1-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3c202bc2fa330cfecf6053d496c485279802e51f",
+  "prompts": {},
+  "sessions": {
+    "s_a66ec6dfb72566": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "226bdecd-80d5-4050-a400-2120ca9fe29e",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    },
+    "s_a7822591e5d434": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "26dc1454-a9bf-4025-a7df-e44a4f39c474",
+        "model": "unknown"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
