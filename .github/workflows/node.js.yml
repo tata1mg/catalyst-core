@@ -1852,8 +1852,14 @@ jobs:
             - name: Build Docs
               run: |
                   node -v
-                  npm ci
-                  npm --prefix docs ci
+                  # Independent downloads, so all at once. lhci is for the
+                  # Lighthouse check further down.
+                  npm ci & root=$!
+                  npm --prefix docs ci & docs=$!
+                  npx --yes --package=@lhci/cli@0.15.1 -- true & lhci=$!
+                  wait "$root"
+                  wait "$docs"
+                  wait "$lhci"
                   # docs consumes catalyst-core/webmcp, which only exists in
                   # this repo's build — not in the published package the
                   # lockfile pins. Same pattern as examples/error-catalog.
@@ -1912,7 +1918,11 @@ jobs:
                   # matching sha384 SRI hash (config_template.json enables SCRIPT_INTEGRITY_ENABLE).
                   node scripts/smoke-sri.mjs http://localhost:3005 || status=1
                   if [ "$status" = "0" ]; then
-                      if npx --yes --package=@lhci/cli@0.15.1 lhci collect; then
+                      # All pages at once: one after another, the 15 runs
+                      # were most of this job. The performance score is only
+                      # a warning here; docs-lighthouse-prod.yml, where it
+                      # can fail, still measures one page at a time.
+                      if npx --yes --package=@lhci/cli@0.15.1 -- node scripts/collect-lighthouse.mjs; then
                           npx --yes --package=@lhci/cli@0.15.1 lhci assert || status=1
                           node scripts/check-lighthouse-baseline.mjs || status=1
                       else
@@ -1956,11 +1966,15 @@ jobs:
 
             # The cache mount keeps Trivy's vulnerability databases between
             # the two scans; each `docker run --rm` otherwise starts empty
-            # and downloads them again.
+            # and downloads them again. They are fetched while the image
+            # builds; if that fails, the scans download them as before.
             - name: Scan the docs image (deploy-gate parity)
               run: |
-                  docker build --pull -f docs/Dockerfile -t catalyst-docs:ci .
                   mkdir -p "$RUNNER_TEMP/trivy-cache"
-                  TRIVY="docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $RUNNER_TEMP/trivy-cache:/root/.cache/trivy ghcr.io/aquasecurity/trivy:0.70.0 image --scanners vuln --ignore-unfixed --skip-version-check"
+                  TRIVY="docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $RUNNER_TEMP/trivy-cache:/root/.cache/trivy ghcr.io/aquasecurity/trivy:0.70.0 image"
+                  ($TRIVY --download-db-only && $TRIVY --download-java-db-only) & databases=$!
+                  docker build --pull -f docs/Dockerfile -t catalyst-docs:ci .
+                  wait "$databases" || true
+                  TRIVY="$TRIVY --scanners vuln --ignore-unfixed --skip-version-check"
                   $TRIVY --severity LOW,MEDIUM catalyst-docs:ci || true
                   $TRIVY --severity HIGH,CRITICAL --exit-code 1 catalyst-docs:ci
