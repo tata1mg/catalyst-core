@@ -479,6 +479,22 @@ describe("updateInfoPlist", () => {
         expect(off.debug()).not.toHaveProperty("NSContactsUsageDescription")
     })
 
+    it("adds the location text only when location is enabled", async () => {
+        const own = plistPhase({
+            WEBVIEW_CONFIG: { location: { enabled: true, usageDescription: "To find a shop near you" } },
+        })
+        await own.updateInfoPlist()
+        expect(own.debug().NSLocationWhenInUseUsageDescription).toBe("To find a shop near you")
+
+        const generic = plistPhase({ WEBVIEW_CONFIG: { location: { enabled: true } } })
+        await generic.updateInfoPlist()
+        expect(generic.debug().NSLocationWhenInUseUsageDescription).toEqual(expect.any(String))
+
+        const off = plistPhase()
+        await off.updateInfoPlist()
+        expect(off.debug()).not.toHaveProperty("NSLocationWhenInUseUsageDescription")
+    })
+
     it("skips a plist that does not exist", async () => {
         const phase = plistPhase({ debugPlist: null })
         await phase.updateInfoPlist()

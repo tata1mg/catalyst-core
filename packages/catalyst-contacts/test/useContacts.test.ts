@@ -107,6 +107,20 @@ describe.each(["ios", "android"] as const)("useContacts in the %s app", (platfor
         })
     })
 
+    it("fails when the shell refuses the message", async () => {
+        shell.install()
+        const refuse = () => {
+            throw new Error("bridge is gone")
+        }
+        if (platform === "ios") win.webkit.messageHandlers.PluginBridge.postMessage = refuse
+        else win.PluginBridge.emit = refuse
+
+        const { result } = renderHook(() => useContacts())
+        await act(async () => result.current.pick())
+        expect(result.current.loading).toBe(false)
+        expect(result.current.error).not.toBeNull()
+    })
+
     it("fails when a page went missing", async () => {
         const { result, reply } = start("readAll")
         await reply("onPage", { contacts: contacts(100) })
