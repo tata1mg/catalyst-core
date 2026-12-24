@@ -1,0 +1,14 @@
+.github/workflows/node.js.yml
+  h_3ac7a2feb39561 71-76,245-282,630,806,1017,1356,1499,1893,1898-1900,1923-1926,1940-1941,1944-1946,1976-2005
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cdbcaa2e6805b1c3982aa55bbf44e69403a0420a",
+  "prompts": {},
+  "humans": {
+    "h_3ac7a2feb39561": {
+      "author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
