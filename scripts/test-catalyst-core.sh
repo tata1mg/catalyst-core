@@ -172,9 +172,11 @@ for VITE_MAJOR in 6 8; do
     npm install --include=dev --no-save --package-lock=false "$CORE_TARBALL" &
     INSTALL_PIDS="$INSTALL_PIDS $!"
 done
+install_status=0
 for INSTALL_PID in $INSTALL_PIDS; do
-    wait "$INSTALL_PID"
+    wait "$INSTALL_PID" || install_status=$?
 done
+[ "$install_status" -eq 0 ] || exit "$install_status"
 
 # Build each pair, then serve without the build tools.
 for VITE_MAJOR in 6 8; do
