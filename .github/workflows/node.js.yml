@@ -269,10 +269,13 @@ jobs:
                   IOS: ${{ steps.native.outputs.ios }}
               run: |
                   set -o pipefail
-                  native=packages/catalyst-core/src/native
+                  # The files come from the filters above, so a path added to
+                  # one of them counts here as well.
+                  filters=$(yq '.jobs["detect-changes"].steps[] | select(.id == "filter") | .with.filters' .github/workflows/node.js.yml)
                   check() {
-                      name="$1"; run="$2"; shift 2
-                      files=$(git ls-files -s -- "$@" | sha256sum | cut -d' ' -f1)
+                      name="$1"; run="$2"
+                      mapfile -t paths < <(yq "explode(.) | .$name | flatten | .[] | \":(glob)\" + ." <<< "$filters")
+                      files=$(git ls-files -s -- "${paths[@]}" | sha256sum | cut -d' ' -f1)
                       if [ "$run" = "true" ] && grep -qsx "$name $files" native-passes; then
                           run=false
                           echo "$name tests already passed on this pull request with the same files"
@@ -280,9 +283,8 @@ jobs:
                       echo "$name=$run" >> "$GITHUB_OUTPUT"
                       echo "${name}_files=$files" >> "$GITHUB_OUTPUT"
                   }
-                  # The same paths as the android and ios filters above.
-                  check android "$ANDROID" .github/workflows "$native/androidProject"
-                  check ios "$IOS" .github/workflows "$native/iosnativeWebView" "$native/buildIos/localhostCert.js"
+                  check android "$ANDROID"
+                  check ios "$IOS"
 
     lint:
         needs: detect-changes
