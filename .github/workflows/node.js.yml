@@ -647,12 +647,20 @@ jobs:
               with:
                   distribution: "temurin"
                   java-version: "17"
-                  # Same built-in Gradle cache as android-lint. This job runs
-                  # on its own fresh runner VM (jobs don't share a filesystem
-                  # even when chained via needs:), so it restores the cache
-                  # independently -- same key, so it picks up whatever the
-                  # last default-branch push wrote.
-                  cache: gradle
+
+            # See android-lint.
+            - name: Restore the Gradle downloads
+              id: downloads
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: |
+                      ~/.gradle/caches/*
+                      !~/.gradle/caches/build-cache-1
+                      ~/.gradle/wrapper/dists/*/*/*
+                      !~/.gradle/wrapper/dists/*/*/*.zip
+                  key: gradle-downloads-android-unit-and-coverage-${{ hashFiles('packages/**/*.gradle.kts', 'packages/**/libs.versions.toml', 'packages/**/gradle-wrapper.properties') }}
+                  restore-keys: |
+                      gradle-downloads-android-unit-and-coverage-
 
             # Gradle build cache -- see android-release-build.
             - name: Enable the Gradle build cache
@@ -790,6 +798,17 @@ jobs:
                   path: ~/.gradle/caches/build-cache-1
                   key: gradle-build-cache-android-unit-and-coverage-${{ github.sha }}
 
+            - name: Save the Gradle downloads (main only)
+              if: steps.downloads.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+              uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: |
+                      ~/.gradle/caches/*
+                      !~/.gradle/caches/build-cache-1
+                      ~/.gradle/wrapper/dists/*/*/*
+                      !~/.gradle/wrapper/dists/*/*/*.zip
+                  key: ${{ steps.downloads.outputs.cache-primary-key }}
+
             # Fail-fast cancel -- see the lint job for the rationale.
             - name: Fail-fast -- cancel the rest of the run
               if: failure()
@@ -817,17 +836,30 @@ jobs:
               with:
                   distribution: "temurin"
                   java-version: "17"
-                  # setup-java's built-in Gradle cache: ~/.gradle/caches +
-                  # ~/.gradle/wrapper, keyed on the gradle-related files it
-                  # finds under the repo (*.gradle.kts, libs.versions.toml,
-                  # gradle-wrapper.properties). Cold, this job spent ~60-90s
-                  # re-fetching AGP 8.11.1 + the Kotlin compiler + lint deps
-                  # and unpacking the wrapper on every run; warm, that is a
-                  # restore. Only a push to a default branch writes the
-                  # cache; PRs restore read-only, so a PR can't poison it.
-                  # (android-unit-and-coverage runs on its own fresh VM and
-                  # restores the same key independently -- see its comment.)
-                  cache: gradle
+
+            # What Gradle downloads and unpacks. Each Gradle job keeps its own,
+            # because each resolves different dependencies. They used to share
+            # setup-java's `cache: gradle`, saved by whichever job finished
+            # first; the others fetched the rest from Maven Central on every
+            # run, and its "429 Too Many Requests" failed about 1 run in 10.
+            #
+            # Pull requests restore and never save. One that changes a
+            # dependency starts from main's cache and fetches the difference.
+            # The build cache is left out, since a push to main must not restore
+            # it (see android-release-build), and so is the zip Gradle itself
+            # was unpacked from.
+            - name: Restore the Gradle downloads
+              id: downloads
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: |
+                      ~/.gradle/caches/*
+                      !~/.gradle/caches/build-cache-1
+                      ~/.gradle/wrapper/dists/*/*/*
+                      !~/.gradle/wrapper/dists/*/*/*.zip
+                  key: gradle-downloads-android-lint-${{ hashFiles('packages/**/*.gradle.kts', 'packages/**/libs.versions.toml', 'packages/**/gradle-wrapper.properties') }}
+                  restore-keys: |
+                      gradle-downloads-android-lint-
 
             # Gradle build cache -- see android-release-build.
             - name: Enable the Gradle build cache
@@ -868,6 +900,17 @@ jobs:
               with:
                   path: ~/.gradle/caches/build-cache-1
                   key: gradle-build-cache-android-lint-${{ github.sha }}
+
+            - name: Save the Gradle downloads (main only)
+              if: steps.downloads.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+              uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: |
+                      ~/.gradle/caches/*
+                      !~/.gradle/caches/build-cache-1
+                      ~/.gradle/wrapper/dists/*/*/*
+                      !~/.gradle/wrapper/dists/*/*/*.zip
+                  key: ${{ steps.downloads.outputs.cache-primary-key }}
 
             # Fail-fast cancel -- see the lint job for the rationale. Runs
             # after the always() upload above, so the lint report is still
@@ -923,9 +966,20 @@ jobs:
               with:
                   distribution: "temurin"
                   java-version: "17"
-                  # Same Gradle cache as android-lint: the CLI builds a copy
-                  # of the same androidProject, so the dependencies match.
-                  cache: gradle
+
+            # See android-lint.
+            - name: Restore the Gradle downloads
+              id: downloads
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: |
+                      ~/.gradle/caches/*
+                      !~/.gradle/caches/build-cache-1
+                      ~/.gradle/wrapper/dists/*/*/*
+                      !~/.gradle/wrapper/dists/*/*/*.zip
+                  key: gradle-downloads-android-release-build-${{ hashFiles('packages/**/*.gradle.kts', 'packages/**/libs.versions.toml', 'packages/**/gradle-wrapper.properties') }}
+                  restore-keys: |
+                      gradle-downloads-android-release-build-
 
             # Gradle build cache. The CLI starts a release build with
             # `gradlew clean`, so without it every run compiles everything.
@@ -994,6 +1048,17 @@ jobs:
               with:
                   path: ~/.gradle/caches/build-cache-1
                   key: gradle-build-cache-android-release-build-${{ github.sha }}
+
+            - name: Save the Gradle downloads (main only)
+              if: matrix.build == 'url' && steps.downloads.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+              uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: |
+                      ~/.gradle/caches/*
+                      !~/.gradle/caches/build-cache-1
+                      ~/.gradle/wrapper/dists/*/*/*
+                      !~/.gradle/wrapper/dists/*/*/*.zip
+                  key: ${{ steps.downloads.outputs.cache-primary-key }}
 
             # Fail-fast cancel -- see the lint job for the rationale.
             - name: Fail-fast -- cancel the rest of the run
@@ -1147,7 +1212,20 @@ jobs:
               with:
                   distribution: "temurin"
                   java-version: "17"
-                  cache: gradle
+
+            # See android-lint.
+            - name: Restore the Gradle downloads
+              id: downloads
+              uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: |
+                      ~/.gradle/caches/*
+                      !~/.gradle/caches/build-cache-1
+                      ~/.gradle/wrapper/dists/*/*/*
+                      !~/.gradle/wrapper/dists/*/*/*.zip
+                  key: gradle-downloads-catalyst-ai-android-compile-${{ hashFiles('packages/**/*.gradle.kts', 'packages/**/libs.versions.toml', 'packages/**/gradle-wrapper.properties') }}
+                  restore-keys: |
+                      gradle-downloads-catalyst-ai-android-compile-
 
             # Gradle build cache -- see android-release-build.
             - name: Enable the Gradle build cache
@@ -1217,6 +1295,17 @@ jobs:
                   path: ~/.gradle/caches/build-cache-1
                   key: gradle-build-cache-catalyst-ai-android-compile-${{ github.sha }}
 
+            - name: Save the Gradle downloads (main only)
+              if: steps.downloads.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+              uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+              with:
+                  path: |
+                      ~/.gradle/caches/*
+                      !~/.gradle/caches/build-cache-1
+                      ~/.gradle/wrapper/dists/*/*/*
+                      !~/.gradle/wrapper/dists/*/*/*.zip
+                  key: ${{ steps.downloads.outputs.cache-primary-key }}
+
             # Fail-fast cancel -- see the lint job for the rationale.
             - name: Fail-fast -- cancel the rest of the run
               if: failure()
@@ -1256,6 +1345,8 @@ jobs:
               with:
                   distribution: "temurin"
                   java-version: "17"
+                  # The only job on this cache, so it holds what this job needs.
+                  # The others keep their own, see android-lint.
                   cache: gradle
 
             # Gradle build cache -- see android-release-build.
