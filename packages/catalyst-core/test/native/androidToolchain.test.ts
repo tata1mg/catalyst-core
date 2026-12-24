@@ -207,6 +207,24 @@ describe("Java resolution", () => {
         expect(error.hint).toMatch(/Windows: Android Studio, or winget install/)
     })
 
+    it.skipIf(process.platform === "win32")("runs the java it finds, and skips one that fails", () => {
+        const home = tempDir()
+        fs.mkdirSync(path.join(home, "bin"))
+        const java = (script: string) =>
+            fs.writeFileSync(bin(home), `#!/bin/sh\n${script}\n`, { mode: 0o755 })
+        const options = { env: { JAVA_HOME: home }, platform: "other" }
+
+        // java -version writes to stderr.
+        java("echo 'openjdk version \"21.0.4\"' >&2")
+        expect(resolveJavaHome(options)).toEqual({ home, version: 21, source: "JAVA_HOME" })
+
+        java("exit 1")
+        const skipped: string[] = []
+        const onSkip = (_: string, reason: string) => skipped.push(reason)
+        expect(resolveJavaHome({ ...options, onSkip })).toBeNull()
+        expect(skipped).toEqual(["did not run"])
+    })
+
     it("returns null with no JDK 17+", () => {
         expect(
             resolveJavaHome({ env: {}, platform: "darwin", run: () => null, exists: () => false })
