@@ -380,6 +380,26 @@ describe("generateXCConfig", () => {
         expect(await targetedFor("1,2")).toBe("1,2")
     })
 
+    it("turns with the phone, unless ios.orientation is portrait", async () => {
+        const orientations = async (iosConfig: Record<string, any>, device: string) => {
+            const projectDir = tempDir()
+            const { generateXCConfig } = createIosConfigPhase({
+                WEBVIEW_CONFIG: {},
+                iosConfig,
+                PROJECT_DIR: projectDir,
+                progress: recordingProgress().progress,
+            })
+            await generateXCConfig()
+            const file = path.join(projectDir, "Configurations", "Shared.xcconfig")
+            const key = new RegExp(`^INFOPLIST_KEY_UISupportedInterfaceOrientations_${device} = (.*)$`, "m")
+            return fs.readFileSync(file, "utf8").match(key)![1].replaceAll("UIInterfaceOrientation", "")
+        }
+        expect(await orientations({}, "iPhone")).toBe("Portrait LandscapeLeft LandscapeRight")
+        expect(await orientations({ orientation: "portrait" }, "iPhone")).toBe("Portrait")
+        const everyWay = "Portrait PortraitUpsideDown LandscapeLeft LandscapeRight"
+        expect(await orientations({ orientation: "portrait" }, "iPad")).toBe(everyWay)
+    })
+
     it("names the file in the error and keeps the original error", async () => {
         const projectDir = tempDir()
         // A file where Configurations/ should be.

@@ -170,6 +170,7 @@ The marketing version comes from `package.json` `version`, and the build number 
 | `WEBVIEW_CONFIG.ios.provisioningProfile` | No | Installed provisioning profile name or UUID for manual signing |
 | `WEBVIEW_CONFIG.ios.exportMethod` | No | Release `.ipa` export method: `"app-store-connect"` (default), `"release-testing"`, `"enterprise"`, or `"debugging"` |
 | `WEBVIEW_CONFIG.ios.deviceFamily` | No | Target iOS hardware: `"iphone"` (default in `create-catalyst-app`), `"ipad"`, or `"universal"` (code default when omitted) |
+| `WEBVIEW_CONFIG.ios.orientation` | No | `"portrait"` keeps the app upright on an iPhone, as the Android app always is. Without it the app turns with the phone. An iPad app always turns with the device |
 | `WEBVIEW_CONFIG.ios.cachePattern` | No | Array of glob patterns (for example `["*.css", "*.js"]`) for iOS `CacheManager`. A string is wrapped as a single literal pattern rather than comma-split |
 | `WEBVIEW_CONFIG.ios.deployment` | No | iOS Xcode deployment configuration block (`target`, `swiftVersion`) |
 | `WEBVIEW_CONFIG.ios.deployment.target` | No | Minimum `IPHONEOS_DEPLOYMENT_TARGET` written to `Shared.xcconfig` (defaults to `"17.0"`) |

@@ -421,6 +421,7 @@ const MASTER_DIAGRAMS = {
             "appId: Android application id and iOS bundle id; android.packageName / ios.bundleIdentifier / ios.appBundleId win when set (release refuses com.example.*)",
             "appName: name under the app icon on both platforms",
             "ios.deviceFamily (1.3.2+): iphone, ipad or universal; universal when unset",
+            "ios.orientation: portrait keeps the iPhone app upright; it turns with the phone when unset",
             "url: production origin release builds load (--url overrides); debug builds use the dev server",
             "allowPrivateHost: lets a release load a private host (internal apps)",
             "bundled: the release carries the web app inside it and needs no server or url",

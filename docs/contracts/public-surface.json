@@ -681,6 +681,14 @@
       "verification": "reference check"
     },
     {
+      "id": "config:WEBVIEW_CONFIG.ios.orientation",
+      "source": "packages/catalyst-core/src/native/buildIos/config.js#WEBVIEW_CONFIG.ios.orientation",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "ios-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
       "id": "config:WEBVIEW_CONFIG.ios.version",
       "source": "packages/catalyst-core/src/native/nativeConfig.js#WEBVIEW_CONFIG.ios.version",
       "changeType": "patch",

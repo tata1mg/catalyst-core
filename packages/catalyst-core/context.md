@@ -457,6 +457,7 @@ Older apps have `buildApp:android` / `buildApp:ios` scripts: same commands.
 - `window.location.origin` is `https://appassets.androidplatform.net` on Android and `catalyst-app://localhost` on iOS: do not build share links from it
 - iOS: no cookies and no service workers at that address; keep data in `localStorage` or IndexedDB
 - `android.removePermissions: ["CAMERA", "RECORD_AUDIO"]` leaves unused permissions out of any Android build
+- `ios.orientation: "portrait"` keeps any iOS build upright on an iPhone; unset, it turns with the phone
 - `android.iconBackground: "#1D1B17"` makes `public/icon.png` fill the launcher's icon shape (adaptive icon); unset, launchers show it smaller on white
 
 ### Agents and CI (no TTY, or CI set):

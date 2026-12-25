@@ -6,6 +6,7 @@
 
 - Apps that need no server, on Android and iOS. Set `WEBVIEW_CONFIG.bundled` to `true` and a release (`catalyst buildApp:android --release` or `catalyst buildApp:ios --release`) carries the whole web app inside it: it opens without a network and has no website to deploy. `--bundled` makes a debug build the same way; other debug builds keep using the dev server. Every page renders on the phone, so a page with a `serverFetcher` needs a `clientFetcher` too, and the build stops with [NATIVE-012](https://github.com/tata1mg/catalyst-core/blob/main/errors/NATIVE/NATIVE-012.md) naming the pages that have none. Off by default: an app that does not set it builds and runs as before. See [Universal App Deployment](https://catalyst.1mg.com/public_docs/content/Deployment/universal-app-deployment#ship-an-app-without-a-server).
 - `WEBVIEW_CONFIG.android.removePermissions` takes Android permissions the app does not use, such as `["CAMERA", "RECORD_AUDIO"]`, out of the build, so Google Play does not list them.
+- `WEBVIEW_CONFIG.ios.orientation` set to `"portrait"` keeps the iOS app upright on an iPhone, as the Android app always is.
 - `WEBVIEW_CONFIG.android.iconBackground`, a color such as `"#1D1B17"`, makes the Android launcher icon an adaptive icon: `public/icon.png` fills the shape the launcher cuts instead of sitting smaller on a white circle.
 
 ### Fixed
