@@ -69,6 +69,8 @@ Place density-specific icons in `public/android/appIcons/`:
 
 **Supported formats:** PNG, JPG, JPEG
 
+Most launchers cut icons to a circle or a rounded square, and show a plain picture smaller, on white. Set `WEBVIEW_CONFIG.android.iconBackground` to a color, such as the edge color of the icon, and `public/icon.png` fills the shape instead.
+
 **Behavior:**
 - Automatically applied during build
 - Missing densities use nearest available resource

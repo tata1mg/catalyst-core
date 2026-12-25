@@ -457,6 +457,7 @@ Older apps have `buildApp:android` / `buildApp:ios` scripts: same commands.
 - `window.location.origin` is `https://appassets.androidplatform.net`: do not build share links from it
 - iOS: not supported yet (NATIVE-012)
 - `android.removePermissions: ["CAMERA", "RECORD_AUDIO"]` leaves unused permissions out of any Android build
+- `android.iconBackground: "#1D1B17"` makes `public/icon.png` fill the launcher's icon shape (adaptive icon); unset, launchers show it smaller on white
 
 ### Agents and CI (no TTY, or CI set):
 

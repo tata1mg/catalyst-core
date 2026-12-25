@@ -6,6 +6,7 @@ const { checkAppIcon } = require("../appIcon.js")
 const splashConfig = require("../splashConfig.js")
 const { copyWebBuild } = require("../projectFiles.js")
 const { processLocation: processLocationIn } = require("./location.js")
+const { writeAdaptiveIcon } = require("./adaptiveIcon.js")
 
 function createAssetsPhase(ctx) {
     const { configPath, publicPath, pwd, progress } = ctx
@@ -262,6 +263,13 @@ function createAssetsPhase(ctx) {
                 return
             }
 
+            writeAdaptiveIcon(
+                destPath,
+                [singleIconPath, findIconForDensity("xxxhdpi")?.path, fallbackIconPath].find(
+                    (file) => file && fs.existsSync(file)
+                ),
+                androidConfig.iconBackground
+            )
             setManifestIcons("@mipmap/icon", "@mipmap/icon")
 
             if (hasCustomIcons) {
