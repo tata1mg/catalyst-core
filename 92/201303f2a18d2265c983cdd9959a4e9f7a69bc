@@ -1,0 +1,35 @@
+"docs/content/02-Guides and Tutorials/02-First Universal App/03-Configuration.mdx"
+  s_1dc487cf563687::t_0b526c76dab0d4 72-73
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_1dc487cf563687::t_2e4ed05aa43c0d 140
+docs/contracts/public-surface.json
+  s_1dc487cf563687::t_ecae22335ead4e 419-426
+packages/catalyst-core/changelog.md
+  s_1dc487cf563687::t_830da15d4dec20 9
+packages/catalyst-core/context.md
+  s_1dc487cf563687::t_0d74f5659f33e0 460
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_1dc487cf563687::t_a154a3c03f8e72 358
+packages/catalyst-core/src/native/buildAndroid/adaptiveIcon.js
+  s_1dc487cf563687::t_872cd48798e40a 1-44
+packages/catalyst-core/src/native/buildAndroid/assets.js
+  s_1dc487cf563687::t_98c82af6797ac7 9,264-270
+packages/catalyst-core/test/native/adaptiveIcon.test.ts
+  s_1dc487cf563687::t_9519dece37fff5 1-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "92201303f2a18d2265c983cdd9959a4e9f7a69bc",
+  "prompts": {},
+  "sessions": {
+    "s_1dc487cf563687": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "566433ce-b6c4-4a74-a53a-8894e81a5b8b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
