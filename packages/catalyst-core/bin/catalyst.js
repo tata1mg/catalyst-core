@@ -86,6 +86,9 @@ function printHelp() {
         `${GUTTER}  ${"--release".padEnd(width)}${paint("dim", "buildApp: build the signed store release")}`
     )
     lines.push(
+        `${GUTTER}  ${"--bundled".padEnd(width)}${paint("dim", "buildApp:android: put the web app inside a debug build")}`
+    )
+    lines.push(
         `${GUTTER}  ${"--device".padEnd(width)}${paint("dim", "buildApp: run on the connected phone")}`
     )
     lines.push(
@@ -141,6 +144,7 @@ if (args[0] === "--version" || args[0] === "-v") {
 // answer every question with these; nothing else is ever asked.
 const nativeFlags = {
     "--release": 0,
+    "--bundled": 0,
     "--device": 0,
     "--url": 1,
     "--yes": 0,

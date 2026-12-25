@@ -78,6 +78,12 @@ describe("native build flags", () => {
         expect(run(["--device", "buildApp:ios"])).toEqual([{ script: "buildAppIos", args: ["--device"] }])
     })
 
+    it("forwards --bundled wherever it appears", () => {
+        expect(run(["--bundled", "buildApp:android"])).toEqual([
+            { script: "buildAppAndroid", args: ["--bundled"] },
+        ])
+    })
+
     it("forwards --yes and --accept-licenses wherever they appear", () => {
         expect(run(["--yes", "setupEmulator:android", "--accept-licenses"])).toEqual([
             { script: "androidSetup", args: ["--yes", "--accept-licenses"] },

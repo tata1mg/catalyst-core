@@ -262,6 +262,8 @@ function handle_check_config({ project_path, platform = "both" } = {}) {
         } else {
             passed.push({ field: "WEBVIEW_CONFIG.url", value: wc.url })
         }
+    } else if (wc.bundled === true && platform === "android") {
+        passed.push({ field: "WEBVIEW_CONFIG.bundled", value: true })
     } else {
         warnings.push({
             field: "WEBVIEW_CONFIG.url",

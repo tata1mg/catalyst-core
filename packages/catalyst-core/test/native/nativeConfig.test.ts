@@ -634,6 +634,52 @@ describe("resolveNativeConfig: debug", () => {
     })
 })
 
+describe("resolveNativeConfig: bundled", () => {
+    const game = { appId: "com.acme.game", LOCAL_IP: "localhost", port: "3005" }
+    const bundled = { WEBVIEW_CONFIG: { ...game, bundled: true } }
+
+    it("opens the files inside the app, for a release and for a debug build with --bundled", () => {
+        for (const options of [{ release: true }, { bundled: true }]) {
+            const resolved = resolve("android", bundled, options)
+            expect(resolved).toMatchObject({
+                bundled: true,
+                usesDevServer: false,
+                startUrl: "https://appassets.androidplatform.net/",
+            })
+            expect(resolved.WEBVIEW_CONFIG).toMatchObject({
+                bundled: true,
+                LOCAL_IP: "appassets.androidplatform.net",
+                port: "443",
+                useHttps: true,
+            })
+        }
+    })
+
+    it("changes nothing in a debug build without --bundled, or in an app that is not bundled", () => {
+        for (const platform of ["android", "ios"] as const) {
+            const debug = resolve(platform, bundled)
+            expect(debug.bundled).toBe(false)
+            expect(debug.WEBVIEW_CONFIG).toEqual(resolve(platform, { WEBVIEW_CONFIG: game }).WEBVIEW_CONFIG)
+        }
+        const site = { WEBVIEW_CONFIG: { ...game, url: "https://game.acme.com" } }
+        const release = resolve("android", site, { release: true })
+        expect(release.bundled).toBe(false)
+        expect(release.WEBVIEW_CONFIG).not.toHaveProperty("bundled")
+    })
+
+    it("still refuses a placeholder app id (NATIVE-003)", () => {
+        const config = { WEBVIEW_CONFIG: { ...bundled.WEBVIEW_CONFIG, appId: "com.example.app" } }
+        expect(thrown(() => resolve("android", config, { release: true })).code).toBe("NATIVE-003")
+    })
+
+    it("stops with NATIVE-012 on iOS, and for --bundled with the setting off", () => {
+        expect(thrown(() => resolve("ios", bundled, { release: true })).code).toBe("NATIVE-012")
+        expect(thrown(() => resolve("android", { WEBVIEW_CONFIG: game }, { bundled: true })).code).toBe(
+            "NATIVE-012"
+        )
+    })
+})
+
 describe("NATIVE_ERRORS", () => {
     it("matches the registry for every copied code", () => {
         for (const [code, entry] of Object.entries(NATIVE_ERRORS)) {

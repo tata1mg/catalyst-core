@@ -21,9 +21,10 @@ function createConfigPhase(ctx) {
      * @param {object} [options]
      * @param {boolean} [options.release] - `--release`
      * @param {string} [options.url] - `--url`
+     * @param {boolean} [options.bundled] - `--bundled`
      * @param {string} [options.devHost] - the host the device reaches the dev server on
      */
-    async function initializeConfig({ release: releaseFlag = false, url, devHost } = {}) {
+    async function initializeConfig({ release: releaseFlag = false, url, bundled = false, devHost } = {}) {
         const configFile = fs.readFileSync(configPath, "utf8")
         const config = JSON.parse(configFile)
         const { WEBVIEW_CONFIG: baseConfig, BUILD_OUTPUT_PATH } = config
@@ -33,7 +34,14 @@ function createConfigPhase(ctx) {
         }
 
         const log = (message, type) => progress.log(message, type)
-        const resolved = resolveNativeConfig("android", { release: releaseFlag, url, devHost, config, log })
+        const resolved = resolveNativeConfig("android", {
+            release: releaseFlag,
+            url,
+            bundled,
+            devHost,
+            config,
+            log,
+        })
 
         if (resolved.release) {
             progress.log("Release build - a signed AAB will be generated", "info")
@@ -45,6 +53,7 @@ function createConfigPhase(ctx) {
             WEBVIEW_CONFIG: resolved.WEBVIEW_CONFIG,
             BUILD_OUTPUT_PATH,
             release: resolved.release,
+            bundled: resolved.bundled,
             version: resolved.version,
             applicationId: resolved.appId,
             usesDevServer: resolved.usesDevServer,

@@ -423,6 +423,7 @@ const MASTER_DIAGRAMS = {
             "ios.deviceFamily (1.3.2+): iphone, ipad or universal; universal when unset",
             "url: production origin release builds load (--url overrides); debug builds use the dev server",
             "allowPrivateHost: lets a release load a private host (internal apps)",
+            "bundled: Android only, the release carries the web app inside it and needs no server or url",
             "accessControl.allowedUrls — whitelist for outbound requests from WebView",
             "googleSignIn.enabled / clientId / iosClientId",
             "splashScreen — duration, minDuration, backgroundColor, image size; optional animated public/splashscreen.html (1.0.2+)",
@@ -690,7 +691,8 @@ function appIdentityWarnings(ctx, isRelease, warnings, platform) {
             "The app id (the platform key when set, else WEBVIEW_CONFIG.appId) is missing or a template placeholder (com.example.*, io.yourname.androidproject, com.catalyst.framework.app or com.debug.webview): a terminal run asks for it once, and without a terminal the release fails with NATIVE-003. Set your own reverse-DNS id."
         )
     }
-    if (isRelease && !wv.url && isLocalOnlyHost(wv.LOCAL_IP) && wv.allowPrivateHost !== true) {
+    const isBundled = platform === "android" && wv.bundled === true
+    if (isRelease && !isBundled && !wv.url && isLocalOnlyHost(wv.LOCAL_IP) && wv.allowPrivateHost !== true) {
         warnings.push(
             "WEBVIEW_CONFIG.url not set and LOCAL_IP is empty, this machine, a private address or a .local name, so the release would load a host users' devices cannot reach and fails with NATIVE-001. Set the production origin (e.g. https://shop.acme.com) or pass --url."
         )

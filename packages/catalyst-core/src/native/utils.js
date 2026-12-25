@@ -618,6 +618,10 @@ const NATIVE_ERRORS = {
         message: "A release with this version and build number already exists",
         hint: "Wait a minute and run the release again, or set CATALYST_BUILD_NUMBER to a higher number. To rebuild the same build on purpose, delete that folder first.",
     },
+    "NATIVE-012": {
+        message: "This app cannot be bundled",
+        hint: "Set WEBVIEW_CONFIG.bundled to true in config/config.json, build it for Android, and give every page that has a serverFetcher a clientFetcher too.",
+    },
 }
 
 const ERROR_DOC_BASE = "https://github.com/tata1mg/catalyst-core/blob/main/errors"
@@ -649,19 +653,29 @@ function nativeError(code, detail, { hint } = {}) {
 /**
  * The native flags the CLI forwards (bin/catalyst.js keeps them out of
  * command dispatch; this reads them back in the platform script):
- * `--release` (signed store build), `--device` (the connected phone instead
- * of the emulator/simulator), `--url <u>` / `--url=<u>` (the release's
- * production URL, over WEBVIEW_CONFIG.url), `--yes` (confirms installs and
- * downloads, never licences or key creation) and `--accept-licenses`.
+ * `--release` (signed store build), `--bundled` (a debug build with the web
+ * app inside it, for an app with WEBVIEW_CONFIG.bundled), `--device` (the
+ * connected phone instead of the emulator/simulator), `--url <u>` /
+ * `--url=<u>` (the release's production URL, over WEBVIEW_CONFIG.url), `--yes`
+ * (confirms installs and downloads, never licences or key creation) and
+ * `--accept-licenses`.
  *
  * @param {string[]} [argv]
- * @returns {{ release: boolean, device: boolean, url: string | undefined, yes: boolean, acceptLicenses: boolean }}
+ * @returns {{ release: boolean, bundled: boolean, device: boolean, url: string | undefined, yes: boolean, acceptLicenses: boolean }}
  */
 function parseNativeArgs(argv = process.argv.slice(2)) {
-    const result = { release: false, device: false, url: undefined, yes: false, acceptLicenses: false }
+    const result = {
+        release: false,
+        bundled: false,
+        device: false,
+        url: undefined,
+        yes: false,
+        acceptLicenses: false,
+    }
     for (let i = 0; i < argv.length; i++) {
         const arg = argv[i]
         if (arg === "--release") result.release = true
+        else if (arg === "--bundled") result.bundled = true
         else if (arg === "--device") result.device = true
         else if (arg === "--yes") result.yes = true
         else if (arg === "--accept-licenses") result.acceptLicenses = true

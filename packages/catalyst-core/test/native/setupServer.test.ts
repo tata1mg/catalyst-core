@@ -809,6 +809,13 @@ describe("askReleaseConfig", () => {
         expect(fs.readFileSync(allowed.configPath, "utf8")).toBe(before)
     })
 
+    it("does not ask for the website of a bundled app", async () => {
+        const { cwd, read } = app({ WEBVIEW_CONFIG: { ...template.WEBVIEW_CONFIG, bundled: true } })
+        await run("android", cwd, { prompt: answering("com.acme.game").prompt }).promise
+        expect(read().WEBVIEW_CONFIG.appId).toBe("com.acme.game")
+        expect(read().WEBVIEW_CONFIG).not.toHaveProperty("url")
+    })
+
     it("does not ask for the website when --url was passed", async () => {
         const { cwd, configPath } = app(template)
         const before = fs.readFileSync(configPath, "utf8")

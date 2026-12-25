@@ -162,7 +162,8 @@ function buildFailure({ error, stage, code: wrapperCode, cwd = process.cwd() }) 
     // A wrapped registry error keeps the toolchain failure as `cause`, and the
     // captured transcript rides on whichever of the two actually ran the child.
     const output = error?.output || error?.cause?.output || ""
-    const found = extractBuildErrors(output)
+    // `toolchain` is on the error of a native build's web step, which runs Vite.
+    const found = extractBuildErrors(output, { toolchain: error?.toolchain })
     // A registry code on the error (IOS-003) is more specific than the stage's
     // wrapper; anything else (a spawn's "ENOENT") yields to the wrapper, which
     // is the code the error catalog documents for an upstream failure.

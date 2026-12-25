@@ -18,9 +18,10 @@ function thrown(fn: () => unknown): any {
 }
 
 describe("parseNativeArgs", () => {
-    it("reads the five native flags", () => {
+    it("reads the six native flags", () => {
         expect(parseNativeArgs([])).toEqual({
             release: false,
+            bundled: false,
             device: false,
             url: undefined,
             yes: false,
@@ -29,6 +30,7 @@ describe("parseNativeArgs", () => {
         expect(
             parseNativeArgs([
                 "--release",
+                "--bundled",
                 "--device",
                 "--url",
                 "https://shop.acme.com",
@@ -37,6 +39,7 @@ describe("parseNativeArgs", () => {
             ])
         ).toEqual({
             release: true,
+            bundled: true,
             device: true,
             url: "https://shop.acme.com",
             yes: true,

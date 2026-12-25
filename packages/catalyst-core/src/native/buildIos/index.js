@@ -77,6 +77,7 @@ const IOS_BUILD_STEPS = {
  * @param {object} [options.progress] - an existing TerminalProgress to continue (buildAppIos.js passes one made with IOS_BUILD_STEPS)
  * @param {boolean} [options.release] - `--release`: archive and export the store IPA whatever ios.buildType says
  * @param {string} [options.url] - `--url`: the release's production URL, over WEBVIEW_CONFIG.url
+ * @param {boolean} [options.bundled] - `--bundled`: Android only for now, so it stops the build (NATIVE-012)
  * @param {string} [options.devHost] - debug: the host the app reaches the dev server on (localhost for the simulator, the Mac's `.local` name or LAN IP for an iPhone)
  * @param {{ target: "simulator", name?: string, udid?: string } | { target: "device", name: string, udid: string }} [options.target] - debug: from buildAppIos.js; without it, the configured simulator
  * @param {string} [options.appRoot] - the app root, for credentials/ and build-output/
@@ -89,6 +90,7 @@ function createIosBuild(
         progress: existingProgress,
         release: releaseFlag = false,
         url: urlFlag,
+        bundled,
         devHost,
         target,
         appRoot = process.cwd(),
@@ -111,6 +113,7 @@ function createIosBuild(
     const resolved = resolveNativeConfig("ios", {
         release,
         url: urlFlag,
+        bundled,
         devHost,
         config,
         cwd: appRoot,

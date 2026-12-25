@@ -44,6 +44,35 @@ In a terminal, a release asks instead of failing on the first two. It asks once 
 
 `buildType: "release"` in `WEBVIEW_CONFIG.android` or `WEBVIEW_CONFIG.ios` still builds a release, with a deprecation warning. Use the release scripts instead.
 
+## Ship an App Without a Server
+
+A game or a tool that needs nothing from a server can ship with the whole web app inside the Android app. It opens without a network, and there is no website to deploy. This is a setting for apps that want it, and it is off by default. iOS is not supported yet.
+
+```json title="config/config.json"
+{
+  "WEBVIEW_CONFIG": {
+    "appId": "com.acme.game",
+    "appName": "Acme Game",
+    "bundled": true
+  }
+}
+```
+
+- `npm run android` works as before, against the dev server with live updates.
+- `npm run android -- --bundled` puts the web app inside a debug build, so you can try it in airplane mode before a release.
+- `npm run android:release` puts it inside the APK and the AAB. `url` is not needed and not used.
+
+Every page renders on the phone, in the browser part of the app, so some things work differently:
+
+- **Data:** `serverFetcher` never runs. A page that has one needs a `clientFetcher` that finds its data on the phone, or calls an API on another host. A page that has only a `serverFetcher` stops the build with [NATIVE-012](https://github.com/tata1mg/catalyst-core/blob/main/errors/NATIVE/NATIVE-012.md), which names the page.
+- **Server code:** routes and middleware in `server/server.js` are not part of the app.
+- **Config:** `CLIENT_ENV_VARIABLES` are fixed when you build. Never put a secret in them.
+- **Updates:** a change reaches people through a new release in the store.
+- **Links:** a link to another website opens in the phone's browser.
+- **Saved data:** `localStorage` and IndexedDB belong to the address `https://appassets.androidplatform.net`, which is the same in every bundled app and every version, and stay on the phone between updates. An app that was already released with a `url` starts with empty storage after it switches to `bundled`.
+
+`window.location.origin` is that same in-app address, so do not build share links from it.
+
 ## Version and Build Number
 
 The version comes from the `version` in your app's `package.json`. iOS drops a pre-release suffix, so `2.5.0-beta.1` becomes `2.5.0`. Bump it in `package.json` before each store release.

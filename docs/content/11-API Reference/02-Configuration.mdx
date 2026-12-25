@@ -114,6 +114,7 @@ Native Android and iOS wrapper settings live under `WEBVIEW_CONFIG` inside `conf
 | `WEBVIEW_CONFIG.appName` | No | Display name under the launcher icon. Overrides `WEBVIEW_CONFIG.android.appName` and `WEBVIEW_CONFIG.ios.appName` |
 | `WEBVIEW_CONFIG.url` | Yes for release | Production origin for release builds (for example `"https://shop.acme.com"`): origin only (no path/query/hash); HTTPS must use port `443`. Debug builds ignore it; `--url` overrides it for one build |
 | `WEBVIEW_CONFIG.allowPrivateHost` | No | When `true`, downgrades the release private-host guard (`NATIVE-001`) from a build failure to a warning for internal/enterprise apps. Defaults to `false` |
+| `WEBVIEW_CONFIG.bundled` | No | Android only. When `true`, a release (and a debug build with `--bundled`) carries the whole web app inside it and needs no server or `url`. Defaults to `false`. See [Ship an App Without a Server](/content/08-Deployment/02-Universal-App-Deployment.md#ship-an-app-without-a-server) |
 | `WEBVIEW_CONFIG.port` | No | Dev-server fallback port (`"3005"`) when `NODE_SERVER_PORT` is unset; also used when legacy `LOCAL_IP` routing drives the start URL |
 | `WEBVIEW_CONFIG.LOCAL_IP` | No | Defaults to `"localhost"`. Keep `"localhost"` for local dev builds (uses `adb reverse` / Simulator loopback). Set to a real staging/LAN hostname to point debug builds at a remote host |
 | `WEBVIEW_CONFIG.useHttps` | No | Defaults to `false`. Used with legacy `LOCAL_IP`/`port` URL assembly; derived automatically from `WEBVIEW_CONFIG.url` when `url` is set |

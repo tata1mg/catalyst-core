@@ -15,8 +15,15 @@ import { nativeError } from "./utils.js"
 // `allowPrivateHost`. Nothing here writes config.json.
 // ---------------------------------------------------------------------------
 
-/** Keys of the new shape that never reach the native emitters. */
-const RESOLVER_ONLY_KEYS = ["url", "appId", "appName", "allowPrivateHost"]
+/** Keys of the new shape that never reach the native emitters as written. */
+const RESOLVER_ONLY_KEYS = ["url", "appId", "appName", "allowPrivateHost", "bundled"]
+
+/**
+ * Where a bundled app runs: BundledApp.kt serves the packed files at this host,
+ * which Google reserves for content inside an app. A page's saved data belongs
+ * to its address, so changing this would lose it for everyone who updates.
+ */
+const BUNDLED_HOST = "appassets.androidplatform.net"
 
 /** The ids the templates ship with: a release must never go out under one. */
 const TEMPLATE_APP_IDS = ["io.yourname.androidproject", "com.catalyst.framework.app", "com.debug.webview"]
@@ -358,6 +365,30 @@ function appIdProblem(platform, appId) {
     return null
 }
 
+/**
+ * True when this build carries the web app inside it: WEBVIEW_CONFIG.bundled is
+ * true and it is a release, or a debug build with `--bundled`. Throws
+ * NATIVE-012 when that is asked for and not possible.
+ *
+ * @param {"android"|"ios"} platform
+ * @param {object} wv - WEBVIEW_CONFIG as written in config.json
+ * @param {{ release?: boolean, flag?: boolean }} [options] - `flag` is `--bundled`
+ */
+function isBundledBuild(platform, wv = {}, { release = false, flag = false } = {}) {
+    if (flag && wv.bundled !== true) {
+        throw nativeError("NATIVE-012", "--bundled needs WEBVIEW_CONFIG.bundled to be true", {
+            hint: "Set WEBVIEW_CONFIG.bundled to true in config/config.json. Releases then carry the web app too, and need no website.",
+        })
+    }
+    if (wv.bundled !== true || !(release || flag)) return false
+    if (platform === "ios") {
+        throw nativeError("NATIVE-012", "bundled apps work on Android only for now", {
+            hint: "Run catalyst buildApp:android. For iOS, turn WEBVIEW_CONFIG.bundled off and set WEBVIEW_CONFIG.url to your website.",
+        })
+    }
+    return true
+}
+
 /** Point a localhost URL (or one on the production origin) at the dev server. */
 function remapToDevOrigin(value, { devOrigin, devHost, productionOrigin }) {
     if (typeof value !== "string" || !value) return value
@@ -410,6 +441,9 @@ function withDevOrigin(allowedUrls, devOrigin) {
  * address, or one of this machine's current addresses) is loaded instead,
  * whether or not `url` is set, and `usesDevServer` is false.
  *
+ * Bundled (see isBundledBuild): the web app is inside the native app, so there
+ * is no website or dev server to load, and the host checks do not apply.
+ *
  * The app id is the platform key (android.packageName; ios.bundleIdentifier,
  * then ios.appBundleId), else `appId` (see appIdSource).
  *
@@ -420,6 +454,7 @@ function withDevOrigin(allowedUrls, devOrigin) {
  * @param {object} [options]
  * @param {boolean} [options.release] - `--release`
  * @param {string} [options.url] - `--url`, overrides WEBVIEW_CONFIG.url for a release
+ * @param {boolean} [options.bundled] - `--bundled`
  * @param {string} [options.devHost] - debug: the host the app reaches the dev server on ("localhost" for emulators, simulators and adb-reversed phones; `<mac>.local` or the LAN IP for a physical iPhone)
  * @param {object} [options.config] - the parsed config.json; read from configPath when omitted
  * @param {string} [options.configPath] - defaults to <cwd>/config/config.json
@@ -434,6 +469,7 @@ function resolveNativeConfig(
     {
         release: releaseFlag = false,
         url: urlFlag,
+        bundled: bundledFlag = false,
         devHost = "localhost",
         config,
         configPath,
@@ -460,6 +496,7 @@ function resolveNativeConfig(
         )
     }
     const release = Boolean(releaseFlag || configuredRelease)
+    const bundled = isBundledBuild(platform, base, { release, flag: bundledFlag })
     const allowPrivateHost = base.allowPrivateHost === true
 
     // The new keys go; the legacy shape is rebuilt from them below.
@@ -500,7 +537,12 @@ function resolveNativeConfig(
     let usesDevServer = false
     let devOrigin = null
 
-    if (release) {
+    if (bundled) {
+        if (urlFlag) log("--url is not used: a bundled app opens its own files", "warning")
+        // nosemgrep: javascript.lang.security.insecure-object-assign.insecure-object-assign - fixed keys and values.
+        Object.assign(WEBVIEW_CONFIG, { bundled, LOCAL_IP: BUNDLED_HOST, port: "443", useHttps: true })
+        startUrl = `https://${BUNDLED_HOST}/${base.initial_url || ""}`
+    } else if (release) {
         const fromFlag = urlFlag !== undefined && urlFlag !== null
         const urlValue = fromFlag ? urlFlag : base.url
         if (urlValue !== undefined && urlValue !== null && urlValue !== "") {
@@ -515,14 +557,6 @@ function resolveNativeConfig(
             )
         }
         startUrl = assertReleaseHost(platform, WEBVIEW_CONFIG, { allowPrivateHost, log, localHosts }).url
-        if (isPlaceholderAppId(appId)) {
-            throw nativeError(
-                "NATIVE-003",
-                explicitAppId
-                    ? `"${appId}" (WEBVIEW_CONFIG.${appIdSource(platform, base).key})`
-                    : `none is set, so the template's "${appId}" would ship`
-            )
-        }
     } else {
         // A real host in LOCAL_IP (a public site, or a VPN/LAN staging server)
         // is what the debug build loads, as it always did. localhost, a
@@ -569,6 +603,15 @@ function resolveNativeConfig(
         }
     }
 
+    if (release && isPlaceholderAppId(appId)) {
+        throw nativeError(
+            "NATIVE-003",
+            explicitAppId
+                ? `"${appId}" (WEBVIEW_CONFIG.${appIdSource(platform, base).key})`
+                : `none is set, so the template's "${appId}" would ship`
+        )
+    }
+
     // The shipped ios.version object still decides the iOS version, so an
     // app already in the App Store never ships a lower one.
     const legacyVersion = platform === "ios" ? legacyPlatformVersion(platformBlock.version) : null
@@ -592,6 +635,7 @@ function resolveNativeConfig(
         config: resolved,
         WEBVIEW_CONFIG,
         release,
+        bundled,
         appId,
         appName,
         startUrl,
@@ -606,6 +650,8 @@ function resolveNativeConfig(
 
 export {
     RESOLVER_ONLY_KEYS,
+    BUNDLED_HOST,
+    isBundledBuild,
     MAX_BUILD_NUMBER,
     BUILD_NUMBER_EPOCH_MS,
     isPlaceholderAppId,

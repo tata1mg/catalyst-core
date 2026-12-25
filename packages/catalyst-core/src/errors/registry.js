@@ -79,6 +79,7 @@ export const ERROR_CODES = {
     NATIVE_CREDENTIALS_TOO_LARGE: "NATIVE-009",
     NATIVE_INVALID_APP_ID: "NATIVE-010",
     NATIVE_RELEASE_OUTPUT_EXISTS: "NATIVE-011",
+    NATIVE_CANNOT_BUNDLE: "NATIVE-012",
 
     RUNTIME_NATIVE_PERMISSION_DENIED: "RUNTIME-NATIVE-001",
     RUNTIME_NATIVE_PERMISSION_REQUIRED: "RUNTIME-NATIVE-002",
@@ -675,6 +676,14 @@ export const ERROR_DEFINITIONS = {
             "build-output/<platform>/<version>-<build>/ already holds a store artifact. The build number counts whole minutes, so two releases in the same minute get the same number, and a store refuses a build number it has already seen.",
         suggestedAction:
             "Wait a minute and run the release again, or set CATALYST_BUILD_NUMBER to a higher number. To rebuild the same build on purpose, delete that folder first.",
+    },
+    [ERROR_CODES.NATIVE_CANNOT_BUNDLE]: {
+        category: "NATIVE",
+        defaultMessage: "This app cannot be bundled",
+        defaultDetails:
+            "A bundled app (WEBVIEW_CONFIG.bundled) carries its web files inside it and runs without a server. It works on Android only for now. --bundled is for an app that has the setting on. No server is there to run a serverFetcher, so a page that has one without a clientFetcher would open without its data.",
+        suggestedAction:
+            "Set WEBVIEW_CONFIG.bundled to true in config/config.json, build it for Android, and give every page that has a serverFetcher a clientFetcher too.",
     },
     [ERROR_CODES.RUNTIME_NATIVE_PERMISSION_DENIED]: {
         category: "RUNTIME-NATIVE",

@@ -60,6 +60,10 @@ class CustomWebView(
     private var pendingFileChooser: ValueCallback<Array<Uri>>? = null
     private var fileChooserLauncher: ActivityResultLauncher<Intent>? = null
 
+    // The web app inside a bundled build; null when the pages come from a server
+    private val bundledApp: BundledApp? =
+        if (properties.getProperty("bundled", "false").toBoolean()) BundledApp(context.assets) else null
+
     private var cacheManager: WebCacheManager
     private var offlineCacheService: OfflineCacheService
     private val metricsMonitor = MetricsMonitor.getInstance(context)
@@ -188,7 +192,7 @@ class CustomWebView(
             Log.d(FLOW_TAG, "WEBVIEW load-url start online=$isOnline url=$url headers=${defaultRequestHeaders.keys.sorted()}")
         }
 
-        if (isNetworkUrl && isOnline) {
+        if (isNetworkUrl && isOnline && bundledApp == null) {
             offlineCacheService.refreshManifestAsync(url, defaultRequestHeaders)
         }
 
@@ -745,11 +749,16 @@ class CustomWebView(
         }
     }
 
+    /** The bundled app's answer to a request for one of its own addresses; null for anything else. */
+    private fun bundledResponse(request: WebResourceRequest): WebResourceResponse? =
+        if (BundledApp.owns(request.url)) bundledApp?.respond(request, defaultRequestHeaders) else null
+
     private fun setupServiceWorker() {
         try {
             val serviceWorkerController = ServiceWorkerControllerCompat.getInstance()
             serviceWorkerController.setServiceWorkerClient(object : ServiceWorkerClientCompat() {
                 override fun shouldInterceptRequest(request: WebResourceRequest): WebResourceResponse? {
+                    bundledResponse(request)?.let { return it }
                     val url = request.url.toString()
                     val isOnline = NetworkUtils.getCurrentStatus(context).isOnline
 
@@ -890,6 +899,16 @@ class CustomWebView(
                         return true // Prevent WebView from trying to load the URL
                     }
 
+                    // A bundled app has no website around it: its own pages stay here, and other
+                    // sites open in the phone's browser unless accessControl decides below.
+                    if (bundledApp != null) {
+                        if (BundledApp.owns(url)) return false
+                        if (request.isForMainFrame && isHttpUrl(urlString) && !URLWhitelistManager.isAccessControlEnabled()) {
+                            openInInAppBrowser(urlString)
+                            return true
+                        }
+                    }
+
                     // Check if URL is an external domain
                     if (url.scheme in listOf("http", "https") && URLWhitelistManager.isExternalDomain(urlString)) {
                         if (BuildConfig.DEBUG) {
@@ -920,6 +939,7 @@ class CustomWebView(
                 view: WebView,
                 request: WebResourceRequest
             ): WebResourceResponse? {
+                bundledResponse(request)?.let { return it }
                 val url = request.url.toString()
                 val isOnline = NetworkUtils.getCurrentStatus(context).isOnline
 

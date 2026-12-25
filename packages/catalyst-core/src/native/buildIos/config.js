@@ -95,7 +95,15 @@ const BUILD_ONLY_IOS_KEYS = new Set(["ascApiKey", "exportMethod", "deviceFamily"
 // url, appId and appName into the legacy keys, so ConfigConstants gets one
 // url). Copied, not required: this CJS file is loaded with plain require in
 // tests, which cannot load the ESM resolver.
-const SKIPPED_TOP_LEVEL_KEYS = new Set(["ios", "android", "url", "appId", "appName", "allowPrivateHost"])
+const SKIPPED_TOP_LEVEL_KEYS = new Set([
+    "ios",
+    "android",
+    "url",
+    "appId",
+    "appName",
+    "allowPrivateHost",
+    "bundled",
+])
 
 /**
  * The xcconfig signing block. Manual (an explicit profile) keeps the

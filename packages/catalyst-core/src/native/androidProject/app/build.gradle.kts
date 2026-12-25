@@ -405,7 +405,11 @@ tasks.register<JacocoReport>("jacocoTestReport") {
         // NativeBridge$downloadAndOpenFile$1.class), so "$*$*" excludes every
         // lambda while a single-"$" glob would be needed to also exclude the
         // companion — which this pattern does NOT match, by construction.
-        "**/NativeBridge.class", "**/NativeBridgeKt.class", "**/NativeBridge\$*\$*.class"
+        "**/NativeBridge.class", "**/NativeBridgeKt.class", "**/NativeBridge\$*\$*.class",
+        // BundledApp answers WebView requests from the app's assets. The parsing
+        // it does is in its companion (BundledApp$Companion.class), which stays
+        // in and is tested.
+        "**/BundledApp.class"
     )
 
     val debugTree = fileTree(layout.buildDirectory.dir("intermediates/javac/debug/compileDebugJavaWithJavac/classes")) {

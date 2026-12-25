@@ -450,9 +450,16 @@ Older apps have `buildApp:android` / `buildApp:ios` scripts: same commands.
 - Store upload is manual (Play Console, Transporter)
 - `buildType: "release"` still works but is deprecated
 
+### Bundled Android app, no server (`WEBVIEW_CONFIG.bundled: true`):
+
+- Off by default. The release (and a debug build with `--bundled`) carries the web app inside; `url` is not used
+- Pages render on the phone: `serverFetcher` never runs, so a page with one needs a `clientFetcher` (else NATIVE-012), and `server/server.js` routes do not exist
+- `window.location.origin` is `https://appassets.androidplatform.net`: do not build share links from it
+- iOS: not supported yet (NATIVE-012)
+
 ### Agents and CI (no TTY, or CI set):
 
-- Nothing is prompted. Flags: `--release`, `--device`, `--url <u>`, `--yes` (installs), `--accept-licenses` (Android SDK and Xcode licences)
+- Nothing is prompted. Flags: `--release`, `--bundled`, `--device`, `--url <u>`, `--yes` (installs), `--accept-licenses` (Android SDK and Xcode licences)
 - A missing answer fails at once with NATIVE-005 naming the flag
 - `--yes` never creates a signing key; the Android upload key needs a person at a terminal
 

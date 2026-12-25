@@ -80,6 +80,10 @@ class MainActivity : AppCompatActivity(), CoroutineScope by MainScope() {
         }
     }
 
+    // The web app is inside this build (WEBVIEW_CONFIG.bundled), so its pages open without a network
+    private val isBundled: Boolean
+        get() = properties.getProperty("bundled", "false").toBoolean()
+
     // targetSdk 35+ draws every window edge-to-edge on Android 15+, and Android 16 removed
     // the opt-out. With edgeToEdge off in the config, the shell pads its root view by the
     // system-bar insets instead, so content still sits between the bars.
@@ -448,8 +452,8 @@ class MainActivity : AppCompatActivity(), CoroutineScope by MainScope() {
             if (intent.getBooleanExtra(NotificationConstants.EXTRA_IS_NOTIFICATION, false)) {
                 handleNotificationClick(currentUrl, intent)
             } else {
-                val isOnline = NetworkUtils.getCurrentStatus(this).isOnline
-                if (isOnline) {
+                val canLoad = isBundled || NetworkUtils.getCurrentStatus(this).isOnline
+                if (canLoad) {
                     if (BuildConfig.DEBUG) {
                         Log.d(TAG, "🔗 Loading base URL: $currentUrl")
                     }
@@ -576,7 +580,7 @@ class MainActivity : AppCompatActivity(), CoroutineScope by MainScope() {
             }
 
             // Build simple /notification URL
-            val url = buildNotificationUrl(baseUrl, action, notificationData)
+            val url = buildNotificationUrl(if (isBundled) baseUrl.trimEnd('/') else baseUrl, action, notificationData)
             Log.d(TAG, "🔔 Navigating to: $url")
 
             // Notify web layer about the action/tap
@@ -602,8 +606,8 @@ class MainActivity : AppCompatActivity(), CoroutineScope by MainScope() {
             }
 
             customWebView.updateLastTargetUrl(url)
-            val isOnline = NetworkUtils.getCurrentStatus(this).isOnline
-            if (isOnline) {
+            val canLoad = isBundled || NetworkUtils.getCurrentStatus(this).isOnline
+            if (canLoad) {
                 loadUrlWithSafeArea(url)
             } else {
                 Log.w(TAG, "📴 Offline during notification click, showing offline page")

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Android apps that need no server. Set `WEBVIEW_CONFIG.bundled` to `true` and `catalyst buildApp:android --release` puts the web app inside the APK and the AAB: it opens without a network and has no website to deploy. `catalyst buildApp:android --bundled` makes a debug build the same way; other debug builds keep using the dev server. Every page renders on the phone, so a page with a `serverFetcher` needs a `clientFetcher` too, and the build stops with [NATIVE-012](https://github.com/tata1mg/catalyst-core/blob/main/errors/NATIVE/NATIVE-012.md) naming the pages that have none. Off by default: an app that does not set it builds and runs as before. See [Universal App Deployment](https://catalyst.1mg.com/public_docs/content/Deployment/universal-app-deployment#ship-an-app-without-a-server).
+
 ### Fixed
 
 - `WebBridge.init()` works on Vite 8 in apps with `"type": "module"`. The default import of `catalyst-core/WebBridge` gave the whole module instead of the class, so the call threw `init is not a function` in the browser. TypeScript apps on `node16` or `nodenext` resolution can now call it too. Code that uses `WebBridge.default.init()` as a workaround must switch to `WebBridge.init()`.

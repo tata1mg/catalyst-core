@@ -805,10 +805,14 @@ async function updateFileContents(projectPaths, androidConfig) {
             }
         }
 
+        // The web files of a bundled app are the developer's own: they keep their names and contents.
+        const webFiles = _path.default.join(newProjectPath, "app", "src", "main", "assets", "bundled")
+        const isProjectFile = (file) => !file.startsWith(webFiles + _path.default.sep)
+
         // STEP 2: Find and rename files that contain the old project name
         const filesToRename = (0, _projectFiles.findFiles)(newProjectPath, (name) =>
             name.includes(oldProjectName)
-        )
+        ).filter(isProjectFile)
 
         for (const file of filesToRename) {
             const fileName = _path.default.basename(file)
@@ -837,7 +841,7 @@ async function updateFileContents(projectPaths, androidConfig) {
         ]
         const textFiles = (0, _projectFiles.findFiles)(newProjectPath, (name) =>
             fileTypes.includes(_path.default.extname(name))
-        )
+        ).filter(isProjectFile)
 
         for (const file of textFiles) {
             try {

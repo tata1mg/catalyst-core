@@ -73,7 +73,7 @@ catalyst build BUILD_OUTPUT_PATH=dist-custom
 catalyst serve NODE_SERVER_HOSTNAME=0.0.0.0 NODE_SERVER_PORT=8080
 ```
 
-Values passed this way override entries in `config/config.json` that scripts read on `process.env` (such as `NODE_SERVER_PORT`, `NODE_SERVER_HOSTNAME`, or `CLIENT_ENV_VARIABLES` keys), and are checked by `catalyst serve` preflight against the built `.catalyst-build.json` fingerprint. Boolean CLI switches use `--flag` syntax (`--verbose`, `--debug`, `--release`, `--device`, `--yes`, `--accept-licenses`) rather than `KEY=value`. A `KEY=value` argument is split at its first `=` sign and any later `=` is cut off, and an argument with an empty value (`KEY=`) is ignored, so pass values that contain `=` through `config/config.json` instead. Any Node runtime arguments placed *before* the command name (for example `catalyst --max-old-space-size=4096 build`) are forwarded directly to the `node` binary.
+Values passed this way override entries in `config/config.json` that scripts read on `process.env` (such as `NODE_SERVER_PORT`, `NODE_SERVER_HOSTNAME`, or `CLIENT_ENV_VARIABLES` keys), and are checked by `catalyst serve` preflight against the built `.catalyst-build.json` fingerprint. Boolean CLI switches use `--flag` syntax (`--verbose`, `--debug`, `--release`, `--bundled`, `--device`, `--yes`, `--accept-licenses`) rather than `KEY=value`. A `KEY=value` argument is split at its first `=` sign and any later `=` is cut off, and an argument with an empty value (`KEY=`) is ignored, so pass values that contain `=` through `config/config.json` instead. Any Node runtime arguments placed *before* the command name (for example `catalyst --max-old-space-size=4096 build`) are forwarded directly to the `node` binary.
 
 ### Build errors
 
@@ -172,6 +172,7 @@ Legacy projects scaffolded before `1.2.0` use `buildApp:android` and `buildApp:i
 |--------|--------|
 | `--release` | Build a signed store release (`.aab`/`.apk` on Android, `.ipa` on iOS) instead of a debug build |
 | `--device` | Install and launch a debug build on a connected physical phone instead of an emulator or simulator |
+| `--bundled` | Android: put the web app inside a debug build, as a release of an app with `WEBVIEW_CONFIG.bundled` does. No dev server is used |
 | `--url <url>` | Override `WEBVIEW_CONFIG.url` for this release build without editing `config/config.json` |
 | `--yes` | Non-interactively confirm tool/SDK/simulator downloads (JDK, Android SDK packages, AVD, Xcode runtime) |
 | `--accept-licenses` | Accept Android SDK and Xcode licence prompts without interactive confirmation |

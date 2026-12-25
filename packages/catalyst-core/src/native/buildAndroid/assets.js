@@ -30,6 +30,22 @@ function createAssetsPhase(ctx) {
         }
     }
 
+    /**
+     * Put a bundled app's web files where BundledApp.kt reads them, or, with no
+     * folder given, take out what an earlier bundled build left.
+     */
+    function copyBundledApp(bundleDir) {
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - pwd is catalyst-core's own dist/native folder.
+        const assets = path.join(pwd, "androidProject", "app", "src", "main", "assets")
+        fs.rmSync(path.join(assets, "bundled"), { recursive: true, force: true })
+        if (!bundleDir) return
+        copyWebBuild(bundleDir, path.join(assets, "bundled"))
+        // Not to be found by the app's `eslint .`, which would read the generated code.
+        fs.rmSync(bundleDir, { recursive: true, force: true })
+        // From an earlier android.buildOptimisation build: it holds server code, and nothing reads it.
+        fs.rmSync(path.join(assets, "build"), { recursive: true, force: true })
+    }
+
     async function copySplashscreenAssets() {
         try {
             const destPath = `${pwd}/androidProject/app/src/main/res`
@@ -687,6 +703,7 @@ function createAssetsPhase(ctx) {
 
     return {
         copyBuildAssets,
+        copyBundledApp,
         copySplashscreenAssets,
         copyOfflinePage,
         copySplashHtml,

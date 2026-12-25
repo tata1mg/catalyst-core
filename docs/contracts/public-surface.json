@@ -473,6 +473,14 @@
       "verification": "reference check"
     },
     {
+      "id": "config:WEBVIEW_CONFIG.bundled",
+      "source": "packages/catalyst-core/src/native/nativeConfig.js#WEBVIEW_CONFIG.bundled",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "shared-identity-host-and-runtime-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
       "id": "config:WEBVIEW_CONFIG.cache",
       "source": "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/WebCacheManager.kt#WEBVIEW_CONFIG.cache",
       "page": "11-API Reference/02-Configuration.mdx",

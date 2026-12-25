@@ -20,6 +20,7 @@ const { resolvePluginConfig, resolveInternalPluginsRoot } = require("../internal
 const createConfigPhase = require("./config.js")
 const createAssetsPhase = require("./assets.js")
 const createBuildPhase = require("./build.js")
+const { buildWebBundle } = require("./bundle.js")
 const { resolveAndroidSigning, exportUploadCertificate, legacyKeystorePath } = require("./signing.js")
 const { parseAdbDevices, chooseAndroidTarget, reachDevServer } = require("./devices.js")
 const {
@@ -50,6 +51,7 @@ const SUMMARY_NOTE_INDENT = " ".repeat(11)
 const steps = {
     server: "Start dev server",
     config: "Initialize configuration",
+    bundle: "Bundle the web app",
     tools: "Check Java and the Android SDK",
     signing: "Resolve upload key",
     emulator: "Prepare the device",
@@ -63,6 +65,7 @@ const steps = {
  * @param {object} [options] - parseNativeArgs()
  * @param {boolean} [options.release] - `--release`: build the signed AAB whatever android.buildType says
  * @param {string} [options.url] - `--url`: the release's production URL, over WEBVIEW_CONFIG.url
+ * @param {boolean} [options.bundled] - `--bundled`: put the web app inside a debug build too, for an app with WEBVIEW_CONFIG.bundled
  * @param {boolean} [options.device] - `--device`: run on the connected phone, not the emulator
  * @param {boolean} [options.yes] - `--yes`: allow JDK/SDK/emulator installs without a terminal
  * @param {boolean} [options.acceptLicenses] - `--accept-licenses`
@@ -72,6 +75,7 @@ function createAndroidBuild(
     {
         release: releaseFlag = false,
         url,
+        bundled: bundledFlag = false,
         device: wantDevice = false,
         yes = false,
         acceptLicenses = false,
@@ -101,6 +105,7 @@ function createAndroidBuild(
     const { initializeConfig, validateAndroidTools } = createConfigPhase(ctx)
     const {
         copyBuildAssets,
+        copyBundledApp,
         copySplashscreenAssets,
         copyOfflinePage,
         copySplashHtml,
@@ -165,6 +170,7 @@ function createAndroidBuild(
         let androidConfig = null
         let targetDevice = null
         let resolved = null
+        let bundleDir = null
         let signing = null
         let artifactPath = null
         let apkPath = null
@@ -179,11 +185,12 @@ function createAndroidBuild(
             migrateLanAddresses({ cwd: appRoot, release: releaseFlag, platform: "android", log })
 
             progress.start("config")
-            resolved = await initializeConfig({ release: releaseFlag, url })
+            resolved = await initializeConfig({ release: releaseFlag, url, bundled: bundledFlag })
             const { WEBVIEW_CONFIG: wvConfig, version, applicationId } = resolved
             androidConfig = wvConfig.android
             const release = resolved.release
-            const buildOptimisation = !!androidConfig.buildOptimisation || false
+            // It packs the output of `catalyst build`; a bundled app has its own.
+            const buildOptimisation = !resolved.bundled && !!androidConfig.buildOptimisation
             progress.log(
                 `Version ${version.versionName || DEFAULT_VERSION_NAME} (${version.buildNumber}), ${applicationId}`,
                 "info"
@@ -196,6 +203,12 @@ function createAndroidBuild(
                     ".apk",
                 ])
             progress.complete("config")
+
+            if (resolved.bundled) {
+                progress.start("bundle")
+                bundleDir = await buildWebBundle({ appRoot })
+                progress.complete("bundle")
+            }
 
             // One-command dev: a debug build starts the dev server when
             // nothing answers on its port, and waits until it does.
@@ -289,6 +302,7 @@ function createAndroidBuild(
 
             progress.start("copyAssets")
             await copyBuildAssets(androidConfig, buildOptimisation)
+            copyBundledApp(bundleDir)
             await copySplashscreenAssets()
             await copyOfflinePage()
             await copySplashHtml()
@@ -379,7 +393,7 @@ function createAndroidBuild(
                 color: "gray",
             })
             summaryItems.push({
-                text: `build      ${release ? "release" : "debug"}${buildOptimisation ? ", optimised" : ""}`,
+                text: `build      ${release ? "release" : "debug"}${buildOptimisation ? ", optimised" : ""}${resolved.bundled ? ", bundled" : ""}`,
                 color: "gray",
             })
 
@@ -391,7 +405,9 @@ function createAndroidBuild(
                     `Running on ${deviceName}`,
                     resolved.usesDevServer
                         ? "Edit your app; the dev server reloads it"
-                        : `The app loads ${resolved.startUrl || wvConfig.LOCAL_IP}`
+                        : resolved.bundled
+                          ? "The web app is inside it, so it needs no server"
+                          : `The app loads ${resolved.startUrl || wvConfig.LOCAL_IP}`
                 )
             }
         } catch (error) {
