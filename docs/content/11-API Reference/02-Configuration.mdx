@@ -137,6 +137,7 @@ The marketing version comes from `package.json` `version`, and the build number 
 | `WEBVIEW_CONFIG.android.emulatorName` | No | Preferred AVD name for debug builds |
 | `WEBVIEW_CONFIG.android.outputPath` | No | Custom output directory for Android release `.aab`/`.apk` artifacts (defaults to `build-output/android`) |
 | `WEBVIEW_CONFIG.android.buildOptimisation` | No | Enables Android build optimisation (bundling web assets inside the APK for release builds; forced `false` in debug builds) |
+| `WEBVIEW_CONFIG.android.removePermissions` | No | Array of Android permissions to leave out of the app, for example `["CAMERA", "RECORD_AUDIO"]`. A name without a dot gets the `android.permission.` prefix. The app shell declares camera, microphone, audio settings, network state and internet, plus vibration and notifications when notifications are on |
 | `WEBVIEW_CONFIG.android.cachePattern` | No | Comma-separated string of glob patterns (for example `"*.css,*.js,*.png"`) matched by Android's `WebCacheManager`. Unset disables pattern-based asset caching |
 | `WEBVIEW_CONFIG.android.security` | No | Android runtime security configuration block (`SecurityCheckManager`) |
 | `WEBVIEW_CONFIG.android.security.mode` | No | Native runtime security check mode read by `SecurityCheckManager` (`"default"` or `"strict"`) |

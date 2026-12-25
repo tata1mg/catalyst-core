@@ -417,6 +417,14 @@
       "anchor": "android-fields"
     },
     {
+      "id": "config:WEBVIEW_CONFIG.android.removePermissions",
+      "source": "packages/catalyst-core/src/native/buildAndroid/permissions.js#WEBVIEW_CONFIG.android.removePermissions",
+      "page": "11-API Reference/02-Configuration.mdx",
+      "anchor": "android-fields",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
       "id": "config:WEBVIEW_CONFIG.android.sdkPath",
       "source": "packages/catalyst-core/src/native/buildAndroid/build.js#WEBVIEW_CONFIG.android.sdkPath",
       "page": "11-API Reference/02-Configuration.mdx",

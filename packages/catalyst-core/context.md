@@ -456,6 +456,7 @@ Older apps have `buildApp:android` / `buildApp:ios` scripts: same commands.
 - Pages render on the phone: `serverFetcher` never runs, so a page with one needs a `clientFetcher` (else NATIVE-012), and `server/server.js` routes do not exist
 - `window.location.origin` is `https://appassets.androidplatform.net`: do not build share links from it
 - iOS: not supported yet (NATIVE-012)
+- `android.removePermissions: ["CAMERA", "RECORD_AUDIO"]` leaves unused permissions out of any Android build
 
 ### Agents and CI (no TTY, or CI set):
 
