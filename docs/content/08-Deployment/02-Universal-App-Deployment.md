@@ -46,7 +46,7 @@ In a terminal, a release asks instead of failing on the first two. It asks once 
 
 ## Ship an App Without a Server
 
-A game or a tool that needs nothing from a server can ship with the whole web app inside the Android app. It opens without a network, and there is no website to deploy. This is a setting for apps that want it, and it is off by default. iOS is not supported yet.
+A game or a tool that needs nothing from a server can ship with the whole web app inside the phone app. It opens without a network, and there is no website to deploy. This is a setting for apps that want it, and it is off by default.
 
 ```json title="config/config.json"
 {
@@ -58,9 +58,9 @@ A game or a tool that needs nothing from a server can ship with the whole web ap
 }
 ```
 
-- `npm run android` works as before, against the dev server with live updates.
-- `npm run android -- --bundled` puts the web app inside a debug build, so you can try it in airplane mode before a release.
-- `npm run android:release` puts it inside the APK and the AAB. `url` is not needed and not used.
+- `npm run android` and `npm run ios` work as before, against the dev server with live updates.
+- `npm run android -- --bundled` and `npm run ios -- --bundled` put the web app inside a debug build, so you can try it without a server before a release.
+- `npm run android:release` and `npm run ios:release` put it inside the APK, the AAB and the IPA. `url` is not needed and not used.
 
 Every page renders on the phone, in the browser part of the app, so some things work differently:
 
@@ -69,9 +69,18 @@ Every page renders on the phone, in the browser part of the app, so some things 
 - **Config:** `CLIENT_ENV_VARIABLES` are fixed when you build. Never put a secret in them.
 - **Updates:** a change reaches people through a new release in the store.
 - **Links:** a link to another website opens in the phone's browser.
-- **Saved data:** `localStorage` and IndexedDB belong to the address `https://appassets.androidplatform.net`, which is the same in every bundled app and every version, and stay on the phone between updates. An app that was already released with a `url` starts with empty storage after it switches to `bundled`.
+- **Saved data:** `localStorage` and IndexedDB belong to the address the app gives its pages, and stay on the phone between updates. An app that was already released with a `url` starts with empty storage after it switches to `bundled`.
 
-`window.location.origin` is that same in-app address, so do not build share links from it.
+That address is the same in every bundled app and every version:
+
+| Platform | `window.location.origin` |
+|----------|--------------------------|
+| Android | `https://appassets.androidplatform.net` |
+| iOS | `catalyst-app://localhost` |
+
+- It exists only on that phone, so do not build share links from it.
+- An API on another host has to allow both addresses in its CORS settings.
+- On iOS, pages at this address have no cookies and no service worker. Keep data in `localStorage` or IndexedDB.
 
 ## Version and Build Number
 

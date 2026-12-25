@@ -19,7 +19,7 @@ import java.io.InputStream
  *
  * Google reserves that host for content inside an app. What a game or a form
  * saves belongs to this address, so it must never change (nativeConfig.js
- * BUNDLED_HOST).
+ * BUNDLED_ORIGINS).
  */
 class BundledApp(private val assets: AssetManager) {
 

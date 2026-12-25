@@ -53,6 +53,12 @@ class WebViewNavigationDelegate: NSObject, WKNavigationDelegate {
         let isHttpScheme = ["http", "https"].contains(url.scheme?.lowercased() ?? "")
         let isCatalystOfflineURL = OfflineCacheService.shared.originalURL(forOfflineURL: url) != nil
 
+        if leavesBundledApp(navigationAction, to: url) {
+            openInSystemBrowser(url)
+            decisionHandler(.cancel)
+            return
+        }
+
         if isMainFrame && isHttpScheme && httpMethod == "GET" {
             let safeAreaHeaders = viewModel.getSafeAreaHeaders()
 
@@ -92,7 +98,7 @@ class WebViewNavigationDelegate: NSObject, WKNavigationDelegate {
             return
         }
 
-        if URLWhitelistManager.shared.isAccessControlEnabled && !isCatalystOfflineURL {
+        if URLWhitelistManager.shared.isAccessControlEnabled && !isCatalystOfflineURL && !isBundledPage(url) {
 
             // Check if URL is an external domain
             let isExternal = URLWhitelistManager.shared.isExternalDomain(url)
@@ -454,6 +460,9 @@ class WebViewNavigationDelegate: NSObject, WKNavigationDelegate {
     }
 
     private func shouldShowOfflinePage(for error: Error) -> Bool {
+        // The pages of a bundled app do not need a network
+        if ConfigConstants.bundled { return false }
+
         // Only show offline fallback when we truly have no connectivity
         if !NetworkMonitor.shared.currentStatus.isOnline {
             return true
@@ -484,6 +493,19 @@ class WebViewNavigationDelegate: NSObject, WKNavigationDelegate {
     }
 
     /// Open URL in system browser
+    private func isBundledPage(_ url: URL) -> Bool {
+        ConfigConstants.bundled && BundledApp.owns(url)
+    }
+
+    /// A bundled app has no website around it: other sites open in the phone's browser, unless
+    /// accessControl decides about them.
+    private func leavesBundledApp(_ action: WKNavigationAction, to url: URL) -> Bool {
+        guard ConfigConstants.bundled, !URLWhitelistManager.shared.isAccessControlEnabled else { return false }
+        let isWebsite = ["http", "https"].contains(url.scheme?.lowercased() ?? "")
+        let isSubframe = action.targetFrame?.isMainFrame == false
+        return isWebsite && !isSubframe
+    }
+
     private func openInSystemBrowser(_ url: URL) {
         Task { @MainActor in
             if UIApplication.shared.canOpenURL(url) {

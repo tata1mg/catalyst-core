@@ -10,6 +10,9 @@ public enum ConfigConstants {
     // Default URL - will be replaced during build
     public static let url = "http://localhost:3000"
 
+    // True when the web app is inside this build (WEBVIEW_CONFIG.bundled)
+    public static let bundled = false
+
     public enum AccessControl {
         public static let allowedUrls: [String] = []
         public static let enabled = false

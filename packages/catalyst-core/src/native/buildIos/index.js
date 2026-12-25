@@ -8,7 +8,8 @@ const { displayPath } = require("../../cli/theme.js")
 const TerminalProgress = require("../terminalProgress.js").default
 const { buildFailure } = require("../../cli/diagnostic.js")
 const { nativeError } = require("../utils.js")
-const { resolveNativeConfig } = require("../nativeConfig.js")
+const { BUNDLED_ORIGINS, resolveNativeConfig } = require("../nativeConfig.js")
+const { buildWebBundle } = require("../webBundle.js")
 const { resolveCredentials } = require("../credentials.js")
 const {
     isReleaseBuildType,
@@ -40,6 +41,7 @@ const createConfigPhase = require("./config.js")
 const { resolveDeviceFamily, checkSizedIconsCoverDevices } = require("./deviceFamily.js")
 const createPluginsPhase = require("./plugins.js")
 const createAssetsPhase = require("./assets.js")
+const { placeBundledApp } = require("./bundledFiles.js")
 const createBuildPhase = require("./build.js")
 
 // Matches runInteractiveCommand: keep the tail, not the whole transcript.
@@ -60,6 +62,7 @@ const IOS_BUILD_STEPS = {
     server: "Start dev server",
     signing: "Resolve signing",
     config: "Generate build configuration",
+    bundle: "Bundle the web app",
     launchSimulator: "Launch iOS simulator",
     clean: "Clean build artifacts",
     assets: "Process notification assets",
@@ -77,7 +80,7 @@ const IOS_BUILD_STEPS = {
  * @param {object} [options.progress] - an existing TerminalProgress to continue (buildAppIos.js passes one made with IOS_BUILD_STEPS)
  * @param {boolean} [options.release] - `--release`: archive and export the store IPA whatever ios.buildType says
  * @param {string} [options.url] - `--url`: the release's production URL, over WEBVIEW_CONFIG.url
- * @param {boolean} [options.bundled] - `--bundled`: Android only for now, so it stops the build (NATIVE-012)
+ * @param {boolean} [options.bundled] - `--bundled`: put the web app inside a debug build too, for an app with WEBVIEW_CONFIG.bundled
  * @param {string} [options.devHost] - debug: the host the app reaches the dev server on (localhost for the simulator, the Mac's `.local` name or LAN IP for an iPhone)
  * @param {{ target: "simulator", name?: string, udid?: string } | { target: "device", name: string, udid: string }} [options.target] - debug: from buildAppIos.js; without it, the configured simulator
  * @param {string} [options.appRoot] - the app root, for credentials/ and build-output/
@@ -90,7 +93,7 @@ function createIosBuild(
         progress: existingProgress,
         release: releaseFlag = false,
         url: urlFlag,
-        bundled,
+        bundled: bundledFlag,
         devHost,
         target,
         appRoot = process.cwd(),
@@ -113,7 +116,7 @@ function createIosBuild(
     const resolved = resolveNativeConfig("ios", {
         release,
         url: urlFlag,
-        bundled,
+        bundled: bundledFlag,
         devHost,
         config,
         cwd: appRoot,
@@ -123,7 +126,7 @@ function createIosBuild(
     // iOS reads the resolved config in memory; Gradle is the one that needs the file.
     resolved.cleanup()
     const WEBVIEW_CONFIG = resolved.WEBVIEW_CONFIG
-    const { version, usesDevServer } = resolved
+    const { bundled, version, usesDevServer } = resolved
     // Before signing files are read or Xcode runs: a second release in the
     // same minute would overwrite the first one's IPA.
     if (release) assertReleaseFolderFree(releaseOutputDir(appRoot, version), [".ipa"])
@@ -188,7 +191,8 @@ function createIosBuild(
     const protocol = WEBVIEW_CONFIG.useHttps ? "https" : "http"
     const ip = WEBVIEW_CONFIG.LOCAL_IP || "localhost"
     const port = WEBVIEW_CONFIG.port ? (WEBVIEW_CONFIG.useHttps ? 443 : WEBVIEW_CONFIG.port) : null
-    const url = port ? `${protocol}://${ip}:${port}` : `${protocol}://${ip}`
+    const serverUrl = port ? `${protocol}://${ip}:${port}` : `${protocol}://${ip}`
+    const url = bundled ? BUNDLED_ORIGINS.ios : serverUrl
 
     const PUBLIC_PATH = `${process.cwd()}/public`
     const PROJECT_DIR = `${pwd}/iosnativeWebView`
@@ -413,6 +417,18 @@ function createIosBuild(
         generateLocalhostP12(path.join(PROJECT_DIR, PROJECT_NAME, "localhost.p12"))
     }
 
+    /** Put a bundled app's web files into the project, or take out what an earlier bundled build left. */
+    async function bundleWebApp() {
+        const project = {
+            appDir: path.join(PROJECT_DIR, PROJECT_NAME),
+            projectFile: getXcodeProjectFilePath(),
+        }
+        if (!bundled) return placeBundledApp(null, project)
+        progress.start("bundle")
+        placeBundledApp(await buildWebBundle({ appRoot }), project)
+        progress.complete("bundle")
+    }
+
     /** Remove a leftover file at this path (e.g. dSYMs from a failed export) before writing it. */
     function clearArtifact(file) {
         fs.rmSync(file, { recursive: true, force: true })
@@ -424,6 +440,7 @@ function createIosBuild(
         const originalDir = process.cwd()
 
         try {
+            await bundleWebApp()
             await generatePackageSwift(pluginComposition.iosDependencies)
             await updateXcodeProjectPackageDependencies()
             progress.start("assets")
@@ -498,7 +515,11 @@ function createIosBuild(
 
             progress.summary(
                 `Installed on ${deviceName}`,
-                usesDevServer ? "Edit your code; the app reloads from the dev server" : "Open the app"
+                usesDevServer
+                    ? "Edit your code; the app reloads from the dev server"
+                    : bundled
+                      ? "The web app is inside it, so it needs no server"
+                      : "Open the app"
             )
             return { success: true, targetInfo, appPath: APP_PATH }
         } catch (error) {
@@ -526,6 +547,7 @@ function createIosBuild(
         const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "catalyst-ios-release-"))
         let p12Signing = null
         try {
+            await bundleWebApp()
             await generatePackageSwift(pluginComposition.iosDependencies)
             await updateXcodeProjectPackageDependencies()
             progress.start("assets")
@@ -703,6 +725,7 @@ function createIosBuild(
             await updateInfoPlist(pluginComposition)
             await updateEntitlements(pluginComposition)
             await syncPluginResources(pluginComposition)
+            await bundleWebApp()
 
             await generatePackageSwift(pluginComposition.iosDependencies)
             await updateXcodeProjectPackageDependencies()

@@ -450,12 +450,12 @@ Older apps have `buildApp:android` / `buildApp:ios` scripts: same commands.
 - Store upload is manual (Play Console, Transporter)
 - `buildType: "release"` still works but is deprecated
 
-### Bundled Android app, no server (`WEBVIEW_CONFIG.bundled: true`):
+### Bundled app, no server (`WEBVIEW_CONFIG.bundled: true`):
 
 - Off by default. The release (and a debug build with `--bundled`) carries the web app inside; `url` is not used
 - Pages render on the phone: `serverFetcher` never runs, so a page with one needs a `clientFetcher` (else NATIVE-012), and `server/server.js` routes do not exist
-- `window.location.origin` is `https://appassets.androidplatform.net`: do not build share links from it
-- iOS: not supported yet (NATIVE-012)
+- `window.location.origin` is `https://appassets.androidplatform.net` on Android and `catalyst-app://localhost` on iOS: do not build share links from it
+- iOS: no cookies and no service workers at that address; keep data in `localStorage` or IndexedDB
 - `android.removePermissions: ["CAMERA", "RECORD_AUDIO"]` leaves unused permissions out of any Android build
 - `android.iconBackground: "#1D1B17"` makes `public/icon.png` fill the launcher's icon shape (adaptive icon); unset, launchers show it smaller on white
 

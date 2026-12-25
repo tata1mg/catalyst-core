@@ -172,7 +172,7 @@ Legacy projects scaffolded before `1.2.0` use `buildApp:android` and `buildApp:i
 |--------|--------|
 | `--release` | Build a signed store release (`.aab`/`.apk` on Android, `.ipa` on iOS) instead of a debug build |
 | `--device` | Install and launch a debug build on a connected physical phone instead of an emulator or simulator |
-| `--bundled` | Android: put the web app inside a debug build, as a release of an app with `WEBVIEW_CONFIG.bundled` does. No dev server is used |
+| `--bundled` | Put the web app inside a debug build, as a release of an app with `WEBVIEW_CONFIG.bundled` does. No dev server is used |
 | `--url <url>` | Override `WEBVIEW_CONFIG.url` for this release build without editing `config/config.json` |
 | `--yes` | Non-interactively confirm tool/SDK/simulator downloads (JDK, Android SDK packages, AVD, Xcode runtime) |
 | `--accept-licenses` | Accept Android SDK and Xcode licence prompts without interactive confirmation |

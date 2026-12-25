@@ -5,7 +5,7 @@ import { fileURLToPath } from "url"
 import { runStaticPreflightOrExit } from "./preflight.js"
 import { isVite8, resolveViteToolchainOrExit } from "../vite/toolchain.js"
 
-// `node bundleApp.js <outDir>`, run from the app root by native/buildAndroid/bundle.js.
+// `node bundleApp.js <outDir>`, run from the app root by native/webBundle.js.
 //
 // Builds an app with WEBVIEW_CONFIG.bundled into a folder that needs no server:
 // index.html, the client bundle under assets/ and the files in public/. The page

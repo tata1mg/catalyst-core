@@ -280,6 +280,12 @@ describe("generateConfigConstants: defaults and failures", () => {
         expect(logs.map((l) => l.message)).toContain("EdgeToEdge not found in config, adding default (false)")
     })
 
+    it("tells the app whether its web files are inside it", async () => {
+        const line = (value: boolean) => `    public static let bundled = ${value}\n`
+        expect((await constants({ ios: {} })).swift).toContain(line(false))
+        expect((await constants({ ios: {}, bundled: true })).swift).toContain(line(true))
+    })
+
     it("uses the configured notifications instead of the default, and logs it", async () => {
         const { swift, logs } = await constants({
             notifications: { enabled: true },

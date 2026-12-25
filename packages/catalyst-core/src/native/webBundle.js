@@ -1,10 +1,10 @@
 "use strict"
 
 const path = require("path")
-const { nativeError, runInteractiveCommand } = require("../utils.js")
-const { BUILD_OUTPUT_DIR, ensureBuildOutputIgnore } = require("../releaseOutput.js")
+const { nativeError, runInteractiveCommand } = require("./utils.js")
+const { BUILD_OUTPUT_DIR, ensureBuildOutputIgnore } = require("./releaseOutput.js")
 
-const SCRIPT = path.join(__dirname, "../../scripts/bundleApp.js")
+const SCRIPT = path.join(__dirname, "../scripts/bundleApp.js")
 
 /** bundleApp.js's exit code for pages that need a server; its last line names them as JSON. */
 const EXIT_NEEDS_SERVER = 3

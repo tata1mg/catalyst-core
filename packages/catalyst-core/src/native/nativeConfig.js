@@ -19,11 +19,15 @@ import { nativeError } from "./utils.js"
 const RESOLVER_ONLY_KEYS = ["url", "appId", "appName", "allowPrivateHost", "bundled"]
 
 /**
- * Where a bundled app runs: BundledApp.kt serves the packed files at this host,
- * which Google reserves for content inside an app. A page's saved data belongs
- * to its address, so changing this would lose it for everyone who updates.
+ * Where a bundled app runs: BundledApp.kt and BundledApp.swift serve the packed
+ * files at these addresses. Google reserves that host for content inside an
+ * app; iOS lets an app answer only for a scheme of its own. A page's saved data
+ * belongs to its address, so changing one would lose it for everyone who updates.
  */
-const BUNDLED_HOST = "appassets.androidplatform.net"
+const BUNDLED_ORIGINS = {
+    android: "https://appassets.androidplatform.net",
+    ios: "catalyst-app://localhost",
+}
 
 /** The ids the templates ship with: a release must never go out under one. */
 const TEMPLATE_APP_IDS = ["io.yourname.androidproject", "com.catalyst.framework.app", "com.debug.webview"]
@@ -368,25 +372,18 @@ function appIdProblem(platform, appId) {
 /**
  * True when this build carries the web app inside it: WEBVIEW_CONFIG.bundled is
  * true and it is a release, or a debug build with `--bundled`. Throws
- * NATIVE-012 when that is asked for and not possible.
+ * NATIVE-012 for `--bundled` with the setting off.
  *
- * @param {"android"|"ios"} platform
  * @param {object} wv - WEBVIEW_CONFIG as written in config.json
  * @param {{ release?: boolean, flag?: boolean }} [options] - `flag` is `--bundled`
  */
-function isBundledBuild(platform, wv = {}, { release = false, flag = false } = {}) {
+function isBundledBuild(wv = {}, { release = false, flag = false } = {}) {
     if (flag && wv.bundled !== true) {
         throw nativeError("NATIVE-012", "--bundled needs WEBVIEW_CONFIG.bundled to be true", {
             hint: "Set WEBVIEW_CONFIG.bundled to true in config/config.json. Releases then carry the web app too, and need no website.",
         })
     }
-    if (wv.bundled !== true || !(release || flag)) return false
-    if (platform === "ios") {
-        throw nativeError("NATIVE-012", "bundled apps work on Android only for now", {
-            hint: "Run catalyst buildApp:android. For iOS, turn WEBVIEW_CONFIG.bundled off and set WEBVIEW_CONFIG.url to your website.",
-        })
-    }
-    return true
+    return wv.bundled === true && (release || flag)
 }
 
 /** Point a localhost URL (or one on the production origin) at the dev server. */
@@ -496,7 +493,7 @@ function resolveNativeConfig(
         )
     }
     const release = Boolean(releaseFlag || configuredRelease)
-    const bundled = isBundledBuild(platform, base, { release, flag: bundledFlag })
+    const bundled = isBundledBuild(base, { release, flag: bundledFlag })
     const allowPrivateHost = base.allowPrivateHost === true
 
     // The new keys go; the legacy shape is rebuilt from them below.
@@ -539,9 +536,17 @@ function resolveNativeConfig(
 
     if (bundled) {
         if (urlFlag) log("--url is not used: a bundled app opens its own files", "warning")
-        // nosemgrep: javascript.lang.security.insecure-object-assign.insecure-object-assign - fixed keys and values.
-        Object.assign(WEBVIEW_CONFIG, { bundled, LOCAL_IP: BUNDLED_HOST, port: "443", useHttps: true })
-        startUrl = `https://${BUNDLED_HOST}/${base.initial_url || ""}`
+        const origin = BUNDLED_ORIGINS[platform]
+        WEBVIEW_CONFIG.bundled = true
+        if (platform === "android") {
+            // Gradle builds the start URL from these.
+            // nosemgrep: javascript.lang.security.insecure-object-assign.insecure-object-assign - fixed keys and values.
+            Object.assign(WEBVIEW_CONFIG, { LOCAL_IP: new URL(origin).host, port: "443", useHttps: true })
+        } else {
+            // Without a path, location.pathname is empty at an address that is not http.
+            WEBVIEW_CONFIG.initial_url = base.initial_url || "/"
+        }
+        startUrl = `${origin}/${base.initial_url || ""}`
     } else if (release) {
         const fromFlag = urlFlag !== undefined && urlFlag !== null
         const urlValue = fromFlag ? urlFlag : base.url
@@ -650,7 +655,7 @@ function resolveNativeConfig(
 
 export {
     RESOLVER_ONLY_KEYS,
-    BUNDLED_HOST,
+    BUNDLED_ORIGINS,
     isBundledBuild,
     MAX_BUILD_NUMBER,
     BUILD_NUMBER_EPOCH_MS,

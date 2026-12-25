@@ -620,7 +620,7 @@ const NATIVE_ERRORS = {
     },
     "NATIVE-012": {
         message: "This app cannot be bundled",
-        hint: "Set WEBVIEW_CONFIG.bundled to true in config/config.json, build it for Android, and give every page that has a serverFetcher a clientFetcher too.",
+        hint: "Set WEBVIEW_CONFIG.bundled to true in config/config.json, and give every page that has a serverFetcher a clientFetcher too.",
     },
 }
 

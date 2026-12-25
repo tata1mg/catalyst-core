@@ -86,7 +86,7 @@ function printHelp() {
         `${GUTTER}  ${"--release".padEnd(width)}${paint("dim", "buildApp: build the signed store release")}`
     )
     lines.push(
-        `${GUTTER}  ${"--bundled".padEnd(width)}${paint("dim", "buildApp:android: put the web app inside a debug build")}`
+        `${GUTTER}  ${"--bundled".padEnd(width)}${paint("dim", "put the web app inside a debug build")}`
     )
     lines.push(
         `${GUTTER}  ${"--device".padEnd(width)}${paint("dim", "buildApp: run on the connected phone")}`

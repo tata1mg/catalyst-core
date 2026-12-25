@@ -520,8 +520,8 @@
     "NATIVE-012": {
         "category": "NATIVE",
         "message": "This app cannot be bundled",
-        "details": "A bundled app (WEBVIEW_CONFIG.bundled) carries its web files inside it and runs without a server. It works on Android only for now. --bundled is for an app that has the setting on. No server is there to run a serverFetcher, so a page that has one without a clientFetcher would open without its data.",
-        "suggestedAction": "Set WEBVIEW_CONFIG.bundled to true in config/config.json, build it for Android, and give every page that has a serverFetcher a clientFetcher too.",
+        "details": "A bundled app (WEBVIEW_CONFIG.bundled) carries its web files inside it and runs without a server. --bundled is for an app that has the setting on. No server is there to run a serverFetcher, so a page that has one without a clientFetcher would open without its data.",
+        "suggestedAction": "Set WEBVIEW_CONFIG.bundled to true in config/config.json, and give every page that has a serverFetcher a clientFetcher too.",
         "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/NATIVE/NATIVE-012.md"
     },
     "RUNTIME-NATIVE-001": {

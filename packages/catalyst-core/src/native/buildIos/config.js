@@ -233,7 +233,8 @@ import CoreGraphics
 #endif
 
 public enum ConfigConstants {
-    public static let url = "${url}"`
+    public static let url = "${url}"
+    public static let bundled = ${WEBVIEW_CONFIG?.bundled === true}`
 
             const addedKeys = new Set()
 

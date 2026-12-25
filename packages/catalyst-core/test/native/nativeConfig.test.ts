@@ -655,6 +655,24 @@ describe("resolveNativeConfig: bundled", () => {
         }
     })
 
+    it("opens them on iOS too, at the root or at the page the app starts on", () => {
+        const start = { WEBVIEW_CONFIG: { ...bundled.WEBVIEW_CONFIG, initial_url: "today" } }
+        for (const options of [{ release: true }, { bundled: true }]) {
+            const resolved = resolve("ios", bundled, options)
+            expect(resolved).toMatchObject({
+                bundled: true,
+                usesDevServer: false,
+                startUrl: "catalyst-app://localhost/",
+            })
+            // ContentView.swift joins it to the address; without it, location.pathname would be empty.
+            expect(resolved.WEBVIEW_CONFIG).toMatchObject({ bundled: true, initial_url: "/" })
+
+            const today = resolve("ios", start, options)
+            expect(today.startUrl).toBe("catalyst-app://localhost/today")
+            expect(today.WEBVIEW_CONFIG.initial_url).toBe("today")
+        }
+    })
+
     it("changes nothing in a debug build without --bundled, or in an app that is not bundled", () => {
         for (const platform of ["android", "ios"] as const) {
             const debug = resolve(platform, bundled)
@@ -662,9 +680,11 @@ describe("resolveNativeConfig: bundled", () => {
             expect(debug.WEBVIEW_CONFIG).toEqual(resolve(platform, { WEBVIEW_CONFIG: game }).WEBVIEW_CONFIG)
         }
         const site = { WEBVIEW_CONFIG: { ...game, url: "https://game.acme.com" } }
-        const release = resolve("android", site, { release: true })
-        expect(release.bundled).toBe(false)
-        expect(release.WEBVIEW_CONFIG).not.toHaveProperty("bundled")
+        for (const platform of ["android", "ios"] as const) {
+            const release = resolve(platform, site, { release: true })
+            expect(release.bundled).toBe(false)
+            expect(release.WEBVIEW_CONFIG).not.toHaveProperty("bundled")
+        }
     })
 
     it("still refuses a placeholder app id (NATIVE-003)", () => {
@@ -672,11 +692,11 @@ describe("resolveNativeConfig: bundled", () => {
         expect(thrown(() => resolve("android", config, { release: true })).code).toBe("NATIVE-003")
     })
 
-    it("stops with NATIVE-012 on iOS, and for --bundled with the setting off", () => {
-        expect(thrown(() => resolve("ios", bundled, { release: true })).code).toBe("NATIVE-012")
-        expect(thrown(() => resolve("android", { WEBVIEW_CONFIG: game }, { bundled: true })).code).toBe(
-            "NATIVE-012"
-        )
+    it("stops with NATIVE-012 for --bundled with the setting off", () => {
+        for (const platform of ["android", "ios"] as const) {
+            const build = () => resolve(platform, { WEBVIEW_CONFIG: game }, { bundled: true })
+            expect(thrown(build).code).toBe("NATIVE-012")
+        }
     })
 })
 

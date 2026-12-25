@@ -51,6 +51,14 @@ public struct WebView: UIViewRepresentable, Equatable {
             OfflineURLSchemeHandler.shared,
             forURLScheme: OfflineCacheService.offlineHTTPSScheme
         )
+        if ConfigConstants.bundled {
+            configuration.setURLSchemeHandler(
+                BundledAppSchemeHandler(viewModel: viewModel),
+                forURLScheme: BundledApp.scheme
+            )
+            // These pages are the app itself, so its sound can start with a drag, not only after a tap.
+            configuration.mediaTypesRequiringUserActionForPlayback = []
+        }
 
         // Hook kept for legacy behavior; currently a no-op on iOS 15+.
         WebKitConfig.applySharedProcessPoolIfNeeded(to: configuration)
@@ -132,7 +140,7 @@ public struct WebView: UIViewRepresentable, Equatable {
         logWithTimestamp("🎯 About to request navigation to: \(urlString)")
         if let url = URL(string: urlString) {
             let status = NetworkMonitor.shared.currentStatus
-            if status.isOnline {
+            if ConfigConstants.bundled || status.isOnline {
                 var request = URLRequest(url: url)
                 if !ConfigConstants.appInfo.isEmpty {
                     request.setValue(ConfigConstants.appInfo, forHTTPHeaderField: "X-App-Info")
