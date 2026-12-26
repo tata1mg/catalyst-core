@@ -128,6 +128,45 @@ describe("query_knowledge: answers carry the API and its setup", () => {
     })
 })
 
+describe("query_knowledge: Google sign-in, push and Google Play on Android", () => {
+    it("which SHA-1 does Google sign-in need", async () => {
+        const answer = text(await ask("which SHA-1 fingerprint do I need for Google sign-in"))
+        expect(answer).toContain("SHA-1 of the APP SIGNING KEY")
+        expect(answer).toContain("<appId>.debug")
+        expect(answer).toContain("WEB APPLICATION client")
+    })
+
+    it("how do I verify the Google token on the server", async () => {
+        const answer = text(await ask("how do I verify the Google ID token on my server"))
+        expect(answer).toContain("aud equals your web client ID")
+        expect(answer).toContain("nonce equals the one it issued")
+    })
+
+    it("how do I open a page when a notification is tapped", async () => {
+        const answer = text(await ask("how do I open a page when a notification is tapped"))
+        expect(answer).toContain("THE APP MUST DEFINE THAT ROUTE")
+        expect(answer).toContain('{ path: "/notification", component: NotificationOpen }')
+    })
+
+    it("how do I send a push notification", async () => {
+        const answer = text(await ask("how do I send a push notification from my server"))
+        expect(answer).toContain("messages:send")
+        expect(answer).toContain("data.data key as a JSON string")
+        expect(answer).toContain("Always send the notification block")
+    })
+
+    it("does a new native feature need a new Play Store build", async () => {
+        const answer = text(await ask("do I need a new Play Store build after I turn on Google sign-in"))
+        expect(answer).toContain("need a new .aab on Google Play")
+        expect(answer).toContain("OLD BUILDS LOAD THE NEW SITE")
+    })
+
+    it("gives the notification permission values in capitals", () => {
+        const entry = KB.find((e) => e.title.startsWith("useNotificationPermission"))
+        expect(entry?.content).toContain("'GRANTED', 'DENIED' or 'NOT_DETERMINED'")
+    })
+})
+
 describe("query_knowledge: upgrade notes stay out of normal answers", () => {
     it("keeps version_migration entries out of a how-to answer", async () => {
         for (const q of ["how do I add page metadata", "how do I load data for a page", "router imports"]) {
@@ -201,6 +240,15 @@ describe("debug_issue", () => {
             symptom: "useCurrentRouteData data is always null, fetcher never runs",
         })
         expect(res.matched_errors[0].fix).toContain("split(")
+    })
+
+    it.each([
+        ["tapping a notification opens page not found on Android", "//notification"],
+        ["Google sign-in cancelled but the user did not cancel", "GetCredentialCancellationException"],
+        ["No matching client found for package name in google-services.json", ".debug"],
+    ])("explains: %s", (symptom, fact) => {
+        const res: any = debug.handle_debug_issue({ symptom })
+        expect(res.matched_errors[0].cause).toContain(fact)
     })
 })
 

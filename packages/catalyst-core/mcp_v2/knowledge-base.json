@@ -594,7 +594,7 @@
     {
         "section": "native_hooks",
         "title": "useNotificationPermission \u2014 return shape",
-        "content": "useNotificationPermission() returns: { data (the permission string), loading, error, isNative, isWeb } plus the deprecated aliases permission (=data) and isLoading (=loading). The permission value is 'granted', 'denied' or 'not_determined'. It requests the permission on mount in the native app. Use it before useNotification push registration. Needs WEBVIEW_CONFIG.notifications.enabled true, or the permission stays denied.\n\nSetup: import it from catalyst-core/hooks. The hooks attach the native bridge when they load, so no WebBridge.init() call is needed (catalyst-core 1.4.0 and earlier needed WebBridge.init() once in client/index.js before hydrateRoot).",
+        "content": "useNotificationPermission() returns: { data (the permission string), loading, error, isNative, isWeb } plus the deprecated aliases permission (=data) and isLoading (=loading). The permission value is 'GRANTED', 'DENIED' or 'NOT_DETERMINED', in capitals. It requests the permission on mount in the native app. Use it before useNotification push registration. Needs WEBVIEW_CONFIG.notifications.enabled true, or the permission stays denied.\n\nSetup: import it from catalyst-core/hooks. The hooks attach the native bridge when they load, so no WebBridge.init() call is needed (catalyst-core 1.4.0 and earlier needed WebBridge.init() once in client/index.js before hydrateRoot).",
         "layer": "Runtime",
         "source": "static",
         "tags": ["native-hooks", "useNotificationPermission", "return-shape"]
@@ -992,6 +992,172 @@
         "layer": "Config",
         "source": "extracted:src/native/androidProject/app/src/main/java/io/yourname/androidproject/NativeBridge.kt",
         "tags": ["config", "googleSignIn", "android", "oauth", "sign-in"]
+    },
+    {
+        "section": "config_structure",
+        "title": "Google Sign-In Setup \u2014 Client IDs and SHA-1 Fingerprints (Android)",
+        "content": "useGoogleSignIn on Android needs OAuth clients in ONE Google Cloud project (a Firebase project is also a Google Cloud project).\n\n1. WEB APPLICATION client: its client ID is what you pass, as WEBVIEW_CONFIG.googleSignIn.clientId or signIn({ clientId }). Leave origins and redirect URIs empty. Use the web client even though the app is Android: it names the server the ID token is for. The client secret is never needed in the app.\n2. ANDROID clients: one per package name and SHA-1. You never pass their IDs; Google uses them to recognise the app.\n\nWHICH PACKAGE NAME AND SHA-1, per build:\n- npm run android (debug): <appId>.debug, because Catalyst adds the .debug suffix, with the SHA-1 of the debug keystore: keytool -list -v -alias androiddebugkey -keystore ~/.android/debug.keystore -storepass android\n- installed from Google Play: <appId>, with the SHA-1 of the APP SIGNING KEY from the Play app signing page in Play Console, not the upload key. Google signs the app again before it delivers it.\n- the release .apk from build-output/android, installed directly: <appId>, with the SHA-1 of the upload key in credentials/android/.\n\nA build whose pair is missing fails even when the others work, so test the copy installed from Google Play too. In Firebase, Project settings > Your apps > Add fingerprint adds the SHA-1 to an app; then check that the Android client exists in Google Cloud.\n\nOn Android autoSelect and filterByAuthorizedAccounts are read but have no effect: Catalyst uses the button flow (GetSignInWithGoogleOption), which only takes clientId and nonce.",
+        "layer": "Config",
+        "source": "static",
+        "tags": [
+            "googleSignIn",
+            "useGoogleSignIn",
+            "android",
+            "oauth",
+            "client id",
+            "SHA-1",
+            "fingerprint",
+            "play app signing",
+            "debug"
+        ],
+        "github_files": [
+            "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/NativeBridge.kt",
+            "packages/catalyst-core/src/native/androidProject/app/build.gradle.kts"
+        ]
+    },
+    {
+        "section": "security",
+        "title": "Google Sign-In \u2014 Verify the ID Token on Your Server",
+        "content": "useGoogleSignIn returns data = { idToken, email, name, photoUrl, provider: \"google\" }. Only idToken proves who the user is. The other fields reach your server through the page, so never sign a user in from them.\n\nFLOW:\n1. The server creates a one-time nonce and remembers it.\n2. The page calls signIn({ clientId, nonce }).\n3. An effect that watches data.idToken posts it to the server, once per token. signIn() returns undefined, so read data and error.\n4. The server verifies the token and sets its own session cookie.\n\nTHE SERVER CHECKS ALL OF THESE: the RS256 signature against Google's published keys (https://www.googleapis.com/oauth2/v3/certs), aud equals your web client ID, iss is https://accounts.google.com or accounts.google.com, exp has not passed, nonce equals the one it issued and has not been used before, email_verified is true. Trust the email only when it ends in @gmail.com or the token has an hd claim (Google Workspace); for other addresses Google asks you to check the user another way. Then it applies its own rule on who may sign in. google-auth-library's verifyIdToken checks the signature, aud, iss and exp; compare the nonce yourself.\n\nDo not log the token. An app with its own sessions does not need the Firebase Authentication product.",
+        "layer": "Server",
+        "source": "static",
+        "tags": [
+            "googleSignIn",
+            "useGoogleSignIn",
+            "idToken",
+            "nonce",
+            "verify",
+            "server",
+            "session",
+            "auth"
+        ],
+        "github_files": [
+            "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/NativeBridge.kt",
+            "packages/catalyst-core/src/native/bridge/hooks/useGoogleSignIn.ts"
+        ]
+    },
+    {
+        "section": "known_errors",
+        "title": "Google Sign-In closes or reports cancelled when nobody cancelled",
+        "content": "Symptom: on Android signIn() ends with the error \"Google sign-in cancelled\" (OPERATION_CANCELLED) although the user did not dismiss the sheet, often in only one of the debug and Play builds. Cause: Android reports a request it could not authorise with the same exception as a user cancel (GetCredentialCancellationException), so a setup mistake can look like a cancel. The usual mistake is that this build's package name and SHA-1 have no Android OAuth client in the project of the web client ID. Fix: check the package name (debug builds end in .debug) and the SHA-1 of the key that signed this copy (Google Play installs use the app signing key, not the upload key), and that clientId is the Web application client. Do not retry automatically; keep another way to sign in on the page.",
+        "layer": "Config",
+        "source": "static",
+        "tags": [
+            "googleSignIn",
+            "useGoogleSignIn",
+            "cancelled",
+            "OPERATION_CANCELLED",
+            "SHA-1",
+            "android",
+            "play app signing"
+        ],
+        "github_files": [
+            "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/NativeBridge.kt"
+        ]
+    },
+    {
+        "section": "native_hooks",
+        "title": "Opening a Page from a Notification \u2014 the /notification Route",
+        "content": "When the user taps a notification that Catalyst drew (scheduleLocal, or a push that arrived while the app was open), the native shell loads /notification on the app's server. THE APP MUST DEFINE THAT ROUTE: without it the tap ends on the not-found page.\n\nURL: /notification?action=<action id>&data=<URL-encoded JSON>. action is only there for an action button. data is only there when the notification carried data.\n\nPut the target page in data: scheduleLocal({ title, body, data: { path: \"/orders/42\" } }). Then route to it:\n\nimport { Navigate, useLocation } from \"react-router\"\n\nconst ALLOWED = [/^\\/orders\\/\\w+$/, /^\\/offers$/]\n\nexport default function NotificationOpen() {\n  const { search } = useLocation()\n  let path = \"/\"\n  try {\n    const wanted = JSON.parse(new URLSearchParams(search).get(\"data\") || \"{}\").path\n    if (typeof wanted === \"string\" && ALLOWED.some((page) => page.test(wanted))) path = wanted\n  } catch {\n    // not JSON: open the home page\n  }\n  return <Navigate to={path} replace />\n}\n\nRoute: { path: \"/notification\", component: NotificationOpen }. Check the path against a list of your own pages, because the value arrives in a URL. replace keeps the Back button from returning to /notification.\n\nANDROID, 1.4.1 to 1.6.1: the shell asks for //notification with two slashes; see the known error \"Tapping a notification opens the not-found page\". Test by tapping a scheduleLocal notification on a phone.\n\nscheduleLocal shows the notification at once. It takes no time or delay, so it cannot remind the user later; send a push for that.",
+        "layer": "Runtime",
+        "source": "static",
+        "tags": [
+            "useNotification",
+            "notification tap",
+            "notification route",
+            "deep link",
+            "scheduleLocal",
+            "push"
+        ],
+        "github_files": [
+            "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/MainActivity.kt",
+            "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/NotificationUtils.kt",
+            "packages/catalyst-core/src/native/iosnativeWebView/Sources/CatalystNotifications/LocalNotificationHandler.swift"
+        ]
+    },
+    {
+        "section": "known_errors",
+        "title": "Tapping a notification opens the not-found page (//notification on Android)",
+        "content": "Symptom: on Android the notification appears, but tapping it opens the app's not-found page, although the app has a /notification route. Cause: in catalyst-core 1.4.1 to 1.6.1 the shell joins its start URL, which already ends in a slash, to /notification, so it requests //notification, which matches no route. When WEBVIEW_CONFIG.initial_url is set, /notification is added after that path instead, for example /home/notification. Fix: redirect that one address on the server, first in addMiddlewares in server/server.js: app.use((req, res, next) => { const tap = /^\\/{2,}notification(\\?.*)?$/.exec(req.originalUrl); return tap ? res.redirect(\"/notification\" + (tap[1] || \"\")) : next() }). It needs no new Android build. With initial_url set, redirect <initial_url>/notification the same way. Match only this address: a general rule that strips slashes can be turned into a redirect to another site. If the app has no /notification route yet, add one first.",
+        "layer": "Runtime",
+        "source": "static",
+        "tags": [
+            "notification tap",
+            "notification route",
+            "not found",
+            "404",
+            "android",
+            "double slash",
+            "useNotification"
+        ],
+        "github_files": [
+            "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/MainActivity.kt"
+        ]
+    },
+    {
+        "section": "native_hooks",
+        "title": "Sending Push to Android \u2014 Payload, and App Open, in Background or Closed",
+        "content": "registerForPush() gives pushToken. Post it to your server and store it. Send with the FCM HTTP v1 API (POST https://fcm.googleapis.com/v1/projects/<project id>/messages:send) from the server, with a Firebase service account. That key belongs in a secret manager, never in the app, the repository or CLIENT_ENV_VARIABLES.\n\nMESSAGE:\n{ \"message\": { \"token\": \"<pushToken>\",\n  \"notification\": { \"title\": \"Order shipped\", \"body\": \"Arriving today\" },\n  \"data\": { \"title\": \"Order shipped\", \"body\": \"Arriving today\", \"channel\": \"default\", \"data\": \"{\\\"path\\\":\\\"/orders/42\\\"}\" },\n  \"android\": { \"priority\": \"HIGH\", \"notification\": { \"channel_id\": \"default\" } } } }\n\n- Every value under data must be a string.\n- What your page needs goes in the data.data key as a JSON string. Catalyst passes only that key on to /notification; other custom keys are dropped.\n\nWHAT HAPPENS WHEN IT ARRIVES:\n- App open: Catalyst draws the notification and useNotification updates lastNotification. A tap loads /notification with your data.\n- App in the background or closed, message has a notification block: Android draws it, not Catalyst. A tap opens the app at its start URL. It does not go to /notification, so show the news on the start page too.\n- App closed, message has only data: nothing is shown. Catalyst hands the message to the running activity, and there is none. Always send the notification block.\n\nERRORS FROM FCM: UNREGISTERED (404) means the token is no longer valid, for example after an uninstall: delete it, and call registerForPush() again when the app opens. SENDER_ID_MISMATCH (403) means the service account and google-services.json are from different Firebase projects.",
+        "layer": "Runtime",
+        "source": "static",
+        "tags": [
+            "push",
+            "push notification",
+            "fcm",
+            "useNotification",
+            "registerForPush",
+            "pushToken",
+            "background",
+            "android",
+            "payload"
+        ],
+        "github_files": [
+            "packages/catalyst-core/src/native/androidProject/app/src/withFcm/java/io/yourname/androidproject/utils/PushNotificationUtils.kt",
+            "packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/NotificationUtils.kt"
+        ]
+    },
+    {
+        "section": "known_errors",
+        "title": "Android build stops at google-services.json (missing, or no matching client for .debug)",
+        "content": "Symptom: with WEBVIEW_CONFIG.notifications.enabled true, the Android build stops at a processGoogleServices task: \"File google-services.json is missing\", or processDebugGoogleServices reports \"No matching client found for package name\" with a name that ends in .debug. Cause: Catalyst applies the Google Services Gradle plugin whenever notifications are enabled, also for an app that only uses local notifications, and the plugin needs an entry for the exact application id. Debug builds use <appId>.debug. Fix: in one Firebase project add two Android apps, <appId> and <appId>.debug, then download google-services.json, which now lists both, and put it in the project root. The build copies it into the Android project. If git ignores the file, CI needs its own copy before the release build, and a clean step such as git clean -fdx deletes it.",
+        "layer": "Build",
+        "source": "static",
+        "tags": [
+            "google-services.json",
+            "firebase",
+            "notifications",
+            "android",
+            "debug",
+            "processDebugGoogleServices",
+            "gradle",
+            "ci"
+        ],
+        "github_files": [
+            "packages/catalyst-core/src/native/buildAndroid/assets.js",
+            "packages/catalyst-core/src/native/androidProject/app/build.gradle.kts"
+        ]
+    },
+    {
+        "section": "build_system",
+        "title": "Google Play Updates \u2014 What Needs a New Build, and Signing Keys",
+        "content": "A Catalyst release loads the deployed site, so most changes reach users with a web deploy. These are fixed when the Android app is built and need a new .aab on Google Play: notifications.enabled, googleSignIn.enabled, appId, appName, url, the icon and splash screen, permissions, native plugins, and the native code of a newer catalyst-core.\n\nOLD BUILDS LOAD THE NEW SITE. After you switch a native feature on and deploy, users who have not updated the app get the new page in a build without the feature. Handle it: signIn() then fails with \"Google Sign-In is disabled in config\", so ask the user to update and offer another way to sign in. In a build without notifications.enabled the notification permission stays denied.\n\nTWO SIGNING KEYS. The upload key in credentials/android/ signs what you upload, and Google Play rejects an update signed with another one. The app signing key is held by Google and signs what users install. Services that ask for a fingerprint, such as Google Sign-In, need the app signing key's SHA-1 for the Play build.\n\nA SECOND CHECKOUT. credentials/ is in .gitignore, so a new clone or another machine has no upload key. Copy the folder or restore the credentials:export value before npm run android:release. If the release offers to create a key for an app that is already on Google Play, say no: Google Play would reject the upload.\n\nORDER FOR A NEW NATIVE FEATURE: deploy the server part, build the .aab, upload it to internal testing, install it from Google Play, and test that copy. A debug build has another package name and another key, so it does not prove that the Play build works.",
+        "layer": "Build",
+        "source": "static",
+        "tags": [
+            "android",
+            "release",
+            "google play",
+            "play store",
+            "play app signing",
+            "upload key",
+            "aab",
+            "internal testing",
+            "android:release"
+        ],
+        "github_files": [
+            "docs/content/08-Deployment/02-Universal-App-Deployment.md",
+            "docs/content/08-Deployment/04-Releasing-a-Full-App.md"
+        ]
     },
     {
         "section": "framework_identity",
