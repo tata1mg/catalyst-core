@@ -242,6 +242,15 @@ describe("debug_issue", () => {
         expect(res.matched_errors[0].fix).toContain("split(")
     })
 
+    it("gives both halves of the notification tap workaround", () => {
+        const res: any = debug.handle_debug_issue({
+            symptom: "tapping a notification opens page not found on Android",
+        })
+        // The redirect alone fails on a host that merges repeated slashes.
+        expect(res.matched_errors[0].fix).toContain("window.history.replaceState")
+        expect(res.matched_errors[0].fix).toContain("res.redirect")
+    })
+
     it.each([
         ["tapping a notification opens page not found on Android", "//notification"],
         ["Google sign-in cancelled but the user did not cancel", "GetCredentialCancellationException"],
