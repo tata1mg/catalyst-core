@@ -1,0 +1,18 @@
+docs/scripts/check-csp.mjs
+  h_d7d9de1560f99e 134-135,137,139-146,149-158,160
+docs/server/nonceHtml.js
+  h_d7d9de1560f99e 4-61,72-73,77-88,108,138-154,157-222
+docs/server/nonceHtml.test.js
+  h_d7d9de1560f99e 25,130-212
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "876d72bb81cfcec48272095dac2f51159697b3a3",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
