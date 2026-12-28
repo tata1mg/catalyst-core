@@ -10,9 +10,16 @@ const base = new URL(baseArg)
 const failures = []
 const nonces = new Set()
 const fail = (message) => failures.push(message)
+const urlFor = (route) => base.origin + route
 const get = async (route) => {
-    const response = await fetch(base.origin + route, { redirect: 'manual', signal: AbortSignal.timeout(15_000) })
-    return { response, text: await response.text() }
+    const url = urlFor(route)
+    try {
+        const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(15_000) })
+        return { response, text: await response.text() }
+    } catch (error) {
+        fail(`${url}: ${error.message}`)
+        return null
+    }
 }
 
 function attributes(tag) {
@@ -54,8 +61,10 @@ function allowedInline(sources, attrs, body) {
 }
 
 async function check(route, expected) {
-    const { response, text } = await get(route)
-    if (response.status !== expected) fail(`${route}: HTTP ${response.status}, wanted ${expected}`)
+    const result = await get(route)
+    if (!result) return
+    const { response, text } = result
+    if (response.status !== expected) fail(`${urlFor(route)}: HTTP ${response.status}, wanted ${expected}`)
     const policy = response.headers.get('content-security-policy')
     if (!policy) {
         fail(`${route}: missing CSP`)
@@ -106,6 +115,21 @@ const locations = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url
     const { pathname, search } = new URL(url)
     return pathname + search
 })
+
+async function readSitemap(route) {
+    const result = await get(route)
+    if (!result) return []
+    try {
+        if (result.response.status !== 200) throw new Error(`HTTP ${result.response.status}, wanted 200`)
+        const pages = locations(result.text)
+        if (!pages.length) throw new Error('no sitemap locations found')
+        return pages
+    } catch (error) {
+        fail(`${urlFor(route)}: ${error.message}`)
+        return []
+    }
+}
+
 const routes = new Map([
     ['/', 200], ['/releases', 200], ['/releases/1.4.0', 200],
     ['/errors', 200], ['/content/mcp-integration', 200],
@@ -113,21 +137,16 @@ const routes = new Map([
     ['/img', 301], ['/%', 400],
 ])
 
-try {
-    const index = await get('/sitemap.xml')
-    const sitemaps = locations(index.text)
-    if (index.response.status !== 200 || !sitemaps.length) fail('Cannot read sitemap index')
-    for (const sitemap of sitemaps) {
-        const result = await get(sitemap)
-        const pages = locations(result.text)
-        if (result.response.status !== 200 || !pages.length) fail(`Cannot read ${sitemap}`)
-        for (const page of pages) routes.set(page, 200)
-    }
-    for (const [route, status] of routes) await check(route, status)
-    await check('/', 200)
-} catch (error) {
-    fail(error.message)
+for (const sitemap of await readSitemap('/sitemap.xml')) {
+    for (const page of await readSitemap(sitemap)) routes.set(page, 200)
 }
+
+const pending = routes.entries()
+await Promise.all(Array.from({ length: 8 }, async () => {
+    for (const [route, status] of pending) await check(route, status)
+}))
+await check('/', 200)
+
 for (const message of failures) console.error(`FAIL ${message}`)
 console.log(`CSP strict: ${routes.size} URLs, ${nonces.size} unique nonces, ${failures.length} failures`)
 if (failures.length) process.exitCode = 1
