@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Catalyst MCP: `query_knowledge` answers upgrade questions for every release from 1.3.4 to 1.8.0. It also has new entries for `usePipeline`, `useLiveTranscribe`, AI size limits, moving to Vite 8, Windows, `AGENTS.md`, and native features on a second address.
+
 ## [1.8.0] - 2026-12-28
 
 ### Added
