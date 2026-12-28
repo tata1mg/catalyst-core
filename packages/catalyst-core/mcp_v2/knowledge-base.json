@@ -949,7 +949,7 @@
     {
         "section": "native_hooks",
         "title": "WebBridge — imperative methods and init()",
-        "content": "import WebBridge from 'catalyst-core/WebBridge'. WebBridge.init() is optional: the hooks attach the bridge themselves. Call it when you need its result: { bridge, platform, getDeviceInfo }, where bridge is the instance (also window.WebBridge), platform is 'android', 'ios' or 'web', and getDeviceInfo is a bound method. A second init() call warns and returns window.WebBridge. Other imperative methods (openCamera, requestHapticFeedback, register, unregister, callback) are on the instance: window.WebBridge.openCamera(). In React prefer the hooks from catalyst-core/hooks (useDeviceInfo instead of getDeviceInfo).",
+        "content": "import WebBridge from 'catalyst-core/WebBridge'. WebBridge.init() is optional: the hooks attach the bridge themselves. Call it when you need its result: { bridge, platform, getDeviceInfo }, where bridge is the instance (also window.WebBridge), platform is 'android', 'ios' or 'web', and getDeviceInfo is a bound method. A second init() call warns and returns window.WebBridge. Other imperative methods (openCamera, requestHapticFeedback, register, unregister, callback) are on the instance: window.WebBridge.openCamera(). In React prefer the hooks from catalyst-core/hooks (useDeviceInfo instead of getDeviceInfo). ERROR 'init is not a function': on Vite 8 with catalyst-core 1.6.0, in an app with \"type\": \"module\", the default import gave the whole module. Upgrade to 1.6.1 or later and call WebBridge.init(), not WebBridge.default.init().",
         "layer": "Runtime",
         "source": "extracted:WebBridge.js",
         "tags": [
@@ -959,7 +959,8 @@
             "openCamera",
             "imperative",
             "native-bridge",
-            "platform"
+            "platform",
+            "init is not a function"
         ]
     },
     {
@@ -1288,7 +1289,7 @@
     {
         "section": "framework_identity",
         "title": "Catalyst Runtime Generations",
-        "content": "Always determine the installed catalyst-core version before giving web runtime guidance. Catalyst 0.2.x is the legacy webpack generation and uses @tata1mg/router plus @loadable/component. Catalyst 0.3.x, beginning with 0.3.0-beta.1, is the Vite/ESM generation: router APIs are exported by catalyst-core and split()/hydrationReady() replace loadable APIs. Catalyst 1.0.0 is the API freeze (there is no 0.4.0 release); see 'Upgrading catalyst-core 0.3.x to 1.0.0'. Do not combine instructions from different generations. If no version can be detected, ask which version the project targets. Releases after 1.0.0 keep the frozen web API. 1.0.1 and 1.0.2 are patches (see 'Upgrading catalyst-core 1.0.x to 1.0.2'); 1.1.0 is 1.0.2 plus a WebMcpProvider fix. 1.2.0 builds, runs and releases the Android and iOS apps from the CLI (npm run android, npm run ios, npm run android:release, npm run ios:release; signing files in credentials/<platform>/, outputs in build-output/) with no breaking web changes, but its native breaking changes include NATIVE-003 for a placeholder app id, NATIVE-001 for a release pointing at a private host, NATIVE-010 for an iOS bundle id with an underscore, a one-time LAN-address rewrite of config/config.json on the first debug build, and debug builds no longer picking a connected phone by default; see 'Upgrading catalyst-core 1.1.x to 1.2.0'. Native guidance differs before and after 1.2.0, so check the installed version for native work too.",
+        "content": "Always determine the installed catalyst-core version before giving web runtime guidance. Catalyst 0.2.x is the legacy webpack generation and uses @tata1mg/router plus @loadable/component. Catalyst 0.3.x, beginning with 0.3.0-beta.1, is the Vite/ESM generation: router APIs are exported by catalyst-core and split()/hydrationReady() replace loadable APIs. Catalyst 1.0.0 is the API freeze (there is no 0.4.0 release); see 'Upgrading catalyst-core 0.3.x to 1.0.0'. Do not combine instructions from different generations. If no version can be detected, ask which version the project targets. Releases after 1.0.0 keep the frozen web API. 1.0.1 and 1.0.2 are patches (see 'Upgrading catalyst-core 1.0.x to 1.0.2'); 1.1.0 is 1.0.2 plus a WebMcpProvider fix. 1.2.0 builds, runs and releases the Android and iOS apps from the CLI (npm run android, npm run ios, npm run android:release, npm run ios:release; signing files in credentials/<platform>/, outputs in build-output/) with no breaking web changes, but its native breaking changes include NATIVE-003 for a placeholder app id, NATIVE-001 for a release pointing at a private host, NATIVE-010 for an iOS bundle id with an underscore, a one-time LAN-address rewrite of config/config.json on the first debug build, and debug builds no longer picking a connected phone by default; see 'Upgrading catalyst-core 1.1.x to 1.2.0'. Native guidance differs before and after 1.2.0, so check the installed version for native work too. 1.3.0 to 1.8.0 keep the public API; the one breaking change is in 1.6.0, where the app declares vite and @vitejs/plugin-react itself. For a jump over several versions, read each 'Upgrading catalyst-core X to Y' entry in between, in order.",
         "layer": "Framework",
         "source": "static",
         "tags": [
@@ -1301,7 +1302,9 @@
             "vite",
             "1.1.0",
             "1.2.0",
-            "native"
+            "native",
+            "1.6.0",
+            "1.8.0"
         ],
         "github_files": [
             "packages/catalyst-core/package.json",
@@ -2462,6 +2465,277 @@
         ]
     },
     {
+        "section": "version_migration",
+        "title": "Upgrading catalyst-core 1.3.3 to 1.3.4",
+        "content": "1.3.4 is one fix, with no breaking changes and nothing to edit in the app.\n\n1. DEPENDENCIES: set catalyst-core to 1.3.4, reinstall and rebuild.\n\n2. WHAT CHANGED: a route registered with split() renders inside the shell on the first server request for it, so its title and setMetaData tags are in <head> of that response. Before, the first request to each split() route after a server start rendered the route late and put those tags in <body>.\n\n3. CLEAN UP: a page that was imported directly, only to keep its SEO tags in <head>, can go back to split(). Keep serverFetcher, clientFetcher and setMetaData as static properties of the route component.",
+        "tags": [
+            "1.3.4",
+            "migration",
+            "upgrade",
+            "update",
+            "bump",
+            "new in 1.3.4",
+            "split",
+            "SSR",
+            "setMetaData",
+            "head",
+            "seo",
+            "first-request"
+        ],
+        "layer": "Framework",
+        "source": "static",
+        "github_files": [
+            "docs/content/12-Migration/04-1.3.3-to-1.3.4.md",
+            "packages/catalyst-core/changelog.md"
+        ]
+    },
+    {
+        "section": "version_migration",
+        "title": "Upgrading catalyst-core 1.4.0 to 1.4.1",
+        "content": "1.4.1 has no breaking changes to the public API, and no code change is required. Three behaviours differ.\n\n1. DEPENDENCIES: set catalyst-core to 1.4.1 and reinstall.\n\n2. BEHAVIOUR CHANGES:\n- A client-side navigation that changes only the query string runs clientFetcher for the new URL, for the page and its layout routes. Before, the page was left with no data. If the app keeps UI state in the query string (?tab=reviews), keep that state out of the URL or make the fetchers cheap. Results are cached per path and query string.\n- disableCaching, on a route or in the RouterDataProvider config, takes effect after a server render: clientFetcher runs on every visit after the first. Remove it where the extra requests are not wanted.\n- A serverFetcher that throws sets the response status on a URL with two or more query params or an encoded path segment. Before, the response was 200.\n\n3. NEW: hooks from catalyst-core/hooks start the native bridge themselves, so the WebBridge.init() call in client/index.js can stay or go. setMetaData receives the page's own data as a second argument: setMetaData(routeData, { data, error, isFetching, isFetched, params, location }). New apps get an AGENTS.md (see 'AGENTS.md and CLAUDE.md in a Catalyst app (1.4.1+)').\n\n4. MCP SERVER: it uses Node's built-in SQLite from Node 22.16. On 22.12 to 22.15 the setup installs a native module.",
+        "tags": [
+            "1.4.1",
+            "migration",
+            "upgrade",
+            "update",
+            "bump",
+            "new in 1.4.1",
+            "query-string",
+            "clientFetcher",
+            "disableCaching",
+            "setMetaData",
+            "WebBridge",
+            "AGENTS.md"
+        ],
+        "layer": "Framework",
+        "source": "static",
+        "github_files": [
+            "docs/content/12-Migration/06-1.4.0-to-1.4.1.md",
+            "packages/catalyst-core/changelog.md"
+        ]
+    },
+    {
+        "section": "version_migration",
+        "title": "Upgrading catalyst-core 1.4.1 to 1.5.0",
+        "content": "1.5.0 adds native Windows support. It has no breaking changes and needs no code change.\n\n1. DEPENDENCIES: set catalyst-core to 1.5.0 and reinstall.\n\n2. BEHAVIOUR CHANGES:\n- new-route exits non-zero when it fails. Before, it exited 0 with nothing created, so a script or CI job that ignored the failure now stops.\n- On Windows and Linux, catalyst buildApp and catalyst setupEmulator skip iOS and run Android. buildApp:ios and setupEmulator:ios exit with IOS-007 there. Build iOS on macOS.\n\n3. WINDOWS: see 'Catalyst on Windows (1.5.0+)'. A setup that uses WSL keeps working.",
+        "tags": [
+            "1.5.0",
+            "migration",
+            "upgrade",
+            "update",
+            "bump",
+            "new in 1.5.0",
+            "windows",
+            "IOS-007",
+            "new-route",
+            "wsl"
+        ],
+        "layer": "Framework",
+        "source": "static",
+        "github_files": [
+            "docs/content/12-Migration/07-1.4.1-to-1.5.0.md",
+            "packages/catalyst-core/changelog.md"
+        ]
+    },
+    {
+        "section": "version_migration",
+        "title": "Upgrading catalyst-core 1.5.0 to 1.6.0",
+        "content": "1.6.0 has one BREAKING change: vite and @vitejs/plugin-react are peer dependencies of catalyst-core, so the app declares both. No code change is needed to stay on Vite 6.\n\n1. DEPENDENCIES, STAYING ON VITE 6 (the default choice): npm install catalyst-core@1.6.0 vite@6 @vitejs/plugin-react@4. Only two pairs work: vite@^6.4.6 with @vitejs/plugin-react@^4.4.1, or vite@^8.4.2 with @vitejs/plugin-react@^6.3.1. catalyst build and catalyst start stop with PREFLIGHT-031 when the app does not declare vite. npm refuses a mixed pair with ERESOLVE.\n\n2. CI AND DOCKER: the build needs dev dependencies, for example npm ci --include=dev. catalyst serve runs a finished build without Vite. With --legacy-peer-deps npm skips every peer, so also declare react-router.\n\n3. MOVING TO VITE 8 IS OPTIONAL. Do it only when the user asks: see 'Moving an app from Vite 6 to Vite 8 — catalyst migrate check (1.6.0+)'.\n\n4. STABLE_CHUNK_NAMES_ENABLE works on Vite 6 only for now. On Vite 8 the build warns and leaves shared chunk names as they are.",
+        "tags": [
+            "1.6.0",
+            "migration",
+            "upgrade",
+            "update",
+            "bump",
+            "new in 1.6.0",
+            "vite",
+            "vite 8",
+            "plugin-react",
+            "peerDependencies",
+            "ERESOLVE",
+            "PREFLIGHT-031",
+            "breaking-changes",
+            "ci",
+            "docker"
+        ],
+        "layer": "Framework",
+        "source": "static",
+        "github_files": [
+            "docs/content/12-Migration/08-1.5.0-to-1.6.0.md",
+            "packages/catalyst-core/changelog.md"
+        ]
+    },
+    {
+        "section": "version_migration",
+        "title": "Upgrading catalyst-core 1.6.0 to 1.6.1",
+        "content": "1.6.1 is one fix. Most apps have nothing to change.\n\n1. DEPENDENCIES: set catalyst-core to 1.6.1 and reinstall. Use 1.6.1 or later on Vite 8.\n\n2. WHAT CHANGED: on Vite 8, in an app with \"type\": \"module\", import WebBridge from 'catalyst-core/WebBridge' could give the whole module instead of the class, and WebBridge.init() threw \"init is not a function\" in the browser. The default import is now always the class. TypeScript apps on node16 or nodenext resolution can call it too.\n\n3. ACTION: search for WebBridge.default. Code that used WebBridge.default.init() as a workaround fails on 1.6.1; change it to WebBridge.init().",
+        "tags": [
+            "1.6.1",
+            "migration",
+            "upgrade",
+            "update",
+            "bump",
+            "new in 1.6.1",
+            "WebBridge",
+            "init is not a function",
+            "WebBridge.default",
+            "vite 8",
+            "nodenext",
+            "esm"
+        ],
+        "layer": "Framework",
+        "source": "static",
+        "github_files": [
+            "docs/content/12-Migration/09-1.6.0-to-1.6.1.md",
+            "packages/catalyst-core/changelog.md"
+        ]
+    },
+    {
+        "section": "version_migration",
+        "title": "Upgrading catalyst-core 1.6.1 to 1.7.0",
+        "content": "1.7.0 has no breaking changes and app code does not change. It adds tools to the Catalyst MCP server and WebMCP.\n\n1. DEPENDENCIES: set catalyst-core to 1.7.0, reinstall, and restart the MCP server in the editor or agent.\n\n2. NEW MCP TOOLS: plan_browser_debug (a playbook for a problem in the running app) and performance_check (plans a benchmark, or analyses measured numbers or a Lighthouse, PageSpeed Insights or WebPageTest JSON).\n\n3. WEBMCP: development builds also register get_runtime_snapshot; production builds do not. Tools are released when their provider unmounts, so a remount no longer fails with \"Duplicate tool name\" in browsers with native WebMCP. Mount WebMcpProvider once, above components that remount, and remove workarounds for that error.\n\n4. TESTS that compare the exact list of MCP or WebMCP tools need the new names.",
+        "tags": [
+            "1.7.0",
+            "migration",
+            "upgrade",
+            "update",
+            "bump",
+            "new in 1.7.0",
+            "plan_browser_debug",
+            "performance_check",
+            "get_runtime_snapshot",
+            "webmcp",
+            "Duplicate tool name",
+            "mcp"
+        ],
+        "layer": "Framework",
+        "source": "static",
+        "github_files": [
+            "docs/content/12-Migration/10-1.6.1-to-1.7.0.md",
+            "packages/catalyst-core/changelog.md"
+        ]
+    },
+    {
+        "section": "version_migration",
+        "title": "Upgrading catalyst-core 1.7.0 to 1.8.0",
+        "content": "1.8.0 has no breaking changes to the public hook or CLI contracts. A web app that does not use AI has nothing to change. Three behaviours differ.\n\n1. DEPENDENCIES: set catalyst-core to 1.8.0 and reinstall. If the app uses catalyst-ai, move it to 1.4.0 at the same time.\n\n2. BEHAVIOUR CHANGES:\n- NATIVE APPS THAT OPEN PAGES FROM MORE THAN ONE ADDRESS: the camera, the microphone, speech recognition and the plugin bridge answer only the app's own address and addresses listed exactly in WEBVIEW_CONFIG.accessControl.allowedUrls. Add the others as https://<host>/* and rebuild the apps. See 'Native features refused on another address — accessControl.allowedUrls (1.8.0+)'.\n- The catalyst-ai route answers 400 for a message whose role is not system, developer, user or assistant, and for a genConfig.maxTokens that is not a whole number within the limit. This covers useAI with a cloud provider and direct calls to /ai.\n- The AI route reads request bodies up to 20 MB by default when catalyst-ai is installed or AI_CONFIG is set. Other routes keep their limit. See 'AI request and answer size limits — maxRequestMB, maxOutputTokens (1.8.0+)'.\n\n3. NEW, ALL OPT-IN, from catalyst-core/hooks: useVision, useTranscribe, useLiveTranscribe, useAgent, usePipeline, useImageGen, useSpeech, useMicrophone and useSpeechRecognition. useAI also takes images and audio. See the entries with those names. Do not add catalyst-ai as part of an upgrade unless the user asks.\n\n4. FIXED: catalyst start after catalyst serve on the same port no longer ends in \"This site can't be reached\".",
+        "tags": [
+            "1.8.0",
+            "migration",
+            "upgrade",
+            "update",
+            "bump",
+            "new in 1.8.0",
+            "ai",
+            "catalyst-ai",
+            "allowedUrls",
+            "camera",
+            "microphone",
+            "useVision",
+            "useTranscribe",
+            "useAgent",
+            "usePipeline"
+        ],
+        "layer": "Framework",
+        "source": "static",
+        "github_files": [
+            "docs/content/12-Migration/11-1.7.0-to-1.8.0.md",
+            "packages/catalyst-core/changelog.md"
+        ]
+    },
+    {
+        "section": "build_system",
+        "title": "Moving an app from Vite 6 to Vite 8 — catalyst migrate check (1.6.0+)",
+        "content": "catalyst-core 1.6.0+ runs on the Vite the app installs: Vite 6, or Vite 8 with Rolldown and Oxc. There is no flag. Staying on Vite 6 is supported.\n\nSTEPS: 1) npx catalyst migrate check from the app root. It only reads source, runs no app code and writes nothing. It prints locations and fixes for Vite 8 risks. --json after check prints only the findings array. Exit status: 0 no errors or warnings, 1 any error or warning, 2 wrong usage or a failed scan. 2) npm install catalyst-core@latest (1.6.1 or later on Vite 8). 3) npm install -D vite@8 @vitejs/plugin-react@6 @babel/core@8. @babel/core@8 is there because npm can stop with ERESOLVE without it when the app has a lockfile. 4) Run catalyst build and read its warnings: it shows deprecated or ignored options from plugins, which the scan cannot see. Then catalyst serve.\n\nGOING BACK: npm install -D vite@6 @vitejs/plugin-react@4 and rebuild. Vite 8 caches in node_modules/.vite8 and Vite 6 in node_modules/.vite.\n\nSTABLE_CHUNK_NAMES_ENABLE works on Vite 6 only for now.",
+        "tags": [
+            "vite 8",
+            "vite",
+            "migrate",
+            "move to vite 8",
+            "catalyst migrate check",
+            "rolldown",
+            "oxc",
+            "plugin-react",
+            "ERESOLVE",
+            "upgrade vite",
+            "1.6.0"
+        ],
+        "layer": "Build",
+        "source": "static",
+        "github_files": [
+            "docs/content/16-CLI.md",
+            "docs/content/02-Guides and Tutorials/12-Vite-Customization.md",
+            "docs/content/12-Migration/08-1.5.0-to-1.6.0.md"
+        ]
+    },
+    {
+        "section": "build_system",
+        "title": "Catalyst on Windows (1.5.0+)",
+        "content": "From catalyst-core 1.5.0 Catalyst runs natively on Windows, in PowerShell, Command Prompt and Git Bash. WSL is not needed, and an existing WSL setup keeps working. create-catalyst-app, catalyst start, build, serve, plugins, setupEmulator:android and buildApp:android all work, including signed release bundles.\n\niOS needs macOS and Xcode. On Windows and Linux, catalyst buildApp and catalyst setupEmulator skip iOS and run Android, and buildApp:ios and setupEmulator:ios exit with IOS-007. Build the iOS app on a Mac or a macOS CI runner.\n\nBefore 1.5.0, use WSL on Windows.",
+        "tags": [
+            "windows",
+            "powershell",
+            "command prompt",
+            "git bash",
+            "wsl",
+            "IOS-007",
+            "linux",
+            "build on windows",
+            "1.5.0"
+        ],
+        "layer": "Build",
+        "source": "static",
+        "github_files": [
+            "docs/content/16-CLI.md",
+            "docs/content/17-FAQs.md",
+            "errors/IOS/IOS-007.md"
+        ]
+    },
+    {
+        "section": "framework_identity",
+        "title": "AGENTS.md and CLAUDE.md in a Catalyst app (1.4.1+)",
+        "content": "create-catalyst-app 1.4.1+ writes an AGENTS.md that tells AI coding agents to ask the Catalyst MCP server before building something and to run the build and the linter before they stop, and a CLAUDE.md that points to it.\n\nEXISTING APP: run npx create-catalyst-app@latest catalyst-mcp in the app folder. It sets up the MCP server and adds both files. An existing AGENTS.md is kept, with the Catalyst section added at the end; nothing changes when the section is already there. An existing CLAUDE.md is never changed: add a line @AGENTS.md to it if it does not mention AGENTS.md.\n\nRun the same command again after reinstalling catalyst-core on Node 22.12 to 22.15, where the MCP server needs a native SQLite module.",
+        "tags": [
+            "AGENTS.md",
+            "CLAUDE.md",
+            "agent instructions",
+            "ai coding agent",
+            "catalyst-mcp",
+            "mcp setup",
+            "1.4.1"
+        ],
+        "layer": "Component",
+        "source": "static",
+        "github_files": [
+            "docs/content/15-MCP.md"
+        ]
+    },
+    {
+        "section": "webview_config",
+        "title": "Native features refused on another address — accessControl.allowedUrls (1.8.0+)",
+        "content": "From catalyst-core 1.8.0, in the Android and iOS apps, these answer only a page from the app's own address: getUserMedia (camera and microphone), speech recognition and the plugin bridge. A page on another domain or subdomain that used them before the upgrade is refused.\n\nFIX: list each extra address exactly in WEBVIEW_CONFIG.accessControl.allowedUrls and rebuild the native apps:\n\"accessControl\": { \"enabled\": true, \"allowedUrls\": [\"https://example.com/*\", \"https://partner.example.com/*\"] }\n\nOnly an exact address counts: https://<host>/* or http://<host>:<port>/*. Patterns such as *example.com*, *.example.com, a path below the host or a bare host still decide which pages the app may open, but give no access to these features, and they also match lookalike hosts, so prefer exact addresses. With enabled true, every page the app opens must match some entry, the app's own url included, so do not switch it on with only the extra address listed.\n\nPages in the app's own address need nothing. This does not affect a normal browser.",
+        "tags": [
+            "origin",
+            "another origin",
+            "another address",
+            "another domain",
+            "subdomain",
+            "allowedUrls",
+            "accessControl",
+            "stopped working",
+            "refused",
+            "plugin bridge",
+            "1.8.0"
+        ],
+        "layer": "Config",
+        "source": "static",
+        "github_files": [
+            "packages/catalyst-core/changelog.md",
+            "docs/content/11-API Reference/02-Configuration.mdx",
+            "docs/content/12-Migration/11-1.7.0-to-1.8.0.md"
+        ]
+    },
+    {
         "section": "native_hooks",
         "title": "On-Device AI — Model download: resume, pause offline, weak connection (AI_CONFIG.browser.download)",
         "content": "The first on-device use downloads a ~2.6 GB Gemma model. It RESUMES instead of restarting: the .tmp partial and the server's strong ETag are kept on disk across failures and launches, and the next attempt sends Range: bytes=N- with If-Range (if the file changed upstream the partial is replaced, never spliced: the response's ETag is compared with the stored one on EVERY 206 because Hugging Face's CDN ignores If-Range and answers 206 regardless; a 206 without an ETag cannot be verified and restarts; no strong ETag stored = no resume). useAI follows useNetworkStatus: offline -> the native download PAUSES (partial kept), back online -> it RESUMES. This works next to the app's own useNetworkStatus() calls (they share one native subscription; before, WebBridge's one-handler-per-callback meant a second instance clobbered the first). A WEAK link (speed under minBytesPerSec averaged over windowSec) also pauses, waits resumeDelaySec (doubling, cap 120 s) and retries; resets/timeouts/5xx are retried the same way; it gives up only after maxIdleRetries attempts in a row that moved no bytes (partial kept). A safety-net timer (heldRetrySec, default 30 s) retries even if the page never hears that the network returned. Hook result: downloadPaused (bool), downloadPauseReason ('offline'|'weak'|'error'); nativeDownloadProgress.phase is 'paused' while waiting. TUNE in config/config.json: AI_CONFIG.browser.download = { minBytesPerSec (default 50000), windowSec (20, range 5-300, also the idle timeout), resumeDelaySec (10, 1-600), maxIdleRetries (8, 1-50), heldRetrySec (30, 5-600) }; out-of-range values are clamped, unknown keys ignored; check_config flags wrong types and out-of-range values. Native commands: iOS plugin commands pauseDownload/resumeDownload (listed in the plugin manifest), Android NativeBridge.pauseAIDownload(reason)/resumeAIDownload(); apps built before this ignore them (feature-detected) but still resume from the partial on the next attempt. 4xx from the model host discards the partial (e.g. a gated or removed model).",
@@ -2516,6 +2790,86 @@
         "layer": "Runtime",
         "source": "static",
         "tags": "usetranscribe,usemicrophone,usespeechrecognition,voice,speech,speech to text,transcribe,listen,microphone,platform-speech,on-device,partial,streaming,chunking,whisper,gemma,consent,needs-consent,privacy,auto routing,catalyst-ai,ON_DEVICE_UNAVAILABLE"
+    },
+    {
+        "section": "native_hooks",
+        "title": "usePipeline — chain speech, text, JSON and image steps",
+        "content": "usePipeline(stages, { maxCostUsd, cloudPolicy }) from catalyst-core/hooks (1.8.0+) runs steps in order, each step's output feeding the next. The hook itself does not need catalyst-ai; the models you call inside the steps do.\n\nRETURNS: { run, cancel, steps, output, status, error, spentUsd }. const result = await pipeline.run(input) resolves { status, output, steps, spentUsd, error, stage }. Read the returned result after run(): pipeline.status still holds the value from the previous render. Status: done, cancelled, error, max-spend, needs-consent, denied.\n\nSTEPS, also from catalyst-core/hooks: transcribeStage(fn, { cloud }) audio to text; jsonStage({ schema, generate, cloud }) text to json, checked against the schema; imageStage({ requestImage, prompt, cost }) json to image; speechStage(fn, { cloud }) text to audio-out; codeStage(name, input, output, fn) for plain code. Types are audio, text, json, image, audio-out. Each step's output type must equal the next step's input type, and names must be unique, or the pipeline throws. runPipeline(stages, input, options) is the same without React.\n\nEXAMPLE:\nimport { usePipeline, transcribeStage, jsonStage, imageStage } from \"catalyst-core/hooks\"\nimport { requestImage } from \"catalyst-ai\"\nconst stages = useMemo(() => [\n  transcribeStage(async (audio) => { const heard = await voice.transcribe(audio); if (!heard) throw voice.error ?? new Error(\"No transcript\"); return heard.text }),\n  jsonStage({ schema, cloud: true, generate: (prompt) => ai.generate({ messages: [{ role: \"user\", content: prompt }] }) }),\n  imageStage({ requestImage, prompt: (json) => json.scene })\n], [])\nconst pipeline = usePipeline(stages, { cloudPolicy: \"ask\" })\nvoice is a useTranscribe(...) and ai a useAI(...) in the same component. Keep stages stable between renders.\n\nPRIVACY: mark every step that leaves the device with cloud: true. cloudPolicy is \"deny\" by default for data that came from audio and \"allow\" otherwise. With \"ask\" the run stops at needs-consent: ask the user, then run(input, { cloudPolicy: \"allow\" }).\n\nCOST: maxCostUsd stops before the next step once the reported cost reaches it. Steps report cost with ctx.addCost(usd), or imageStage's cost option.",
+        "tags": [
+            "usePipeline",
+            "pipeline",
+            "runPipeline",
+            "transcribeStage",
+            "jsonStage",
+            "imageStage",
+            "speechStage",
+            "codeStage",
+            "chain steps",
+            "cloudPolicy",
+            "needs-consent",
+            "maxCostUsd",
+            "ai",
+            "1.8.0"
+        ],
+        "layer": "Runtime",
+        "source": "static",
+        "github_files": [
+            "packages/catalyst-core/src/native/bridge/hooks/usePipeline.ts",
+            "packages/catalyst-core/src/native/bridge/hooks/aiPipeline.ts",
+            "docs/content/10-Catalyst AI/03-Recipes.md"
+        ]
+    },
+    {
+        "section": "native_hooks",
+        "title": "useLiveTranscribe — show words while the user talks (Gemini Live)",
+        "content": "useLiveTranscribe({ basePath, model, onFinished }) from catalyst-core/hooks (1.8.0+, needs catalyst-ai) streams the microphone to Gemini Live and shows text as the user speaks. It is CLOUD ONLY: the audio goes to Google. For speech that stays on the phone use useTranscribe or useSpeechRecognition.\n\nSETUP: npm install catalyst-ai, then in config/config.json set AI_CONFIG.providers.gemini.apiKey and AI_CONFIG.providers.gemini.liveModel to a Gemini Live model id. Without liveModel (or a model option) the token route answers 400. The API key stays on the server: the browser gets a one-use token from POST /ai/gemini/live-token and opens the connection itself.\n\nRETURNS: { start, stop, cancel, state, listening, partial, text, level, seconds, error }. state is idle, connecting, listening or finishing. partial is the phrase being spoken, text the finished text. await stop() resolves the final text and calls onFinished(text); cancel() drops the session. error is a plain string, not an object.\n\nEXAMPLE:\nconst live = useLiveTranscribe({ onFinished: (text) => setNote(text) })\n<button onClick={() => (live.listening ? live.stop() : live.start())}>{live.listening ? \"Stop\" : \"Talk\"}</button>\n<p>{live.text} {live.partial}</p>\nCall start() from a button press, and show live.error. The page needs HTTPS or localhost for the microphone.",
+        "tags": [
+            "useLiveTranscribe",
+            "live transcription",
+            "live words",
+            "partial text",
+            "gemini live",
+            "liveModel",
+            "live-token",
+            "speech to text",
+            "streaming",
+            "microphone",
+            "ai",
+            "1.8.0"
+        ],
+        "layer": "Runtime",
+        "source": "static",
+        "github_files": [
+            "packages/catalyst-core/src/native/bridge/hooks/aiGeneration.ts",
+            "packages/catalyst-ai/src/liveTranscribe.js",
+            "docs/content/11-API Reference/01-Hooks/05-AI-Hooks.md"
+        ]
+    },
+    {
+        "section": "config_structure",
+        "title": "AI request and answer size limits — maxRequestMB, maxOutputTokens (1.8.0+)",
+        "content": "Both keys sit directly under AI_CONFIG in config/config.json.\n\nAI_CONFIG.maxRequestMB: the largest request body the AI route (/ai, or AI_CONFIG.basePath) reads. Default 20, a number above 0 and up to 100; any other value falls back to 20. A larger request gets 413. It applies when catalyst-ai is installed or AI_CONFIG is set, and only to the AI route: other routes keep their limit. A proxy in front of the app needs a body limit at least as large. Hooks also limit the media itself: up to 4 images of 8 MB, 2 audio clips of 10 MB, 14 MiB decoded in total per request.\n\nAI_CONFIG.maxOutputTokens: the ceiling for genConfig.maxTokens on cloud text requests. Default 64000. The lowest of this, the model's known limit and AI_CONFIG.providers.<provider>.modelOutputTokenLimits[\"<model id>\"] applies. A request above it, or one that is not a whole number from 1, gets 400 \"genConfig.maxTokens must be a whole number from 1 to N\".\n\n\"AI_CONFIG\": { \"enabled\": true, \"maxRequestMB\": 40, \"maxOutputTokens\": 8000, \"providers\": { ... } }",
+        "tags": [
+            "AI_CONFIG",
+            "maxRequestMB",
+            "maxOutputTokens",
+            "modelOutputTokenLimits",
+            "genConfig.maxTokens",
+            "413",
+            "payload too large",
+            "request entity too large",
+            "image too large",
+            "body limit",
+            "ai",
+            "1.8.0"
+        ],
+        "layer": "Config",
+        "source": "static",
+        "github_files": [
+            "packages/catalyst-core/src/server/utils/aiBodyParser.ts",
+            "packages/catalyst-ai/src/route.js",
+            "docs/content/10-Catalyst AI/02-Quick-Start.md"
+        ]
     },
     {
         "section": "version_migration",
