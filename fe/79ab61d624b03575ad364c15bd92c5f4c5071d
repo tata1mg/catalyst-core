@@ -1,0 +1,31 @@
+docs/scripts/public-surface.mjs
+  s_4fd5333a6096f7::t_7805760560d19d 22
+examples/catalyst-core-test/client/index.js
+  s_4fd5333a6096f7::t_e69e82ac5f605e 7
+examples/catalyst-core-test/client/webBridge.mjs
+  s_4fd5333a6096f7::t_b2dfa96c59b4aa 1-4
+packages/catalyst-core/changelog.md
+  s_4fd5333a6096f7::t_a8e8c1b99bd61b 19
+packages/catalyst-core/package.json
+  s_4fd5333a6096f7::t_38eada1a9a1266 31
+packages/catalyst-core/src/WebBridge.js
+  s_4fd5333a6096f7::t_d70e34a4126723 1-4
+packages/catalyst-core/test/vite/toolchainPackage.test.ts
+  s_4fd5333a6096f7::t_21a192a413edbe 115
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "fe79ab61d624b03575ad364c15bd92c5f4c5071d",
+  "prompts": {},
+  "sessions": {
+    "s_4fd5333a6096f7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "67c7ff27-d95c-4e81-b580-89452309c578",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

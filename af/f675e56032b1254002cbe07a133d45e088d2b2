@@ -1,0 +1,41 @@
+docs/content/08-Deployment/03-iOS-Production-Release.md
+  s_3d62146e710801::t_73b54657915939 155
+errors/IOS/IOS-010.md
+  s_3d62146e710801::t_c7ac2fc4de37e1 11
+packages/catalyst-core/changelog.md
+  s_3d62146e710801::t_3d8d105d22a66e 15
+packages/catalyst-core/src/errors/registry.js
+  s_3d62146e710801::t_0fabb27daefce2 456
+packages/catalyst-core/src/native/buildIos/index.js
+  s_3d62146e710801::t_052893b4fbe8ba 25,463,613,649
+packages/catalyst-core/src/native/buildIos/signing.js
+  s_3d62146e710801::t_67ae712c012688 682-739,881-882,891,901,904-905,954,967,981,1330-1331,1338,1341,1345-1349,1376
+packages/catalyst-core/test/native/iosInstalledSigning.test.ts
+  s_3d62146e710801::t_f4727e87513449 15,620-733,752
+errors/index.json
+  s_a7822591e5d434::t_6c4a9adca0ea24 327
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "aff675e56032b1254002cbe07a133d45e088d2b2",
+  "prompts": {},
+  "sessions": {
+    "s_3d62146e710801": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4fc41bdb-831e-470f-b8c5-bf4f2159b1bc",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    },
+    "s_a7822591e5d434": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "26dc1454-a9bf-4025-a7df-e44a4f39c474",
+        "model": "unknown"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

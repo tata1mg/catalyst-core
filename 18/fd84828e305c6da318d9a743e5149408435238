@@ -1,0 +1,33 @@
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_3d62146e710801::t_2db624c13abb51 266-276
+packages/catalyst-core/changelog.md
+  s_768345c82a23c9::t_884d429575dcc5 8
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_3d62146e710801::t_82e4b0807b4879 2097-2123
+packages/catalyst-core/mcp_v2/test/knowledge.test.ts
+  s_768345c82a23c9::t_b5731eeb638b05 124-134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "18fd84828e305c6da318d9a743e5149408435238",
+  "prompts": {},
+  "sessions": {
+    "s_3d62146e710801": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4fc41bdb-831e-470f-b8c5-bf4f2159b1bc",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    },
+    "s_768345c82a23c9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "54cadc58-b860-4bd4-a10e-3a91956a783d",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
