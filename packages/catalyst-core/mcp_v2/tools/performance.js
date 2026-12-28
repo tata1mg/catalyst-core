@@ -213,7 +213,9 @@ function saveConfirmedSites(file, all) {
     let stage
     try {
         fs.mkdirSync(dir, { recursive: true, mode: 0o700 })
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - dir is the folder of the confirmed-sites cache file; the prefix is a fixed literal.
         stage = fs.mkdtempSync(path.join(dir, ".confirmed-sites-"))
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - stage was just created by mkdtempSync; the file name is a fixed literal.
         const stagedFile = path.join(stage, "sites.json")
         fs.writeFileSync(stagedFile, JSON.stringify(all, null, 2), { mode: 0o600 })
         fs.renameSync(stagedFile, file)

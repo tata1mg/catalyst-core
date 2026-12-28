@@ -182,6 +182,7 @@ function collectImports(text, imports, baseDir) {
 
 /** the text between the first `[` after `export default` / `const name =` and its matching `]`. */
 function arrayLiteral(text, name) {
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp - name is a \w+ identifier captured by inlineSpreads(), so it holds no regex syntax.
     const start = new RegExp(`(?:export\\s+default|(?:const|let|var)\\s+${name}\\s*=)\\s*\\[`).exec(text)
     let from = start ? start.index + start[0].length - 1 : text.indexOf("[")
     if (from < 0) return null
@@ -250,6 +251,7 @@ function escapeKey(s) {
 function matchRoute(pathname, routes) {
     const exact = routes.find((r) => r.path === pathname)
     if (exact) return { route: exact, how: "exact" }
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp - p is a route path from the project's own routes file, matched against a short URL path; the pattern has no nested quantifiers.
     const toRegex = (p) => new RegExp("^" + p.replace(/:[^/]+/g, "[^/]+").replace(/\/$/, "") + "/?$")
     const param = routes.find((r) => r.path.includes(":") && toRegex(r.path).test(pathname))
     if (param) return { route: param, how: "param" }
@@ -383,6 +385,7 @@ function staticFindings(ctx, target, elementHint) {
     findings.candidate_files = []
     if (elementHint) {
         const escaped = String(elementHint).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+        // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp - elementHint is escaped on the line above, so it matches literally.
         findings.candidate_files = h.grepSrc(new RegExp(escaped, "i"), 10)
     } else {
         findings.candidate_files_note = "No element_hint given, so no files were searched. Pass element_hint (the widget or button name) to fill candidate_files."
@@ -444,6 +447,7 @@ function fillTemplate(value, vars) {
 /** does this route's component use split()? (for recipes) */
 function routeUsesSplit(ctx, routePath, componentName = ctx.routes.find((r) => r.path === routePath)?.componentName) {
     if (!componentName) return null
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp - componentName is a \w+ identifier captured by parseRoutes(), so it holds no regex syntax.
     return new RegExp(`const\\s+${componentName}\\s*=\\s*split\\(`).test(ctx.routesText)
 }
 

@@ -63,6 +63,7 @@ function isInside(parent, child) {
  */
 function readReportFile(reportPath, root, opts = {}) {
     const base = root || process.cwd()
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - the isInside() check below rejects any report outside the project root, symlinks resolved, before it is opened.
     const abs = path.isAbsolute(reportPath) ? reportPath : path.resolve(base, reportPath)
     if (path.extname(abs).toLowerCase() !== ".json") return { error: `Only .json report files are supported: ${reportPath}` }
     let real

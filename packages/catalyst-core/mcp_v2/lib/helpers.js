@@ -52,6 +52,7 @@ function catalystGeneration(version) {
  * (it does for github: installs), so read the file directly. Null if absent.
  */
 function resolveInstalledCatalystPackage(dir) {
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - dir is the local project root, only used to look for the installed catalyst-core package.json.
     let current = path.resolve(dir)
     for (;;) {
         // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - dir is the local project root; the rest are fixed literals.

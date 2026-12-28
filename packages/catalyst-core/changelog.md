@@ -2,8 +2,6 @@
 
 ## [Unreleased]
 
-## [1.7.0] - 2026-12-28
-
 ### Added
 
 - Catalyst MCP: `plan_browser_debug` returns a Catalyst-specific playbook for a problem in the running app (directions, route component, static findings, verify checks). The agent collects the evidence with Chrome DevTools MCP, or the developer does it by hand.
@@ -21,11 +19,6 @@
 ### Fixed
 
 - WebMCP releases registrations through their abort signals so provider remounts avoid `Duplicate tool name` errors in native WebMCP browsers. Async registration rejections are caught and logged.
-
-## [1.6.1] - 2026-12-23
-
-### Fixed
-
 - `WebBridge.init()` works on Vite 8 in apps with `"type": "module"`. The default import of `catalyst-core/WebBridge` gave the whole module instead of the class, so the call threw `init is not a function` in the browser. TypeScript apps on `node16` or `nodenext` resolution can now call it too. Code that uses `WebBridge.default.init()` as a workaround must switch to `WebBridge.init()`.
 
 ## [1.6.0] - 2026-12-22

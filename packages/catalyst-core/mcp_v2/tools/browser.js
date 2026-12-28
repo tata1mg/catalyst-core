@@ -35,6 +35,7 @@ function init(projectInfo, data) {
 // A keyword matches at the start of a word, so "form" is not found in "information".
 function hasPhrase(text, keyword) {
     const k = keyword.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp - k is escaped on the line above, so the keyword matches literally.
     return new RegExp(`(^|[^a-z0-9])${k}(s|es|ed|ing)?(?![a-z0-9])`).test(text)
 }
 
@@ -50,6 +51,7 @@ function choosePlaybook({ playbook, error_text, query }, data) {
 
     if (error_text) {
         for (const rule of data.error_text_rules) {
+            // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp - rule.pattern comes from browser-playbooks.json, which ships with this package.
             const m = String(error_text).match(new RegExp(rule.pattern))
             if (m && byId[rule.playbook]) {
                 hints.push({
@@ -96,6 +98,7 @@ async function handle_plan_browser_debug(args = {}) {
     if (!query) return { error: "query is required: the developer's words describing the problem." }
 
     // 1. Project context
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - project_path is a documented MCP argument that points this tool at a project the local developer's agent can already read.
     const info = project_path ? { dir: path.resolve(project_path) } : _projectInfo || findCatalystRoot()
     if (!info || !info.dir) return { error: "Not a Catalyst project." }
     const ctx = buildProjectContext(info.dir, info)
