@@ -1,7 +1,7 @@
 {
-  "branch": "fix/webbridge-default-import-vite8",
+  "branch": "mcp-687-review-fixes",
   "packages": {
-    "catalyst-core": "1.6.1",
-    "create-catalyst-app": "1.6.1"
+    "catalyst-core": "1.7.0",
+    "create-catalyst-app": "1.7.0"
   }
 }
