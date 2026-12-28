@@ -1,0 +1,586 @@
+.github/workflows/release.yml
+  h_d7d9de1560f99e 150,272
+.nvmrc
+  h_d7d9de1560f99e 1
+.release-meta.json
+  h_d7d9de1560f99e 2,4-6
+docs/.gitignore
+  h_d7d9de1560f99e 20
+"docs/content/10-Catalyst AI/01-What-is-Catalyst-AI.md"
+  h_d7d9de1560f99e 1-99
+"docs/content/10-Catalyst AI/02-Quick-Start.md"
+  h_d7d9de1560f99e 1-106
+"docs/content/10-Catalyst AI/03-Recipes.md"
+  h_d7d9de1560f99e 1-192
+"docs/content/10-Catalyst AI/04-Choosing-a-Hook.md"
+  h_d7d9de1560f99e 1-137
+"docs/content/10-Catalyst AI/05-Errors.md"
+  h_d7d9de1560f99e 1-53
+"docs/content/11-API Reference/01-Hooks/00-Overview.md"
+  h_d7d9de1560f99e 14,26,29,56-58,60-63,67-91
+"docs/content/11-API Reference/01-Hooks/02-Media-and-Files-Hooks.md"
+  h_d7d9de1560f99e 155-156,178-236
+"docs/content/11-API Reference/01-Hooks/05-AI-Hooks.md"
+  h_d7d9de1560f99e 4,11,19,24-25,27,35,38,42-43,53-56,58,62-63,65,76-77,91-181
+"docs/content/11-API Reference/02-Configuration.mdx"
+  h_d7d9de1560f99e 199
+docs/contracts/public-surface.json
+  h_d7d9de1560f99e 1227-1410
+docs/package.json
+  h_d7d9de1560f99e 8
+docs/scripts/check-docs-fulltext.test.mjs
+  h_d7d9de1560f99e 1-323
+docs/scripts/generate-docs-manifest.mjs
+  h_d7d9de1560f99e 15-18,187-232,278,289-291,355,368-370,411-412,423-426,565-569,604,618-632
+docs/server/server.js
+  h_d7d9de1560f99e 157-161
+docs/src/js/docsFullText.js
+  h_d7d9de1560f99e 1-168
+docs/src/js/layouts/DocsLayout.js
+  h_d7d9de1560f99e 10,14-24,59-68,161-163,168-169,173-181,183-186
+docs/src/js/routes/index.js
+  h_d7d9de1560f99e 2,10-18
+docs/src/js/search.js
+  h_d7d9de1560f99e 2,9-10,14,28-29,31-32,40-42
+errors/AI/AI-010.md
+  h_d7d9de1560f99e 1-15
+errors/index.json
+  h_d7d9de1560f99e 744-750
+examples/error-catalog/README.md
+  h_d7d9de1560f99e 72
+examples/error-catalog/scenarios/ai.js
+  h_d7d9de1560f99e 107-147,149-176
+examples/error-catalog/scenarios/index.js
+  h_d7d9de1560f99e 80-81
+examples/error-catalog/test/scenarios.test.ts
+  h_d7d9de1560f99e 457-459
+examples/useai/IOS_DEVICE_TEST.md
+  h_d7d9de1560f99e 1-126
+examples/useai/README.md
+  h_d7d9de1560f99e 26-45
+examples/useai/config/config.template.json
+  h_d7d9de1560f99e 17-19,23-26,31-57
+examples/useai/package.json
+  h_d7d9de1560f99e 42-43
+examples/useai/src/js/components/AITest/Panel.js
+  h_d7d9de1560f99e 87-88,102-104,224
+examples/useai/src/js/containers/AITest/AITest.js
+  h_d7d9de1560f99e 20-21,25,52,61,64,105,108,121,124,138,141,148-164,174,177,204,375-390
+examples/useai/src/js/containers/Chess/Chess.js
+  h_d7d9de1560f99e 127,136,149-151,260-261,286,477,512-523
+examples/useai/src/js/containers/Home/Home.js
+  h_d7d9de1560f99e 145-156
+examples/useai/src/js/containers/Multimodal/Multimodal.js
+  h_d7d9de1560f99e 1-476
+examples/useai/src/js/containers/PipelineLab/PipelineLab.js
+  h_d7d9de1560f99e 1-502
+examples/useai/src/js/containers/PipelineLab/useVoiceRecorder.js
+  h_d7d9de1560f99e 1-185
+examples/useai/src/js/pages/CameraAI/CameraAI.js
+  h_d7d9de1560f99e 1-2,5-128,130-196,201-202,204,211-212,214,217-230,234-246,248-253,255-270,273-291,293-299,301-321,323-373,381-382,384,387-388,390
+examples/useai/src/js/routes/index.js
+  h_d7d9de1560f99e 6-7,22-29
+package-lock.json
+  h_d7d9de1560f99e 13479,13482-13484,13492-13494,13499-13504,13509,14183
+packages/catalyst-ai/README.md
+  h_d7d9de1560f99e 6-11,28-196,238-243
+packages/catalyst-ai/android/src/main/java/io/catalyst/nativeai/AIBridge.kt
+  h_d7d9de1560f99e 11-13
+packages/catalyst-ai/android/src/main/java/io/catalyst/nativeai/CatalystAIBridge.kt
+  h_d7d9de1560f99e 79-87
+packages/catalyst-ai/android/src/main/java/io/catalyst/nativeai/DownloadControl.kt
+  h_d7d9de1560f99e 1-256
+packages/catalyst-ai/android/src/main/java/io/catalyst/nativeai/LegacyModelFiles.kt
+  h_d7d9de1560f99e 1-22
+packages/catalyst-ai/android/src/main/java/io/catalyst/nativeai/NativeBridgeAI.kt
+  h_d7d9de1560f99e 7,14-15,20,41-48,64-68,72-82,137-154,159-188,206,209,213,217-227,230,235-239,242-256,258-264,267-273,276-278,281,294,296-317,319-331,333-342,344,369-379
+packages/catalyst-ai/android/src/main/java/io/catalyst/nativeai/ResumableDownloader.kt
+  h_d7d9de1560f99e 1-265
+packages/catalyst-ai/android/src/test/java/io/catalyst/nativeai/DownloadRulesTest.kt
+  h_d7d9de1560f99e 1-111
+packages/catalyst-ai/android/src/test/java/io/catalyst/nativeai/NativeBridgeAIInputTest.kt
+  h_d7d9de1560f99e 1-66
+packages/catalyst-ai/package.json
+  h_d7d9de1560f99e 3,10-12,32-34,39-44
+packages/catalyst-ai/plugins/ai/Tests/AISupportTests/AISupportTests.swift
+  h_d7d9de1560f99e 138-181
+packages/catalyst-ai/plugins/ai/Tests/AISupportTests/DownloadControlTests.swift
+  h_d7d9de1560f99e 1-323
+packages/catalyst-ai/plugins/ai/Tests/AISupportTests/DownloadReviewTests.swift
+  h_d7d9de1560f99e 1-119
+packages/catalyst-ai/plugins/ai/Tests/AISupportTests/EngineFallbackTests.swift
+  h_d7d9de1560f99e 1-153
+packages/catalyst-ai/plugins/ai/Tests/AISupportTests/ResumableDownloadTests.swift
+  h_d7d9de1560f99e 1-472
+packages/catalyst-ai/plugins/ai/ios/AIBridge.swift
+  h_d7d9de1560f99e 17-19
+packages/catalyst-ai/plugins/ai/ios/CatalystAIBridge.swift
+  h_d7d9de1560f99e 65-73,106,111-122,124,131,134,136,142
+packages/catalyst-ai/plugins/ai/ios/CatalystAIPlugin.swift
+  h_d7d9de1560f99e 26-29
+packages/catalyst-ai/plugins/ai/ios/FallbackEngine.swift
+  h_d7d9de1560f99e 1-233
+packages/catalyst-ai/plugins/ai/ios/NativeBridgeAI.swift
+  h_d7d9de1560f99e 19-22,33-37,90-95,102-104,111-135,152,184,190,193,218-239,246-256,258-260,262-263,266-267,270,273,286,290-294,300-315,321,324-326,330,337-340
+packages/catalyst-ai/plugins/ai/ios/Support/AIInputParts.swift
+  h_d7d9de1560f99e 1-56
+packages/catalyst-ai/plugins/ai/ios/Support/AIOptions.swift
+  h_d7d9de1560f99e 26-27,41
+packages/catalyst-ai/plugins/ai/ios/Support/DownloadControl.swift
+  h_d7d9de1560f99e 1-172
+packages/catalyst-ai/plugins/ai/ios/Support/EngineFallback.swift
+  h_d7d9de1560f99e 1-78
+packages/catalyst-ai/plugins/ai/ios/Support/LegacyModelFiles.swift
+  h_d7d9de1560f99e 1-24
+packages/catalyst-ai/plugins/ai/ios/Support/ResilientDownload.swift
+  h_d7d9de1560f99e 1-118
+packages/catalyst-ai/plugins/ai/ios/Support/ResumableDownload.swift
+  h_d7d9de1560f99e 1-350
+packages/catalyst-ai/plugins/ai/manifest.json
+  h_d7d9de1560f99e 13-15
+packages/catalyst-ai/scripts/cli.js
+  h_d7d9de1560f99e 1-17
+packages/catalyst-ai/scripts/pricing-cli.js
+  h_d7d9de1560f99e 1-225
+packages/catalyst-ai/src/attachmentSchema.js
+  h_d7d9de1560f99e 1-104
+packages/catalyst-ai/src/attachmentTags.js
+  h_d7d9de1560f99e 1-82
+packages/catalyst-ai/src/audioPrep.js
+  h_d7d9de1560f99e 1-218
+packages/catalyst-ai/src/cloudMedia.js
+  h_d7d9de1560f99e 1-310
+packages/catalyst-ai/src/contentParts.js
+  h_d7d9de1560f99e 1-250
+packages/catalyst-ai/src/deviceImage.js
+  h_d7d9de1560f99e 1-113
+packages/catalyst-ai/src/imageGen.js
+  h_d7d9de1560f99e 1-154
+packages/catalyst-ai/src/imagePrep.js
+  h_d7d9de1560f99e 1-74
+packages/catalyst-ai/src/index.js
+  h_d7d9de1560f99e 5,7-12
+packages/catalyst-ai/src/liveGen.js
+  h_d7d9de1560f99e 1-40
+packages/catalyst-ai/src/liveTranscribe.js
+  h_d7d9de1560f99e 1-380
+packages/catalyst-ai/src/metrics.js
+  h_d7d9de1560f99e 4-10,13-87,90,100-107,109-110,112-117,119,135-136,147-157,166-167,181-182,199,204,211-213
+packages/catalyst-ai/src/nativeDownloadControl.js
+  h_d7d9de1560f99e 1-47
+packages/catalyst-ai/src/nativeTransport.js
+  h_d7d9de1560f99e 82-111
+packages/catalyst-ai/src/pricing.js
+  h_d7d9de1560f99e 3-8,11-34,41-108
+packages/catalyst-ai/src/promptApiEngine.js
+  h_d7d9de1560f99e 1-264
+packages/catalyst-ai/src/requestSignal.js
+  h_d7d9de1560f99e 1-25
+packages/catalyst-ai/src/resumableFetch.js
+  h_d7d9de1560f99e 1-656
+packages/catalyst-ai/src/route.d.ts
+  h_d7d9de1560f99e 35-39,63
+packages/catalyst-ai/src/route.js
+  h_d7d9de1560f99e 2-6,13-23,61-83,85,88-94,98-116,146-151,161,174,187-189,213,267,315,320,328,341,348,362,366-371,378-383,391,497,502,516,540,551-692,698,701-706,745,770,814,827-831,846-978,993,999-1000,1002-1003
+packages/catalyst-ai/src/speechGen.js
+  h_d7d9de1560f99e 1-131
+packages/catalyst-ai/src/upstream.js
+  h_d7d9de1560f99e 1-68
+packages/catalyst-ai/src/useCloudAI.js
+  h_d7d9de1560f99e 2-4,7,44,54-56,77-81,88,91-101,111-136,248,250-260,279,294-295,329-342,344-346
+packages/catalyst-ai/src/useImageGen.js
+  h_d7d9de1560f99e 1-110
+packages/catalyst-ai/src/useNativeAI.js
+  h_d7d9de1560f99e 3-5,7,10-16,50,61-64,68,71-81,83-85,91-93,130,186,198,205,213-241,331-337,387-401,411-414,418-419,423,436-438,445,448-450
+packages/catalyst-ai/src/useSpeech.js
+  h_d7d9de1560f99e 1-84
+packages/catalyst-ai/src/useWebAI.js
+  h_d7d9de1560f99e 2-6,8-11,30,37-44,46,54,57-67,70-79,81-82,85-87,91-93,99-101,104-106,111-122,124-130,133-134,136-158,164-228,234,236-237,242-253,256-259,263-265,269-273,299,306,310-314,324,328-333,338,341,344,350,356-377,380,383,385-388,390-417,419,423-426,429-436,438-439,442,454,457-483,491-492,494-496,500,507
+packages/catalyst-ai/src/webWorkerScript.js
+  h_d7d9de1560f99e 1-411
+packages/catalyst-ai/test/attachmentSchema.test.ts
+  h_d7d9de1560f99e 1-58
+packages/catalyst-ai/test/attachmentTags.test.ts
+  h_d7d9de1560f99e 1-36
+packages/catalyst-ai/test/audioPrep.browserDecode.test.ts
+  h_d7d9de1560f99e 1-40
+packages/catalyst-ai/test/audioPrep.test.ts
+  h_d7d9de1560f99e 1-192
+packages/catalyst-ai/test/cloudMedia.test.ts
+  h_d7d9de1560f99e 1-337
+packages/catalyst-ai/test/contentParts.test.ts
+  h_d7d9de1560f99e 1-265
+packages/catalyst-ai/test/deviceImage.test.ts
+  h_d7d9de1560f99e 1-130
+packages/catalyst-ai/test/generateResult.test.ts
+  h_d7d9de1560f99e 1-145
+packages/catalyst-ai/test/imagePrep.test.ts
+  h_d7d9de1560f99e 1-75
+packages/catalyst-ai/test/imagePrepBrowser.test.ts
+  h_d7d9de1560f99e 1-95
+packages/catalyst-ai/test/imagePricing.test.ts
+  h_d7d9de1560f99e 1-81
+packages/catalyst-ai/test/liveTranscribe.session.test.ts
+  h_d7d9de1560f99e 1-454
+packages/catalyst-ai/test/liveTranscribe.test.ts
+  h_d7d9de1560f99e 1-118
+packages/catalyst-ai/test/mediaInputGuards.test.ts
+  h_d7d9de1560f99e 1-70
+packages/catalyst-ai/test/metrics.test.ts
+  h_d7d9de1560f99e 1-138
+packages/catalyst-ai/test/metricsAggregates.test.ts
+  h_d7d9de1560f99e 1-105
+packages/catalyst-ai/test/modelRegistryParity.test.ts
+  h_d7d9de1560f99e 1-57
+packages/catalyst-ai/test/nativeDownloadControl.test.ts
+  h_d7d9de1560f99e 1-136
+packages/catalyst-ai/test/opfsStorage.test.ts
+  h_d7d9de1560f99e 1-143
+packages/catalyst-ai/test/outcomeContract.test.ts
+  h_d7d9de1560f99e 1-34
+packages/catalyst-ai/test/pricingCli.paths.test.ts
+  h_d7d9de1560f99e 1-108
+packages/catalyst-ai/test/pricingConfig.test.ts
+  h_d7d9de1560f99e 1-163
+packages/catalyst-ai/test/promptApiEngine.test.ts
+  h_d7d9de1560f99e 1-356
+packages/catalyst-ai/test/resumableFetch.test.ts
+  h_d7d9de1560f99e 1-502
+packages/catalyst-ai/test/route.anthropic.test.ts
+  h_d7d9de1560f99e 1-260
+packages/catalyst-ai/test/route.handlers.test.ts
+  h_d7d9de1560f99e 236-278
+packages/catalyst-ai/test/route.image.edit.test.ts
+  h_d7d9de1560f99e 1-125
+packages/catalyst-ai/test/route.image.test.ts
+  h_d7d9de1560f99e 1-217
+packages/catalyst-ai/test/route.live.test.ts
+  h_d7d9de1560f99e 1-83
+packages/catalyst-ai/test/route.maxTokens.test.ts
+  h_d7d9de1560f99e 1-81
+packages/catalyst-ai/test/route.media.test.ts
+  h_d7d9de1560f99e 1-214
+packages/catalyst-ai/test/route.refusals.test.ts
+  h_d7d9de1560f99e 1-62
+packages/catalyst-ai/test/route.speech.test.ts
+  h_d7d9de1560f99e 1-191
+packages/catalyst-ai/test/route.test.ts
+  h_d7d9de1560f99e 114-123
+packages/catalyst-ai/test/serverGuards.review3.test.ts
+  h_d7d9de1560f99e 1-139
+packages/catalyst-ai/test/speechGen.adapters.test.ts
+  h_d7d9de1560f99e 1-93
+packages/catalyst-ai/test/upstream.test.ts
+  h_d7d9de1560f99e 1-98
+packages/catalyst-ai/test/useCloudAI.hook.test.ts
+  h_d7d9de1560f99e 1-162
+packages/catalyst-ai/test/useCloudAI.media.test.ts
+  h_d7d9de1560f99e 1-53
+packages/catalyst-ai/test/useCloudAI.supersede.test.ts
+  h_d7d9de1560f99e 1-28
+packages/catalyst-ai/test/useImageGen.edit.test.ts
+  h_d7d9de1560f99e 1-32
+packages/catalyst-ai/test/useImageGen.test.ts
+  h_d7d9de1560f99e 1-44
+packages/catalyst-ai/test/useImageSpeechHooks.test.ts
+  h_d7d9de1560f99e 1-191
+packages/catalyst-ai/test/useNativeAI.hook.test.ts
+  h_d7d9de1560f99e 1-354
+packages/catalyst-ai/test/useSpeech.test.ts
+  h_d7d9de1560f99e 1-34
+packages/catalyst-ai/test/useWebAI.download.test.ts
+  h_d7d9de1560f99e 1-84
+packages/catalyst-ai/test/useWebAI.media.test.ts
+  h_d7d9de1560f99e 1-102
+packages/catalyst-ai/test/useWebAI.messages.test.ts
+  h_d7d9de1560f99e 1-372
+packages/catalyst-ai/test/useWebAI.worker.test.ts
+  h_d7d9de1560f99e 1-243
+packages/catalyst-ai/test/webWorkerLoop.test.ts
+  h_d7d9de1560f99e 1-44
+packages/catalyst-ai/test/webWorkerScript.test.ts
+  h_d7d9de1560f99e 1-87
+packages/catalyst-core/changelog.md
+  h_d7d9de1560f99e 7-11,22-23,26-29,32
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  h_d7d9de1560f99e 5,8-12,17,20-23,31-33,41-44,52-55,60,63-66,74-77,85-88,93,96-100,105,108-112,120-124,132-136,144-147,155-158,166-172,230-233,241-245,250,253-257,265-269,277-281,286,289-293,301-305,313-317,322,325-329,337-341,349-353,361-365,370,373-377,385-388,396-400,408-412,417,420-424,429,432-437,442,445-450,458-463,471-474,497-504,509,512-521,562,579-581,585,600-602,606,610-614,622-627,660-667,675-684,688-689,703,721,725-730,734-735,750,754-761,765-766,769-773,777-778,781-786,790-791,794-798,802,806-810,814-815,818-823,827-828,831-836,840,844-849,867,888,892-900,904-905,908-914,922-928,941-947,951,967-968,989,1005,1009-1016,1024-1031,1106,1109-1116,1120-1121,1159-1160,1177-1178,1193-1194,1211-1212,1228-1229,1246-1247,1250-1256,1260-1261,1264-1272,1276-1277,1280-1286,1306-1309,1317-1324,1352-1354,1358,1362-1369,1378-1379,1402,1408-1409,1411-1418,1421-1422,1448,1474-1481,1489-1496,1501,1525-1527,1535-1543,1647,1669-1670,1677,1685-1686,1694,1717,1746-1747,1778,1836,1861,1888,1917,2003,2034,2069,2085-2087,2091,2105-2107,2129-2131,2135,2160,2180,2254-2261,2284,2288-2296,2304,2327,2339-2341,2345,2368,2392-2403,2411-2422,2440-2442,2450-2458,2464-2690,2760-2771
+packages/catalyst-core/mcp_v2/lib/helpers.js
+  h_d7d9de1560f99e 188-191,193,196,198,200,202-203,227-229,231,373-452,454-456
+packages/catalyst-core/mcp_v2/test/config.test.ts
+  h_d7d9de1560f99e 405-971
+packages/catalyst-core/mcp_v2/test/imageConfig.test.ts
+  h_d7d9de1560f99e 1-62
+packages/catalyst-core/mcp_v2/tools/config.js
+  h_d7d9de1560f99e 11-12,21-84,247-249,749-796,837-842,846-1162,1227
+packages/catalyst-core/mcp_v2/tools/conversion.js
+  h_d7d9de1560f99e 8-9,405-418
+packages/catalyst-core/package.json
+  h_d7d9de1560f99e 3
+packages/catalyst-core/src/errors/registry.js
+  h_d7d9de1560f99e 122,883-891
+packages/catalyst-core/src/native/androidProject/app/src/main/AndroidManifest.xml
+  h_d7d9de1560f99e 21-23
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/CatalystConstants.kt
+  h_d7d9de1560f99e 69-72
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/CustomWebview.kt
+  h_d7d9de1560f99e 34,85-88,184-188,195,1414-1422
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/MainActivity.kt
+  h_d7d9de1560f99e 445-447,514-520
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/NativeBridge.kt
+  h_d7d9de1560f99e 140-147,155-156,295,408-411,426-429,435-503,920-927,1513-1530,1548-1551
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/SpeechRecognitionManager.kt
+  h_d7d9de1560f99e 1-218
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/plugins/PluginBridge.kt
+  h_d7d9de1560f99e 9,104-110,114-124
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/BridgeUtils.kt
+  h_d7d9de1560f99e 36-45
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/FrameworkServerUtils.kt
+  h_d7d9de1560f99e 344-346
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/GeolocationPrompts.kt
+  h_d7d9de1560f99e 1-56
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/MicrophoneUtils.kt
+  h_d7d9de1560f99e 1-48
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/SpeechRecognitionUtils.kt
+  h_d7d9de1560f99e 1-73
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/utils/WebPermissionPolicy.kt
+  h_d7d9de1560f99e 1-85
+packages/catalyst-core/src/native/androidProject/app/src/test/java/io/yourname/androidproject/BridgeMessageValidatorTest.kt
+  h_d7d9de1560f99e 267-295
+packages/catalyst-core/src/native/androidProject/app/src/test/java/io/yourname/androidproject/BridgeUtilsTest.kt
+  h_d7d9de1560f99e 466-513
+packages/catalyst-core/src/native/androidProject/app/src/test/java/io/yourname/androidproject/FrameworkServerUtilsTest.kt
+  h_d7d9de1560f99e 211-238
+packages/catalyst-core/src/native/androidProject/app/src/test/java/io/yourname/androidproject/GeolocationPromptsTest.kt
+  h_d7d9de1560f99e 1-90
+packages/catalyst-core/src/native/androidProject/app/src/test/java/io/yourname/androidproject/MicrophoneUtilsTest.kt
+  h_d7d9de1560f99e 1-87
+packages/catalyst-core/src/native/androidProject/app/src/test/java/io/yourname/androidproject/NativeBridgeTest.kt
+  h_d7d9de1560f99e 3-9,13-22,486-582
+packages/catalyst-core/src/native/androidProject/app/src/test/java/io/yourname/androidproject/SpeechRecognitionManagerTest.kt
+  h_d7d9de1560f99e 1-138
+packages/catalyst-core/src/native/androidProject/app/src/test/java/io/yourname/androidproject/SpeechRecognitionUtilsTest.kt
+  h_d7d9de1560f99e 1-110
+packages/catalyst-core/src/native/androidProject/app/src/test/java/io/yourname/androidproject/WebPermissionPolicyTest.kt
+  h_d7d9de1560f99e 1-131
+packages/catalyst-core/src/native/androidProject/app/src/test/java/io/yourname/androidproject/plugins/PluginBridgeTest.kt
+  h_d7d9de1560f99e 20,79-83,89,98-104,245,260,271,294,316,336,345,353-388
+packages/catalyst-core/src/native/bridge/constants/NativeInterfaces.ts
+  h_d7d9de1560f99e 10-17,75-84,169-186
+packages/catalyst-core/src/native/bridge/hooks/aiAgent.ts
+  h_d7d9de1560f99e 1-294
+packages/catalyst-core/src/native/bridge/hooks/aiGeneration.ts
+  h_d7d9de1560f99e 1-96
+packages/catalyst-core/src/native/bridge/hooks/aiPending.ts
+  h_d7d9de1560f99e 1-65
+packages/catalyst-core/src/native/bridge/hooks/aiPipeline.ts
+  h_d7d9de1560f99e 1-388
+packages/catalyst-core/src/native/bridge/hooks/aiProviders.ts
+  h_d7d9de1560f99e 11-40,42,60-69
+packages/catalyst-core/src/native/bridge/hooks/aiRouter.ts
+  h_d7d9de1560f99e 1-544
+packages/catalyst-core/src/native/bridge/hooks/index.ts
+  h_d7d9de1560f99e 10-54
+packages/catalyst-core/src/native/bridge/hooks/microphonePermission.ts
+  h_d7d9de1560f99e 1-62
+packages/catalyst-core/src/native/bridge/hooks/speechBus.ts
+  h_d7d9de1560f99e 1-177
+packages/catalyst-core/src/native/bridge/hooks/useAI.ts
+  h_d7d9de1560f99e 3-10,23-73,112-123,125-161,165-170,174-211,214-305,308-309,311-312,316-332,350
+packages/catalyst-core/src/native/bridge/hooks/useAgent.ts
+  h_d7d9de1560f99e 1-185
+packages/catalyst-core/src/native/bridge/hooks/useMicrophone.ts
+  h_d7d9de1560f99e 1-293
+packages/catalyst-core/src/native/bridge/hooks/useNetworkStatus.ts
+  h_d7d9de1560f99e 29-47,94,102
+packages/catalyst-core/src/native/bridge/hooks/usePipeline.ts
+  h_d7d9de1560f99e 1-101
+packages/catalyst-core/src/native/bridge/hooks/useSpeechRecognition.ts
+  h_d7d9de1560f99e 1-324
+packages/catalyst-core/src/native/bridge/hooks/useTranscribe.ts
+  h_d7d9de1560f99e 1-561
+packages/catalyst-core/src/native/bridge/hooks/useVision.ts
+  h_d7d9de1560f99e 1-234
+packages/catalyst-core/src/native/bridge/hooks/vision/schema.ts
+  h_d7d9de1560f99e 1-182
+packages/catalyst-core/src/native/bridge/hooks/vision/source.ts
+  h_d7d9de1560f99e 1-82
+packages/catalyst-core/src/native/bridge/utils/NativeBridge.ts
+  h_d7d9de1560f99e 229-250
+packages/catalyst-core/src/native/buildIos/config.js
+  h_d7d9de1560f99e 446
+packages/catalyst-core/src/native/iosnativeWebView/Configurations/Shared.xcconfig
+  h_d7d9de1560f99e 47
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Constants/CatalystConstants.swift
+  h_d7d9de1560f99e 81-84
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/FrameworkServerUtils+Requests.swift
+  h_d7d9de1560f99e 61-62,68-77,82-94,97-99,105-107,112-114,119,121-122,126-139,154-155
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/FrameworkServerUtils.swift
+  h_d7d9de1560f99e 138-139,145-152,159-163,231,233-237,573-576
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/MediaPermissionPolicy.swift
+  h_d7d9de1560f99e 1-81
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/PluginBridgeOriginPolicy.swift
+  h_d7d9de1560f99e 1-70
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/ShellCapabilities.swift
+  h_d7d9de1560f99e 1-17
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/SpeechRecognitionPolicy.swift
+  h_d7d9de1560f99e 1-118
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/CatalystConstantsTests.swift
+  h_d7d9de1560f99e 149-150
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/FrameworkServerUtilsLoopbackTests.swift
+  h_d7d9de1560f99e 80,96-120,123,125-126,128-135,384-415
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/FrameworkServerUtilsNativeAITests.swift
+  h_d7d9de1560f99e 223-290,302,316-318,320-321,323-325,327,338-354
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/MediaPermissionPolicyTests.swift
+  h_d7d9de1560f99e 1-129
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/PluginBridgeOriginPolicyTests.swift
+  h_d7d9de1560f99e 1-117
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/ShellCapabilitiesTests.swift
+  h_d7d9de1560f99e 1-18
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/SpeechRecognitionPolicyTests.swift
+  h_d7d9de1560f99e 1-143
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/Plugins/PluginBridge.swift
+  h_d7d9de1560f99e 28-31,34-51,56-59,70-71,74-75,186-204
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/Utils/MicrophonePermission.swift
+  h_d7d9de1560f99e 1-37
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/Utils/SpeechRecognitionManager.swift
+  h_d7d9de1560f99e 1-310
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/WebView/BridgeCommandHandler.swift
+  h_d7d9de1560f99e 143-144,224-270
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/WebView/BridgeMessageValidator.swift
+  h_d7d9de1560f99e 73-92,253,399-401,423-434
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/WebView/NativeBridge.swift
+  h_d7d9de1560f99e 56-66,89-102,271-299,316-321,349-357
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/WebView/WebView.swift
+  h_d7d9de1560f99e 25-30,67-71,94,243-250
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/WebView/WebViewNavigationDelegate.swift
+  h_d7d9de1560f99e 2,9,17,23,28,559-614
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebView.xcodeproj/project.pbxproj
+  h_d7d9de1560f99e 472,491
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebView/Info-Release.plist
+  h_d7d9de1560f99e 22-23
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebViewTests/BridgeMessageValidatorTests.swift
+  h_d7d9de1560f99e 101-144
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebViewTests/NativeBridgeTests.swift
+  h_d7d9de1560f99e 38,65-66,82-83,99-100,123-124,140-141,166,191-192,238,403,445,478,507,531,546-709,714-715,719-725,760-766
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebViewTests/PluginBridgeTests.swift
+  h_d7d9de1560f99e 18,77-204,309-310,313-321
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebViewTests/WebViewTests.swift
+  h_d7d9de1560f99e 401-426
+packages/catalyst-core/src/offline/catalyst-sw.js
+  h_d7d9de1560f99e 47-48
+packages/catalyst-core/src/server/expressServer.ts
+  h_d7d9de1560f99e 16,136,246-249
+packages/catalyst-core/src/server/utils/aiBodyParser.ts
+  h_d7d9de1560f99e 1-76
+packages/catalyst-core/src/vite/publicRouting.js
+  h_d7d9de1560f99e 1-60
+packages/catalyst-core/src/vite/vite.config.js
+  h_d7d9de1560f99e 9-10,276,288-293,461
+packages/catalyst-core/src/vite/workerFormat.js
+  h_d7d9de1560f99e 1-20
+packages/catalyst-core/src/webmcp/registry.dom.test.js
+  h_d7d9de1560f99e 40,216-291
+packages/catalyst-core/test/cli/appConfig.test.ts
+  h_d7d9de1560f99e 1-96
+packages/catalyst-core/test/cli/spinner.test.ts
+  h_d7d9de1560f99e 4-5,7-9,11-18,185
+packages/catalyst-core/test/cli/theme.test.ts
+  h_d7d9de1560f99e 7,9-12,14,167
+packages/catalyst-core/test/cli/themeHelpers.test.ts
+  h_d7d9de1560f99e 1-152
+packages/catalyst-core/test/hooks/aiAgent.test.ts
+  h_d7d9de1560f99e 1-393
+packages/catalyst-core/test/hooks/aiGeneration.gaps.test.ts
+  h_d7d9de1560f99e 1-50
+packages/catalyst-core/test/hooks/aiGeneration.test.ts
+  h_d7d9de1560f99e 1-58
+packages/catalyst-core/test/hooks/aiPending.test.ts
+  h_d7d9de1560f99e 1-77
+packages/catalyst-core/test/hooks/aiPipeline.branches.test.ts
+  h_d7d9de1560f99e 1-159
+packages/catalyst-core/test/hooks/aiPipeline.test.ts
+  h_d7d9de1560f99e 1-252
+packages/catalyst-core/test/hooks/aiProviders.test.ts
+  h_d7d9de1560f99e 2,36-78
+packages/catalyst-core/test/hooks/aiRouting.test.ts
+  h_d7d9de1560f99e 1-573
+packages/catalyst-core/test/hooks/catalystAiNotInstalled.test.ts
+  h_d7d9de1560f99e 1-107
+packages/catalyst-core/test/hooks/hookRequirements.test.ts
+  h_d7d9de1560f99e 1-83
+packages/catalyst-core/test/hooks/microphonePermission.test.ts
+  h_d7d9de1560f99e 1-139
+packages/catalyst-core/test/hooks/platformDetection.test.ts
+  h_d7d9de1560f99e 1-50
+packages/catalyst-core/test/hooks/reviewBacklog.core.test.ts
+  h_d7d9de1560f99e 1-144
+packages/catalyst-core/test/hooks/useAI.helpers.test.ts
+  h_d7d9de1560f99e 1-42
+packages/catalyst-core/test/hooks/useAI.hook.test.ts
+  h_d7d9de1560f99e 1-110
+packages/catalyst-core/test/hooks/useAgent.test.ts
+  h_d7d9de1560f99e 1-191
+packages/catalyst-core/test/hooks/useMicrophone.analyser.test.ts
+  h_d7d9de1560f99e 1-104
+packages/catalyst-core/test/hooks/useMicrophone.test.ts
+  h_d7d9de1560f99e 1-245
+packages/catalyst-core/test/hooks/useNetworkStatus.test.ts
+  h_d7d9de1560f99e 1-93
+packages/catalyst-core/test/hooks/useNetworkStatus.web.test.ts
+  h_d7d9de1560f99e 1-50
+packages/catalyst-core/test/hooks/usePipeline.test.ts
+  h_d7d9de1560f99e 1-68
+packages/catalyst-core/test/hooks/useSpeechRecognition.test.ts
+  h_d7d9de1560f99e 1-451
+packages/catalyst-core/test/hooks/useTranscribe.listen.test.ts
+  h_d7d9de1560f99e 1-333
+packages/catalyst-core/test/hooks/useTranscribe.test.ts
+  h_d7d9de1560f99e 1-216
+packages/catalyst-core/test/hooks/useVision.test.ts
+  h_d7d9de1560f99e 1-188
+packages/catalyst-core/test/hooks/visionSchema.test.ts
+  h_d7d9de1560f99e 1-187
+packages/catalyst-core/test/native/nativeBridgeUtil.test.ts
+  h_d7d9de1560f99e 1-161
+packages/catalyst-core/test/native/nativeInterfaces.test.ts
+  h_d7d9de1560f99e 1-30
+packages/catalyst-core/test/scripts/preServerInit.test.ts
+  h_d7d9de1560f99e 8-13,17,21-23,26-32,52,54,66-67,69,95-138
+packages/catalyst-core/test/scripts/preflight.test.ts
+  h_d7d9de1560f99e 2,6,14,124-193,444-450,464-467
+packages/catalyst-core/test/server/aiBodyParser.config.test.ts
+  h_d7d9de1560f99e 1-109
+packages/catalyst-core/test/server/aiBodyParser.test.ts
+  h_d7d9de1560f99e 1-119
+packages/catalyst-core/test/server/scriptUtils.test.ts
+  h_d7d9de1560f99e 88-98,112-124
+packages/catalyst-core/test/vite/publicRouting.test.ts
+  h_d7d9de1560f99e 1-50
+packages/catalyst-core/test/vite/stableChunkNamesBuild.test.ts
+  h_d7d9de1560f99e 21,430-468
+packages/create-catalyst-app/package.json
+  h_d7d9de1560f99e 4
+packages/create-catalyst-app/templates/none-js/package.json
+  h_d7d9de1560f99e 30
+packages/create-catalyst-app/templates/none-ts/package.json
+  h_d7d9de1560f99e 31
+packages/create-catalyst-app/templates/redux-js/package.json
+  h_d7d9de1560f99e 33
+packages/create-catalyst-app/templates/redux-ts/package.json
+  h_d7d9de1560f99e 34
+packages/create-catalyst-app/templates/rtk-js/package.json
+  h_d7d9de1560f99e 33
+packages/create-catalyst-app/templates/rtk-ts/package.json
+  h_d7d9de1560f99e 34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0ff44b854b6b1d1224fb7cb0f4e0016d1a4bda46",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
