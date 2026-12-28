@@ -22,7 +22,7 @@ const writeFixture = (res) => {
 const expected = '<!doctype html><title>🚦</title><!-- <style>a</style> --><HEAD>' +
     '<STYle nonce="request-one" data-v=">">a</style></HEAD>' +
     '<body><div title="<style>">x</div><script>window.data = "<style>css</style>"</script>' +
-    '<style nonce="already">b</style><textarea><style>c</style></textarea>' +
+    '<style nonce="request-one">b</style><textarea><style>c</style></textarea>' +
     '<script nonce="request-one" type="application/ld+json">{"x":"<style>"}</script></body></html>' +
     '<style nonce="request-one">late</style>'
 
@@ -126,4 +126,87 @@ test('leaves non-HTML body and Content-Length unchanged', async (t) => {
     const { body, headers } = await request(port)
     assert.equal(body.toString(), text)
     assert.equal(headers['content-length'], String(Buffer.byteLength(text)))
+})
+
+test('replaces stale or wrong nonces on style and inline JSON-LD tags', async (t) => {
+    const port = await serve(t, (req, res) => {
+        res.type('html')
+        res.end(
+            '<style nonce="old-nonce" data-id="1">a</style>' +
+            '<style NONCE>b</style>' +
+            '<script type="application/ld+json" nonce="stale">{"@type":"WebSite"}</script>' +
+            '<script src="/app.js" nonce="keep-external"></script>'
+        )
+    })
+    const { body } = await request(port)
+    assert.equal(
+        body.toString(),
+        '<style nonce="request-one" data-id="1">a</style>' +
+        '<style nonce="request-one">b</style>' +
+        '<script nonce="request-one" type="application/ld+json">{"@type":"WebSite"}</script>' +
+        '<script src="/app.js" nonce="keep-external"></script>'
+    )
+})
+
+test('rewrites when Content-Type is set before nonceHtml (with and without compression)', async (t) => {
+    for (const withCompression of [false, true]) {
+        const app = express()
+        app.use((req, res, next) => {
+            res.locals.cspNonce = 'request-one'
+            res.setHeader('Content-Type', 'text/html; charset=utf-8')
+            next()
+        })
+        app.use(nonceHtml)
+        if (withCompression) app.use(compression({ threshold: 0 }))
+        app.use((req, res) => {
+            res.end('<style nonce="old">a</style><script type="application/ld+json">{}</script>')
+        })
+        const server = app.listen(0, '127.0.0.1')
+        await new Promise((resolve) => server.once('listening', resolve))
+        t.after(() => server.close())
+        const port = server.address().port
+        const encoding = withCompression ? 'gzip' : 'identity'
+        const { body, headers } = await request(port, encoding)
+        const html = encoding === 'gzip' ? unzipSync(body) : body
+        assert.equal(headers['content-encoding'], withCompression ? 'gzip' : undefined)
+        assert.equal(
+            html.toString(),
+            '<style nonce="request-one">a</style><script nonce="request-one" type="application/ld+json">{}</script>'
+        )
+    }
+})
+
+test('rewrites when Content-Type is passed via res.writeHead and strips stale Content-Length/ETag', async (t) => {
+    for (const withCompression of [false, true]) {
+        const app = express()
+        app.use((req, res, next) => {
+            res.locals.cspNonce = 'request-one'
+            next()
+        })
+        app.use(nonceHtml)
+        if (withCompression) app.use(compression({ threshold: 0 }))
+        app.use((req, res) => {
+            const original = '<style>a</style><script type="application/ld+json" nonce="wrong">{}</script>'
+            res.writeHead(200, {
+                'Content-Type': 'text/html; charset=utf-8',
+                'Content-Length': String(Buffer.byteLength(original)),
+                ETag: '"stale"',
+            })
+            res.end(original)
+        })
+        const server = app.listen(0, '127.0.0.1')
+        await new Promise((resolve) => server.once('listening', resolve))
+        t.after(() => server.close())
+        const port = server.address().port
+        const encoding = withCompression ? 'gzip' : 'identity'
+        const { body, headers } = await request(port, encoding)
+        const html = encoding === 'gzip' ? unzipSync(body) : body
+        assert.equal(headers['content-encoding'], withCompression ? 'gzip' : undefined)
+        assert.equal(headers['content-length'], undefined)
+        assert.equal(headers.etag, undefined)
+        assert.equal(
+            html.toString(),
+            '<style nonce="request-one">a</style><script nonce="request-one" type="application/ld+json">{}</script>'
+        )
+    }
 })

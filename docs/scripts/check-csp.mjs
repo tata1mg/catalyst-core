@@ -131,13 +131,33 @@ async function readSitemap(route) {
 }
 
 const routes = new Map([
-    ['/', 200], ['/releases', 200], ['/releases/1.4.0', 200],
+    // Pages
+    ['/', 200], ['/releases', 200], ['/releases/1.4.0', 200], ['/releases/1.6.0', 200],
     ['/errors', 200], ['/content/mcp-integration', 200],
+    // 404s & errors (400, 410)
     ['/content/csp-smoke-missing-page', 404], ['/img/csp-smoke-missing.svg', 404],
-    ['/img', 301], ['/%', 400],
+    ['/assets/client/csp-smoke-missing.js', 404], ['/%', 400], ['/blog', 410],
+    // Redirects (301)
+    ['/img', 301], ['/docs', 301], ['/releases/1.3.1', 301],
+    ['/public_docs/content/Introduction/why-catalyst', 301],
+    // Sitemaps, robots, JSON, manifest, service worker, static assets
+    ['/sitemap.xml', 200], ['/robots.txt', 200], ['/docsFullText.json', 200],
+    ['/catalyst-offline-manifest.json', 200], ['/img/pwa/manifest.webmanifest', 200],
+    ['/catalyst-sw.js', 200], ['/favicon.ico', 200], ['/img/logo-light.svg', 200],
 ])
 
+// Discover a built client JS asset (and CSS asset if linked) from the homepage HTML.
+const home = await get('/')
+if (home && home.response.status === 200) {
+    const jsAsset = home.text.match(/\/assets\/client\/[^"'\s]+\.js/)?.[0]
+    if (jsAsset) routes.set(jsAsset, 200)
+    else fail('/: could not find a built client JS asset to check')
+    const cssAsset = home.text.match(/\/assets\/client\/[^"'\s]+\.css/)?.[0]
+    if (cssAsset) routes.set(cssAsset, 200)
+}
+
 for (const sitemap of await readSitemap('/sitemap.xml')) {
+    routes.set(sitemap, 200)
     for (const page of await readSitemap(sitemap)) routes.set(page, 200)
 }
 
