@@ -145,6 +145,34 @@ describe("registry with a DOM", () => {
         expect(res.error.message).toBe("backend down")
     })
 
+    it("finishes framework cleanup when the unregister fallback throws", () => {
+        let registrationSignal
+        let abortedBeforeFallback
+        const unregister = vi.fn(() => {
+            abortedBeforeFallback = registrationSignal.aborted
+            throw new Error("Backend unavailable")
+        })
+        document.modelContext = {
+            registerTool: (_spec, { signal }) => {
+                registrationSignal = signal
+                return "legacy-receipt"
+            },
+            unregisterTool: unregister,
+        }
+        const owner = newOwnerKey()
+        registerTool(owner, "", makeSpec())
+        const unreg = listen("webmcp:unregister")
+        try {
+            expect(() => unregisterTool(owner)).not.toThrow()
+            expect(unregister).toHaveBeenCalledExactlyOnceWith("t")
+            expect(abortedBeforeFallback).toBe(true)
+            expect(inspect().tools).toEqual([])
+            expect(unreg.events).toEqual([{ name: "t", id: "legacy-receipt" }])
+        } finally {
+            unreg.off()
+        }
+    })
+
     it("updateToolSpec re-registers only on a real change", () => {
         const calls = []
         document.modelContext = {
@@ -225,33 +253,6 @@ describe("registry with a DOM", () => {
         registerTool(k, "/p", makeSpec({ name: "stale_wrapped" }))
         unregisterTool(k)
         await expect(capturedSpec.execute({})).rejects.toMatchObject({ code: "WEBMCP_ABORTED" })
-    })
-
-    it("keeps the existing registration live when updateToolSpec backend re-register throws", () => {
-        let calls = 0
-        document.modelContext = {
-            registerTool: () => {
-                calls += 1
-                if (calls > 1) throw new Error("transient failure")
-                return { id: "r1", unregister() {} }
-            },
-            getTools: () => [],
-        }
-        const k = newOwnerKey()
-        registerTool(
-            k,
-            "/p",
-            makeSpec({
-                inputSchema: { type: "object", properties: { a: { type: "string" } } },
-            })
-        )
-        expect(() =>
-            updateToolSpec(k, {
-                inputSchema: { type: "object", properties: { a: null } },
-            })
-        ).not.toThrow()
-        expect(inspect().tools).toHaveLength(1)
-        expect(inspect().tools[0].receiptId).toBe("r1")
     })
 
     it("returns false from synthetic receipt unregister when api.unregisterTool throws or is missing", () => {

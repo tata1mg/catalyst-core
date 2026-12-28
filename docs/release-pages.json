@@ -1,5 +1,19 @@
 [
     {
+        "version": "1.6.0",
+        "date": "2026-12-22",
+        "headline": "Build faster. Build anywhere.",
+        "summary": "An app can move to Vite 8, where the Catalyst docs site builds three times faster, and Catalyst runs natively on Windows without WSL. Everything since 1.4.0.",
+        "tag": "catalyst-core@1.6.0",
+        "video": "https://github.com/tata1mg/catalyst-core/releases/download/catalyst-core%401.6.0/catalyst-core-1.6.0.mp4",
+        "poster": "/img/releases/1.6.0.jpg",
+        "notes": [
+            "The same app, built at real speed: 3.52 s on Vite 6, 1.16 s on Vite 8.",
+            "PowerShell, Command Prompt and Git Bash. No WSL."
+        ],
+        "videoSeconds": 28
+    },
+    {
         "version": "1.4.0",
         "date": "2026-12-15",
         "headline": "The page starts before the data is ready.",

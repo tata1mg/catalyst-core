@@ -16,6 +16,9 @@ const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const manifest = JSON.parse(
     fs.readFileSync(path.join(docsRoot, 'src/js/generated/docsManifest.json'), 'utf8')
 )
+const searchTextByUrl = JSON.parse(
+    fs.readFileSync(path.join(docsRoot, 'src/js/generated/docsSearch.json'), 'utf8')
+)
 const fullTextPath = path.join(docsRoot, 'public/docsFullText.json')
 const fullTextByUrl = JSON.parse(fs.readFileSync(fullTextPath, 'utf8'))
 
@@ -23,17 +26,19 @@ const HOOKS_URL = '/content/API Reference/hooks'
 const AI_HOOKS_URL = '/content/API Reference/Hooks/ai-hooks'
 
 describe('generated manifest and lazy docsFullText split', () => {
-    it('keeps docsManifest.json capped at the 5000-char excerpt with no sections or fullText', () => {
+    it('keeps page text out of docsManifest.json and caps the docsSearch.json excerpts at 5000 chars', () => {
         assert.ok(manifest.length > 0, 'manifest should not be empty')
         for (const page of manifest) {
-            assert.equal(
-                typeof page.searchText,
-                'string',
-                `${page.url} is missing searchText`
-            )
+            const excerpt = searchTextByUrl[page.url]
+            assert.equal(typeof excerpt, 'string', `docsSearch.json is missing ${page.url}`)
             assert.ok(
-                page.searchText.length <= 5000,
-                `${page.url} searchText exceeded 5000 chars (${page.searchText.length})`
+                excerpt.length <= 5000,
+                `${page.url} search text exceeded 5000 chars (${excerpt.length})`
+            )
+            assert.equal(
+                Object.hasOwn(page, 'searchText'),
+                false,
+                `${page.url} must not carry searchText inside docsManifest.json`
             )
             assert.equal(
                 Object.hasOwn(page, 'sections'),
@@ -80,20 +85,13 @@ describe('generated manifest and lazy docsFullText split', () => {
             path.join(docsRoot, 'src/js/generated/docsRoutes.jsx'),
             'utf8'
         )
-        const v0Index = manifest.findIndex((p) => p.url.startsWith('/v/0/'))
-        const latestIndex = manifest.findIndex((p) => !p.url.startsWith('/v/0/'))
-        assert.ok(v0Index >= 0 && latestIndex >= 0)
-        assert.ok(
-            new RegExp(`^import Doc${latestIndex} from `, 'm').test(routesSrc),
-            'latest docs routes must stay synchronously imported for SEO/SSR'
-        )
-        assert.ok(
-            new RegExp(
-                `^const Doc${v0Index} = split\\(\\(\\) => import\\(`,
-                'm'
-            ).test(routesSrc),
-            'non-latest /v/0/ routes must be code-split out of main bundle'
-        )
+        // split() loads a route's chunk before the server renders it, so the first request still gets the full page.
+        manifest.forEach((page, index) => {
+            assert.ok(
+                routesSrc.includes(`split(() => import("./pages/route-${index}.jsx"))`),
+                `${page.url} must be code-split out of the main bundle`
+            )
+        })
     })
 
     it('stores full Hooks and AI Hooks text past 5000 chars with ordered section offsets searchable via searchPages', () => {
@@ -150,12 +148,13 @@ describe('generated manifest and lazy docsFullText split', () => {
                 .match(/[A-Za-z][A-Za-z0-9]{7,}/g) || []
         const lateOnlyTerm = lateTokens.find(
             (token) =>
-                !manifestAiHooks.searchText.toLowerCase().includes(token.toLowerCase()) &&
+                !searchTextByUrl[AI_HOOKS_URL].toLowerCase().includes(token.toLowerCase()) &&
                 !manifestAiHooks.title.toLowerCase().includes(token.toLowerCase())
         )
-        assert.ok(lateOnlyTerm, 'Expected a term past char 5000 absent from manifest excerpt')
+        assert.ok(lateOnlyTerm, 'Expected a term past char 5000 absent from the search excerpt')
 
-        const excerptResults = searchPages(manifest, lateOnlyTerm)
+        const excerptPages = manifest.map((page) => ({ ...page, searchText: searchTextByUrl[page.url] }))
+        const excerptResults = searchPages(excerptPages, lateOnlyTerm)
         assert.equal(
             excerptResults.some((p) => p.url === AI_HOOKS_URL),
             false,

@@ -62,7 +62,7 @@ const DocsLayout = () => {
             } catch (err) {
                 throw toToolError(err, 'Failed to load documentation full text.')
             }
-            const results = search(query, {
+            const results = await search(query, {
                 ...(limit ? { limit } : {}),
                 fullTextByUrl,
             })

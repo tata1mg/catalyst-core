@@ -28,9 +28,13 @@ built from the current content.
 Everything under `content/` is the source. `scripts/generate-docs-manifest.mjs`
 walks it and emits, into the gitignored `src/js/generated/`:
 
-- `docsManifest.json` — title, description, category chain, TOC, prev/next, and
-  the text the search modal indexes
-- `docsRoutes.jsx` — one route per page
+- `docsManifest.json` — URL and page metadata: title, description, category
+  chain, TOC, prev/next (no search text)
+- `docsSearch.json` — URL-keyed `searchText` used by the search modal and the
+  WebMCP tools, loaded lazily by `search.js`
+- `docsRoutes.jsx` — one route per page, each loaded through `split()`
+- `pages/route-N.jsx` and `pageFactories.jsx` — the per-page route modules
+  (compiled MDX, `<head>` tags, JSON-LD) and the helpers they share
 - compiled MDX, one `.mjs` module per page
 
 It also copies images into `public/`, and writes one
