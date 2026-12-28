@@ -1,0 +1,27 @@
+packages/catalyst-core/mcp_v2/lib/browser-context.js
+  s_e48a2feffa8808::t_4edfeb845925ed 185,254,388,450
+packages/catalyst-core/mcp_v2/lib/helpers.js
+  s_e48a2feffa8808::t_8f187458499106 55
+packages/catalyst-core/mcp_v2/lib/report-adapters/detect.js
+  s_e48a2feffa8808::t_5b257b1ed6203b 66
+packages/catalyst-core/mcp_v2/tools/browser.js
+  s_e48a2feffa8808::t_d48b9592d717f2 38,54,101
+packages/catalyst-core/mcp_v2/tools/performance.js
+  s_e48a2feffa8808::t_8c7a80d8f44328 216,218
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8ae6fe0140d8678ea146cb8eab2b702ee08fded3",
+  "prompts": {},
+  "sessions": {
+    "s_e48a2feffa8808": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ceedfcc-1345-47dc-a883-6aa2453145c1",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
