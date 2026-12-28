@@ -27,6 +27,7 @@ describe("cspNonceMiddleware", () => {
         const res: any = { locals: {} }
         expect(run(res)).toBe(1)
         expect(isValidNonce(res.locals.cspNonce)).toBe(true)
+        expect(res.locals.cspStyleNonceSupported).toBe(true)
     })
 
     it("makes a new nonce for every request", () => {
@@ -49,6 +50,7 @@ describe("cspNonceMiddleware", () => {
             const res: any = { locals: {} }
             expect(run(res)).toBe(1)
             expect(res.locals.cspNonce).toBeUndefined()
+            expect(res.locals.cspStyleNonceSupported).toBeUndefined()
         }
     })
 

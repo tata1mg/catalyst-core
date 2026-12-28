@@ -80,7 +80,7 @@ function Document(props) {
 export default Document;
 ```
 
-If [`CSP_NONCE_ENABLE`](/content/11-API%20Reference/02-Configuration.mdx) is on, pass `props.nonce` to every custom `<script>` rendered inside `Head` or `Body` — Catalyst only nonces the script tags it renders itself, not custom ones (and never nonces CSS/`<style>`):
+With [`CSP_NONCE_ENABLE`](/content/11-API%20Reference/02-Configuration.mdx) on, pass `props.nonce` to custom scripts and style tags in `Head` or `Body`. Catalyst applies the nonce to its own scripts and, starting in the release after 1.7.0, its own inline style tags. Use CSS classes for styles applied to elements:
 
 ```jsx title="server/document.js"
 import React from "react";
@@ -91,6 +91,7 @@ function Document(props) {
     <html lang="en">
       <Head {...props}>
         <script src="https://analytics.example.com/script.js" async nonce={props.nonce} />
+        <style nonce={props.nonce}>{`body { margin: 0; }`}</style>
       </Head>
       <Body {...props}>
         <script

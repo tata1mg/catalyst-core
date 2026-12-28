@@ -622,11 +622,17 @@ describe("SSR handler — static cache guards", () => {
         expect((await get("/static")).mode).toBe("static-cache-miss")
     })
 
-    it("renders fresh when the response carries a CSP nonce", async () => {
+    it("renders fresh with the generated CSP nonce on a static route", async () => {
+        ;(process.env as any).CSP_NONCE_ENABLE = true
         const get = await load()
-        const page = await get("/static", { nonce: "n" })
+        const page = await get("/static")
+        const next = await get("/static")
         expect(page.mode).toBeUndefined()
+        expect(next.mode).toBeUndefined()
         expect(page.html).toContain("static page")
+        expect(page.res.locals.cspNonce).not.toBe(next.res.locals.cspNonce)
+        for (const tag of next.html.match(/<script\b[^>]*>/gi) || [])
+            expect(tag).toContain(`nonce="${next.res.locals.cspNonce}"`)
     })
 })
 
@@ -696,7 +702,8 @@ describe("SSR handler — PPR and static routes with CSP_NONCE_ENABLE and runInP
         expect(page.html).toContain("window.__STATUS_CODE__=502")
     })
 
-    it("rebuilds the shell once the route learns deferred CSS the shell does not have", async () => {
+    it.each([false, true])("rebuilds the shell for deferred CSS (nonce enabled: %s)", async (enabled) => {
+        ;(process.env as any).CSP_NONCE_ENABLE = enabled
         const routes: any = await import("./fixtures/template/src/js/routes/index.jsx")
         // USER_A's split() widget has its own CSS: the first render learns it for the route.
         vi.doMock("../../src/server/manifestCache.js", () => ({
@@ -706,11 +713,31 @@ describe("SSR handler — PPR and static routes with CSP_NONCE_ENABLE and runInP
             getAssetManifest: () => ({}),
             getIntegrityManifest: () => ({}),
         }))
+        vi.doMock("../../src/server/renderer/extract.js", async (importOriginal) => ({
+            ...(await importOriginal<object>()),
+            readCssFromDisk: (paths: string[]) => (paths.length ? ".widget{color:blue}" : ""),
+        }))
         const get = await load()
         const first = await get("/ppr-split", { cookies: USER_A })
         const second = await get("/ppr-split", { cookies: USER_A })
         const third = await get("/ppr-split", { cookies: USER_A })
         expect([first.mode, second.mode, third.mode]).toEqual(["ppr-miss", "ppr-miss", "ppr-hit"])
+        const firstStyle = first.html.match(/<style\b[^>]*>/)?.[0] ?? ""
+        expect(first.html.indexOf(firstStyle)).toBeGreaterThan(first.html.indexOf("</body>"))
+        expect(third.html.split("</head>")[0]).toContain(".widget{color:blue}")
+        for (const page of [first, second, third]) {
+            const styles = page.html.match(/<style\b[^>]*>/gi) || []
+            expect(styles.length).toBeGreaterThan(0)
+            for (const tag of page.html.match(/<(?:script|style)\b[^>]*>/gi) || []) {
+                if (enabled) expect(tag).toContain(`nonce="${page.res.locals.cspNonce}"`)
+                else expect(tag).not.toContain("nonce=")
+            }
+        }
+        if (enabled) {
+            expect(first.res.locals.cspNonce).not.toBe(third.res.locals.cspNonce)
+            expect(third.html).not.toContain(first.res.locals.cspNonce)
+        }
+        vi.doUnmock("../../src/server/renderer/extract.js")
         vi.doUnmock("../../src/server/manifestCache.js")
     })
 

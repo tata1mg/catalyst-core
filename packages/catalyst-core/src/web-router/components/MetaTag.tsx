@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useLayoutEffect, useReducer } from "react
 import { useLocation } from "react-router"
 import { OneMgRouterContext } from "../context.jsx"
 import { useRouterData } from "./RouterDataProvider.jsx"
+import { SsrRequestContext } from "./SsrRequestContext.jsx"
 import { getMetaData } from "../utils/metaDataUtils.jsx"
 
 // <title>{name} | 1mg</title> has an array for children; String(array) would join with commas.
@@ -23,6 +24,7 @@ const DocumentTitle = ({ value }: { value: string }) => {
  */
 export const MetaTag = () => {
     const { matchedRoutes } = useContext(OneMgRouterContext)
+    const { nonce: serverNonce } = useContext(SsrRequestContext)
     const routeData = useRouterData()
     const location = useLocation()
     const [, rerender] = useReducer((count: number) => count + 1, 0)
@@ -51,7 +53,18 @@ export const MetaTag = () => {
     const metaTags = getMetaData(matchedRoutes, routeData, location)
 
     const titleTag = metaTags.find((tag) => tag.type === "title")
-    const nonTitleMetaTags = metaTags.filter((tag) => tag.type !== "title")
+    const nonce =
+        serverNonce ??
+        (typeof document === "undefined"
+            ? undefined
+            : document.querySelector<HTMLScriptElement>("script[nonce]")?.nonce)
+    const nonTitleMetaTags = metaTags
+        .filter((tag) => tag.type !== "title")
+        .map((tag) =>
+            nonce && tag.type === "script" && tag.props.type === "application/ld+json" && !tag.props.nonce
+                ? React.cloneElement(tag, { nonce })
+                : tag
+        )
 
     // React 19 does not reconcile titles emitted by the server document with client-side route changes.
     // Update the browser's canonical title instead of rendering another hoisted <title> element.

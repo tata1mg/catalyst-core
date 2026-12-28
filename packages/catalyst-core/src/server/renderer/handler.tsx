@@ -522,10 +522,11 @@ const getComponent = (
     fetcherData: any,
     isBot: any,
     chunkExtractor?: any,
-    requestCache?: any
+    requestCache?: any,
+    nonce?: string
 ) => (
     <div id="app">
-        <SsrRequestProviderAny value={{ isBot, chunkExtractor }}>
+        <SsrRequestProviderAny value={{ isBot, chunkExtractor, nonce }}>
             <PPRDataProvider cacheKey={getRequestRouteDataKey(req)} cache={requestCache}>
                 <ProviderAny store={store}>
                     <StaticRouterAny context={context} location={req.originalUrl}>
@@ -678,7 +679,7 @@ const _renderMarkUp = async (
 
     const state = store.getState()
     const requestCache = createPPRRequestCache()
-    const jsx = getComponent(store, context, req, fetcherData, isBot, chunkExtractor, requestCache)
+    const jsx = getComponent(store, context, req, fetcherData, isBot, chunkExtractor, requestCache, nonce)
     const shellEnd = renderEnd(state, res, jsx, errorCode, fetcherData)
 
     // The response status also reaches the document as `statusCode`, which Body
@@ -731,7 +732,7 @@ const _renderMarkUp = async (
                         isBot
                     )
                     if (newCssPaths.length) {
-                        this.push(`<style>${readCssFromDisk(newCssPaths, buildDir)}</style>`)
+                        this.push(`<style${nonceAttr}>${readCssFromDisk(newCssPaths, buildDir)}</style>`)
                     }
                     if (!isBot) {
                         this.push(generateScriptStrings(deferredAssets.scripts, nonce, integrityManifest))
@@ -911,9 +912,18 @@ const _renderMarkUpStatic = async (
 // The Document must keep per-request values out of the shell (PPRDynamic) or in getPPRShellKey;
 // a shell containing a request cookie value is not cached.
 
-const getPPRAppTree = ({ store, req, chunkExtractor, phase, requestCache, fallback, cacheKey }: any) => (
+const getPPRAppTree = ({
+    store,
+    req,
+    chunkExtractor,
+    phase,
+    requestCache,
+    fallback,
+    cacheKey,
+    nonce,
+}: any) => (
     <div id="app">
-        <SsrRequestProviderAny value={{ isBot: false, chunkExtractor }}>
+        <SsrRequestProviderAny value={{ isBot: false, chunkExtractor, nonce }}>
             <PPRDataProvider phase={phase} cacheKey={cacheKey} cache={requestCache}>
                 <ProviderAny store={store}>
                     <PPRRouteBoundary fallback={fallback}>
@@ -985,6 +995,7 @@ const prerenderPPRShell = async ({
             phase: "prerender",
             fallback,
             cacheKey: getPathname(req),
+            nonce: placeholder || undefined,
         })
 
         // The hole never settles, so the render is cut after the static parts; the rest is postponed.
@@ -1225,6 +1236,7 @@ const _renderMarkUpPPR = async ({ req, res, store, allMatches, cachedRoutes, wai
         requestCache,
         fallback,
         cacheKey: getRequestRouteDataKey(req),
+        nonce: appNonce,
     })
     const nonceAttr = appNonce ? ` nonce="${appNonce}"` : ""
     const shellCss = new Set(shell.cssPaths)
@@ -1284,7 +1296,7 @@ const _renderMarkUpPPR = async ({ req, res, store, allMatches, cachedRoutes, wai
                         (cssPath: string) => cssPath && !shellCss.has(cssPath)
                     )
                     if (missingCss.length) {
-                        this.push(`<style>${readCssFromDisk(missingCss, buildDir)}</style>`)
+                        this.push(`<style${nonceAttr}>${readCssFromDisk(missingCss, buildDir)}</style>`)
                     }
                     this.push(guard.scripts(appNonce))
                     this.push(generateScriptStrings(deferredAssets.scripts, appNonce, integrityManifest))
