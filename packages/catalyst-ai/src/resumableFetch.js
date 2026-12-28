@@ -220,6 +220,7 @@ export function createResumableFetch(options = {}) {
         const fromRequest = typeof Request !== "undefined" && input instanceof Request
             ? { credentials: input.credentials, cache: input.cache, mode: input.mode, redirect: input.redirect, referrerPolicy: input.referrerPolicy, signal: input.signal }
             : {}
+        // nosemgrep: javascript.express.security.express-data-exfiltration.express-data-exfiltration - browser fetch options from the calling code, not an Express request
         const baseInit = Object.assign({}, fromRequest, init, { headers: callerHeaders })
         let attempt = await sendPatiently(url, baseInit, have, label, have)
         let outcome = interpret(attempt.res, have, meta && meta.etag)

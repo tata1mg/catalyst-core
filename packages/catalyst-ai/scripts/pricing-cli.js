@@ -121,6 +121,7 @@ async function run(argv, io = {}) {
     }
     if (opts.help) { out(HELP); return 0 }
 
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - the developer passes their own config path on their own machine
     const configPath = path.resolve(cwd, opts.config || path.join("config", "config.json"))
     let config
     try {
