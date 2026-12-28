@@ -18,6 +18,7 @@
 
 ### Fixed
 
+- With `CSP_NONCE_ENABLE` on, Catalyst adds the request nonce to inline styles in SSR and PPR and to JSON-LD from route metadata. Middleware can check `res.locals.cspStyleNonceSupported` before requiring a style nonce in its CSP.
 - WebMCP releases registrations through their abort signals so provider remounts avoid `Duplicate tool name` errors in native WebMCP browsers. Async registration rejections are caught and logged.
 - `WebBridge.init()` works on Vite 8 in apps with `"type": "module"`. The default import of `catalyst-core/WebBridge` gave the whole module instead of the class, so the call threw `init is not a function` in the browser. TypeScript apps on `node16` or `nodenext` resolution can now call it too. Code that uses `WebBridge.default.init()` as a workaround must switch to `WebBridge.init()`.
 
