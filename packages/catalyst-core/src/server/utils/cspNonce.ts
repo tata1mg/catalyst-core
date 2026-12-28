@@ -1,7 +1,7 @@
 import crypto from "node:crypto"
 
-// Config-driven (config.json → CSP_NONCE_ENABLE): when on, Catalyst's script and
-// style tags carry a per-request nonce, so the app can serve a nonce-based CSP
+// Config-driven (config.json → CSP_NONCE_ENABLE): when on, every script Catalyst
+// renders carries a per-request nonce, so the app can serve a nonce-based CSP
 // without 'unsafe-inline'. Off by default. Same boolean contract as OTEL_ENABLE.
 export const isCspNonceEnabled = () => (process.env.CSP_NONCE_ENABLE as any) === true
 
@@ -23,8 +23,6 @@ export const cspNonceMiddleware = (_req: any, res: any, next: any) => {
     if (isCspNonceEnabled()) {
         res.locals = res.locals || {}
         res.locals.cspNonce = generateNonce()
-        // An app can require a style nonce only when its running renderer provides it.
-        res.locals.cspStyleNonceSupported = true
     }
     next()
 }

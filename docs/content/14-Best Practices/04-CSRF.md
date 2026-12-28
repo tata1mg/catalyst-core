@@ -31,7 +31,7 @@ Recommended controls:
 
 ## Content-Security-Policy Nonce
 
-Catalyst adds a per-request nonce to its scripts with CSP enabled. The release after 1.7.0 also adds it to the framework’s inline critical and streamed CSS. Apps can use a nonce-based `style-src` when the running core sets `res.locals.cspStyleNonceSupported` to `true`. Use CSS classes for element styles because CSP nonces apply to tags.
+Every `<script>` Catalyst renders — critical and deferred JS, the SSR bot/component markers, `FastRefresh`, and the serialized initial state — can carry a per-request CSP nonce. This lets you ship a `script-src` policy without `'unsafe-inline'`. It does not cover CSS: Catalyst's inline `<style>` tags are never nonced, so a `style-src` policy still needs `'unsafe-inline'` (or another approach) if you inline styles.
 
 Enable it via `CSP_NONCE_ENABLE` in `config/config.json`:
 
@@ -50,16 +50,7 @@ export const addMiddlewares = (app) => {
   app.use((req, res, next) => {
     res.setHeader(
       "Content-Security-Policy",
-      [
-        "default-src 'self'",
-        `script-src 'self' 'nonce-${res.locals.cspNonce}'`,
-        res.locals.cspStyleNonceSupported
-          ? `style-src 'self' 'nonce-${res.locals.cspNonce}'`
-          : "style-src 'self' 'unsafe-inline'",
-        "base-uri 'self'",
-        "form-action 'self'",
-        "frame-ancestors 'self'",
-      ].join("; ")
+      `script-src 'self' 'nonce-${res.locals.cspNonce}'`
     );
     next();
   });
@@ -72,7 +63,7 @@ Assign your value on every request. Catalyst has already set `res.locals.cspNonc
 
 In 1.3.0 and 1.3.1 the nonce was generated after the app's middlewares, so the example above sent `'nonce-undefined'` in the header. Upgrade to 1.3.2, or set `res.locals.cspNonce` yourself as described here.
 
-Apply the same nonce to custom scripts and style tags in `server/document.js`. See the `nonce` prop in [Customising Shell](/content/Guides%20and%20Tutorials/customising-shell#props-reference).
+Any custom script you add in `server/document.js` needs the same nonce applied by hand — see the `nonce` prop in [Customising Shell](/content/Guides%20and%20Tutorials/customising-shell#props-reference).
 
 ## Subresource Integrity
 

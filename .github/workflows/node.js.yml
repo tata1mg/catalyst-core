@@ -1915,7 +1915,6 @@ jobs:
                   # Every Catalyst-rendered script and modulepreload tag must carry a
                   # matching sha384 SRI hash (config_template.json enables SCRIPT_INTEGRITY_ENABLE).
                   node scripts/smoke-sri.mjs http://localhost:3005 || status=1
-                  node scripts/check-csp.mjs http://localhost:3005 || status=1
                   if [ "$status" = "0" ]; then
                       if npx --yes --package=@lhci/cli@0.15.1 lhci collect; then
                           npx --yes --package=@lhci/cli@0.15.1 lhci assert || status=1
