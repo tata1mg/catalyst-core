@@ -19,7 +19,8 @@
 ### Behaviour changes
 
 - **Check this if your native app opens pages from more than one address.** In the Android and iOS apps, the camera, the microphone, speech recognition and the plugin bridge now answer only pages from the app's own address. To allow another one, add it to `WEBVIEW_CONFIG.accessControl.allowedUrls` as `https://<host>/*`. Looser patterns such as `*domain*` or `*.domain` still allow navigation but not these features.
-- The AI route reads request bodies up to 20 MB when `catalyst-ai` is installed or `AI_CONFIG` is set. Every other route keeps its limit.
+- The `catalyst-ai` route answers 400 for a message whose `role` is not `system`, `developer`, `user` or `assistant`, and for a `genConfig.maxTokens` that is not a whole number within the limit. Only code that calls the route itself, without the hooks, can be affected.
+- The AI route reads request bodies up to 20 MB by default when `catalyst-ai` is installed or `AI_CONFIG` is set. Every other route keeps its limit.
 
 ### Changed
 
