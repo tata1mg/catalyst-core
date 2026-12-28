@@ -480,8 +480,12 @@ the app can actually resolve. **44 → 18 lines.**
 `generateOfflineManifest` spins up a throwaway Vite server to load one module, and it
 inherited the dev `server` block — so it opened an HMR socket and printed "Port 24678 is
 already in use" whenever a dev server was running. `isProduction` in `vite.config.js` is
-captured at _module load_, so setting `NODE_ENV` before `createServer()` does nothing;
-`CATALYST_NO_HMR` is the opt-out.
+captured at _module load_, so setting `NODE_ENV` before `createServer()` does nothing.
+`CATALYST_NO_HMR` turns HMR off in the shared config, but Vite still binds its own WebSocket
+server on 24678 unless `server.ws` is `false`. On Vite 8 the manifest step sets both, so it
+never opens that port (checked on Vite 8.4.2 with 24678 held by another process). Vite 6
+keeps the old behaviour on purpose: it sets only `CATALYST_NO_HMR`, so the message can still
+show in `--verbose` output when a dev server is running.
 
 ### Left alone deliberately
 

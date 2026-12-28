@@ -90,6 +90,8 @@ By default a change to one lazily loaded page renames the shared chunks that loa
 
 It acts on a shared chunk that 20 or more chunks import statically, which in practice means an app with 20 or more lazily loaded pages and widgets. A smaller app builds exactly as before. Add `STABLE_CHUNK_NAMES_STRICT: true` in CI to fail the build when a shared chunk could not be rewritten, instead of only warning. Rebuild after changing either setting. See [Configuration](/content/API%20Reference/configuration-api).
 
+This works on Vite 6 only. On Vite 8 (Rolldown) the build leaves every shared chunk as it is and warns that stable chunk names are not supported yet, so it is the same as a build without the setting. `STABLE_CHUNK_NAMES_STRICT: true` fails that build. An app with no shared chunk builds as usual on both.
+
 ## Pre-Deploy Checklist
 
 - Verify `PUBLIC_STATIC_ASSET_URL` points at your CDN or production asset host *before* `catalyst build`.

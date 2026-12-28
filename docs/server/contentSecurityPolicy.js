@@ -1,10 +1,6 @@
-// Inline scripts run only with this request's nonce. With CSP_NONCE_ENABLE,
-// catalyst-core puts res.locals.cspNonce on every inline <script> it renders,
-// but not on its inline <style> (critical CSS, streamed route CSS), so
-// style-src keeps 'unsafe-inline': a nonce-only style-src makes the browser
-// drop all of the page's CSS. The theme bootstrap script
-// (DocumentBootstrap) renders inside the app, which has no nonce, so it is
-// allowed by its hash. Cloudflare reads the nonce from this header and puts
+// The docs response rewriter applies the nonce to inline CSS and JSON-LD.
+// The theme bootstrap inside the app is allowed by its hash.
+// Cloudflare reads the nonce from this header and puts
 // it on the bot-detection script it injects. Every origin below is one the
 // site loads today:
 //   img-src     onemg.gumlet.io                  landing and social images
@@ -22,23 +18,34 @@
 //               cloudflareinsights.com           Cloudflare Web Analytics beacon
 //   script-src  static.cloudflareinsights.com    Cloudflare Web Analytics script,
 //                                                injected at the edge
-// Without a nonce (CSP_NONCE_ENABLE off, or a catalyst-core older than 1.3.3)
-// the inline tags carry none, so the policy falls back to 'unsafe-inline'
-// rather than blocking the page.
+const header = 'Content-Security-Policy'
+const noFallback = ['base-uri', 'form-action', 'frame-ancestors']
+
 export const contentSecurityPolicy = (nonce, bootstrapHash) =>
     [
         "default-src 'self'",
-        nonce
-            ? `script-src 'self' 'nonce-${nonce}' ${bootstrapHash} https://static.cloudflareinsights.com`
-            : "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
-        "style-src 'self' 'unsafe-inline'",
+        `script-src 'self' ${nonce ? `'nonce-${nonce}' ` : ''}${bootstrapHash} https://static.cloudflareinsights.com`,
+        nonce ? `style-src 'self' 'nonce-${nonce}'` : "style-src 'self'",
         "img-src 'self' data: https://onemg.gumlet.io https://img.youtube.com https://placehold.co https://github.com https://avatars.githubusercontent.com",
         "media-src 'self' https://github.com https://release-assets.githubusercontent.com",
         "frame-src https://www.youtube-nocookie.com",
         "font-src 'self' data:",
         "connect-src 'self' https://raw.githubusercontent.com https://cloudflareinsights.com",
         "object-src 'none'",
-        "base-uri 'self'",
-        "form-action 'self'",
-        "frame-ancestors 'self'",
+        ...noFallback.map((directive) => `${directive} 'self'`),
     ].join('; ')
+
+export function setContentSecurityPolicy(res, bootstrapHash) {
+    const { cspNonce } = res.locals
+    res.setHeader(header, contentSecurityPolicy(cspNonce, bootstrapHash))
+
+    // serve-static redirects and Express finalhandler replace CSP just before
+    // sending their own HTML. Keep their deny-all policy and complete it.
+    const writeHead = res.writeHead
+    res.writeHead = function (...args) {
+        if (this.getHeader(header) === "default-src 'none'") {
+            this.setHeader(header, ["default-src 'none'", ...noFallback.map((name) => `${name} 'none'`)].join('; '))
+        }
+        return writeHead.apply(this, args)
+    }
+}

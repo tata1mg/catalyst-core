@@ -9,10 +9,18 @@
  * Docusaurus. It emits:
  *
  *   src/js/generated/docsManifest.json  — url, title, description, category
- *                                         chain, order, toc, searchText,
- *                                         prev/next, source path
+ *                                         chain, order, toc,
+ *                                         prev/next, source path (no search text)
+ *   src/js/generated/docsSearch.json    — url -> searchText, loaded lazily by
+ *                                         search.js for the search modal
+ *   public/docsFullText.json            — url -> { text, sections }: whole page
+ *                                         text, a static asset fetched by the
+ *                                         WebMCP tools outside the client bundle
  *   src/js/generated/docsRoutes.jsx     — one explicit route per page
- *                                         (ssr + offline) for the router
+ *                                         (ssr + offline), each a split() import
+ *   src/js/generated/pages/route-N.jsx  — per-page route module: compiled MDX,
+ *                                         <head> tags and JSON-LD
+ *   src/js/generated/pageFactories.jsx  — makeDocPage / makeReleasePage helpers
  *
  * release-pages.json adds one /releases/<version> announcement page per entry,
  * built from that version's section of the catalyst-core changelog.
@@ -176,6 +184,52 @@ const stripMarkdown = (markdown) => {
         .trim()
 }
 
+// Client search (SearchModal + initial manifest) keeps the 5000-char excerpt so the client JS bundle stays lean.
+// Full page text (with fenced code and section offsets, capped safely at 400_000 chars) is written separately to
+// public/docsFullText.json and lazy-loaded by the WebMCP search_docs / get_doc_content tools on first call.
+const EXCERPT_CHARS = 5000
+const MAX_PAGE_TEXT = 400_000
+
+// Prose is stripped as for the description; fenced code is kept (fence markers removed), because the examples are where an agent finds
+// the exact names (registerDeviceImageEngine, useTool, config keys) that the prose only mentions.
+const stripWithCode = (markdown) =>
+    markdown
+        .split(/(```[\s\S]*?```|~~~[\s\S]*?~~~)/g)
+        .map((part, index) => (index % 2 === 1 ? part.replace(/^(```|~~~)[^\n]*\n?/, '').replace(/(```|~~~)\s*$/, '').replace(/[ \t]+/g, ' ').replace(/ ?\n[ \t]*/g, '\n').replace(/\n{3,}/g, '\n\n') : stripMarkdown(part)))
+        .join(' ')
+        // Collapse spaces and tabs only: a newline inside fenced code ends a `//` comment, so it has to survive.
+        .replace(/[ \t]+/g, ' ')
+        .replace(/ ?\n ?/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim()
+
+/**
+ * The page's full plain text plus where each section (## and ###, the same headings as the table of contents) starts in it, so a
+ * reader can ask for one section of a long page instead of its first few thousand characters.
+ */
+const buildPageText = (title, markdown, toc) => {
+    const chunks = [{ id: null, title, lines: [] }]
+    let inFence = false
+    let next = 0
+    for (const line of markdown.split('\n')) {
+        if (/^\s*(```|~~~)/.test(line)) inFence = !inFence
+        else if (!inFence && /^(#{2,3})\s+(.+?)\s*#*\s*$/.test(line) && next < toc.length) {
+            chunks.push({ id: toc[next].id, title: toc[next].text, lines: [] })
+            next++
+        }
+        chunks[chunks.length - 1].lines.push(line)
+    }
+    let text = `${title}`
+    const sections = []
+    for (const chunk of chunks) {
+        const plain = stripWithCode(chunk.lines.join('\n'))
+        if (chunk.id) sections.push({ id: chunk.id, title: chunk.title, start: text.length + 1 })
+        text += ` ${plain}`
+    }
+    if (text.length > MAX_PAGE_TEXT) console.warn(`[docs manifest] "${title}" is ${text.length} characters; text past ${MAX_PAGE_TEXT} is not searchable`)
+    return { fullText: text.slice(0, MAX_PAGE_TEXT), sections }
+}
+
 const extractToc = (markdown) => {
     const slugger = new GithubSlugger()
     const toc = []
@@ -221,6 +275,7 @@ const CHANGELOG_SOURCE = path
 const changelogPage = (version) => {
     const raw = fs.readFileSync(CHANGELOG, 'utf8')
     const plain = stripMarkdown(raw)
+    const full = `Changelog ${plain}`
     return {
         url: `${ROUTE_BASE}/changelog`,
         sourcePath: CHANGELOG_SOURCE,
@@ -231,7 +286,9 @@ const changelogPage = (version) => {
         categories: [],
         orderKey: [Number.MAX_SAFE_INTEGER],
         toc: extractToc(raw),
-        searchText: `Changelog ${plain}`.slice(0, 5000),
+        searchText: full.slice(0, EXCERPT_CHARS),
+        fullText: full.slice(0, MAX_PAGE_TEXT),
+        sections: [],
         isMdx: false,
         version,
     }
@@ -295,6 +352,7 @@ const releasePages = (version) => {
         }
         const { raw, story } = releaseBody(changelog, release.version)
         const title = `Catalyst ${release.version}`
+        const releaseText = `${title} release ${release.headline} ${stripMarkdown(raw)}`
         return {
             url: `${RELEASES_BASE}/${release.version}`,
             // Unique per release: canonical lookup is keyed by sourcePath.
@@ -307,11 +365,9 @@ const releasePages = (version) => {
             description: release.summary,
             categories: ['Releases'],
             toc: extractToc(raw),
-            searchText:
-                `${title} release ${release.headline} ${stripMarkdown(raw)}`.slice(
-                    0,
-                    5000
-                ),
+            searchText: releaseText.slice(0, EXCERPT_CHARS),
+            fullText: releaseText.slice(0, MAX_PAGE_TEXT),
+            sections: [],
             isMdx: false,
             version,
         }
@@ -352,6 +408,8 @@ const buildPages = (contentRoot, urlBase, version) => {
         )
         const title = frontmatter.title || firstHeading(content) || fileTitle
         const plain = stripMarkdown(content)
+        const toc = extractToc(content)
+        const { fullText, sections } = buildPageText(title, content, toc)
 
         return {
             url: urlFor(relPath, frontmatter, urlBase),
@@ -362,8 +420,10 @@ const buildPages = (contentRoot, urlBase, version) => {
             ...(Array.isArray(frontmatter.videos) ? { videos: frontmatter.videos } : {}),
             categories,
             orderKey: orderKeyFor(relPath, frontmatter),
-            toc: extractToc(content),
-            searchText: `${title} ${plain}`.slice(0, 5000),
+            toc,
+            searchText: version.latest ? `${title} ${plain}`.slice(0, EXCERPT_CHARS) : '',
+            fullText,
+            sections,
             isMdx: absPath.endsWith('.mdx'),
             absPath,
             version,
@@ -502,6 +562,11 @@ const compileDoc = async (page) => {
         )
 }
 
+// JSON.stringify output is valid JS except for U+2028/U+2029 in older engines and a literal
+// </script> in HTML; escape those so a generated string literal can never break out.
+const jsStringLiteral = (value) =>
+    JSON.stringify(value).replace(/[\u2028\u2029<>]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)
+
 const compiledFileName = (page, index) =>
     `page-${index}-${page.sourcePath.replace(/\.mdx?$/, '').replace(/[^a-zA-Z0-9]+/g, '_')}.mjs`
 
@@ -531,15 +596,38 @@ const emit = async (pages, versions, errorCatalog) => {
     }
 
     // Internal-only bookkeeping; the manifest keeps the shape the app reads.
+    // searchText (up to 5,000 chars a page) lives in its own file, keyed by
+    // URL, and is dynamically imported by search.js. Keeping it out of
+    // docsManifest.json keeps ~340 KB out of the app chunk (#713).
+    const searchIndex = {}
     const manifest = pages.map(
-        ({ orderKey, absPath, raw, version, ...page }) => ({
-            ...page,
-            version: version.label,
-        })
+        ({ orderKey, absPath, raw, version, searchText, fullText, sections, ...page }) => {
+            searchIndex[page.url] = searchText
+            return { ...page, version: version.label }
+        }
     )
     fs.writeFileSync(
         path.join(OUT_DIR, 'docsManifest.json'),
         JSON.stringify(manifest, null, 2)
+    )
+    fs.writeFileSync(
+        path.join(OUT_DIR, 'docsSearch.json'),
+        JSON.stringify(searchIndex)
+    )
+
+    // Full page text and section offsets live in public/ as a static JSON asset
+    // fetched lazily by WebMCP tools so they never inflate the client JS bundle.
+    const fullTextByUrl = Object.fromEntries(
+        pages.map((page) => [
+            page.url,
+            { text: page.fullText, sections: page.sections || [] },
+        ])
+    )
+    const publicDir = path.join(APP_ROOT, 'public')
+    fs.mkdirSync(publicDir, { recursive: true })
+    fs.writeFileSync(
+        path.join(publicDir, 'docsFullText.json'),
+        JSON.stringify(fullTextByUrl)
     )
 
     const docsDir = path.join(OUT_DIR, 'docs')
@@ -552,38 +640,45 @@ const emit = async (pages, versions, errorCatalog) => {
         )
     }
 
-    // Synchronous imports on purpose: split() routes SSR an empty Suspense
-    // shell on the first (cold) request per process, which crawlers would
-    // index. The docs set is small; correctness beats code-splitting here.
-    const importLines = pages
-        .map(
-            (page, index) =>
-                `import Doc${index} from "./docs/${compiledFileName(page, index)}"`
-        )
-        .join('\n')
+    // One route module per page, loaded through split(). The main bundle keeps
+    // only the thin route table; each page's compiled MDX, <head> tags and
+    // JSON-LD live in their own chunk. split() loads a route's chunk before the
+    // server renders it (the router awaits wrapper.load()), so a cold request
+    // still gets the full page and its <head>, which is what crawlers index.
+    const pagesDir = path.join(OUT_DIR, 'pages')
+    fs.rmSync(pagesDir, { recursive: true, force: true })
+    fs.mkdirSync(pagesDir, { recursive: true })
+    for (const [index, page] of pages.entries()) {
+        const make =
+            page.kind === 'release' ? 'makeReleasePage' : 'makeDocPage'
+        fs.writeFileSync(
+            path.join(pagesDir, `route-${index}.jsx`),
+            `// AUTO-GENERATED by scripts/generate-docs-manifest.mjs — do not edit.
+import Doc from "../docs/${compiledFileName(page, index)}"
+import { ${make} } from "../pageFactories"
 
-    // Once a third live major ships, wrap the non-latest routes in split() —
-    // old versions are cold traffic and need not sit in the main bundle.
+export default ${make}(${index}, Doc)
+`
+        )
+    }
+
     const routeEntries = pages
-        .map((page, index) => {
-            const make =
-                page.kind === 'release' ? 'makeReleasePage' : 'makeDocPage'
-            return `    {
+        .map(
+            (page, index) => `    {
         path: ${JSON.stringify(page.url)},
         end: true,
         offline: true,
-        component: ${make}(${index}, Doc${index}),
+        component: split(() => import("./pages/route-${index}.jsx")),
     },`
-        })
+        )
         .join('\n')
 
-    const routesFile = `// AUTO-GENERATED by scripts/generate-docs-manifest.mjs — do not edit.
+    const factoriesFile = `// AUTO-GENERATED by scripts/generate-docs-manifest.mjs — do not edit.
 import React from "react"
 import DocPage from "../components/docs/DocPage"
 import ReleasePage from "../containers/Releases/ReleasePage"
 import { releaseVideoObject } from "../containers/Releases/releaseData"
 import manifest from "./docsManifest.json"
-${importLines}
 
 const SITE_URL = (process.env.SITE_URL || "https://catalyst.1mg.com").split("/").slice(0, 3).join("/")
 
@@ -637,7 +732,7 @@ const structuredData = (meta) => {
     ])
 }
 
-const makeDocPage = (manifestIndex, Content) => {
+export const makeDocPage = (manifestIndex, Content) => {
     const meta = manifest[manifestIndex]
     const Page = () => <DocPage meta={meta} Content={Content} />
     Page.displayName = "DocPage_" + manifestIndex
@@ -653,7 +748,7 @@ const makeDocPage = (manifestIndex, Content) => {
     return Page
 }
 
-const makeReleasePage = (manifestIndex, Content) => {
+export const makeReleasePage = (manifestIndex, Content) => {
     const meta = manifest[manifestIndex]
     const Page = () => <ReleasePage meta={meta} Content={Content} />
     Page.displayName = "ReleasePage_" + manifestIndex
@@ -669,6 +764,13 @@ const makeReleasePage = (manifestIndex, Content) => {
     ]
     return Page
 }
+
+`
+    // nosemgrep: javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag - false positive: OUT_DIR is a fixed path inside the docs app and only decides where this file is written; it never reaches the <script> tag in the template.
+    fs.writeFileSync(path.join(OUT_DIR, 'pageFactories.jsx'), factoriesFile)
+
+    const routesFile = `// AUTO-GENERATED by scripts/generate-docs-manifest.mjs — do not edit.
+import { split } from "catalyst-core"
 
 const docsRoutes = [
 ${routeEntries}

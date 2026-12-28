@@ -20,10 +20,14 @@ const invalidNesting = /cannot be (?:a descendant|a child) of|validateDOMNesting
 
 test('release pages and representative docs hydrate without DOM repair', { timeout: 25_000 }, async (t) => {
     const manifest = JSON.parse(fs.readFileSync(path.join(generated, 'docsManifest.json'), 'utf8'))
-    const routes = fs.readFileSync(path.join(generated, 'docsRoutes.jsx'), 'utf8')
-    const generatedImports = new Map(
-        [...routes.matchAll(/^import Doc(\d+) from "([^"]+)"$/gm)].map(([, index, spec]) => [Number(index), spec])
-    )
+    // Each page's compiled body is imported by its own generated route module
+    // (pages/route-<index>.jsx), loaded through split() in docsRoutes.jsx.
+    const generatedImports = new Map()
+    for (const index of manifest.keys()) {
+        const file = path.join(generated, 'pages', `route-${index}.jsx`)
+        const found = fs.existsSync(file) && fs.readFileSync(file, 'utf8').match(/^import Doc from "\.\.\/([^"]+)"$/m)
+        if (found) generatedImports.set(index, `./${found[1]}`)
+    }
     const cases = manifest.flatMap((meta, index) => meta.kind === 'release' || sample.has(meta.url)
         ? [{ meta, index, spec: generatedImports.get(index) }] : [])
     assert.ok(cases.some(({ meta }) => meta.kind === 'release' && meta.release.story), 'Expected release story fixtures')

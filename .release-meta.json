@@ -1,7 +1,8 @@
 {
-  "branch": "feat/agent-intent",
+  "branch": "integration/ai-review-batch-1",
   "packages": {
-    "catalyst-core": "1.4.1",
-    "create-catalyst-app": "1.4.1"
+    "catalyst-core": "1.8.0",
+    "create-catalyst-app": "1.8.0",
+    "catalyst-ai": "1.4.0"
   }
 }

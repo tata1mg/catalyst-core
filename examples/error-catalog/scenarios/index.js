@@ -21,6 +21,19 @@ export const scenarios = [
 ]
 
 export const LEDGER = {
+    // ── PREFLIGHT ──────────────────────────────────────────────────────────
+    // PREFLIGHT-032/034 require Vite / the React plugin to be absent from all
+    // lookup paths, including hoisted installs. Don't move live dependencies.
+    "PREFLIGHT-032": "not-example-reproducible",
+    "PREFLIGHT-034": "not-example-reproducible",
+    // PREFLIGHT-033/035 need an unsupported installed version or a forced
+    // mismatched pair, not just a different declaration in package.json.
+    "PREFLIGHT-033": "not-example-reproducible",
+    "PREFLIGHT-035": "not-example-reproducible",
+    // PREFLIGHT-036 needs a second Vite in a different resolution location.
+    // test/vite/toolchain.test.ts in catalyst-core covers all five with isolated
+    // installs, without risking changes to the catalog's node_modules.
+    "PREFLIGHT-036": "not-example-reproducible",
     // ── RUNTIME-WEB ─────────────────────────────────────────────────────────
     // RUNTIME-WEB-001 IS reproducible — see scenarios/runtime-web.js (a
     // throwing document.js fires it via the renderToPipeableStream onError
@@ -64,6 +77,8 @@ export const LEDGER = {
     // worker, so the code path can't be driven deterministically here.
     "AI-008": "not-example-reproducible",
     "AI-009": "not-example-reproducible",
+    // AI-010 (catalyst-ai not installed) needs an app built without the package; the error-catalog app always installs it.
+    "AI-010": "not-example-reproducible",
     // ── ANDROID ─────────────────────────────────────────────────────────────
     // ANDROID-001 (emulator boot timeout) requires an actual AVD that fails to
     // boot within the timeout window — not reproducible by breaking config the

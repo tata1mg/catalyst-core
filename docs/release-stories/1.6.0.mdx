@@ -1,0 +1,83 @@
+<Kicker>
+Everything since 1.4.0. Catalyst now runs natively on Windows, and an app can build on Vite 8. Existing apps need one change when they upgrade: declare `vite` and `@vitejs/plugin-react` themselves.
+</Kicker>
+
+<Section eyebrow="01 / Try it" title="Upgrade first, then switch when you're ready.">
+
+<Snippets>
+
+<Snippet label="Upgrade" note="Your app stays on Vite 6">
+
+```bash
+npm i -D vite@6 @vitejs/plugin-react@4
+npm i catalyst-core@latest
+```
+
+</Snippet>
+
+<Snippet label="Move to Vite 8" note="No flag to set">
+
+```bash
+npx catalyst migrate check
+npm i -D vite@8 @vitejs/plugin-react@6 @babel/core@8
+```
+
+</Snippet>
+
+<Snippet label="PowerShell" note="Also Command Prompt and Git Bash">
+
+```powershell
+npx create-catalyst-app@latest
+```
+
+</Snippet>
+
+</Snippets>
+
+`@babel/core@8` is there because npm can stop with `ERESOLVE` without it when the app has a lockfile. On Vite 8, use 1.6.1 or later. Details: [Vite 6 to 8](/content/Guides%20and%20Tutorials/vite-customization#vite-6-to-8) and the [upgrade notes](/content/Migration/1.5.0-to-1.6.0).
+
+</Section>
+
+<Section eyebrow="02 / What's new" title="Build faster. Build anywhere.">
+
+<Features>
+
+<Feature title="Vite 8" image="/img/releases/1.6.0/vite.jpg" by="ajay-upreti" pr="643">
+
+`catalyst build` and `catalyst start` run on Vite 8, with Rolldown and Oxc, when the app installs it. This docs site builds in 1.16 s on Vite 8 and 3.52 s on Vite 6, the median of 5 production builds each on an Apple M3 Pro. Installing the Vite 6 pair again takes you back. `STABLE_CHUNK_NAMES_ENABLE` works on Vite 6 only for now.
+
+</Feature>
+
+<Feature title="Native Windows support" image="/img/releases/1.6.0/windows.jpg" by="mayansharma" pr="596" tag="1.5.0">
+
+`create-catalyst-app`, `catalyst start`, `build` and `serve` run in PowerShell, Command Prompt and Git Bash, without WSL. So do the Android commands, signed release bundles included. iOS still needs macOS and Xcode.
+
+</Feature>
+
+<Feature title="A check before you switch" code="migrate check" by="ajay-upreti" pr="643">
+
+A read-only scan for code and config that behaves differently on Vite 8, with the location and a fix for each finding. It does not run your app or change files, and it works before Vite 8 is installed. Add `--json` to use it in a script.
+
+</Feature>
+
+</Features>
+
+</Section>
+
+<Section eyebrow="03 / Also new" title="Smaller things, sorted.">
+
+<Fixes>
+
+<Fix by="ajay-upreti" pr="643">`catalyst serve` no longer loads Vite, so a finished build runs without it installed.</Fix>
+
+<Fix by="mayansharma" pr="596">`new-route` exits non-zero when it fails, and an SDK or app path with spaces no longer breaks Android builds.</Fix>
+
+<Fix by="mayansharma" pr="688">Native hooks need no setup call: a hook from `catalyst-core/hooks` starts the bridge when it loads.</Fix>
+
+<Fix by="mayansharma" pr="688">New apps get an `AGENTS.md` that points AI coding agents to the Catalyst MCP server.</Fix>
+
+</Fixes>
+
+</Section>
+
+<Thanks release="1.6.0" people={["ajay-upreti", "mayansharma", "mayankmahavar1mg", "SpideyPotter"]} />

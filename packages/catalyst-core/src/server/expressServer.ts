@@ -4,15 +4,16 @@ import bodyParser from "body-parser"
 import compression from "compression"
 import cookieParser from "cookie-parser"
 import expressStaticGzip from "express-static-gzip"
-import { createServer as createViteServer } from "vite"
 import os from "node:os"
 import fs from "fs"
 
 import { toMountPathPrefix } from "../vite/resolveDevServerConfig.js"
+import { isVite8 } from "../vite/toolchain.js"
 import { validateMiddleware, handleError, safeCall } from "./utils/validator.js"
 import { botDetectionMiddleware } from "./utils/botDetectionMiddleware.js"
 import { cspNonceMiddleware } from "./utils/cspNonce.js"
 import { cjsRequire } from "./utils/cjsRequire.js"
+import { isCatalystAIInstalled, mountAIBodyParser, parseAIConfig, resolveAIBasePath } from "./utils/aiBodyParser.js"
 
 const { header, row, glyph, t, GUTTER, duration } = cjsRequire("../../cli/theme.js")
 const { diagnostic, runtimeFailure } = cjsRequire("../../cli/diagnostic.js")
@@ -89,7 +90,12 @@ function lanAddress() {
     }
     return null
 }
-const { addMiddlewares } = await import(path.join(process.env.src_path!, "server/server.js"))
+
+// import() takes a URL. An absolute path only works by accident on POSIX: on
+// Windows C:\ reads as a scheme and throws ERR_UNSUPPORTED_ESM_URL_SCHEME.
+const importFile = (file: string) => import(pathToFileURL(file).href)
+
+const { addMiddlewares } = await importFile(path.join(process.env.src_path!, "server/server.js"))
 
 // Mount AI route if catalyst-ai is installed
 function mountAIRouter(app: any) {
@@ -127,7 +133,7 @@ function mountAIRouter(app: any) {
             return
         }
 
-        const aiBasePath = aiConfig.basePath || "/ai"
+        const aiBasePath = resolveAIBasePath(aiConfig.basePath)
         app.use(aiBasePath, aiRouter)
     } catch (mountErr) {
         console.error("[catalyst-core/ai] Failed to mount AI router:", mountErr)
@@ -154,7 +160,7 @@ const SSR_SERVICE = process.env.SERVICE_NAME || `pwa-${process.env.APPLICATION}-
 // ─── Load app-defined server lifecycle hooks ──────────────────────────────────
 let onServerError: any
 try {
-    const hooks = await import(path.join(process.env.src_path!, "server/index.js"))
+    const hooks = await importFile(path.join(process.env.src_path!, "server/index.js"))
     onServerError = hooks.onServerError
 } catch {
     // No hooks file — onServerError remains undefined
@@ -215,7 +221,7 @@ process.on("message", function (msg: any) {
     }
 })
 
-import { fileURLToPath } from "url"
+import { fileURLToPath, pathToFileURL } from "url"
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
@@ -236,6 +242,10 @@ async function createServer() {
     const port = process.env.NODE_SERVER_PORT ?? 3005
     const host = process.env.NODE_SERVER_HOSTNAME ?? "localhost"
     const app = express()
+
+    // The AI route takes image/audio bodies, far above the default 100 kb. Its larger JSON limit is scoped to the AI
+    // base path and must come before the global parser below (which skips bodies that are already parsed).
+    mountAIBodyParser(app, parseAIConfig(process.env.AI_CONFIG), { installed: isCatalystAIInstalled() })
 
     // This middleware is being used to extract the body of the request
     app.use(bodyParser.json())
@@ -306,7 +316,8 @@ async function createServer() {
             })
         )
     } else {
-        // In development, use Vite middleware
+        // Only development needs Vite. Production loads the built renderer.
+        const { createServer: createViteServer } = await import("vite")
         vite = await createViteServer({
             configFile: "./dist/vite/vite.config.js",
             server: {
@@ -337,7 +348,7 @@ async function createServer() {
             "server.js"
         )
         if (fs.existsSync(serverPath)) {
-            productionRender = await import(serverPath)
+            productionRender = await importFile(serverPath)
         } else {
             const rendererPath = path.join(
                 process.env.src_path!,
@@ -345,7 +356,7 @@ async function createServer() {
                 "server",
                 "index.js"
             )
-            productionRender = await import(rendererPath)
+            productionRender = await importFile(rendererPath)
         }
     }
 
@@ -413,9 +424,9 @@ async function createServer() {
         // lines unreliable, and the guesswork mis-filed the rule and the URL.
         const wrapped = process.env.CATALYST_WRAPPED === "1"
         if (wrapped) process.stdout.write(`${BANNER_START}\n`)
-        process.stdout.write(
-            header(`catalyst ${isDev ? "start" : "serve"}`, isDev ? "development" : "production")
-        )
+        // The dev server runs Vite, so it names the one it runs on. `serve` runs a finished build.
+        const mode = isDev ? (isVite8() ? "development, vite 8" : "development") : "production"
+        process.stdout.write(header(`catalyst ${isDev ? "start" : "serve"}`, mode))
         console.log(`${GUTTER}${t.ok(glyph.done)} Ready in ${t.bold(duration(elapsed))}\n`)
 
         // An app can bind to a LAN address rather than localhost, in which case
