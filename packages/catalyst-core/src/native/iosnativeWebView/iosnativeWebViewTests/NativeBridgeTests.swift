@@ -35,6 +35,7 @@ final class NativeBridgeTests: XCTestCase {
 
         // Initialize bridge
         bridge = NativeBridge(webView: mockWebView, viewController: mockViewController)
+        bridge.trustedOriginURL = URL(string: "https://app.example.com/")
         bridge.register()
     }
 
@@ -61,8 +62,8 @@ final class NativeBridgeTests: XCTestCase {
 
         let message = createMockMessage(body: messageBody)
 
-        // Process message through bridge
-        bridge.userContentController(mockWebView.configuration.userContentController, didReceive: message)
+        // Process message through bridge (bridge doesn't crash/error)
+        bridge.handleScriptMessage(message)
 
         // Verify command was processed (bridge doesn't crash/error)
         XCTAssertTrue(true, "openCamera command should route successfully")
@@ -78,8 +79,8 @@ final class NativeBridgeTests: XCTestCase {
 
         let message = createMockMessage(body: messageBody)
 
-        // Process message through bridge
-        bridge.userContentController(mockWebView.configuration.userContentController, didReceive: message)
+        // Process message through bridge (bridge doesn't crash/error)
+        bridge.handleScriptMessage(message)
 
         // Verify command was processed
         XCTAssertTrue(true, "pickFile command should route successfully")
@@ -95,8 +96,8 @@ final class NativeBridgeTests: XCTestCase {
 
         let message = createMockMessage(body: messageBody)
 
-        // Process message through bridge
-        bridge.userContentController(mockWebView.configuration.userContentController, didReceive: message)
+        // Process message through bridge (bridge doesn't crash/error)
+        bridge.handleScriptMessage(message)
 
         // Verify command was processed
         XCTAssertTrue(true, "requestHapticFeedback command should route successfully")
@@ -119,8 +120,8 @@ final class NativeBridgeTests: XCTestCase {
             }
         }
 
-        // Process message through bridge
-        bridge.userContentController(mockWebView.configuration.userContentController, didReceive: message)
+        // Process message through bridge (bridge doesn't crash/error)
+        bridge.handleScriptMessage(message)
 
         // Wait for callback
         wait(for: [testExpectation], timeout: 2.0)
@@ -136,8 +137,8 @@ final class NativeBridgeTests: XCTestCase {
 
         let message = createMockMessage(body: messageBody)
 
-        // Process message through bridge
-        bridge.userContentController(mockWebView.configuration.userContentController, didReceive: message)
+        // Process message through bridge (bridge doesn't crash/error)
+        bridge.handleScriptMessage(message)
 
         // Verify command was processed
         XCTAssertTrue(true, "openFileWithIntent command should route successfully")
@@ -162,7 +163,7 @@ final class NativeBridgeTests: XCTestCase {
             let message = createMockMessage(body: messageBody)
 
             // Process message through bridge
-            bridge.userContentController(mockWebView.configuration.userContentController, didReceive: message)
+            bridge.handleScriptMessage(message)
 
             // Verify command was processed (no crash)
         }
@@ -187,8 +188,8 @@ final class NativeBridgeTests: XCTestCase {
             }
         }
 
-        // Process message through bridge
-        bridge.userContentController(mockWebView.configuration.userContentController, didReceive: message)
+        // Process message through bridge (bridge doesn't crash/error)
+        bridge.handleScriptMessage(message)
 
         // Wait for error callback
         wait(for: [testExpectation], timeout: 2.0)
@@ -234,7 +235,7 @@ final class NativeBridgeTests: XCTestCase {
         let invalidMessage = createMockMessage(body: invalidStructure)
 
         // Process through bridge - should handle gracefully
-        bridge.userContentController(mockWebView.configuration.userContentController, didReceive: invalidMessage)
+        bridge.handleScriptMessage(invalidMessage)
 
         // If we get here without crash, malformed data was handled
         XCTAssertTrue(true, "Bridge should handle malformed data gracefully")
@@ -399,7 +400,7 @@ final class NativeBridgeTests: XCTestCase {
         let message = createMockMessage(body: messageBody)
 
         // This should not crash
-        bridge.userContentController(userContentController, didReceive: message)
+        bridge.handleScriptMessage(message)
         XCTAssertTrue(true, "Bridge should handle messages after registration")
     }
 
@@ -441,7 +442,7 @@ final class NativeBridgeTests: XCTestCase {
         }
 
         // Process permission request - should not crash
-        bridge.userContentController(mockWebView.configuration.userContentController, didReceive: message)
+        bridge.handleScriptMessage(message)
 
         // Give async operation a brief moment to start. CI simulators are much slower
         // than local hardware, so the wait timeout is given generous headroom to avoid
@@ -474,7 +475,7 @@ final class NativeBridgeTests: XCTestCase {
         }
 
         // Process permission request - should not crash
-        bridge.userContentController(mockWebView.configuration.userContentController, didReceive: message)
+        bridge.handleScriptMessage(message)
 
         // Give async operation a brief moment to start. CI simulators are much slower
         // than local hardware, so the wait timeout is given generous headroom to avoid
@@ -503,7 +504,7 @@ final class NativeBridgeTests: XCTestCase {
         let message = createMockMessage(body: messageBody)
 
         // Process message - should handle permission internally
-        bridge.userContentController(mockWebView.configuration.userContentController, didReceive: message)
+        bridge.handleScriptMessage(message)
 
         // If no crash/error, permission flow is working
         XCTAssertTrue(true, "Command should execute with permission handling")
@@ -527,7 +528,7 @@ final class NativeBridgeTests: XCTestCase {
         }
 
         // Process permission request
-        bridge.userContentController(mockWebView.configuration.userContentController, didReceive: message)
+        bridge.handleScriptMessage(message)
 
         // Give async operation a brief moment to start. CI simulators are much slower
         // than local hardware, so the wait timeout is given generous headroom to avoid
@@ -543,12 +544,183 @@ final class NativeBridgeTests: XCTestCase {
     }
 
     // ========================================
+    // CATEGORY 5: Origin Gate & Speech Stress (#636 items 8/9, NB3)
+    // ========================================
+
+    @MainActor
+    private func nativeBridgeRepliesToSpeechOrMic(
+        baseURL: String,
+        command: String,
+        dataJS: String? = nil,
+        subframe: Bool = false,
+        trustedOriginURL: URL? = URL(string: "https://app.example.com/"),
+        allowedUrlRules: [String] = [],
+        timeoutSteps: Int = 25
+    ) async -> Bool {
+        let probe = NativeBridgeProbeHandler()
+        let config = WKWebViewConfiguration()
+        config.userContentController.add(probe, name: "probe")
+        let webView = WKWebView(frame: CGRect(x: 0, y: 0, width: 100, height: 100), configuration: config)
+        let viewController = UIViewController()
+        let localBridge = NativeBridge(webView: webView, viewController: viewController)
+        localBridge.trustedOriginURL = trustedOriginURL
+        localBridge.allowedUrlRules = allowedUrlRules
+        localBridge.register()
+        defer {
+            localBridge.unregister()
+            config.userContentController.removeScriptMessageHandler(forName: "probe")
+        }
+
+        let defaultData = (command == "getSpeechRecognitionSupport" || command == "startSpeechRecognition")
+            ? "{language:'en-US'}"
+            : "{}"
+        let payloadJS = dataJS ?? defaultData
+        let post = "window.webkit.messageHandlers.NativeBridge.postMessage({command:'\(command)',data:\(payloadJS)})"
+        let trigger =
+            "if(document.readyState==='complete'){\(post)}else{window.addEventListener('load',function(){\(post)})}"
+        let inner = subframe ? "<iframe srcdoc=\"<script>\(trigger)</script>\"></iframe>" : "<script>\(trigger)</script>"
+        let callbackShim =
+            "window.WebBridge={callback:function(event,data){window.webkit.messageHandlers.probe.postMessage(event)}}"
+        let html = "<html><body><script>\(callbackShim)</script>\(inner)</body></html>"
+        webView.loadHTMLString(html, baseURL: URL(string: baseURL))
+
+        for _ in 0..<timeoutSteps {
+            if probe.received { return true }
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
+        return false
+    }
+
+    @MainActor
+    func testRealWebView_SpeechAndMicOriginGateMatrix() async {
+        let rules = [
+            "https://partner.example.com/*",
+            "*evil.example.net*",
+            "*.wildcard.example.com",
+            "https://bare.example.com",
+            "https://partner.example.com/sub/*"
+        ]
+
+        // Trusted app origin & explicit prefix rule both answer getSpeechRecognitionSupport
+        let ownAllowed = await nativeBridgeRepliesToSpeechOrMic(
+            baseURL: "https://app.example.com/home",
+            command: "getSpeechRecognitionSupport",
+            allowedUrlRules: rules,
+            timeoutSteps: 200
+        )
+        XCTAssertTrue(ownAllowed)
+
+        let prefixAllowed = await nativeBridgeRepliesToSpeechOrMic(
+            baseURL: "https://partner.example.com/voice",
+            command: "getSpeechRecognitionSupport",
+            allowedUrlRules: rules,
+            timeoutSteps: 200
+        )
+        XCTAssertTrue(prefixAllowed)
+
+        // Foreign, lookalike, substring/suffix/bare, scheme/port mismatches, and subframes get NO reply
+        let rejectedCases: [(String, String, Bool)] = [
+            ("https://evil.example.net/", "getSpeechRecognitionSupport", false),
+            ("https://partner.example.com.attacker.invalid/", "getSpeechRecognitionSupport", false),
+            ("https://sub.wildcard.example.com/", "getSpeechRecognitionSupport", false),
+            ("https://bare.example.com/", "getSpeechRecognitionSupport", false),
+            ("http://partner.example.com/", "getSpeechRecognitionSupport", false),
+            ("https://partner.example.com:8443/", "getSpeechRecognitionSupport", false),
+            ("https://app.example.com/", "getSpeechRecognitionSupport", true),
+            ("https://evil.example.net/", "startSpeechRecognition", false),
+            ("https://evil.example.net/", "stopSpeechRecognition", false),
+            ("https://evil.example.net/", "requestMicrophonePermission", false)
+        ]
+        for (url, cmd, isSubframe) in rejectedCases {
+            let replied = await nativeBridgeRepliesToSpeechOrMic(
+                baseURL: url,
+                command: cmd,
+                subframe: isSubframe,
+                allowedUrlRules: rules
+            )
+            XCTAssertFalse(replied, "Unexpected reply for \(cmd) at \(url) (subframe=\(isSubframe))")
+        }
+    }
+
+    @MainActor
+    func testRealWebView_CameraOriginGateMatrix() async {
+        let rules = [
+            "https://partner.example.com/*",
+            "*evil.example.net*",
+            "*.wildcard.example.com",
+            "https://bare.example.com",
+            "https://partner.example.com/sub/*"
+        ]
+
+        // Trusted app origin & explicit prefix rule reach BridgeMessageValidator for camera commands
+        // (unknown key fails schema cleanly with BRIDGE_ERROR without popping interactive TCC alerts)
+        for origin in ["https://app.example.com/camera", "https://partner.example.com/camera"] {
+            for cameraCmd in ["requestCameraPermission", "openCamera"] {
+                let replied = await nativeBridgeRepliesToSpeechOrMic(
+                    baseURL: origin,
+                    command: cameraCmd,
+                    dataJS: "{invalidCameraProp:1}",
+                    allowedUrlRules: rules,
+                    timeoutSteps: 200
+                )
+                XCTAssertTrue(replied, "Expected origin-trusted reply for \(cameraCmd) at \(origin)")
+            }
+        }
+
+        // Foreign, lookalike, wildcard/bare, scheme/port mismatches, and subframes are dropped before validation
+        let rejectedCases: [(String, String, Bool)] = [
+            ("https://evil.example.net/", "requestCameraPermission", false),
+            ("https://evil.example.net/", "openCamera", false),
+            ("https://partner.example.com.attacker.invalid/", "requestCameraPermission", false),
+            ("https://sub.wildcard.example.com/", "openCamera", false),
+            ("https://bare.example.com/", "requestCameraPermission", false),
+            ("http://partner.example.com/", "openCamera", false),
+            ("https://partner.example.com:8443/", "requestCameraPermission", false),
+            ("https://app.example.com/", "requestCameraPermission", true),
+            ("https://app.example.com/", "openCamera", true)
+        ]
+        for (url, cameraCmd, isSubframe) in rejectedCases {
+            let replied = await nativeBridgeRepliesToSpeechOrMic(
+                baseURL: url,
+                command: cameraCmd,
+                dataJS: "{invalidCameraProp:1}",
+                subframe: isSubframe,
+                allowedUrlRules: rules
+            )
+            XCTAssertFalse(
+                replied,
+                "Unexpected camera bridge reply for \(cameraCmd) at \(url) (subframe=\(isSubframe))"
+            )
+        }
+    }
+
+    func testSpeechRecognitionManager_BackgroundAndStopStress10xDoesNotStickOrCrash() {
+        var events: [String] = []
+        let manager = SpeechRecognitionManager { event, _ in
+            events.append(event)
+        }
+        for _ in 0..<10 {
+            manager.handleBackground()
+            manager.stop()
+        }
+        manager.cleanup()
+        XCTAssertTrue(events.isEmpty, "Idle background/stop stress calls should be safe no-ops")
+    }
+
+    // ========================================
     // Test Helpers
     // ========================================
 
-    private func createMockMessage(body: Any) -> WKScriptMessage {
-        return MockWKScriptMessage(name: "NativeBridge", body: body)
+    private func createMockMessage(body: Any) -> PluginBridgeMessage {
+        return MockNativeScriptMessage(name: "NativeBridge", body: body)
     }
+}
+
+private struct MockNativeScriptMessage: PluginBridgeMessage {
+    let name: String
+    let body: Any
+    var isMainFrame = true
+    var sourceURL: URL? = URL(string: "https://app.example.com/")
 }
 
 // ========================================
@@ -585,3 +757,10 @@ class MockWKWebView: WKWebView {
 
 // MockWKScriptMessage is already defined in BridgeMessageValidatorTests.swift
 // and shared across all test files
+
+private final class NativeBridgeProbeHandler: NSObject, WKScriptMessageHandler {
+    private(set) var received = false
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        received = true
+    }
+}

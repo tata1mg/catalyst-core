@@ -1,7 +1,8 @@
 {
-  "branch": "mcp-687-review-fixes",
+  "branch": "integration/ai-review-batch-1",
   "packages": {
-    "catalyst-core": "1.7.0",
-    "create-catalyst-app": "1.7.0"
+    "catalyst-core": "1.8.0",
+    "create-catalyst-app": "1.8.0",
+    "catalyst-ai": "1.4.0"
   }
 }

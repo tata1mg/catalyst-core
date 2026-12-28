@@ -233,6 +233,49 @@ describe("POST /:provider/generate — provider adapters", () => {
         expect(fetchMock).toHaveBeenCalledWith("https://api.openai.com/v1/chat/completions", expect.objectContaining({ method: "POST" }))
     })
 
+    it("openai (stateless): accepts developer role and image_url parts from 1.3.0 callers", async () => {
+        const fetchMock = vi.fn().mockResolvedValue(
+            jsonResponse({
+                choices: [{ message: { content: "Looks green" } }],
+                usage: { prompt_tokens: 12, completion_tokens: 3 },
+            })
+        )
+        vi.stubGlobal("fetch", fetchMock)
+
+        const req = makeReq({
+            method: "POST",
+            url: "/openai/generate",
+            params: { provider: "openai" },
+            body: {
+                messages: [
+                    { role: "developer", content: "Describe images concisely." },
+                    {
+                        role: "user",
+                        content: [
+                            { type: "text", text: "what is this?" },
+                            { type: "image_url", image_url: { url: "https://example.com/leaf.png" } },
+                        ],
+                    },
+                ],
+            },
+        })
+        const res = await invoke(req, (onDone) => makeRes(onDone))
+
+        expect(res.statusCode).toBe(200)
+        expect((res.jsonBody as { output: string }).output).toBe("Looks green")
+        const [, init] = fetchMock.mock.calls[0] as [string, { body: string }]
+        expect(JSON.parse(init.body).messages).toEqual([
+            { role: "developer", content: "Describe images concisely." },
+            {
+                role: "user",
+                content: [
+                    { type: "text", text: "what is this?" },
+                    { type: "image_url", image_url: { url: "https://example.com/leaf.png" } },
+                ],
+            },
+        ])
+    })
+
     it("openai (stateful responses API): returns output + conversationId via previous_response_id branch", async () => {
         const fetchMock = vi.fn().mockResolvedValue(
             jsonResponse({

@@ -85,6 +85,17 @@ describe("printBundleInformation", () => {
         expect(() => printBundleInformation()).not.toThrow()
         expect(errSpy).toHaveBeenCalledWith(expect.stringContaining("Unable to scan build folder"))
     })
+
+    it("logs an error for an unreadable bundle entry and still prints valid bundles", () => {
+        const pub = path.join(tmp, "build", "public")
+        fs.writeFileSync(path.join(pub, "good.js"), "x".repeat(256))
+        fs.symlinkSync(path.join(tmp, "missing.js"), path.join(pub, "broken.js"))
+        process.env.src_path = tmp
+
+        expect(() => printBundleInformation()).not.toThrow()
+        expect(errSpy).toHaveBeenCalledWith(expect.stringContaining("Error getting bundle information for file"))
+        expect(logSpy.mock.calls.map((c: any[]) => String(c[0])).join("\n")).toContain("good.js")
+    })
 })
 
 describe("getDebugEnvInfo", () => {
@@ -97,5 +108,18 @@ describe("getDebugEnvInfo", () => {
     })
     it("is memoized (second call returns the same version)", () => {
         expect(getDebugEnvInfo().catalystCore).toBe(getDebugEnvInfo().catalystCore)
+    })
+    it("falls back to 'unknown' if package.json cannot be read", async () => {
+        vi.resetModules()
+        const readSpy = vi.spyOn(fs, "readFileSync").mockImplementationOnce(() => {
+            throw new Error("unreadable")
+        })
+        try {
+            const fresh = await import("../../src/scripts/scriptUtils.js")
+            expect(fresh.getDebugEnvInfo().catalystCore).toBe("unknown")
+        } finally {
+            readSpy.mockRestore()
+            vi.resetModules()
+        }
     })
 })

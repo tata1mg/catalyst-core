@@ -398,6 +398,32 @@ final class WebViewTests: XCTestCase {
                       "Should not be loading from cache after reset")
     }
 
+    @available(iOS 15.0, *)
+    @MainActor
+    func testMediaCapturePermission_SubframeAndUntrustedOriginsAreDeniedWhileTrustedMainFrameProceeds() {
+        let appURL = URL(string: "https://app.example.com/")!
+        let partnerURL = URL(string: "https://partner.example.com/call")!
+        let delegate = WebViewNavigationDelegate(
+            viewModel: viewModel,
+            initialURL: appURL,
+            allowedUrlRules: ["https://partner.example.com/*", "*evil.example.net*"]
+        )
+
+        // Subframe on app's own origin or explicit allowedUrls prefix must be denied for every capture kind.
+        XCTAssertEqual(delegate.mediaCaptureDecision(originURL: appURL, isMainFrame: false, type: .microphone), .deny)
+        XCTAssertEqual(delegate.mediaCaptureDecision(originURL: appURL, isMainFrame: false, type: .camera), .deny)
+        XCTAssertEqual(delegate.mediaCaptureDecision(originURL: appURL, isMainFrame: false, type: .cameraAndMicrophone), .deny)
+        XCTAssertEqual(delegate.mediaCaptureDecision(originURL: partnerURL, isMainFrame: false, type: .microphone), .deny)
+
+        // Main frame on foreign, substring-only, or lookalike origins must be denied.
+        XCTAssertEqual(delegate.mediaCaptureDecision(originURL: URL(string: "https://evil.example.net/"), isMainFrame: true, type: .camera), .deny)
+        XCTAssertEqual(delegate.mediaCaptureDecision(originURL: URL(string: "https://partner.example.com.attacker.invalid/"), isMainFrame: true, type: .camera), .deny)
+
+        // Main frame on app origin or explicit prefix passes the origin/frame gate (.camera always reaches .prompt).
+        XCTAssertEqual(delegate.mediaCaptureDecision(originURL: appURL, isMainFrame: true, type: .camera), .prompt)
+        XCTAssertEqual(delegate.mediaCaptureDecision(originURL: partnerURL, isMainFrame: true, type: .camera), .prompt)
+    }
+
     // ========================================
     // Helper Methods
     // ========================================

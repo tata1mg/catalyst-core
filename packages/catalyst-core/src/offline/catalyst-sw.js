@@ -44,8 +44,8 @@ async function loadManifest(preferNetwork) {
         try {
             const response = await fetch(MANIFEST_URL, { cache: "no-store" })
             if (response.ok) {
-                await cache.put(MANIFEST_URL, response.clone())
-                const manifest = await response.json()
+                const manifest = await response.clone().json()
+                await cache.put(MANIFEST_URL, response)
                 cleanupOldCaches(manifest)
                 return manifest
             }
