@@ -1,0 +1,34 @@
+docs/scripts/check-csp.mjs
+  s_725e246b8858b4::t_584e3379e0cb36 1,5-6,77,91,132
+docs/server/nonceHtml.test.js
+  s_725e246b8858b4::t_8a9a5f7d5a081f 1-129
+docs/server/nonceHtml.js
+  s_725e246b8858b4::t_584e3379e0cb36 1-85
+docs/server/contentSecurityPolicy.js
+  s_725e246b8858b4::t_584e3379e0cb36 1-3,24,27-28,39-40
+docs/server/contentSecurityPolicy.test.js
+  s_725e246b8858b4::t_8a9a5f7d5a081f 10,12,19,36,39-43
+docs/package.json
+  s_725e246b8858b4::t_8a9a5f7d5a081f 8
+  s_725e246b8858b4::t_43e89caeccd87e 29
+docs/server/server.js
+  s_725e246b8858b4::t_584e3379e0cb36 12,199-200
+docs/package-lock.json
+  s_725e246b8858b4::t_da59481d8d91fc 13,8697-8770
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "23aa3b4095374b3b086aa32c0cc7bed6301a4caa",
+  "prompts": {},
+  "sessions": {
+    "s_725e246b8858b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a297f5-027a-7fc2-8035-2a2abb7ca482",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
