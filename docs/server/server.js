@@ -8,7 +8,7 @@ import { registerArchivedRedirects } from './archivedPages.js'
 import { createSitemapHandlers } from './sitemaps.js'
 import { htmlCacheControl } from './htmlCacheControl.js'
 import { loadErrorsCatalog } from '../src/js/data/errorsCatalog'
-import { contentSecurityPolicy } from './contentSecurityPolicy.js'
+import { setContentSecurityPolicy } from './contentSecurityPolicy.js'
 import { BOOTSTRAP_SNIPPET } from '../src/js/components/DocumentBootstrap.js'
 
 // Server middlewares are added here.
@@ -44,10 +44,7 @@ export function securityHeaders(req, res, next) {
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
     res.setHeader('Permissions-Policy', PERMISSIONS_POLICY)
     if (process.env.NODE_ENV === 'production') {
-        res.setHeader(
-            'Content-Security-Policy',
-            contentSecurityPolicy(res.locals.cspNonce, BOOTSTRAP_HASH)
-        )
+        setContentSecurityPolicy(res, BOOTSTRAP_HASH)
     }
     next()
 }

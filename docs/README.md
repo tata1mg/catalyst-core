@@ -221,3 +221,10 @@ a mint-tinted background, add `"card": { "tone": "mint" }` to its entry in
 `docs/release-pages.json`. Omit the field for the default purple tint. The card
 uses the same logo, text colours and layout with either palette. The `poster`
 field still supplies the film thumbnail and social metadata.
+
+### Content Security Policy
+
+For docs UI, put styles in CSS classes. Inline `style` attributes are blocked.
+Inline scripts and style tags need the request nonce or a matching CSP hash.
+Check the production build with `node scripts/check-csp.mjs <baseUrl>` from `docs/`.
+Use `--expect-style-fallback` only when verifying a deployment pinned to core without style nonces.

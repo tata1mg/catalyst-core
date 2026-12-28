@@ -147,14 +147,14 @@ const WebMcpToastBridge = () => {
     const visible = toasts.slice(-MAX_VISIBLE)
 
     return (
-        <div style={S.stack} aria-live="polite">
+        <div className="webmcp-toast-stack" aria-live="polite">
             {visible.map((t) => (
-                <div key={t.id} style={{ ...S.toast, ...(t.ok === false ? S.toastError : {}) }}>
-                    <div style={S.header}>
-                        <span style={S.icon}>{iconFor(t)}</span>
-                        <span style={S.label}>{labelFor(t)}</span>
+                <div key={t.id} className={t.ok === false ? "webmcp-toast webmcp-toast-error" : "webmcp-toast"}>
+                    <div className="webmcp-toast-header">
+                        <span className="webmcp-toast-icon">{iconFor(t)}</span>
+                        <span className="webmcp-toast-label">{labelFor(t)}</span>
                     </div>
-                    <div style={S.body}>{t.text}</div>
+                    <div className="webmcp-toast-body">{t.text}</div>
                 </div>
             ))}
         </div>
@@ -165,59 +165,6 @@ const WebMcpToastBridge = () => {
 function labelFor(toast) {
     if (toast.source === 'narrate') return 'AI'
     return toast.name || 'webmcp'
-}
-
-const S = {
-    stack: {
-        position: 'fixed',
-        right: 16,
-        top: 16,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 8,
-        zIndex: 999999,
-        pointerEvents: 'none',
-        width: 320,
-    },
-    toast: {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 4,
-        padding: '10px 14px',
-        borderRadius: 8,
-        background: 'rgba(17, 24, 39, 0.92)',
-        color: '#f9fafb',
-        boxShadow: '0 8px 24px rgba(0,0,0,0.25)',
-        font: '13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-    },
-    toastError: {
-        background: 'rgba(127, 29, 29, 0.95)',
-    },
-    header: {
-        display: 'flex',
-        alignItems: 'center',
-        gap: 6,
-    },
-    icon: { flexShrink: 0, fontSize: 12 },
-    label: {
-        fontWeight: 700,
-        fontSize: 11,
-        letterSpacing: 0.3,
-        textTransform: 'uppercase',
-        color: '#9ca3af',
-    },
-    body: {
-        wordBreak: 'break-word',
-        whiteSpace: 'pre-wrap',
-        maxHeight: 96,
-        overflowY: 'auto',
-        // Long results (a search_docs dump, a multi-line error) scroll
-        // inside the toast instead of stretching it to cover the page —
-        // this is the "content structure" fix: a short label up top always
-        // stays visible, and only the body (which can be arbitrarily long)
-        // is capped and scrollable.
-        pointerEvents: 'auto',
-    },
 }
 
 export default WebMcpToastBridge
