@@ -1,0 +1,27 @@
+docs/content/12-Migration/02-Version-Upgrades.md
+  s_e48a2feffa8808::t_3ba812ae3c7e2c 4,13-14
+docs/content/12-Migration/09-1.6.0-to-1.6.1.md
+  s_e48a2feffa8808::t_3ca651287b3570 1-44
+docs/content/12-Migration/10-1.6.1-to-1.7.0.md
+  s_e48a2feffa8808::t_14ddc538ba1bb2 1-55
+docs/content/12-Migration/11-1.7.0-to-1.8.0.md
+  s_e48a2feffa8808::t_ef19018ff09224 1-69
+packages/catalyst-core/changelog.md
+  s_e48a2feffa8808::t_596e5ff0cd38c9 5-6,14-31,44,46-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d5c9f934fb09b5883bd1368fbca732f43b83dd07",
+  "prompts": {},
+  "sessions": {
+    "s_e48a2feffa8808": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ceedfcc-1345-47dc-a883-6aa2453145c1",
+        "model": "unknown"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
