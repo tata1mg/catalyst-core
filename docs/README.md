@@ -227,4 +227,3 @@ field still supplies the film thumbnail and social metadata.
 For docs UI, put styles in CSS classes. Inline `style` attributes are blocked.
 Inline scripts and style tags need the request nonce or a matching CSP hash.
 Check the production build with `node scripts/check-csp.mjs <baseUrl>` from `docs/`.
-Use `--expect-style-fallback` only when verifying a deployment pinned to core without style nonces.

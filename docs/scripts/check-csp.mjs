@@ -1,14 +1,12 @@
-// Check a production docs server. Strict by default.
-// Use --expect-style-fallback only for a deployment pinned to core without style nonces.
+// Check the CSP of a running production docs server.
 import { createHash } from 'node:crypto'
 
 const [baseArg, ...flags] = process.argv.slice(2)
-if (!baseArg || flags.some((flag) => flag !== '--expect-style-fallback')) {
-    console.error('Usage: node scripts/check-csp.mjs <baseUrl> [--expect-style-fallback]')
+if (!baseArg || flags.length) {
+    console.error('Usage: node scripts/check-csp.mjs <baseUrl>')
     process.exit(1)
 }
 const base = new URL(baseArg)
-const fallback = flags.includes('--expect-style-fallback')
 const failures = []
 const nonces = new Set()
 const fail = (message) => failures.push(message)
@@ -76,7 +74,7 @@ async function check(route, expected) {
     }
     for (const [name, sources] of directives) {
         if (sources.includes("'unsafe-eval'") ||
-            (sources.includes("'unsafe-inline'") && !(fallback && name === 'style-src'))) {
+            sources.includes("'unsafe-inline'")) {
             fail(`${route}: unsafe source in ${name}`)
         }
     }
@@ -90,18 +88,14 @@ async function check(route, expected) {
         for (const nonce of scriptNonces) {
             if (nonces.has(nonce)) fail(`${route}: reused request nonce`)
             nonces.add(nonce)
-            if (!fallback && !style.includes(nonce)) fail(`${route}: script and style nonces differ`)
+            if (!style.includes(nonce)) fail(`${route}: script and style nonces differ`)
         }
-        if (fallback && !style.includes("'unsafe-inline'")) fail(`${route}: expected legacy style fallback`)
     }
 
     if (!response.headers.get('content-type')?.includes('text/html')) return
     for (const { name, attrs, body } of htmlTags(text.replace(/\r\n?/g, '\n'))) {
         if (attrs.has('style')) fail(`${route}: style attribute on <${name}>`)
         if (name !== 'style' && (name !== 'script' || attrs.has('src'))) continue
-        // The published renderer emits inert JSON-LD without a nonce and
-        // critical styles without a nonce. This exception is fallback-only.
-        if (fallback && !denyAll && (name === 'style' || attrs.get('type') === 'application/ld+json')) continue
         const sources = directives.get(`${name}-src-elem`) ??
             directives.get(`${name}-src`) ?? directives.get('default-src') ?? []
         if (!allowedInline(sources, attrs, body)) fail(`${route}: inline <${name}> has no matching nonce or hash`)
@@ -135,5 +129,5 @@ try {
     fail(error.message)
 }
 for (const message of failures) console.error(`FAIL ${message}`)
-console.log(`CSP ${fallback ? 'explicit style fallback' : 'strict'}: ${routes.size} URLs, ${nonces.size} unique nonces, ${failures.length} failures`)
+console.log(`CSP strict: ${routes.size} URLs, ${nonces.size} unique nonces, ${failures.length} failures`)
 if (failures.length) process.exitCode = 1

@@ -9,6 +9,7 @@ import { createSitemapHandlers } from './sitemaps.js'
 import { htmlCacheControl } from './htmlCacheControl.js'
 import { loadErrorsCatalog } from '../src/js/data/errorsCatalog'
 import { setContentSecurityPolicy } from './contentSecurityPolicy.js'
+import { nonceHtml } from './nonceHtml.js'
 import { BOOTSTRAP_SNIPPET } from '../src/js/components/DocumentBootstrap.js'
 
 // Server middlewares are added here.
@@ -195,4 +196,6 @@ export function addMiddlewares(app) {
     app.get('/favicon.ico', (req, res) => {
         res.sendFile(path.join(__dirname, '../public/img/favicon.ico'))
     })
+
+    if (process.env.NODE_ENV === 'production') app.use(nonceHtml)
 }
