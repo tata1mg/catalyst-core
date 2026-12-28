@@ -6,6 +6,7 @@ import android.util.Log
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import io.yourname.androidproject.CatalystConstants
+import io.yourname.androidproject.utils.WebPermissionPolicy
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -100,9 +101,27 @@ class PluginBridge(
 
     private val pluginIdToClassName = GeneratedPluginIndex.pluginIdToClassName
     private val pluginToCommands = GeneratedPluginIndex.pluginToCommands
+    private var trustedAppUrl: String? = null
+    private val allowedUrlRules: List<String> =
+        WebPermissionPolicy.parseAllowedUrlRules(properties.getProperty("accessControl.allowedUrls", ""))
+
+    fun setTrustedAppUrl(url: String) {
+        if (url.startsWith("http://") || url.startsWith("https://")) trustedAppUrl = url
+    }
 
     @JavascriptInterface
     fun emit(payload: String?) {
+        activity.runOnUiThread {
+            emitOnUiThread(payload)
+        }
+    }
+
+    private fun emitOnUiThread(payload: String?) {
+        if (!WebPermissionPolicy.isTrustedOrigin(origin = webView.url, appUrl = trustedAppUrl, allowedUrlRules = allowedUrlRules)) {
+            Log.w(TAG, "Rejected plugin message from untrusted origin: ${webView.url}")
+            return
+        }
+
         var request: PluginRequest? = null
 
         try {
