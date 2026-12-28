@@ -64,7 +64,7 @@ const createDeviceInfoError = (payload: any, fallbackMessage: string): Error => 
     return error
 }
 
-class WebBridge {
+export class WebBridge {
     /**
      * Registered callback handlers, keyed by native interface name.
      *
@@ -637,5 +637,4 @@ class WebBridge {
     }
 }
 
-/** @docs export:catalyst-core/WebBridge:default */
 export default WebBridge

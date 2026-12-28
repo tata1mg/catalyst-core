@@ -1,6 +1,6 @@
 {
     "name": "catalyst-core",
-    "version": "1.6.0",
+    "version": "1.6.1",
     "type": "module",
     "main": "./dist/index.jsx",
     "description": "Web framework that provides great performance out of the box",
@@ -27,8 +27,8 @@
             "default": "./dist/router/ClientRouter.js"
         },
         "./WebBridge": {
-            "types": "./dist/native/bridge/WebBridge.d.ts",
-            "default": "./dist/native/bridge/WebBridge.js"
+            "types": "./dist/WebBridge.d.ts",
+            "default": "./dist/WebBridge.js"
         },
         "./hooks": {
             "types": "./dist/native/bridge/hooks.d.ts",
@@ -46,7 +46,7 @@
                 "./dist/native/bridge/hooks.d.ts"
             ],
             "WebBridge": [
-                "./dist/native/bridge/WebBridge.d.ts"
+                "./dist/WebBridge.d.ts"
             ],
             "router/ClientRouter": [
                 "./dist/router/ClientRouter.d.ts"
