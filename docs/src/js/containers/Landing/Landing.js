@@ -344,6 +344,9 @@ function HomepageFooter() {
                             <Link to="/content/mcp-integration">
                                 MCP Integration
                             </Link>
+                            <Link to="/content/chrome-devtools-mcp">
+                                Chrome DevTools MCP
+                            </Link>
                             <Link to="/content/webmcp">WebMCP</Link>
                             <Link to="/content/cli-reference">
                                 CLI Reference

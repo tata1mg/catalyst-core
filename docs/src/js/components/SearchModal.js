@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import manifest from '../generated/docsManifest.json'
 import versions from '../generated/versions.json'
 import { loadSearchText } from '../search.js'
+import { searchPages } from '../docsFullText.js'
 
 /**
  * In-browser docs search (same model as the docs site's local-search plugin):
@@ -14,31 +15,20 @@ const LATEST = versions.find((version) => version.latest)?.label
 const index = manifest.filter((page) => page.version === LATEST)
 
 const search = (query, texts) => {
-    const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
-    if (!terms.length || !texts) return []
-
-    return index
-        .map((page) => {
-            const title = page.title.toLowerCase()
-            const body = (texts[page.url] || '').toLowerCase()
-            let score = 0
-            for (const term of terms) {
-                if (title.includes(term)) score += 10
-                else if (body.includes(term)) score += 1
-                else return null
-            }
-            return { page, score }
-        })
-        .filter(Boolean)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 10)
-        .map((entry) => entry.page)
+    if (!query.trim() || !texts) return []
+    const pages = index.map((page) => ({
+        ...page,
+        searchText: texts[page.url] || '',
+    }))
+    return searchPages(pages, query, { limit: 10 })
 }
 
 const SearchModal = ({ open, onClose }) => {
+    const navigate = useNavigate()
     const [query, setQuery] = useState('')
     const [active, setActive] = useState(0)
     const inputRef = useRef(null)
+    const activeItemRef = useRef(null)
     const [texts, setTexts] = useState(null)
     const [loadError, setLoadError] = useState(null)
     const [attempt, setAttempt] = useState(0)
@@ -73,15 +63,23 @@ const SearchModal = ({ open, onClose }) => {
                     Math.max(0, Math.min(current + 1, results.length - 1))
                 )
             if (event.key === 'ArrowUp')
-                setActive((current) => Math.max(current - 1, 0))
+                setActive((current) => Math.max(0, current - 1))
             if (event.key === 'Enter' && results[active]) {
+                event.preventDefault()
+                const targetUrl = results[active].url
                 onClose()
-                window.location.assign(results[active].url)
+                navigate(targetUrl)
             }
         }
         window.addEventListener('keydown', onKey)
         return () => window.removeEventListener('keydown', onKey)
-    }, [open, results, active, onClose])
+    }, [open, results, active, onClose, navigate])
+
+    useEffect(() => {
+        if (open) {
+            activeItemRef.current?.scrollIntoView({ block: 'nearest' })
+        }
+    }, [open, active, results])
 
     if (!open) return null
 
@@ -113,7 +111,10 @@ const SearchModal = ({ open, onClose }) => {
                 />
                 <ul className="search-results">
                     {results.map((page, index) => (
-                        <li key={page.url}>
+                        <li
+                            key={page.url}
+                            ref={index === active ? activeItemRef : null}
+                        >
                             <Link
                                 to={page.url}
                                 className={`search-result ${index === active ? 'active' : ''}`}

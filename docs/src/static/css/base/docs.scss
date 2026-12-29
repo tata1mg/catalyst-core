@@ -559,11 +559,27 @@ body {
 .docs-sidebar {
     background: var(--hub-sidebar-background);
     border-right: 1px solid var(--hub-border);
-    padding: 20px 12px 40px;
+    padding: 20px 22px 40px 12px;
     position: sticky;
     top: calc(60px + var(--safe-area-top));
     height: calc(100vh - 60px - var(--safe-area-top));
     overflow-y: auto;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--hub-border-strong) transparent;
+
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: var(--hub-border-strong);
+        border-radius: 999px;
+    }
 }
 
 .docs-sidebar-level {
