@@ -1,0 +1,14 @@
+src/server/renderer/handler.jsx
+  h_8f0187ee5d3081 268-278,292-298,302-318,485-494,517-526,545-551
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "939d0a75b432573328e29391dd966154faa3cd38",
+  "prompts": {},
+  "humans": {
+    "h_8f0187ee5d3081": {
+      "author": "Vishal Polley <vishal.polley@1mg.com>"
+    }
+  }
+}

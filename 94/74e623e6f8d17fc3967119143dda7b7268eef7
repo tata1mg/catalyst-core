@@ -1,0 +1,16 @@
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  h_d7d9de1560f99e 803,1289-1454
+packages/catalyst-core/mcp_v2/test/knowledge.test.ts
+  h_d7d9de1560f99e 131-169,257-274
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "9474e623e6f8d17fc3967119143dda7b7268eef7",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
