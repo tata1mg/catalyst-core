@@ -74,6 +74,11 @@ const legacy = [
         '/public_docs/content/Introduction/getting-started/',
         '/content/Introduction/getting-started',
     ],
+    [
+        '/public_docs/content/Universal%20App/universal-app',
+        '/content/Introduction/universal-app',
+    ],
+    ['/v/0/', '/v/0/content/Introduction/why-catalyst'],
 ]
 for (const [from, to] of legacy) {
     const res = await probe(base + from)

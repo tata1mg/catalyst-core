@@ -12,7 +12,7 @@ Import these native-only hooks (`Web = No`) and helpers from `"catalyst-core/hoo
 
 ## `useNotification`
 
-Multi-action hook for local notifications, push token registration, topic subscriptions, badge counts, and permission prompts (`WEBVIEW_CONFIG.notifications.enabled: true` required for push features). Does not use `execute` as a pattern (kept alongside `schedule` only as frozen deprecated aliases of `scheduleLocal`).
+Multi-action hook for local notifications, push token registration, topic subscriptions, badge counts, and permission prompts (`WEBVIEW_CONFIG.notifications.enabled: true` required for push features). Does not use `execute` as a pattern (kept alongside `schedule` only as frozen deprecated aliases of `scheduleLocal`). For Firebase setup (`google-services.json`), the `/notification` route, FCM HTTP v1 payloads, and Android tap handling, see [Android Google Sign-In & Push Setup](/content/Guides%20and%20Tutorials/android-google-sign-in-and-push).
 
 | Property | Type | Description |
 |----------|------|-------------|
@@ -54,7 +54,7 @@ function NotificationPanel() {
 
 ## `useNotificationPermission`
 
-Checks/requests native notification permission on mount (`Web = No`; returns `"NOT_DETERMINED"` on web).
+Checks/requests native notification permission on mount (`Web = No`; returns `"NOT_DETERMINED"` on web). Native values are uppercase: `"GRANTED"`, `"DENIED"`, or `"NOT_DETERMINED"`.
 
 | Property | Type | Description |
 |----------|------|-------------|
@@ -91,7 +91,7 @@ async function askNotificationAccess() {
 
 ## `useGoogleSignIn`
 
-Single-action hook (`execute` / alias `signIn`, `Web = No`) triggering native Google Sign-In (`WEBVIEW_CONFIG.googleSignIn` required). Optionally accepts default options passed to `useGoogleSignIn(defaultOptions)` merged with per-call options in `signIn(options)`.
+Single-action hook (`execute` / alias `signIn`, `Web = No`) triggering native Google Sign-In (`WEBVIEW_CONFIG.googleSignIn` required). Optionally accepts default options passed to `useGoogleSignIn(defaultOptions)` merged with per-call options in `signIn(options)`. For Android OAuth clients, SHA-1 fingerprints, and server ID token verification, see [Android Google Sign-In & Push Setup](/content/Guides%20and%20Tutorials/android-google-sign-in-and-push).
 
 | Property | Type | Description |
 |----------|------|-------------|

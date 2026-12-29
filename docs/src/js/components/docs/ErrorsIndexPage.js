@@ -218,13 +218,41 @@ const ErrorsIndexPage = () => {
     )
 }
 
-ErrorsIndexPage.setMetaData = () => [
-    <title key="title">Error reference | Catalyst</title>,
-    <meta
-        key="description"
-        name="description"
-        content="Every coded error the Catalyst framework can emit, with the cause and suggested fix for each."
-    />,
-]
+ErrorsIndexPage.setMetaData = () => {
+    const title = 'Error reference | Catalyst'
+    const description =
+        'Every coded error the Catalyst framework can emit, with the cause and suggested fix for each.'
+    const siteUrl = 'https://catalyst.1mg.com'
+    const schema = [
+        {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: title,
+            description,
+            url: `${siteUrl}/errors`,
+            inLanguage: 'en',
+            isPartOf: { '@type': 'WebSite', name: 'Catalyst', url: siteUrl },
+        },
+        {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Catalyst', item: siteUrl },
+                { '@type': 'ListItem', position: 2, name: 'Errors', item: `${siteUrl}/errors` },
+            ],
+        },
+    ]
+    return [
+        <title key="title">{title}</title>,
+        <meta key="description" name="description" content={description} />,
+        <meta key="og:title" property="og:title" content={title} />,
+        <meta key="og:description" property="og:description" content={description} />,
+        <meta key="twitter:title" name="twitter:title" content={title} />,
+        <meta key="twitter:description" name="twitter:description" content={description} />,
+        <script key="ld-json" type="application/ld+json">
+            {JSON.stringify(schema)}
+        </script>,
+    ]
+}
 
 export default ErrorsIndexPage

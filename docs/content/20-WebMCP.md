@@ -9,7 +9,7 @@ sidebar_position: 40
 
 # WebMCP
 
-WebMCP lets a page expose **tools** (named actions with a JSON-schema input) to an AI agent running in the browser. Catalyst ships it as `catalyst-core/webmcp`.
+WebMCP lets a page expose **tools** (named actions with a JSON-schema input) to an AI agent running in the browser. Catalyst ships it as `catalyst-core/webmcp` (introduced in [Catalyst 1.1.0](/releases/1.1.0)).
 
 WebMCP support is experimental. Its API, including `useTool`, `WebMcpProvider`, the route `tool` field, the `webmcp:*` document events, and `inspect`/`invokeTool`, may change in a minor release.
 

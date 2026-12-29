@@ -61,6 +61,17 @@ Universal app behavior is controlled through `WEBVIEW_CONFIG`, including:
 - `notifications.enabled`
 - `android.buildOptimisation`
 
+## Catalyst vs. React Native vs. Capacitor
+
+| Dimension | Catalyst | React Native | Capacitor |
+|-----------|----------|--------------|-----------|
+| **UI layer** | One React SSR codebase rendered in browsers and native WebView hosts | React components rendered as native platform views; web needs separate tooling | Any web framework bundled inside system WebViews |
+| **Native APIs** | Built-in `WebBridge` and hooks (`catalyst-core/hooks`) | JSI, Turbo Modules, and Fabric ViewManagers | Official and community plugins in editable `ios/` and `android/` projects |
+| **Delivery** | Release apps load your hosted HTTPS SSR origin (`WEBVIEW_CONFIG.url`) with `public/offline.html` and optional route snapshots | JS bundle ships inside the native binary | Built web assets typically bundled locally and synced via `npx cap sync` |
+| **Build tooling** | `npm run android` / `npm run ios` CLI scripts (no Android Studio needed; Xcode on macOS for iOS) | Node, JDK, Android Studio SDK, and Xcode on macOS | CLI plus Android Studio and Xcode |
+
+See [Ship a React Web App to iOS and Android](/content/Guides%20and%20Tutorials/ship-react-web-app) for the full comparison and walkthrough.
+
 ## Start Here
 
 - [First Universal App](/content/Guides%20and%20Tutorials/First%20Universal%20App/first-universal-app)

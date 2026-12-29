@@ -9,7 +9,7 @@ id: vite-customization
 # Vite Customization
 
 Catalyst builds the browser and SSR runtimes with Vite. Applications can append plugins to
-either pipeline through a root-level `buildConfig.js` file.
+either pipeline through a root-level `buildConfig.js` file. Optional Vite 8 support and `catalyst migrate check` shipped in [Catalyst 1.6.0](/releases/1.6.0).
 
 ```javascript title="buildConfig.js"
 import { visualizer } from "rollup-plugin-visualizer"

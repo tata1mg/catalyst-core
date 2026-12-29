@@ -1,5 +1,6 @@
 ---
-title: What is Catalyst AI
+title: "Catalyst AI: On-Device, Web & Cloud AI"
+sidebar_label: "What is Catalyst AI"
 description: "Catalyst AI runs one piece of code on the phone, in the browser tab or in the cloud, choosing the best place for each device and request."
 slug: what-is-catalyst-ai
 id: what-is-catalyst-ai
@@ -13,7 +14,7 @@ Say your app lets a customer record a voice note and wants a one-paragraph summa
 - In a desktop browser it can run in the **browser tab**, after a one-time model download.
 - On an older Android phone, where the model will not fit, it can fall back to a **cloud model**, if you allow that.
 
-Catalyst AI is the part of Catalyst that makes this one piece of code instead of three:
+Catalyst AI is the part of Catalyst that makes this one piece of code instead of three (on-device iOS AI launched in [Catalyst 1.0.1](/releases/1.0.1); see the [1.7.0 to 1.8.0 upgrade guide](/content/Migration/1.7.0-to-1.8.0) for the latest package details):
 
 ```javascript
 const { generate, output, error } = useAI({ provider: "auto" });

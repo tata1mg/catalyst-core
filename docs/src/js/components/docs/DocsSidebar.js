@@ -71,23 +71,23 @@ const Category = ({ node, currentUrl, depth }) => {
     const [open, setOpen] = useState(containsCurrent)
 
     return (
-        <div className={`docs-sidebar-category depth-${depth}`}>
-            <button
+        <details
+            className={`docs-sidebar-category depth-${depth}`}
+            open={open}
+            onToggle={(e) => setOpen(e.currentTarget.open)}
+        >
+            <summary
                 className={`docs-sidebar-category-label ${containsCurrent ? 'active-trail' : ''}`}
-                onClick={() => setOpen(!open)}
-                aria-expanded={open}
             >
                 <Caret open={open} />
                 {node.label}
-            </button>
-            {open && (
-                <TreeLevel
-                    node={node}
-                    currentUrl={currentUrl}
-                    depth={depth + 1}
-                />
-            )}
-        </div>
+            </summary>
+            <TreeLevel
+                node={node}
+                currentUrl={currentUrl}
+                depth={depth + 1}
+            />
+        </details>
     )
 }
 

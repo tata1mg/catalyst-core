@@ -2,7 +2,14 @@ import React, { useState } from 'react'
 import { useParams, Link } from 'react-router'
 import DocsSidebar from './DocsSidebar'
 import { loadErrorsCatalog, githubBlobUrlFor } from '../../data/errorsCatalog'
-import { resolveErrorRequest, errorPageMeta, lookupEntry } from '../../data/errorsRoute'
+import {
+    resolveErrorRequest,
+    errorPageMeta,
+    lookupEntry,
+    categoryContext,
+    relatedCodes,
+    errorStructuredData,
+} from '../../data/errorsRoute'
 
 const { data: catalog } = loadErrorsCatalog()
 
@@ -19,6 +26,8 @@ const ErrorPage = () => {
     const [sidebarOpen, setSidebarOpen] = useState(false)
 
     const entry = lookupEntry(catalog, code)
+    const context = entry ? categoryContext(entry.category) : null
+    const siblings = entry ? relatedCodes(catalog, entry.category, code) : []
 
     return (
         <div className="docs-shell">
@@ -69,6 +78,9 @@ const ErrorPage = () => {
                         </div>
                     ) : (
                         <>
+                            <p className="error-ref-eyebrow">
+                                Catalyst error reference · {entry.category}
+                            </p>
                             <div className="error-page-header">
                                 <h1>{code}</h1>
                                 <span className="error-category-badge">
@@ -80,6 +92,41 @@ const ErrorPage = () => {
                             <Field label="Suggested action">
                                 {entry.suggestedAction}
                             </Field>
+                            <section className="error-field">
+                                <h2>About {entry.category} errors</h2>
+                                <p>{context.summary}</p>
+                                <p className="error-context-links">
+                                    <Link to={context.guideUrl}>
+                                        {context.guideLabel}
+                                    </Link>
+                                    {' · '}
+                                    <Link to="/content/API Reference/error-api">
+                                        Error API reference
+                                    </Link>
+                                    {' · '}
+                                    <Link to="/errors">All error codes</Link>
+                                </p>
+                            </section>
+                            {siblings.length > 0 && (
+                                <section className="error-field">
+                                    <h2>Related {entry.category} errors</h2>
+                                    <ul className="error-related-list">
+                                        {siblings.map(
+                                            ({ code: siblingCode, message }) => (
+                                                <li key={siblingCode}>
+                                                    <Link
+                                                        to={`/errors/${entry.category}/${siblingCode}`}
+                                                    >
+                                                        <code>{siblingCode}</code>
+                                                        {' — '}
+                                                        {message}
+                                                    </Link>
+                                                </li>
+                                            )
+                                        )}
+                                    </ul>
+                                </section>
+                            )}
                             <p className="error-source-link">
                                 <a
                                     href={githubBlobUrlFor(entry.category, code)}
@@ -141,9 +188,17 @@ ErrorPage.setMetaData = (routeData) => {
     return [
         <title key="title">{title}</title>,
         <meta key="description" name="description" content={description} />,
+        <meta key="og:title" property="og:title" content={title} />,
+        <meta key="og:description" property="og:description" content={description} />,
+        <meta key="twitter:title" name="twitter:title" content={title} />,
+        <meta key="twitter:description" name="twitter:description" content={description} />,
         // An unknown error code must stay out of the index.
         ...(entry
-            ? []
+            ? [
+                  <script key="ld-json" type="application/ld+json">
+                      {JSON.stringify(errorStructuredData(code, entry))}
+                  </script>,
+              ]
             : [<meta key="robots" name="robots" content="noindex" />]),
     ]
 }

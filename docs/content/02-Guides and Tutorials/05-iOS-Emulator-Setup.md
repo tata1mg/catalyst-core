@@ -1,7 +1,7 @@
 ---
-title: "iOS Simulator Setup on Mac for Catalyst Apps"
+title: "iOS Simulator Setup on Mac (Xcode & CLI)"
 sidebar_label: "iOS Simulator Setup"
-description: "Set up the iOS simulator on a Mac to run your Catalyst universal app: Xcode requirements, simulator runtime install, configuration and troubleshooting."
+description: "How to install and run the iOS simulator on Mac with Xcode or xcrun simctl CLI, configure Catalyst iOS builds, and handle CI without a local Mac."
 slug: ios-emulator-setup
 id: ios-emulator-setup
 ---
@@ -39,7 +39,7 @@ A release build archives for any iOS device, so it only needs step 1.
 
 ## Without a terminal
 
-In CI, or when an agent runs the command, nothing is asked. A step that needs an answer fails at once with [NATIVE-005](https://github.com/tata1mg/catalyst-core/blob/main/errors/NATIVE/NATIVE-005.md), and the message names the flag that answers it:
+In CI, or when an agent runs the command, nothing is asked. A step that needs an answer fails at once with [NATIVE-005](/errors/NATIVE/NATIVE-005), and the message names the flag that answers it:
 
 ```bash
 npx catalyst buildApp:ios --yes --accept-licenses
@@ -97,6 +97,33 @@ To set the app icon, replace `public/icon.png` with a square PNG of at least 102
 
 ---
 
+## Install iOS Simulator on Mac (Xcode & Terminal)
+
+If you prefer installing or checking runtimes manually before running Catalyst:
+
+- **In Xcode:** Open **Xcode → Settings → Components**, then download the iOS Simulator runtime you need.
+- **From Terminal:** Download the latest iOS runtime and inspect available devices without opening Xcode:
+
+```bash
+# Download the iOS Simulator runtime
+xcodebuild -downloadPlatform iOS
+
+# List installed runtimes and simulators
+xcrun simctl list runtimes
+xcrun simctl list devices available
+
+# Create a simulator if none exists
+xcrun simctl create "Catalyst iPhone" "iPhone 16 Pro"
+```
+
+## Without a local Mac (CI and cloud builds)
+
+Apple restricts iOS Simulator and Xcode builds to macOS, so you cannot run `npm run ios` directly on Linux or Windows. On those machines, develop against web (`npm run start`) or Android (`npm run android`), and run iOS builds on a macOS CI runner (for example, GitHub Actions `macos-latest`) with:
+
+```bash
+npx catalyst buildApp:ios --yes --accept-licenses
+```
+
 ## Useful commands
 
 ```bash
@@ -108,6 +135,9 @@ xcrun simctl shutdown all
 
 # Boot a simulator by name
 xcrun simctl boot "Catalyst iPhone"
+
+# Open the Simulator app on macOS
+open -a Simulator
 ```
 
 ---
@@ -116,8 +146,8 @@ xcrun simctl boot "Catalyst iPhone"
 
 | Issue | Solution |
 |-------|----------|
-| [IOS-002](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-002.md) Full Xcode is not installed or selected | Install Xcode and run `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer` |
-| [IOS-003](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-003.md) Xcode setup is not finished | Run `sudo xcodebuild -license accept` and `sudo xcodebuild -runFirstLaunch` |
-| [IOS-004](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-004.md) No iOS simulator runtime | Run again in a terminal or with `--yes`, or run `xcodebuild -downloadPlatform iOS` |
-| [IOS-014](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-014.md) No connected iPhone found | Unlock the iPhone, trust this Mac and turn on Developer Mode, or drop `--device` |
-| [IOS-015](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-015.md) No address the iPhone can reach this Mac on | Join the Mac and the iPhone to the same Wi-Fi and check the Local Hostname in System Settings > General > Sharing |
+| [IOS-002](/errors/IOS/IOS-002) Full Xcode is not installed or selected | Install Xcode and run `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer` |
+| [IOS-003](/errors/IOS/IOS-003) Xcode setup is not finished | Run `sudo xcodebuild -license accept` and `sudo xcodebuild -runFirstLaunch` |
+| [IOS-004](/errors/IOS/IOS-004) No iOS simulator runtime | Run again in a terminal or with `--yes`, or run `xcodebuild -downloadPlatform iOS` |
+| [IOS-014](/errors/IOS/IOS-014) No connected iPhone found | Unlock the iPhone, trust this Mac and turn on Developer Mode, or drop `--device` |
+| [IOS-015](/errors/IOS/IOS-015) No address the iPhone can reach this Mac on | Join the Mac and the iPhone to the same Wi-Fi and check the Local Hostname in System Settings > General > Sharing |

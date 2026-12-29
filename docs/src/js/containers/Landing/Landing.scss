@@ -442,6 +442,9 @@
 }
 
 .feature {
+    display: block;
+    text-decoration: none;
+    color: inherit;
     background: var(--hub-card-background);
     border: 1px solid var(--hub-border);
     border-radius: var(--radius-lg);
@@ -545,6 +548,9 @@
 }
 
 .platformCard {
+    display: block;
+    text-decoration: none;
+    color: inherit;
     text-align: center;
     padding: 3rem 2rem;
     background: var(--hub-card-background);
@@ -656,14 +662,14 @@
 
 .footerLinks {
     display: flex;
-    gap: 5rem;
+    gap: 2.5rem;
 }
 
 .footerLinkColumn {
     display: flex;
     flex-direction: column;
-    gap: 0.375rem;
-    min-width: 220px;
+    gap: 0.25rem;
+    min-width: 150px;
 }
 
 .footerLinkColumn h3 {

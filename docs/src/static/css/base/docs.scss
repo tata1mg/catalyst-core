@@ -619,6 +619,11 @@ body {
     padding: 7px 10px;
     cursor: pointer;
     border-radius: var(--radius-xs);
+    list-style: none;
+
+    &::-webkit-details-marker {
+        display: none;
+    }
 
     &:hover {
         background: var(--hub-card-background);
@@ -627,6 +632,10 @@ body {
     &.active-trail {
         color: var(--hub-primary);
     }
+}
+
+details.docs-sidebar-category[open] > summary .docs-sidebar-caret {
+    transform: rotate(90deg);
 }
 
 .docs-sidebar-caret {
@@ -1646,6 +1655,42 @@ body {
 
     .errors-code-msg {
         color: var(--hub-text);
+    }
+}
+
+.error-ref-eyebrow {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--hub-text-muted);
+    margin: 0 0 8px;
+}
+
+.error-context-links {
+    margin-top: 8px;
+}
+
+.error-related-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    a {
+        color: var(--hub-primary);
+        text-decoration: none;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    code {
+        font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+        font-size: var(--text-sm);
     }
 }
 

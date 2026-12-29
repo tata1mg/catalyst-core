@@ -2,7 +2,7 @@ import React from 'react'
 import { Link } from 'react-router'
 import ReleaseVideo from './ReleaseVideo'
 import ReleaseTitleCard from './ReleaseTitleCard'
-import { RELEASES, LATEST_RELEASE, formatDate, releaseVideoObject } from './releaseData'
+import { RELEASES, LATEST_RELEASE, formatDate } from './releaseData'
 import styles from './Releases.scss'
 
 /** /releases: the latest release with its film up front, then the rest. */
@@ -96,28 +96,41 @@ const ReleasesIndex = () => {
     )
 }
 
-ReleasesIndex.setMetaData = () => [
-    <title key="title">Releases | Catalyst</title>,
-    <meta
-        key="description"
-        name="description"
-        content="What each version of Catalyst ships, with the release film for each one."
-    />,
-    // The page plays the latest film in its featured slot.
-    ...(LATEST_RELEASE?.release?.video
-        ? [
-              <script key="ld-json" type="application/ld+json">
-                  {JSON.stringify(
-                      releaseVideoObject(
-                          LATEST_RELEASE.release,
-                          LATEST_RELEASE.title,
-                          'https://catalyst.1mg.com/releases',
-                          'https://catalyst.1mg.com'
-                      )
-                  )}
-              </script>,
-          ]
-        : []),
-]
+ReleasesIndex.setMetaData = () => {
+    const title = 'Releases | Catalyst'
+    const description =
+        'What each version of Catalyst ships, with the release film for each one.'
+    const siteUrl = 'https://catalyst.1mg.com'
+    const schema = [
+        {
+            '@context': 'https://schema.org',
+            '@type': 'CollectionPage',
+            name: title,
+            description,
+            url: `${siteUrl}/releases`,
+            inLanguage: 'en',
+            isPartOf: { '@type': 'WebSite', name: 'Catalyst', url: siteUrl },
+        },
+        {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Catalyst', item: siteUrl },
+                { '@type': 'ListItem', position: 2, name: 'Releases', item: `${siteUrl}/releases` },
+            ],
+        },
+    ]
+    return [
+        <title key="title">{title}</title>,
+        <meta key="description" name="description" content={description} />,
+        <meta key="og:title" property="og:title" content={title} />,
+        <meta key="og:description" property="og:description" content={description} />,
+        <meta key="twitter:title" name="twitter:title" content={title} />,
+        <meta key="twitter:description" name="twitter:description" content={description} />,
+        <script key="ld-json" type="application/ld+json">
+            {JSON.stringify(schema)}
+        </script>,
+    ]
+}
 
 export default ReleasesIndex

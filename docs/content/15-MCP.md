@@ -1,14 +1,14 @@
 ---
-title: "Catalyst MCP Server for Universal Apps"
+title: "Catalyst MCP Server for AI Coding Tools"
 sidebar_label: "MCP Integration"
-description: "Set up the Catalyst MCP server so Claude Desktop and other AI tools get project-aware answers on routing, config, builds and your universal app."
+description: "Connect Claude Code, Claude Desktop, Cursor, or other AI tools to the Catalyst MCP server for project-aware routing, config, build, and debugging help."
 slug: mcp-integration
 id: mcp-integration
 ---
 
 # MCP (Model Context Protocol) Integration
 
-Catalyst supports [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) so AI tools can connect to a project-aware server instead of working from generic assumptions. This is useful when you want framework-aware answers about routing, configuration, build flow, and project setup.
+Catalyst supports [Model Context Protocol (MCP)](https://modelcontextprotocol.io/) so AI tools can connect to a project-aware server instead of working from generic assumptions. This is useful when you want framework-aware answers about routing, configuration, build flow, and project setup. Live browser debugging (`plan_browser_debug`) and performance checks (`performance_check`) shipped in [Catalyst 1.7.0](/releases/1.7.0).
 
 ## Setting Up MCP Support
 

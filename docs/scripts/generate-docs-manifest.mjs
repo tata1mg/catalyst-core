@@ -677,7 +677,7 @@ export default ${make}(${index}, Doc)
 import React from "react"
 import DocPage from "../components/docs/DocPage"
 import ReleasePage from "../containers/Releases/ReleasePage"
-import { releaseVideoObject } from "../containers/Releases/releaseData"
+import { releaseVideoObject, isoUploadDate } from "../containers/Releases/releaseData"
 import manifest from "./docsManifest.json"
 
 const SITE_URL = (process.env.SITE_URL || "https://catalyst.1mg.com").split("/").slice(0, 3).join("/")
@@ -687,10 +687,12 @@ const structuredData = (meta) => {
     const url = SITE_URL + encodeURI(meta.canonical || meta.url)
     const crumbs = [
         { name: "Catalyst", item: SITE_URL },
-        ...(meta.breadcrumbs || []).map((crumb) => ({
-            name: crumb.name,
-            item: SITE_URL + encodeURI(crumb.url),
-        })),
+        ...(meta.breadcrumbs || [])
+            .map((crumb) => ({
+                name: crumb.name,
+                item: SITE_URL + encodeURI(crumb.url),
+            }))
+            .filter((crumb) => crumb.item !== url),
         { name: meta.sidebarLabel || meta.title, item: url },
     ]
     // Talks listed in a page's frontmatter (videos): one VideoObject each, so
@@ -753,14 +755,40 @@ export const makeReleasePage = (manifestIndex, Content) => {
     const Page = () => <ReleasePage meta={meta} Content={Content} />
     Page.displayName = "ReleasePage_" + manifestIndex
     const hasFilm = Boolean(meta.release.video)
-    Page.setMetaData = () => [
-        <title key="title">{"What's new in " + meta.title}</title>,
-        <meta key="description" name="description" content={meta.description} />,
+    const pageUrl = SITE_URL + encodeURI(meta.canonical || meta.url)
+    const pageTitle = "What's new in " + meta.title
+    const schema = [
+        {
+            "@context": "https://schema.org",
+            "@type": "TechArticle",
+            headline: pageTitle,
+            description: meta.description,
+            datePublished: isoUploadDate(meta.release.date),
+            url: pageUrl,
+            inLanguage: "en",
+            isPartOf: { "@type": "WebSite", name: "Catalyst", url: SITE_URL },
+        },
+        {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Catalyst", item: SITE_URL },
+                { "@type": "ListItem", position: 2, name: "Releases", item: SITE_URL + "/releases" },
+                { "@type": "ListItem", position: 3, name: meta.title, item: pageUrl },
+            ],
+        },
         ...(hasFilm
-            ? [
-                  <script key="ld-json" type="application/ld+json">{JSON.stringify(releaseVideoObject(meta.release, meta.title, SITE_URL + encodeURI(meta.canonical || meta.url), SITE_URL))}</script>,
-              ]
+            ? [releaseVideoObject(meta.release, meta.title, pageUrl, SITE_URL)]
             : []),
+    ]
+    Page.setMetaData = () => [
+        <title key="title">{pageTitle}</title>,
+        <meta key="description" name="description" content={meta.description} />,
+        <meta key="og:title" property="og:title" content={pageTitle} />,
+        <meta key="og:description" property="og:description" content={meta.description} />,
+        <meta key="twitter:title" name="twitter:title" content={pageTitle} />,
+        <meta key="twitter:description" name="twitter:description" content={meta.description} />,
+        <script key="ld-json" type="application/ld+json">{JSON.stringify(schema)}</script>,
     ]
     return Page
 }
@@ -822,6 +850,8 @@ const emitSeoFiles = (pages) => {
             .filter((page) => page.kind === 'release' && page.release?.video)
             .map((page) => [page.url, page])
     )
+    const videoDate = (date) =>
+        /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${date}T00:00:00+05:30` : date
     const videoXml = (page) =>
         [
             `        <video:video>`,
@@ -832,7 +862,7 @@ const emitSeoFiles = (pages) => {
             ...(page.release.videoSeconds
                 ? [`            <video:duration>${page.release.videoSeconds}</video:duration>`]
                 : []),
-            `            <video:publication_date>${esc(page.release.date)}</video:publication_date>`,
+            `            <video:publication_date>${esc(videoDate(page.release.date))}</video:publication_date>`,
             `        </video:video>`,
         ].join('\n')
 

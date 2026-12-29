@@ -17,36 +17,42 @@ const features = [
     {
         title: 'SSR Framework',
         icon: 'server',
+        to: '/content/Core Concepts/rendering-modes',
         description:
             'Render dynamic pages on the server with predictable performance and better discoverability for content-heavy experiences.',
     },
     {
         title: 'Performance',
         icon: 'speed',
+        to: '/content/Core Concepts/performance-profiling',
         description:
             'Optimize load time through intelligent JS/CSS injection, fine-grained delivery, and SEO-friendly rendering defaults.',
     },
     {
         title: 'Customizable',
         icon: 'settings',
+        to: '/content/Guides and Tutorials/vite-customization',
         description:
             'Start with zero-config defaults, then extend quickly with integrations and production-ready out-of-the-box capabilities.',
     },
     {
         title: 'Data Fetching',
         icon: 'data',
+        to: '/content/data-fetching',
         description:
             'Unify server and client fetching patterns so teams can build reliable data workflows at scale.',
     },
     {
         title: 'Route Management',
         icon: 'routes',
+        to: '/content/Routing/routing/index',
         description:
             'Handle nested routes, dynamic parameters, and transitions with a clean and maintainable routing model.',
     },
     {
         title: 'Universal Apps',
         icon: 'devices',
+        to: '/content/Introduction/universal-app',
         description:
             'Ship Web, iOS, and Android experiences from one shared React codebase without fragmenting your architecture.',
     },
@@ -107,15 +113,15 @@ function FeatureIcon({ type }) {
     )
 }
 
-function Feature({ title, icon, description }) {
+function Feature({ title, icon, to, description }) {
     return (
-        <div className={styles.feature}>
+        <Link to={to} className={styles.feature}>
             <div className={styles.featureIcon} aria-hidden="true">
                 <FeatureIcon type={icon} />
             </div>
             <h3 className={styles.featureTitle}>{title}</h3>
             <p className={styles.featureDescription}>{description}</p>
-        </div>
+        </Link>
     )
 }
 
@@ -243,27 +249,36 @@ function UniversalSection() {
                     production-ready.
                 </p>
                 <div className={styles.platformGrid}>
-                    <div className={styles.platformCard}>
+                    <Link
+                        to="/content/Introduction/getting-started"
+                        className={styles.platformCard}
+                    >
                         <div className={styles.platformIcon}>Web</div>
                         <p>
                             Server-side rendering, code splitting, and SEO
                             readiness for high-performing experiences.
                         </p>
-                    </div>
-                    <div className={styles.platformCard}>
+                    </Link>
+                    <Link
+                        to="/content/Guides and Tutorials/ios-emulator-setup"
+                        className={styles.platformCard}
+                    >
                         <div className={styles.platformIcon}>iOS</div>
                         <p>
                             Native APIs, notifications, camera access, and
                             device capabilities through a unified interface.
                         </p>
-                    </div>
-                    <div className={styles.platformCard}>
+                    </Link>
+                    <Link
+                        to="/content/Guides and Tutorials/android-emulator-setup"
+                        className={styles.platformCard}
+                    >
                         <div className={styles.platformIcon}>Android</div>
                         <p>
                             Flexible native integrations with camera, storage,
                             and platform-specific extensions.
                         </p>
-                    </div>
+                    </Link>
                 </div>
             </div>
         </section>
@@ -316,6 +331,28 @@ function HomepageFooter() {
                             <Link to="/content/Introduction/universal-app">
                                 Universal App
                             </Link>
+                            <Link to="/content/Core Concepts/rendering-modes">
+                                Rendering Modes
+                            </Link>
+                            <Link to="/errors">Error Reference</Link>
+                        </div>
+                        <div className={styles.footerLinkColumn}>
+                            <h3>Features & Releases</h3>
+                            <Link to="/content/Catalyst AI/what-is-catalyst-ai">
+                                Catalyst AI
+                            </Link>
+                            <Link to="/content/mcp-integration">
+                                MCP Integration
+                            </Link>
+                            <Link to="/content/webmcp">WebMCP</Link>
+                            <Link to="/content/cli-reference">
+                                CLI Reference
+                            </Link>
+                            <Link to="/releases">All Releases</Link>
+                            <Link to="/releases/1.7.0">Catalyst 1.7.0</Link>
+                            <Link to="/releases/1.6.0">Catalyst 1.6.0</Link>
+                            <Link to="/releases/1.4.0">Catalyst 1.4.0</Link>
+                            <Link to="/releases/1.2.1">Catalyst 1.2.1</Link>
                         </div>
                         <div className={styles.footerLinkColumn}>
                             <h3>Community</h3>
@@ -376,28 +413,31 @@ export default function Landing() {
 // Carried over from the Docusaurus homepage, which passed these to <Layout>.
 // Doc pages get their own from the generated routes; without this the most
 // linked page on the site would ship with no title at all.
-Landing.setMetaData = () => [
-    <title key="title">
-        Catalyst: Universal App Framework for iOS, Android and Web
-    </title>,
-    <meta
-        key="description"
-        name="description"
-        content="Catalyst is a universal app framework. Build a server-rendered React web app and native Android and iOS apps from one codebase, with native device APIs built in."
-    />,
-    // Ties the site to its other official profiles so search engines can
-    // connect them. Only profiles the project owns belong here.
-    <script key="ld-json" type="application/ld+json">
-        {JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebSite",
-            name: "Catalyst",
-            url: "https://catalyst.1mg.com",
-            sameAs: [
-                "https://x.com/shipcatalyst",
-                "https://github.com/tata1mg/catalyst-core",
-                "https://www.npmjs.com/package/catalyst-core",
-            ],
-        })}
-    </script>,
-]
+Landing.setMetaData = () => {
+    const title = 'Catalyst: Universal App Framework for iOS, Android and Web'
+    const description =
+        'Catalyst is a universal app framework. Build a server-rendered React web app and native Android and iOS apps from one codebase, with native device APIs built in.'
+    return [
+        <title key="title">{title}</title>,
+        <meta key="description" name="description" content={description} />,
+        <meta key="og:title" property="og:title" content={title} />,
+        <meta key="og:description" property="og:description" content={description} />,
+        <meta key="twitter:title" name="twitter:title" content={title} />,
+        <meta key="twitter:description" name="twitter:description" content={description} />,
+        // Ties the site to its other official profiles so search engines can
+        // connect them. Only profiles the project owns belong here.
+        <script key="ld-json" type="application/ld+json">
+            {JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                name: "Catalyst",
+                url: "https://catalyst.1mg.com",
+                sameAs: [
+                    "https://x.com/shipcatalyst",
+                    "https://github.com/tata1mg/catalyst-core",
+                    "https://www.npmjs.com/package/catalyst-core",
+                ],
+            })}
+        </script>,
+    ]
+}
