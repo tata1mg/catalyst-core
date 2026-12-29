@@ -5,10 +5,19 @@ import ReleaseTitleCard from './ReleaseTitleCard'
 import { RELEASES, LATEST_RELEASE, formatDate } from './releaseData'
 import styles from './Releases.scss'
 
+const SITE_URL = (
+    (typeof process !== 'undefined' && process.env?.SITE_URL) ||
+    'https://catalyst.1mg.com'
+)
+    .split('/')
+    .slice(0, 3)
+    .join('/')
+
 /** /releases: the latest release with its film up front, then the rest. */
 const ReleasesIndex = () => {
     const latest = LATEST_RELEASE
     const earlier = RELEASES.slice(1)
+    const films = RELEASES.filter((page) => page.release.video)
 
     return (
         <div className={styles.page}>
@@ -45,9 +54,19 @@ const ReleasesIndex = () => {
                         <p className={styles.summary}>
                             {latest.release.summary}
                         </p>
-                        <Link to={latest.url} className={styles.more}>
-                            {"Read what's new"}
-                        </Link>
+                        <div className={styles.featuredActions}>
+                            <Link to={latest.url} className={styles.more}>
+                                {"Read what's new"}
+                            </Link>
+                            {latest.release.video && (
+                                <Link
+                                    to={`${latest.url}/watch`}
+                                    className={styles.watchPill}
+                                >
+                                    Watch film
+                                </Link>
+                            )}
+                        </div>
                     </div>
                 </section>
 
@@ -87,6 +106,31 @@ const ReleasesIndex = () => {
                     </>
                 )}
 
+                {films.length > 0 && (
+                    <section aria-label="Watch release films">
+                        <h2 className={styles.sectionLabel}>
+                            Watch release films
+                        </h2>
+                        <nav
+                            className={styles.watchPills}
+                            aria-label="Release films"
+                        >
+                            {films.map((page) => (
+                                <Link
+                                    key={`${page.url}/watch`}
+                                    to={`${page.url}/watch`}
+                                    className={styles.watchPill}
+                                >
+                                    v{page.release.version} film
+                                    {page.release.videoSeconds
+                                        ? ` · ${page.release.videoSeconds}s`
+                                        : ''}
+                                </Link>
+                            ))}
+                        </nav>
+                    </section>
+                )}
+
                 <p className={styles.footnote}>
                     Pre-1.0 betas are listed in the{' '}
                     <Link to="/content/changelog">changelog</Link>.
@@ -100,7 +144,7 @@ ReleasesIndex.setMetaData = () => {
     const title = 'Releases | Catalyst'
     const description =
         'What each version of Catalyst ships, with the release film for each one.'
-    const siteUrl = 'https://catalyst.1mg.com'
+    const siteUrl = SITE_URL
     const schema = [
         {
             '@context': 'https://schema.org',

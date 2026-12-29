@@ -201,10 +201,11 @@
 .links {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 18px;
     font-size: var(--text-md);
 
-    a {
+    a:not(.watchPill) {
         color: var(--hub-text-muted);
         text-decoration: none;
         transition: color var(--dur-fast) var(--ease);
@@ -511,6 +512,41 @@
     font-size: var(--text-lg);
     line-height: 1.65;
     color: var(--hub-text-muted);
+}
+
+.featuredActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+}
+
+.watchPills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.watchPill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    background: var(--hub-primary-soft);
+    border: 1px solid var(--hub-primary-soft);
+    color: var(--hub-primary);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+        background-color var(--dur-fast) var(--ease),
+        border-color var(--dur-fast) var(--ease);
+
+    &:hover {
+        border-color: var(--hub-primary);
+        color: var(--hub-primary);
+    }
 }
 
 .watchMore {

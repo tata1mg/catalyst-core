@@ -226,7 +226,10 @@ const ReleasePage = ({ meta, Content }) => {
                     </div>
                     <div className={styles.links}>
                         {release.video && (
-                            <Link to={`${meta.url}/watch`}>
+                            <Link
+                                to={`${meta.url}/watch`}
+                                className={styles.watchPill}
+                            >
                                 Watch film page
                             </Link>
                         )}
