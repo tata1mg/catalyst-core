@@ -5,7 +5,26 @@
     "engines": {
         "node": ">=22"
     },
-    "description": "cli package to scaffold Catalyst application",
+    "description": "Scaffold React 19 SSR and universal Android/iOS apps with Catalyst (Express, Vite 6/8, TypeScript, Tailwind, MCP)",
+    "homepage": "https://catalyst.1mg.com",
+    "bugs": {
+        "url": "https://github.com/tata1mg/catalyst-core/issues"
+    },
+    "keywords": [
+        "catalyst",
+        "create-catalyst-app",
+        "react",
+        "ssr",
+        "server-side-rendering",
+        "react-ssr",
+        "vite",
+        "express",
+        "universal-app",
+        "android",
+        "ios",
+        "cli",
+        "scaffold"
+    ],
     "repository": {
         "type": "git",
         "url": "https://github.com/tata1mg/catalyst-core.git",

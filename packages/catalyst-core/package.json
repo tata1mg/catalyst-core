@@ -3,7 +3,29 @@
     "version": "1.8.0",
     "type": "module",
     "main": "./dist/index.jsx",
-    "description": "Web framework that provides great performance out of the box",
+    "description": "React 19 SSR framework on Express and Vite (Streaming, PPR, Static LRU cache) with optional signed Android and iOS universal app builds",
+    "homepage": "https://catalyst.1mg.com",
+    "bugs": {
+        "url": "https://github.com/tata1mg/catalyst-core/issues"
+    },
+    "keywords": [
+        "react",
+        "ssr",
+        "server-side-rendering",
+        "react-ssr",
+        "react-framework",
+        "vite",
+        "express",
+        "universal-app",
+        "webview",
+        "android",
+        "ios",
+        "mobile",
+        "ppr",
+        "catalyst",
+        "mcp",
+        "ai"
+    ],
     "bin": {
         "catalyst": "bin/catalyst.js"
     },

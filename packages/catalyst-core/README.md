@@ -12,16 +12,16 @@
 
 ## Overview
 
-Catalyst offers a comprehensive suite of features designed for modern web development. It includes isomorphic rendering for optimal performance, an extendable server with full-stack capabilities, and configurable state management. The framework employs smart prefetching of data and chunks, allows easy configuration of global styles and layouts, and provides SEO optimization at both global and page levels.
+Catalyst is a React 19 SSR framework built on Express and Vite (6 or 8). It supports streaming SSR, partial prerendering (PPR), full-page static LRU caching, route-aware data fetching (`serverFetcher` / `clientFetcher`), built-in CSP nonces and SRI hashes, Early Hints, OpenTelemetry, Sentry, and MCP tooling — with zero mobile overhead for web-only apps.
 
-Catalyst also supports universal apps for Android and iOS. See the [Universal App guide](https://catalyst.1mg.com/content/Guides%20and%20Tutorials/First%20Universal%20App/first-universal-app) to get started.
+Catalyst also ships optional signed Android and iOS universal app builds with native `WebBridge` hooks from the same codebase. See the [Universal App guide](https://catalyst.1mg.com/content/Guides%20and%20Tutorials/First%20Universal%20App/first-universal-app) to get started.
 
 ## Installation
 
 **System Requirements**
 
-- Node version 20.4.0 or later
-- Compatible with **macOS** and **Linux**
+- Node.js 22.12 or later
+- Compatible with **macOS**, **Linux**, and **Windows** natively (no WSL required; iOS builds require macOS and Xcode)
 
 **Automatic Installation**
 
@@ -41,4 +41,10 @@ The development server will start at `http://localhost:3005`
 
 ## Documentation
 
-Visit https://catalyst.1mg.com to view the full documentation.
+Visit [catalyst.1mg.com](https://catalyst.1mg.com) to view the full documentation:
+
+- [Catalyst vs Next.js](https://catalyst.1mg.com/content/Introduction/catalyst-vs-nextjs)
+- [Framework Comparison](https://catalyst.1mg.com/content/Introduction/react-ssr-frameworks-comparison)
+- [SSR Architecture & Benchmarks](https://catalyst.1mg.com/content/Core%20Concepts/ssr-architecture-and-benchmarks)
+- [Rendering Modes (SSR, PPR & Static)](https://catalyst.1mg.com/content/Core%20Concepts/rendering-modes)
+- [LLM Index (`llms.txt`)](https://catalyst.1mg.com/llms.txt)
