@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- `buildApp:ios` no longer waits about 10 seconds after the app has opened on the simulator. It also installs the app it just built instead of searching Xcode's DerivedData folder, which was slow and could find another project's app.
+- `buildApp:ios` no longer waits about 10 seconds after the app has opened on the simulator. It also takes the app from the folder it was built into, and searches Xcode's DerivedData folder only when the app is not there. That search was slow and could find another project's app.
 
 ## [1.8.0] - 2026-12-28
 

@@ -3,18 +3,26 @@ import fs from "fs"
 import path from "path"
 
 /**
- * The app a simulator build has just written, or null. makeBuildCommand in
- * build.js gives xcodebuild this folder.
+ * The folder a simulator build writes the app to. build.js passes it to
+ * xcodebuild, and builtSimulatorApp looks in it.
+ *
+ * @param {string} derivedData
+ * @param {string} projectName
+ */
+function simulatorProductsDir(derivedData, projectName) {
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - derivedData and projectName are internal iOS build paths.
+    return path.join(derivedData, `${projectName}-Build/Build/Products/Debug-iphonesimulator`)
+}
+
+/**
+ * The app a simulator build has just written, or null.
  *
  * @param {string} derivedData
  * @param {string} projectName
  */
 function builtSimulatorApp(derivedData, projectName) {
     // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - derivedData and projectName are internal iOS build paths.
-    const app = path.join(
-        derivedData,
-        `${projectName}-Build/Build/Products/Debug-iphonesimulator/${projectName}.app`
-    )
+    const app = path.join(simulatorProductsDir(derivedData, projectName), `${projectName}.app`)
     return fs.existsSync(app) ? app : null
 }
 
@@ -44,4 +52,4 @@ async function launchOnSimulator(device, bundleId, { exec = execFileSync } = {})
     return false
 }
 
-export { builtSimulatorApp, launchOnSimulator }
+export { builtSimulatorApp, launchOnSimulator, simulatorProductsDir }

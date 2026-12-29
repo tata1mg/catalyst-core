@@ -6,7 +6,7 @@ const path = require("path")
 const { execSync, execFileSync } = require("child_process")
 const { runInteractiveCommand } = require("../utils.js")
 const { DEBUG_BUILD_SETTINGS, xcodeAuthArgs } = require("./signing.js")
-const { builtSimulatorApp, launchOnSimulator } = require("./simulatorApp.js")
+const { builtSimulatorApp, launchOnSimulator, simulatorProductsDir } = require("./simulatorApp.js")
 
 module.exports = function createBuildPhase(ctx) {
     const {
@@ -138,7 +138,7 @@ module.exports = function createBuildPhase(ctx) {
         ONLY_ACTIVE_ARCH=YES \
         ${DEBUG_BUILD_SETTINGS.join(" ")} \
         BUILD_DIR="${derivedDataPath}/${projectName}-Build/Build/Products" \
-        CONFIGURATION_BUILD_DIR="${derivedDataPath}/${projectName}-Build/Build/Products/Debug-iphonesimulator" \
+        CONFIGURATION_BUILD_DIR="${simulatorProductsDir(derivedDataPath, projectName)}" \
         OS_ACTIVITY_MODE=debug \
         SWIFT_DEBUG_LOG=1 \
         ${action}`
