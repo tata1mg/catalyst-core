@@ -63,6 +63,14 @@ function Document(props) {
                 {/^\/v\/\d+\//.test(path) && (
                     <meta name="robots" content="noindex" />
                 )}
+                {release && (
+                    <link
+                        rel="preload"
+                        as="image"
+                        href={release.poster}
+                        fetchPriority="high"
+                    />
+                )}
                 <link rel="icon" href="/img/favicon.ico" />
                 <link rel="manifest" href="/img/pwa/manifest.webmanifest" />
                 <link rel="apple-touch-icon" href="/img/pwa/apple-touch-icon.png" />

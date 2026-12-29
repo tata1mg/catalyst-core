@@ -7,7 +7,13 @@ import styles from './Releases.scss'
  * poster is a frame from the film, served from /img/releases. A release
  * without a film renders nothing.
  */
-const ReleaseVideo = ({ release, title, preload = 'none', width, height }) =>
+const ReleaseVideo = ({
+    release,
+    title,
+    preload = 'none',
+    width = 1280,
+    height = 720,
+}) =>
     release.video ? (
         <div className={styles.video}>
             <video
