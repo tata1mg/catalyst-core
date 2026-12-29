@@ -1,0 +1,18 @@
+docs/src/js/containers/Releases/ReleasePage.js
+  h_d7d9de1560f99e 229-232
+docs/src/js/containers/Releases/Releases.scss
+  h_d7d9de1560f99e 204,208,517-551
+docs/src/js/containers/Releases/ReleasesIndex.js
+  h_d7d9de1560f99e 8-15,20,57-69,109-133,147
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "04c1d3556f8abae916b2085ee2605f1af5aa7206",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
