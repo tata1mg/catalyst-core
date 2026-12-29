@@ -492,7 +492,7 @@
 /* ── Dedicated watch page (/releases/<version>/watch) ───────────────── */
 
 .watchColumn {
-    max-width: 1040px;
+    max-width: 1080px;
     margin: 0 auto;
 }
 
@@ -596,7 +596,7 @@
     gap: 6px;
     padding: 10px 18px;
     border-radius: var(--radius-md);
-    background: var(--hub-primary);
+    background: var(--hub-primary-fill);
     color: #ffffff;
     font-size: var(--text-md);
     font-weight: 600;
@@ -606,7 +606,7 @@
         transform var(--dur-fast) var(--ease);
 
     &:hover {
-        background: var(--hub-primary-strong);
+        background: var(--hub-primary-fill-strong);
         color: #ffffff;
         transform: translateY(-1px);
     }
@@ -829,8 +829,8 @@
     background: rgba(12, 13, 20, 0.78);
     color: #ffffff;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-    opacity: 0.85;
-    transform: translate(-50%, -50%);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
     transition:
         opacity var(--dur-fast) var(--ease),
         transform var(--dur-med) var(--ease);
@@ -853,11 +853,11 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
     font-variant-numeric: tabular-nums;
 
     time {
-        font-size: var(--text-xs);
+        font-size: 0.72rem;
         color: var(--hub-text-muted);
         white-space: nowrap;
     }
@@ -868,6 +868,7 @@
     font-weight: 700;
     color: var(--hub-text);
     letter-spacing: -0.01em;
+    white-space: nowrap;
 }
 
 .watchCardHeadline {
