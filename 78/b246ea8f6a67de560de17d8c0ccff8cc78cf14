@@ -1,0 +1,23 @@
+packages/catalyst-core/changelog.md
+  s_15594593b9f810::t_95693486b19c17 11
+packages/catalyst-core/src/native/buildIos/build.js
+  s_15594593b9f810::t_170dd1a5db4016 9,141
+packages/catalyst-core/src/native/buildIos/simulatorApp.js
+  s_15594593b9f810::t_a155610e0d544c 6-18,25,55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "78b246ea8f6a67de560de17d8c0ccff8cc78cf14",
+  "prompts": {},
+  "sessions": {
+    "s_15594593b9f810": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "77aa887d-9d8f-4f2b-878e-476d13fc44ad",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+packages/catalyst-core/src/server/renderer/document/Head.tsx
+  s_2d7964b5195fcd::t_df6d9e080393f9 33
+packages/catalyst-core/src/server/renderer/handler.tsx
+  s_2d7964b5195fcd::t_387873efc0e867 595
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4d18a61aa26261613cfa3ddda0599009e6b5ed9b",
+  "prompts": {},
+  "sessions": {
+    "s_2d7964b5195fcd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6192748b-b7dc-4f72-8c6e-c9b0aa41f584",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}
