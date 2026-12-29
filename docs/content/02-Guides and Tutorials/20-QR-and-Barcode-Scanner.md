@@ -20,30 +20,38 @@ export function BarcodeScanner() {
     start,
     stop,
     isStreaming,
-    torch,
-    setTorch,
-    zoom,
-    setZoom,
+    streamState,
+    sendCommand,
+    viewfinderRef,
     error,
-  } = useVideoStream({ fps: 10 });
+  } = useVideoStream({
+    onQRDetected: (value) => console.log("Scanned:", value),
+  });
 
   return (
     <div>
-      <button onClick={isStreaming ? stop : start}>
+      <div ref={viewfinderRef} />
+      <button
+        onClick={() =>
+          isStreaming ? stop() : start({ fps: 10, format: "qr" })
+        }
+      >
         {isStreaming ? "Stop Scanner" : "Start Scanner"}
       </button>
       {isStreaming && (
         <>
-          <button onClick={() => setTorch(!torch)}>
-            {torch ? "Torch Off" : "Torch On"}
+          <button
+            onClick={() => sendCommand("torch", !streamState.torchOn)}
+          >
+            {streamState.torchOn ? "Torch Off" : "Torch On"}
           </button>
           <input
             type="range"
-            min="1"
-            max="5"
+            min={streamState.minZoom ?? 1}
+            max={streamState.maxZoom ?? 5}
             step="0.1"
-            value={zoom ?? 1}
-            onChange={(e) => setZoom(Number(e.target.value))}
+            value={streamState.zoom ?? 1}
+            onChange={(e) => sendCommand("zoom", Number(e.target.value))}
           />
         </>
       )}

@@ -4,31 +4,31 @@ import { Link, useNavigate } from 'react-router'
 import manifest from '../generated/docsManifest.json'
 import versions from '../generated/versions.json'
 import { loadSearchText } from '../search.js'
-import { loadDocsFullText, searchPages } from '../docsFullText.js'
 import { loadErrorsCatalog } from '../data/errorsCatalog'
 
 /**
- * In-browser docs search: loads the full-text index lazily (falling back to
- * excerpt text if unavailable) and also searches the built-in error catalog.
- * Older versions stay out of the index so results never point at stale pages.
+ * In-browser docs search: loads the bounded excerpt index (docsSearch.json)
+ * lazily on first open, pre-normalizes searchable strings once, and also
+ * searches the built-in error catalog. The full-text corpus stays
+ * exclusively behind the WebMCP search_docs / get_doc_content tools.
  */
 const LATEST = versions.find((version) => version.latest)?.label
 const index = manifest.filter((page) => page.version === LATEST)
 const errorEntries = Object.entries(loadErrorsCatalog().data || {}).map(
     ([code, entry]) => ({
         code,
+        codeLower: code.toLowerCase(),
         category: entry.category,
         message: entry.message,
+        messageLower: (entry.message || '').toLowerCase(),
         details: entry.details || '',
         url: `/errors/${entry.category}/${code}`,
     })
 )
 
-const makeSnippet = (text, query) => {
-    if (!text || !query.trim()) return ''
-    const term = query.trim().toLowerCase().split(/\s+/)[0]
-    const lower = text.toLowerCase()
-    const pos = lower.indexOf(term)
+const makeSnippet = (text, lowerText, term) => {
+    if (!text || !term) return ''
+    const pos = lowerText.indexOf(term)
     if (pos === -1) return ''
     const start = Math.max(0, pos - 40)
     const end = Math.min(text.length, pos + 90)
@@ -36,33 +36,51 @@ const makeSnippet = (text, query) => {
     return `${start > 0 ? '…' : ''}${raw}${end < text.length ? '…' : ''}`
 }
 
-const searchAll = (query, texts, fullTextByUrl) => {
-    if (!query.trim() || (!texts && !fullTextByUrl)) return []
-    const pages = index.map((page) => ({
-        ...page,
-        searchText: texts?.[page.url] || '',
-    }))
-    const docMatches = searchPages(pages, query, {
-        limit: 8,
-        fullTextByUrl: fullTextByUrl || undefined,
-    }).map((page) => ({
-        key: page.url,
-        url: page.url,
-        title: page.title,
-        path: page.categories.join(' › ') || 'Docs',
-        snippet:
-            makeSnippet(
-                fullTextByUrl?.[page.url]?.text || texts?.[page.url] || '',
-                query
-            ) || page.description,
-    }))
+const searchNormalized = (query, normalizedPages) => {
+    const normalizedQuery = query
+        .toLowerCase()
+        .replace(/[#>*`~_|-]/g, ' ')
+        .trim()
+    const terms = normalizedQuery.split(/\s+/).filter(Boolean)
+    if (!terms.length || !normalizedPages) return []
+
+    const firstTerm = terms[0]
+    const docMatches = normalizedPages
+        .map((entry) => {
+            let score = 0
+            if (terms.length > 1) {
+                if (entry.titleLower.includes(normalizedQuery)) score += 25
+                else if (entry.descLower.includes(normalizedQuery)) score += 10
+                else if (entry.bodyLower.includes(normalizedQuery)) score += 5
+            }
+            for (const term of terms) {
+                if (entry.titleLower.includes(term)) score += 10
+                else if (entry.urlLower.includes(term)) score += 6
+                else if (entry.descLower.includes(term)) score += 4
+                else if (entry.bodyLower.includes(term)) score += 1
+                else return null
+            }
+            return { entry, score }
+        })
+        .filter(Boolean)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 8)
+        .map(({ entry }) => ({
+            key: entry.page.url,
+            url: entry.page.url,
+            title: entry.page.title,
+            path: entry.path,
+            snippet:
+                makeSnippet(entry.body, entry.bodyLower, firstTerm) ||
+                entry.page.description,
+        }))
 
     const needle = query.trim().toLowerCase()
     const errMatches = errorEntries
         .filter(
             (entry) =>
-                entry.code.toLowerCase().includes(needle) ||
-                entry.message.toLowerCase().includes(needle)
+                entry.codeLower.includes(needle) ||
+                entry.messageLower.includes(needle)
         )
         .slice(0, 4)
         .map((entry) => ({
@@ -83,28 +101,39 @@ const SearchModal = ({ open, onClose }) => {
     const inputRef = useRef(null)
     const activeItemRef = useRef(null)
     const [texts, setTexts] = useState(null)
-    const [fullText, setFullText] = useState(null)
     const [loadError, setLoadError] = useState(null)
     const [attempt, setAttempt] = useState(0)
+
+    const normalizedPages = useMemo(() => {
+        if (!texts) return null
+        return index.map((page) => {
+            const body = texts[page.url] || ''
+            return {
+                page,
+                path: page.categories.join(' › ') || 'Docs',
+                body,
+                titleLower: page.title.toLowerCase(),
+                urlLower: (page.url || '').toLowerCase(),
+                descLower: (page.description || '').toLowerCase(),
+                bodyLower: body.toLowerCase(),
+            }
+        })
+    }, [texts])
+
     const results = useMemo(
-        () => searchAll(query, texts, fullText),
-        [query, texts, fullText]
+        () => searchNormalized(query, normalizedPages),
+        [query, normalizedPages]
     )
 
-    // Load full-text lazily when the modal opens, falling back to the smaller
-    // excerpt chunk so search stays resilient even if full-text fetch fails.
+    // Load the bounded excerpt chunk lazily when the modal opens.
     useEffect(() => {
-        if (!open || fullText || texts) return
+        if (!open || texts) return
         setLoadError(null)
-        loadDocsFullText()
-            .then(setFullText)
-            .catch(() =>
-                loadSearchText().then(setTexts, (error) => {
-                    console.error('Failed to load the docs search index', error)
-                    setLoadError(error)
-                })
-            )
-    }, [open, fullText, texts, attempt])
+        loadSearchText().then(setTexts, (error) => {
+            console.error('Failed to load the docs search index', error)
+            setLoadError(error)
+        })
+    }, [open, texts, attempt])
 
     useEffect(() => {
         if (open) {
@@ -145,7 +174,7 @@ const SearchModal = ({ open, onClose }) => {
 
     if (typeof document === 'undefined') return null
 
-    const ready = Boolean(fullText || texts)
+    const ready = Boolean(texts)
 
     return createPortal(
         <div className="search-overlay" onClick={onClose} role="presentation">

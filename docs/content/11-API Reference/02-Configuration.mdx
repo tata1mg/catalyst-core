@@ -155,7 +155,7 @@ The marketing version comes from `package.json` `version`, and the build number 
 | `WEBVIEW_CONFIG.android.buildOptimisation` | No | Enables Android build optimisation (bundling web assets inside the APK for release builds; forced `false` in debug builds) |
 | `WEBVIEW_CONFIG.android.cachePattern` | No | Comma-separated string of glob patterns (for example `"*.css,*.js,*.png"`) matched by Android's `WebCacheManager`. Unset disables pattern-based asset caching |
 | `WEBVIEW_CONFIG.android.security` | No | Android runtime security configuration block (`SecurityCheckManager`) |
-| `WEBVIEW_CONFIG.android.security.mode` | No | Native runtime security check mode read by `SecurityCheckManager` (`"default"` or `"custom"`) |
+| `WEBVIEW_CONFIG.android.security.mode` | No | Native runtime security check mode read by `SecurityCheckManager`: `"default"` (shows blocking Security Alert when compromised) or `"custom"` (skips the alert and exposes results via `WebBridge.getDeviceInfo()`). Any other value behaves like `"default"` |
 | `WEBVIEW_CONFIG.android.keystoreConfig.organizationInfo` | No | Certificate subject fields (`companyName`, `department`, `organization`, `city`, `state`, `countryCode`) used when Catalyst creates a new `credentials/android/upload.jks` interactively |
 | `WEBVIEW_CONFIG.android.keystoreConfig.validityYears` | No | Validity period in years when generating a new upload key (defaults to `25`) |
 | `WEBVIEW_CONFIG.android.buildType` | No | **Deprecated**: `"release"` triggers a release build with a deprecation warning. Use `catalyst buildApp:android --release` instead |

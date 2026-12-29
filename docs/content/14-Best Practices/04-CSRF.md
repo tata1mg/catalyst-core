@@ -115,18 +115,54 @@ export const addMiddlewares = (app) => {
 
     if (!cookieToken) {
       const token = crypto.randomBytes(24).toString("base64url");
-      res.cookie("csrf", token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
+      // Keep auth/session cookies HttpOnly. This dedicated double-submit CSRF
+      // cookie must be readable by browser JS so requests can echo it in x-csrf-token.
+      res.cookie("csrf", token, {
+        httpOnly: false,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+      });
       res.locals.csrfToken = token;
     } else {
       res.locals.csrfToken = cookieToken;
     }
 
-    if (!isSafe && req.headers["x-csrf-token"] !== res.locals.csrfToken) {
-      return res.status(403).json({ error: "Invalid CSRF token" });
+    if (!isSafe) {
+      const headerToken = String(req.headers["x-csrf-token"] || "");
+      const expected = Buffer.from(res.locals.csrfToken);
+      const actual = Buffer.from(headerToken);
+      const valid =
+        expected.length === actual.length &&
+        crypto.timingSafeEqual(expected, actual);
+      if (!valid) {
+        return res.status(403).json({ error: "Invalid CSRF token" });
+      }
     }
     return next();
   });
 };
+```
+
+Read that dedicated `csrf` cookie on the client and attach it to mutating requests:
+
+```javascript title="src/js/utils/api.js"
+const getCsrfToken = () =>
+  document.cookie
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith("csrf="))
+    ?.slice(5) || "";
+
+export const postJson = (url, body) =>
+  fetch(url, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: {
+      "Content-Type": "application/json",
+      "x-csrf-token": getCsrfToken(),
+    },
+    body: JSON.stringify(body),
+  });
 ```
 
 ## Universal App Access Control
