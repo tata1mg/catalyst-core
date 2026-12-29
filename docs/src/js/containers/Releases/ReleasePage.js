@@ -225,14 +225,6 @@ const ReleasePage = ({ meta, Content }) => {
                         <CopyButton text={install} />
                     </div>
                     <div className={styles.links}>
-                        {release.video && (
-                            <Link
-                                to={`${meta.url}/watch`}
-                                className={styles.watchPill}
-                            >
-                                Watch film page
-                            </Link>
-                        )}
                         <a
                             href={githubReleaseUrl(release.tag)}
                             target="_blank"

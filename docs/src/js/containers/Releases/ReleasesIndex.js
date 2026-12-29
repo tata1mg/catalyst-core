@@ -17,7 +17,6 @@ const SITE_URL = (
 const ReleasesIndex = () => {
     const latest = LATEST_RELEASE
     const earlier = RELEASES.slice(1)
-    const films = RELEASES.filter((page) => page.release.video)
 
     return (
         <div className={styles.page}>
@@ -54,19 +53,9 @@ const ReleasesIndex = () => {
                         <p className={styles.summary}>
                             {latest.release.summary}
                         </p>
-                        <div className={styles.featuredActions}>
-                            <Link to={latest.url} className={styles.more}>
-                                {"Read what's new"}
-                            </Link>
-                            {latest.release.video && (
-                                <Link
-                                    to={`${latest.url}/watch`}
-                                    className={styles.watchPill}
-                                >
-                                    Watch film
-                                </Link>
-                            )}
-                        </div>
+                        <Link to={latest.url} className={styles.more}>
+                            {"Read what's new"}
+                        </Link>
                     </div>
                 </section>
 
@@ -104,31 +93,6 @@ const ReleasesIndex = () => {
                             ))}
                         </ul>
                     </>
-                )}
-
-                {films.length > 0 && (
-                    <section aria-label="Watch release films">
-                        <h2 className={styles.sectionLabel}>
-                            Watch release films
-                        </h2>
-                        <nav
-                            className={styles.watchPills}
-                            aria-label="Release films"
-                        >
-                            {films.map((page) => (
-                                <Link
-                                    key={`${page.url}/watch`}
-                                    to={`${page.url}/watch`}
-                                    className={styles.watchPill}
-                                >
-                                    v{page.release.version} film
-                                    {page.release.videoSeconds
-                                        ? ` · ${page.release.videoSeconds}s`
-                                        : ''}
-                                </Link>
-                            ))}
-                        </nav>
-                    </section>
                 )}
 
                 <p className={styles.footnote}>
