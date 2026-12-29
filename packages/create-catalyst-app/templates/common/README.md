@@ -1,6 +1,6 @@
 ## Getting Started
 
-Commence development by initiating the the following commands:
+Commence development by initiating the following commands:
 
 For running the application in development mode, run:
 
@@ -8,7 +8,7 @@ For running the application in development mode, run:
 npm run start
 ```
 
-For a production build, change NODE_ENV to "production" in config/config.json, then run :
+For a production build, run:
 
 ```bash
 npm run build

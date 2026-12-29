@@ -3,9 +3,9 @@
     "bin": "scripts/cli.cjs",
     "version": "1.8.0",
     "engines": {
-        "node": ">=22"
+        "node": ">=22.12.0"
     },
-    "description": "Scaffold React 19 SSR and universal Android/iOS apps with Catalyst (Express, Vite 6/8, TypeScript, Tailwind, MCP)",
+    "description": "Scaffold React 19 SSR and universal Android/iOS apps with Catalyst (Express, Vite 6, TypeScript, Tailwind, MCP)",
     "homepage": "https://catalyst.1mg.com",
     "bugs": {
         "url": "https://github.com/tata1mg/catalyst-core/issues"

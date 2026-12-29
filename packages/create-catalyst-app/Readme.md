@@ -2,7 +2,7 @@
 
 `create-catalyst-app` requires Node.js 22.12 or later. Node.js 20 support has been dropped. Runs natively on macOS, Linux, and Windows (no WSL required; iOS builds require macOS and Xcode).
 
-Scaffold a React 19 SSR web app (Express + Vite 6 or 8, streaming SSR, PPR, static caching, optional TypeScript, Tailwind CSS, Redux/RTK, and MCP) — with optional Android and iOS universal app builds from the same codebase:
+Scaffold a React 19 SSR web app (Express + Vite 6, streaming SSR, PPR, static caching, optional TypeScript, Tailwind CSS, Redux/RTK, and MCP) — with optional Android and iOS universal app builds from the same codebase:
 
 ```bash
 npx create-catalyst-app@latest
