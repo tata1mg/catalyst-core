@@ -109,6 +109,18 @@ describe("query_knowledge: answers carry the API and its setup", () => {
         expect(results[0].content).toContain("src/js/containers")
     })
 
+    it.each(["how do I code split routes", "my bundle is too big", "how do I split a route"])(
+        "recommends per-route splitting for %s",
+        async (query) => {
+            const results = await ask(query)
+            const example = results.slice(0, 3).find((r) => r.title.startsWith("Route code splitting"))
+            expect(example?.content).toContain('split(() => import("./pages/route-N.jsx"))')
+            expect(example?.content).toContain("wrapper.load()")
+            expect(example?.content).toContain("window.__SSR_RENDERED_COMPONENTS__")
+            expect(example?.content).toContain("169 pages")
+        }
+    )
+
     it("which aliases exist", async () => {
         const answer = text(await ask("which module aliases are required"))
         expect(answer).toContain('"@containers": "src/js/containers"')
@@ -133,6 +145,19 @@ describe("query_knowledge: upgrade notes stay out of normal answers", () => {
         expect(results[0].title).toBe("Upgrading catalyst-core 0.3.x to 1.0.0")
         const legacy = await ask("migrate a 0.2 webpack app")
         expect(legacy.some((r) => /0\.2\.x \(webpack\)/.test(r.title))).toBe(true)
+    })
+
+    it.each([
+        ["how do I upgrade from 1.3.3 to 1.3.4", "1.3.3 to 1.3.4"],
+        ["how do I upgrade from 1.4.0 to 1.4.1", "1.4.0 to 1.4.1"],
+        ["how do I upgrade from 1.4.1 to 1.5.0", "1.4.1 to 1.5.0"],
+        ["how do I upgrade to 1.6.0", "1.5.0 to 1.6.0"],
+        ["how do I upgrade from 1.6.0 to 1.6.1", "1.6.0 to 1.6.1"],
+        ["how do I upgrade from 1.6.1 to 1.7.0", "1.6.1 to 1.7.0"],
+        ["how do I upgrade to 1.8.0", "1.7.0 to 1.8.0"],
+    ])("answers %s with that version's entry first", async (query, versions) => {
+        const results = await ask(query)
+        expect(results[0].title).toBe(`Upgrading catalyst-core ${versions}`)
     })
 })
 

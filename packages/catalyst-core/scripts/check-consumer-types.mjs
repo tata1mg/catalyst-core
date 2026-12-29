@@ -10,7 +10,7 @@
  * tarball, or an exports entry pointing at a file that is not there, fails here.
  *
  * Four things are asserted, in the module-resolution modes consumers use
- * ("bundler" and "node16"), plus a narrower fifth pass for legacy "node10":
+ * ("bundler", "node16" and "nodenext"), plus a narrower fifth pass for legacy "node10":
  *
  *   1. POSITIVE — a probe importing the public API from "catalyst-core",
  *      "catalyst-core/hooks" and "catalyst-core/WebBridge" type-checks clean.
@@ -159,7 +159,7 @@ const _provider: unknown = RouterDataProvider
 const _head: unknown = Head
 const _body: unknown = Body
 const _meta: unknown = MetaTag
-const _bridge: unknown = WebBridge
+const _bridge = WebBridge.init()
 
 // split() returns a component carrying route statics — exercise the real shape.
 const Lazy = split(() => import("./widget.js"), { ssr: false })
@@ -244,12 +244,12 @@ const GLOBALS_CASES = {
  * team's own TypeScript templates default to it. node10 ignores the "exports"
  * map entirely, so subpath types reach it only via "typesVersions".
  *
- * @param {"bundler"|"node16"|"node10"} mode resolution mode to test
+ * @param {"bundler"|"node16"|"nodenext"|"node10"} mode resolution mode to test
  * @param {string[]} files the probe files this pass should compile
  * @returns {string} tsconfig JSON
  */
 function tsconfigFor(mode, files) {
-    const moduleFor = { node16: "node16", node10: "commonjs", bundler: "esnext" }
+    const moduleFor = { node16: "node16", nodenext: "nodenext", node10: "commonjs", bundler: "esnext" }
     const compilerOptions = {
         target: "es2022",
         lib: ["es2022", "dom", "dom.iterable"],
@@ -274,7 +274,7 @@ function tsconfigFor(mode, files) {
  * Runs the whole assertion suite against one resolution mode.
  *
  * @param {string} projectDir the temp consumer project
- * @param {"bundler"|"node16"} mode moduleResolution to test
+ * @param {"bundler"|"node16"|"nodenext"} mode moduleResolution to test
  */
 function checkMode(projectDir, mode) {
     console.log(`\n${dim("─".repeat(60))}\nmoduleResolution: ${mode}\n`)
@@ -477,7 +477,7 @@ function main() {
     )
     console.log("  installed tarball + @types/react + typescript")
 
-    for (const mode of ["bundler", "node16"]) {
+    for (const mode of ["bundler", "node16", "nodenext"]) {
         checkMode(projectDir, mode)
     }
     checkNode10(projectDir)

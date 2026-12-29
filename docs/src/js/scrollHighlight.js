@@ -22,26 +22,7 @@ const HIGHLIGHT_DURATION_MS = 1600
 const POLL_INTERVAL_MS = 40
 const POLL_TIMEOUT_MS = 1500
 
-let _styleInjected = false
-function ensureHighlightStyle() {
-    if (_styleInjected || typeof document === 'undefined') return
-    const style = document.createElement('style')
-    style.textContent = `
-        @keyframes webmcp-doc-highlight {
-            0% { box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.55); }
-            100% { box-shadow: 0 0 0 4px rgba(59, 130, 246, 0); }
-        }
-        .webmcp-doc-highlight {
-            animation: webmcp-doc-highlight ${HIGHLIGHT_DURATION_MS}ms ease-out;
-            border-radius: 8px;
-        }
-    `
-    document.head.appendChild(style)
-    _styleInjected = true
-}
-
 function applyHighlight(article) {
-    ensureHighlightStyle()
     article.scrollIntoView({ behavior: 'smooth', block: 'start' })
     article.classList.add('webmcp-doc-highlight')
     setTimeout(() => article.classList.remove('webmcp-doc-highlight'), HIGHLIGHT_DURATION_MS)

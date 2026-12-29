@@ -14,6 +14,7 @@ const fail = (msg) => {
 }
 
 const attr = (tag, name) => {
+    // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp - name is only ever src, rel, href, integrity or crossorigin (see the callers below), never taken from the URL or the page; the script is run by CI or by hand against a docs server we start.
     const match = new RegExp(`\\b${name}=(?:"([^"]*)"|'([^']*)')`, 'i').exec(tag)
     return match ? (match[1] ?? match[2] ?? '') : null
 }

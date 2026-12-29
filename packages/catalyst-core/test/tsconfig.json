@@ -1,0 +1,5 @@
+{
+    /* Editors only auto-discover files named tsconfig.json, and ../tsconfig.json
+       covers src/ only. This makes them use the test config (node + vitest types). */
+    "extends": "../tsconfig.test.json"
+}

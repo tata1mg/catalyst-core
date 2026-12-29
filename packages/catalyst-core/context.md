@@ -142,7 +142,7 @@ Key exports from `catalyst-core` package:
 - Static page cache (1.4.0+, no flag; per route with `renderMode = "static"`): `STATIC_PAGE_CACHE_MAX` (50 pages), `STATIC_PAGE_CACHE_MAX_BYTES` (64 MiB), `STATIC_PAGE_CACHE_TTL_MS` (unset → until evicted or restart). In memory, per process
 - `CLOUDFLARE_EARLY_HINTS_ENABLE: true` (1.4.0+): every 2xx page response carries a `Link` header with the route's scripts, `EARLY_HINTS_LINKS` entries (`{ url, rel: "preconnect" | "preload", as?, type?, crossorigin?, fetchPriority? }`) and `getEarlyHintLinks` entries, for a CDN to replay as a `103`. Only the JSON boolean `true` turns it on; `"true"` leaves it off. Nothing in it may be per user. Budget: `EARLY_HINTS_MAX_LINK_BYTES` (4096), `EARLY_HINTS_MAX_DEFERRED_LINKS` (10)
 - `PRELOAD_STATIC_IMPORTS_ENABLE: true` (1.4.0+): renders `<link rel="modulepreload">` in the head for the route's static imports. Boolean only
-- `STABLE_CHUNK_NAMES_ENABLE: true` (1.4.0+): a change to one lazy page no longer renames shared chunks and their importers, so returning visitors keep them cached. Acts only on a shared chunk with 20+ static importers; smaller apps build as before. `STABLE_CHUNK_NAMES_STRICT: true` fails the build instead of warning. Rebuild after changing
+- `STABLE_CHUNK_NAMES_ENABLE: true` (1.4.0+): a change to one lazy page no longer renames shared chunks and their importers, so returning visitors keep them cached. Acts only on a shared chunk with 20+ static importers; smaller apps build as before. `STABLE_CHUNK_NAMES_STRICT: true` fails the build instead of warning. Vite 6 only: on Vite 8 shared chunks are left as they are, with a build warning (an error under STRICT). Rebuild after changing
 
 ---
 

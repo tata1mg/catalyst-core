@@ -1,0 +1,86 @@
+<Kicker>
+Until now, Catalyst MCP could only help your agent with the code. In 1.7.0 it also helps with the running app: it tells the agent what to check in Chrome, and turns what the agent finds into a fix. There are no breaking changes, and app code stays the same.
+</Kicker>
+
+<Section eyebrow="01 / Try it" title="Connect both servers, then ask.">
+
+<Snippets>
+
+<Snippet label="Your MCP client's config" note="Use the absolute path to your app">
+
+```json
+{
+    "mcpServers": {
+        "catalyst": {
+            "command": "node",
+            "args": ["/path/to/your-app/node_modules/catalyst-core/mcp_v2/mcp.js"]
+        },
+        "chrome-devtools": {
+            "command": "npx",
+            "args": ["-y", "chrome-devtools-mcp@latest"]
+        }
+    }
+}
+```
+
+</Snippet>
+
+<Snippet label="Ask your agent" note="In plain words">
+
+```text
+The tide chart on the home page is empty. Fix it.
+
+The home page loads slowly. Make it faster.
+```
+
+</Snippet>
+
+</Snippets>
+
+After you upgrade, restart the MCP server in your editor or agent. Chrome DevTools MCP is a separate server from the Chrome team. Without it, the agent gives you the same steps to follow by hand. Details: [browser debugging setup](/content/mcp-integration#browser-debugging-benchmarking-and-report-analysis) and the [upgrade notes](/content/Migration/1.6.1-to-1.7.0).
+
+</Section>
+
+<Section eyebrow="02 / What's new" title="From “it's broken” to a checked fix.">
+
+<Features>
+
+<Feature title="Debug the running page" image="/img/releases/1.7.0/debug.jpg" by="samarpit-sachan" pr="687">
+
+Tell your agent what looks wrong: an empty widget, a blank page, a hydration error. `plan_browser_debug` finds the route and its component, points out likely causes in your code, and lists what to check in Chrome before and after the fix.
+
+</Feature>
+
+<Feature title="Find out why a page is slow" image="/img/releases/1.7.0/performance.jpg" by="samarpit-sachan" pr="687">
+
+`performance_check` reads what the agent measured, or a JSON report from Lighthouse, PageSpeed Insights or WebPageTest. It ranks the problems and gives a Catalyst fix for each. In the film's demo app the fix was a smaller photo: 7.9 s to 2.1 s, the median of 3 first visits on Slow 4G with a 4x slower CPU.
+
+</Feature>
+
+<Feature title="Page state in one call" code="get_runtime_snapshot" by="samarpit-sachan" pr="687">
+
+If your app mounts `WebMcpProvider`, development builds register this WebMCP tool. It returns the route's data keys, fetch errors, the shape of the data and Web Vitals. It never returns the data's values, and production builds do not register it.
+
+</Feature>
+
+</Features>
+
+</Section>
+
+<Section eyebrow="03 / Also new" title="Smaller things, sorted.">
+
+<Fixes>
+
+<Fix by="mayankmahavar1mg" pr="706">Give `performance_check` an earlier report and it shows what changed. It says so when two reports cannot be compared.</Fix>
+
+<Fix by="mayankmahavar1mg" pr="706">`performance_check` asks before it uses a report from a site it does not know, so another site's numbers never lead to changes in your code.</Fix>
+
+<Fix by="mayankmahavar1mg" pr="706">`WebMcpProvider` can unmount and mount again without a `Duplicate tool name` error in browsers with native WebMCP.</Fix>
+
+<Fix by="mayansharma" pr="719">From 1.6.1: `WebBridge.init()` works on Vite 8 in apps with `"type": "module"`.</Fix>
+
+</Fixes>
+
+</Section>
+
+<Thanks release="1.7.0" people={["samarpit-sachan", "mayankmahavar1mg", "mayansharma"]} />

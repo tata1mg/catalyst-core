@@ -34,6 +34,7 @@ export const BASELINE_FILES = {
     // source of truth (scripts/ensure-config.js copies it into place).
     "config/config.json": read("config/config.template.json"),
     "package.json": read("package.json"),
+    "buildConfig.js": read("buildConfig.js"),
     "server/index.js": read("server/index.js"),
     "server/server.js": read("server/server.js"),
     "server/document.js": read("server/document.js"),

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link } from 'react-router'
 import manifest from '../generated/docsManifest.json'
 import versions from '../generated/versions.json'
+import { loadSearchText } from '../search.js'
 
 /**
  * In-browser docs search (same model as the docs site's local-search plugin):
@@ -12,14 +13,14 @@ import versions from '../generated/versions.json'
 const LATEST = versions.find((version) => version.latest)?.label
 const index = manifest.filter((page) => page.version === LATEST)
 
-const search = (query) => {
+const search = (query, texts) => {
     const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
-    if (!terms.length) return []
+    if (!terms.length || !texts) return []
 
     return index
         .map((page) => {
             const title = page.title.toLowerCase()
-            const body = page.searchText.toLowerCase()
+            const body = (texts[page.url] || '').toLowerCase()
             let score = 0
             for (const term of terms) {
                 if (title.includes(term)) score += 10
@@ -38,7 +39,22 @@ const SearchModal = ({ open, onClose }) => {
     const [query, setQuery] = useState('')
     const [active, setActive] = useState(0)
     const inputRef = useRef(null)
-    const results = useMemo(() => search(query), [query])
+    const [texts, setTexts] = useState(null)
+    const [loadError, setLoadError] = useState(null)
+    const [attempt, setAttempt] = useState(0)
+    const results = useMemo(() => search(query, texts), [query, texts])
+
+    // Search text is a separate chunk (#713): fetch it when the modal first
+    // opens. A failed load is kept (not swallowed) so the modal can say so and
+    // offer a retry; bumping `attempt` runs this effect again.
+    useEffect(() => {
+        if (!open || texts) return
+        setLoadError(null)
+        loadSearchText().then(setTexts, (error) => {
+            console.error('Failed to load the docs search index', error)
+            setLoadError(error)
+        })
+    }, [open, texts, attempt])
 
     useEffect(() => {
         if (open) {
@@ -54,7 +70,7 @@ const SearchModal = ({ open, onClose }) => {
             if (event.key === 'Escape') onClose()
             if (event.key === 'ArrowDown')
                 setActive((current) =>
-                    Math.min(current + 1, results.length - 1)
+                    Math.max(0, Math.min(current + 1, results.length - 1))
                 )
             if (event.key === 'ArrowUp')
                 setActive((current) => Math.max(current - 1, 0))
@@ -112,7 +128,24 @@ const SearchModal = ({ open, onClose }) => {
                             </Link>
                         </li>
                     ))}
-                    {query && !results.length && (
+                    {query.trim() && loadError && (
+                        <li className="search-empty" role="alert">
+                            Search is unavailable right now.{' '}
+                            <button
+                                type="button"
+                                className="search-retry"
+                                onClick={() => setAttempt((n) => n + 1)}
+                            >
+                                Retry
+                            </button>
+                        </li>
+                    )}
+                    {query.trim() && !texts && !loadError && (
+                        <li className="search-empty" role="status">
+                            Searching {index.length} pages…
+                        </li>
+                    )}
+                    {query && texts && !results.length && (
                         <li className="search-empty">
                             No results for “{query}”
                         </li>
