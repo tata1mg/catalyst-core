@@ -5,6 +5,13 @@ import { loadErrorsCatalog, groupByCategory } from '../../data/errorsCatalog'
 
 const { data: catalog } = loadErrorsCatalog()
 const allGroups = groupByCategory(catalog)
+const SITE_URL = (
+    (typeof process !== 'undefined' && process.env?.SITE_URL) ||
+    'https://catalyst.1mg.com'
+)
+    .split('/')
+    .slice(0, 3)
+    .join('/')
 
 const textMatches = (code, entry, q) => {
     if (!q) return true
@@ -222,7 +229,7 @@ ErrorsIndexPage.setMetaData = () => {
     const title = 'Error reference | Catalyst'
     const description =
         'Every coded error the Catalyst framework can emit, with the cause and suggested fix for each.'
-    const siteUrl = 'https://catalyst.1mg.com'
+    const siteUrl = SITE_URL
     const schema = [
         {
             '@context': 'https://schema.org',

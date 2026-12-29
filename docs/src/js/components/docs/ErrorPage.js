@@ -12,6 +12,13 @@ import {
 } from '../../data/errorsRoute'
 
 const { data: catalog } = loadErrorsCatalog()
+const SITE_URL = (
+    (typeof process !== 'undefined' && process.env?.SITE_URL) ||
+    'https://catalyst.1mg.com'
+)
+    .split('/')
+    .slice(0, 3)
+    .join('/')
 
 const Field = ({ label, children }) =>
     children ? (
@@ -196,7 +203,7 @@ ErrorPage.setMetaData = (routeData) => {
         ...(entry
             ? [
                   <script key="ld-json" type="application/ld+json">
-                      {JSON.stringify(errorStructuredData(code, entry))}
+                      {JSON.stringify(errorStructuredData(code, entry, SITE_URL))}
                   </script>,
               ]
             : [<meta key="robots" name="robots" content="noindex" />]),

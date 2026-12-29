@@ -57,16 +57,26 @@ const Caret = ({ open }) => (
     </span>
 )
 
-const Category = ({ node, currentUrl, depth }) => {
-    const containsCurrent = useMemo(() => {
-        const scan = (candidate) =>
-            candidate.items.some((item) =>
-                item.type === 'page'
-                    ? item.page.url === currentUrl
-                    : scan(item.node)
-            )
-        return scan(node)
-    }, [node, currentUrl])
+const collectActiveNodes = (root, currentUrl) => {
+    const active = new Set()
+    const visit = (node) => {
+        let hit = false
+        for (const item of node.items) {
+            if (item.type === 'page') {
+                if (item.page.url === currentUrl) hit = true
+            } else if (visit(item.node)) {
+                hit = true
+            }
+        }
+        if (hit) active.add(node)
+        return hit
+    }
+    visit(root)
+    return active
+}
+
+const Category = ({ node, currentUrl, depth, activeNodes }) => {
+    const containsCurrent = activeNodes.has(node)
 
     const [open, setOpen] = useState(containsCurrent)
 
@@ -86,12 +96,13 @@ const Category = ({ node, currentUrl, depth }) => {
                 node={node}
                 currentUrl={currentUrl}
                 depth={depth + 1}
+                activeNodes={activeNodes}
             />
         </details>
     )
 }
 
-const TreeLevel = ({ node, currentUrl, depth }) => (
+const TreeLevel = ({ node, currentUrl, depth, activeNodes }) => (
     <div className="docs-sidebar-level">
         {node.items.map((item) =>
             item.type === 'page' ? (
@@ -108,6 +119,7 @@ const TreeLevel = ({ node, currentUrl, depth }) => (
                     node={item.node}
                     currentUrl={currentUrl}
                     depth={depth}
+                    activeNodes={activeNodes}
                 />
             )
         )}
@@ -218,6 +230,10 @@ const DocsSidebar = ({
     onClose,
 }) => {
     const tree = useMemo(() => buildTree(version), [version])
+    const activeNodes = useMemo(
+        () => collectActiveNodes(tree, currentUrl),
+        [tree, currentUrl]
+    )
 
     // Error reference sits just above the MCP Integration page. Split the
     // top-level items there; append if MCP isn't in the manifest.
@@ -248,6 +264,7 @@ const DocsSidebar = ({
                     node={{ items: before }}
                     currentUrl={currentUrl}
                     depth={0}
+                    activeNodes={activeNodes}
                 />
                 <ErrorReferenceGroup currentUrl={currentUrl} />
                 {after.length > 0 && (
@@ -255,6 +272,7 @@ const DocsSidebar = ({
                         node={{ items: after }}
                         currentUrl={currentUrl}
                         depth={0}
+                        activeNodes={activeNodes}
                     />
                 )}
             </aside>

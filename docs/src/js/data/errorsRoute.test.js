@@ -104,7 +104,7 @@ test('lookupEntry finds own codes only', () => {
     assert.equal(lookupEntry(null, 'NATIVE-001'), null)
 })
 
-test('categoryContext covers all 10 error categories and falls back cleanly', () => {
+test('categoryContext covers all supported error categories and falls back cleanly', () => {
     const categories = [
         'AI',
         'ANDROID',

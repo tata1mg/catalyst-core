@@ -41,7 +41,7 @@ On Android, `autoSelect` and `filterByAuthorizedAccounts` are read but have no e
    - `nonce` matches the value issued and has not been reused,
    - `email_verified` is `true`.
 
-Trust the email domain only when it ends in `@gmail.com` or the token carries an `hd` claim (Google Workspace); verify other addresses separately. Never log raw ID tokens. Apps managing their own sessions do not need Firebase Authentication.
+For email ownership, trust `@gmail.com` addresses or Workspace accounts with an `hd` claim; verify other addresses separately. For **tenant or organization authorization**, never accept an arbitrary `hd` claim — it identifies *some* Google Workspace tenant, not necessarily yours. Normalize `claims.hd` (for example `.toLowerCase()`) and require an exact match against an explicit application-configured domain allowlist (for example `ALLOWED_WORKSPACE_DOMAINS.has(claims.hd?.toLowerCase())`). Never log raw ID tokens. Apps managing their own sessions do not need Firebase Authentication.
 
 ### Troubleshooting: `OPERATION_CANCELLED` Without Cancelling
 
@@ -85,6 +85,24 @@ export default function NotificationOpen() {
     }
     return <Navigate to={path} replace />
 }
+```
+
+Register the component in `src/js/routes/index.js` using Catalyst's route convention (see [Defining Routes](/content/03-Routing/01-Defining-Routes.md)):
+
+```javascript title="src/js/routes/index.js"
+import { split } from "catalyst-core"
+
+const NotificationOpen = split(() => import("@containers/NotificationOpen/NotificationOpen"))
+
+const routes = [
+    // ...your existing routes
+    {
+        path: "/notification",
+        component: NotificationOpen,
+    },
+]
+
+export default routes
 ```
 
 Validate any destination path against an allowlist because it arrives via a URL, and use `replace` so Back does not return to `/notification`. Note that `scheduleLocal` displays immediately (it takes no delay or schedule timestamp); send a push notification for delayed reminders.
