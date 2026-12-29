@@ -140,3 +140,10 @@ Throw `WebMcpError` with a code from `WEBMCP_ERROR_CODES` so the agent gets a st
 - **Do side effects in the tool, not in a hint.** Agents routinely ignore "now call X" hints in a result. If navigating, highlighting or saving matters, the tool must do it itself.
 - **Mark intent.** Pass an `annotations` object in the tool spec. Catalyst forwards it unchanged to the browser's tool registration, so use standard WebMCP annotations such as `readOnlyHint: true` for reads.
 - **Keep names unique.** Route tool names derive from the path and must not collide with `navigate`, `get_current_route` or `get_page_info`. Collisions log a warning and the later tool is dropped.
+
+## Example Apps
+
+Explore working WebMCP apps in the repository:
+
+- [`examples/webmcp-poc`](https://github.com/tata1mg/catalyst-core/tree/main/examples/webmcp-poc) — minimal `WebMcpProvider`, shim, and route/component tool proof of concept.
+- [`examples/webmcpcooldemo`](https://github.com/tata1mg/catalyst-core/tree/main/examples/webmcpcooldemo) — interactive multi-route demo showcasing stateful browser tools.

@@ -21,13 +21,35 @@ When a requirement is missing, the AI hooks report it through `error`. What is m
 
 | What is missing | What you see | Code |
 |-----------------|--------------|------|
-| `catalyst-ai` is not installed | `error` says to run `npm install catalyst-ai`; `generate()` returns that error. Logged once to the console | [`AI-010`](https://github.com/tata1mg/catalyst-core/blob/main/errors/AI/AI-010.md) |
-| The provider has no key, or AI is switched off on the server | An error from the route that says which | `AI-001`, `AI-002` |
-| The page is not inside the native app (for `native`, `litert`, `foundation-models`) | `error` explains that the bridge is unavailable. With `provider: "auto"` the hook picks another model instead | `AI-004` |
-| The browser has no WebGPU, or the worker could not start | `error` with the reason; the other models are still available | `AI-008`, `AI-009` |
+| `catalyst-ai` is not installed | `error` says to run `npm install catalyst-ai`; `generate()` returns that error. Logged once to the console | [`AI-010`](/errors/AI/AI-010) |
+| The provider has no key, or AI is switched off on the server | An error from the route that says which | [`AI-001`](/errors/AI/AI-001), [`AI-002`](/errors/AI/AI-002) |
+| The page is not inside the native app (for `native`, `litert`, `foundation-models`) | `error` explains that the bridge is unavailable. With `provider: "auto"` the hook picks another model instead | [`AI-004`](/errors/AI/AI-004) |
+| The browser has no WebGPU, or the worker could not start | `error` with the reason; the other models are still available | [`AI-008`](/errors/AI/AI-008), [`AI-009`](/errors/AI/AI-009) |
 | Microphone permission was refused | `error.code` is `PERMISSION_DENIED`, not a generic failure | |
 | The shell is too old to know a command (iOS) | The hook answers at once that the feature is unavailable. It does not wait | |
 | `web-txt2img` is not installed (on-device pictures) | "On-device image generation needs the web-txt2img package. Install it with: npm i web-txt2img @xenova/transformers onnxruntime-web" | |
+| Media sent when `policy.cloudMedia` is `"deny"` | Rejected client-side before upload | `cloud-media-not-allowed` |
+
+## Complete `AI-*` Error Code Reference
+
+| Code | Meaning |
+| --- | --- |
+| [`AI-000`](/errors/AI/AI-000) | AI provider request failed |
+| [`AI-001`](/errors/AI/AI-001) | AI is disabled (`AI_CONFIG.enabled` is not `true`) |
+| [`AI-002`](/errors/AI/AI-002) | AI provider not configured |
+| [`AI-003`](/errors/AI/AI-003) | Invalid AI request body |
+| [`AI-004`](/errors/AI/AI-004) | Native AI bridge unavailable |
+| [`AI-005`](/errors/AI/AI-005) | Native AI stream not ready |
+| [`AI-006`](/errors/AI/AI-006) | Native AI request failed |
+| [`AI-007`](/errors/AI/AI-007) | Native AI reported an error |
+| [`AI-008`](/errors/AI/AI-008) | Web AI worker unavailable |
+| [`AI-009`](/errors/AI/AI-009) | Web AI worker crashed |
+| [`AI-010`](/errors/AI/AI-010) | `catalyst-ai` is not installed |
+
+### Typed Hook Errors
+
+- **`VisionError` (`useVision`):** `VISION_SOURCE`, `VISION_UNAVAILABLE`, `VISION_INVALID_OUTPUT` (check `error.problems`).
+- **`TranscribeError` (`useTranscribe`):** `TRANSCRIBE_SOURCE`, `TRANSCRIBE_DECODE`, `TRANSCRIBE_UNAVAILABLE`, `TRANSCRIBE_SPEECH`, `TRANSCRIBE_NO_SPEECH`.
 
 Check `error.code` and show `error.message`: it already says what to do.
 
@@ -51,4 +73,4 @@ These are checked by tests for the AI hooks:
 ## Related
 
 - [Hooks reference](/content/API%20Reference/hooks): every hook's return values and examples, and which platforms support it.
-- Error codes: see the `AI-0xx` pages in the [error index](https://github.com/tata1mg/catalyst-core/tree/main/errors/AI).
+- Error codes: browse every `AI-*` code in the [error reference](/errors#AI).

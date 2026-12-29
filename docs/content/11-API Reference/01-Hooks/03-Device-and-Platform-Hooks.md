@@ -16,7 +16,7 @@ Read-only hook (no action functions) that fetches device, screen, and `WEBVIEW_C
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `data` | `DeviceInfo \| null` | `{ model, manufacturer, platform, screenWidth, screenHeight, screenDensity, appInfo }` (`deviceInfo` deprecated alias) |
+| `data` | `DeviceInfo \| null` | `{ model, manufacturer, platform, systemVersion, screenWidth, screenHeight, screenDensity, appInfo, security? }` (`security` is included on Android when available; `deviceInfo` deprecated alias) |
 | `loading` | `boolean` | `true` until resolved |
 | `error` | `string \| null` | Failure message (**plain string**, not `CatalystError`, until `2.0`) |
 | `isWeb` / `isNative` | `boolean` | Runtime environment flags |
@@ -72,7 +72,7 @@ function OfflineBanner() {
 
 ## `useSafeArea`
 
-Read-only hook returning `{ top, right, bottom, left }` safe-area insets in CSS pixels. Values are `0` when `WEBVIEW_CONFIG.edgeToEdge.enabled` is off or during SSR. On web, reads CSS custom properties `--sat`/`--sar`/`--sab`/`--sal` and `env(safe-area-inset-*)` (`Web = Yes`, accepts `{ webFallback?: boolean }`). Omit `error` entirely (`useSafeArea` has no `error` key).
+Read-only hook returning `{ top, right, bottom, left }` safe-area insets in CSS pixels. Values are `0` when `WEBVIEW_CONFIG.edgeToEdge.enabled` is off or during plain web SSR; inside the native shell, Catalyst seeds SSR from `X-Safe-Area-*` request headers via `globalThis.__SAFE_AREA_INITIAL__` to prevent layout shift on first paint. On web, reads CSS custom properties `--sat`/`--sar`/`--sab`/`--sal` and `env(safe-area-inset-*)` (`Web = Yes`, accepts `{ webFallback?: boolean }`). Omit `error` entirely (`useSafeArea` has no `error` key).
 
 ```javascript
 import { useSafeArea } from "catalyst-core/hooks";
@@ -145,7 +145,7 @@ function ProductLink({ id }) {
 Multi-action hook (`setScreenSecure`, `clearWebData`, no `execute`) that accepts `{ webFallback?: boolean }`.
 
 - **Platform support**: `iOS = Yes`, `Android = Yes`, **`Web = Partial`**:
-  - On native: `setScreenSecure(true)` blocks screenshots/app-switcher previews natively; `clearWebData()` clears native WebView cookies/storage, native HTTP asset cache, and offline route snapshots.
+  - On native: `setScreenSecure(true)` blocks screenshots/recording and app-switcher previews on Android (`FLAG_SECURE`). On iOS, OS screenshot prevention is not supported — it obscures the app-switcher snapshot only. `clearWebData()` clears native WebView cookies/storage, native HTTP asset cache, and offline route snapshots.
   - On web fallback: `setScreenSecure(true)` toggles a blackout overlay when `document.hidden` fires on `visibilitychange` (cannot stop OS screenshots); `clearWebData()` clears `localStorage`, `sessionStorage`, script-accessible document cookies (not `HttpOnly` session cookies), and IndexedDB databases without calling any backend logout endpoint.
 
 | Property | Type | Description |

@@ -6,6 +6,8 @@ id: suspense
 description: "Use Suspense and split() in Catalyst 1.x for lazy components with per-component SSR control, streaming and asset deduplication."
 ---
 
+# Suspense and SSR Lazy Loading
+
 Catalyst `1.x` integrates React Suspense streaming with Vite's build pipeline:
 
 - **Smart Code Splitting**: Automatic asset categorization (essential, SSR-enabled, SSR-disabled)

@@ -98,5 +98,32 @@ for (const [from, to] of legacy) {
 const missing = await probe(`${base}/content/definitely-not-a-page`)
 if (missing.status !== 404) fail(`unknown page -> ${missing.status}, want 404`)
 
+// Verify LLM discovery files and dedicated watch page return 200.
+for (const [p, wantType] of [
+    ['/llms.txt', 'text/plain'],
+    ['/llms-full.txt', 'text/plain'],
+    ['/releases/1.4.0/watch', 'text/html'],
+]) {
+    const res = await probe(`${base}${p}`)
+    if (res.status !== 200) fail(`${p} -> ${res.status}, want 200`)
+    const ct = res.headers.get('content-type') || ''
+    if (!ct.includes(wantType)) fail(`${p} content-type -> ${ct}, want ${wantType}`)
+}
+
+// Verify trailing-slash and newly archived 301s.
+for (const [from, to] of [
+    ['/content/faqs/', '/content/faqs'],
+    [
+        '/content/Best%20Practices/android-build-optimization',
+        '/v/0/content/Best%20Practices/android-build-optimization',
+    ],
+]) {
+    const res = await probe(`${base}${from}`)
+    const loc = res.headers.get('location')
+    if (res.status !== 301 || loc !== to) {
+        fail(`${from} -> ${res.status} ${loc} (want 301 ${to})`)
+    }
+}
+
 if (failures.length) process.exit(1)
 console.log('seo smoke OK')

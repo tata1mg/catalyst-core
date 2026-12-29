@@ -4,23 +4,76 @@ import { Link, useNavigate } from 'react-router'
 import manifest from '../generated/docsManifest.json'
 import versions from '../generated/versions.json'
 import { loadSearchText } from '../search.js'
-import { searchPages } from '../docsFullText.js'
+import { loadDocsFullText, searchPages } from '../docsFullText.js'
+import { loadErrorsCatalog } from '../data/errorsCatalog'
 
 /**
- * In-browser docs search (same model as the docs site's local-search plugin):
- * the index is the build-time manifest; matching happens client-side. Older
- * versions stay out of the index so results never point at stale pages.
+ * In-browser docs search: loads the full-text index lazily (falling back to
+ * excerpt text if unavailable) and also searches the built-in error catalog.
+ * Older versions stay out of the index so results never point at stale pages.
  */
 const LATEST = versions.find((version) => version.latest)?.label
 const index = manifest.filter((page) => page.version === LATEST)
+const errorEntries = Object.entries(loadErrorsCatalog().data || {}).map(
+    ([code, entry]) => ({
+        code,
+        category: entry.category,
+        message: entry.message,
+        details: entry.details || '',
+        url: `/errors/${entry.category}/${code}`,
+    })
+)
 
-const search = (query, texts) => {
-    if (!query.trim() || !texts) return []
+const makeSnippet = (text, query) => {
+    if (!text || !query.trim()) return ''
+    const term = query.trim().toLowerCase().split(/\s+/)[0]
+    const lower = text.toLowerCase()
+    const pos = lower.indexOf(term)
+    if (pos === -1) return ''
+    const start = Math.max(0, pos - 40)
+    const end = Math.min(text.length, pos + 90)
+    const raw = text.slice(start, end).replace(/\s+/g, ' ').trim()
+    return `${start > 0 ? '…' : ''}${raw}${end < text.length ? '…' : ''}`
+}
+
+const searchAll = (query, texts, fullTextByUrl) => {
+    if (!query.trim() || (!texts && !fullTextByUrl)) return []
     const pages = index.map((page) => ({
         ...page,
-        searchText: texts[page.url] || '',
+        searchText: texts?.[page.url] || '',
     }))
-    return searchPages(pages, query, { limit: 10 })
+    const docMatches = searchPages(pages, query, {
+        limit: 8,
+        fullTextByUrl: fullTextByUrl || undefined,
+    }).map((page) => ({
+        key: page.url,
+        url: page.url,
+        title: page.title,
+        path: page.categories.join(' › ') || 'Docs',
+        snippet:
+            makeSnippet(
+                fullTextByUrl?.[page.url]?.text || texts?.[page.url] || '',
+                query
+            ) || page.description,
+    }))
+
+    const needle = query.trim().toLowerCase()
+    const errMatches = errorEntries
+        .filter(
+            (entry) =>
+                entry.code.toLowerCase().includes(needle) ||
+                entry.message.toLowerCase().includes(needle)
+        )
+        .slice(0, 4)
+        .map((entry) => ({
+            key: entry.url,
+            url: entry.url,
+            title: `${entry.code} — ${entry.message}`,
+            path: `Error Reference › ${entry.category}`,
+            snippet: entry.details.slice(0, 120),
+        }))
+
+    return [...docMatches, ...errMatches].slice(0, 10)
 }
 
 const SearchModal = ({ open, onClose }) => {
@@ -30,21 +83,28 @@ const SearchModal = ({ open, onClose }) => {
     const inputRef = useRef(null)
     const activeItemRef = useRef(null)
     const [texts, setTexts] = useState(null)
+    const [fullText, setFullText] = useState(null)
     const [loadError, setLoadError] = useState(null)
     const [attempt, setAttempt] = useState(0)
-    const results = useMemo(() => search(query, texts), [query, texts])
+    const results = useMemo(
+        () => searchAll(query, texts, fullText),
+        [query, texts, fullText]
+    )
 
-    // Search text is a separate chunk (#713): fetch it when the modal first
-    // opens. A failed load is kept (not swallowed) so the modal can say so and
-    // offer a retry; bumping `attempt` runs this effect again.
+    // Load full-text lazily when the modal opens, falling back to the smaller
+    // excerpt chunk so search stays resilient even if full-text fetch fails.
     useEffect(() => {
-        if (!open || texts) return
+        if (!open || fullText || texts) return
         setLoadError(null)
-        loadSearchText().then(setTexts, (error) => {
-            console.error('Failed to load the docs search index', error)
-            setLoadError(error)
-        })
-    }, [open, texts, attempt])
+        loadDocsFullText()
+            .then(setFullText)
+            .catch(() =>
+                loadSearchText().then(setTexts, (error) => {
+                    console.error('Failed to load the docs search index', error)
+                    setLoadError(error)
+                })
+            )
+    }, [open, fullText, texts, attempt])
 
     useEffect(() => {
         if (open) {
@@ -83,13 +143,9 @@ const SearchModal = ({ open, onClose }) => {
 
     if (!open) return null
 
-    // Portalled to <body> on purpose. The navbar that renders this sets
-    // backdrop-filter, which makes it a containing block for fixed-position
-    // descendants — inside it, `position: fixed; inset: 0` resolves against the
-    // 60px navbar instead of the viewport, and no z-index escapes it.
-    // Rendering nowhere during SSR is fine: the modal only ever opens from a
-    // client-side click or ⌘K.
     if (typeof document === 'undefined') return null
+
+    const ready = Boolean(fullText || texts)
 
     return createPortal(
         <div className="search-overlay" onClick={onClose} role="presentation">
@@ -102,7 +158,7 @@ const SearchModal = ({ open, onClose }) => {
                 <input
                     ref={inputRef}
                     className="search-input"
-                    placeholder="Search documentation…"
+                    placeholder="Search documentation or error codes…"
                     value={query}
                     onChange={(event) => {
                         setQuery(event.target.value)
@@ -110,22 +166,27 @@ const SearchModal = ({ open, onClose }) => {
                     }}
                 />
                 <ul className="search-results">
-                    {results.map((page, index) => (
+                    {results.map((item, idx) => (
                         <li
-                            key={page.url}
-                            ref={index === active ? activeItemRef : null}
+                            key={item.key}
+                            ref={idx === active ? activeItemRef : null}
                         >
                             <Link
-                                to={page.url}
-                                className={`search-result ${index === active ? 'active' : ''}`}
+                                to={item.url}
+                                className={`search-result ${idx === active ? 'active' : ''}`}
                                 onClick={onClose}
                             >
                                 <span className="search-result-title">
-                                    {page.title}
+                                    {item.title}
                                 </span>
                                 <span className="search-result-path">
-                                    {[...page.categories, ''].join(' › ')}
+                                    {item.path}
                                 </span>
+                                {item.snippet && (
+                                    <span className="search-result-snippet">
+                                        {item.snippet}
+                                    </span>
+                                )}
                             </Link>
                         </li>
                     ))}
@@ -141,12 +202,12 @@ const SearchModal = ({ open, onClose }) => {
                             </button>
                         </li>
                     )}
-                    {query.trim() && !texts && !loadError && (
+                    {query.trim() && !ready && !loadError && (
                         <li className="search-empty" role="status">
                             Searching {index.length} pages…
                         </li>
                     )}
-                    {query && texts && !results.length && (
+                    {query && ready && !results.length && (
                         <li className="search-empty">
                             No results for “{query}”
                         </li>

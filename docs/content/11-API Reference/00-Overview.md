@@ -25,11 +25,12 @@ Catalyst ships its public API from `"catalyst-core"` and dedicated subpath entry
 
 ### Root Entry (`catalyst-core`)
 
-`packages/catalyst-core/src/index.tsx` exports nine named symbols:
+`packages/catalyst-core/src/index.tsx` exports 15 named symbols:
 
 - **Routing & data**: `RouterDataProvider`, `useRouterData`, `useCurrentRouteData`, `useRouterState`
 - **Code splitting & hydration**: `split`, `hydrationReady`
 - **Document & metadata (`Document Components`)**: `Head`, `Body`, `MetaTag`
+- **Partial prerendering (PPR)**: `PPRDynamic`, `PPRHydrationBoundary`, `usePPRPhase`, `useIsPPRShell`, `usePPRRouteData`, `clearPPRCache`
 
 #### Document Components
 
@@ -60,7 +61,13 @@ window.addEventListener("load", () => {
 ### Universal Native Bridge (`catalyst-core/WebBridge` & `catalyst-core/hooks`)
 
 - **`catalyst-core/WebBridge`** (`default` export `WebBridge` singleton, `src/native/bridge/WebBridge.ts`): `catalyst-core/hooks` attaches it when it loads, so calling `WebBridge.init()` is optional (it returns `{ bridge, platform, getDeviceInfo }`); exposes `getDeviceInfo()`, callback registration, and platform transport primitives (`requestCameraPermission`, `requestHapticFeedback`).
-- **`catalyst-core/hooks`**: exports 18 native bridge hooks and helpers (`useCamera`, `useCameraPermission`, `requestCameraPermission`, `useVideoStream`, `useFilePicker`, `useDeviceInfo`, `useNetworkStatus`, `useSafeArea`, `useHapticFeedback`, `requestHapticFeedback`, `useNativeTransition`, `useDataProtection`, `useNotification`, `useNotificationPermission`, `requestNotificationPermission`, `useGoogleSignIn`, `useIntent`, `useAI`). See [Hooks Overview](/content/API%20Reference/hooks).
+- **`catalyst-core/hooks`**: exports 36+ native bridge and AI hooks, stage builders, error classes, and imperative helpers:
+  - **Device, UI & platform**: `useDeviceInfo`, `useNetworkStatus`, `useSafeArea`, `useHapticFeedback`, `requestHapticFeedback`, `useNativeTransition`, `useDataProtection` (`useDataProtection` and `useHapticFeedback` have partial web fallbacks; `useNativeTransition` falls back to a CSS overlay on `document.body`)
+  - **Camera, media & files**: `useCamera`, `useCameraPermission`, `requestCameraPermission`, `useVideoStream`, `useFilePicker`, `useMicrophone`, `requestMicrophonePermission`, `useSpeechRecognition`
+  - **Notifications, auth & intents**: `useNotification`, `useNotificationPermission`, `requestNotificationPermission`, `useGoogleSignIn`, `useIntent`
+  - **AI, vision, speech, agents & pipelines**: `useAI`, `useVision`, `VisionError`, `useTranscribe`, `TranscribeError`, `useAgent`, `usePipeline`, `runPipeline`, `transcribeStage`, `jsonStage`, `imageStage`, `speechStage`, `codeStage`, `requestImage`, `requestSpeech`, `useImageGen`, `useSpeech`, `useLiveTranscribe`, `registerDeviceImageEngine`, `deviceImageSupport`, `unloadDeviceImage`
+
+See [Hooks Overview](/content/API%20Reference/hooks).
 
 ### Structured Logging (`catalyst-core/logger`)
 
@@ -71,7 +78,7 @@ window.addEventListener("load", () => {
 Shared error classes and helpers (`src/errors/index.js`) intended primarily for Catalyst packages (`catalyst-ai`, `create-catalyst-app`) interoperating with the error catalog; app code should normally throw standard `Error`:
 
 - `CatalystError`: structured `Error` subclass carrying `code`, `category`, `details`, `suggestedAction`, `docUrl`, and `cause`.
-- `ERROR_CODES`: canonical enum of `PREFLIGHT_*`, `BUNDLE_*`, `RUNTIME_*`, `IOS_*`, `ANDROID_*`, `NATIVE_*`, and `AI_*` codes.
+- `ERROR_CODES`: canonical enum of `PREFLIGHT_*`, `BUNDLE_*`, `RUNTIME_*`, `PROCESS_*`, `IOS_*`, `ANDROID_*`, `NATIVE_*`, `AI_*`, and `CCA_*` codes.
 - `createError(code, overrides?)`: instantiates a `CatalystError` from `ERROR_CODES`.
 - `formatError(err, mode?, env?)`: formats `"default"`, `"verbose"`, or `"debug"` terminal diagnostics.
 - `getDocUrl(code)`: resolves the documentation URL for a Catalyst error code.

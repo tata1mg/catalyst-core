@@ -1,5 +1,11 @@
 import manifest from './generated/docsManifest.json'
+import versions from './generated/versions.json'
 import { searchPages } from './docsFullText.js'
+
+const LATEST = versions.find((version) => version.latest)?.label
+const latestPages = LATEST
+    ? manifest.filter((page) => page.version === LATEST)
+    : manifest
 
 /**
  * In-browser docs search (same model as the docs site's local-search plugin):
@@ -26,9 +32,9 @@ export function loadSearchText() {
 }
 
 export async function search(query, { limit = 10, fullTextByUrl } = {}) {
-    if (fullTextByUrl) return searchPages(manifest, query, { limit, fullTextByUrl })
+    if (fullTextByUrl) return searchPages(latestPages, query, { limit, fullTextByUrl })
     const texts = await loadSearchText()
-    const pages = manifest.map((page) => ({ ...page, searchText: texts[page.url] || '' }))
+    const pages = latestPages.map((page) => ({ ...page, searchText: texts[page.url] || '' }))
     return searchPages(pages, query, { limit })
 }
 

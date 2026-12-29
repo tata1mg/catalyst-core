@@ -161,10 +161,28 @@ export function addMiddlewares(app) {
         res.type('text/plain')
         res.sendFile(path.join(__dirname, '../public/robots.txt'))
     })
+    app.get('/llms.txt', (req, res) => {
+        res.setHeader('Cache-Control', 'public, max-age=3600')
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+        res.sendFile(path.join(publicDir, 'llms.txt'))
+    })
+    app.get('/llms-full.txt', (req, res) => {
+        res.setHeader('Cache-Control', 'public, max-age=3600')
+        res.setHeader('Content-Type', 'text/plain; charset=utf-8')
+        res.sendFile(path.join(publicDir, 'llms-full.txt'))
+    })
     app.get('/docsFullText.json', (req, res) => {
         res.setHeader('Cache-Control', 'public, max-age=3600')
         res.type('application/json')
         res.sendFile(path.join(publicDir, 'docsFullText.json'))
+    })
+
+    // Normalize trailing slashes on live doc, release, and error routes with a
+    // single 301 so slash and slash-less URLs never compete in search indexes.
+    app.get(/^\/(content|releases|errors)\/.+\/$/, (req, res) => {
+        const [pathname, query = ''] = req.originalUrl.split('?')
+        const normalized = pathname.replace(/\/+$/, '')
+        res.redirect(301, `${normalized}${query ? `?${query}` : ''}`)
     })
 
     if (process.env.NODE_ENV === 'production') {

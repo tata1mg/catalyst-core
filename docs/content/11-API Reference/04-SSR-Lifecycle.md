@@ -89,6 +89,16 @@ export const getEarlyHintLinks = ({ req, res, matches }) => [
 
 Unlike the other request hooks, Catalyst waits for this one, and it runs before the route's data fetchers start, so every rendered response waits for it. It may return a promise, but keep it synchronous in practice: build the entries from values already in memory, with no network, disk or cache lookups. Its entries go into the header after the route scripts and `EARLY_HINTS_LINKS`, and count against `EARLY_HINTS_MAX_LINK_BYTES`. If it throws or returns something other than an array, it adds nothing and the rest of the header is still sent. Like the other request hooks, a hook that sends a response (for example `res.redirect()`) skips the rest of the request. An entry whose `url`, `as` or `type` holds anything other than visible ASCII (for example an unencoded non-ASCII path or a line break), or `<`, `>` or `"`, is skipped with a warning; percent-encode such paths.
 
+## PPR Hooks
+
+When `PPR_ENABLE` is `true` and a route sets `renderMode = "ppr"`, `server/index.js` may also export three optional named hooks to control the cached shell and preload keys:
+
+- **`getPPRShellKey({ req, res, store, matches })`**: returns a string appended to the shell cache key for request properties that change the shell markup (for example locale or platform). Returning `null` or `false` skips the cached shell and serves the request on the streaming path.
+- **`getPPRPreloadKey({ req, res, store })`**: returns request properties that change image URLs without changing the shell (for example device pixel ratio), scoping learned LCP image preloads.
+- **`beforePPRFlush({ req, res, store })`**: runs synchronously immediately before the cached shell bytes flush — the last point to set response headers or cookies such as a CSRF token.
+
+See [Rendering Modes](/content/Core%20Concepts/rendering-modes#partial-prerendering-ppr) for full PPR behavior.
+
 ## Rendering Flow
 
 Catalyst uses React streaming SSR for the HTML response:

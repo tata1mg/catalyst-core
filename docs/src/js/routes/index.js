@@ -2,11 +2,13 @@ import React from 'react'
 import { split } from 'catalyst-core'
 import DocsLayout from '../layouts/DocsLayout'
 import NotFound from '../containers/NotFound'
-import Landing from '../containers/Landing/Landing'
-import ErrorsIndexPage from '../components/docs/ErrorsIndexPage'
 import ErrorPage from '../components/docs/ErrorPage'
-import ReleasesIndex from '../containers/Releases/ReleasesIndex'
 import docsRoutes from '../generated/docsRoutes'
+
+const Landing = split(() => import('../containers/Landing/Landing'), { ssr: true })
+const ErrorsIndexPage = split(() => import('../components/docs/ErrorsIndexPage'), { ssr: true })
+const ReleasesIndex = split(() => import('../containers/Releases/ReleasesIndex'), { ssr: true })
+// Keep ErrorPage synchronous so its SSR serverFetcher 404/301 hooks stay reliable.
 
 const TryApp = split(() => import('../containers/TryApp/TryApp'), { ssr: true })
 const Showcase = split(() => import('../containers/Showcase/Showcase'), { ssr: true })

@@ -5,7 +5,9 @@ description: "Check Catalyst system requirements (Node 22.12 or later on macOS, 
 slug: installation
 id: installation
 ---
-### System Requirements
+# Installation
+
+## System Requirements
 
 * Node version [22.12](https://nodejs.org/docs/latest-v22.x/api/index.html) or later
 * Supported platforms: macOS, Linux, Windows.

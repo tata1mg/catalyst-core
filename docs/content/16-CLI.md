@@ -38,7 +38,7 @@ Run `catalyst --help` (or `-h`) for the full command list, or `catalyst --versio
 | `-y`, `--yes` | Skip the prompts: JavaScript, no Tailwind, no state management unless `-s` gives one, MCP server on. The folder name defaults to `my-app` |
 | `-s`, `--state-management <rtk\|redux\|none>` | Pick the state management template and skip its prompt. Without it the prompt asks, or `-y` picks `none`. Any other value stops with CCA-004 |
 | `catalyst-mcp` | Run from an existing app's root to set up the [Catalyst MCP server](/content/mcp-integration). It also adds `AGENTS.md` and `CLAUDE.md`, appending the Catalyst section to an existing `AGENTS.md` and leaving an existing `CLAUDE.md` unchanged |
-| `new-route` | Run from an app's root to add a page in `src/js/containers/<Name>/` and a route for it. It asks for the app's state management, the route path, and the component name |
+| `new-route` | Run from an app's root to add a page in `src/js/containers/<Name>/` and a route for it. Accepts `-p`/`--path` and `-c`/`--component` flags or prompts interactively |
 
 `new-route` registers the page in `src/js/routes/index.js` as `split(() => import("@containers/<Name>/<Name>"))`, and imports `split` from `catalyst-core` if the file does not already. Fetchers run only for routes loaded with `split()`, so a `serverFetcher` or `clientFetcher` you add to the page runs without further changes.
 
@@ -87,7 +87,7 @@ A failed `catalyst build` prints the bundler's own message under an error code, 
 | `BUNDLE-004` | A Vite plugin reported an error, such as a Sass failure. Vite 8 only | The file, and the line and code frame when the bundler names them |
 | `BUNDLE-000` | Any other bundler error | The bundler's message as it is |
 
-`BUNDLE-001` and `BUNDLE-002` are new in `1.4.0`. Before it, both cases were reported as `BUNDLE-000`. Every code has a page under [`errors/`](https://github.com/tata1mg/catalyst-core/tree/main/errors) in the repository, and the [MCP](/content/mcp-integration) `debug_issue` tool looks codes up there.
+`BUNDLE-001` and `BUNDLE-002` are new in `1.4.0`. Before it, both cases were reported as `BUNDLE-000`. Every code has a page in the [error reference](/errors), and the [MCP](/content/mcp-integration) `explain_error` tool looks codes up there.
 
 ## Choosing Vite
 
@@ -162,7 +162,7 @@ Generated applications wrap web and native commands in `package.json`:
 | `catalyst setupEmulator:android` | Install/verify JDK and Android SDK/AVD components and boot the configured emulator (no app build) |
 | `catalyst setupEmulator:ios` | Verify Xcode setup and install/boot an iOS simulator runtime and simulator (no app build) |
 | `catalyst setupEmulator` | Run `setupEmulator:ios` followed sequentially by `setupEmulator:android` |
-| `catalyst credentials:export <android\|ios>` | Pack `credentials/<platform>/` to stdout as one base64-JSON string for `CATALYST_ANDROID_CREDENTIALS` or `CATALYST_IOS_CREDENTIALS`, printing setup instructions to stderr |
+| `catalyst credentials:export <android\|ios>` | Pack `credentials/<platform>/` to stdout as a base64 gzipped tar archive for `CATALYST_ANDROID_CREDENTIALS` or `CATALYST_IOS_CREDENTIALS`, printing setup instructions to stderr |
 
 Legacy projects scaffolded before `1.2.0` use `buildApp:android` and `buildApp:ios` as npm script names (`npm run buildApp:android -- --release`).
 

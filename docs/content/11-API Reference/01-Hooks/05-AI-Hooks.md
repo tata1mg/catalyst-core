@@ -94,23 +94,60 @@ function Summarizer({ doc }) {
 - **Media content parts**: `content` accepts up to 4 images (max 8 MB each) and 2 audio clips (max 10 MB each), 14 MiB decoded total per request (`AI_CONFIG.maxRequestMB`, default 20 MB). On Anthropic, `{ type: "document" }` PDFs are accepted up to 10 MB (2 per request).
 - **Resumable downloads**: Both native (`Range` + `If-Range` + `ETag` verification) and browser Transformers.js (`OPFS` + `Range` + `ETag` verification for files >= 8 MB) pause automatically when offline or below `AI_CONFIG.browser.download.minBytesPerSec` and resume when connectivity recovers. Keys: `{ minBytesPerSec, windowSec, resumeDelaySec, maxIdleRetries, heldRetrySec }`.
 
-> Without `catalyst-ai` installed, `useAI` logs a console error and returns a hook whose `error` is registry code [`AI-010`](https://github.com/tata1mg/catalyst-core/blob/main/errors/AI/AI-010.md) (`"useAI requires catalyst-ai, which is not installed. Run: npm install catalyst-ai"`), with `generate()` resolving `{ output: "", error }`. `useVision`, `useTranscribe`, and `useAgent` surface the same error via their `error` field. See [Choosing a Hook](/content/Catalyst%20AI/choosing-a-hook).
+> Without `catalyst-ai` installed, `useAI` logs a console error and returns a hook whose `error` is registry code [`AI-010`](/errors/AI/AI-010) (`"useAI requires catalyst-ai, which is not installed. Run: npm install catalyst-ai"`), with `generate()` resolving `{ output: "", error }`. `useVision`, `useTranscribe`, and `useAgent` surface the same error via their `error` field. See [Choosing a Hook](/content/Catalyst%20AI/choosing-a-hook).
 
 ## `useVision`
 
-Use `useVision<T>({ schema, instructions?, maxAttempts?, ...aiOptions })` to read an image into typed data validated against a JSON Schema subset (`type`, `properties`, `required`, `items`, `enum`, `nullable`). Uses `useCamera` / file input externally and calls `scan(photo)`. Defaults `provider` to `"auto"` (respects `policy.cloudMedia`). Retries invalid replies up to `maxAttempts` (default `2`) and sets `error` to a `VisionError` (`VISION_INVALID_OUTPUT`) if the replies fail validation. Example: `const vision = useVision({ schema: { type: "string" } })`, then `await vision.scan(photo)` resolves the validated value or `null`.
+Use `useVision<T>({ schema, instructions?, maxAttempts?, ...aiOptions })` to read an image into typed data validated against a JSON Schema subset (`type`, `properties`, `required`, `items`, `enum`, `nullable`). Images are resized to `1536 px` JPEG before inference, and `provider` defaults to `"auto"` (respects `policy.cloudMedia`).
+
+| Option / Return | Type | Notes |
+| --- | --- | --- |
+| `schema` | `Schema` | JSON Schema subset used to validate model output |
+| `instructions` | `string?` | Additional prompt guidance for extraction |
+| `maxAttempts` | `number?` | Retry ceiling for invalid JSON replies (default `2`) |
+| `scan(source, consent?)` | `Promise<T \| null>` | Runs inference on a `File`, `Blob`, or image URL |
+| `error` | `VisionError \| null` | `VISION_SOURCE`, `VISION_UNAVAILABLE`, or `VISION_INVALID_OUTPUT` (with `.problems`) |
+
+See [Image Generation & Structured Vision](/content/Catalyst%20AI/image-generation-and-vision).
 
 ## `useAgent`
 
-Runtime tool-calling loop built on `useAI({ provider: "auto" })`: `useAgent({ instructions, tools, limits: { maxSteps, maxSpendUsd, maxInvalid, maxResultChars } })`. Returns `{ run, status, steps, pendingConfirmation, approve, deny, cancel, output, error, spentUsd, route }`. Tools with `sideEffect: true` pause in `awaiting-confirmation` until `approve()` or `deny()`. Example: `const agent = useAgent({ tools, instructions: "Find the order status." })`, then `await agent.run(goal)`. Inspect the result status and `error` when a run fails.
+Runtime tool-calling loop built on `useAI({ provider: "auto" })` with randomized `DATA-<hex>` boundary fencing around tool results.
+
+| Option / Return | Type | Notes |
+| --- | --- | --- |
+| `instructions` | `string` | System instructions for the agent loop |
+| `tools` | `AgentTool[]` | Tool definitions (`name`, `description`, `schema`, `run`, optional `sideEffect: true`) |
+| `limits` | `object?` | `{ maxSteps: 8, maxInvalid: 2, maxResultChars: 4000, maxSpendUsd? }` |
+| `run(goal)` / `cancel()` | `fn` | Start or abort an agent run |
+| `status` | `string` | `"idle"`, `"running"`, `"awaiting-confirmation"`, `"done"`, `"error"` |
+| `steps` / `output` / `spentUsd` / `route` | `array / string / number / object` | Step trace, final response, accumulated USD spend, and route decision |
+| `pendingConfirmation` / `approve(id)` / `deny(id)` | `object / fn` | Human-in-the-loop gate for `sideEffect: true` tools |
+
+See [AI Agents & Typed Pipelines](/content/Catalyst%20AI/agents-and-pipelines).
 
 ## `usePipeline`
 
-Typed multi-stage composition (`usePipeline(stages, { maxCostUsd, cloudPolicy })` and `runPipeline(stages, input, options)`). Stage factories: `transcribeStage`, `jsonStage`, `imageStage`, `speechStage`, `codeStage` (types: `audio`, `text`, `json`, `image`, `audio-out`). Cloud stages (`{ cloud: true }`) enforce `cloudPolicy` (`"deny"` by default for audio-derived data, `"allow"` otherwise) and `maxCostUsd` before starting each stage. Example: `const pipeline = usePipeline(stages, { maxCostUsd: 0.1 })`, then `await pipeline.run(input)` resolves the pipeline result. Validation and stage failures are reported in `error`.
+Typed multi-stage composition (`usePipeline(stages, { maxCostUsd, cloudPolicy })` and `runPipeline(stages, input, options)`). Stage factories: `transcribeStage`, `jsonStage`, `imageStage`, `speechStage`, `codeStage` (types: `audio`, `text`, `json`, `image`, `audio-out`).
+
+| Option / Return | Type | Notes |
+| --- | --- | --- |
+| `maxCostUsd` | `number?` | Budget guard checked before each stage |
+| `cloudPolicy` | `"allow" \| "deny"` | Defaults to `"deny"` for audio-tainted stages, `"allow"` otherwise |
+| `run(input)` | `Promise<PipelineResult>` | Executes the stage list and tracks `steps` and `spentUsd` |
+| `status` / `error` | `string / Error \| null` | Execution status and stage/policy failure details |
 
 ## `useTranscribe`
 
-Use `useTranscribe({ language, chunkSeconds, maxSeconds, ...aiOptions } = {})` for speech-to-text from a recording (`transcribe(source)`) or the microphone (`listen(consent?)`). Inside the iOS/Android apps with `platformSpeech` enabled, defaults to the device's on-device recogniser (`"platform-speech"`) first, then falls back to `"recorder"` routed through `AI_CONFIG.routing` when unavailable or opted out (`routing: { platformSpeech: false }`). Example: `const transcription = useTranscribe({ language: "en-US" })`, then `await transcription.transcribe(recording)`. Read `text`, `result`, and `error` for the current outcome.
+Use `useTranscribe({ language, chunkSeconds, maxSeconds, ...aiOptions } = {})` for speech-to-text from a recording (`transcribe(source)`) or the microphone (`listen(consent?)`). Inside iOS/Android shells with `platformSpeech` enabled, defaults to the OS on-device recognizer before falling back to `"recorder"` routed through `AI_CONFIG.routing` (opt out with `routing: { platformSpeech: false }`).
+
+| Option / Return | Type | Notes |
+| --- | --- | --- |
+| `language` / `chunkSeconds` / `maxSeconds` | `string / number` | Recognition locale and recording chunking limits |
+| `transcribe(source)` / `listen(consent?)` | `fn` | Transcribe an audio file/blob or capture live mic input |
+| `text` / `result` / `error` | `string / TranscribeResult / TranscribeError` | Output text, structured result, and typed failure |
+
+See [Voice & Speech AI](/content/Catalyst%20AI/voice-and-speech).
 
 ## `VisionError`
 

@@ -95,6 +95,13 @@ working.
 ## Next
 
 - [Quick Start](/content/Catalyst%20AI/quick-start): install it and get a first answer on screen.
+- [Browser Web AI](/content/Catalyst%20AI/browser-web-ai): Transformers.js WebGPU, OPFS resumable caching, and Chrome Prompt API.
+- [On-Device Mobile AI](/content/Catalyst%20AI/on-device-mobile-ai): LiteRT-LM (Android & iOS) and Apple Foundation Models.
+- [Cloud Providers & Server Routes](/content/Catalyst%20AI/cloud-providers-and-server): OpenAI, Gemini, Anthropic, limits, and `catalyst-ai pricing`.
+- [Routing & Privacy Policy](/content/Catalyst%20AI/routing-and-privacy): `provider: "auto"`, consent flow, and audio taint protection.
+- [Voice & Speech AI](/content/Catalyst%20AI/voice-and-speech): `useTranscribe`, Gemini Live STT, and TTS.
+- [Image Generation & Structured Vision](/content/Catalyst%20AI/image-generation-and-vision): `useVision`, `useImageGen`, and `web-txt2img`.
+- [AI Agents & Typed Pipelines](/content/Catalyst%20AI/agents-and-pipelines): `useAgent` boundary fencing and `usePipeline`.
 - [Recipes](/content/Catalyst%20AI/recipes): five things to build, each with the config and the code.
 - [Choosing a Hook](/content/Catalyst%20AI/choosing-a-hook) and [Errors](/content/Catalyst%20AI/errors): every AI hook, where the model runs, and what happens when something is missing.
 - [Hooks reference](/content/API%20Reference/hooks): every hook, with return values and examples.

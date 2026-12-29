@@ -16,7 +16,7 @@ Catalyst is built around a small set of framework capabilities that work togethe
 - Improves first load performance and crawlability.
 - Supports data hydration for smooth client navigation.
 
-[Learn more about SSR →](/content/11-API%20Reference/04-SSR-Lifecycle.md)
+[Learn more about SSR & Benchmarks →](/content/Core%20Concepts/ssr-architecture-and-benchmarks)
 
 ## Universal App Delivery
 
@@ -65,7 +65,9 @@ Catalyst is built around a small set of framework capabilities that work togethe
 - Register a tool per action with `useTool()`, or add a `tool` field to a route.
 - Built-in `navigate`, `get_current_route` and `get_page_info` tools.
 
-[WebMCP →](/content/webmcp)
+- Built-in `catalyst-mcp` (17 tools), Chrome DevTools MCP guidance, and `catalyst-ai` for cloud, browser, and on-device mobile models.
+
+[WebMCP →](/content/webmcp) · [Catalyst AI →](/content/Catalyst%20AI/what-is-catalyst-ai) · [Chrome DevTools MCP →](/content/chrome-devtools-mcp)
 
 ## Build And Deployment Readiness
 

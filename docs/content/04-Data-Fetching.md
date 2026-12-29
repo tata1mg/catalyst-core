@@ -27,6 +27,8 @@ A navigation that changes only the query string, such as `/list?page=1` to `/lis
 Attach fetcher functions to your page component, in the page's own file, and register the page in your routes with `split()` (see [Defining Routes](/content/Routing/routing/index)). Fetchers on a component that is not wrapped with `split()` are not run.
 
 ```javascript
+import { useCurrentRouteData } from "catalyst-core";
+
 const HomePage = () => {
   const { data, isFetching, error } = useCurrentRouteData();
 
@@ -157,7 +159,7 @@ const ProductList = () => {
   return <div>...</div>;
 };
 
-ProductList.clientFetcher = async ({ params }, { store }, { page = 1 }) => {
+ProductList.clientFetcher = async ({ params }, { store }, { page = 1 } = {}) => {
   const response = await fetch(`/api/products?page=${page}`);
   return response.json();
 };

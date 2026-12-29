@@ -6,6 +6,8 @@ export const ARCHIVED_PAGES = {
         '/v/0/content/Guides and Tutorials/webpack-customization',
     '/content/Guides and Tutorials/react-compiler':
         '/v/0/content/Guides and Tutorials/react-compiler',
+    '/content/Best Practices/android-build-optimization':
+        '/v/0/content/Best Practices/android-build-optimization',
 }
 
 // Pages whose URL changed when duplicate slugs were resolved. Old URLs keep working.

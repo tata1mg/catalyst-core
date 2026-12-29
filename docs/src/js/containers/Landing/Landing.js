@@ -24,9 +24,9 @@ const features = [
     {
         title: 'Performance',
         icon: 'speed',
-        to: '/content/Core Concepts/performance-profiling',
+        to: '/content/Core Concepts/ssr-architecture-and-benchmarks',
         description:
-            'Optimize load time through intelligent JS/CSS injection, fine-grained delivery, and SEO-friendly rendering defaults.',
+            'Optimize load time with Vite 8 builds, PPR cached shells, Early Hints, stable chunk names, and SEO-friendly SSR defaults.',
     },
     {
         title: 'Customizable',
@@ -137,18 +137,21 @@ function HomepageHero() {
             </div>
             <div className={styles.heroContent}>
                 <div className={styles.heroText}>
-                    <div className={styles.heroBadge}>Powered by Tata 1mg</div>
+                    <div className={styles.heroBadge}>
+                        React SSR &amp; Universal Apps · Tata 1mg
+                    </div>
                     <h1 className={styles.heroTitle}>
-                        One React Codebase for
+                        React SSR First.
                         <br />
                         <span className={styles.heroHighlight}>
-                            Web, iOS, and Android
+                            Web, iOS &amp; Android Ready.
                         </span>
                     </h1>
                     <p className={styles.heroSubtitle}>
-                        Build cross-platform applications with native device
-                        capabilities, server-side rendering, and blazing-fast
-                        performance from a single codebase.
+                        Ship fast server-rendered React web apps on Express and
+                        Vite with zero mobile overhead — and build signed iOS
+                        and Android apps from the same codebase whenever you
+                        need them.
                     </p>
                     <div className={styles.heroCta}>
                         <Link
@@ -229,6 +232,55 @@ function FeaturesSection() {
                     {features.map((feature, idx) => (
                         <Feature key={idx} {...feature} />
                     ))}
+                </div>
+            </div>
+        </section>
+    )
+}
+
+function RenderingModesSection() {
+    return (
+        <section className={styles.universalSection}>
+            <div className="container">
+                <h2 className={styles.sectionTitle}>
+                    Three Rendering Modes, One Route API
+                </h2>
+                <p className={styles.sectionSubtitle}>
+                    Pick streaming SSR, partial prerendering, or a full-page
+                    static cache per route component — while keeping Express,
+                    Vite 6 or 8, and bot-aware SEO rendering built in.
+                </p>
+                <div className={styles.platformGrid}>
+                    <Link
+                        to="/content/Core Concepts/rendering-modes#streaming-default"
+                        className={styles.platformCard}
+                    >
+                        <div className={styles.platformIcon}>Streaming</div>
+                        <p>
+                            Fresh per-request serverFetcher and React 19
+                            streaming HTML with complete head metadata.
+                        </p>
+                    </Link>
+                    <Link
+                        to="/content/Core Concepts/rendering-modes#partial-prerendering-ppr"
+                        className={styles.platformCard}
+                    >
+                        <div className={styles.platformIcon}>PPR</div>
+                        <p>
+                            Cached static shell flushed before data resolves,
+                            then dynamic app streaming with zero RSC lock-in.
+                        </p>
+                    </Link>
+                    <Link
+                        to="/content/Core Concepts/rendering-modes#static-full-page-cache"
+                        className={styles.platformCard}
+                    >
+                        <div className={styles.platformIcon}>Static</div>
+                        <p>
+                            Full-page LRU HTML cache with byte and TTL limits
+                            for docs, pricing, and marketing routes.
+                        </p>
+                    </Link>
                 </div>
             </div>
         </section>
@@ -334,6 +386,15 @@ function HomepageFooter() {
                             <Link to="/content/Core Concepts/rendering-modes">
                                 Rendering Modes
                             </Link>
+                            <Link to="/content/Introduction/catalyst-vs-nextjs">
+                                Catalyst vs Next.js
+                            </Link>
+                            <Link to="/content/Introduction/react-ssr-frameworks-comparison">
+                                Framework Comparison
+                            </Link>
+                            <Link to="/content/Core Concepts/ssr-architecture-and-benchmarks">
+                                SSR Architecture &amp; Benchmarks
+                            </Link>
                             <Link to="/errors">Error Reference</Link>
                         </div>
                         <div className={styles.footerLinkColumn}>
@@ -406,6 +467,7 @@ export default function Landing() {
             <HomepageHero />
             <main>
                 <FeaturesSection />
+                <RenderingModesSection />
                 <UniversalSection />
             </main>
             <HomepageFooter />
@@ -417,9 +479,9 @@ export default function Landing() {
 // Doc pages get their own from the generated routes; without this the most
 // linked page on the site would ship with no title at all.
 Landing.setMetaData = () => {
-    const title = 'Catalyst: Universal App Framework for iOS, Android and Web'
+    const title = 'Catalyst: React SSR & Universal App Framework'
     const description =
-        'Catalyst is a universal app framework. Build a server-rendered React web app and native Android and iOS apps from one codebase, with native device APIs built in.'
+        'Ship fast React SSR web apps on Express and Vite with streaming, PPR, and static caching — plus optional signed iOS and Android builds from one codebase.'
     return [
         <title key="title">{title}</title>,
         <meta key="description" name="description" content={description} />,
@@ -427,18 +489,45 @@ Landing.setMetaData = () => {
         <meta key="og:description" property="og:description" content={description} />,
         <meta key="twitter:title" name="twitter:title" content={title} />,
         <meta key="twitter:description" name="twitter:description" content={description} />,
-        // Ties the site to its other official profiles so search engines can
-        // connect them. Only profiles the project owns belong here.
+        // Ties the site to its official profiles and describes Catalyst as a
+        // React SSR + universal software framework for search and AI engines.
         <script key="ld-json" type="application/ld+json">
             {JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "WebSite",
-                name: "Catalyst",
-                url: "https://catalyst.1mg.com",
-                sameAs: [
-                    "https://x.com/shipcatalyst",
-                    "https://github.com/tata1mg/catalyst-core",
-                    "https://www.npmjs.com/package/catalyst-core",
+                '@context': 'https://schema.org',
+                '@graph': [
+                    {
+                        '@type': 'WebSite',
+                        name: 'Catalyst',
+                        url: 'https://catalyst.1mg.com',
+                        sameAs: [
+                            'https://x.com/shipcatalyst',
+                            'https://github.com/tata1mg/catalyst-core',
+                            'https://www.npmjs.com/package/catalyst-core',
+                        ],
+                    },
+                    {
+                        '@type': 'Organization',
+                        name: 'Tata 1mg',
+                        url: 'https://catalyst.1mg.com',
+                        sameAs: [
+                            'https://github.com/tata1mg/catalyst-core',
+                            'https://x.com/shipcatalyst',
+                        ],
+                    },
+                    {
+                        '@type': 'SoftwareApplication',
+                        name: 'Catalyst',
+                        applicationCategory: 'DeveloperApplication',
+                        operatingSystem: 'Web, iOS, Android, macOS, Linux, Windows',
+                        url: 'https://catalyst.1mg.com',
+                        downloadUrl: 'https://www.npmjs.com/package/catalyst-core',
+                        description,
+                        offers: {
+                            '@type': 'Offer',
+                            price: '0',
+                            priceCurrency: 'USD',
+                        },
+                    },
                 ],
             })}
         </script>,

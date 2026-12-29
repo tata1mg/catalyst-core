@@ -8,6 +8,22 @@ slug: faqs
 
 # FAQs
 
+## Can I use Catalyst purely for a web app without mobile apps?
+
+Yes. Catalyst is a full React 19 + Express + Vite SSR framework on its own. If you never run `npm run android` or `npm run ios`, `WEBVIEW_CONFIG` is ignored and web bundles ship zero native bridge overhead. See [Catalyst vs Next.js](/content/Introduction/catalyst-vs-nextjs) and [SSR Architecture & Benchmarks](/content/Core%20Concepts/ssr-architecture-and-benchmarks).
+
+## How does Catalyst compare to Next.js, Remix, and Astro?
+
+Catalyst keeps plain Express (`server/server.js`) and standard Vite 6 or 8 (`buildConfig.js`) without React Server Components or hosting adapter lock-in. It gives you streaming SSR, partial prerendering (`renderMode = "ppr"`), and a static full-page LRU cache (`renderMode = "static"`) on one route API, plus optional signed iOS and Android builds from the same repo. See [Framework Comparison](/content/Introduction/react-ssr-frameworks-comparison).
+
+## Does Catalyst support Partial Prerendering and Static Caching?
+
+Yes. Set `Component.renderMode = "ppr"` (with `PPR_ENABLE: true` and React 19.2+) to stream dynamic data inside a cached static shell, or `Component.renderMode = "static"` to cache complete HTML in memory with configurable TTL and byte budgets. See [Rendering Modes](/content/Core%20Concepts/rendering-modes).
+
+## Does Catalyst work with Vite 8 and Rolldown?
+
+Yes. Opt in by updating `vite` to `^8.4.2` and `@vitejs/plugin-react` to `^6.3.1` in your app's `devDependencies` (run `catalyst migrate check` first to scan for migration risks). In Catalyst's own docs site benchmark, production builds dropped from `3.52 s` on Vite 6 to `1.16 s` on Vite 8.
+
 ## Does Catalyst work on Windows?
 
 Yes, natively, in PowerShell, Command Prompt or Git Bash, so WSL is not needed. Every command works except the iOS ones, which need macOS and Xcode. For Android, see the Windows notes in the [Android Emulator Setup](/content/Guides%20and%20Tutorials/android-emulator-setup) guide.

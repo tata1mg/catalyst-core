@@ -135,4 +135,4 @@ If the package is missing when a picture is requested, the error says: "On-devic
 with: npm i web-txt2img @xenova/transformers onnxruntime-web". `wasmPaths` is the folder (or CDN prefix, ending in `/`) that serves
 onnxruntime-web's `.wasm` files. Pictures are 512x512.
 
-Options and return values for every hook are in the [Hooks reference](/content/API%20Reference/hooks). What happens when something is missing is on the next page, [Errors](/content/Catalyst%20AI/errors).
+Options and return values for every hook are in the [Hooks reference](/content/API%20Reference/hooks). Deep-dive guides: [Browser Web AI](/content/Catalyst%20AI/browser-web-ai), [On-Device Mobile AI](/content/Catalyst%20AI/on-device-mobile-ai), [Cloud Providers & Server](/content/Catalyst%20AI/cloud-providers-and-server), [Routing & Privacy](/content/Catalyst%20AI/routing-and-privacy), [Voice & Speech](/content/Catalyst%20AI/voice-and-speech), [Image Gen & Vision](/content/Catalyst%20AI/image-generation-and-vision), and [Agents & Pipelines](/content/Catalyst%20AI/agents-and-pipelines). What happens when something is missing is on [Errors](/content/Catalyst%20AI/errors).

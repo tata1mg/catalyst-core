@@ -41,6 +41,7 @@
 
     /* Brand — ONE accent, purple, both themes. */
     --hub-primary: #5252d6;
+    --hub-primary-text: var(--hub-primary);
     --hub-primary-strong: #4242be;
     --hub-primary-fill: #5a5ae0;
     --hub-primary-fill-strong: #4646c8;
@@ -116,6 +117,7 @@
     color-scheme: dark;
 
     --hub-primary: #a2a2ff;
+    --hub-primary-text: #a5a5ff;
     --hub-primary-strong: #b8b8ff;
     --hub-primary-soft: rgba(113, 113, 255, 0.14);
     --hub-primary-softer: rgba(113, 113, 255, 0.08);
@@ -260,6 +262,22 @@ body {
 
 :root[data-theme="dark"] .hub-logo-dark {
     display: inline;
+}
+
+.hub-theme-icon-dark {
+    display: none;
+}
+
+:root[data-theme="dark"] .hub-theme-icon-light {
+    display: none;
+}
+
+:root[data-theme="dark"] .hub-theme-icon-dark {
+    display: inline-flex;
+}
+
+.hub-theme-icon-light {
+    display: inline-flex;
 }
 
 .hub-navbar-search {
@@ -1409,6 +1427,20 @@ details.docs-sidebar-category[open] > summary .docs-sidebar-caret {
     &.copied:hover {
         background: var(--ifm-color-success-darker);
     }
+}
+
+:root[data-theme="dark"] .copy-button {
+    background: #5a5ae0;
+}
+
+.search-result-snippet {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--text-xs);
+    color: var(--hub-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* ── 404 page ────────────────────────────────────────────────────────── */

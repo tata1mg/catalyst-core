@@ -44,7 +44,24 @@ Application-specific keys such as `API_URL` defined in `config/config.json` are 
 | `AI_CONFIG` | `object \| string` | `{}` | Server and browser configuration for `catalyst-ai` (`basePath`, `enabled`, and `browser` block exposed publicly as `process.env.AI_PUBLIC_CONFIG` without leaking API keys) |
 | `SENTRY_CONFIG` | `object \| string` | `undefined` | JSON/object config (`dsn`, `tracesSampleRate`, `serverOptions`, `clientOptions`) consumed by `catalyst-core/sentry` `init()` |
 
-> Objects in `config/config.json` (such as `AI_CONFIG`, `SENTRY_CONFIG`, `CLIENT_ENV_VARIABLES`, or `WEBVIEW_CONFIG`) are serialized via `JSON.stringify` when promoted into `process.env`, whereas boolean/number/string primitives retain their runtime type in `process.env`. Keys can also be overridden per command using `KEY=value` arguments (see [CLI Reference](/content/16-CLI.md#environment-overrides-keyvalue)) or standard OS environment variables (for example `CATALYST_BUILD_NUMBER`, `CATALYST_OUTPUT_MODE`, `CATALYST_ANDROID_CREDENTIALS`, `CATALYST_IOS_CREDENTIALS`, `ANDROID_SERIAL`).
+> Objects in `config/config.json` (such as `AI_CONFIG`, `SENTRY_CONFIG`, `CLIENT_ENV_VARIABLES`, or `WEBVIEW_CONFIG`) are serialized via `JSON.stringify` when promoted into `process.env`, whereas boolean/number/string primitives retain their runtime type in `process.env`. Keys can also be overridden per command using `KEY=value` arguments (see [CLI Reference](/content/16-CLI.md#environment-overrides-keyvalue)) or standard OS environment variables (`CATALYST_BUILD_NUMBER`, `CATALYST_OUTPUT_MODE`, `CATALYST_ANDROID_CREDENTIALS`, `CATALYST_IOS_CREDENTIALS`, `ANDROID_SERIAL`, `CATALYST_DEV_ALLOWED_HOSTS` for extra Vite dev hostnames, `CATALYST_NO_HMR` to disable HMR in one-shot builds, and `CATALYST_MCP_SITES_FILE` to override the confirmed-sites JSON path for MCP performance checks).
+
+## `AI_CONFIG`
+
+Configure `catalyst-ai` server routes, browser engines, download policy, smart routing, and pricing under `AI_CONFIG` in `config/config.json`. Only safe non-secret fields (`enabled`, `basePath`, `browser`, `routing`, `pricing`) are exposed to the browser as `process.env.AI_PUBLIC_CONFIG`; provider API keys always stay on the server.
+
+| Key | Type | Default | Purpose |
+|-----|------|---------|---------|
+| `AI_CONFIG.enabled` | `boolean` | `false` | Mounts the `/ai` Express router when `catalyst-ai` is installed; returns `403` (`AI-001`) while off |
+| `AI_CONFIG.basePath` | `string` | `"/ai"` | URL prefix for cloud AI endpoints (`/providers`, `/:provider/stream`, `/generate`, `/image`, `/speech`, `/gemini/live-token`) |
+| `AI_CONFIG.providers` | `object` | `{}` | Per-provider server config (`openai`, `gemini`, `anthropic`): `apiKey`, `defaultModel`, `liveModel`, `modelOutputTokenLimits` |
+| `AI_CONFIG.maxOutputTokens` | `number` | `64000` | Default ceiling for cloud text generation responses (clamped to lower known model limits) |
+| `AI_CONFIG.maxRequestMB` | `number` | `20` | JSON body parser limit for `AI_CONFIG.basePath` (range `1`–`100` MB) |
+| `AI_CONFIG.browser` | `object` | `{}` | Browser defaults: `provider`, `engine`, `model`, and `download` (`minBytesPerSec`, `windowSec`, `resumeDelaySec`, `maxIdleRetries`, `heldRetrySec`) |
+| `AI_CONFIG.routing` | `object` | `{}` | Smart routing rules for `provider: "auto"`: `policy` (`objective`, `order`, `constraints`, `cloud`, `cloudMedia`, `autoDownload`), `onDevice` (per platform), and `cloud[]` |
+| `AI_CONFIG.pricing` | `object` | `{}` | Custom per-model token or image pricing overrides (managed with `npx catalyst-ai pricing`) |
+
+See [Cloud Providers & Server Routes](/content/Catalyst%20AI/cloud-providers-and-server) and [Routing & Privacy Policy](/content/Catalyst%20AI/routing-and-privacy).
 
 ## Client-Exposed Environment Variables
 
@@ -138,7 +155,7 @@ The marketing version comes from `package.json` `version`, and the build number 
 | `WEBVIEW_CONFIG.android.buildOptimisation` | No | Enables Android build optimisation (bundling web assets inside the APK for release builds; forced `false` in debug builds) |
 | `WEBVIEW_CONFIG.android.cachePattern` | No | Comma-separated string of glob patterns (for example `"*.css,*.js,*.png"`) matched by Android's `WebCacheManager`. Unset disables pattern-based asset caching |
 | `WEBVIEW_CONFIG.android.security` | No | Android runtime security configuration block (`SecurityCheckManager`) |
-| `WEBVIEW_CONFIG.android.security.mode` | No | Native runtime security check mode read by `SecurityCheckManager` (`"default"` or `"strict"`) |
+| `WEBVIEW_CONFIG.android.security.mode` | No | Native runtime security check mode read by `SecurityCheckManager` (`"default"` or `"custom"`) |
 | `WEBVIEW_CONFIG.android.keystoreConfig.organizationInfo` | No | Certificate subject fields (`companyName`, `department`, `organization`, `city`, `state`, `countryCode`) used when Catalyst creates a new `credentials/android/upload.jks` interactively |
 | `WEBVIEW_CONFIG.android.keystoreConfig.validityYears` | No | Validity period in years when generating a new upload key (defaults to `25`) |
 | `WEBVIEW_CONFIG.android.buildType` | No | **Deprecated**: `"release"` triggers a release build with a deprecation warning. Use `catalyst buildApp:android --release` instead |
@@ -149,7 +166,6 @@ The marketing version comes from `package.json` `version`, and the build number 
 | `WEBVIEW_CONFIG.android.keystoreConfig.keyAlias` | No | **Deprecated (migration fallback)**: key alias read only when adopting a legacy `build-output/*-keystore.jks` file |
 | `WEBVIEW_CONFIG.android.keystoreConfig.storePassword` | No | **Deprecated (migration fallback)**: legacy keystore password; never commit secrets in `config.json` |
 | `WEBVIEW_CONFIG.android.newProjectName` | No | **Deprecated/legacy**: AAB base filename stem override (defaults to `appName`, then last segment of `packageName`, then `"catalystapp"`) |
-| `WEBVIEW_CONFIG.android.outputPath` | No | Release artifact output base directory (note: also used when locating legacy pre-`1.1.1` keystores) |
 | `WEBVIEW_CONFIG.android.overwriteExisting` | No | **Legacy AAB rename option**: boolean controlling whether release packaging overwrites existing staging files (defaults to `true`) |
 | `WEBVIEW_CONFIG.android.projectPath` | No | **Legacy AAB option**: overrides the generated Android Gradle project directory (defaults to internal `dist/native/androidProject`) |
 

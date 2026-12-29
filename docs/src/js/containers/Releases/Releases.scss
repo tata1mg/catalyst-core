@@ -487,3 +487,67 @@
         transform: none;
     }
 }
+
+/* ── Dedicated watch page (/releases/<version>/watch) ───────────────── */
+
+.watchColumn {
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.watchHeader {
+    margin: 8px 0 20px;
+}
+
+.watchTitle {
+    margin: 0 0 8px;
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    letter-spacing: -0.025em;
+    color: var(--hub-text);
+}
+
+.watchSummary {
+    margin: 20px 0 16px;
+    font-size: var(--text-lg);
+    line-height: 1.65;
+    color: var(--hub-text-muted);
+}
+
+.watchMore {
+    margin-top: 32px;
+}
+
+.watchList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.watchItem {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--hub-border);
+    background: var(--hub-card-background);
+    color: var(--hub-text);
+    text-decoration: none;
+
+    &:hover {
+        border-color: var(--hub-primary);
+    }
+}
+
+.watchItemTitle {
+    font-weight: 600;
+    font-size: var(--text-md);
+}
+
+.watchItemMeta {
+    font-size: var(--text-xs);
+    color: var(--hub-text-muted);
+}

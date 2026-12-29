@@ -3,8 +3,7 @@
 // Cloudflare reads the nonce from this header and puts
 // it on the bot-detection script it injects. Every origin below is one the
 // site loads today:
-//   img-src     onemg.gumlet.io                  landing and social images
-//               img.youtube.com, placehold.co    video thumbnails (VideoLinkGrid)
+//   img-src     img.youtube.com                  video thumbnails (VideoLinkGrid)
 //               github.com, avatars.githubusercontent.com
 //                                                contributor avatars on release
 //                                                pages (github.com/<login>.png
@@ -26,7 +25,7 @@ export const contentSecurityPolicy = (nonce, bootstrapHash) =>
         "default-src 'self'",
         `script-src 'self' ${nonce ? `'nonce-${nonce}' ` : ''}${bootstrapHash} https://static.cloudflareinsights.com`,
         nonce ? `style-src 'self' 'nonce-${nonce}'` : "style-src 'self'",
-        "img-src 'self' data: https://onemg.gumlet.io https://img.youtube.com https://placehold.co https://github.com https://avatars.githubusercontent.com",
+        "img-src 'self' data: https://img.youtube.com https://github.com https://avatars.githubusercontent.com",
         "media-src 'self' https://github.com https://release-assets.githubusercontent.com",
         "frame-src https://www.youtube-nocookie.com",
         "font-src 'self' data:",
