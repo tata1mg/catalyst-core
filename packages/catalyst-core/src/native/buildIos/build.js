@@ -6,6 +6,7 @@ const path = require("path")
 const { execSync, execFileSync } = require("child_process")
 const { runInteractiveCommand } = require("../utils.js")
 const { DEBUG_BUILD_SETTINGS, xcodeAuthArgs } = require("./signing.js")
+const { builtSimulatorApp, launchOnSimulator } = require("./simulatorApp.js")
 
 module.exports = function createBuildPhase(ctx) {
     const {
@@ -233,13 +234,10 @@ module.exports = function createBuildPhase(ctx) {
         progress.start("findApp")
         try {
             const DERIVED_DATA_DIR = path.join(os.homedir(), "Library/Developer/Xcode/DerivedData")
-            // Where makeBuildCommand told xcodebuild to put it. Searching takes seconds,
-            // and can find the app of another project.
-            const builtApp = path.join(
-                DERIVED_DATA_DIR,
-                `${PROJECT_NAME}-Build/Build/Products/Debug-iphonesimulator/${PROJECT_NAME}.app`
-            )
-            if (fs.existsSync(builtApp)) {
+            // Every Catalyst app is called iosnativeWebView.app, so the search below
+            // can find another project's. It also takes seconds.
+            const builtApp = builtSimulatorApp(DERIVED_DATA_DIR, PROJECT_NAME)
+            if (builtApp) {
                 progress.complete("findApp")
                 return builtApp
             }
@@ -311,22 +309,8 @@ module.exports = function createBuildPhase(ctx) {
 
     async function verifyAppLaunch() {
         progress.status("waiting for launch")
-        for (let i = 0; i < 10; i++) {
-            try {
-                const launchResult = execFileSync(
-                    "xcrun",
-                    ["simctl", "launch", simctlDevice(), APP_BUNDLE_ID],
-                    {
-                        stdio: ["ignore", "pipe", "ignore"],
-                    }
-                ).toString()
-                // simctl prints "<bundle id>: <process id>" for an app that runs,
-                // also when it was running already.
-                if (/:\s*\d+\s*$/.test(launchResult)) return
-            } catch (error) {
-                if (i === 9) progress.log("App launch may have failed or timed out", "warning")
-            }
-            await new Promise((resolve) => setTimeout(resolve, 1000))
+        if (!(await launchOnSimulator(simctlDevice(), APP_BUNDLE_ID))) {
+            progress.log("App launch may have failed or timed out", "warning")
         }
     }
 
