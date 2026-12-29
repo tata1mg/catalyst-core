@@ -1,0 +1,19 @@
+.github/workflows/node.js.yml
+  s_19626a6cfc9e8c::t_d0a3fc261957f6 1812-1832
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a96b57068562926015bf65db50e828f633290226",
+  "prompts": {},
+  "sessions": {
+    "s_19626a6cfc9e8c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c6979e6b-2d5c-460e-9489-8dafcdaffc75",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

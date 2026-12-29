@@ -1,0 +1,19 @@
+packages/catalyst-core/test/vite/stableChunkNamesBuild.test.ts
+  s_4bd7a095a232ae::t_5e7365bffff1a5 466-467
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "38d0ee15d4280cc40811bcfb7e3b9b68f3271793",
+  "prompts": {},
+  "sessions": {
+    "s_4bd7a095a232ae": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bb463073-fabd-4d49-b740-777563f22021",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

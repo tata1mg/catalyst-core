@@ -1,0 +1,92 @@
+docs/content/08-Deployment/02-Universal-App-Deployment.md
+  s_1dc487cf563687::t_60cee630397bf2 47-75
+docs/content/16-CLI.md
+  s_1dc487cf563687::t_9daff489e1e819 76,175
+errors/NATIVE/NATIVE-012.md
+  s_1dc487cf563687::t_c361e9564c1e5f 1-15
+errors/index.json
+  s_1dc487cf563687::t_8bafb4823efaf0 520-526
+packages/catalyst-core/bin/catalyst.js
+  s_1dc487cf563687::t_54a03b2e6daa78 88-90,147
+packages/catalyst-core/mcp_v2/tools/build.js
+  s_1dc487cf563687::t_bd064e452931aa 426,694-695
+packages/catalyst-core/mcp_v2/tools/config.js
+  s_1dc487cf563687::t_0ba40f405bfc04 265-266
+packages/catalyst-core/src/cli/diagnostic.js
+  s_1dc487cf563687::t_29343b9ff0bab7 165-166
+packages/catalyst-core/src/errors/registry.js
+  s_1dc487cf563687::t_1a828d541e4ad0 82,680-687
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/BundledApp.kt
+  s_1dc487cf563687::t_113411ec6f0e3c 1-158
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/CustomWebview.kt
+  s_1dc487cf563687::t_2b54a537cfc10a 63-66,195,752-755,761,902-911,942
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/MainActivity.kt
+  s_1dc487cf563687::t_e0cad88ba40da1 83-86,455-456,583,609-610
+packages/catalyst-core/src/native/androidProject/app/src/test/java/io/yourname/androidproject/BundledAppTest.kt
+  s_1dc487cf563687::t_3134e010c21e78 1-53
+packages/catalyst-core/src/native/buildAndroid/assets.js
+  s_1dc487cf563687::t_db28d7050819d7 33-42,45-48,706
+packages/catalyst-core/src/native/buildAndroid/bundle.js
+  s_1dc487cf563687::t_7ff435fb4d6c9a 1-38
+packages/catalyst-core/src/native/buildAndroid/config.js
+  s_1dc487cf563687::t_f96b5e7874299d 24,27,37-44,56
+packages/catalyst-core/src/native/buildIos/config.js
+  s_1dc487cf563687::t_e3d9b82fee5e5f 98-106
+packages/catalyst-core/src/native/buildIos/index.js
+  s_1dc487cf563687::t_9d803248f895ca 80,93,116
+packages/catalyst-core/src/native/nativeConfig.js
+  s_1dc487cf563687::t_ed499bc95fe135 18-26,368-391,444-446,457,472,499,540-545,606-614,638,653-654
+packages/catalyst-core/src/native/renameAndroidProject.js
+  s_1dc487cf563687::t_6088a32ae37dca 808-811,815,844
+packages/catalyst-core/src/native/utils.js
+  s_1dc487cf563687::t_61e208f44bf832 621-624,656-661,664,667-674,678
+packages/catalyst-core/src/scripts/bundleApp.js
+  s_1dc487cf563687::t_0fcb2c33a6ea81 1-192
+packages/catalyst-core/test/cli/nativeFlags.test.ts
+  s_1dc487cf563687::t_dda5134f76a5ec 81-86
+packages/catalyst-core/test/native/bundledApp.test.ts
+  s_1dc487cf563687::t_baef7ba0299a75 1-21
+packages/catalyst-core/test/native/interaction.test.ts
+  s_1dc487cf563687::t_5dd45e9ffddc0a 21,24,33,42
+packages/catalyst-core/test/native/nativeConfig.test.ts
+  s_1dc487cf563687::t_200cf6652857d7 637-682
+packages/catalyst-core/test/native/setupServer.test.ts
+  s_1dc487cf563687::t_27c996bb7daedb 812-818
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_1dc487cf563687::t_4ab8c0a732c0bc 117
+  s_1dc487cf563687::t_592a82db69874b 140
+docs/contracts/public-surface.json
+  s_1dc487cf563687::t_198feffc53febe 483-490
+  s_1dc487cf563687::t_db7bdafac8c485 419-426
+packages/catalyst-core/changelog.md
+  s_1dc487cf563687::t_16122c47e7902f 5-7,9
+  s_1dc487cf563687::t_489d7b2a3c1097 8
+packages/catalyst-core/context.md
+  s_1dc487cf563687::t_056a001e892f20 453-458,460,463
+  s_1dc487cf563687::t_a42f86eb6bcb26 459
+packages/catalyst-core/src/native/buildAndroid/index.js
+  s_1dc487cf563687::t_5ed807dd76b79d 23,55,69,79,109,174,189,193-194,208-213,306,398,410-412
+  s_1dc487cf563687::t_68e3b773491af4 24,321
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_1dc487cf563687::t_cf4e64db29bdaf 358
+packages/catalyst-core/src/native/buildAndroid/permissions.js
+  s_1dc487cf563687::t_98ef36b5b3adf6 1-37
+packages/catalyst-core/test/native/removePermissions.test.ts
+  s_1dc487cf563687::t_a0ae6e567333fc 1-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "dae4b33f73a5ceb43ee46d36994eabe8d4c66f29",
+  "prompts": {},
+  "sessions": {
+    "s_1dc487cf563687": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "566433ce-b6c4-4a74-a53a-8894e81a5b8b",
+        "model": "unknown"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+docs/scripts/check-csp.mjs
+  s_725e246b8858b4::t_fdd1fb6a050952 13,15-22,64-67,118-132,140-141,143-149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "342c2941b0229ef3684d8ed7abc623c2d8be2325",
+  "prompts": {},
+  "sessions": {
+    "s_725e246b8858b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a297f5-027a-7fc2-8035-2a2abb7ca482",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

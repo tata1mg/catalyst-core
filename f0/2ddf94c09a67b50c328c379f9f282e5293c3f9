@@ -1,0 +1,37 @@
+docs/scripts/check-csp.mjs
+  s_725e246b8858b4::t_b68e06789c010b 16
+  s_725e246b8858b4::t_e8544b03cfd820 1-15,17-139
+docs/src/static/css/base/_webmcp.scss
+  s_725e246b8858b4::t_d371ec4f14c48e 1-68
+docs/server/server.js
+  s_725e246b8858b4::t_2cc665ca34fcca 11,47
+docs/README.md
+  s_725e246b8858b4::t_d371ec4f14c48e 224-226
+  s_725e246b8858b4::t_3d1951277eca61 227-230
+docs/server/contentSecurityPolicy.js
+  s_725e246b8858b4::t_2cc665ca34fcca 1-2,22-26,32-34,41,43-57
+docs/src/js/components/WebMcpToastBridge.js
+  s_725e246b8858b4::t_31061d25fce6b3 150,152-155,157
+.github/workflows/node.js.yml
+  s_725e246b8858b4::t_3d1951277eca61 1918
+docs/server/contentSecurityPolicy.test.js
+  s_725e246b8858b4::t_3d1951277eca61 4-5,23-50,52
+docs/src/static/css/base/index.scss
+  s_725e246b8858b4::t_d371ec4f14c48e 3-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f02ddf94c09a67b50c328c379f9f282e5293c3f9",
+  "prompts": {},
+  "sessions": {
+    "s_725e246b8858b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a297f5-027a-7fc2-8035-2a2abb7ca482",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": null
+    }
+  }
+}

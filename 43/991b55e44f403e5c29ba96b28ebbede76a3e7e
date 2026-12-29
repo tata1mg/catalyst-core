@@ -1,0 +1,291 @@
+docs/content/16-CLI.md
+  s_def3b43a08e6c5::t_793b275ba1fa0b 49-50,86-87,92-133
+  s_def3b43a08e6c5::t_68ab7e6aac8f3f 134
+packages/catalyst-core/src/vite/vite.config.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1,9-11,23-52,54-56,82-103,114-129,131,141-142,362,382,430-450,458-460,504,524-528,562,569,578-587
+packages/catalyst-core/mcp_v2/tools/errors.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 48
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/NetworkMonitorTests.swift
+  s_def3b43a08e6c5::t_793b275ba1fa0b 22-24,107-113
+  s_def3b43a08e6c5::t_1b193c12672611 114-115
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_def3b43a08e6c5::t_793b275ba1fa0b 38-39
+packages/catalyst-core/test/vite/workspaceVite8.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-28
+examples/error-catalog/scenarios/preflight.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 339-361
+packages/catalyst-core/test/cli/viteBuildErrorsGaps.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-102
+packages/catalyst-core/src/errors/index.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 57,63
+docs/lighthouse-baseline.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 22,32,42,52,62
+examples/error-catalog/scenarios/process.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 3,7,50-76
+  s_def3b43a08e6c5::t_4f03e46480563e 77
+packages/catalyst-core/src/vite/inject-cache-key-plugin.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 4,171-183,186-236,239,241-242,244-249,251-255,257-259,261-263
+"docs/content/02-Guides and Tutorials/14-Module-Aliases.md"
+  s_def3b43a08e6c5::t_793b275ba1fa0b 48-71
+packages/catalyst-core/src/vite/node-loader.mjs
+  s_def3b43a08e6c5::t_793b275ba1fa0b 5,7,288-369,382-384,386,391,394,400-432,435,437,439-440,447,449,457-473,527,533,535-536,560
+packages/catalyst-core/test/cli/migratePatternsGaps.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-129
+examples/error-catalog/scripts/toolchain.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-33
+packages/catalyst-core/src/scripts/start.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 4,8,38-42,97-102
+terminal-output-notes.md
+  s_def3b43a08e6c5::t_793b275ba1fa0b 483-488
+packages/catalyst-core/test/vite/stableChunkNamesBuild.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 21,90-91,98-99,102,122,125,131-132,135-160,188,191,198,428-480
+  s_def3b43a08e6c5::t_f864c32ce6fe84 481
+packages/catalyst-core/src/cli/spinner.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 78-79,84
+packages/catalyst-core/src/scripts/migrate.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-64
+packages/create-catalyst-app/templates/rtk-ts/package.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 34,41,47-48
+packages/catalyst-core/src/errors/registry.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 28-34,38,43-44,282-323,339-347,352,371-384
+examples/error-catalog/scenarios/index.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 24-36
+errors/PREFLIGHT/PREFLIGHT-031.md
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-15
+packages/catalyst-core/src/server/expressServer.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 11,314-315,422-424
+packages/catalyst-core/test/vite/nodeLoaderMinifiedOutput.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-141
+errors/BUNDLE/BUNDLE-004.md
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-15
+errors/PREFLIGHT/PREFLIGHT-036.md
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-15
+packages/catalyst-core/src/vite/routeFetcherHmrPlugin.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 3-4,23-24,97-157,163-165,176,306,308,314,372-373,402-433
+packages/catalyst-core/test/scripts/start.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-176
+packages/catalyst-core/src/cli/sourceLocator.mjs
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-122
+packages/catalyst-core/test/cli/sourceLocator.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-135
+packages/catalyst-core/test/vite/nodeLoader.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-312
+packages/catalyst-core/test/vite/nodeLoaderResolve.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-268
+packages/catalyst-core/test/vite/routeFetcherHmrPlugin.test.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1,7-37,52-122,125-129,135-152,158-227,234-291,294-295,301-308,313-323,327-332,337-344,349-389,395-399,404-415,423-459,461-463,470-484,491-534,536-552,554-643,646-648,654-665,670-674,676-677,685-719,725-739,746-751,759-764,766-768,773-779,781
+packages/create-catalyst-app/templates/none-js/package.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 30,36,39-40
+packages/create-catalyst-app/templates/none-ts/package.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 31,37,43-44
+packages/catalyst-core/context.md
+  s_def3b43a08e6c5::t_793b275ba1fa0b 145
+errors/index.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 170-211,226-232,236,254-267
+errors/PROCESS/PROCESS-003.md
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-15
+packages/catalyst-core/test/vite/loadCustomViteConfig.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-65
+scripts/check-client-chunk-imports.mjs
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-43
+packages/catalyst-core/test/vite/nodeLoaderGaps.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-70
+packages/catalyst-core/test/cli/buildWarnings.test.cjs
+  s_def3b43a08e6c5::t_793b275ba1fa0b 59-80
+packages/catalyst-core/src/cli/bundleCode.mjs
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-27
+packages/catalyst-core/test/scripts/build.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 2-11,19-21,35-72,79-83,86-92,98-99,103-110,112-126,129-141,150-153,180-183,187-189,208-211,216,219,376-442,456-499,513-694,697-698,702,741-768,789-807,809-861,863,878-889,908-914,922-924,926-1015,1018-1108
+docs/contracts/public-surface.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 44-50
+  s_def3b43a08e6c5::t_f532a324f42668 43
+packages/catalyst-core/src/vite/manifest-categorization-plugin.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 12,68-81,349-361,364-382,385-407,409-411
+packages/catalyst-core/test/vite/scssParams.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-20
+packages/catalyst-core/test/vite/resolveDevServerConfig.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-178
+packages/create-catalyst-app/package.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 4
+packages/catalyst-core/src/vite/vite.config.server.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 16,20,44,49,81-85,104
+examples/catalyst-core-test/package.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 26,31-32
+packages/catalyst-core/src/vite/stable-chunk-names-plugin.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 26-31,35-36,342-349
+packages/catalyst-core/test/scripts/generateOfflineManifest.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-174
+packages/catalyst-core/src/cli/viteBuildErrors.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-244
+packages/catalyst-core/src/vite/vite.config.client.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 11-78,82,96-97,108-115,129,156,169-181,188-189
+packages/catalyst-core/test/vite/toolchain.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-613
+packages/catalyst-core/test/vite/viteConfigResolve.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-66
+examples/useai/src/js/pages/Delta/Delta.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 155
+"docs/content/02-Guides and Tutorials/12-Vite-Customization.md"
+  s_def3b43a08e6c5::t_793b275ba1fa0b 37,39-41,76-128
+  s_def3b43a08e6c5::t_b6493aebf2a235 129
+packages/catalyst-core/src/cli/buildWarnings.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 4-12,21-138,142-143,146-148,154-160
+packages/catalyst-core/mcp_v2/mcp.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 313
+examples/error-catalog/README.md
+  s_def3b43a08e6c5::t_793b275ba1fa0b 3-5,7-8,16-18,24,58,81-85,103,147-152,155,185-195,197-198,202,205-206
+errors/BUNDLE/BUNDLE-003.md
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-15
+packages/catalyst-core/src/cli/README.md
+  s_def3b43a08e6c5::t_793b275ba1fa0b 100-110
+packages/catalyst-core/src/server/utils/cspNonce.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 8
+packages/catalyst-core/test/cli/buildErrors.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 3-5,93,254-432,462-467
+  s_def3b43a08e6c5::t_a34693f0829e20 468
+docs/scripts/smoke-sri.mjs
+  s_def3b43a08e6c5::t_793b275ba1fa0b 17
+packages/catalyst-core/test/vite/nodeLoaderRuntime.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-158
+packages/catalyst-core/test/vite/pluginHookFilters.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-73
+scripts/check-vite8-parity.mjs
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-238
+examples/error-catalog/test/scenarios.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 8-10,25,34,64-65,137,213,304,310-314,380-385,406-408,410-411,438,441,443,445,447,455,457,469
+packages/catalyst-core/src/cli/viteMigrationHints.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-12
+errors/PREFLIGHT/PREFLIGHT-033.md
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-15
+packages/catalyst-core/test/vite/moduleAliases.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-48
+packages/catalyst-core/test/vite/toolchainPackage.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-128
+packages/catalyst-core/test/vite/viteResolution.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-145
+examples/webmcpcooldemo/package.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 36,39-40
+packages/catalyst-core/test/cli/bundlerTestInputs.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-612
+packages/catalyst-core/src/vite/toolchain.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-296
+scripts/test-catalyst-core.sh
+  s_def3b43a08e6c5::t_793b275ba1fa0b 8,11-14,19-144,162-229,231-236
+packages/catalyst-core/test/scripts/generateOfflineManifestInProcess.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-194
+examples/error-catalog/scripts/demo.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 226
+packages/catalyst-core/test/cli/viteMigrationWarnings.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-447
+examples/error-catalog/package.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 16-17,37,40-41
+packages/catalyst-core/src/scripts/build.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 6,11-16,18-20,30,35-36,75,77-81,93-110,112-113,117,125-164,187-195,317-321,397-543,616,618-628,634-657,659-679,681-724,726-728,730-751,754-765,767-768,770-772,774-808,810,813-816,818-843
+errors/BUNDLE/BUNDLE-000.md
+  s_def3b43a08e6c5::t_793b275ba1fa0b 11
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/FrameworkServerUtilsConnectionHandlerTests.swift
+  s_def3b43a08e6c5::t_793b275ba1fa0b 104-127
+packages/catalyst-core/test/tsconfig.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-5
+packages/catalyst-core/src/scripts/generateOfflineManifest.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 5-6,58-61,65,67-80,84-93,95-107,111-114,119,121-122,124-125,127-131,133-143,147
+examples/error-catalog/scripts/test-error.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 8-10,22,43,52,83-84,146,223,325,331-335,378-383,425-428,434,436-442,466,534-535
+.release-meta.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 2,4-5
+packages/catalyst-core/test/cli/devOutput.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 381,386,466-492
+  s_def3b43a08e6c5::t_620164c5c2ae9f 493
+docs/content/08-Deployment/01-Deployment.md
+  s_def3b43a08e6c5::t_793b275ba1fa0b 93-94
+packages/catalyst-core/src/cli/migratePatterns.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-286
+packages/catalyst-core/src/cli/devOutput.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 414-415,417,449,452-456,458-462
+examples/useai/package.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 45,51-52
+errors/PREFLIGHT/PREFLIGHT-032.md
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-15
+docs/content/12-Migration/02-Version-Upgrades.md
+  s_def3b43a08e6c5::t_793b275ba1fa0b 15-18
+packages/catalyst-core/test/scripts/offlineManifestFiles.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-62
+packages/catalyst-core/changelog.md
+  s_def3b43a08e6c5::t_09f75f3a921ae0 14-16
+  s_def3b43a08e6c5::t_793b275ba1fa0b 22-27,31-32
+packages/catalyst-core/test/scripts/vite8Parity.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-318
+packages/catalyst-core/package.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 3,78,94,97-98,120,137
+packages/create-catalyst-app/templates/redux-ts/package.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 34,41,47-48
+docs/package.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 34,45-46
+examples/webmcp-poc/package.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 42,48-49
+packages/catalyst-core/test/errors/index.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 99
+packages/catalyst-core/mcp_v2/tools/build.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 43
+examples/test-video-hook-poc/package.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 39,45-46
+packages/catalyst-core/test/cli/migrateCheck.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-357
+packages/create-catalyst-app/templates/redux-js/package.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 33,40,43-44
+scripts/measure-serve-memory.mjs
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-282
+packages/create-catalyst-app/templates/rtk-js/package.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 33,40,43-44
+examples/error-catalog/scenarios/_baseline.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 37
+errors/PREFLIGHT/PREFLIGHT-034.md
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-15
+examples/error-catalog/client/index.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-3
+.github/workflows/node.js.yml
+  s_def3b43a08e6c5::t_793b275ba1fa0b 524-527,533-536,554
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1034,2011
+packages/catalyst-core/src/cli/migrateCheck.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-155
+packages/catalyst-core/test/vite/manifestCategorization.test.ts
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-480
+packages/catalyst-core/bin/catalyst.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 14,62
+docs/scripts/public-docs-markdown.mjs
+  s_def3b43a08e6c5::t_793b275ba1fa0b 203,214
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/FrameworkServerUtils.swift
+  s_def3b43a08e6c5::t_793b275ba1fa0b 123-124,303,386,420-422,568,574-593
+  s_def3b43a08e6c5::t_8a7fa2d9d744d1 594-595
+examples/error-catalog/scenarios/bundle.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 3,5-12,17-111,116-117,119-136,139-141,145-146,148,150-170,172
+examples/error-catalog/buildConfig.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-3
+errors/PREFLIGHT/PREFLIGHT-035.md
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-15
+packages/catalyst-core/src/scripts/offlineManifestFiles.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 1-34
+packages/catalyst-core/src/cli/buildErrors.js
+  s_def3b43a08e6c5::t_793b275ba1fa0b 4,78-81,83,85-86
+docs/package-lock.json
+  s_def3b43a08e6c5::t_cfe48ce8b15829 19,29-30,8228-8230
+package-lock.json
+  s_def3b43a08e6c5::t_def71e954bde26 179-181,207-209,261-263,291-293,318-320,1487,1503,1835-1837,3157,3224-3226,3831-3833,3847-3849,3863-3865,3879-3881,3895-3897,3911-3913,3927-3929,3943-3945,3959-3961,3975-3977,3991-3993,4007-4009,4023-4025,4039-4041,4048,4055-4057,4071-4073,4121,4135,4149,4163,4177,4191,4205,4219,4233,4247,4261,4275,4289,4303,4317,4331,4345,4359,4373,4387,4401,4415,4429,4443,4457,4837,4851,4861,4872,5801-5803,7443-7445,10148-10150,10311-10327,10387-10389,10883-10885,10904,11449-11451,11454,11464-11479,11483-11485,11492,11753-11755,12043-12045,12048,12850-12852,12856-12858,12871-12872,12876,13486,13493,13525,13542,13550,13553-13554,13569,13586,13603,13620,13637,13654,13671,13688,13705,13722,13739,13756,13773,13790,13807,13824,13841,13858,13875,13892,13909,13926,13943,13960,13977,13994,14004-14015,14017-14023,14026,14028-14039,14046,14117-14158,14160
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "43991b55e44f403e5c29ba96b28ebbede76a3e7e",
+  "prompts": {},
+  "sessions": {
+    "s_def3b43a08e6c5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8d7e8c91-fc20-4585-a2d0-b306792805aa",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

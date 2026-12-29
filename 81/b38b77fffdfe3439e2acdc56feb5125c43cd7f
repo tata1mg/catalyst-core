@@ -1,0 +1,94 @@
+docs/content/01-Introduction/03-What-is-Universal-App.md
+  h_d7d9de1560f99e 64-74
+"docs/content/02-Guides and Tutorials/04-Android-Emulator-Setup.md"
+  h_d7d9de1560f99e 2,4,38,47,113-134,139-143
+"docs/content/02-Guides and Tutorials/05-iOS-Emulator-Setup.md"
+  h_d7d9de1560f99e 2,4,42,100-126,138-140,149-153
+"docs/content/02-Guides and Tutorials/12-Vite-Customization.md"
+  h_d7d9de1560f99e 12
+"docs/content/02-Guides and Tutorials/16-Android-Google-Sign-In-and-Push.md"
+  h_d7d9de1560f99e 1-174
+docs/content/08-Deployment/02-Universal-App-Deployment.md
+  h_d7d9de1560f99e 81
+"docs/content/09-Core Concepts/07-Rendering-Modes.md"
+  h_d7d9de1560f99e 2-3,11
+"docs/content/10-Catalyst AI/01-What-is-Catalyst-AI.md"
+  h_d7d9de1560f99e 2-3,17
+"docs/content/10-Catalyst AI/02-Quick-Start.md"
+  h_d7d9de1560f99e 2-3
+"docs/content/10-Catalyst AI/03-Recipes.md"
+  h_d7d9de1560f99e 2-3
+"docs/content/10-Catalyst AI/04-Choosing-a-Hook.md"
+  h_d7d9de1560f99e 2-3
+"docs/content/10-Catalyst AI/05-Errors.md"
+  h_d7d9de1560f99e 2-3
+"docs/content/11-API Reference/01-Hooks/04-Notifications-Auth-and-Intent-Hooks.md"
+  h_d7d9de1560f99e 15,57,94
+docs/content/12-Migration/02-Version-Upgrades.md
+  h_d7d9de1560f99e 2,4
+docs/content/15-MCP.md
+  h_d7d9de1560f99e 2,4,11
+docs/content/16-CLI.md
+  h_d7d9de1560f99e 2,4,12
+docs/content/20-WebMCP.md
+  h_d7d9de1560f99e 12
+docs/release-stories/1.0.1.mdx
+  h_d7d9de1560f99e 43
+docs/release-stories/1.1.0.mdx
+  h_d7d9de1560f99e 63
+docs/release-stories/1.2.1.mdx
+  h_d7d9de1560f99e 29
+docs/release-stories/1.6.0.mdx
+  h_d7d9de1560f99e 37
+docs/release-stories/1.7.0.mdx
+  h_d7d9de1560f99e 62
+docs/scripts/check-video-metadata.test.mjs
+  h_d7d9de1560f99e 14,19,47-64
+docs/scripts/generate-docs-manifest.mjs
+  h_d7d9de1560f99e 680,690-695,758-779,781,784-792,853-854,865
+docs/scripts/smoke-seo.mjs
+  h_d7d9de1560f99e 77-81
+docs/server/archivedPages.js
+  h_d7d9de1560f99e 18-36,48-56
+docs/server/document.js
+  h_d7d9de1560f99e 9-10,58,60-61
+docs/server/legacyRedirects.js
+  h_d7d9de1560f99e 8-9,51-52
+docs/server/legacyRedirects.test.js
+  h_d7d9de1560f99e 34-50
+docs/server/server.js
+  h_d7d9de1560f99e 80-84,121-122
+docs/src/js/components/docs/DocsSidebar.js
+  h_d7d9de1560f99e 74-79,84-90
+docs/src/js/components/docs/ErrorPage.js
+  h_d7d9de1560f99e 5-12,29-30,81-83,95-129,191-194,197-201
+docs/src/js/components/docs/ErrorsIndexPage.js
+  h_d7d9de1560f99e 221-256
+docs/src/js/containers/Landing/Landing.js
+  h_d7d9de1560f99e 20,27,34,41,48,55,116,118,124,252-255,261-265,271-275,281,334-355,416-443
+docs/src/js/containers/Landing/Landing.scss
+  h_d7d9de1560f99e 445-447,551-553,665,671-672
+docs/src/js/containers/Releases/ReleasesIndex.js
+  h_d7d9de1560f99e 5,99-134
+docs/src/js/containers/Releases/releaseData.js
+  h_d7d9de1560f99e 38
+docs/src/js/containers/Releases/releaseVideoMeta.js
+  h_d7d9de1560f99e 1-28
+docs/src/js/data/errorsRoute.js
+  h_d7d9de1560f99e 101-227
+docs/src/js/data/errorsRoute.test.js
+  h_d7d9de1560f99e 3-11,106-154
+docs/src/static/css/base/docs.scss
+  h_d7d9de1560f99e 622-626,637-640,1661-1696
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "81b38b77fffdfe3439e2acdc56feb5125c43cd7f",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

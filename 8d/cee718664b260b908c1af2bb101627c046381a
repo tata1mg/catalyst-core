@@ -1,0 +1,21 @@
+packages/catalyst-ai/test/route.media.test.ts
+  s_4bd7a095a232ae::t_e4bb3b38699411 200-201
+examples/error-catalog/test/scenarios.test.ts
+  s_4bd7a095a232ae::t_4f212c72c24bf5 457-459
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8dcee718664b260b908c1af2bb101627c046381a",
+  "prompts": {},
+  "sessions": {
+    "s_4bd7a095a232ae": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bb463073-fabd-4d49-b740-777563f22021",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+packages/catalyst-core/changelog.md
+  s_e48a2feffa8808::t_3c3ce450b72db9 5,21-38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d6cf0facfffe3e77cf86324d86bfa9f81d0fda55",
+  "prompts": {},
+  "sessions": {
+    "s_e48a2feffa8808": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ceedfcc-1345-47dc-a883-6aa2453145c1",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
