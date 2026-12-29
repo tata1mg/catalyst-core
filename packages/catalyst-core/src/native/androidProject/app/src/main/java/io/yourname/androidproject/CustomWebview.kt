@@ -31,6 +31,7 @@ import io.yourname.androidproject.URLWhitelistManager
 import io.yourname.androidproject.matchesCachePattern
 import io.yourname.androidproject.utils.BridgeUtils
 import io.yourname.androidproject.utils.IntentUtils
+import io.yourname.androidproject.utils.WebPermissionPolicy
 import io.yourname.androidproject.utils.NetworkUtils
 import io.yourname.androidproject.utils.PerfEventBuffer
 import io.yourname.androidproject.utils.ProfilerNavigationState
@@ -81,6 +82,10 @@ class CustomWebView(
     private lateinit var scrollGestureDetector: GestureDetector
     private var offlinePageVisible = false
     private var lastTargetUrl: String? = null
+    // The app's own page. Only this origin may use camera or microphone. The activity sets it from
+    // its properties on every create, so it is known even when the WebView is restored and loadUrl never runs; the first
+    // network URL loaded is only a fallback.
+    private var appUrl: String? = null
     private var activeOfflineRouteOrigin: String? = null
     private var visibleOfflineSnapshotUrl: String? = null
     @Volatile private var defaultRequestHeaders: Map<String, String> = emptyMap()
@@ -176,12 +181,18 @@ class CustomWebView(
             .build()
     }
 
+    /** The app's own URL, from the activity's properties. Camera and microphone are granted to this origin. */
+    fun setTrustedAppUrl(url: String) {
+        if (url.startsWith("http://") || url.startsWith("https://")) appUrl = url
+    }
+
     fun setDefaultRequestHeaders(headers: Map<String, String>) {
         defaultRequestHeaders = headers.toMap()
     }
 
     private fun loadUrlInternal(url: String) {
         val isNetworkUrl = url.startsWith("http://") || url.startsWith("https://")
+        if (isNetworkUrl && appUrl == null) appUrl = url
         val isOnline = NetworkUtils.getCurrentStatus(context).isOnline
 
         if (BuildConfig.DEBUG) {
@@ -1399,6 +1410,15 @@ class CustomWebView(
             override fun onPermissionRequest(request: PermissionRequest) {
                 if (BuildConfig.DEBUG) {
                     Log.d(TAG, "Permission request from web content: ${request.resources?.joinToString()}")
+                }
+                // Only the app's own page (or an explicit origin-prefix rule in accessControl.allowedUrls) may capture:
+                // any other page the WebView ends up on is refused before a runtime permission is asked for. See WebPermissionPolicy.
+                if (!WebPermissionPolicy.isTrustedOrigin(origin = request.origin?.toString(), appUrl = appUrl, allowedUrlRules = allowedUrls)) {
+                    if (BuildConfig.DEBUG) {
+                        Log.d(TAG, "Denying capture request from untrusted origin: ${request.origin}")
+                    }
+                    request.deny()
+                    return
                 }
                 // getUserMedia: camera and microphone each need their Android runtime
                 // permission. A request for anything else (protected media, MIDI) is denied.

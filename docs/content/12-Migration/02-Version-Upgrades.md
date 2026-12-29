@@ -1,7 +1,7 @@
 ---
 title: "Catalyst Version Upgrades Index"
 sidebar_label: "Version Upgrades"
-description: "Index of Catalyst 1.x version upgrade notes from 0.3.x through 1.4.0, covering release behavior changes, breaking checks, and 0.x archive links."
+description: "Index of Catalyst 1.x version upgrade notes from 0.3.x through 1.8.0, covering release behavior changes, breaking checks, and 0.x archive links."
 slug: version-upgrades
 id: version-upgrades
 ---
@@ -10,7 +10,8 @@ id: version-upgrades
 
 Follow the release notes below when upgrading across `1.x` versions. Legacy `0.0.1-beta.4` and webpack-era guides remain available in the [0.x docs archive](/v/0/).
 
-- **Latest release**: [Upgrading from 1.3.x to 1.4.0](/content/12-Migration/05-1.3.4-to-1.4.0.md) (`react` and `react-dom` become peer dependencies; partial prerendering, Early Hints and stable chunk names are opt-in). The previous release is covered in [Upgrading from 1.3.3 to 1.3.4](/content/12-Migration/04-1.3.3-to-1.3.4.md).
+- **Latest release**: [Upgrading from 1.7.0 to 1.8.0](/content/12-Migration/11-1.7.0-to-1.8.0.md) (AI and voice hooks; native apps list the other addresses that may use the camera, the microphone and plugins).
+- Earlier: [1.6.1 to 1.7.0](/content/12-Migration/10-1.6.1-to-1.7.0.md), [1.6.0 to 1.6.1](/content/12-Migration/09-1.6.0-to-1.6.1.md), [1.5.0 to 1.6.0](/content/12-Migration/08-1.5.0-to-1.6.0.md) (`vite` and `@vitejs/plugin-react` become peer dependencies), [1.4.1 to 1.5.0](/content/12-Migration/07-1.4.1-to-1.5.0.md), [1.4.0 to 1.4.1](/content/12-Migration/06-1.4.0-to-1.4.1.md), [1.3.4 to 1.4.0](/content/12-Migration/05-1.3.4-to-1.4.0.md) (`react` and `react-dom` become peer dependencies) and [1.3.3 to 1.3.4](/content/12-Migration/04-1.3.3-to-1.3.4.md).
 
 ## Vite 6 to Vite 8
 

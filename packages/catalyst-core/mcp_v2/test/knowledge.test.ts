@@ -146,6 +146,19 @@ describe("query_knowledge: upgrade notes stay out of normal answers", () => {
         const legacy = await ask("migrate a 0.2 webpack app")
         expect(legacy.some((r) => /0\.2\.x \(webpack\)/.test(r.title))).toBe(true)
     })
+
+    it.each([
+        ["how do I upgrade from 1.3.3 to 1.3.4", "1.3.3 to 1.3.4"],
+        ["how do I upgrade from 1.4.0 to 1.4.1", "1.4.0 to 1.4.1"],
+        ["how do I upgrade from 1.4.1 to 1.5.0", "1.4.1 to 1.5.0"],
+        ["how do I upgrade to 1.6.0", "1.5.0 to 1.6.0"],
+        ["how do I upgrade from 1.6.0 to 1.6.1", "1.6.0 to 1.6.1"],
+        ["how do I upgrade from 1.6.1 to 1.7.0", "1.6.1 to 1.7.0"],
+        ["how do I upgrade to 1.8.0", "1.7.0 to 1.8.0"],
+    ])("answers %s with that version's entry first", async (query, versions) => {
+        const results = await ask(query)
+        expect(results[0].title).toBe(`Upgrading catalyst-core ${versions}`)
+    })
 })
 
 describe("knowledge-base.json content", () => {

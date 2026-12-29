@@ -28,6 +28,11 @@ describe("the template", () => {
         expect(agentFiles.START_MARKER).toBe(lines[0])
     })
 
+    it("tells the agent which Catalyst MCP tool to ask about a slow page or a runtime problem", () => {
+        expect(template).toContain("`performance_check`")
+        expect(template).toContain("`plan_browser_debug`")
+    })
+
     it("has CLAUDE.md as exactly @AGENTS.md", () => {
         expect(fs.readFileSync(path.join(templateDir, "CLAUDE.md"), "utf8")).toBe("@AGENTS.md\n")
     })

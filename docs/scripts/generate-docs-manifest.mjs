@@ -12,8 +12,10 @@
  *                                         chain, order, toc,
  *                                         prev/next, source path (no search text)
  *   src/js/generated/docsSearch.json    — url -> searchText, loaded lazily by
- *                                         search.js for the search modal and the
- *                                         WebMCP tools
+ *                                         search.js for the search modal
+ *   public/docsFullText.json            — url -> { text, sections }: whole page
+ *                                         text, a static asset fetched by the
+ *                                         WebMCP tools outside the client bundle
  *   src/js/generated/docsRoutes.jsx     — one explicit route per page
  *                                         (ssr + offline), each a split() import
  *   src/js/generated/pages/route-N.jsx  — per-page route module: compiled MDX,
@@ -182,6 +184,52 @@ const stripMarkdown = (markdown) => {
         .trim()
 }
 
+// Client search (SearchModal + initial manifest) keeps the 5000-char excerpt so the client JS bundle stays lean.
+// Full page text (with fenced code and section offsets, capped safely at 400_000 chars) is written separately to
+// public/docsFullText.json and lazy-loaded by the WebMCP search_docs / get_doc_content tools on first call.
+const EXCERPT_CHARS = 5000
+const MAX_PAGE_TEXT = 400_000
+
+// Prose is stripped as for the description; fenced code is kept (fence markers removed), because the examples are where an agent finds
+// the exact names (registerDeviceImageEngine, useTool, config keys) that the prose only mentions.
+const stripWithCode = (markdown) =>
+    markdown
+        .split(/(```[\s\S]*?```|~~~[\s\S]*?~~~)/g)
+        .map((part, index) => (index % 2 === 1 ? part.replace(/^(```|~~~)[^\n]*\n?/, '').replace(/(```|~~~)\s*$/, '').replace(/[ \t]+/g, ' ').replace(/ ?\n[ \t]*/g, '\n').replace(/\n{3,}/g, '\n\n') : stripMarkdown(part)))
+        .join(' ')
+        // Collapse spaces and tabs only: a newline inside fenced code ends a `//` comment, so it has to survive.
+        .replace(/[ \t]+/g, ' ')
+        .replace(/ ?\n ?/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim()
+
+/**
+ * The page's full plain text plus where each section (## and ###, the same headings as the table of contents) starts in it, so a
+ * reader can ask for one section of a long page instead of its first few thousand characters.
+ */
+const buildPageText = (title, markdown, toc) => {
+    const chunks = [{ id: null, title, lines: [] }]
+    let inFence = false
+    let next = 0
+    for (const line of markdown.split('\n')) {
+        if (/^\s*(```|~~~)/.test(line)) inFence = !inFence
+        else if (!inFence && /^(#{2,3})\s+(.+?)\s*#*\s*$/.test(line) && next < toc.length) {
+            chunks.push({ id: toc[next].id, title: toc[next].text, lines: [] })
+            next++
+        }
+        chunks[chunks.length - 1].lines.push(line)
+    }
+    let text = `${title}`
+    const sections = []
+    for (const chunk of chunks) {
+        const plain = stripWithCode(chunk.lines.join('\n'))
+        if (chunk.id) sections.push({ id: chunk.id, title: chunk.title, start: text.length + 1 })
+        text += ` ${plain}`
+    }
+    if (text.length > MAX_PAGE_TEXT) console.warn(`[docs manifest] "${title}" is ${text.length} characters; text past ${MAX_PAGE_TEXT} is not searchable`)
+    return { fullText: text.slice(0, MAX_PAGE_TEXT), sections }
+}
+
 const extractToc = (markdown) => {
     const slugger = new GithubSlugger()
     const toc = []
@@ -227,6 +275,7 @@ const CHANGELOG_SOURCE = path
 const changelogPage = (version) => {
     const raw = fs.readFileSync(CHANGELOG, 'utf8')
     const plain = stripMarkdown(raw)
+    const full = `Changelog ${plain}`
     return {
         url: `${ROUTE_BASE}/changelog`,
         sourcePath: CHANGELOG_SOURCE,
@@ -237,7 +286,9 @@ const changelogPage = (version) => {
         categories: [],
         orderKey: [Number.MAX_SAFE_INTEGER],
         toc: extractToc(raw),
-        searchText: `Changelog ${plain}`.slice(0, 5000),
+        searchText: full.slice(0, EXCERPT_CHARS),
+        fullText: full.slice(0, MAX_PAGE_TEXT),
+        sections: [],
         isMdx: false,
         version,
     }
@@ -301,6 +352,7 @@ const releasePages = (version) => {
         }
         const { raw, story } = releaseBody(changelog, release.version)
         const title = `Catalyst ${release.version}`
+        const releaseText = `${title} release ${release.headline} ${stripMarkdown(raw)}`
         return {
             url: `${RELEASES_BASE}/${release.version}`,
             // Unique per release: canonical lookup is keyed by sourcePath.
@@ -313,11 +365,9 @@ const releasePages = (version) => {
             description: release.summary,
             categories: ['Releases'],
             toc: extractToc(raw),
-            searchText:
-                `${title} release ${release.headline} ${stripMarkdown(raw)}`.slice(
-                    0,
-                    5000
-                ),
+            searchText: releaseText.slice(0, EXCERPT_CHARS),
+            fullText: releaseText.slice(0, MAX_PAGE_TEXT),
+            sections: [],
             isMdx: false,
             version,
         }
@@ -358,6 +408,8 @@ const buildPages = (contentRoot, urlBase, version) => {
         )
         const title = frontmatter.title || firstHeading(content) || fileTitle
         const plain = stripMarkdown(content)
+        const toc = extractToc(content)
+        const { fullText, sections } = buildPageText(title, content, toc)
 
         return {
             url: urlFor(relPath, frontmatter, urlBase),
@@ -368,8 +420,10 @@ const buildPages = (contentRoot, urlBase, version) => {
             ...(Array.isArray(frontmatter.videos) ? { videos: frontmatter.videos } : {}),
             categories,
             orderKey: orderKeyFor(relPath, frontmatter),
-            toc: extractToc(content),
-            searchText: `${title} ${plain}`.slice(0, 5000),
+            toc,
+            searchText: version.latest ? `${title} ${plain}`.slice(0, EXCERPT_CHARS) : '',
+            fullText,
+            sections,
             isMdx: absPath.endsWith('.mdx'),
             absPath,
             version,
@@ -508,6 +562,11 @@ const compileDoc = async (page) => {
         )
 }
 
+// JSON.stringify output is valid JS except for U+2028/U+2029 in older engines and a literal
+// </script> in HTML; escape those so a generated string literal can never break out.
+const jsStringLiteral = (value) =>
+    JSON.stringify(value).replace(/[\u2028\u2029<>]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)
+
 const compiledFileName = (page, index) =>
     `page-${index}-${page.sourcePath.replace(/\.mdx?$/, '').replace(/[^a-zA-Z0-9]+/g, '_')}.mjs`
 
@@ -542,7 +601,7 @@ const emit = async (pages, versions, errorCatalog) => {
     // docsManifest.json keeps ~340 KB out of the app chunk (#713).
     const searchIndex = {}
     const manifest = pages.map(
-        ({ orderKey, absPath, raw, version, searchText, ...page }) => {
+        ({ orderKey, absPath, raw, version, searchText, fullText, sections, ...page }) => {
             searchIndex[page.url] = searchText
             return { ...page, version: version.label }
         }
@@ -554,6 +613,21 @@ const emit = async (pages, versions, errorCatalog) => {
     fs.writeFileSync(
         path.join(OUT_DIR, 'docsSearch.json'),
         JSON.stringify(searchIndex)
+    )
+
+    // Full page text and section offsets live in public/ as a static JSON asset
+    // fetched lazily by WebMCP tools so they never inflate the client JS bundle.
+    const fullTextByUrl = Object.fromEntries(
+        pages.map((page) => [
+            page.url,
+            { text: page.fullText, sections: page.sections || [] },
+        ])
+    )
+    const publicDir = path.join(APP_ROOT, 'public')
+    fs.mkdirSync(publicDir, { recursive: true })
+    fs.writeFileSync(
+        path.join(publicDir, 'docsFullText.json'),
+        JSON.stringify(fullTextByUrl)
     )
 
     const docsDir = path.join(OUT_DIR, 'docs')

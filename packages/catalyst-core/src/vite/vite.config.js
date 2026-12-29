@@ -6,6 +6,8 @@ import { routeFetcherHmrPlugin } from "./routeFetcherHmrPlugin.js"
 import { loadCustomViteConfig } from "./loadCustomViteConfig.js"
 import { resolveDevBase, buildDevServer } from "./resolveDevServerConfig.js"
 import { getModuleAliases } from "./moduleAliases.js"
+import { publicRouting } from "./publicRouting.js"
+import { resolveWorkerOptions } from "./workerFormat.js"
 import { filteredHook, isVite8, requireFromVite } from "./toolchain.js"
 
 const { defineConfig, defaultServerConditions } = vite
@@ -271,7 +273,7 @@ export const getClientEnvVariables = () => {
         process.env["PUBLIC_STATIC_ASSET_URL"]
     )
 
-    // Derive AI_PUBLIC_CONFIG: only the browser block from AI_CONFIG, no API keys
+    // Derive AI_PUBLIC_CONFIG: only the browser, routing and pricing blocks from AI_CONFIG, no API keys
     let aiConfig = {}
     try {
         const parsedConfig = JSON.parse(process.env.AI_CONFIG || "{}")
@@ -283,7 +285,12 @@ export const getClientEnvVariables = () => {
     } catch (e) {
         console.warn(`[catalyst-core] Invalid AI_CONFIG JSON, ignoring: ${e.message}`)
     }
-    const aiPublicConfig = aiConfig.browser ? { browser: aiConfig.browser } : {}
+    const aiPublicConfig = {}
+    if (aiConfig.browser) aiPublicConfig.browser = aiConfig.browser
+    // Known routing fields only: the whole object would also ship anything else someone put in it (a header, an endpoint, a token).
+    if (aiConfig.routing && typeof aiConfig.routing === "object") aiPublicConfig.routing = publicRouting(aiConfig.routing)
+    // Per-model prices set by the developer (catalyst-ai pricing). Not secret; the browser needs them for cost metrics and routing.
+    if (aiConfig.pricing && typeof aiConfig.pricing === "object" && !Array.isArray(aiConfig.pricing)) aiPublicConfig.pricing = aiConfig.pricing
     envVarDefinitions[`process.env.AI_PUBLIC_CONFIG`] = JSON.stringify(JSON.stringify(aiPublicConfig))
 
     // Detect which catalyst-* AI packages are installed for the app, including
@@ -451,6 +458,7 @@ const cacheDirName = isVite8() ? ".vite8" : ".vite"
 // Exported for the production build (vite.config.client.js spreads this in).
 // Does NOT include `base` or `server` — those differ between dev and prod.
 export const sharedViteConfig = {
+    ...resolveWorkerOptions(process.env.src_path || process.cwd()),
     // Parallel `vite build` (SSR + client) must use separate dirs or Vite will block on shared `node_modules/.vite`.
     cacheDir: path.join(
         process.env.src_path,
