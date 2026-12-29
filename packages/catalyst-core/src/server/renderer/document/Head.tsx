@@ -30,7 +30,7 @@ export function Head(props) {
             {publicAssetPath && <link rel="preconnect" href={publicAssetPath} />}
             {publicAssetPath && <link rel="dns-prefetch" href={publicAssetPath} />}
             {!isBot && criticalPreloadLinks}
-            {/* Always-loaded static imports + warm-cache modulepreloads from prior SSRs (URLs not in critical scripts) */}
+            {/* Warm-cache modulepreloads from prior SSRs (URLs not in critical scripts) */}
             {!isBot && deferredPreloadLinks}
             {/* Only the title is owned here. Non-title tags are rendered by <MetaTag /> inside the app tree,
                 which React 19 hoists into <head>; rendering them here too would duplicate them and leave

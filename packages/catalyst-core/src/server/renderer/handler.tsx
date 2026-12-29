@@ -592,10 +592,7 @@ const buildShellStart = (
         nonce,
         integrityManifest
     )
-    const deferredPreloadUrls = [
-        ...(chunkExtractor ? chunkExtractor.getStaticImportPreloadUrls() : []),
-        ...getDeferredPreloadScriptUrls(deferredRouteKey, criticalAssets.js),
-    ]
+    const deferredPreloadUrls = getDeferredPreloadScriptUrls(deferredRouteKey, criticalAssets.js)
     const deferredPreloadLinks = generateModulePreloadLinkElements(
         deferredPreloadUrls,
         "deferred-js",
