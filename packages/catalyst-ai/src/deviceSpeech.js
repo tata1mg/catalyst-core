@@ -12,7 +12,7 @@ const CATCH_UP_CHUNKS = 10 // one second of it at a time
 const FINISH_QUIET_MS = 20_000
 
 // The app owns the engine, so catalyst-ai never imports one. The app registers it once, as for pictures:
-//   registerDeviceSpeechEngine(() => import("./speech-engine.js"))
+//   registerDeviceSpeechEngine(() => import(<your engine file>))
 let registered = null
 let enginePromise = null
 /**
@@ -25,7 +25,7 @@ export function registerDeviceSpeechEngine(loader) {
 }
 
 const loadEngine = () => {
-    if (!registered) return Promise.reject(new Error("No on-device speech engine registered. Call registerDeviceSpeechEngine(() => import(\"./speech-engine.js\")) once at startup."))
+    if (!registered) return Promise.reject(new Error("No on-device speech engine registered. Call registerDeviceSpeechEngine(() => import(<your engine file>)) once at startup."))
     // A load that fails (offline, a lost chunk) is not remembered, so the next start() tries again.
     return (enginePromise ??= Promise.resolve().then(registered).then((module) => {
         const engine = typeof module?.createSession === "function" ? module : module?.default

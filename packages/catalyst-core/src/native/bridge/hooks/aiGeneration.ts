@@ -63,7 +63,7 @@ export function createGenerationApi(getPkg: () => any) {
         async unloadDeviceImage(): Promise<void> {
             await getPkg()?.unloadDeviceImage?.()
         },
-        /** Registers the app's on-device speech engine once at startup: registerDeviceSpeechEngine(() => import("./speech-engine.js")). Then useLiveTranscribe accepts provider "device". */
+        /** Registers the app's on-device speech engine once at startup: registerDeviceSpeechEngine(() => import(<your engine file>)). Then useLiveTranscribe accepts provider "device". */
         registerDeviceSpeechEngine(loader: (() => Promise<unknown>) | null) {
             getPkg()?.registerDeviceSpeechEngine?.(loader)
         },
