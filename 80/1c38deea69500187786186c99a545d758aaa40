@@ -1,0 +1,20 @@
+"docs/content/02-Guides and Tutorials/20-QR-and-Barcode-Scanner.md"
+  h_d7d9de1560f99e 23-25,27-29,33-38,43-46,50-51,53-54
+"docs/content/11-API Reference/02-Configuration.mdx"
+  h_d7d9de1560f99e 158
+"docs/content/14-Best Practices/04-CSRF.md"
+  h_d7d9de1560f99e 118-124,130-139,146-167
+docs/src/js/components/SearchModal.js
+  h_d7d9de1560f99e 10-13,20,23,29-31,39-76,82-83,106-122,124-125,128,130,132-136,177
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "801c38deea69500187786186c99a545d758aaa40",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

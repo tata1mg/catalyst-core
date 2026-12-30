@@ -1,0 +1,158 @@
+docs/.gitignore
+  h_d7d9de1560f99e 21-22
+docs/content/01-Introduction/01-What-is-Catalyst.md
+  h_d7d9de1560f99e 11,64-66
+docs/content/01-Introduction/02-Features.md
+  h_d7d9de1560f99e 19,68-70
+docs/content/01-Introduction/04-Getting-Started.md
+  h_d7d9de1560f99e 13-18
+docs/content/01-Introduction/05-Catalyst-vs-NextJS.md
+  h_d7d9de1560f99e 1-66
+docs/content/01-Introduction/06-React-SSR-Frameworks.md
+  h_d7d9de1560f99e 1-59
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/01-Installation.md"
+  h_d7d9de1560f99e 8-10
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/02-Quick-Start.md"
+  h_d7d9de1560f99e 395
+"docs/content/02-Guides and Tutorials/02-First Universal App/02-Running-Universal-Apps.md"
+  h_d7d9de1560f99e 78,102
+"docs/content/02-Guides and Tutorials/02-First Universal App/03-Configuration.mdx"
+  h_d7d9de1560f99e 107
+"docs/content/02-Guides and Tutorials/06-Observability.md"
+  h_d7d9de1560f99e 100-103,127,239-240,251
+"docs/content/02-Guides and Tutorials/17-iOS-Google-Sign-In-and-Push.md"
+  h_d7d9de1560f99e 1-73
+"docs/content/02-Guides and Tutorials/18-Mobile-WebView-Security.md"
+  h_d7d9de1560f99e 2-6,9,11,13,15-25,29-31,37-40,42,44,46-47,49-50,52-60,62-64,66,68,70,72-74
+"docs/content/02-Guides and Tutorials/19-Custom-Native-Plugins.md"
+  h_d7d9de1560f99e 1-66
+"docs/content/02-Guides and Tutorials/20-QR-and-Barcode-Scanner.md"
+  h_d7d9de1560f99e 1-73
+docs/content/04-Data-Fetching.md
+  h_d7d9de1560f99e 30-31,162
+"docs/content/07-Lazy Loading/02-Suspense.md"
+  h_d7d9de1560f99e 9-10
+docs/content/08-Deployment/01-Deployment.md
+  h_d7d9de1560f99e 23,43
+docs/content/08-Deployment/02-Universal-App-Deployment.md
+  h_d7d9de1560f99e 37-39,51,53,69,83,104,181
+docs/content/08-Deployment/03-iOS-Production-Release.md
+  h_d7d9de1560f99e 46,60,90,100,116,151-157
+"docs/content/09-Core Concepts/07-Rendering-Modes.md"
+  h_d7d9de1560f99e 53-57,62-66,158-160
+"docs/content/09-Core Concepts/08-SSR-Architecture-and-Benchmarks.md"
+  h_d7d9de1560f99e 1-66
+"docs/content/09-Core Concepts/09-CSP-Nonces-and-SRI.md"
+  h_d7d9de1560f99e 1-68
+"docs/content/09-Core Concepts/10-Early-Hints-and-Bot-SSR.md"
+  h_d7d9de1560f99e 1-68
+"docs/content/10-Catalyst AI/01-What-is-Catalyst-AI.md"
+  h_d7d9de1560f99e 98-104
+"docs/content/10-Catalyst AI/02-Quick-Start.md"
+  h_d7d9de1560f99e 106
+"docs/content/10-Catalyst AI/04-Choosing-a-Hook.md"
+  h_d7d9de1560f99e 138
+"docs/content/10-Catalyst AI/05-Errors.md"
+  h_d7d9de1560f99e 24-27,31-52,76
+"docs/content/10-Catalyst AI/06-Browser-Web-AI.md"
+  h_d7d9de1560f99e 1-132
+"docs/content/10-Catalyst AI/07-On-Device-Mobile-AI.md"
+  h_d7d9de1560f99e 1-93
+"docs/content/10-Catalyst AI/08-Cloud-Providers-and-Server.md"
+  h_d7d9de1560f99e 1-88
+"docs/content/10-Catalyst AI/09-Routing-and-Privacy.md"
+  h_d7d9de1560f99e 1-105
+"docs/content/10-Catalyst AI/10-Voice-and-Speech.md"
+  h_d7d9de1560f99e 1-98
+"docs/content/10-Catalyst AI/11-Image-Generation-and-Vision.md"
+  h_d7d9de1560f99e 1-113
+"docs/content/10-Catalyst AI/12-Agents-and-Pipelines.md"
+  h_d7d9de1560f99e 1-115
+"docs/content/11-API Reference/00-Overview.md"
+  h_d7d9de1560f99e 28,33,64-70,81
+"docs/content/11-API Reference/01-Hooks/03-Device-and-Platform-Hooks.md"
+  h_d7d9de1560f99e 19,75,148
+"docs/content/11-API Reference/01-Hooks/04-Notifications-Auth-and-Intent-Hooks.md"
+  h_d7d9de1560f99e 28
+"docs/content/11-API Reference/01-Hooks/05-AI-Hooks.md"
+  h_d7d9de1560f99e 97,101-111,115-127,131-138,142-150
+"docs/content/11-API Reference/02-Configuration.mdx"
+  h_d7d9de1560f99e 47-64,158
+"docs/content/11-API Reference/04-SSR-Lifecycle.md"
+  h_d7d9de1560f99e 92-101
+"docs/content/11-API Reference/05-Error-API.md"
+  h_d7d9de1560f99e 22,31
+docs/content/12-Migration/01-NextJS-to-Catalyst.md
+  h_d7d9de1560f99e 4-5,51-53,100,102,104,189-191,195-197,261-263,322-324,365-367,536-538,577-579
+"docs/content/14-Best Practices/04-CSRF.md"
+  h_d7d9de1560f99e 66,104-131
+docs/content/15-MCP.md
+  h_d7d9de1560f99e 50,52,64
+docs/content/16-CLI.md
+  h_d7d9de1560f99e 41,90,165
+docs/content/17-FAQs.md
+  h_d7d9de1560f99e 11-26
+docs/content/20-WebMCP.md
+  h_d7d9de1560f99e 143-149
+docs/content/21-Chrome-DevTools-MCP.md
+  h_d7d9de1560f99e 7
+docs/package.json
+  h_d7d9de1560f99e 8
+docs/scripts/generate-docs-manifest.mjs
+  h_d7d9de1560f99e 526-573,597,699-705,718-727,731-733,738-749,756,761,791-807,828,888-920,968-973,977-978,982,1043-1083,1085
+docs/scripts/smoke-seo.mjs
+  h_d7d9de1560f99e 101-127
+docs/server/archivedPages.js
+  h_d7d9de1560f99e 9-10
+docs/server/contentSecurityPolicy.js
+  h_d7d9de1560f99e 6,28
+docs/server/document.js
+  h_d7d9de1560f99e 13-20,22-23,27-30,39-46,57-62,71-77,84-91
+docs/server/server.js
+  h_d7d9de1560f99e 164-173,180-187
+docs/src/js/components/Navbar.js
+  h_d7d9de1560f99e 114,296-301
+docs/src/js/components/SearchModal.js
+  h_d7d9de1560f99e 7-8,11-13,17-25,27-40,43,45-76,86,89-92,94-95,97,99-107,148-149,161,169,171-172,175-176,180,183,185-189,205,210
+docs/src/js/components/docs/CodeBlock.js
+  h_d7d9de1560f99e 13,26,54-61
+docs/src/js/components/docs/DocPage.js
+  h_d7d9de1560f99e 90-93,150,195
+docs/src/js/components/docs/ErrorPage.js
+  h_d7d9de1560f99e 57,142
+docs/src/js/components/docs/ErrorsIndexPage.js
+  h_d7d9de1560f99e 89,216
+docs/src/js/containers/Landing/Landing.js
+  h_d7d9de1560f99e 27,29,140-142,144,147,151-154,241-289,389-397,470,482,484,492-493,496-530
+docs/src/js/containers/Landing/Landing.scss
+  h_d7d9de1560f99e 202,297
+docs/src/js/containers/Releases/ReleasePage.js
+  h_d7d9de1560f99e 228-232
+docs/src/js/containers/Releases/ReleaseVideo.js
+  h_d7d9de1560f99e 10,16-18
+docs/src/js/containers/Releases/ReleaseWatchPage.js
+  h_d7d9de1560f99e 1-105
+docs/src/js/containers/Releases/Releases.scss
+  h_d7d9de1560f99e 490-553
+docs/src/js/docsFullText.js
+  h_d7d9de1560f99e 67,70-71,77-78,81-85,88-89
+docs/src/js/layouts/DocsLayout.js
+  h_d7d9de1560f99e 1,5,11-13,40-44,201,204-209
+docs/src/js/routes/index.js
+  h_d7d9de1560f99e 8-12
+docs/src/js/search.js
+  h_d7d9de1560f99e 2,5-9,35,37
+docs/src/static/css/base/docs.scss
+  h_d7d9de1560f99e 44,120,267-282,1432-1445
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "eca5113ba801c531bef9483680d2b85adfb5a07a",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}
