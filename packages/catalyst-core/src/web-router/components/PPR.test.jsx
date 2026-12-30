@@ -1,5 +1,5 @@
 /* global globalThis */
-import React, { Suspense, useLayoutEffect } from "react"
+import React, { Suspense, use, useLayoutEffect } from "react"
 import { hydrateRoot } from "react-dom/client"
 import { renderToString } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -200,6 +200,47 @@ describe("PPRHydrationBoundary", () => {
             expect(result.seenByFirstMicrotask).toEqual(["root commit", "boundary hydrated"])
             expect(result.keptServerDom).toBe(true)
             expect(result.recoverableErrors).toEqual([])
+        })
+
+        it("keeps the server HTML while the app is still loading something", async () => {
+            let arrive
+            const late = new Promise((resolve) => {
+                arrive = resolve
+            })
+            let hydrated
+            const isHydrated = new Promise((resolve) => {
+                hydrated = resolve
+            })
+            function Page() {
+                const text = use(late)
+                useLayoutEffect(() => hydrated(), [])
+                return <p>{text}</p>
+            }
+            const container = document.createElement("div")
+            container.innerHTML = renderToString(
+                <Suspense fallback={null}>
+                    <p>page</p>
+                </Suspense>
+            )
+            document.body.appendChild(container)
+            const serverParagraph = container.querySelector("p")
+            window.__CATALYST_PPR__ = true
+            const root = hydrateRoot(
+                container,
+                <PPRHydrationBoundary>
+                    <Page />
+                </PPRHydrationBoundary>
+            )
+            try {
+                await new Promise((resolve) => setTimeout(resolve, 50))
+                expect(container.textContent).toBe("page")
+                arrive("page")
+                await isHydrated
+                expect(container.querySelector("p")).toBe(serverParagraph)
+            } finally {
+                root.unmount()
+                container.remove()
+            }
         })
     })
 })
