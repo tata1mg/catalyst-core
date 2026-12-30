@@ -171,16 +171,17 @@ The app is a window with the Mac's own web view and the same bridge as on the ph
 
 | Hook | In the Mac app |
 |------|----------------|
-| `useDeviceInfo`, `useNetworkStatus`, `useSafeArea`, `useIntent` (`openInBrowser`) | Native |
+| `useDeviceInfo`, `useNetworkStatus`, `useSafeArea` | Native |
+| `useIntent` | Native. `openFile` downloads the file with the page's cookies and opens it in the app that owns its type; a program is refused with `UNSUPPORTED_FILE_TYPE` |
 | `useMicrophone`, `useTranscribe`, `useSpeechRecognition` | Native permission and on-device speech recognition; recording is the web view's, as on the phones |
 | `useNotification` | Native local notifications and Dock badge, with `notifications.enabled`. Push fails with `RUNTIME-NATIVE-014`: it needs a provisioning profile |
-| `useCamera`, `useFilePicker`, `useVideoStream` | Their browser version: `getUserMedia`, and the Mac's file dialog |
+| `useCamera`, `useFilePicker`, `useVideoStream` | Their browser version: `getUserMedia`, and the Mac's file dialog. `useFilePicker` keeps to the count and size limits, and `getFileObject` returns the picked `File` |
 | `useAI` | `provider: "auto"` reads `routing.onDevice.mac`, then `web-desktop`, then `web`. In-page models run on WebGPU |
-| `useHapticFeedback` | `isSupported: false` |
-| `useDataProtection`, `useNativeTransition` | Their browser version |
-| `openFile` of `useIntent` | Fails with `RUNTIME-NATIVE-014` |
+| `useHapticFeedback` | Native, on a trackpad with haptic feedback. macOS has three patterns, plays them only while a finger is on the trackpad, and cannot tell whether one was felt. `isSupported` is `false` without such a trackpad |
+| `useDataProtection` | Native. `setScreenSecure` keeps the window out of screenshots, and shows the app's icon instead of the page when it is minimised to the Dock. `clearWebData` clears cookies, storage and caches |
+| `useNativeTransition` | Its browser version |
 | `useGoogleSignIn` | As in a browser: `isNative` is `false` and `signIn` does nothing |
-| Plugins | Not in the Mac app; a plugin command fails |
+| Plugins | Native, for a plugin with a `mac` block (below). A command of any other plugin fails with `PLUGIN_NOT_FOUND`, and the build names the plugin |
 
 Also different on a Mac:
 
@@ -189,6 +190,24 @@ Also different on a Mac:
 - With `titleBar: "overlay"`, the empty part of the top strip moves the window. The page can read its height and the width of the window buttons from the CSS variables `--catalyst-titlebar-height` and `--catalyst-titlebar-buttons-width`.
 - An ad hoc signature changes with every build, so macOS asks again for the microphone, the camera and similar permissions after a rebuild. Set `mac.signingIdentity` to a certificate to keep them.
 - Another Mac refuses an ad hoc app that was downloaded. For that, sign with a Developer ID certificate and notarize the `.app`; Catalyst does not notarize.
+
+### Native plugins on a Mac
+
+`WEBVIEW_CONFIG.plugins` turns a plugin on for every platform its `manifest.json` lists. For the Mac, add `mac` to `platforms` and a `mac` block with the keys of the `ios` one:
+
+```json title="manifest.json"
+{
+  "platforms": ["android", "ios", "mac"],
+  "ios": { "className": "DeviceInfoPlugin" },
+  "mac": { "className": "DeviceInfoPlugin", "sources": "ios" }
+}
+```
+
+- The Swift files are in the plugin's `mac/` folder. `"sources": "ios"` compiles the ones in `ios/` instead, for a plugin without UIKit. `#if canImport(UIKit)` covers a small difference.
+- `dependencies`, `infoPlist`, `urlSchemes`, `entitlements` and `resources` work as for iOS. A Mac needs no `querySchemes`.
+- `bridge.viewController` is the view controller of the app's window, so a sheet can be presented from it.
+- The same rules decide who may call a plugin: the app's own page, not a frame in it and not another site.
+- An entitlement that needs a provisioning profile, such as `keychain-access-groups`, stops an ad hoc app from opening. A Swift package that ships a dynamic framework or a resource bundle is not supported yet.
 
 ---
 
