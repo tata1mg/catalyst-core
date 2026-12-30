@@ -1,15 +1,16 @@
-import React from 'react'
+import React, { Suspense, lazy, useEffect, useState } from 'react'
 import { Outlet, useNavigate } from 'react-router'
 import { useTool, WebMcpError, WEBMCP_ERROR_CODES } from 'catalyst-core/webmcp'
 import { ThemeProvider } from '../components/docs/ThemeContext'
-import DocumentBootstrap from '../components/DocumentBootstrap'
+import DocumentBootstrap, { isNativeShell } from '../components/DocumentBootstrap'
 import Navbar from '../components/Navbar'
-import BottomNav from '../components/BottomNav'
 import ScrollReset from '../components/ScrollReset'
 import { search, isKnownDocUrl, getDocByUrl } from '../search.js'
 import { loadDocsFullText, executeGetDocContent } from '../docsFullText.js'
 import { scrollToAndHighlightArticle, scrollToAndHighlightArticleAfterNavigation } from '../scrollHighlight.js'
-import ShellSync from '../components/ShellSync'
+
+const BottomNav = lazy(() => import('../components/BottomNav'))
+const ShellSync = lazy(() => import('../components/ShellSync'))
 
 const toToolError = (err, fallbackMessage) => {
     const code =
@@ -36,6 +37,11 @@ const toToolError = (err, fallbackMessage) => {
  */
 const DocsLayout = () => {
     const navigate = useNavigate()
+    const [nativeShell, setNativeShell] = useState(false)
+
+    useEffect(() => {
+        if (isNativeShell()) setNativeShell(true)
+    }, [])
 
     // Read-only: reuses the SAME index/ranking as the ⌘K search modal
     // (src/js/search.js) so an agent and a person searching the same term
@@ -190,13 +196,17 @@ const DocsLayout = () => {
 
     return (
         <ThemeProvider>
-            <DocumentBootstrap />
             <ScrollReset />
             <div className="docs-site">
+                <DocumentBootstrap />
                 <Navbar />
                 <Outlet />
-                <BottomNav />
-                <ShellSync />
+                {nativeShell && (
+                    <Suspense fallback={null}>
+                        <BottomNav />
+                        <ShellSync />
+                    </Suspense>
+                )}
             </div>
         </ThemeProvider>
     )

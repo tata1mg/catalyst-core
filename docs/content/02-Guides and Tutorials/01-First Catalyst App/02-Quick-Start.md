@@ -392,4 +392,4 @@ Home.clientFetcher = async () => ({
 
 You are now ready to build production-ready universal applications.
 
-Continue with the [Installation Guide](/content/Guides%20and%20Tutorials/First%20Catalyst%20App/installation) for more detailed setup options, or jump into [Core Concepts](/content/03-Routing/01-Defining-Routes.md) to learn how Catalyst works under the hood.
+Continue with [Routing](/content/03-Routing/01-Defining-Routes.md) or [Data Fetching](/content/data-fetching) to learn how Catalyst works under the hood.

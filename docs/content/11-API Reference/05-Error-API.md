@@ -19,7 +19,7 @@ Import Catalyst's structured error types and helpers from `"catalyst-core/errors
 | Field | Type | Description |
 |-------|------|-------------|
 | `code` | `string` | Canonical registry code from `ERROR_CODES` |
-| `category` | `string \| undefined` | Error domain (`PREFLIGHT`, `BUNDLE`, `RUNTIME-WEB`, `RUNTIME-NATIVE`, `IOS`, `ANDROID`, `NATIVE`, `AI`) |
+| `category` | `string \| undefined` | Error domain (`PREFLIGHT`, `BUNDLE`, `RUNTIME-WEB`, `RUNTIME-NATIVE`, `PROCESS`, `IOS`, `ANDROID`, `NATIVE`, `AI`, `CCA`) |
 | `message` | `string` | Human-readable error message |
 | `details` | `string \| undefined` | Extended context about the failure |
 | `suggestedAction` | `string \| undefined` | Actionable remediation text |
@@ -28,7 +28,7 @@ Import Catalyst's structured error types and helpers from `"catalyst-core/errors
 
 ## `ERROR_CODES`
 
-Registry enum mapping symbolic names to canonical error codes (`PREFLIGHT-*`, `BUNDLE-*`, `RUNTIME-WEB-*`, `RUNTIME-NATIVE-*`, `IOS-*`, `ANDROID-*`, `NATIVE-*`, `AI-*`).
+Registry enum mapping symbolic names to canonical error codes (`PREFLIGHT-*`, `BUNDLE-*`, `RUNTIME-WEB-*`, `RUNTIME-NATIVE-*`, `PROCESS-*`, `IOS-*`, `ANDROID-*`, `NATIVE-*`, `AI-*`, `CCA-*`). Browse every code in the [Error Reference](/errors) or try the interactive catalog in [`examples/error-catalog`](https://github.com/tata1mg/catalyst-core/tree/main/examples/error-catalog).
 
 ## `createError`
 

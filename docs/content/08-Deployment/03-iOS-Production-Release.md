@@ -43,7 +43,7 @@ The IPA and its zipped debug symbols land in `build-output/ios/<version>-<build>
 }
 ```
 
-`developmentTeam` is your 10-character team ID, under Membership details at developer.apple.com/account. On a Mac signed in to Xcode you can leave it out; see [Set up signing](#2-set-up-signing). The build fails with [NATIVE-001](https://github.com/tata1mg/catalyst-core/blob/main/errors/NATIVE/NATIVE-001.md) when `url` is localhost, a private or link-local address, a `.local` name or this Mac's own address, and with [NATIVE-003](https://github.com/tata1mg/catalyst-core/blob/main/errors/NATIVE/NATIVE-003.md) for a placeholder app id. Run in a terminal, the build asks for a missing app id or website instead and saves the answer to `config/config.json`. An internal app on a private network can set `allowPrivateHost` to `true`. On iOS the app always connects on port 443 over HTTPS.
+`developmentTeam` is your 10-character team ID, under Membership details at developer.apple.com/account. On a Mac signed in to Xcode you can leave it out; see [Set up signing](#2-set-up-signing). The build fails with [NATIVE-001](/errors/NATIVE/NATIVE-001) when `url` is localhost, a private or link-local address, a `.local` name or this Mac's own address, and with [NATIVE-003](/errors/NATIVE/NATIVE-003) for a placeholder app id. Run in a terminal, the build asks for a missing app id or website instead and saves the answer to `config/config.json`. An internal app on a private network can set `allowPrivateHost` to `true`. On iOS the app always connects on port 443 over HTTPS.
 
 The version (`CFBundleShortVersionString`) comes from `package.json`, without any pre-release suffix. The build number (`CFBundleVersion`) is the number of minutes since 2024-01-01 UTC, or `CATALYST_BUILD_NUMBER` when set. See [Version and Build Number](/content/Deployment/universal-app-deployment#version-and-build-number).
 
@@ -57,7 +57,7 @@ The release signs with the first of these it finds:
 4. An App Store profile installed on this Mac for this exact app id, with its certificate in your keychain, for example one Xcode downloaded. The newest valid one is used, and the team comes from it. Wildcard, development, ad hoc and enterprise profiles are skipped, and with notifications on the profile must include push notifications. This step only applies when `ios.exportMethod` is `app-store-connect`, the default. Run in a terminal, the build saves the profile it picked as `ios.provisioningProfile` (its name, or its UUID when another installed profile has the same name), so later releases sign with it through step 2. In CI it is used for that build only.
 5. The Apple account signed in to Xcode. The team is read from Xcode's accounts: one team is used as it is, and with several the build asks once in a terminal. In a terminal the team is saved as `ios.developmentTeam`; in CI it is used for that build only. Personal teams cannot publish to the App Store and are skipped.
 
-So on your own Mac, with Xcode signed in, `npm run ios:release` needs no files in `credentials/ios/`. The files are for CI, where no one is signed in to Xcode. When none of the five is there, the build fails with [IOS-010](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-010.md). For an App Store build with no App Store profile for your app id installed on this Mac, it says that first, then lists the ways to sign: install that profile (from developer.apple.com, or with Xcode > Settings > Accounts > Download Manual Profiles), set `ios.provisioningProfile` to an installed profile, put a `.p12` and its profile or an API key in `credentials/ios/`, or sign in to Xcode with the Apple account that has your company's team. Otherwise it asks you to sign in to Xcode > Settings > Accounts, or to set `ios.developmentTeam`. When Xcode itself refuses to sign, the error includes Xcode's line saying why.
+So on your own Mac, with Xcode signed in, `npm run ios:release` needs no files in `credentials/ios/`. The files are for CI, where no one is signed in to Xcode. When none of the five is there, the build fails with [IOS-010](/errors/IOS/IOS-010). For an App Store build with no App Store profile for your app id installed on this Mac, it says that first, then lists the ways to sign: install that profile (from developer.apple.com, or with Xcode > Settings > Accounts > Download Manual Profiles), set `ios.provisioningProfile` to an installed profile, put a `.p12` and its profile or an API key in `credentials/ios/`, or sign in to Xcode with the Apple account that has your company's team. Otherwise it asks you to sign in to Xcode > Settings > Accounts, or to set `ios.developmentTeam`. When Xcode itself refuses to sign, the error includes Xcode's line saying why.
 
 When a release saves `ios.provisioningProfile` or `ios.developmentTeam`, review the change to `config/config.json` and commit it. A saved `ios.provisioningProfile` pins every later release to that profile, even after you install a newer one. Remove the key to let the build pick again.
 
@@ -87,7 +87,7 @@ Xcode creates or fetches a cloud-managed distribution certificate and the App St
 ascIssuerId=69a6de70-0000-47e3-e053-5b8c7c11a4d1
 ```
 
-Add `ascKeyId=<KEYID>` only if you renamed the `.p8` file. Cloud signing also needs `ios.developmentTeam`. A key with a value missing fails with [IOS-011](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-011.md).
+Add `ascKeyId=<KEYID>` only if you renamed the `.p8` file. Cloud signing also needs `ios.developmentTeam`. A key with a value missing fails with [IOS-011](/errors/IOS/IOS-011).
 
 ### Local signing with a .p12 and a profile
 
@@ -97,7 +97,7 @@ If you manage certificates yourself, export the Apple Distribution certificate w
 p12Password=the-password-you-chose
 ```
 
-For a release, the `.p12` wins over an API key in the same folder. The build imports the certificate into a temporary keychain and installs the profile. When the build ends, also on failure or Ctrl+C, it restores your keychain search list and removes the keychain and the profile it installed. Files that are missing, wrong or for another bundle ID fail with [IOS-012](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-012.md).
+For a release, the `.p12` wins over an API key in the same folder. The build imports the certificate into a temporary keychain and installs the profile. When the build ends, also on failure or Ctrl+C, it restores your keychain search list and removes the keychain and the profile it installed. Files that are missing, wrong or for another bundle ID fail with [IOS-012](/errors/IOS/IOS-012).
 
 ## 3. Build the IPA
 
@@ -113,7 +113,7 @@ The build:
 4. exports the archive with `xcodebuild -exportArchive`, using `ios.exportMethod` (default `app-store-connect`; also `release-testing`, `enterprise` and `debugging`);
 5. copies the IPA and the zipped dSYMs to `build-output/ios/<version>-<build>/`.
 
-The export keeps the version and build number Catalyst set. An unknown `ios.exportMethod` fails with [IOS-013](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-013.md). The archive itself is not kept, so the build does not show up in Xcode's Organizer.
+The export keeps the version and build number Catalyst set. An unknown `ios.exportMethod` fails with [IOS-013](/errors/IOS/IOS-013). The archive itself is not kept, so the build does not show up in Xcode's Organizer.
 
 ## 4. Upload to TestFlight
 
@@ -148,10 +148,10 @@ The Xcode project lives inside the installed package (`node_modules/catalyst-cor
 
 | Error | Fix |
 |-------|-----|
-| [NATIVE-001](https://github.com/tata1mg/catalyst-core/blob/main/errors/NATIVE/NATIVE-001.md) Release build points at a local or private host | Set `WEBVIEW_CONFIG.url` to your production address, pass `--url`, or run the build in a terminal and type the address |
-| [NATIVE-003](https://github.com/tata1mg/catalyst-core/blob/main/errors/NATIVE/NATIVE-003.md) Release build uses a placeholder app id | Set `WEBVIEW_CONFIG.appId` or `ios.bundleIdentifier` to your own bundle ID, or run the build in a terminal and type it |
-| [IOS-010](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-010.md) iOS code signing is not set up | Install the App Store profile for your app id or set `ios.provisioningProfile` to an installed one, or sign in to Xcode > Settings > Accounts with your company team's account. For CI, set `ios.developmentTeam` and add an API key, or a `.p12` and profile, to `credentials/ios/` |
-| [IOS-011](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-011.md) App Store Connect API key settings are incomplete or wrong | Keep one `AuthKey_<KEYID>.p8` and an `ascIssuerId` line in `signing.properties` |
-| [IOS-012](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-012.md) Manual signing inputs are incomplete or wrong | Check that the `.p12`, its password and the profile belong together and match `appId` |
-| [IOS-006](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-006.md) App icon has transparency | Flatten `public/icon.png` onto a solid background |
-| [IOS-017](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-017.md) App icons do not cover iPad | For an iPhone-only app set `ios.deviceFamily` to `iphone`. To keep iPad, replace the sized icons in `public/ios/appIcons` with a single `public/icon.png` |
+| [NATIVE-001](/errors/NATIVE/NATIVE-001) Release build points at a local or private host | Set `WEBVIEW_CONFIG.url` to your production address, pass `--url`, or run the build in a terminal and type the address |
+| [NATIVE-003](/errors/NATIVE/NATIVE-003) Release build uses a placeholder app id | Set `WEBVIEW_CONFIG.appId` or `ios.bundleIdentifier` to your own bundle ID, or run the build in a terminal and type it |
+| [IOS-010](/errors/IOS/IOS-010) iOS code signing is not set up | Install the App Store profile for your app id or set `ios.provisioningProfile` to an installed one, or sign in to Xcode > Settings > Accounts with your company team's account. For CI, set `ios.developmentTeam` and add an API key, or a `.p12` and profile, to `credentials/ios/` |
+| [IOS-011](/errors/IOS/IOS-011) App Store Connect API key settings are incomplete or wrong | Keep one `AuthKey_<KEYID>.p8` and an `ascIssuerId` line in `signing.properties` |
+| [IOS-012](/errors/IOS/IOS-012) Manual signing inputs are incomplete or wrong | Check that the `.p12`, its password and the profile belong together and match `appId` |
+| [IOS-006](/errors/IOS/IOS-006) App icon has transparency | Flatten `public/icon.png` onto a solid background |
+| [IOS-017](/errors/IOS/IOS-017) App icons do not cover iPad | For an iPhone-only app set `ios.deviceFamily` to `iphone`. To keep iPad, replace the sized icons in `public/ios/appIcons` with a single `public/icon.png` |

@@ -47,9 +47,9 @@ The MCP server reads the installed `catalyst-core` version before returning rout
 
 ### Available MCP Tools
 
-The server exposes 15 tools:
+The server exposes 17 tools:
 
-- **Inspection & debugging:** `explain_error`, `debug_issue`, `check_config`, `get_build_flow`, `get_architecture_diagram`
+- **Inspection & debugging:** `explain_error`, `debug_issue`, `check_config`, `get_build_flow`, `get_architecture_diagram`, `plan_browser_debug`, `performance_check`
 - **Knowledge & conversion:** `query_knowledge`, `sync_knowledge_base`, `get_conversion_tasks`, `get_conversion_status`
 - **Task planning & GitHub:** `create_task_plan`, `update_task_step`, `get_active_task`, `close_task_plan`, `create_github_issue`, `create_github_pr`
 
@@ -61,7 +61,7 @@ The knowledge base covers on-device AI, so an MCP client can walk you through en
 
 ## Connecting To MCP Clients
 
-Replace `/complete/path/to/your/project` with the absolute path to your project. The server entry is `node_modules/catalyst-core/mcp_v2/mcp.js` inside it.
+Replace `/complete/path/to/your/project` with the absolute path to your project. The server entry is `node_modules/catalyst-core/mcp_v2/mcp.js` inside it. Note that the MCP server identifies itself internally as `catalyst-mcp`, while client configs below use `"catalyst"` as the server key — you can use either key name.
 
 ### Claude Desktop
 

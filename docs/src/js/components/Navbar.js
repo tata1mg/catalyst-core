@@ -111,7 +111,7 @@ const IconChevronDown = () => (
 )
 
 const Navbar = ({ onToggleSidebar, hasSidebar }) => {
-    const { theme, toggleTheme } = useTheme()
+    const { toggleTheme } = useTheme()
     const [searchOpen, setSearchOpen] = useState(false)
     const [menuOpen, setMenuOpen] = useState(false)
     const [communityOpen, setCommunityOpen] = useState(false)
@@ -167,7 +167,6 @@ const Navbar = ({ onToggleSidebar, hasSidebar }) => {
                     alt="catalyst logo"
                     width="28"
                     height="32"
-                    loading="lazy"
                     decoding="async"
                     className="hub-logo hub-logo-light"
                 />
@@ -176,7 +175,6 @@ const Navbar = ({ onToggleSidebar, hasSidebar }) => {
                     alt="catalyst logo"
                     width="28"
                     height="32"
-                    loading="lazy"
                     decoding="async"
                     className="hub-logo hub-logo-dark"
                 />
@@ -295,7 +293,12 @@ const Navbar = ({ onToggleSidebar, hasSidebar }) => {
                     onClick={toggleTheme}
                     aria-label="Toggle dark mode"
                 >
-                    {theme === 'dark' ? <IconSun /> : <IconMoon />}
+                    <span className="hub-theme-icon-light">
+                        <IconMoon />
+                    </span>
+                    <span className="hub-theme-icon-dark">
+                        <IconSun />
+                    </span>
                 </button>
                 <a
                     href="https://github.com/tata1mg/catalyst-core"

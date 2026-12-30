@@ -5,6 +5,14 @@ import ReleaseTitleCard from './ReleaseTitleCard'
 import { RELEASES, LATEST_RELEASE, formatDate } from './releaseData'
 import styles from './Releases.scss'
 
+const SITE_URL = (
+    (typeof process !== 'undefined' && process.env?.SITE_URL) ||
+    'https://catalyst.1mg.com'
+)
+    .split('/')
+    .slice(0, 3)
+    .join('/')
+
 /** /releases: the latest release with its film up front, then the rest. */
 const ReleasesIndex = () => {
     const latest = LATEST_RELEASE
@@ -100,7 +108,7 @@ ReleasesIndex.setMetaData = () => {
     const title = 'Releases | Catalyst'
     const description =
         'What each version of Catalyst ships, with the release film for each one.'
-    const siteUrl = 'https://catalyst.1mg.com'
+    const siteUrl = SITE_URL
     const schema = [
         {
             '@context': 'https://schema.org',

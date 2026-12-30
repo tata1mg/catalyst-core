@@ -50,11 +50,20 @@ Home.pprFallback = <HomeSkeleton /> // what the cached shell shows until the app
 
 A PPR response is written in three parts:
 
+```text
+Request -> [1. Cached Shell] -> [2. Resumed Dynamic App] -> [3. State & Script Trailer]
+           (head + pprFallback) (serverFetcher + SSR)      (__INITIAL_STATE__ + splits)
+```
+
 1. **Shell**, prerendered once per `pathname | getPPRShellKey()` with `prerenderToNodeStream` and replayed from an in-memory LRU: the document (`<head>`, inlined CSS, preloads) and `pprFallback`. It is written as soon as `App.serverSideFunction` has run, before route data is fetched.
 2. **App**, the postponed hole: resumed with `resumeToPipeableStream` when this request's `serverFetcher` data and any work `App.serverSideFunction` passed to `runInParallel` are ready, so existing fetchers work unchanged. A `runInParallel` failure goes to `onAppServerSideError` and the app renders with its status as `window.__STATUS_CODE__`.
 3. **Trailer**: this request's `__INITIAL_STATE__`, router data, rendered `split()` keys, deferred CSS/JS, and any cookies/redirects set after the headers went out (replayed client-side; a late redirect is replayed only to a relative or `http(s)` URL, and any other is logged and dropped).
 
-The whole app is inside the hole, so the shell never contains request data. Per-request markup in the app's custom Document (CSRF inputs, per-user scripts) must be wrapped in `<PPRDynamic>`. As a safety net, a shell that contains one of the request's cookie values (or a `|`, `:` or `.` separated part of one) of 12 or more characters is not cached. Shorter values are not checked, because short strings such as `1`, `true` or `en` also occur in ordinary markup and would stop every page from caching; keeping per-request values out of the shell is the app's job. On the client, wrap the hydrated root in `<PPRHydrationBoundary>` so it has a Suspense boundary at the same position as the server (apps created from the current templates already do). Without it hydration fails and the page re-renders on the client; on a PPR response the browser console then shows an error naming the fix.
+The whole app is inside the hole, so the shell never contains request data. Per-request markup in the app's custom Document (CSRF inputs, per-user scripts) must be wrapped in `<PPRDynamic>`.
+
+As a safety net, a shell containing any request cookie value (or a `|`, `:` or `.`-separated part of one) of 12 or more characters is not cached. Shorter values are not checked, because short strings such as `1`, `true` or `en` appear in ordinary markup — keeping per-request values out of the shell is the app's job.
+
+On the client, wrap the hydrated root in `<PPRHydrationBoundary>` so it has a Suspense boundary at the same position as the server (apps created from current templates already do). Without it, hydration fails and re-renders on the client, logging an error naming the fix.
 
 ```jsx
 // server/document.js (custom Document): per-request markup stays out of the shared shell
@@ -146,7 +155,9 @@ The entire page — not just a shell — is rendered once (via `prerenderToNodeS
 
 Requests with a CSP nonce in `res.locals.cspNonce` (including every request when `CSP_NONCE_ENABLE` is on) or native safe-area headers are rendered fresh instead.
 
-The first request's page, including its store state, is sent to every later visitor of that URL. Use static mode only when the HTML is the same for everyone: nothing may depend on the user, session, cookies, auth headers, locale or `Accept-Language`, device or user agent, or an A/B bucket. `App.serverSideFunction` still runs on every request, so redirects and auth checks there apply, but anything it puts in the store is only rendered for the request that fills the cache. Catalyst has one safety net, and it is best effort: a page that contains one of the request's cookie values of 12 or more characters is not cached (the same check as for PPR shells). Shorter values, and content derived from a cookie or header rather than copied from it, are not detected.
+The first request's page, including its store state, is sent to every later visitor of that URL. Use static mode only when the HTML is identical for everyone: nothing may depend on the user, session, cookies, auth headers, locale or `Accept-Language`, device or user agent, or an A/B bucket.
+
+`App.serverSideFunction` still runs on every request, so redirects and auth checks there apply, but anything it puts in the store is only rendered for the request that fills the cache. As a best-effort safety net, a page containing any request cookie value of 12+ characters is not cached (same rule as PPR shells). Shorter values and derived values are not detected.
 
 `renderMode` is read from the matched route's component. On a directly imported component, set it on the component as above. When the route is wrapped with `split()`, set it on the wrapper too: the server checks it synchronously and can't await the lazy import.
 

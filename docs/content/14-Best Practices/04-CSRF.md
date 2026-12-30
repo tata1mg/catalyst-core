@@ -63,7 +63,7 @@ Assign your value on every request. Catalyst has already set `res.locals.cspNonc
 
 In 1.3.0 and 1.3.1 the nonce was generated after the app's middlewares, so the example above sent `'nonce-undefined'` in the header. Upgrade to 1.3.2, or set `res.locals.cspNonce` yourself as described here.
 
-Any custom script you add in `server/document.js` needs the same nonce applied by hand — see the `nonce` prop in [Customising Shell](/content/Guides%20and%20Tutorials/customising-shell#props-reference).
+Any custom script you add in `server/document.js` needs the same nonce applied by hand — see the `nonce` prop in [Customising Shell](/content/Guides%20and%20Tutorials/customising-shell#props-reference). For a dedicated walkthrough combining nonces with SRI, see [CSP Nonces and Subresource Integrity](/content/Core%20Concepts/csp-nonces-and-sri).
 
 ## Subresource Integrity
 
@@ -100,6 +100,70 @@ Typical pattern:
 - issue a CSRF token on the server
 - include it in forms or API headers
 - reject missing or invalid tokens on POST, PUT, PATCH, and DELETE routes
+
+```javascript title="server/server.js"
+import crypto from "node:crypto";
+
+export const addMiddlewares = (app) => {
+  app.use((req, res, next) => {
+    const isSafe = ["GET", "HEAD", "OPTIONS"].includes(req.method);
+    const cookieToken = (req.headers.cookie || "")
+      .split(";")
+      .map((part) => part.trim())
+      .find((part) => part.startsWith("csrf="))
+      ?.slice(5);
+
+    if (!cookieToken) {
+      const token = crypto.randomBytes(24).toString("base64url");
+      // Keep auth/session cookies HttpOnly. This dedicated double-submit CSRF
+      // cookie must be readable by browser JS so requests can echo it in x-csrf-token.
+      res.cookie("csrf", token, {
+        httpOnly: false,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+      });
+      res.locals.csrfToken = token;
+    } else {
+      res.locals.csrfToken = cookieToken;
+    }
+
+    if (!isSafe) {
+      const headerToken = String(req.headers["x-csrf-token"] || "");
+      const expected = Buffer.from(res.locals.csrfToken);
+      const actual = Buffer.from(headerToken);
+      const valid =
+        expected.length === actual.length &&
+        crypto.timingSafeEqual(expected, actual);
+      if (!valid) {
+        return res.status(403).json({ error: "Invalid CSRF token" });
+      }
+    }
+    return next();
+  });
+};
+```
+
+Read that dedicated `csrf` cookie on the client and attach it to mutating requests:
+
+```javascript title="src/js/utils/api.js"
+const getCsrfToken = () =>
+  document.cookie
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith("csrf="))
+    ?.slice(5) || "";
+
+export const postJson = (url, body) =>
+  fetch(url, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: {
+      "Content-Type": "application/json",
+      "x-csrf-token": getCsrfToken(),
+    },
+    body: JSON.stringify(body),
+  });
+```
 
 ## Universal App Access Control
 

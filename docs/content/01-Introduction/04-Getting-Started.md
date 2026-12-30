@@ -10,6 +10,12 @@ id: getting-started
 
 Use this path to go from installation to a production-ready Catalyst setup. The sequence below mirrors the framework itself: start with the web app, then add universal app delivery once the core application model is in place.
 
+```bash title="terminal"
+npx create-catalyst-app@latest
+cd my-app
+npm run start
+```
+
 ## 1. Build The Web App Foundation
 
 1. [Installation](/content/Guides%20and%20Tutorials/First%20Catalyst%20App/installation)

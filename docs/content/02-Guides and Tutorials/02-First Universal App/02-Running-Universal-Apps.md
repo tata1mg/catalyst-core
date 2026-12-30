@@ -75,7 +75,7 @@ The one exception is `WEBVIEW_CONFIG.LOCAL_IP`. When it is a real host, such as 
 
 - Android emulator and USB phone: the app loads `http://localhost:<port>`. After the install and before the launch, Catalyst runs `adb reverse` for `NODE_SERVER_PORT`, the Vite HMR port (24678, or `devServer.hmr.port` from `buildConfig.js`) and every `localhost:<port>` in `config/config.json`, such as `API_URL`. A USB phone needs no Wi-Fi for this.
 - iOS simulator: it shares the Mac's network, so the app loads `http://localhost:<port>`.
-- iPhone: the app loads the dev server from the Mac's Bonjour name, `<Local Hostname>.local` (System Settings > General > Sharing), or the Mac's LAN IP when it has no Local Hostname. The iPhone and the Mac must be on the same Wi-Fi. Catalyst starts the dev server listening on the network for this. If a dev server is already running for this Mac only, the build stops with [NATIVE-006](https://github.com/tata1mg/catalyst-core/blob/main/errors/NATIVE/NATIVE-006.md): stop that server and run the build again.
+- iPhone: the app loads the dev server from the Mac's Bonjour name, `<Local Hostname>.local` (System Settings > General > Sharing), or the Mac's LAN IP when it has no Local Hostname. The iPhone and the Mac must be on the same Wi-Fi. Catalyst starts the dev server listening on the network for this. If a dev server is already running for this Mac only, the build stops with [NATIVE-006](/errors/NATIVE/NATIVE-006): stop that server and run the build again.
 
 A debug build also adds the dev server's address to `accessControl.allowedUrls`, and points an `apiBaseUrl` on localhost or on your production `url` at the dev server.
 
@@ -99,7 +99,7 @@ To sign with a development profile you already installed, also set `ios.provisio
 }
 ```
 
-When Xcode cannot sign it, the build stops with [IOS-010](https://github.com/tata1mg/catalyst-core/blob/main/errors/IOS/IOS-010.md), which includes Xcode's line saying why. With a free account, the first install also needs you to trust the developer on the iPhone (Settings > General > VPN & Device Management), and the app stops opening after seven days until you build it again.
+When Xcode cannot sign it, the build stops with [IOS-010](/errors/IOS/IOS-010), which includes Xcode's line saying why. With a free account, the first install also needs you to trust the developer on the iPhone (Settings > General > VPN & Device Management), and the app stops opening after seven days until you build it again.
 
 macOS Keychain may ask for your login password while the build signs the app. Choose Always Allow so later builds do not ask again.
 

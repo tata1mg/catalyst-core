@@ -1,6 +1,8 @@
 ---
 title: "Migrate from Next.js to Catalyst"
 sidebar_label: "Next.js to Catalyst"
+slug: nextjs-to-catalyst
+id: nextjs-to-catalyst
 description: "Step-by-step guide to migrating a Next.js app to Catalyst: routing, data fetching, state, styling, fonts, layouts, metadata and environment variables."
 ---
 
@@ -46,7 +48,9 @@ npx create-catalyst-app@latest
 
 3. Relocate any utility functions to `src/utils/`.
 
-## Step 3: [Routing](/content/03-Routing/01-Defining-Routes.md)
+## Step 3: Routing
+
+See [Defining Routes](/content/03-Routing/01-Defining-Routes.md) for the full route API.
 1. Replace Next.js file-based routing with Catalyst's route configuration.
 
 2. Open `src/js/routes/index.js` and wrap lazy route components in `split()` so `serverFetcher`, `clientFetcher`, and `setMetaData` run:
@@ -93,12 +97,11 @@ npx create-catalyst-app@latest
    - `[id].js` → `path: "/products/:id"`
    - `[...slug].js` → `path: "/products/*"`
 
-## Step 4: Migration of Folder Structure
-1. Move your page components from `pages/` into `src/js/containers/` and register them in `src/js/routes/index.js` using `split()`.
+## Step 4: Verify Required Entry Files
 
-2. Ensure required contract files exist (`server/document.js`, `server/server.js`, `client/index.js`, `src/js/routes/utils.js`) and keep `_moduleAliases` (`@api`, `@containers`, `@server`, `@config`, `@css`, `@routes`) configured in `package.json` (see [File Conventions](/content/11-API%20Reference/03-File-Conventions.md)).
+1. Confirm required contract files exist (`server/document.js`, `server/server.js`, `client/index.js`, `src/js/routes/utils.js`) and keep `_moduleAliases` (`@api`, `@containers`, `@server`, `@config`, `@css`, `@routes`) configured in `package.json` (see [File Conventions](/content/11-API%20Reference/03-File-Conventions.md)).
 
-3. Move Express middleware and API handlers into `server/server.js`.
+2. Move Express middleware and API handlers into `server/server.js`.
 
 ## Step 5: Next.js App Router to Catalyst Migration
 
@@ -183,13 +186,15 @@ export default ProductsPage;
 3. **Add loading and error handling** in the component using `useCurrentRouteData`
 4. **Remove 'use client' directives** - not needed in Catalyst
 
-## Step 6: [Data Fetching](/content/data-fetching)
+## Step 6: Data Fetching
+
+See [Data Fetching](/content/data-fetching) for caching, revalidation, and error handling.
 
 ### Key Migration Steps:
 
-1. **Replace Next.js data fetching methods** (```getServerSideProps, getStaticProps```) with Catalyst's data fetching methods:
-   - ```getServerSideProps``` → ```ComponentName.serverFetcher```
-   - ```getStaticProps``` → ```ComponentName.serverFetcher``` (with caching logic if needed)
+1. **Replace Next.js data fetching methods** (`getServerSideProps`, `getStaticProps`) with Catalyst's route conventions:
+   - `getServerSideProps` → `ComponentName.serverFetcher` (streaming SSR by default, or `renderMode = "ppr"` for a cached shell)
+   - `getStaticProps` → `ComponentName.serverFetcher` plus `ComponentName.renderMode = "static"` (full-page LRU cache; see [Rendering Modes](/content/Core%20Concepts/rendering-modes))
 
 2. **Update components to use the useCurrentRouteData hook**:
    ```javascript
@@ -253,7 +258,9 @@ export function addMiddlewares(app) {
 ```
 
 
-## Step 8: [State Management](/content/09-Core%20Concepts/02-State-Management.md)
+## Step 8: State Management
+
+See [State Management](/content/09-Core%20Concepts/02-State-Management.md).
 
 ### Migration Example: Redux Store Setup
 
@@ -312,7 +319,9 @@ export default function configureStore(initialState, request) {
    `clientFetcher` receives it the same way in the browser, because `client/index.js` passes the store to `clientRouter()`. In a client component, use `useDispatch()` from `react-redux`.
 
 4. **If using other state management solutions**: Implement at the root of your Catalyst application and update components accordingly.
-## Step 9: [Styling](/content/05-Styling.md)
+## Step 9: Styling
+
+See [Styling](/content/05-Styling.md).
 
 ### Migration Example: CSS Modules
 
@@ -353,7 +362,9 @@ export default function Home() {
 1. Replace ```next/image``` usage with standard ```<img>``` tags or create a custom image component.
 
 
-## Step 11: [Font Optimization](/content/06-Fonts.md)
+## Step 11: Font Optimization
+
+See [Fonts](/content/06-Fonts.md).
 
 ### Migration Example: Next.js Font to Manual Implementation
 
@@ -522,7 +533,9 @@ const App = () => {
 
 > For layout examples, see: [Pet Adoption App Layout Guide](/content/Guides%20and%20Tutorials/Building%20Pet%20Adoption%20App/layout-setup)
 
-## Step 14: [Metadata and Head Management](/content/14-Best%20Practices/01-Dynamic-Metadata.md)
+## Step 14: Metadata and Head Management
+
+See [Dynamic Metadata](/content/14-Best%20Practices/01-Dynamic-Metadata.md).
 
 ### Migration Example: Dynamic Metadata
 
@@ -561,7 +574,9 @@ To use the page's fetched data, read `data` from the second argument: `UserProfi
 
 > For detailed metadata management, see: [Dynamic Metadata Documentation](/content/14-Best%20Practices/01-Dynamic-Metadata.md)
 
-## Step 15: [Environment Variables](/content/Guides%20and%20Tutorials/First%20Catalyst%20App/environment-variables)
+## Step 15: Environment Variables
+
+See [Environment Variables](/content/Guides%20and%20Tutorials/First%20Catalyst%20App/environment-variables).
 
 ### Migration Example: Environment Configuration
 

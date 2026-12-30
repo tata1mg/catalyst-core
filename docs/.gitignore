@@ -18,6 +18,8 @@ public/sitemap-docs-*.xml
 public/sitemap-sections.json
 public/robots.txt
 public/docsFullText.json
+public/llms.txt
+public/llms-full.txt
 
 # Exported by scripts/generate-docs-manifest.mjs --export
 /versions/*

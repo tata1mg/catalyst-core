@@ -64,21 +64,29 @@ export function loadDocsFullText(fetchImpl) {
  */
 export function searchPages(pages, query, { limit = 10, fullTextByUrl } = {}) {
     if (typeof query !== 'string') return []
-    // The manifest/full text replaces `#>*`~_|-` with spaces, so normalize queries to match.
-    const terms = query
+    const normalizedQuery = query
         .toLowerCase()
         .replace(/[#>*`~_|-]/g, ' ')
-        .split(/\s+/)
-        .filter(Boolean)
+        .trim()
+    const terms = normalizedQuery.split(/\s+/).filter(Boolean)
     if (!terms.length) return []
 
     return pages
         .map((page) => {
             const title = page.title.toLowerCase()
+            const url = (page.url || '').toLowerCase()
+            const desc = (page.description || '').toLowerCase()
             const body = (fullTextByUrl?.[page.url]?.text ?? page.searchText ?? '').toLowerCase()
             let score = 0
+            if (terms.length > 1) {
+                if (title.includes(normalizedQuery)) score += 25
+                else if (desc.includes(normalizedQuery)) score += 10
+                else if (body.includes(normalizedQuery)) score += 5
+            }
             for (const term of terms) {
                 if (title.includes(term)) score += 10
+                else if (url.includes(term)) score += 6
+                else if (desc.includes(term)) score += 4
                 else if (body.includes(term)) score += 1
                 else return null
             }

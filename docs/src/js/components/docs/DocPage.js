@@ -87,7 +87,10 @@ export const buildComponents = (meta) => {
             const child = props.children?.props
             if (child && typeof child.children === 'string') {
                 return (
-                    <CodeBlock className={child.className || ''}>
+                    <CodeBlock
+                        className={child.className || ''}
+                        title={child['data-title'] || ''}
+                    >
                         {child.children}
                     </CodeBlock>
                 )
@@ -144,7 +147,7 @@ const DocPage = ({ meta, Content }) => {
                 mobileOpen={sidebarOpen}
                 onClose={() => setSidebarOpen(false)}
             />
-            <div className="doc-main">
+            <main className="doc-main">
                 <nav className="doc-breadcrumbs" aria-label="Breadcrumbs">
                     <Link to="/">Home</Link>
                     {meta.categories.map((category) => (
@@ -189,7 +192,7 @@ const DocPage = ({ meta, Content }) => {
                         <span />
                     )}
                 </nav>
-            </div>
+            </main>
             <Toc toc={meta.toc} />
         </div>
     )

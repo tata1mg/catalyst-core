@@ -10,7 +10,7 @@ import { Highlight } from 'prism-react-renderer'
  */
 const EMPTY_THEME = { plain: {}, styles: [] }
 
-const CodeBlock = ({ children, className = '' }) => {
+const CodeBlock = ({ children, className = '', title = '' }) => {
     const [copied, setCopied] = useState(false)
 
     const language = (className.match(/language-([\w-]+)/) || [])[1] || 'text'
@@ -23,7 +23,7 @@ const CodeBlock = ({ children, className = '' }) => {
         })
     }
 
-    return (
+    const block = (
         <div className="doc-codeblock">
             <button className="doc-codeblock-copy" onClick={copy} type="button">
                 {copied ? 'Copied' : 'Copy'}
@@ -49,6 +49,14 @@ const CodeBlock = ({ children, className = '' }) => {
                     </pre>
                 )}
             </Highlight>
+        </div>
+    )
+
+    if (!title) return block
+    return (
+        <div className="doc-codeblock-titled">
+            <div className="doc-codeblock-title">{title}</div>
+            {block}
         </div>
     )
 }

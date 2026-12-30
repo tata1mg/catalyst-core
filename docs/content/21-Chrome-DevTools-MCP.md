@@ -4,6 +4,7 @@ sidebar_label: "Chrome DevTools MCP"
 description: "Connect Chrome DevTools MCP to Catalyst MCP for AI browser debugging, Lighthouse performance analysis, Core Web Vitals checks, and WebMCP snapshots."
 slug: chrome-devtools-mcp
 id: chrome-devtools-mcp
+sidebar_position: 16
 ---
 
 # Chrome DevTools MCP for Catalyst

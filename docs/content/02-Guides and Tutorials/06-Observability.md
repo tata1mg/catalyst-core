@@ -97,6 +97,10 @@ export const preServerInit = () => {
 | `errorSampling` | object | Status-aware error sampling, described below | off |
 | `enableMemoryDiagnostics` | boolean | Periodic memory heartbeat and high-memory warnings. Needs `errorSampling.ENABLED` | `true` |
 | `diagnosticsIntervalMillis` | number | Memory heartbeat interval in ms | `60000` |
+| `highMemoryRssMB` | number | Optional RSS threshold in MB that triggers high-memory warning logs | auto |
+| `highMemoryHeapUsedMB` | number | Optional heap-used threshold in MB that triggers high-memory warning logs | auto |
+| `instrumentations` | array | Optional custom OpenTelemetry instrumentation list overriding defaults | auto-instrumentations |
+| `grpcCredentials` | object | Optional gRPC channel credentials for TLS/mTLS OTLP export | insecure |
 
 ### Status-Aware Error Sampling
 
@@ -120,7 +124,7 @@ Otel.init({
 
 Every `errorSampling` key is optional. The values above are the defaults, except `RATE_4XX`, which defaults to `samplingRate`.
 
-While error sampling is on, the server also logs a memory heartbeat every `diagnosticsIntervalMillis` with RSS, heap, and trace buffer size, and warns when memory gets close to the container limit.
+While error sampling is on, the server also logs a memory heartbeat every `diagnosticsIntervalMillis` with RSS, heap, and trace buffer size, and warns when memory gets close to the container limit. Process CPU and memory metrics are exported alongside request spans when `metricProtocol` is configured.
 
 ## Tracing Helpers & Response Flush Middleware
 
@@ -232,8 +236,8 @@ processors:
   batch:
 
 exporters:
-  jaeger:
-    endpoint: jaeger:14250
+  otlp/jaeger:
+    endpoint: jaeger:4317
     tls:
       insecure: true
   prometheus:
@@ -244,7 +248,7 @@ service:
     traces:
       receivers: [otlp]
       processors: [batch]
-      exporters: [jaeger]
+      exporters: [otlp/jaeger]
     metrics:
       receivers: [otlp]
       processors: [batch]

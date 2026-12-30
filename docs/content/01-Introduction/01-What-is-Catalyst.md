@@ -8,7 +8,7 @@ id: why-catalyst
 
 # Why Catalyst
 
-Catalyst is a React framework for teams that need a server-rendered web app and native mobile delivery from the same product codebase. It keeps SSR, routing, and data loading at the center of the architecture while allowing native capabilities when the product needs them.
+Catalyst is an open-source React SSR framework for pure web applications **and** universal multi-platform delivery (Web, iOS, and Android) from a single codebase. Built on Node.js, Express, React 19, React Router v7, and Vite 6 or 8, it ships zero mobile overhead for web-only apps while letting teams opt into signed native shells whenever they need them.
 
 ## Why Teams Pick Catalyst
 
@@ -61,3 +61,6 @@ For setup, installation, and first app flow, use the getting-started path:
 
 - [Getting Started](/content/Introduction/getting-started)
 - [Universal App](/content/Introduction/universal-app)
+- [Catalyst vs Next.js](/content/Introduction/catalyst-vs-nextjs)
+- [Catalyst vs Remix, Astro & Multi-Platform](/content/Introduction/react-ssr-frameworks-comparison)
+- [React SSR Architecture & Benchmarks](/content/Core%20Concepts/ssr-architecture-and-benchmarks)

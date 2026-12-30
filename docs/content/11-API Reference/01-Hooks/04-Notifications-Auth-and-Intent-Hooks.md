@@ -25,7 +25,7 @@ Multi-action hook for local notifications, push token registration, topic subscr
 | `scheduleLocal` | `(config) => void` | Canonical local notification scheduler |
 | `cancelLocal` | `(notificationId: string) => void` | Cancel a scheduled local notification |
 | `registerForPush` | `() => void` | Request push registration token |
-| `updateBadge` | `(count: number) => void` | Update app icon badge count |
+| `updateBadge` | `(count: number) => void` | Exposed by the hook API, but currently not wired to a native bridge handler on Android or iOS |
 | `subscribeToTopic` / `unsubscribeFromTopic` | `(topic: string) => void` | Manage FCM topic subscriptions |
 | `getSubscribedTopics` | `() => void` | Refresh `subscribedTopics` from native |
 | `requestPermission` | `() => void` | Trigger native permission prompt |
