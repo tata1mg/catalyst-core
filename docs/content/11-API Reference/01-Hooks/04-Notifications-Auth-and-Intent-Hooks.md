@@ -52,6 +52,8 @@ function NotificationPanel() {
 }
 ```
 
+In the Mac app `registerForPush` answers with two more fields in `data`: `provider`, `"fcm"` or `"apns"`, and `environment`, `"development"` or `"production"`. Store both with the token: they tell your server where to send. Topics need `mac.push: "firebase"`. See [Push on a Mac](/content/Guides%20and%20Tutorials/First%20Universal%20App/RunUniversalApp#push-on-a-mac).
+
 ## `useNotificationPermission`
 
 Checks/requests native notification permission on mount (`Web = No`; returns `"NOT_DETERMINED"` on web).

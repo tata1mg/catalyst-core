@@ -1,7 +1,9 @@
 import fs from "fs"
 import path from "path"
 import { ensureLocalStateDir } from "../localState.js"
-import { formatSwiftPackageEntries, formatSwiftProductEntries } from "../swiftPackage.js"
+import swiftPackage from "../swiftPackage.js"
+
+const { formatSwiftPackageEntries, formatSwiftProductEntries, mergePackageDependency } = swiftPackage
 
 // The Swift package a Mac build compiles, put together in the app's
 // .catalyst/mac folder: the AppKit shell (macnativeWebView), and what it
@@ -53,7 +55,7 @@ function syncTree(dir, files) {
 }
 
 /** The settings only the Mac shell reads. */
-function macConfigSwift({ window, titleBar, settingsPath, urlSchemes }, appName, locationEnabled) {
+function macConfigSwift({ window, titleBar, settingsPath, urlSchemes }, appName, locationEnabled, push) {
     return `// This file is auto-generated. Do not edit.
 import Foundation
 
@@ -65,12 +67,19 @@ enum MacConfig {
     static let settingsPath = "${settingsPath}"
     static let urlSchemes: [String] = [${urlSchemes.map((scheme) => `"${scheme}"`).join(", ")}]
     static let locationEnabled = ${locationEnabled}
+    static let push = "${push.provider}"
+    static let pushEnvironment = "${push.environment}"
+    static let pushOff = "${push.off}"
 }
 `
 }
 
-/** The shell's Package.swift with the packages the app's plugins need. */
-function packageSwift(template, dependencies) {
+/** The shell's Package.swift with the packages the app's plugins and push need. */
+function packageSwift(template, plugins, push) {
+    const merged = new Map()
+    plugins.forEach((dependency) => mergePackageDependency(merged, dependency, "plugin manifests", "Mac"))
+    push.forEach((dependency) => mergePackageDependency(merged, dependency, "push", "Mac"))
+    const dependencies = [...merged.values()]
     const insert = (text, marker, lines) => {
         if (!text.includes(marker)) throw new Error(`The Mac shell's Package.swift has no "${marker.trim()}"`)
         return text.replace(marker, () => lines.map((line) => `${line},\n`).join(""))
@@ -89,6 +98,7 @@ function packageSwift(template, dependencies) {
  * @param {ReturnType<import("./config.js").resolveMacConfig>} options.mac
  * @param {string} options.appName
  * @param {boolean} [options.locationEnabled]
+ * @param {ReturnType<import("./push.js").resolveMacPush>} options.push
  * @param {(projectDir: string) => Promise<void>} options.generateConstants - writes ConfigConstants.swift below projectDir, as in an iOS project
  * @param {(projectDir: string) => ReturnType<import("../pluginComposerIos.js").composeMacPlugins>} options.composePlugins - writes the plugins' Swift below projectDir, as in an iOS project
  * @returns {Promise<{ project: string, plugins: object }>} the package folder, and what the plugins add to the .app
@@ -99,6 +109,7 @@ async function writeMacProject({
     mac,
     appName,
     locationEnabled = false,
+    push,
     generateConstants,
     composePlugins,
 }) {
@@ -123,9 +134,14 @@ async function writeMacProject({
     }
     shell.set(
         "Package.swift",
-        Buffer.from(packageSwift(shell.get("Package.swift").toString(), plugins.dependencies))
+        Buffer.from(
+            packageSwift(shell.get("Package.swift").toString(), plugins.dependencies, push.dependencies)
+        )
     )
-    shell.set("Sources/MacShell/MacConfig.swift", Buffer.from(macConfigSwift(mac, appName, locationEnabled)))
+    shell.set(
+        "Sources/MacShell/MacConfig.swift",
+        Buffer.from(macConfigSwift(mac, appName, locationEnabled, push))
+    )
     for (const [file, content] of readTree(path.join(ios, "CoreLogic"))) {
         shell.set(path.join("CoreLogic", file), content)
     }

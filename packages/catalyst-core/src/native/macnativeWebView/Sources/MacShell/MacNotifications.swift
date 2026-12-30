@@ -2,12 +2,13 @@ import CatalystCoreLogic
 import Foundation
 import UserNotifications
 
-/// Local notifications: the iPhone app's LocalNotificationHandler, with the answers useNotification reads. Like the
-/// phones, only with WEBVIEW_CONFIG.notifications.enabled. There is no push: it needs a provisioning profile.
+/// Notifications: the iPhone app's LocalNotificationHandler, with the answers useNotification reads. Like the phones,
+/// only with WEBVIEW_CONFIG.notifications.enabled. MacPush has the token and the topics.
 @MainActor
 final class MacNotifications {
     private let send: (_ event: String, _ data: [String: Any]) -> Void
     private let handler = LocalNotificationHandler(baseURL: ConfigConstants.url)
+    private let push = MacPush()
     private var center: UNUserNotificationCenter { .current() }
     private var enabled: Bool { ConfigConstants.Notifications.enabled }
 
@@ -73,5 +74,67 @@ final class MacNotifications {
         center.removePendingNotificationRequests(withIdentifiers: [id])
         center.removeDeliveredNotifications(withIdentifiers: [id])
         send(event, ["notificationId": id, "success": true])
+    }
+
+    // MARK: - Push
+
+    func registerForPush() {
+        answer("PUSH_NOTIFICATION_TOKEN") { [self] in
+            // Before the question to the person: it would be for nothing.
+            if let reason = push.unavailable { throw PushError(reason) }
+            if await status() == "NOT_DETERMINED" {
+                _ = try await center.requestAuthorization(options: [.alert, .sound, .badge])
+            }
+            guard await status() == "GRANTED" else { throw PushError("Notification permission denied") }
+            return try await push.register()
+        }
+    }
+
+    func setTopic(_ json: String?, subscribed: Bool) {
+        let values = json.flatMap { try? JSONSerialization.jsonObject(with: Data($0.utf8)) } as? [String: Any]
+        let topic = values?["topic"] as? String ?? ""
+        let extra = ["topic": topic, "action": subscribed ? "subscribe" : "unsubscribe"]
+        answer("TOPIC_SUBSCRIPTION_RESULT", with: extra) { [push] in
+            guard !topic.isEmpty else { throw PushError("Topic name cannot be empty") }
+            if subscribed { try await push.subscribe(to: topic) } else { try await push.unsubscribe(from: topic) }
+            return ["success": true]
+        }
+    }
+
+    func sendTopics() {
+        answer("SUBSCRIBED_TOPICS_RESULT", with: ["topics": [String]()]) { [push] in
+            ["topics": try push.topics, "success": true]
+        }
+    }
+
+    private func answer(
+        _ event: String,
+        with extra: [String: Any] = [:],
+        _ work: @escaping @MainActor () async throws -> [String: Any]
+    ) {
+        Task {
+            var result: [String: Any]
+            do {
+                guard enabled else { throw PushError("Notifications disabled in configuration") }
+                result = try await work()
+            } catch {
+                result = ["success": false, "error": error.localizedDescription]
+            }
+            send(event, extra.merging(result) { $1 })
+        }
+    }
+
+    /// From the app delegate, which macOS tells.
+    func registered(_ result: Result<Data, Error>) {
+        // Apple's own words can be as little as "OSStatus error 13", for an app signed without the push entitlement.
+        push.answer(result.mapError {
+            PushError("Apple did not register this app for push. Is it signed with a profile that has push notifications? \($0.localizedDescription)")
+        })
+    }
+
+    /// A push that arrived while the app runs. One with a title and body is shown by macOS and comes to the handler.
+    func received(_ userInfo: [String: Any]) {
+        guard enabled, let config = PushPayload.notification(from: userInfo) else { return }
+        Task { try? await center.add(handler.createNotificationRequest(config, identifier: UUID().uuidString)) }
     }
 }

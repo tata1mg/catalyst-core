@@ -23,4 +23,46 @@ function formatSwiftProductEntries(dependencies) {
     )
 }
 
-module.exports = { formatSwiftPackageEntries, formatSwiftProductEntries }
+function packageRequirementKey(dependency) {
+    return `${dependency.requirement.type}:${dependency.requirement.version}`
+}
+
+/** Add a dependency to `map`, by url: one version of a package, with the products of everyone who needs it. */
+function mergePackageDependency(map, dependency, sourceLabel, platform = "iOS") {
+    const existing = map.get(dependency.url)
+    if (!existing) {
+        map.set(dependency.url, {
+            url: dependency.url,
+            package: dependency.package,
+            requirement: dependency.requirement,
+            products: [...new Set(dependency.products)],
+        })
+        return
+    }
+    if (packageRequirementKey(existing) !== packageRequirementKey(dependency)) {
+        throw new Error(
+            `${platform} package dependency conflict for '${dependency.url}' while processing ${sourceLabel}: '${existing.requirement.type}:${existing.requirement.version}' vs '${dependency.requirement.type}:${dependency.requirement.version}'`
+        )
+    }
+    if (existing.package !== dependency.package) {
+        throw new Error(
+            `${platform} package identity conflict for '${dependency.url}' while processing ${sourceLabel}: '${existing.package}' vs '${dependency.package}'`
+        )
+    }
+    existing.products = [...new Set([...existing.products, ...dependency.products])].sort()
+}
+
+/** Firebase Messaging, for push. One version for the iOS and the Mac app. */
+const FIREBASE_MESSAGING = {
+    url: "https://github.com/firebase/firebase-ios-sdk",
+    package: "firebase-ios-sdk",
+    requirement: { type: "from", version: "12.3.0" },
+    products: ["FirebaseCore", "FirebaseMessaging"],
+}
+
+module.exports = {
+    FIREBASE_MESSAGING,
+    formatSwiftPackageEntries,
+    formatSwiftProductEntries,
+    mergePackageDependency,
+}

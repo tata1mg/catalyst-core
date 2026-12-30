@@ -10,6 +10,7 @@ import { nativeError, runInteractiveCommand } from "../utils.js"
 import { MIN_MACOS, macOutputDir, macProductName, quitRunningApp, writeApp } from "./app.js"
 import { AD_HOC_IDENTITY, resolveMacConfig } from "./config.js"
 import { writeMacProject } from "./project.js"
+import { resolveMacPush } from "./push.js"
 
 // The Mac app: an AppKit window with a WKWebView (../macnativeWebView) and the
 // bridge of the iOS shell. It is compiled with `swift build`, so there is no
@@ -62,6 +63,8 @@ function createMacBuild(config, { release: releaseFlag, url, appRoot, nativeRoot
     resolved.cleanup()
     const { WEBVIEW_CONFIG, release, startUrl, usesDevServer, version } = resolved
     const { location } = WEBVIEW_CONFIG
+    const notifications = Boolean(WEBVIEW_CONFIG.notifications?.enabled)
+    const push = resolveMacPush({ appRoot, appId: resolved.appId, mac, notifications })
     const appName = resolved.appName || "Catalyst App"
     const productName = macProductName(appName)
     const outDir = macOutputDir(appRoot, { release, version })
@@ -127,6 +130,7 @@ function createMacBuild(config, { release: releaseFlag, url, appRoot, nativeRoot
             mac,
             appName,
             locationEnabled: Boolean(location?.enabled),
+            push,
             generateConstants,
             composePlugins,
         })
@@ -153,6 +157,7 @@ function createMacBuild(config, { release: releaseFlag, url, appRoot, nativeRoot
             workDir,
             identity: mac.signingIdentity,
             plugins,
+            push,
             app: {
                 appId: resolved.appId,
                 appName,
@@ -183,6 +188,11 @@ function createMacBuild(config, { release: releaseFlag, url, appRoot, nativeRoot
                 `version    ${version.versionName || DEFAULT_VERSION_NAME} (${version.buildNumber})`,
                 `signing    ${signing}`,
                 `loads      ${startUrl}`,
+                ...(notifications
+                    ? [
+                          `push       ${push.provider ? `${push.provider}, ${push.environment}` : `off, ${push.off}`}`,
+                      ]
+                    : []),
             ].map((text) => ({ text, color: "gray" }))
         )
         if (release) {

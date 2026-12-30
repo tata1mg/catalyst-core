@@ -14,6 +14,7 @@ final class MacBridge: NSObject {
         "getSpeechRecognitionSupport", "startSpeechRecognition", "stopSpeechRecognition",
         "requestNotificationPermission", "checkNotificationPermissionStatus",
         "scheduleLocalNotification", "cancelLocalNotification", "updateBadgeCount",
+        "registerForPushNotifications", "subscribeToTopic", "unsubscribeFromTopic", "getSubscribedTopics",
         "openCamera", "googleSignIn", "openFileWithIntent", "requestHapticFeedback",
         "setScreenSecure", "getScreenSecure", "clearWebData", "logger",
     ]
@@ -38,7 +39,7 @@ final class MacBridge: NSObject {
     private var isScreenSecure = false
     private var watchesNetwork = false
     /// What was in a notification is for the app's own page, not for a website the window was taken to.
-    private lazy var notifications = MacNotifications { [weak self] event, data in
+    private(set) lazy var notifications = MacNotifications { [weak self] event, data in
         guard let self, isTrusted(webView?.url) else { return }
         page?.sendJSONCallback(eventName: event, data: data)
     }
@@ -177,6 +178,10 @@ extension MacBridge: WKScriptMessageHandler {
         case "updateBadgeCount":
             let count = text.flatMap(Int.init) ?? 0
             NSApp.dockTile.badgeLabel = count > 0 ? String(count) : nil
+        case "registerForPushNotifications": notifications.registerForPush()
+        case "subscribeToTopic", "unsubscribeFromTopic":
+            notifications.setTopic(text, subscribed: command == "subscribeToTopic")
+        case "getSubscribedTopics": notifications.sendTopics()
         case "openCamera": openCamera(text)
         case "googleSignIn": signIn(data)
         case "openFileWithIntent": openFile(text)
