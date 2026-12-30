@@ -1,0 +1,23 @@
+packages/catalyst-ai/src/liveTranscribe.js
+  s_3c99cfd5719784::t_fc0529a5b4719c 192,341-346,349-353,363
+packages/catalyst-ai/test/deviceSpeech.test.ts
+  s_3c99cfd5719784::t_1bb0e8ad47f6a2 295-314
+packages/catalyst-core/changelog.md
+  s_3c99cfd5719784::t_9453310e0b77a0 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cd7bbfe7de576a66095ebdb11e8f729818941b95",
+  "prompts": {},
+  "sessions": {
+    "s_3c99cfd5719784": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "742bd765-9d55-4cce-b9d8-0c8dd0723987",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
