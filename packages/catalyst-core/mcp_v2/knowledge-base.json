@@ -2003,6 +2003,38 @@
     },
     {
         "section": "config_structure",
+        "title": "Mac App: catalyst buildApp:mac and WEBVIEW_CONFIG.mac (after 1.8.0)",
+        "content": "catalyst buildApp:mac builds a Mac app (AppKit window, WKWebView, the iOS bridge) with swift build and opens it (releases after 1.8.0; needs macOS and Xcode or its Command Line Tools, else MAC-002). Suggested scripts: \"mac\": \"catalyst buildApp:mac\", \"mac:release\": \"catalyst buildApp:mac --release\". catalyst buildApp still builds iOS and Android only.\n\nOUTPUT: debug loads the dev server and writes build-output/mac/debug/<App>.app; --release loads WEBVIEW_CONFIG.url (or --url) and writes build-output/mac/<version>-<build>/<App>.app. A release for a server on this Mac or the local network needs WEBVIEW_CONFIG.allowPrivateHost true; plain http works there.\n\nCONFIG: WEBVIEW_CONFIG.mac, all optional: window { width 1200, height 800, minWidth 480, minHeight 360 }, titleBar \"standard\" or \"overlay\" (page under the title bar; pad by the top inset of useSafeArea), settingsPath (adds Settings, Cmd+,; the page may handle the cancelable window event catalyst:settings with preventDefault), signingIdentity (default \"-\", ad hoc, no Apple account). Anything else fails with MAC-001. App id and name come from the iOS keys. iOS and Android builds ignore the block.\n\nIN THE PAGE: the shell sets window.CatalystShell.platform to \"mac\"; getEnvironmentInfo().platform and useDeviceInfo report \"mac\", isIOS is false and isMac is true. CatalystShell.commands lists what the shell answers; nativeBridge.isAvailable(command) checks it. Native: device info, network, safe area, openInBrowser, microphone and camera permission, on-device speech recognition, local notifications, badge. Browser version: useCamera, useFilePicker, useVideoStream, useDataProtection, useNativeTransition. useHapticFeedback has isSupported false. openFile and push fail with RUNTIME-NATIVE-014, plugin commands fail, and useGoogleSignIn does nothing, as in a browser. getUserMedia, MediaRecorder, WebGPU and service workers work. CSS variables with the overlay title bar: --catalyst-titlebar-height, --catalyst-titlebar-buttons-width. AI routing reads onDevice.mac, then web-desktop, then web.\n\nLIMITS: no remote push (needs a provisioning profile), no notarization, no native plugins, no catalyst-ai on-device native engines, no deep links. An ad hoc signature changes on each build, so macOS asks for microphone and camera permission again.",
+        "layer": "Config",
+        "source": "static",
+        "tags": [
+            "config",
+            "mac",
+            "macos",
+            "mac app",
+            "desktop",
+            "appkit",
+            "buildApp:mac",
+            "window",
+            "titleBar",
+            "title bar",
+            "settings",
+            "signingIdentity",
+            "ad hoc",
+            "MAC-000",
+            "MAC-001",
+            "MAC-002",
+            "webview_config"
+        ],
+        "github_files": [
+            "packages/catalyst-core/changelog.md",
+            "docs/content/02-Guides and Tutorials/02-First Universal App/02-Running-Universal-Apps.md",
+            "packages/catalyst-core/src/native/buildAppMac.js",
+            "packages/catalyst-core/src/native/buildMac/config.js"
+        ]
+    },
+    {
+        "section": "config_structure",
         "title": "iOS Device Family — WEBVIEW_CONFIG.ios.deviceFamily (1.3.2+)",
         "content": "WEBVIEW_CONFIG.ios.deviceFamily in config/config.json sets the devices the iOS app runs on: \"iphone\", \"ipad\" or \"universal\" (both). It is written to TARGETED_DEVICE_FAMILY in the generated Shared.xcconfig (1, 2 or 1,2). A config without the key is universal, which is what every build was before 1.3.2; new apps from create-catalyst-app start with \"iphone\". Before 1.3.2 the key is ignored and the app is always universal.\n\nERRORS: any other value, or a value that is not a string, stops the build with IOS-016 before Xcode runs. IOS-017 stops an App Store release (ios.exportMethod app-store-connect, the default) when the app targets iPad and its icons are the sized files in public/ios/appIcons: those cover iPhone sizes only, and App Store Connect rejects an iPad-capable upload without iPad icons. Other export methods get a warning and debug builds are not checked.\n\nFIX FOR IOS-017 OR A TESTFLIGHT REJECTION FOR MISSING IPAD ICONS: for an iPhone-only app set ios.deviceFamily to \"iphone\". To keep iPad, remove the sized icons and use a single 1024x1024 public/icon.png with no transparency, which covers every device. There are no iPad sized-icon file names.\n\nCAUTION: Apple does not let a published app drop iPad support in a later version. Do not set \"iphone\" on an app that already shipped as universal.\n\nNOT AVAILABLE: there is no config key for other Xcode build settings, and editing Shared.xcconfig by hand does not stick because the build regenerates it.\n\nDocs: docs/content/11-API Reference/02-Configuration.mdx, docs/content/08-Deployment/03-iOS-Production-Release.md.",
         "layer": "Config",

@@ -174,6 +174,17 @@ The marketing version comes from `package.json` `version`, and the build number 
 | `WEBVIEW_CONFIG.ios.buildType` | No | **Deprecated**: `"release"` builds a store IPA with a deprecation warning. Use `catalyst buildApp:ios --release` instead |
 | `WEBVIEW_CONFIG.ios.version` | No | **Deprecated**: legacy object (`{ major, minor, patch, buildNumber }`) kept only so existing App Store apps never regress versions. Use `package.json` `version` + `CATALYST_BUILD_NUMBER`, then remove `WEBVIEW_CONFIG.ios.version` |
 
+### Mac Fields
+
+The Mac app of `catalyst buildApp:mac` takes its id and name from the same keys as the iOS app. Every key below is optional; a value that is not usable stops the build with [MAC-001](/errors/MAC/MAC-001). The iOS and Android builds ignore this block.
+
+| Key | Default | Notes |
+|-----|---------|-------|
+| `WEBVIEW_CONFIG.mac.window` | `{ "width": 1200, "height": 800, "minWidth": 480, "minHeight": 360 }` | Size of the first window and the smallest size it can be dragged to, in points. macOS restores the last size after that |
+| `WEBVIEW_CONFIG.mac.titleBar` | `"standard"` | `"overlay"` draws the page under a transparent title bar. The bar's height is the top inset of `useSafeArea`, which the page pads by (it replaces `edgeToEdge` in the Mac app) |
+| `WEBVIEW_CONFIG.mac.settingsPath` | none | A path such as `"/settings"`. Adds Settings (Cmd+,) to the app menu |
+| `WEBVIEW_CONFIG.mac.signingIdentity` | `"-"` | The certificate to sign with, as `security find-identity -v -p codesigning` lists it. `"-"` signs ad hoc, for this Mac, without an Apple account |
+
 > Never store signing keys, certificates, or App Store Connect API keys in `config.json`. Keep them in `credentials/android/` and `credentials/ios/`, exported via `catalyst credentials:export` to `CATALYST_ANDROID_CREDENTIALS` and `CATALYST_IOS_CREDENTIALS`.
 
 ### Access Control

@@ -132,6 +132,66 @@ Replace the placeholder `public/icon.png` with a square PNG of at least 1024x102
 
 ---
 
+## Mac app
+
+`catalyst buildApp:mac` builds the same app for the Mac and opens it. It needs macOS and Xcode, or only its Command Line Tools (`xcode-select --install`), and nothing else: no simulator, no Apple account and no `config/config.json` change.
+
+```bash
+npx catalyst buildApp:mac
+npx catalyst buildApp:mac --release
+```
+
+- The first starts the dev server when needed, writes `build-output/mac/debug/<App>.app` and opens it. A copy from an earlier run is closed first.
+- The second writes `build-output/mac/<version>-<build>/<App>.app`, which loads `WEBVIEW_CONFIG.url`. For a server on this Mac or your network, set `url` to its address, such as `http://localhost:8080`, and `WEBVIEW_CONFIG.allowPrivateHost` to `true`.
+
+The window size, a title bar drawn over the page and a Settings menu item are set in [`WEBVIEW_CONFIG.mac`](/content/API%20Reference/configuration-api#mac-fields):
+
+```json title="config/config.json"
+{
+  "WEBVIEW_CONFIG": {
+    "mac": {
+      "window": { "width": 1100, "height": 760, "minWidth": 420 },
+      "titleBar": "overlay",
+      "settingsPath": "/settings"
+    }
+  }
+}
+```
+
+The page can answer Settings (Cmd+,) itself, for example with a dialog. Without this, the app opens `settingsPath`:
+
+```js
+window.addEventListener("catalyst:settings", (event) => {
+    event.preventDefault()
+    openSettingsDialog()
+})
+```
+
+The app is a window with the Mac's own web view and the same bridge as on the phones. `getEnvironmentInfo().platform` and `useDeviceInfo` say `mac`. What each hook does there:
+
+| Hook | In the Mac app |
+|------|----------------|
+| `useDeviceInfo`, `useNetworkStatus`, `useSafeArea`, `useIntent` (`openInBrowser`) | Native |
+| `useMicrophone`, `useTranscribe`, `useSpeechRecognition` | Native permission and on-device speech recognition; recording is the web view's, as on the phones |
+| `useNotification` | Native local notifications and Dock badge, with `notifications.enabled`. Push fails with `RUNTIME-NATIVE-014`: it needs a provisioning profile |
+| `useCamera`, `useFilePicker`, `useVideoStream` | Their browser version: `getUserMedia`, and the Mac's file dialog |
+| `useAI` | `provider: "auto"` reads `routing.onDevice.mac`, then `web-desktop`, then `web`. In-page models run on WebGPU |
+| `useHapticFeedback` | `isSupported: false` |
+| `useDataProtection`, `useNativeTransition` | Their browser version |
+| `openFile` of `useIntent` | Fails with `RUNTIME-NATIVE-014` |
+| `useGoogleSignIn` | As in a browser: `isNative` is `false` and `signIn` does nothing |
+| Plugins | Not in the Mac app; a plugin command fails |
+
+Also different on a Mac:
+
+- A clicked link to another site opens in the default browser, and one to your own site stays in the window. A redirect or a script, such as a sign-in, may take the window to another site, unless [access control](/content/Guides%20and%20Tutorials/First%20Universal%20App/universal-app-configuration#whitelisting) is on.
+- When the server does not answer, the app shows `public/offline.html` and tries again every two seconds.
+- With `titleBar: "overlay"`, the empty part of the top strip moves the window. The page can read its height and the width of the window buttons from the CSS variables `--catalyst-titlebar-height` and `--catalyst-titlebar-buttons-width`.
+- An ad hoc signature changes with every build, so macOS asks again for the microphone, the camera and similar permissions after a rebuild. Set `mac.signingIdentity` to a certificate to keep them.
+- Another Mac refuses an ad hoc app that was downloaded. For that, sign with a Developer ID certificate and notarize the `.app`; Catalyst does not notarize.
+
+---
+
 ## Share a test build
 
 Every `npm run android` saves the app it installed in `build-output/android/debug/`. `<App>` is your app name, and the next run overwrites the file:
