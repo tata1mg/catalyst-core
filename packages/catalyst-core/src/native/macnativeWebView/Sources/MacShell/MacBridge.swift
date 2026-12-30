@@ -31,6 +31,7 @@ final class MacBridge: NSObject {
     private var page: BridgeJavaScriptInterface?
     private var speech: SpeechRecognitionManager?
     private let files = MacFiles()
+    var cameraAccess = MacCamera.Access()
     private let google = MacGoogleSignIn()
     private weak var host: NSViewController?
     private var camera: MacCamera?
@@ -350,10 +351,9 @@ extension MacBridge {
 extension MacBridge {
     private func openCamera(_ options: String?) {
         guard camera == nil, let host else { return cameraFailed("The camera is in use") }
-        let cameras = MacCamera.cameras
-        guard !cameras.isEmpty else { return cameraFailed("The camera is unavailable: none is attached") }
+        guard cameraAccess.isAttached() else { return cameraFailed("The camera is unavailable: none is attached") }
         let asked = pageNumber
-        AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
+        cameraAccess.ask { [weak self] granted in
             DispatchQueue.main.async {
                 // The page may have left while macOS was asking.
                 guard let self, self.camera == nil, self.pageNumber == asked else { return }
@@ -361,7 +361,7 @@ extension MacBridge {
                     self.sendCameraPermission("DENIED")
                     return self.cameraFailed("Camera permission denied")
                 }
-                let camera = MacCamera(options: options, cameras: cameras) { [weak self] outcome in
+                let camera = MacCamera(options: options, cameras: MacCamera.cameras) { [weak self] outcome in
                     self?.camera = nil
                     self?.sendPhoto(outcome)
                 }

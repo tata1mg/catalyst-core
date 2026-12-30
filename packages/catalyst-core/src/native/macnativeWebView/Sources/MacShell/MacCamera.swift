@@ -13,6 +13,13 @@ final class MacCamera: NSViewController {
         case failed(String)
     }
 
+    /// Whether there is a camera, and macOS's question to the person. Tests replace both.
+    @MainActor
+    struct Access {
+        var isAttached: @MainActor () -> Bool = { !MacCamera.cameras.isEmpty }
+        var ask: (@escaping @Sendable (Bool) -> Void) -> Void = { AVCaptureDevice.requestAccess(for: .video, completionHandler: $0) }
+    }
+
     static var cameras: [AVCaptureDevice] {
         AVCaptureDevice.DiscoverySession(
             deviceTypes: [.builtInWideAngleCamera, .external],

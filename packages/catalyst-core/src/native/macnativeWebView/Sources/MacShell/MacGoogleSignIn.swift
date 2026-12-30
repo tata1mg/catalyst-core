@@ -5,10 +5,19 @@ import CatalystCoreLogic
 @MainActor
 final class MacGoogleSignIn: NSObject {
     private weak var window: NSWindow?
-    private var session: ASWebAuthenticationSession?
+    private var closePage: (() -> Void)?
     /// Which sign-in is running. An answer for another one is for a page that is gone.
     private var running: UUID?
     private var exchange: Task<Void, Never>?
+
+    /// Shows Google's page and returns what closes it, or nil when it did not open. Tests replace this and `fetch`, so
+    /// that nobody has to sign in.
+    lazy var openPage: (URL, _ callbackScheme: String, @escaping (URL?, Error?) -> Void) -> (() -> Void)? = { [weak self] url, scheme, done in
+        let session = ASWebAuthenticationSession(url: url, callbackURLScheme: scheme, completionHandler: done)
+        session.presentationContextProvider = self
+        return session.start() ? { session.cancel() } : nil
+    }
+    var fetch: (URLRequest) async throws -> Data = { try await URLSession.shared.data(for: $0).0 }
 
     func start(_ params: Any?, in window: NSWindow?, completion: @escaping (Result<[String: Any], GoogleOAuth.Failure>) -> Void) {
         let options = GoogleSignInOptions.from(params: params)
@@ -32,18 +41,18 @@ final class MacGoogleSignIn: NSObject {
             // The page may have left while Google was answering; the next one must not get the token.
             guard let self, running == id else { return }
             running = nil
-            session = nil
+            closePage = nil
             exchange = nil
             completion(result)
         }
-        let session = ASWebAuthenticationSession(url: url, callbackURLScheme: flow.callbackScheme) { callback, error in
+        closePage = openPage(url, flow.callbackScheme) { callback, error in
             Task { @MainActor [weak self] in
                 // Cancelled by the app: the page that asked is gone.
                 guard let self, running == id else { return }
                 exchange = Task {
                     do {
                         guard let callback else { throw error ?? GoogleOAuth.Failure.cancelled }
-                        let (data, _) = try await URLSession.shared.data(for: flow.tokenRequest(code: flow.code(from: callback)))
+                        let data = try await self.fetch(flow.tokenRequest(code: flow.code(from: callback)))
                         finish(.success(try GoogleOAuth.result(from: data, nonce: options.nonce)))
                     } catch let failure as GoogleOAuth.Failure {
                         finish(.failure(failure))
@@ -55,9 +64,7 @@ final class MacGoogleSignIn: NSObject {
                 }
             }
         }
-        session.presentationContextProvider = self
-        self.session = session
-        if !session.start() { finish(.failure(.refused("Google Sign-In could not open its window"))) }
+        if closePage == nil { finish(.failure(.refused("Google Sign-In could not open its window"))) }
     }
 
     /// Closes the window without an answer.
@@ -65,8 +72,8 @@ final class MacGoogleSignIn: NSObject {
         running = nil
         exchange?.cancel()
         exchange = nil
-        session?.cancel()
-        session = nil
+        closePage?()
+        closePage = nil
     }
 }
 
