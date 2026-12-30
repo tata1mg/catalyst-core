@@ -87,3 +87,32 @@ it("the camera answers with a photo, a cancel or the reason it has none", async 
     answer("ON_CAMERA_ERROR", { error: "The camera did not take a photo", code: "CAMERA_ERROR" })
     expect(result.current.error).toMatchObject({ message: "The camera did not take a photo" })
 })
+
+it("push reports its token, or in words why there is none", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    const postMessage = vi.fn()
+    ;(window as any).webkit = { messageHandlers: { NativeBridge: { postMessage } } }
+    ;(window as any).CatalystShell = {
+        platform: "mac",
+        commands: ["registerForPushNotifications", "subscribeToTopic", "checkNotificationPermissionStatus"],
+    }
+    const { useNotification } = await import("../../src/native/bridge/hooks")
+    const { result } = renderHook(() => useNotification())
+    const answer = (event: string, data: unknown) => act(() => window.WebBridge.callback(event, data))
+
+    act(() => result.current.registerForPush())
+    expect(postMessage).toHaveBeenCalledWith(
+        expect.objectContaining({ command: "registerForPushNotifications" })
+    )
+    answer("PUSH_NOTIFICATION_TOKEN", { success: false, error: "Push is not set up in this app" })
+    expect(result.current.error).toMatchObject({ message: "Push is not set up in this app" })
+    expect(result.current.pushToken).toBeNull()
+
+    const token = { token: "ab12", success: true, provider: "apns", environment: "production" }
+    answer("PUSH_NOTIFICATION_TOKEN", token)
+    expect(result.current.pushToken).toBe("ab12")
+    expect(result.current.data).toEqual(token)
+
+    answer("TOPIC_SUBSCRIPTION_RESULT", { success: false, topic: "news", error: "Topics need Firebase" })
+    expect(result.current.error).toMatchObject({ message: "Topics need Firebase" })
+})

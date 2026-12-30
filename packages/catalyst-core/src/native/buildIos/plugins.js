@@ -4,39 +4,16 @@ const fs = require("fs")
 const path = require("path")
 const crypto = require("crypto")
 const { execSync } = require("child_process")
-const { formatSwiftPackageEntries, formatSwiftProductEntries } = require("../swiftPackage.js")
+const {
+    FIREBASE_MESSAGING,
+    formatSwiftPackageEntries,
+    formatSwiftProductEntries,
+    mergePackageDependency,
+} = require("../swiftPackage.js")
 
 const PLUGIN_RESOURCE_ROOT = "PluginResources"
 
 // ─── Pure helpers ─────────────────────────────────────────────────────────────
-
-function packageRequirementKey(dependency) {
-    return `${dependency.requirement.type}:${dependency.requirement.version}`
-}
-
-function mergePackageDependency(map, dependency, sourceLabel) {
-    const existing = map.get(dependency.url)
-    if (!existing) {
-        map.set(dependency.url, {
-            url: dependency.url,
-            package: dependency.package,
-            requirement: dependency.requirement,
-            products: [...new Set(dependency.products)],
-        })
-        return
-    }
-    if (packageRequirementKey(existing) !== packageRequirementKey(dependency)) {
-        throw new Error(
-            `iOS package dependency conflict for '${dependency.url}' while processing ${sourceLabel}: '${existing.requirement.type}:${existing.requirement.version}' vs '${dependency.requirement.type}:${dependency.requirement.version}'`
-        )
-    }
-    if (existing.package !== dependency.package) {
-        throw new Error(
-            `iOS package identity conflict for '${dependency.url}' while processing ${sourceLabel}: '${existing.package}' vs '${dependency.package}'`
-        )
-    }
-    existing.products = [...new Set([...existing.products, ...dependency.products])].sort()
-}
 
 function formatPbxprojPath(value) {
     return /[^A-Za-z0-9_./-]/.test(value) ? `"${value}"` : value
@@ -109,16 +86,7 @@ module.exports = function createPluginsPhase(ctx) {
                     products: ["GoogleSignIn"],
                 },
             ]
-            const notificationsDependencies = isNotificationsEnabled
-                ? [
-                      {
-                          url: "https://github.com/firebase/firebase-ios-sdk",
-                          package: "firebase-ios-sdk",
-                          requirement: { type: "from", version: "12.3.0" },
-                          products: ["FirebaseCore", "FirebaseMessaging"],
-                      },
-                  ]
-                : []
+            const notificationsDependencies = isNotificationsEnabled ? [FIREBASE_MESSAGING] : []
 
             const coreDependencyMap = new Map()
             baseCoreDependencies.forEach((d) => mergePackageDependency(coreDependencyMap, d, "base core"))

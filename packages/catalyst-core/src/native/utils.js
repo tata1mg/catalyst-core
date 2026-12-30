@@ -576,7 +576,7 @@ const NATIVE_ERRORS = {
     },
     "MAC-001": {
         message: "Mac app setting is not usable",
-        hint: 'Set the key named in the message under WEBVIEW_CONFIG.mac in config/config.json: window (width, height, minWidth, minHeight in points), titleBar ("standard" or "overlay"), settingsPath (a path such as /settings), signingIdentity (a certificate name) or urlSchemes (a list such as acme-shop).',
+        hint: 'Set the key named in the message under WEBVIEW_CONFIG.mac in config/config.json: window (width, height, minWidth, minHeight in points), titleBar ("standard" or "overlay"), settingsPath (a path such as /settings), signingIdentity (a certificate name), urlSchemes (a list such as acme-shop), provisioningProfile (the path of a .provisionprofile file for signingIdentity) or push (firebase or apns).',
     },
     "MAC-002": {
         message: "Mac app builds need macOS and the Swift tools",

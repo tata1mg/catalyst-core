@@ -5,7 +5,16 @@ const AD_HOC_IDENTITY = "-"
 
 const DEFAULT_WINDOW = { width: 1200, height: 800, minWidth: 480, minHeight: 360 }
 const TITLE_BARS = ["standard", "overlay"]
-const MAC_KEYS = ["window", "titleBar", "settingsPath", "signingIdentity", "urlSchemes"]
+const PUSH_PROVIDERS = ["firebase", "apns"]
+const MAC_KEYS = [
+    "window",
+    "titleBar",
+    "settingsPath",
+    "signingIdentity",
+    "urlSchemes",
+    "provisioningProfile",
+    "push",
+]
 
 /** Schemes macOS or a browser owns, or the shell itself uses. */
 const TAKEN_SCHEMES = [
@@ -64,7 +73,7 @@ function resolveWindow(raw) {
  * setting that is not usable.
  *
  * @param {unknown} raw - WEBVIEW_CONFIG.mac as written in config.json
- * @returns {{ window: { width: number, height: number, minWidth: number, minHeight: number }, titleBar: "standard"|"overlay", settingsPath: string, signingIdentity: string, urlSchemes: string[] }}
+ * @returns {{ window: { width: number, height: number, minWidth: number, minHeight: number }, titleBar: "standard"|"overlay", settingsPath: string, signingIdentity: string, urlSchemes: string[], provisioningProfile: string, push: "firebase"|"apns" }}
  */
 function resolveMacConfig(raw) {
     if (raw === undefined || raw === null) raw = {}
@@ -103,12 +112,22 @@ function resolveMacConfig(raw) {
             `mac.urlSchemes has ${JSON.stringify(badScheme)}, not a scheme of the app's own such as acme-shop`
         )
     }
+    const provisioningProfile = raw.provisioningProfile ?? ""
+    if (typeof provisioningProfile !== "string") {
+        throw nativeError("MAC-001", "mac.provisioningProfile must be the path of a .provisionprofile file")
+    }
+    const push = raw.push ?? "firebase"
+    if (!PUSH_PROVIDERS.includes(push)) {
+        throw nativeError("MAC-001", `mac.push is ${JSON.stringify(push)}, not firebase or apns`)
+    }
     return {
         window: resolveWindow(raw.window),
         titleBar,
         settingsPath,
         signingIdentity: signingIdentity.trim(),
         urlSchemes: [...new Set(urlSchemes)],
+        provisioningProfile: provisioningProfile.trim(),
+        push,
     }
 }
 

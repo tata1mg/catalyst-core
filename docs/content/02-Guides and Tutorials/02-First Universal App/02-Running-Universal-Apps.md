@@ -185,7 +185,7 @@ The app is a window with the Mac's own web view and the same bridge as on the ph
 | `useDeviceInfo`, `useNetworkStatus`, `useSafeArea` | Native |
 | `useIntent` | Native. `openFile` downloads the file with the page's cookies and opens it in the app that owns its type; a program is refused with `UNSUPPORTED_FILE_TYPE` |
 | `useMicrophone`, `useTranscribe`, `useSpeechRecognition` | Native permission and on-device speech recognition; recording is the web view's, as on the phones |
-| `useNotification` | Native local notifications, with buttons, picture and sound as on iOS, and Dock badge, with `notifications.enabled`. A click brings the window to the front and opens `/notification`, with the button in `action` and the notification's `data` as JSON, as on the phones. Push fails with `RUNTIME-NATIVE-014`: it needs a provisioning profile |
+| `useNotification` | Native local notifications, with buttons, picture and sound as on iOS, and Dock badge, with `notifications.enabled`. A click brings the window to the front and opens `/notification`, with the button in `action` and the notification's `data` as JSON, as on the phones. Push and topics as on the phones, once the app is [signed for it](#push-on-a-mac); until then `error` says what is missing |
 | `useCamera` | Native: a sheet with the picture, a button to take it and a choice of camera. The photo is a data URL |
 | `useFilePicker`, `useVideoStream` | Their browser version: the Mac's file dialog, and `getUserMedia`. `useFilePicker` keeps to the count and size limits, and `getFileObject` returns the picked `File` |
 | `useAI` | `provider: "auto"` reads `routing.onDevice.mac`, then `web-desktop`, then `web`. In-page models run on WebGPU |
@@ -221,7 +221,61 @@ Also different on a Mac:
 - `dependencies`, `infoPlist`, `urlSchemes`, `entitlements` and `resources` work as for iOS. A Mac needs no `querySchemes`.
 - `bridge.viewController` is the view controller of the app's window, so a sheet can be presented from it.
 - The same rules decide who may call a plugin: the app's own page, not a frame in it and not another site.
-- An entitlement that needs a provisioning profile, such as `keychain-access-groups`, stops an ad hoc app from opening. A Swift package that ships a dynamic framework or a resource bundle is not supported yet.
+- An entitlement that needs a provisioning profile, such as `keychain-access-groups`, stops an app without `mac.provisioningProfile` from opening. A Swift package that ships a dynamic framework or a resource bundle is not supported yet.
+
+### Push on a Mac
+
+Push needs a paid Apple Developer Program team. A free account, or no account, cannot sign an app for it. Everything else in the Mac app works without one.
+
+1. In your [Apple account](https://developer.apple.com/account/resources), under Identifiers, register an App ID with exactly your `appId`, and turn on Push Notifications. The iOS app uses the same one, if it has the same id.
+2. Under Certificates, create a Developer ID Application certificate, to hand the app out yourself. For tests on your own Mac, an Apple Development certificate does.
+3. Under Profiles, create a profile of type Developer ID, or macOS App Development, for that App ID and certificate. The development type also asks for your Mac. Download it.
+4. Under Keys, create a key with Apple Push Notifications service and download the `.p8` file. It belongs on your server or in Firebase, never in the app or in git.
+5. Set the config:
+
+```json title="config/config.json"
+{
+  "WEBVIEW_CONFIG": {
+    "notifications": { "enabled": true },
+    "mac": {
+      "signingIdentity": "Developer ID Application: Acme (ABCDE12345)",
+      "provisioningProfile": "credentials/mac/shop.provisionprofile",
+      "push": "apns"
+    }
+  }
+}
+```
+
+6. With `"push": "firebase"`, which is the default, also put `GoogleService-Info.plist` in the root of the app, as for iOS, and upload the `.p8` file in the Firebase console under Project settings, Cloud Messaging.
+
+The build checks all of this first, and its summary names the provider or the reason push is off. A profile decides the environment: Developer ID is `production`, development is `development`.
+
+The page is the same on every platform:
+
+```js
+const { registerForPush, pushToken, data, error } = useNotification()
+// data on a Mac: { token, success: true, provider: "apns", environment: "production" }
+```
+
+What the server sends:
+
+```bash
+# Firebase: the same message as for the phones
+curl https://fcm.googleapis.com/v1/projects/$PROJECT/messages:send \
+  -H "Authorization: Bearer $GOOGLE_ACCESS_TOKEN" -H "Content-Type: application/json" \
+  -d '{"message":{"token":"'$TOKEN'","notification":{"title":"New message","body":"Hi"},"data":{"data":"{\"chat\":12}"}}}'
+
+# Apple: api.push.apple.com for production, api.sandbox.push.apple.com for development
+curl --http2 https://api.push.apple.com/3/device/$TOKEN \
+  -H "authorization: bearer $APPLE_JWT" -H "apns-topic: com.acme.shop" -H "apns-push-type: alert" \
+  -d '{"aps":{"alert":{"title":"New message","body":"Hi"},"sound":"default"},"data":{"chat":12}}'
+```
+
+- `$APPLE_JWT` is signed with the `.p8` file ([how](https://developer.apple.com/documentation/usernotifications/establishing-a-token-based-connection-to-apns)). `apns-topic` is your `appId`.
+- A click opens `/notification?data={"chat":12}`, also when the app was closed.
+- A push without a title and body reaches the app only while it runs. It may carry a whole notification as JSON in `payload`, with buttons and a picture, which the app then shows.
+- A web push server cannot send to the app: the Mac's web view has a `window.pushManager`, but macOS only lets apps with a private Apple entitlement, such as Safari, use its push service. With `"apns"` it needs one more way to send, no Firebase project, and the token stored next to its web push subscriptions.
+- Call `registerForPush` at every start: a token can change.
 
 ---
 

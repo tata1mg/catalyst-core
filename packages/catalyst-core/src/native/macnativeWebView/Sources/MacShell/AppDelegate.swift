@@ -32,6 +32,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let page { page.open(url) } else { link = url }
     }
 
+    // MARK: - Push
+
+    func application(_ application: NSApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        page?.bridge.notifications.registered(.success(deviceToken))
+    }
+
+    func application(_ application: NSApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        page?.bridge.notifications.registered(.failure(error))
+    }
+
+    func application(_ application: NSApplication, didReceiveRemoteNotification userInfo: [String: Any]) {
+        page?.bridge.notifications.received(userInfo)
+    }
+
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
         if !hasVisibleWindows { window?.makeKeyAndOrderFront(nil) }
         return true

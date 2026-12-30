@@ -148,6 +148,7 @@ describe("what the build does with them", () => {
             nativeRoot,
             mac: resolveMacConfig({}),
             appName: "Shop",
+            push: { provider: "", environment: "", off: "", dependencies: [] } as any,
             generateConstants: async (dir: string) => {
                 fs.mkdirSync(path.join(dir, "CoreLogic"), { recursive: true })
             },

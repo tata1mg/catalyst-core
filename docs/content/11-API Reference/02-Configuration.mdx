@@ -185,6 +185,8 @@ The Mac app of `catalyst buildApp:mac` takes its id and name from the same keys 
 | `WEBVIEW_CONFIG.mac.settingsPath` | none | A path such as `"/settings"`. Adds Settings (Cmd+,) to the app menu |
 | `WEBVIEW_CONFIG.mac.signingIdentity` | `"-"` | The certificate to sign with, as `security find-identity -v -p codesigning` lists it. `"-"` signs ad hoc, for this Mac, without an Apple account |
 | `WEBVIEW_CONFIG.mac.urlSchemes` | `[]` | Schemes of the app's own, such as `["acme-shop"]`. `acme-shop://orders/12` then opens the app on its page `/orders/12` |
+| `WEBVIEW_CONFIG.mac.provisioningProfile` | none | Path of the `.provisionprofile` made with the certificate in `signingIdentity`. [Push](/content/Guides%20and%20Tutorials/First%20Universal%20App/RunUniversalApp#push-on-a-mac) needs it |
+| `WEBVIEW_CONFIG.mac.push` | `"firebase"` | Who your server sends a push through: `"firebase"`, as for the phones, or `"apns"`, Apple itself |
 
 > Never store signing keys, certificates, or App Store Connect API keys in `config.json`. Keep them in `credentials/android/` and `credentials/ios/`, exported via `catalyst credentials:export` to `CATALYST_ANDROID_CREDENTIALS` and `CATALYST_IOS_CREDENTIALS`.
 

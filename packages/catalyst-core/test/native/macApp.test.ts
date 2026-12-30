@@ -42,6 +42,8 @@ const DEFAULTS = {
     settingsPath: "",
     signingIdentity: "-",
     urlSchemes: [],
+    provisioningProfile: "",
+    push: "firebase",
 }
 
 describe("resolveMacConfig", () => {
@@ -63,6 +65,8 @@ describe("resolveMacConfig", () => {
             settingsPath: "/settings?tab=voice",
             signingIdentity: "Apple Development: Acme (ABCDE12345)",
             urlSchemes: ["acme-shop"],
+            provisioningProfile: "",
+            push: "firebase",
         })
     })
 
@@ -119,6 +123,7 @@ describe("the Swift package a Mac build compiles", () => {
             nativeRoot,
             mac: resolveMacConfig(raw),
             appName: 'Acme "Shop"',
+            push: { provider: "", environment: "", off: "no profile", dependencies: [] } as any,
             generateConstants: generateConstants(content),
             composePlugins: (projectPath: string) =>
                 composeMacPlugins({ corePluginsRoot: "", projectPath, pluginConfig: {}, log: () => {} }),

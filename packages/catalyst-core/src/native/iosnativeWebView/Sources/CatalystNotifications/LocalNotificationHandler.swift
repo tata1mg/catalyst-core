@@ -169,7 +169,7 @@ class LocalNotificationHandler: NSObject, UNUserNotificationCenterDelegate {
         let userInfo = notification.request.content.userInfo
 
         // Extract notification data
-        let notificationData = userInfo["notificationData"] as? [String: Any] ?? [:]
+        let notificationData = PushPayload.data(from: userInfo)
         let autoCancel = userInfo["autoCancel"] as? Bool ?? true
 
         // Handle action responses
@@ -209,7 +209,7 @@ class LocalNotificationHandler: NSObject, UNUserNotificationCenterDelegate {
 
         // Notify JavaScript about received notification
         let userInfo = notification.request.content.userInfo
-        let notificationData = userInfo["notificationData"] as? [String: Any] ?? [:]
+        let notificationData = PushPayload.data(from: userInfo)
 
         onNotificationReceived?("NOTIFICATION_RECEIVED", [
             "title": notification.request.content.title,

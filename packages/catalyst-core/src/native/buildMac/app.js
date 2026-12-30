@@ -6,6 +6,7 @@ import { readPngInfo } from "../appIcon.js"
 import { BUILD_OUTPUT_DIR, releaseFolderName } from "../releaseOutput.js"
 import { nativeError } from "../utils.js"
 import { AD_HOC_IDENTITY } from "./config.js"
+import { GOOGLE_SERVICES_FILENAME } from "./push.js"
 
 // The .app around the compiled shell: a folder with an Info.plist, an icon and
 // a signature. Xcode is not needed for any of it.
@@ -165,9 +166,9 @@ function codesignArgs(appPath, { identity, entitlements, release }) {
  * Write and sign the .app at appPath from the compiled shell.
  *
  * @param {string} appPath
- * @param {{ executable: string, publicPath: string, workDir: string, identity: string, plugins: object, app: Parameters<typeof infoPlist>[0] }} parts
+ * @param {{ executable: string, publicPath: string, workDir: string, identity: string, plugins: object, push: ReturnType<import("./push.js").resolveMacPush>, app: Parameters<typeof infoPlist>[0] }} parts
  */
-function writeApp(appPath, { executable, publicPath, workDir, identity, plugins, app }) {
+function writeApp(appPath, { executable, publicPath, workDir, identity, plugins, push, app }) {
     const contents = path.join(appPath, "Contents")
     const resources = path.join(contents, "Resources")
     fs.rmSync(appPath, { recursive: true, force: true })
@@ -175,7 +176,15 @@ function writeApp(appPath, { executable, publicPath, workDir, identity, plugins,
     fs.mkdirSync(resources)
     fs.copyFileSync(executable, path.join(contents, "MacOS", macProductName(app.appName)))
     const icon = writeIcon(path.join(publicPath, "icon.png"), path.join(resources, "AppIcon.icns"))
-    writePlist(path.join(contents, "Info.plist"), withPlugins(infoPlist({ ...app, icon }), plugins))
+    writePlist(path.join(contents, "Info.plist"), {
+        ...withPlugins(infoPlist({ ...app, icon }), plugins),
+        ...push.infoPlist,
+    })
+    // Before codesign, which seals it: macOS reads what the app may claim from this file.
+    if (push.profile) fs.copyFileSync(push.profile, path.join(contents, "embedded.provisionprofile"))
+    if (push.googleServices) {
+        fs.copyFileSync(push.googleServices, path.join(resources, GOOGLE_SERVICES_FILENAME))
+    }
     const offline = path.join(publicPath, "offline.html")
     if (fs.existsSync(offline)) fs.copyFileSync(offline, path.join(resources, "offline.html"))
 
@@ -194,6 +203,7 @@ function writeApp(appPath, { executable, publicPath, workDir, identity, plugins,
         ...ENTITLEMENTS,
         ...(app.location ? { "com.apple.security.personal-information.location": true } : {}),
         ...plugins.entitlements,
+        ...push.entitlements,
     })
     try {
         execFileSync("codesign", codesignArgs(appPath, { identity, entitlements, release: app.release }), {

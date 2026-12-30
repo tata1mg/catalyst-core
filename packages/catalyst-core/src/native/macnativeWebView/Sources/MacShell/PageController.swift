@@ -7,7 +7,7 @@ import WebKit
 final class PageController: NSObject {
     let webView: WKWebView
     private let startURL: URL
-    private let bridge: MacBridge
+    let bridge: MacBridge
     /// The window's view controller, so that sheets and plugins have one to present from.
     private let host = NSViewController()
     private var lastURL: URL

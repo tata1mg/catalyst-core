@@ -17,7 +17,15 @@ const NATIVE_120 = "1.2.0"
 // The release that added ios.deviceFamily, IOS-016 and IOS-017.
 const DEVICE_FAMILY_VERSION = "1.3.2"
 const IOS_DEVICE_FAMILIES = ["iphone", "ipad", "universal"]
-const MAC_KEYS = ["window", "titleBar", "settingsPath", "signingIdentity", "urlSchemes"]
+const MAC_KEYS = [
+    "window",
+    "titleBar",
+    "settingsPath",
+    "signingIdentity",
+    "urlSchemes",
+    "provisioningProfile",
+    "push",
+]
 
 /**
  * The model names catalyst-ai has built-in prices for, read as TEXT from its pricing.js. The file is never required: the
@@ -655,6 +663,13 @@ function handle_check_config({ project_path, platform = "both" } = {}) {
                 macIssue(".titleBar", 'must be "standard" or "overlay"')
             if (mac.settingsPath && !/^\/(?!\/)[^\s"\\]*$/.test(String(mac.settingsPath)))
                 macIssue(".settingsPath", "must be a path in the app such as /settings")
+            if (mac.push != null && !["firebase", "apns"].includes(mac.push))
+                macIssue(".push", 'must be "firebase" or "apns"')
+            if (mac.provisioningProfile && ["-", undefined, null].includes(mac.signingIdentity))
+                macIssue(
+                    ".provisioningProfile",
+                    "needs mac.signingIdentity, the certificate it was made with"
+                )
             if (mac.urlSchemes != null && !Array.isArray(mac.urlSchemes))
                 macIssue(".urlSchemes", "must be a list")
             else if (

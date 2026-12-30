@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import createIosConfigPhase from "../../src/native/buildIos/config.js"
 import { resolveMacConfig } from "../../src/native/buildMac/config.js"
 import { writeMacProject } from "../../src/native/buildMac/project.js"
+import { resolveMacPush } from "../../src/native/buildMac/push.js"
 import { composeMacPlugins } from "../../src/native/pluginComposerIos.js"
 
 // The Mac shell's own Swift tests, MacShellTests next to this file. The shell
@@ -35,6 +36,12 @@ describe.runIf(process.env.TEST_MAC_SHELL)("the Mac shell", () => {
             appRoot: root,
             nativeRoot,
             mac: resolveMacConfig({}),
+            push: resolveMacPush({
+                appRoot: root,
+                appId: "com.acme.shop",
+                mac: resolveMacConfig({}),
+                notifications: false,
+            }),
             appName: "Shell Tests",
             generateConstants: (projectDir: string) =>
                 createIosConfigPhase({
