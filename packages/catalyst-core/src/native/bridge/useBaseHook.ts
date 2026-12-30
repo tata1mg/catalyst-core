@@ -81,6 +81,11 @@ export interface WebFallbackState {
 interface UseBaseHookOptions extends WebFallbackOptions {
     /** Whether this hook implements a web fallback at all. */
     hasWebFallback?: boolean
+    /**
+     * The command the hook is about. In an app that does not answer it (the Mac app leaves some to the web view, which
+     * can do them itself) the hook behaves as it does in a browser.
+     */
+    command?: string
 }
 
 // Every native hook goes through this module, so loading any of them in a
@@ -97,7 +102,7 @@ WebBridge.ensureAttached()
  */
 export const useBaseHook = (
     hookName: string,
-    { hasWebFallback = false, webFallback }: UseBaseHookOptions = {}
+    { hasWebFallback = false, webFallback, command }: UseBaseHookOptions = {}
 ) => {
     // Covers a bridge removed after this module loaded. A no-op otherwise.
     WebBridge.ensureAttached()
@@ -105,8 +110,8 @@ export const useBaseHook = (
     // Environment detection — live check at call time, never stale from SSR
     const isNative = useCallback(() => {
         if (typeof window === "undefined") return false
-        return !!(window.WebBridge && nativeBridge.isAvailable())
-    }, [])
+        return !!(window.WebBridge && nativeBridge.isAvailable(command))
+    }, [command])
 
     const isWeb = useCallback(() => {
         return !isNative()

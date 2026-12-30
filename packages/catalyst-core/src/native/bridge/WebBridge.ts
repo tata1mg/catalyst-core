@@ -418,7 +418,18 @@ export class WebBridge {
         return CameraUtils.requestCameraPermission(config, this.register, this.unregister)
     }
 
+    legacyDeviceInfoRequest: Promise<any> | null = null
+
     getDeviceInfoFromLegacyBridge = (parseDeviceInfo) => {
+        // One request at a time: the answer has one callback name, so a second request would take the first one's
+        // listener and leave it to time out.
+        this.legacyDeviceInfoRequest ??= this.requestLegacyDeviceInfo(parseDeviceInfo).finally(() => {
+            this.legacyDeviceInfoRequest = null
+        })
+        return this.legacyDeviceInfoRequest
+    }
+
+    requestLegacyDeviceInfo = (parseDeviceInfo): Promise<any> => {
         return new Promise((resolve, reject) => {
             let timeoutId = null
             const cleanup = () => {
@@ -606,6 +617,15 @@ export class WebBridge {
                 appInfo: "appInfo",
             },
             ios: {
+                model: "model",
+                manufacturer: "manufacturer",
+                platform: "platform",
+                screenWidth: "screenWidth",
+                screenHeight: "screenHeight",
+                screenDensity: "screenDensity",
+                appInfo: "appInfo",
+            },
+            mac: {
                 model: "model",
                 manufacturer: "manufacturer",
                 platform: "platform",

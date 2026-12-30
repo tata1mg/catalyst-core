@@ -2,12 +2,12 @@
 import { useEffect, useCallback } from "react"
 import nativeBridge from "../utils/NativeBridge.js"
 import WebBridge from "../WebBridge.js"
-import { NATIVE_CALLBACKS } from "../constants/NativeInterfaces.js"
+import { NATIVE_CALLBACKS, NATIVE_COMMANDS } from "../constants/NativeInterfaces.js"
 import { useBaseHook } from "../useBaseHook.js"
 import { ERROR_CODES, createStandardError } from "../errors.js"
 
 export const useGoogleSignIn = (defaultOptions = {}) => {
-    const base = useBaseHook("useGoogleSignIn")
+    const base = useBaseHook("useGoogleSignIn", { command: NATIVE_COMMANDS.GOOGLE_SIGN_IN })
 
     if (typeof window === "undefined") {
         return {

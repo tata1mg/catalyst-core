@@ -230,7 +230,10 @@ export const useNotification = (): UseNotificationResult => {
             try {
                 if (nativeBridge.isAndroid && window.NativeBridge?.checkNotificationPermissionStatus) {
                     window.NativeBridge.checkNotificationPermissionStatus(null)
-                } else if (nativeBridge.isIOS && window.webkit?.messageHandlers?.NativeBridge) {
+                } else if (
+                    (nativeBridge.isIOS || nativeBridge.isMac) &&
+                    window.webkit?.messageHandlers?.NativeBridge
+                ) {
                     window.webkit.messageHandlers.NativeBridge.postMessage({
                         command: "checkNotificationPermissionStatus",
                         data: null,

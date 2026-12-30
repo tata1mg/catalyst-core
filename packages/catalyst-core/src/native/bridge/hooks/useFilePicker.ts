@@ -1,7 +1,7 @@
 /* eslint-disable react-compiler/react-compiler, react-hooks/exhaustive-deps */
 import { useEffect, useCallback, useRef, useMemo } from "react"
 import nativeBridge from "../utils/NativeBridge.js"
-import { NATIVE_CALLBACKS } from "../constants/NativeInterfaces.js"
+import { NATIVE_CALLBACKS, NATIVE_COMMANDS } from "../constants/NativeInterfaces.js"
 import { useBaseHook } from "../useBaseHook.js"
 import {
     base64ToFile,
@@ -215,7 +215,11 @@ export interface UseFilePickerResult extends HookState, WebFallbackState {
 }
 
 export const useFilePicker = ({ webFallback }: WebFallbackOptions = {}): UseFilePickerResult => {
-    const base = useBaseHook("useFilePicker", { hasWebFallback: true, webFallback })
+    const base = useBaseHook("useFilePicker", {
+        hasWebFallback: true,
+        webFallback,
+        command: NATIVE_COMMANDS.PICK_FILE,
+    })
     const fileObjectCache = useRef(new Map<any, any>())
 
     // Web fallback callbacks — always declared (Rules of Hooks)

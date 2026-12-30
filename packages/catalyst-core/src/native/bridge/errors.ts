@@ -93,6 +93,9 @@ export const translateError = (nativeError: any): StandardError => {
         return createStandardError(ERROR_CODES.INTERNAL_ERROR, null, nativeError)
     }
 
+    // Already one of ours: the bridge refused a command this app does not have.
+    if (nativeError.code === ERROR_CODES.FEATURE_UNSUPPORTED) return nativeError
+
     const errorString = nativeError.toString().toLowerCase()
 
     if (errorString.includes("disabled") && errorString.includes("config")) {

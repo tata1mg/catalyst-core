@@ -4,7 +4,7 @@
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v)
 const isNumber = (v) => typeof v === "number" && Number.isFinite(v)
 const strings = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string") : undefined)
-const ON_DEVICE_KEYS = ["ios", "android", "web", "web-desktop", "web-mobile"]
+const ON_DEVICE_KEYS = ["ios", "android", "mac", "web", "web-desktop", "web-mobile"]
 
 function pick(source, spec) {
     const out = {}

@@ -390,7 +390,7 @@ describe("platform speech recogniser (live, on-device only)", () => {
         const warnings: string[] = []
         const r = normalizeRouting({ onDevice: { web: [{ id: "x", engine: "platform-speech" }, { id: "ok", model: "m", modalities: ["text"] }] } }, "web-desktop", null, (m) => warnings.push(m))
         expect(r.candidates.map((c) => c.id)).toEqual(["ok"])
-        expect(warnings.join()).toMatch(/only exists in the iOS and Android apps/)
+        expect(warnings.join()).toMatch(/only exists in the iOS, Android and Mac apps/)
     })
 
     it("withPlatformSpeech adds it first on iOS and Android, never in a browser", () => {
