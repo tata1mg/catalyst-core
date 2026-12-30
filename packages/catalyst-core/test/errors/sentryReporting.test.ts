@@ -92,13 +92,18 @@ it.each([
     expect(warn).toHaveBeenCalledWith(words)
 })
 
-it("says so when Sentry is configured but not installed", async () => {
+it.each([
+    ["the browser", {}],
+    ["the server", { window: undefined }],
+])("says so when Sentry is configured but not installed, in %s", async (_, globals) => {
+    for (const [name, value] of Object.entries(globals)) vi.stubGlobal(name, value)
     installed(() => {
         throw new Error("Cannot find module")
     })
-    const { init } = await load(CONFIG)
+    const { init, captureException } = await load(CONFIG)
     init()
     expect(warn).toHaveBeenCalledWith("Sentry is configured but not installed, skipping initialization")
+    expect(() => captureException(new Error("mine"))).not.toThrow()
 })
 
 it("survives a configuration that is not JSON, and Sentry refusing to start", async () => {
