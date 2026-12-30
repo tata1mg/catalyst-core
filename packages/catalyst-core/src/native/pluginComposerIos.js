@@ -4,6 +4,10 @@ const fs = require("fs")
 const path = require("path")
 const { discoverInternalPlugins } = require("./internalPluginUtils.js")
 
+// Both Apple shells: a plugin's `ios` and `mac` blocks have the same keys, and what is made of
+// them differs only in the block that is read and in where the files go.
+const LABELS = { ios: "iOS", mac: "Mac" }
+
 function isDir(dirPath) {
     return fs.existsSync(dirPath) && fs.statSync(dirPath).isDirectory()
 }
@@ -37,7 +41,7 @@ function deepEqual(left, right) {
     return JSON.stringify(left) === JSON.stringify(right)
 }
 
-function mergeStructuredValues(existing, incoming, fieldName) {
+function mergeStructuredValues(existing, incoming, fieldName, platform) {
     if (existing === undefined) {
         return JSON.parse(JSON.stringify(incoming))
     }
@@ -59,7 +63,7 @@ function mergeStructuredValues(existing, incoming, fieldName) {
     if (isPlainObject(existing) && isPlainObject(incoming)) {
         const merged = { ...existing }
         for (const [key, value] of Object.entries(incoming)) {
-            merged[key] = mergeStructuredValues(merged[key], value, `${fieldName}.${key}`)
+            merged[key] = mergeStructuredValues(merged[key], value, `${fieldName}.${key}`, platform)
         }
         return merged
     }
@@ -68,7 +72,9 @@ function mergeStructuredValues(existing, incoming, fieldName) {
         return existing
     }
 
-    throw new Error(`Conflicting values for '${fieldName}' while composing selected iOS plugins`)
+    throw new Error(
+        `Conflicting values for '${fieldName}' while composing selected ${LABELS[platform]} plugins`
+    )
 }
 
 function dependencyKey(dependency) {
@@ -172,7 +178,8 @@ function selectPluginsByConfig(plugins, pluginConfig, log) {
     return enabled
 }
 
-function validatePlugins(plugins) {
+function validatePlugins(plugins, platform) {
+    const label = LABELS[platform]
     const pluginIds = new Set()
     const configKeys = new Set()
     const selectorKeys = new Map()
@@ -211,13 +218,14 @@ function validatePlugins(plugins) {
             throw new Error(`Duplicate command(s) detected within plugin '${plugin.id}'`)
         }
 
-        if (Object.prototype.hasOwnProperty.call(plugin.ios?.infoPlist || {}, "CFBundleURLTypes")) {
+        if (Object.prototype.hasOwnProperty.call(plugin[platform]?.infoPlist || {}, "CFBundleURLTypes")) {
             throw new Error(
-                `Plugin '${plugin.id}' must use 'ios.urlSchemes' instead of 'ios.infoPlist.CFBundleURLTypes'`
+                `Plugin '${plugin.id}' must use '${platform}.urlSchemes' instead of '${platform}.infoPlist.CFBundleURLTypes'`
             )
         }
 
         if (
+            platform === "ios" &&
             Object.prototype.hasOwnProperty.call(plugin.ios?.infoPlist || {}, "LSApplicationQueriesSchemes")
         ) {
             throw new Error(
@@ -225,16 +233,16 @@ function validatePlugins(plugins) {
             )
         }
 
-        for (const dependency of plugin.ios?.dependencies || []) {
+        for (const dependency of plugin[platform]?.dependencies || []) {
             const existing = dependencies.get(dependencyKey(dependency))
             if (existing && requirementKey(existing.dependency) !== requirementKey(dependency)) {
                 throw new Error(
-                    `iOS dependency version conflict for '${dependency.url}': '${existing.dependency.requirement.type}:${existing.dependency.requirement.version}' in '${existing.pluginId}', '${dependency.requirement.type}:${dependency.requirement.version}' in '${plugin.id}'`
+                    `${label} dependency version conflict for '${dependency.url}': '${existing.dependency.requirement.type}:${existing.dependency.requirement.version}' in '${existing.pluginId}', '${dependency.requirement.type}:${dependency.requirement.version}' in '${plugin.id}'`
                 )
             }
             if (existing && packageKey(existing.dependency) !== packageKey(dependency)) {
                 throw new Error(
-                    `iOS dependency package identity conflict for '${dependency.url}': '${existing.dependency.package}' in '${existing.pluginId}', '${dependency.package}' in '${plugin.id}'`
+                    `${label} dependency package identity conflict for '${dependency.url}': '${existing.dependency.package}' in '${existing.pluginId}', '${dependency.package}' in '${plugin.id}'`
                 )
             }
             if (!existing) {
@@ -242,14 +250,14 @@ function validatePlugins(plugins) {
             }
         }
 
-        for (const resourcePath of plugin.ios?.resources || []) {
+        for (const resourcePath of plugin[platform]?.resources || []) {
             const resolvedPath = resolveManifestPath(
                 plugin.pluginDir,
                 resourcePath,
-                `ios.resources for '${plugin.id}'`
+                `${platform}.resources for '${plugin.id}'`
             )
             if (!fs.existsSync(resolvedPath)) {
-                throw new Error(`iOS resource path not found for plugin '${plugin.id}': ${resourcePath}`)
+                throw new Error(`${label} resource path not found for plugin '${plugin.id}': ${resourcePath}`)
             }
         }
     }
@@ -289,40 +297,42 @@ function walkFiles(rootDir, predicate, results = []) {
     return results
 }
 
-function resolvePluginClassSourcePath(plugin) {
-    const className = plugin.ios.className.split(".").pop()
+function resolvePluginClassSourcePath({ className: declared, sourceDir }) {
+    const className = declared.split(".").pop()
     const candidateName = `${className}.swift`
-    const candidates = walkFiles(plugin.ios.sourceDir, (name) => name === candidateName)
+    const candidates = walkFiles(sourceDir, (name) => name === candidateName)
     return candidates[0] || null
 }
 
-function validateSelectedPluginSources(plugins) {
+function validateSelectedPluginSources(plugins, platform) {
+    const label = LABELS[platform]
     for (const plugin of plugins) {
-        if (!plugin.ios) {
-            throw new Error(`iOS config missing for selected plugin '${plugin.id}'`)
+        if (!plugin[platform]) {
+            throw new Error(`${label} config missing for selected plugin '${plugin.id}'`)
         }
-        if (!isDir(plugin.ios.sourceDir)) {
-            throw new Error(`iOS source directory missing for selected plugin '${plugin.id}'`)
+        if (!isDir(plugin[platform].sourceDir)) {
+            throw new Error(`${label} source directory missing for selected plugin '${plugin.id}'`)
         }
 
-        const codeFiles = walkFiles(plugin.ios.sourceDir, (name) => name.endsWith(".swift"))
+        const codeFiles = walkFiles(plugin[platform].sourceDir, (name) => name.endsWith(".swift"))
         if (codeFiles.length === 0) {
-            throw new Error(`No iOS source files found for selected plugin '${plugin.id}'`)
+            throw new Error(`No ${label} source files found for selected plugin '${plugin.id}'`)
         }
 
-        if (!resolvePluginClassSourcePath(plugin)) {
+        if (!resolvePluginClassSourcePath(plugin[platform])) {
             throw new Error(
-                `Declared class '${plugin.ios.className}' for selected plugin '${plugin.id}' was not found under ${plugin.ios.sourceDir}`
+                `Declared class '${plugin[platform].className}' for selected plugin '${plugin.id}' was not found under ${plugin[platform].sourceDir}`
             )
         }
     }
 }
 
-function collectIosDependencies(plugins) {
+function collectDependencies(plugins, platform) {
+    const label = LABELS[platform]
     const dependenciesByUrl = new Map()
 
     for (const plugin of plugins) {
-        for (const dependency of plugin.ios?.dependencies || []) {
+        for (const dependency of plugin[platform]?.dependencies || []) {
             const existing = dependenciesByUrl.get(dependency.url)
             if (!existing) {
                 dependenciesByUrl.set(dependency.url, {
@@ -336,12 +346,12 @@ function collectIosDependencies(plugins) {
 
             if (requirementKey(existing) !== requirementKey(dependency)) {
                 throw new Error(
-                    `iOS dependency version conflict for '${dependency.url}' while composing selected plugins`
+                    `${label} dependency version conflict for '${dependency.url}' while composing selected plugins`
                 )
             }
             if (packageKey(existing) !== packageKey(dependency)) {
                 throw new Error(
-                    `iOS dependency package identity conflict for '${dependency.url}' while composing selected plugins`
+                    `${label} dependency package identity conflict for '${dependency.url}' while composing selected plugins`
                 )
             }
 
@@ -354,11 +364,11 @@ function collectIosDependencies(plugins) {
 
 function normalizeResourceRelativePath(plugin, absolutePath) {
     const relativePath = path.relative(plugin.pluginDir, absolutePath)
-    if (relativePath.startsWith(`ios${path.sep}resources${path.sep}`)) {
-        return relativePath.slice(`ios${path.sep}resources${path.sep}`.length)
-    }
-    if (relativePath.startsWith(`ios${path.sep}`)) {
-        return relativePath.slice(`ios${path.sep}`.length)
+    // A mac block may name the resources of the iPhone app.
+    for (const folder of ["ios", "mac"]) {
+        for (const prefix of [`${folder}${path.sep}resources${path.sep}`, `${folder}${path.sep}`]) {
+            if (relativePath.startsWith(prefix)) return relativePath.slice(prefix.length)
+        }
     }
     return relativePath
 }
@@ -384,15 +394,15 @@ function validateBundleRelativePath(pluginId, bundleRelativePath) {
     return normalizedPath
 }
 
-function collectIosResources(plugins) {
+function collectResources(plugins, platform) {
     const resources = []
 
     for (const plugin of plugins) {
-        for (const resourcePath of plugin.ios?.resources || []) {
+        for (const resourcePath of plugin[platform]?.resources || []) {
             const resolvedPath = resolveManifestPath(
                 plugin.pluginDir,
                 resourcePath,
-                `ios.resources for '${plugin.id}'`
+                `${platform}.resources for '${plugin.id}'`
             )
             const entries = fs.statSync(resolvedPath).isDirectory()
                 ? walkFiles(resolvedPath, () => true)
@@ -419,34 +429,36 @@ function collectIosResources(plugins) {
     return resources.sort((left, right) => left.bundleRelativePath.localeCompare(right.bundleRelativePath))
 }
 
-function collectIosInfoPlist(plugins) {
+function collectInfoPlist(plugins, platform) {
     let infoPlist = {}
     for (const plugin of plugins) {
         infoPlist = mergeStructuredValues(
             infoPlist,
-            plugin.ios?.infoPlist || {},
-            `ios.infoPlist for '${plugin.id}'`
+            plugin[platform]?.infoPlist || {},
+            `${platform}.infoPlist for '${plugin.id}'`,
+            platform
         )
     }
     return infoPlist
 }
 
-function collectIosEntitlements(plugins) {
+function collectEntitlements(plugins, platform) {
     let entitlements = {}
     for (const plugin of plugins) {
         entitlements = mergeStructuredValues(
             entitlements,
-            plugin.ios?.entitlements || {},
-            `ios.entitlements for '${plugin.id}'`
+            plugin[platform]?.entitlements || {},
+            `${platform}.entitlements for '${plugin.id}'`,
+            platform
         )
     }
     return entitlements
 }
 
-function collectIosUrlSchemes(plugins) {
+function collectUrlSchemes(plugins, platform) {
     const entries = []
     for (const plugin of plugins) {
-        for (const entry of plugin.ios?.urlSchemes || []) {
+        for (const entry of plugin[platform]?.urlSchemes || []) {
             entries.push({
                 name: entry.name || plugin.id,
                 schemes: asUniqueSorted(entry.schemes),
@@ -460,9 +472,9 @@ function collectIosQuerySchemes(plugins) {
     return asUniqueSorted(plugins.flatMap((plugin) => plugin.ios?.querySchemes || []))
 }
 
-function copyIosPluginSources(plugins, iosProjectPath, log) {
+function copyPluginSources(plugins, platform, projectPath, log) {
     // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - The destination path components are fixed.
-    const internalRoot = path.join(iosProjectPath, "Sources", "Core", "Plugins", "Internal")
+    const internalRoot = path.join(projectPath, "Sources", "Core", "Plugins", "Internal")
     fs.rmSync(internalRoot, { recursive: true, force: true })
     ensureDir(internalRoot)
 
@@ -470,30 +482,33 @@ function copyIosPluginSources(plugins, iosProjectPath, log) {
     for (const plugin of plugins) {
         // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - plugin.id is sanitized before being used as a path component.
         const pluginOutputDir = path.join(internalRoot, sanitizeForPath(plugin.id))
-        const codeFiles = walkFiles(plugin.ios.sourceDir, (name) => name.endsWith(".swift"))
+        const codeFiles = walkFiles(plugin[platform].sourceDir, (name) => name.endsWith(".swift"))
 
         for (const sourcePath of codeFiles) {
-            // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - sourcePath is produced by walking plugin.ios.sourceDir.
-            const targetPath = path.join(pluginOutputDir, path.relative(plugin.ios.sourceDir, sourcePath))
+            // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - sourcePath is produced by walking plugin[platform].sourceDir.
+            const targetPath = path.join(
+                pluginOutputDir,
+                path.relative(plugin[platform].sourceDir, sourcePath)
+            )
             ensureDir(path.dirname(targetPath))
             fs.copyFileSync(sourcePath, targetPath)
             copiedCount++
         }
     }
 
-    log(`Copied ${copiedCount} iOS plugin source file(s)`, "info")
+    log(`Copied ${copiedCount} ${LABELS[platform]} plugin source file(s)`, "info")
 }
 
 function formatSwiftDictionary(entries, emptyLiteral = "[:]") {
     return entries.length === 0 ? emptyLiteral : `[\n${entries.join(",\n")}\n    ]`
 }
 
-function generatePluginRegistryFiles(plugins, iosProjectPath) {
+function generatePluginRegistryFiles(plugins, platform, projectPath) {
     const pluginFactories = {}
     const pluginToCommands = {}
 
     for (const plugin of plugins) {
-        pluginFactories[plugin.id] = plugin.ios.className
+        pluginFactories[plugin.id] = plugin[platform].className
         pluginToCommands[plugin.id] = asUniqueSorted(plugin.commands)
     }
 
@@ -520,13 +535,17 @@ enum GeneratedPluginIndex {
 `
 
     // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - The destination path components are fixed.
-    const pluginsDir = path.join(iosProjectPath, "Sources", "Core", "Plugins")
+    const pluginsDir = path.join(projectPath, "Sources", "Core", "Plugins")
     ensureDir(pluginsDir)
     // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - The generated filename is fixed.
     fs.writeFileSync(path.join(pluginsDir, "GeneratedPluginIndex.swift"), indexContent)
 }
 
-function composeIosPlugins({ corePluginsRoot, externalPluginRoots = [], iosProjectPath, pluginConfig, log }) {
+/** The composition both platforms share: validate, select, copy the sources and write the registry. */
+function composePlugins(
+    platform,
+    { corePluginsRoot, externalPluginRoots = [], projectPath, pluginConfig, log }
+) {
     // externalPluginRoots: plugin directories shipped by npm packages (e.g. catalyst-ai's
     // plugins/ai), same manifest format as the internal plugins. They flow through the same
     // validation/toggle/dependency/entitlement path, so a clash with an internal plugin id fails loudly.
@@ -534,30 +553,70 @@ function composeIosPlugins({ corePluginsRoot, externalPluginRoots = [], iosProje
         ...discoverInternalPlugins(corePluginsRoot, log),
         ...externalPluginRoots.flatMap((root) => discoverInternalPlugins(root, log)),
     ]
-    validatePlugins(discovered)
+    validatePlugins(discovered, platform)
     const enabled = selectPluginsByConfig(discovered, pluginConfig, log)
-    const selected = selectPluginsForPlatform(enabled, "ios", log)
-    validateSelectedPluginSources(selected)
-    const iosDependencies = collectIosDependencies(selected)
-    const infoPlist = collectIosInfoPlist(selected)
-    const urlSchemes = collectIosUrlSchemes(selected)
-    const querySchemes = collectIosQuerySchemes(selected)
-    const entitlements = collectIosEntitlements(selected)
-    const resources = collectIosResources(selected)
-    copyIosPluginSources(selected, iosProjectPath, log)
-    generatePluginRegistryFiles(selected, iosProjectPath)
+    const selected = selectPluginsForPlatform(enabled, platform, log)
+    validateSelectedPluginSources(selected, platform)
+    const parts = {
+        dependencies: collectDependencies(selected, platform),
+        infoPlist: collectInfoPlist(selected, platform),
+        urlSchemes: collectUrlSchemes(selected, platform),
+        entitlements: collectEntitlements(selected, platform),
+        resources: collectResources(selected, platform),
+    }
+    copyPluginSources(selected, platform, projectPath, log)
+    generatePluginRegistryFiles(selected, platform, projectPath)
 
-    log(`Plugin composition complete (${selected.length} enabled iOS plugin(s))`, "success")
+    log(`Plugin composition complete (${selected.length} enabled ${LABELS[platform]} plugin(s))`, "success")
     return {
+        selected,
+        unsupported: enabled.filter((plugin) => !selected.includes(plugin)),
         pluginCount: selected.length,
         commandCount: selected.reduce((total, plugin) => total + plugin.commands.length, 0),
-        iosDependencies,
+        ...parts,
+    }
+}
+
+function composeIosPlugins({ iosProjectPath, ...options }) {
+    const {
+        selected,
+        dependencies,
+        pluginCount,
+        commandCount,
         infoPlist,
         urlSchemes,
-        querySchemes,
+        entitlements,
+        resources,
+    } = composePlugins("ios", { ...options, projectPath: iosProjectPath })
+    return {
+        pluginCount,
+        commandCount,
+        iosDependencies: dependencies,
+        infoPlist,
+        urlSchemes,
+        querySchemes: collectIosQuerySchemes(selected),
         entitlements,
         resources,
     }
 }
 
-module.exports = { composeIosPlugins }
+/**
+ * The plugins of a Mac app. `unsupported` names the enabled ones without a `mac` block.
+ * `projectPath` receives the same tree as an iOS project: Sources/Core/Plugins.
+ */
+function composeMacPlugins(options) {
+    const { dependencies, infoPlist, urlSchemes, entitlements, resources, unsupported } = composePlugins(
+        "mac",
+        options
+    )
+    return {
+        dependencies,
+        infoPlist,
+        urlSchemes,
+        entitlements,
+        resources,
+        unsupported: unsupported.map((plugin) => plugin.id),
+    }
+}
+
+module.exports = { composeIosPlugins, composeMacPlugins }

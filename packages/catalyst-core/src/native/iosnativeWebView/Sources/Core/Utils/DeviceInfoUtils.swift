@@ -6,7 +6,11 @@
 //
 
 import Foundation
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 import os
 import CatalystCoreLogic
 
@@ -21,18 +25,17 @@ class DeviceInfoUtils {
     static func getDeviceInfo() -> [String: Any] {
         logger.debug("Fetching device information")
 
-        let device = UIDevice.current
-        let screen = UIScreen.main
+        let screen = getScreenDimensions()
 
         // Basic device information
         var deviceInfo: [String: Any] = [
-            "model": device.model,
+            "model": getDeviceModel(),
             "manufacturer": "Apple",
-            "platform": "ios",
-            "systemVersion": device.systemVersion,
+            "platform": CatalystConstants.platform,
+            "systemVersion": getSystemVersion(),
             // Screen dimensions in actual pixels
-            "screenWidth": Int(screen.bounds.width * screen.scale),
-            "screenHeight": Int(screen.bounds.height * screen.scale),
+            "screenWidth": screen.width,
+            "screenHeight": screen.height,
             "screenDensity": screen.scale
         ]
 
@@ -43,25 +46,37 @@ class DeviceInfoUtils {
     }
 
     /// Get device model name
-    /// - Returns: Device model string (e.g., "iPhone", "iPad")
+    /// - Returns: Device model string (e.g., "iPhone", "iPad", "Mac")
     static func getDeviceModel() -> String {
+        #if canImport(UIKit)
         return UIDevice.current.model
+        #else
+        return "Mac"
+        #endif
     }
 
-    /// Get iOS system version
+    /// Get system version
     /// - Returns: System version string (e.g., "17.0")
     static func getSystemVersion() -> String {
+        #if canImport(UIKit)
         return UIDevice.current.systemVersion
+        #else
+        let version = ProcessInfo.processInfo.operatingSystemVersion
+        return "\(version.majorVersion).\(version.minorVersion).\(version.patchVersion)"
+        #endif
     }
 
     /// Get screen dimensions
     /// - Returns: Tuple containing width, height, and scale factor
     static func getScreenDimensions() -> (width: Int, height: Int, scale: CGFloat) {
-        let screen = UIScreen.main
-        let width = Int(screen.bounds.width * screen.scale)
-        let height = Int(screen.bounds.height * screen.scale)
-        let scale = screen.scale
-
-        return (width: width, height: height, scale: scale)
+        #if canImport(UIKit)
+        let size = UIScreen.main.bounds.size
+        let scale = UIScreen.main.scale
+        #else
+        // The screen of the window that has the keyboard focus.
+        let size = NSScreen.main?.frame.size ?? .zero
+        let scale = NSScreen.main?.backingScaleFactor ?? 1
+        #endif
+        return (width: Int(size.width * scale), height: Int(size.height * scale), scale: scale)
     }
 }

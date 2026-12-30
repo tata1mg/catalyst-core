@@ -8,6 +8,8 @@ final class PageController: NSObject {
     let webView: WKWebView
     private let startURL: URL
     private let bridge: MacBridge
+    /// The window's view controller, so that sheets and plugins have one to present from.
+    private let host = NSViewController()
     private var lastURL: URL
     private var retryTimer: Timer?
     /// Between a navigation the window agreed to and its first byte. What comes in between is a redirect of it.
@@ -22,7 +24,8 @@ final class PageController: NSObject {
         bridge.register(in: configuration.userContentController)
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init()
-        bridge.connect(to: webView)
+        host.view = webView
+        bridge.connect(to: webView, in: host)
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true
@@ -33,8 +36,9 @@ final class PageController: NSObject {
 
     func attach(to window: NSWindow) {
         self.window = window
-        webView.frame = window.contentLayoutRect
-        window.contentView = webView
+        // A window takes the size of the view controller it is given.
+        webView.frame = window.contentRect(forFrameRect: window.frame)
+        window.contentViewController = host
         bridge.watchTitleBar(of: window)
     }
 
@@ -239,7 +243,7 @@ extension PageController: WKUIDelegate {
         decisionHandler: @escaping (WKPermissionDecision) -> Void
     ) {
         let trusted = MediaPermissionPolicy.isTrustedOrigin(
-            origin: origin.url,
+            origin: origin.originURL,
             appURL: startURL,
             allowedUrlRules: ConfigConstants.allowedUrls,
             isMainFrame: frame.isMainFrame
@@ -301,15 +305,5 @@ extension PageController: WKUIDelegate {
     private func present(_ panel: NSOpenPanel, completion: @escaping (NSApplication.ModalResponse) -> Void) {
         guard let window, window.isVisible else { return panel.begin(completionHandler: completion) }
         panel.beginSheetModal(for: window, completionHandler: completion)
-    }
-}
-
-extension WKSecurityOrigin {
-    var url: URL? {
-        var parts = URLComponents()
-        parts.scheme = self.protocol
-        parts.host = host
-        if port != 0 { parts.port = port }
-        return parts.url
     }
 }

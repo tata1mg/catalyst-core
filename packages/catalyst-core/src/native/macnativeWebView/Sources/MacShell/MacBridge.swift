@@ -17,6 +17,7 @@ final class MacBridge: NSObject {
     ]
 
     private let appURL: URL
+    private var plugins: PluginBridge?
     private weak var window: NSWindow?
     private weak var webView: WKWebView?
     private var page: BridgeJavaScriptInterface?
@@ -39,9 +40,18 @@ final class MacBridge: NSObject {
         ))
     }
 
-    func connect(to webView: WKWebView) {
+    /// `host` is the view controller the page is in: plugins present from it.
+    func connect(to webView: WKWebView, in host: NSViewController) {
         self.webView = webView
         page = BridgeJavaScriptInterface(webView: webView)
+        let plugins = PluginBridge(
+            webView: webView,
+            viewController: host,
+            trustedOrigin: appURL,
+            allowedUrlRules: ConfigConstants.allowedUrls
+        )
+        plugins.register()
+        self.plugins = plugins
         if ConfigConstants.Notifications.enabled { notifications.start { [weak self] in self?.window?.makeKeyAndOrderFront(nil) } }
     }
 
@@ -102,7 +112,7 @@ final class MacBridge: NSObject {
 extension MacBridge: WKScriptMessageHandler {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         // Only the app's own page drives native code: not a frame in it, and not a website it was taken to.
-        guard message.frameInfo.isMainFrame, isTrusted(message.frameInfo.securityOrigin.url),
+        guard message.frameInfo.isMainFrame, isTrusted(message.frameInfo.securityOrigin.originURL),
               let body = message.body as? [String: Any], let command = body["command"] as? String else { return }
         run(command, data: body["data"])
     }
@@ -112,7 +122,7 @@ extension MacBridge: WKScriptMessageHandler {
     private func run(_ command: String, data: Any?) {
         let text = (data as? String).flatMap { $0.isEmpty ? nil : $0 }
         switch command {
-        case "getDeviceInfo": page?.sendJSONCallback(eventName: "ON_DEVICE_INFO_SUCCESS", data: deviceInfo())
+        case "getDeviceInfo": page?.sendJSONCallback(eventName: "ON_DEVICE_INFO_SUCCESS", data: DeviceInfoUtils.getDeviceInfo())
         case "getNetworkStatus": sendNetworkStatus()
         case "getSafeArea": page?.sendJSONCallback(eventName: "ON_SAFE_AREA_INSETS_UPDATED", data: safeArea)
         case "openInBrowser": openInBrowser(text)
@@ -141,22 +151,6 @@ extension MacBridge: WKScriptMessageHandler {
         default:
             page?.sendErrorCallback(eventName: "BRIDGE_ERROR", error: "Unsupported command: \(command)", code: "UNSUPPORTED_COMMAND")
         }
-    }
-
-    private func deviceInfo() -> [String: Any] {
-        let screen = window?.screen ?? NSScreen.main
-        let scale = screen?.backingScaleFactor ?? 1
-        let version = ProcessInfo.processInfo.operatingSystemVersion
-        return [
-            "model": "Mac",
-            "manufacturer": "Apple",
-            "platform": CatalystConstants.platform,
-            "systemVersion": "\(version.majorVersion).\(version.minorVersion).\(version.patchVersion)",
-            "screenWidth": Int((screen?.frame.width ?? 0) * scale),
-            "screenHeight": Int((screen?.frame.height ?? 0) * scale),
-            "screenDensity": scale,
-            "appInfo": ConfigConstants.appInfo,
-        ]
     }
 
     private func sendNetworkStatus() {

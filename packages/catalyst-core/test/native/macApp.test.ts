@@ -14,6 +14,7 @@ import {
 import { resolveMacConfig } from "../../src/native/buildMac/config.js"
 import { assertSwift } from "../../src/native/buildMac/index.js"
 import { SHARED_SOURCES, writeMacProject } from "../../src/native/buildMac/project.js"
+import { composeMacPlugins } from "../../src/native/pluginComposerIos.js"
 import { NATIVE_COMMANDS } from "../../src/native/bridge/constants/NativeInterfaces.js"
 
 const temps: string[] = []
@@ -111,7 +112,9 @@ describe("the Swift package a Mac build compiles", () => {
             mac: resolveMacConfig(raw),
             appName: 'Acme "Shop"',
             generateConstants: generateConstants(content),
-        })
+            composePlugins: (projectPath: string) =>
+                composeMacPlugins({ corePluginsRoot: "", projectPath, pluginConfig: {}, log: () => {} }),
+        }).then(({ project }) => project)
 
     it("holds the shell, the shared iOS files, CoreLogic and the app's settings", async () => {
         const appRoot = tempDir()

@@ -2,7 +2,9 @@ import { execFileSync, spawnSync } from "child_process"
 import fs from "fs"
 import path from "path"
 import createIosConfigPhase from "../buildIos/config.js"
+import { resolvePluginConfig } from "../internalPluginUtils.js"
 import { resolveNativeConfig } from "../nativeConfig.js"
+import { composeMacPlugins } from "../pluginComposerIos.js"
 import { assertReleaseFolderFree, DEFAULT_VERSION_NAME, ensureBuildOutputIgnore } from "../releaseOutput.js"
 import { nativeError, runInteractiveCommand } from "../utils.js"
 import { MIN_MACOS, macOutputDir, macProductName, quitRunningApp, writeApp } from "./app.js"
@@ -76,6 +78,22 @@ function createMacBuild(config, { release: releaseFlag, url, appRoot, nativeRoot
             progress,
         }).generateConfigConstants()
 
+    const composePlugins = (projectPath) => {
+        const plugins = composeMacPlugins({
+            corePluginsRoot: path.join(nativeRoot, "internal-plugins"),
+            projectPath,
+            pluginConfig: resolvePluginConfig(WEBVIEW_CONFIG),
+            log,
+        })
+        if (plugins.unsupported.length) {
+            log(
+                `No Mac version of ${plugins.unsupported.join(", ")}: its commands fail in the Mac app`,
+                "warning"
+            )
+        }
+        return plugins
+    }
+
     /** Compile for this Mac, or for one architecture, and return the executable. */
     async function compile(project, arch = "") {
         const args = [
@@ -102,7 +120,14 @@ function createMacBuild(config, { release: releaseFlag, url, appRoot, nativeRoot
 
     async function build() {
         // generateConfigConstants starts and completes the config step.
-        const project = await writeMacProject({ appRoot, nativeRoot, mac, appName, generateConstants })
+        const { project, plugins } = await writeMacProject({
+            appRoot,
+            nativeRoot,
+            mac,
+            appName,
+            generateConstants,
+            composePlugins,
+        })
         const workDir = path.dirname(project)
 
         progress.start("build")
@@ -125,6 +150,7 @@ function createMacBuild(config, { release: releaseFlag, url, appRoot, nativeRoot
             publicPath: path.join(appRoot, "public"),
             workDir,
             identity: mac.signingIdentity,
+            plugins,
             app: {
                 appId: resolved.appId,
                 appName,

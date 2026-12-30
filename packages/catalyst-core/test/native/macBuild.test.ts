@@ -190,6 +190,18 @@ describe("a debug build", () => {
         expect(read(appRoot, ".catalyst", "mac", file)).toContain('url = "http://localhost:4000"')
     })
 
+    it("adds the plugins the app turned on, and rejects one it does not know", async () => {
+        const { build, appPath, progress } = createBuild({ plugins: { deviceInfo: true } })
+        await build()
+        const index = "MacShell/Sources/MacShell/Plugins/GeneratedPluginIndex.swift"
+        expect(read(appRoot, ".catalyst", "mac", index)).toContain("DeviceInfoPlugin()")
+        expect(progress.lines.join()).not.toContain("No Mac version")
+        expect(fs.existsSync(appPath)).toBe(true)
+        await expect(createBuild({ plugins: { typo: true } }).build()).rejects.toThrow(
+            "Unknown plugin toggle key(s) in WEBVIEW_CONFIG.plugins: typo"
+        )
+    })
+
     it("does without an icon and an offline page", async () => {
         fs.rmSync(path.join(appRoot, "public"), { recursive: true })
         const { build, appPath } = createBuild()

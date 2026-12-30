@@ -1,8 +1,19 @@
 import Foundation
 import WebKit
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 import os
 import CatalystCoreLogic
+
+/// What a plugin presents from: the view controller the page is in.
+#if canImport(UIKit)
+public typealias PluginViewController = UIViewController
+#else
+public typealias PluginViewController = NSViewController
+#endif
 
 private let pluginBridgeLogger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.app", category: "PluginBridge")
 
@@ -40,7 +51,11 @@ extension WKSecurityOrigin {
         components.host = host
         components.port = port == 0 ? nil : port
         guard let url = components.url else { return nil }
+        #if canImport(UIKit)
         return OfflineCacheService.shared.originalURL(forOfflineURL: url) ?? url
+        #else
+        return url
+        #endif
     }
 }
 
@@ -52,7 +67,7 @@ extension WKScriptMessage: PluginBridgeMessage {
 
 final class PluginBridge: NSObject {
     private weak var webView: WKWebView?
-    private weak var viewController: UIViewController?
+    private weak var viewController: PluginViewController?
     /// The app's own origin (the URL the WebView was loaded with). Only its main frame (or an explicit origin-prefix
     /// entry in `allowedUrlRules`) may drive plugins.
     private let trustedOrigin: URL?
@@ -68,7 +83,7 @@ final class PluginBridge: NSObject {
     private let systemPluginId = "__bridge__"
 
     /// A nil `trustedOrigin` with no explicit `allowedUrlRules` rejects every message (fail closed).
-    init(webView: WKWebView, viewController: UIViewController, trustedOrigin: URL?, allowedUrlRules: [String] = []) {
+    init(webView: WKWebView, viewController: PluginViewController, trustedOrigin: URL?, allowedUrlRules: [String] = []) {
         self.webView = webView
         self.viewController = viewController
         self.trustedOrigin = trustedOrigin
@@ -274,7 +289,7 @@ extension PluginBridge: WKScriptMessageHandler {
 
 public final class PluginBridgeContext {
     public weak var webView: WKWebView?
-    public weak var viewController: UIViewController?
+    public weak var viewController: PluginViewController?
 
     private let systemPluginId = "__bridge__"
     private let bridgeErrorEvent = "PLUGIN_BRIDGE_ERROR"
@@ -285,7 +300,7 @@ public final class PluginBridgeContext {
 
     init(
         webView: WKWebView?,
-        viewController: UIViewController?,
+        viewController: PluginViewController?,
         pluginId: String,
         command: String?,
         requestId: String?
