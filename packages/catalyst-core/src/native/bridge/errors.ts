@@ -97,7 +97,8 @@ export const translateError = (nativeError: any): StandardError => {
     if (nativeError.code === ERROR_CODES.FEATURE_UNSUPPORTED) return nativeError
 
     // iOS and the Mac send { error, code }, Android and some callers the text itself.
-    const reason: string | null = typeof nativeError.error === "string" ? nativeError.error : null
+    const given = typeof nativeError === "string" ? nativeError : nativeError.error
+    const reason: string | null = typeof given === "string" ? given : null
     const errorText = reason ?? nativeError.toString()
     const errorString = errorText.toLowerCase()
 

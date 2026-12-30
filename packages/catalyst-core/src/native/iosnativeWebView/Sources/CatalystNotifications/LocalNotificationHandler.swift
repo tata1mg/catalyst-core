@@ -177,7 +177,10 @@ class LocalNotificationHandler: NSObject, UNUserNotificationCenterDelegate {
         let autoCancel = userInfo["autoCancel"] as? Bool ?? true
 
         // Handle action responses
-        if response.actionIdentifier != UNNotificationDefaultActionIdentifier {
+        if response.actionIdentifier == UNNotificationDismissActionIdentifier {
+            // Closed, not opened: Android does nothing then either.
+            logger.debug("Notification dismissed")
+        } else if response.actionIdentifier != UNNotificationDefaultActionIdentifier {
             // Action button was tapped
             handleActionResponse(response, notificationData: notificationData)
         } else {
@@ -228,7 +231,7 @@ class LocalNotificationHandler: NSObject, UNUserNotificationCenterDelegate {
         logger.info("Action button tapped: \(actionId)")
 
         // Build notification URL with action
-        let notificationURL = buildNotificationUrl(baseURL: baseURL, action: actionId, data: notificationData)
+        let notificationURL = NotificationLink.address(baseURL: baseURL, action: actionId, data: notificationData)
 
         // Notify JavaScript about action
         onNotificationReceived?("NOTIFICATION_ACTION_PERFORMED", [
@@ -243,11 +246,11 @@ class LocalNotificationHandler: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    private func handleNotificationTap(notificationData: [String: Any]) {
+    func handleNotificationTap(notificationData: [String: Any]) {
         logger.info("Notification tapped")
 
         // Build notification URL
-        let notificationURL = buildNotificationUrl(baseURL: baseURL, action: nil, data: notificationData)
+        let notificationURL = NotificationLink.address(baseURL: baseURL, data: notificationData)
 
         // Notify JavaScript about tap
         onNotificationReceived?("NOTIFICATION_TAPPED", [
@@ -260,37 +263,4 @@ class LocalNotificationHandler: NSObject, UNUserNotificationCenterDelegate {
             onDeepLinkRequested?(url)
         }
     }
-
-    // MARK: - Notification URL Building
-
-    private func buildNotificationUrl(baseURL: String, action: String?, data: [String: Any]) -> String {
-        var url = "\(baseURL)/notification"
-        var params: [String] = []
-
-        // Add action if present
-        if let action = action {
-            let encodedAction = action.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? action
-            params.append("action=\(encodedAction)")
-        }
-
-        // Add data if present
-        if !data.isEmpty {
-            do {
-                let jsonData = try JSONSerialization.data(withJSONObject: data, options: [])
-                if let jsonString = String(data: jsonData, encoding: .utf8) {
-                    let encodedData = jsonString.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-                    params.append("data=\(encodedData)")
-                }
-            } catch {
-                logger.error("Failed to serialize notification data: \(error.localizedDescription)")
-            }
-        }
-
-        if !params.isEmpty {
-            url += "?" + params.joined(separator: "&")
-        }
-
-        return url
-    }
-
 }

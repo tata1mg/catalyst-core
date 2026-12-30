@@ -185,7 +185,7 @@ The app is a window with the Mac's own web view and the same bridge as on the ph
 | `useDeviceInfo`, `useNetworkStatus`, `useSafeArea` | Native |
 | `useIntent` | Native. `openFile` downloads the file with the page's cookies and opens it in the app that owns its type; a program is refused with `UNSUPPORTED_FILE_TYPE` |
 | `useMicrophone`, `useTranscribe`, `useSpeechRecognition` | Native permission and on-device speech recognition; recording is the web view's, as on the phones |
-| `useNotification` | Native local notifications, with buttons, picture and sound as on iOS, and Dock badge, with `notifications.enabled`. A click brings the window to the front and sends the event; the window stays on its page. Push fails with `RUNTIME-NATIVE-014`: it needs a provisioning profile |
+| `useNotification` | Native local notifications, with buttons, picture and sound as on iOS, and Dock badge, with `notifications.enabled`. A click brings the window to the front and opens `/notification`, with the button in `action` and the notification's `data` as JSON, as on the phones. Push fails with `RUNTIME-NATIVE-014`: it needs a provisioning profile |
 | `useCamera` | Native: a sheet with the picture, a button to take it and a choice of camera. The photo is a data URL |
 | `useFilePicker`, `useVideoStream` | Their browser version: the Mac's file dialog, and `getUserMedia`. `useFilePicker` keeps to the count and size limits, and `getFileObject` returns the picked `File` |
 | `useAI` | `provider: "auto"` reads `routing.onDevice.mac`, then `web-desktop`, then `web`. In-page models run on WebGPU |

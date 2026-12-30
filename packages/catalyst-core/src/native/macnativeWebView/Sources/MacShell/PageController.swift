@@ -26,7 +26,7 @@ final class PageController: NSObject {
         webView = WKWebView(frame: .zero, configuration: configuration)
         super.init()
         host.view = webView
-        bridge.connect(to: webView, in: host)
+        bridge.connect(to: webView, in: host) { [weak self] url in self?.go(to: url) }
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true
@@ -46,8 +46,15 @@ final class PageController: NSObject {
 
     /// The first page: the app's start page, or the one a link opened the app with.
     func load(_ link: URL? = nil) {
-        lastURL = link.flatMap { DeepLink.target(of: $0, appURL: startURL) } ?? startURL
-        var request = URLRequest(url: lastURL)
+        go(to: link.flatMap { DeepLink.target(of: $0, appURL: startURL) } ?? startURL)
+    }
+
+    /// Brings the window to the front on a page of the app, whatever it was showing or loading.
+    private func go(to url: URL) {
+        window?.makeKeyAndOrderFront(nil)
+        stopRetrying()
+        lastURL = url
+        var request = URLRequest(url: url)
         if !ConfigConstants.appInfo.isEmpty { request.setValue(ConfigConstants.appInfo, forHTTPHeaderField: "X-App-Info") }
         // The server renders the first page with its insets, as for the phones.
         for (edge, value) in bridge.safeArea { request.setValue(String(value), forHTTPHeaderField: "X-Safe-Area-\(edge.capitalized)") }
@@ -87,10 +94,7 @@ final class PageController: NSObject {
         window?.makeKeyAndOrderFront(nil)
         guard let target = DeepLink.target(of: link, appURL: startURL) else { return }
         guard let current = webView.url, isAppOrigin(current), !webView.isLoading else {
-            lastURL = target
-            stopRetrying()
-            webView.load(URLRequest(url: target))
-            return
+            return go(to: target)
         }
         webView.callAsyncJavaScript("""
         const { pathname, search, hash } = new URL(target);

@@ -15,17 +15,13 @@ final class MacNotifications {
         self.send = send
     }
 
-    /// `onOpen` runs when the person clicked a notification or a button on it.
-    func start(onOpen: @escaping () -> Void) {
-        // onDeepLinkRequested stays empty. The phones go to deepLinkURL (/notification) themselves; a page that stays
-        // open in its window gets that address with the event and decides.
+    /// `open` gets the page of a clicked notification, as on the phones: /notification with the button and the data.
+    /// The page that is there hears of it first. macOS repeats the click that started the app once this is set.
+    func start(open: @escaping (URL) -> Void) {
         handler.onNotificationReceived = { [weak self] event, data in
-            DispatchQueue.main.async {
-                let dismissed = data["action"] as? String == UNNotificationDismissActionIdentifier
-                if event != "NOTIFICATION_RECEIVED", !dismissed { onOpen() }
-                self?.send(event, data)
-            }
+            DispatchQueue.main.async { self?.send(event, data) }
         }
+        handler.onDeepLinkRequested = { url in DispatchQueue.main.async { open(url) } }
         center.delegate = handler
         NotificationChannelManager.setupChannels()
     }

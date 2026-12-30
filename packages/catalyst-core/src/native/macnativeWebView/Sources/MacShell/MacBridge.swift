@@ -36,8 +36,10 @@ final class MacBridge: NSObject {
     private var camera: MacCamera?
     private var isScreenSecure = false
     private var watchesNetwork = false
+    /// What was in a notification is for the app's own page, not for a website the window was taken to.
     private lazy var notifications = MacNotifications { [weak self] event, data in
-        self?.page?.sendJSONCallback(eventName: event, data: data)
+        guard let self, isTrusted(webView?.url) else { return }
+        page?.sendJSONCallback(eventName: event, data: data)
     }
 
     init(appURL: URL) {
@@ -60,8 +62,8 @@ final class MacBridge: NSObject {
         }
     }
 
-    /// `host` is the view controller the page is in: plugins present from it.
-    func connect(to webView: WKWebView, in host: NSViewController) {
+    /// `host` is the view controller the page is in: plugins present from it. `open` loads the page of a notification.
+    func connect(to webView: WKWebView, in host: NSViewController, open: @escaping (URL) -> Void) {
         self.webView = webView
         self.host = host
         page = BridgeJavaScriptInterface(webView: webView)
@@ -73,7 +75,7 @@ final class MacBridge: NSObject {
         )
         plugins.register()
         self.plugins = plugins
-        if ConfigConstants.Notifications.enabled { notifications.start { [weak self] in self?.window?.makeKeyAndOrderFront(nil) } }
+        if ConfigConstants.Notifications.enabled { notifications.start(open: open) }
     }
 
     // MARK: - The page
