@@ -37,6 +37,7 @@ describe("registry with a DOM", () => {
     beforeEach(() => __resetForTests())
     afterEach(() => {
         delete document.modelContext
+        delete navigator.modelContext
         __resetForTests()
     })
 
@@ -144,6 +145,34 @@ describe("registry with a DOM", () => {
         expect(res.error.message).toBe("backend down")
     })
 
+    it("finishes framework cleanup when the unregister fallback throws", () => {
+        let registrationSignal
+        let abortedBeforeFallback
+        const unregister = vi.fn(() => {
+            abortedBeforeFallback = registrationSignal.aborted
+            throw new Error("Backend unavailable")
+        })
+        document.modelContext = {
+            registerTool: (_spec, { signal }) => {
+                registrationSignal = signal
+                return "legacy-receipt"
+            },
+            unregisterTool: unregister,
+        }
+        const owner = newOwnerKey()
+        registerTool(owner, "", makeSpec())
+        const unreg = listen("webmcp:unregister")
+        try {
+            expect(() => unregisterTool(owner)).not.toThrow()
+            expect(unregister).toHaveBeenCalledExactlyOnceWith("t")
+            expect(abortedBeforeFallback).toBe(true)
+            expect(inspect().tools).toEqual([])
+            expect(unreg.events).toEqual([{ name: "t", id: "legacy-receipt" }])
+        } finally {
+            unreg.off()
+        }
+    })
+
     it("updateToolSpec re-registers only on a real change", () => {
         const calls = []
         document.modelContext = {
@@ -183,6 +212,82 @@ describe("registry with a DOM", () => {
         unregisterTool(k)
         expect(signal.aborted).toBe(true)
         expect(() => unregisterTool(k)).not.toThrow()
+    })
+
+    it("replaces a tool cleanly when the same ownerKey re-registers", () => {
+        const k = newOwnerKey()
+        expect(registerTool(k, "/a", makeSpec({ name: "t", description: "first" })).ok).toBe(true)
+        const second = registerTool(k, "/b", makeSpec({ name: "t", description: "second" }))
+        expect(second.ok).toBe(true)
+        expect(inspect().tools).toHaveLength(1)
+        expect(inspect().tools[0].routePath).toBe("/b")
+    })
+
+    it("discovers navigator.modelContext when document.modelContext is absent", () => {
+        const calls = []
+        Object.defineProperty(navigator, "modelContext", {
+            configurable: true,
+            value: {
+                registerTool: (s) => (calls.push(s), { id: "nav-1", unregister() {} }),
+                getTools: () => [],
+            },
+        })
+        expect(hasBackend()).toBe(true)
+        expect(isNative()).toBe(true)
+        const res = registerTool(newOwnerKey(), "", makeSpec({ name: "nav_tool" }))
+        expect(res.ok).toBe(true)
+        expect(res.receipt.id).toBe("nav-1")
+        expect(calls).toHaveLength(1)
+    })
+
+    it("rejects calls to a captured wrapped execute with WEBMCP_ABORTED after unregister", async () => {
+        let capturedSpec
+        document.modelContext = {
+            registerTool: (s) => {
+                capturedSpec = s
+                return { id: "cap-1", unregister() {} }
+            },
+            getTools: () => [],
+        }
+        const k = newOwnerKey()
+        registerTool(k, "/p", makeSpec({ name: "stale_wrapped" }))
+        unregisterTool(k)
+        await expect(capturedSpec.execute({})).rejects.toMatchObject({ code: "WEBMCP_ABORTED" })
+    })
+
+    it("returns false from synthetic receipt unregister when api.unregisterTool throws or is missing", () => {
+        document.modelContext = {
+            registerTool: () => "s1",
+            unregisterTool: () => {
+                throw new Error("boom")
+            },
+            getTools: () => [],
+        }
+        const r1 = registerTool(newOwnerKey(), "", makeSpec({ name: "t1" }))
+        expect(r1.receipt.unregister()).toBe(false)
+
+        __resetForTests()
+        document.modelContext = {
+            registerTool: () => "s2",
+            getTools: () => [],
+        }
+        const r2 = registerTool(newOwnerKey(), "", makeSpec({ name: "t2" }))
+        expect(r2.receipt.unregister()).toBe(false)
+    })
+
+    it("skips property validation when inputSchema is not an object schema or lacks properties", async () => {
+        registerTool(
+            newOwnerKey(),
+            "",
+            makeSpec({ name: "arr_tool", inputSchema: { type: "array" }, execute: async () => "arr-ok" })
+        )
+        registerTool(
+            newOwnerKey(),
+            "",
+            makeSpec({ name: "bare_obj", inputSchema: { type: "object" }, execute: async () => "obj-ok" })
+        )
+        expect(await invokeTool("arr_tool", { anything: 1 })).toBe("arr-ok")
+        expect(await invokeTool("bare_obj", { anything: 2 })).toBe("obj-ok")
     })
 })
 

@@ -28,9 +28,13 @@ built from the current content.
 Everything under `content/` is the source. `scripts/generate-docs-manifest.mjs`
 walks it and emits, into the gitignored `src/js/generated/`:
 
-- `docsManifest.json` — title, description, category chain, TOC, prev/next, and
-  the text the search modal indexes
-- `docsRoutes.jsx` — one route per page
+- `docsManifest.json` — URL and page metadata: title, description, category
+  chain, TOC, prev/next (no search text)
+- `docsSearch.json` — URL-keyed `searchText` used by the search modal and the
+  WebMCP tools, loaded lazily by `search.js`
+- `docsRoutes.jsx` — one route per page, each loaded through `split()`
+- `pages/route-N.jsx` and `pageFactories.jsx` — the per-page route modules
+  (compiled MDX, `<head>` tags, JSON-LD) and the helpers they share
 - compiled MDX, one `.mjs` module per page
 
 It also copies images into `public/`, and writes one
@@ -217,3 +221,9 @@ a mint-tinted background, add `"card": { "tone": "mint" }` to its entry in
 `docs/release-pages.json`. Omit the field for the default purple tint. The card
 uses the same logo, text colours and layout with either palette. The `poster`
 field still supplies the film thumbnail and social metadata.
+
+### Content Security Policy
+
+For docs UI, put styles in CSS classes. Inline `style` attributes are blocked.
+Inline scripts and style tags need the request nonce or a matching CSP hash.
+Check the production build with `node scripts/check-csp.mjs <baseUrl>` from `docs/`.
