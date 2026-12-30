@@ -129,12 +129,13 @@ it("useLiveTranscribe({ provider: 'device' }) runs the registered engine and nev
     vi.stubGlobal("fetch", fetch)
     const track = { stop: vi.fn() }
     vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: vi.fn(async () => ({ getTracks: () => [track] })) } })
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL: () => {} }))
     let node: any
     vi.stubGlobal("AudioContext", class {
         sampleRate = 16000
         destination = {}
         createMediaStreamSource() { return { connect() {}, disconnect() {} } }
-        createScriptProcessor() { return (node = { connect() {}, disconnect() {} }) }
+        createScriptProcessor() { return (node = { connect() { queueMicrotask(() => node.onaudioprocess({ inputBuffer: { getChannelData: () => [] } })) }, disconnect() {} }) }
         async close() {}
     })
     registerDeviceSpeechEngine(async () => t.engine)

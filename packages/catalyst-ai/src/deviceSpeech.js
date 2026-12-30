@@ -2,7 +2,7 @@
 // session shape and callbacks as the Gemini Live route, so useLiveTranscribe({ provider: "device" }) swaps the backend only.
 // The audio never leaves the page: this file opens the microphone and hands 16 kHz samples to the engine.
 
-import { LIVE_RATE, openMicrophone } from "./liveTranscribe.js"
+import { LIVE_RATE, openMicrophone } from "./microphone.js"
 
 const CHUNK_SAMPLES = 1600 // 100 ms at 16 kHz
 const MAX_WAITING_SECONDS = 120 // audio kept while the engine is still loading
@@ -64,7 +64,7 @@ export function resample(samples, rate) {
 
 /**
  * Starts listening. The microphone opens at once, inside the tap that asked for it, and what is said while the engine still
- * loads is kept and transcribed as soon as it is there. Resolves when the microphone is open.
+ * loads is kept and transcribed as soon as it is there. Resolves, and says "listening", once sound arrives.
  * -> { stop(): Promise<string> final text, cancel() }. Callbacks: onPartial(text), onFinal(textSoFar), onLevel(0..1),
  * onProgress({ percent?, status? } | null once loaded), onStatus("connecting"|"listening"|"finishing"|"closed"), onError(Error).
  * @param {any} [options] Destructured here; typed loosely so TypeScript 7 does not narrow callers to the listed defaults.
@@ -145,7 +145,7 @@ export async function startDeviceTranscription({ language, onPartial, onFinal, o
                     push(chunk)
                 }
             }
-        })
+        }, { onLost: fail })
     } catch (error) {
         over = true
         abort.abort()

@@ -5,8 +5,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { startDeviceTranscription } from "./deviceSpeech.js"
+import { LIVE_RATE, openMicrophone } from "./microphone.js"
 
-export const LIVE_RATE = 16000
+export { LIVE_RATE, openMicrophone }
 const CHUNK_SAMPLES = 1600 // 100 ms at 16 kHz
 const FINISH_QUIET_MS = 1800 // after the end signal, done once the server has been quiet this long (and sent a final)
 const FINISH_MAX_MS = 8000
@@ -83,47 +84,6 @@ export async function requestLiveToken({ basePath = "/ai", model, signal } = {})
     }
     if (!response.ok) throw new Error(data?.error || `Live token request failed (${response.status})`)
     return data
-}
-
-const WORKLET = `class P extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor("pcm-capture",P)`
-
-/** 16 kHz where the browser can, else its own rate. -> a function that releases the microphone. */
-export async function openMicrophone(onSamples) {
-    const media = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } })
-    // Everything after getUserMedia can throw (AudioContext, addModule, the nodes). The microphone is already open by then, and the
-    // caller never receives the function that closes it, so this has to release it itself.
-    let context, source, node
-    try {
-        const Context = globalThis.AudioContext || globalThis.webkitAudioContext
-        try {
-            context = new Context({ sampleRate: LIVE_RATE })
-        } catch {
-            context = new Context()
-        }
-        source = context.createMediaStreamSource(media)
-        if (context.audioWorklet) {
-            const url = URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" }))
-            await context.audioWorklet.addModule(url)
-            URL.revokeObjectURL(url)
-            node = new AudioWorkletNode(context, "pcm-capture")
-            node.port.onmessage = (e) => onSamples(e.data, context.sampleRate)
-        } else {
-            node = context.createScriptProcessor(4096, 1, 1)
-            node.onaudioprocess = (e) => onSamples(new Float32Array(e.inputBuffer.getChannelData(0)), context.sampleRate)
-        }
-        source.connect(node)
-        node.connect(context.destination) // some browsers only run the node when connected; it outputs silence
-    } catch (error) {
-        media.getTracks().forEach((t) => t.stop())
-        try { context?.close?.().catch?.(() => {}) } catch { /* nothing to close */ }
-        throw error
-    }
-    return () => {
-        node.disconnect()
-        source.disconnect()
-        media.getTracks().forEach((t) => t.stop())
-        context.close?.().catch(() => {})
-    }
 }
 
 /**
@@ -228,6 +188,13 @@ export async function startLiveTranscription({ basePath = "/ai", model, onPartia
                     // the socket is closing: its close handler ends the session
                 }
             }
+        }, {
+            onLost: (error) => {
+                if (ended) return
+                onError?.(error)
+                ended = true
+                settle()
+            },
         })
     } catch (err) {
         ws.close()

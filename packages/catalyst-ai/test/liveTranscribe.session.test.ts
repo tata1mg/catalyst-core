@@ -181,8 +181,12 @@ function fakeObjectUrls(url: string) {
 }
 let restoreUrls: () => void = () => {}
 
+/** The page keeps one context for all recordings, so each test closes its own. */
+const openContexts: any[] = []
+afterEach(() => { for (const c of openContexts.splice(0)) c.state = "closed" })
+
 /** Browser audio fakes for the default microphone implementation. */
-function stubAudio({ worklet = true, rateThrows = false, moduleFails = false } = {}) {
+function stubAudio({ worklet = true, moduleFails = false } = {}) {
     const stopTrack = vi.fn()
     const nodes: any[] = []
     const contexts: any[] = []
@@ -191,21 +195,24 @@ function stubAudio({ worklet = true, rateThrows = false, moduleFails = false } =
         sampleRate = 16000
         destination = {}
         audioWorklet = worklet ? { addModule: vi.fn(async () => { if (moduleFails) throw new Error("worklet blocked by CSP") }) } : undefined
-        close = vi.fn(async () => {})
-        constructor(opts?: any) {
-            if (rateThrows && opts) throw new Error("sampleRate unsupported")
+        state = "running"
+        close = vi.fn(async () => { this.state = "closed" })
+        suspend = vi.fn(async () => {})
+        constructor() {
             contexts.push(this)
+            openContexts.push(this)
         }
         createMediaStreamSource() { return { connect: vi.fn(), disconnect: vi.fn() } }
         createScriptProcessor() {
-            const n: any = { connect: vi.fn(), disconnect: vi.fn(), onaudioprocess: null }
+            const n: any = { connect: vi.fn(() => queueMicrotask(() => n.onaudioprocess?.({ inputBuffer: { getChannelData: () => [] } }))), disconnect: vi.fn(), onaudioprocess: null }
             nodes.push(n)
             return n
         }
     }
     class FakeWorkletNode {
         port: any = { onmessage: null }
-        connect = vi.fn()
+        // The first, empty piece says that the microphone is on.
+        connect = vi.fn(() => queueMicrotask(() => this.port.onmessage?.({ data: new Float32Array(0) })))
         disconnect = vi.fn()
         constructor() { nodes.push(this) }
     }
@@ -229,11 +236,29 @@ describe("default microphone capture", () => {
         session.cancel()
         expect(audio.stopTrack).toHaveBeenCalled()
         expect(audio.nodes[0].disconnect).toHaveBeenCalled()
-        expect(audio.contexts[0].close).toHaveBeenCalled()
+        expect(audio.contexts[0].suspend).toHaveBeenCalled() // kept for the next recording
+        expect(audio.contexts[0].close).not.toHaveBeenCalled()
     })
 
-    it("falls back to ScriptProcessor and to a default-rate context when 16 kHz is refused", async () => {
-        const audio = stubAudio({ worklet: false, rateThrows: true })
+    it("ends the session and says why when the device takes the microphone away", async () => {
+        stubAudio()
+        const track: any = { stop: vi.fn(), addEventListener: (_: string, f: () => void) => { track.end = f }, removeEventListener: vi.fn() }
+        ;(globalThis.navigator as any).mediaDevices.getUserMedia = vi.fn(async () => ({ getTracks: () => [track] }))
+        const onError = vi.fn(), onStatus = vi.fn()
+        const started = startLiveTranscription({ WebSocketImpl: FakeSocket as any, onError, onStatus })
+        await vi.waitFor(() => expect(FakeSocket.last?.sent.length).toBe(1))
+        await FakeSocket.last.serve(ready)
+        await started
+        track.end()
+        track.end()
+        expect(onError).toHaveBeenCalledTimes(1)
+        expect(onError.mock.calls[0][0].message).toMatch(/taken away/)
+        expect(track.stop).toHaveBeenCalledTimes(1)
+        expect(onStatus).toHaveBeenLastCalledWith("closed")
+    })
+
+    it("falls back to ScriptProcessor where there is no AudioWorklet", async () => {
+        const audio = stubAudio({ worklet: false })
         const started = startLiveTranscription({ WebSocketImpl: FakeSocket as any })
         await vi.waitFor(() => expect(FakeSocket.last?.sent.length).toBe(1))
         await FakeSocket.last.serve(ready)
