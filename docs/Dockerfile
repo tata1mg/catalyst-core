@@ -90,10 +90,10 @@ RUN npm run build
 ENV NODE_ENV=production
 EXPOSE 3005
 
-# Build is done: swap npm's bundled (vulnerable) tar 7 for tar 8.0.2. npm only
+# Build is done: swap npm's bundled (vulnerable) tar 7 for tar 8.1.12. npm only
 # needs `require("tar")` to load for `npm run` / `npm exec`; unpacking packages
 # (npm install / ci / pack) would break, and nothing does that at runtime.
-RUN npm install -g --prefix /tmp/tar8 tar@8.0.2 && \
+RUN npm install -g --prefix /tmp/tar8 tar@8.1.12 && \
     rm -rf /usr/local/lib/node_modules/npm/node_modules/tar && \
     cp -R /tmp/tar8/lib/node_modules/tar /usr/local/lib/node_modules/npm/node_modules/tar && \
     rm -rf /tmp/tar8 /root/.npm
