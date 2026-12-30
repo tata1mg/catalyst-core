@@ -63,6 +63,7 @@
         "prepublishOnly": "npm run prepare",
         "test": "npm run test:types && vitest run",
         "test:watch": "vitest",
+        "test:mac-shell": "TEST_MAC_SHELL=1 vitest run test/native/macShell.test.ts",
         "test:types": "tsc -p tsconfig.test.json --noEmit",
         "test:fixture": "sh ../../scripts/test-catalyst-core.sh"
     },

@@ -13,6 +13,7 @@
 ### Fixed
 
 - `useHapticFeedback` reported each successful haptic of the iOS app as a failure.
+- In the iOS app, `setScreenSecure` with a text other than `true`, `false`, `1` or `0` turned the protection off. It now answers with an error.
 
 ## [1.8.0] - 2026-12-28
 

@@ -5,7 +5,7 @@
 function formatSwiftPackageRequirement(dependency) {
     if (dependency.requirement.type === "from") return `from: "${dependency.requirement.version}"`
     if (dependency.requirement.type === "exact") return `exact: "${dependency.requirement.version}"`
-    throw new Error(`Unsupported iOS package requirement type: ${dependency.requirement.type}`)
+    throw new Error(`Unsupported Swift package requirement type: ${dependency.requirement.type}`)
 }
 
 function formatSwiftPackageEntries(dependencies) {

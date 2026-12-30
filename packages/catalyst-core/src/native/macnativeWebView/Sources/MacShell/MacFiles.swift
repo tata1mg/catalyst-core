@@ -19,24 +19,33 @@ final class MacFiles: NSObject {
     }
 
     private var requests: [WKDownload: Request] = [:]
+    /// Hands a downloaded file to its app. Tests replace it, so that nothing opens.
+    var openDocument: (URL, @escaping (Error?) -> Void) -> Void = { file, done in
+        NSWorkspace.shared.open(file, configuration: NSWorkspace.OpenConfiguration()) { _, error in done(error) }
+    }
 
     /// `params` is "url|type", as the page sends it on every platform.
     func open(_ params: String?, in webView: WKWebView, completion: @escaping (Result<URL, Failure>) -> Void) {
         let parts = (params ?? "").components(separatedBy: "|").map { $0.trimmingCharacters(in: .whitespaces) }
-        guard let url = URL(string: parts[0]), ["http", "https"].contains(url.scheme?.lowercased() ?? "") else {
-            return completion(.failure(Failure(message: "Only http and https files can be opened", code: "INVALID_URL_SCHEME")))
-        }
-        if URLWhitelistManager.shared.isAccessControlEnabled, !URLWhitelistManager.shared.isUrlAllowed(url) {
-            return completion(.failure(Failure(
-                message: "Unable to process request. URL violates whitelisting protocols",
-                code: "WHITELIST_VIOLATION"
-            )))
-        }
+        let url = URL(string: parts[0])
+        if let failure = Self.refusal(of: url) { return completion(.failure(failure)) }
+        guard let url else { return }
         let request = Request(mimeType: parts.count > 1 ? parts[1] : nil, completion: completion)
         webView.startDownload(using: URLRequest(url: url)) { [weak self] download in
             self?.requests[download] = request
             download.delegate = self
         }
+    }
+
+    /// Why a file may not come from this address, or nil.
+    private static func refusal(of url: URL?) -> Failure? {
+        guard let url, ["http", "https"].contains(url.scheme?.lowercased() ?? "") else {
+            return Failure(message: "Only http and https files can be opened", code: "INVALID_URL_SCHEME")
+        }
+        guard URLWhitelistManager.shared.isUrlAllowed(url) else {
+            return Failure(message: "Unable to process request. URL violates whitelisting protocols", code: "WHITELIST_VIOLATION")
+        }
+        return nil
     }
 
     /// A page may open documents, not start programs.
@@ -57,7 +66,7 @@ final class MacFiles: NSObject {
         values.quarantineProperties = [kLSQuarantineTypeKey as String: kLSQuarantineTypeOtherDownload]
         var marked = file
         try? marked.setResourceValues(values)
-        NSWorkspace.shared.open(file, configuration: NSWorkspace.OpenConfiguration()) { [weak self] _, error in
+        openDocument(file) { [weak self] error in
             DispatchQueue.main.async {
                 self?.finish(download, error.map {
                     .failure(Failure(message: "Failed to open the file: \($0.localizedDescription)", code: "OPEN_FILE_FAILED"))
@@ -68,6 +77,20 @@ final class MacFiles: NSObject {
 }
 
 extension MacFiles: WKDownloadDelegate {
+    /// A server can send the download on to another address, more than once. Each is checked before it is asked.
+    func download(
+        _ download: WKDownload,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest,
+        decisionHandler: @escaping (WKDownload.RedirectPolicy) -> Void
+    ) {
+        if let failure = Self.refusal(of: request.url) {
+            finish(download, .failure(failure))
+            return decisionHandler(.cancel)
+        }
+        decisionHandler(.allow)
+    }
+
     func download(
         _ download: WKDownload,
         decideDestinationUsing response: URLResponse,
