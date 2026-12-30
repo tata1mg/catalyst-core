@@ -50,7 +50,7 @@ function Ask() {
 | `usePipeline` | Chain steps (speech, text, JSON, picture) and stop when a step would send data off the device | Whatever the steps use | Web, iOS, Android |
 | `useImageGen`, `requestImage` | Make pictures | `catalyst-ai`; a provider key, or `web-txt2img` for pictures on the device | Web, iOS, Android (on-device pictures: desktop browsers with WebGPU) |
 | `useSpeech`, `requestSpeech` | Turn text into speech | `catalyst-ai`; a provider key | Web, iOS, Android |
-| `useLiveTranscribe` | Stream the microphone to a live model and show words as they arrive | `catalyst-ai`; a provider with a live model | Web, iOS, Android |
+| `useLiveTranscribe` | Stream the microphone to a live model and show words as they arrive | `catalyst-ai`; a provider with a live model, or a speech engine of your app (no key or route) | Web, iOS, Android |
 | `useMicrophone` | Record from the microphone (permission, level, silence stop) | Microphone permission | Web, iOS, Android |
 | `useSpeechRecognition` | Use the phone's own speech recogniser | The native app (iOS or Android) | iOS, Android |
 
@@ -110,6 +110,42 @@ function Reader({ text }) {
 - `requestImage(args)` and `requestSpeech(args)` are the same calls without React, for pipelines and event handlers.
 - `useLiveTranscribe()` streams the microphone to a live model and gives you `listening`, `partial`, `text`, `level`, `seconds`, `start()` and
   `stop()`. It uses Gemini Live: set `liveModel` in the `gemini` entry of `AI_CONFIG.providers`. Without one the route answers 400 ("no model specified and provider has no liveModel configured").
+
+### Live speech on the device
+
+Set `provider: "device"` to transcribe with an engine of your own, such as a speech model compiled to WebAssembly. Words appear while the
+person talks, nothing leaves the page, and there is no server route or key. Register the engine once:
+
+```javascript
+import { registerDeviceSpeechEngine, useLiveTranscribe } from "catalyst-core/hooks";
+
+registerDeviceSpeechEngine(() => import("./speech-engine.js"));
+
+function Dictate({ onText }) {
+  const { start, stop, listening, partial, progress, error } = useLiveTranscribe({ provider: "device", language: "en", onFinished: onText });
+  return (
+    <>
+      <button onClick={listening ? stop : start}>{listening ? "Done" : "Speak"}</button>
+      {progress && <p>Getting the speech model: {progress.percent}%</p>}
+      <p>{partial}</p>
+      {error && <p role="alert">{error}</p>}
+    </>
+  );
+}
+```
+
+```javascript title="speech-engine.js"
+export async function createSession({ language, onPartial, onFinal, onProgress, onError, signal }) {
+  const recogniser = await loadRecogniser(language, onProgress); // yours
+  return {
+    push: (samples) => onPartial(recogniser.hear(samples)), // Float32Array, mono, 16 kHz
+    finish: async () => recogniser.end(), // the whole text
+    cancel: () => recogniser.free(),
+  };
+}
+```
+
+The microphone opens at the tap. What is said while the engine still loads is kept, up to two minutes, so nobody has to wait before they can speak. Catalyst sends the audio nowhere; whether it stays on the device is up to your engine.
 
 ### Pictures on the device (desktop browsers)
 

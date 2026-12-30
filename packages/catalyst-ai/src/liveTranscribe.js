@@ -4,8 +4,10 @@
 // the server. Partial text arrives while you talk; stop() asks for the final text. Cloud only: the audio goes to Google.
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { startDeviceTranscription } from "./deviceSpeech.js"
+import { LIVE_RATE, openMicrophone } from "./microphone.js"
 
-export const LIVE_RATE = 16000
+export { LIVE_RATE, openMicrophone }
 const CHUNK_SAMPLES = 1600 // 100 ms at 16 kHz
 const FINISH_QUIET_MS = 1800 // after the end signal, done once the server has been quiet this long (and sent a final)
 const FINISH_MAX_MS = 8000
@@ -82,46 +84,6 @@ export async function requestLiveToken({ basePath = "/ai", model, signal } = {})
     }
     if (!response.ok) throw new Error(data?.error || `Live token request failed (${response.status})`)
     return data
-}
-
-const WORKLET = `class P extends AudioWorkletProcessor{process(i){const c=i[0]&&i[0][0];if(c)this.port.postMessage(c.slice(0));return true}}registerProcessor("pcm-capture",P)`
-
-async function openMicrophone(onSamples) {
-    const media = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, channelCount: 1 } })
-    // Everything after getUserMedia can throw (AudioContext, addModule, the nodes). The microphone is already open by then, and the
-    // caller never receives the function that closes it, so this has to release it itself.
-    let context, source, node
-    try {
-        const Context = globalThis.AudioContext || globalThis.webkitAudioContext
-        try {
-            context = new Context({ sampleRate: LIVE_RATE })
-        } catch {
-            context = new Context()
-        }
-        source = context.createMediaStreamSource(media)
-        if (context.audioWorklet) {
-            const url = URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" }))
-            await context.audioWorklet.addModule(url)
-            URL.revokeObjectURL(url)
-            node = new AudioWorkletNode(context, "pcm-capture")
-            node.port.onmessage = (e) => onSamples(e.data, context.sampleRate)
-        } else {
-            node = context.createScriptProcessor(4096, 1, 1)
-            node.onaudioprocess = (e) => onSamples(new Float32Array(e.inputBuffer.getChannelData(0)), context.sampleRate)
-        }
-        source.connect(node)
-        node.connect(context.destination) // some browsers only run the node when connected; it outputs silence
-    } catch (error) {
-        media.getTracks().forEach((t) => t.stop())
-        try { context?.close?.().catch?.(() => {}) } catch { /* nothing to close */ }
-        throw error
-    }
-    return () => {
-        node.disconnect()
-        source.disconnect()
-        media.getTracks().forEach((t) => t.stop())
-        context.close?.().catch(() => {})
-    }
 }
 
 /**
@@ -226,6 +188,13 @@ export async function startLiveTranscription({ basePath = "/ai", model, onPartia
                     // the socket is closing: its close handler ends the session
                 }
             }
+        }, {
+            onLost: (error) => {
+                if (ended) return
+                onError?.(error)
+                ended = true
+                settle()
+            },
         })
     } catch (err) {
         ws.close()
@@ -270,13 +239,21 @@ export async function startLiveTranscription({ basePath = "/ai", model, onPartia
     }
 }
 
-/** React wrapper: { start, stop, cancel, state, partial, text, level, seconds, error }. `onFinished(text)` fires after stop(). */
-export function useLiveTranscribe({ basePath = "/ai", model, onFinished } = {}) {
+const PROVIDERS = { gemini: startLiveTranscription, device: startDeviceTranscription }
+
+/**
+ * React wrapper: { start, stop, cancel, state, partial, text, level, seconds, progress, error }. `onFinished(text)` fires after
+ * stop(). `provider: "device"` uses the engine from registerDeviceSpeechEngine(), so nothing leaves the page: `language` goes to
+ * that engine, and `progress` is what it still downloads.
+ * @param {any} [options] Destructured here; typed loosely so TypeScript 7 does not narrow callers to the listed defaults.
+ */
+export function useLiveTranscribe({ provider = "gemini", basePath = "/ai", model, language, onFinished } = {}) {
     const [state, setState] = useState("idle") // idle | connecting | listening | finishing
     const [partial, setPartial] = useState("")
     const [text, setText] = useState("")
     const [level, setLevel] = useState(0)
     const [seconds, setSeconds] = useState(0)
+    const [progress, setProgress] = useState(null)
     const [error, setError] = useState(null)
     const session = useRef(null)
     const timer = useRef(null)
@@ -292,21 +269,30 @@ export function useLiveTranscribe({ basePath = "/ai", model, onFinished } = {}) 
         clearInterval(timer.current)
         session.current = null
         setLevel(0)
+        setProgress(null)
         setState("idle")
     }, [])
 
     const start = useCallback(async () => {
         if (session.current) return
+        // A typo must not send the microphone to a cloud.
+        const begin = Object.hasOwn(PROVIDERS, provider) ? PROVIDERS[provider] : null
+        if (!begin) return setError(`Unknown provider "${provider}" for live transcription. Use "gemini" or "device".`)
         setError(null)
         setPartial("")
         setText("")
         setSeconds(0)
-        session.current = { starting: true }
+        // Also what cancel() reaches until the session is there.
+        const startup = new AbortController()
+        session.current = { cancel: () => startup.abort() }
         const mine = ++startId.current
         try {
-            const s = await startLiveTranscription({
+            const s = await begin({
                 basePath,
                 model,
+                language,
+                signal: startup.signal,
+                onProgress: (p) => { if (mine === startId.current) setProgress(p) },
                 // Every callback is tied to this start: a cancelled or replaced startup can still be connecting, and must not
                 // write into the state of the one that replaced it.
                 onPartial: (t) => { if (mine === startId.current) setPartial(t) },
@@ -330,6 +316,7 @@ export function useLiveTranscribe({ basePath = "/ai", model, onFinished } = {}) 
                         clearInterval(timer.current)
                         session.current = null
                         setLevel(0)
+                        setProgress(null)
                         setState("idle")
                     } else setState(st)
                 },
@@ -348,12 +335,15 @@ export function useLiveTranscribe({ basePath = "/ai", model, onFinished } = {}) 
             setError(err?.name === "NotAllowedError" ? "Microphone permission was denied." : err?.message || String(err))
             clear()
         }
-    }, [basePath, model, clear])
+    }, [provider, basePath, model, language, clear])
 
     const stop = useCallback(async () => {
         const s = session.current
         if (!s?.stop) return ""
+        const mine = startId.current
         const final = await s.stop()
+        // Cancelled, unmounted or started again meanwhile: what is there now belongs to someone else.
+        if (mine !== startId.current) return ""
         setText(final)
         setPartial("")
         clear()
@@ -376,5 +366,5 @@ export function useLiveTranscribe({ basePath = "/ai", model, onFinished } = {}) 
         }
     }, [])
 
-    return { start, stop, cancel, state, listening: state === "listening", partial, text, level, seconds, error }
+    return { start, stop, cancel, state, listening: state === "listening", partial, text, level, seconds, progress, error }
 }

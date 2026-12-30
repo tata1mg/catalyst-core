@@ -1193,6 +1193,30 @@
       "verification": "reference check"
     },
     {
+      "id": "hook:catalyst-core/hooks:deviceSpeechSupport",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:deviceSpeechSupport",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "devicespeechsupport",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:prepareDeviceSpeech",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:prepareDeviceSpeech",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "preparedevicespeech",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
+      "id": "hook:catalyst-core/hooks:registerDeviceSpeechEngine",
+      "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:registerDeviceSpeechEngine",
+      "page": "11-API Reference/01-Hooks/05-AI-Hooks.md",
+      "anchor": "registerdevicespeechengine",
+      "changeType": "minor",
+      "verification": "reference checked against the public hook export and implementation"
+    },
+    {
       "id": "hook:catalyst-core/hooks:requestCameraPermission",
       "source": "packages/catalyst-core/src/native/bridge/hooks/index.ts#catalyst-core/hooks:requestCameraPermission",
       "changeType": "patch",

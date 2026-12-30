@@ -39,8 +39,11 @@ export type { AgentConsent, UseAgentOptions, UseAgentResult, UseAgentStatus, Age
  * @docs hook:catalyst-core/hooks:registerDeviceImageEngine
  * @docs hook:catalyst-core/hooks:deviceImageSupport
  * @docs hook:catalyst-core/hooks:unloadDeviceImage
+ * @docs hook:catalyst-core/hooks:registerDeviceSpeechEngine
+ * @docs hook:catalyst-core/hooks:deviceSpeechSupport
+ * @docs hook:catalyst-core/hooks:prepareDeviceSpeech
  */
-export { requestImage, requestSpeech, useImageGen, useSpeech, useLiveTranscribe, registerDeviceImageEngine, deviceImageSupport, unloadDeviceImage } from "./aiGeneration.js"
+export { requestImage, requestSpeech, useImageGen, useSpeech, useLiveTranscribe, registerDeviceImageEngine, deviceImageSupport, unloadDeviceImage, registerDeviceSpeechEngine, deviceSpeechSupport, prepareDeviceSpeech } from "./aiGeneration.js"
 /**
  * @docs hook:catalyst-core/hooks:usePipeline
  * @docs hook:catalyst-core/hooks:runPipeline

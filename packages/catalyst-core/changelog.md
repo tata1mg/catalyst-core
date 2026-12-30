@@ -4,6 +4,7 @@
 
 ### Added
 
+- `useLiveTranscribe({ provider: "device" })` transcribes with a speech engine of the app, registered once with `registerDeviceSpeechEngine()`. The audio stays on the page, the microphone opens at the tap, and what is said while the engine loads is kept. `deviceSpeechSupport()` tells whether it can run, and `prepareDeviceSpeech()` loads it ahead of time. Needs a `catalyst-ai` with the same change.
 - Catalyst MCP: `query_knowledge` answers upgrade questions for every release from 1.3.4 to 1.8.0. It also has new entries for `usePipeline`, `useLiveTranscribe`, AI size limits, moving to Vite 8, Windows, `AGENTS.md`, and native features on a second address.
 
 ### Fixed
