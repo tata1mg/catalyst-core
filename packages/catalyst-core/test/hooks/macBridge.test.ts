@@ -43,3 +43,27 @@ it("a hook reports what the Mac app does not have as unsupported, by name", asyn
     })
     expect(result.current.loading).toBe(false)
 })
+
+it("haptic feedback that worked says so, in the words of each shell, and a Mac without it is not supported", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    let answer: unknown
+    const postMessage = vi.fn(() => setTimeout(() => window.WebBridge.callback("HAPTIC_FEEDBACK", answer)))
+    ;(window as any).webkit = { messageHandlers: { NativeBridge: { postMessage } } }
+    ;(window as any).CatalystShell = { platform: "mac", commands: ["requestHapticFeedback"] }
+    const { useHapticFeedback } = await import("../../src/native/bridge/hooks")
+    const { result, unmount } = renderHook(() => useHapticFeedback())
+    const play = async (value: unknown) => {
+        answer = value
+        let played: unknown
+        await act(async () => {
+            played = await result.current.heavy()
+        })
+        return played
+    }
+    expect(await play("SUCCESS")).toBe("SUCCESS")
+    expect(await play({ status: "success", type: "HEAVY" })).toBe("SUCCESS")
+    expect(await play({ error: "No trackpad", code: "HAPTIC_NOT_SUPPORTED" })).toBe(false)
+    unmount()
+    ;(window as any).CatalystShell = { platform: "mac", commands: [] }
+    expect(renderHook(() => useHapticFeedback()).result.current.isSupported).toBe(false)
+})

@@ -12,9 +12,9 @@ import AVFoundation
 import WebKit
 import os
 import UserNotifications
+import CatalystCoreLogic
 #if canImport(GoogleSignIn)
 import GoogleSignIn
-import CatalystCoreLogic
 #endif
 
 private let commandLogger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.app", category: CatalystConstants.Logging.Categories.commandHandler)
@@ -537,20 +537,7 @@ class BridgeCommandHandler {
     /// Enable or disable screen-secure mode (app-switcher overlay).
     /// Payload: { "enable": true/false } or bare boolean string.
     func setScreenSecure(params: Any?) {
-        let enable: Bool
-
-        if let dict = params as? [String: Any], let val = dict["enable"] as? Bool {
-            enable = val
-        } else if let str = params as? String,
-                  let jsonData = str.data(using: .utf8),
-                  let dict = try? JSONSerialization.jsonObject(with: jsonData) as? [String: Any],
-                  let val = dict["enable"] as? Bool {
-            // params arrived as JSON string e.g. '{"enable":true}' — parse it
-            enable = val
-            commandLogger.debug("setScreenSecure: parsed enable from JSON string → \(enable)")
-        } else if let str = params as? String {
-            enable = str.lowercased() == "true" || str == "1"
-        } else {
+        guard let enable = ScreenSecurePolicy.parseEnable(params) else {
             commandLogger.error("setScreenSecure: invalid or missing params")
             delegate?.sendJSONCallback(eventName: "ON_SCREEN_SECURE_ERROR", data: [
                 "success": false,

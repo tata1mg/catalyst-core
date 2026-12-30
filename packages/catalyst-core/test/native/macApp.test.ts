@@ -165,8 +165,14 @@ describe("the commands the shell announces", () => {
         )
         const list = /static let commands = \[([^\]]*)\]/.exec(source)![1]
         const announced = [...list.matchAll(/"(\w+)"/g)].map((match) => match[1])
-        // useNotification posts this one itself; it is in no list.
-        const known = [...Object.values(NATIVE_COMMANDS), "checkNotificationPermissionStatus"]
+        // And nothing it answers is missing from the list, but for these.
+        const answered = [...source.matchAll(/^ +case ("\w+"[^:]*):/gm)].flatMap((match) =>
+            [...match[1].matchAll(/"(\w+)"/g)].map(([, name]) => name)
+        )
+        const unlisted = ["exportCatalystTrace", "dragWindow", "zoomWindow"]
+        expect(answered.filter((name) => !unlisted.includes(name)).sort()).toEqual([...announced].sort())
+        // Two more of the iOS bridge, which are in no list: useNotification posts the first itself.
+        const known = [...Object.values(NATIVE_COMMANDS), "checkNotificationPermissionStatus", "logger"]
         expect(announced.length).toBeGreaterThan(10)
         for (const command of announced) {
             expect(known).toContain(command)
