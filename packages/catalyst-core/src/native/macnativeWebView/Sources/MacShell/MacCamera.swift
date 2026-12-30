@@ -103,7 +103,8 @@ final class MacCamera: NSViewController {
         session.inputs.forEach(session.removeInput)
         do {
             let input = try AVCaptureDeviceInput(device: camera)
-            if session.canAddInput(input) { session.addInput(input) }
+            guard session.canAddInput(input) else { throw CocoaError(.featureUnsupported) }
+            session.addInput(input)
         } catch {
             session.commitConfiguration()
             return finish(.failed("The camera is not available: \(error.localizedDescription)"))
@@ -148,7 +149,7 @@ final class MacCamera: NSViewController {
 
 extension MacCamera: AVCapturePhotoCaptureDelegate {
     nonisolated func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
-        let data = photo.fileDataRepresentation()
+        let data = error == nil ? photo.fileDataRepresentation() : nil
         DispatchQueue.main.async {
             if let picture = data.flatMap({ Self.jpeg($0, quality: self.quality) }) {
                 self.finish(.photo(picture))

@@ -92,6 +92,7 @@ describe("resolveMacConfig", () => {
         ["one scheme without a list", { urlSchemes: "acme" }, "mac.urlSchemes must be a list"],
         ["a whole address as a scheme", { urlSchemes: ["acme://"] }, 'mac.urlSchemes has "acme://"'],
         ["a scheme with a capital", { urlSchemes: ["Acme"] }, 'mac.urlSchemes has "Acme"'],
+        ["a scheme that is not text", { urlSchemes: [true] }, "mac.urlSchemes has true"],
         ["a scheme that is not the app's", { urlSchemes: ["acme", "https"] }, 'mac.urlSchemes has "https"'],
         ["an empty identity", { signingIdentity: "" }, "mac.signingIdentity"],
     ])("fails %s with MAC-001", (_name, raw, text) => {

@@ -41,13 +41,9 @@ class LocalNotificationHandler: NSObject, UNUserNotificationCenterDelegate {
         }
 
         // Store notification data for deep linking
+        content.userInfo = ["channel": config.channel, "autoCancel": config.autoCancel]
         if let data = config.data {
-            let dataDict = data.mapValues { $0.value }
-            content.userInfo = [
-                "notificationData": dataDict,
-                "channel": config.channel,
-                "autoCancel": config.autoCancel
-            ]
+            content.userInfo["notificationData"] = data.mapValues { $0.value }
         }
 
         // Apply notification style

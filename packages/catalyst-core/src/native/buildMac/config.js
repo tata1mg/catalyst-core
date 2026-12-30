@@ -92,7 +92,10 @@ function resolveMacConfig(raw) {
     const urlSchemes = raw.urlSchemes ?? []
     if (!Array.isArray(urlSchemes)) throw nativeError("MAC-001", "mac.urlSchemes must be a list")
     const badScheme = urlSchemes.find(
-        (scheme) => !/^[a-z][a-z0-9+.-]*$/.test(scheme) || TAKEN_SCHEMES.includes(scheme)
+        (scheme) =>
+            typeof scheme !== "string" ||
+            !/^[a-z][a-z0-9+.-]*$/.test(scheme) ||
+            TAKEN_SCHEMES.includes(scheme)
     )
     if (badScheme !== undefined) {
         throw nativeError(

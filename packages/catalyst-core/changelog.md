@@ -19,6 +19,7 @@
 - `useCamera` stored an empty photo when the person closed the iOS camera without one. It now reports a cancelled operation.
 - A hook error keeps the reason the iOS app gave, instead of "An unexpected error occurred".
 - In the iOS app, a clicked notification lost the part of its data after an `&`, and closing a notification with buttons opened `/notification`.
+- In the iOS app, a notification with `autoCancel: false` and without `data` left Notification Center when clicked.
 - An iOS build with `googleSignIn.enabled` and without `iosClientId` did not compile.
 
 ## [1.8.0] - 2026-12-28

@@ -89,8 +89,12 @@ final class MacBridge: NSObject {
         )
     }
 
+    /// Counts the pages, so that a late answer can tell that its page is gone.
+    private var pageNumber = 0
+
     /// Another page is in the window: what the last one was listening to is not for it.
     func pageChanged() {
+        pageNumber += 1
         speech?.cleanup()
         speech = nil
         camera?.close()
@@ -348,10 +352,11 @@ extension MacBridge {
         guard camera == nil, let host else { return cameraFailed("The camera is in use") }
         let cameras = MacCamera.cameras
         guard !cameras.isEmpty else { return cameraFailed("The camera is unavailable: none is attached") }
+        let asked = pageNumber
         AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
             DispatchQueue.main.async {
                 // The page may have left while macOS was asking.
-                guard let self, self.camera == nil, self.isTrusted(self.webView?.url) else { return }
+                guard let self, self.camera == nil, self.pageNumber == asked else { return }
                 guard granted else {
                     self.sendCameraPermission("DENIED")
                     return self.cameraFailed("Camera permission denied")

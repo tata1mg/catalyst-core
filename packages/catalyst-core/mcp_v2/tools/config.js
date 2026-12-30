@@ -657,7 +657,11 @@ function handle_check_config({ project_path, platform = "both" } = {}) {
                 macIssue(".settingsPath", "must be a path in the app such as /settings")
             if (mac.urlSchemes != null && !Array.isArray(mac.urlSchemes))
                 macIssue(".urlSchemes", "must be a list")
-            else if ((mac.urlSchemes || []).some((scheme) => !/^[a-z][a-z0-9+.-]*$/.test(scheme)))
+            else if (
+                (mac.urlSchemes || []).some(
+                    (scheme) => typeof scheme !== "string" || !/^[a-z][a-z0-9+.-]*$/.test(scheme)
+                )
+            )
                 macIssue(
                     ".urlSchemes",
                     'must hold schemes such as "acme-shop", in small letters and without "://"'
