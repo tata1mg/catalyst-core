@@ -2,7 +2,7 @@ import { spawnSync } from "child_process"
 import fs from "fs"
 import os from "os"
 import path from "path"
-import { afterAll, describe, expect, it } from "vitest"
+import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
 import createIosConfigPhase from "../../src/native/buildIos/config.js"
 import { resolveMacConfig } from "../../src/native/buildMac/config.js"
@@ -14,8 +14,7 @@ import { composeMacPlugins } from "../../src/native/pluginComposerIos.js"
 // It takes a Mac and about a minute: npm run test:mac-shell.
 
 const nativeRoot = path.resolve(import.meta.dirname, "../../src/native")
-const root = fs.mkdtempSync(path.join(os.tmpdir(), "catalyst-mac-shell-"))
-afterAll(() => fs.rmSync(root, { recursive: true, force: true }))
+let root: string
 
 const progress = { start() {}, complete() {}, fail() {}, log() {} }
 
@@ -26,6 +25,11 @@ const TEST_TARGET = `        .testTarget(
 `
 
 describe.runIf(process.env.TEST_MAC_SHELL)("the Mac shell", () => {
+    beforeAll(() => {
+        root = fs.mkdtempSync(path.join(os.tmpdir(), "catalyst-mac-shell-"))
+    })
+    afterAll(() => fs.rmSync(root, { recursive: true, force: true }))
+
     it("passes its Swift tests", { timeout: 600_000 }, async () => {
         const { project } = await writeMacProject({
             appRoot: root,
