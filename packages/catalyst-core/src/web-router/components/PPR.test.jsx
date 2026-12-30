@@ -1,5 +1,5 @@
 /* global globalThis */
-import React, { Suspense, use, useLayoutEffect } from "react"
+import React, { startTransition, Suspense, use, useLayoutEffect, useState } from "react"
 import { hydrateRoot } from "react-dom/client"
 import { renderToString } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -136,19 +136,18 @@ describe("PPRHydrationBoundary", () => {
 
         const hydratePPRPage = async () => {
             const order = []
-            let seenByFirstMicrotask = null
-            let firstMicrotaskRan
-            const firstMicrotask = new Promise((resolve) => {
-                firstMicrotaskRan = resolve
-            })
+            let duringRootTask = null
+            // Its transition stands for any work less urgent than the app
             function OutsideBoundary() {
+                const [updated, setUpdated] = useState(false)
                 useLayoutEffect(() => {
-                    order.push("root commit")
+                    order.push(updated ? "less urgent work" : "root commit")
+                    if (updated) return
                     queueMicrotask(() => {
-                        seenByFirstMicrotask = [...order]
-                        firstMicrotaskRan()
+                        duringRootTask = [...order]
                     })
-                }, [])
+                    startTransition(() => setUpdated(true))
+                }, [updated])
                 return <span>header</span>
             }
             function InsideBoundary() {
@@ -182,9 +181,9 @@ describe("PPRHydrationBoundary", () => {
                     </>,
                     { onRecoverableError: (error) => recoverableErrors.push(error) }
                 )
-                await firstMicrotask
+                await vi.waitFor(() => expect(order).toHaveLength(3))
                 return {
-                    seenByFirstMicrotask,
+                    duringRootTask,
                     order,
                     keptServerDom: container.querySelector("p") === serverParagraph,
                     recoverableErrors,
@@ -195,9 +194,10 @@ describe("PPRHydrationBoundary", () => {
             }
         }
 
-        it("hydrates the boundary in the same task as the root commit, keeping the server DOM", async () => {
+        it("hydrates the boundary before less urgent work, in a task of its own, keeping the server DOM", async () => {
             const result = await hydratePPRPage()
-            expect(result.seenByFirstMicrotask).toEqual(["root commit", "boundary hydrated"])
+            expect(result.duringRootTask).toEqual(["root commit"])
+            expect(result.order).toEqual(["root commit", "boundary hydrated", "less urgent work"])
             expect(result.keptServerDom).toBe(true)
             expect(result.recoverableErrors).toEqual([])
         })

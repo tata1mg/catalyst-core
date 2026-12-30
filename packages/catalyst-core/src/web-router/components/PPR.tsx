@@ -4,7 +4,7 @@ import React, {
     useContext,
     use,
     Suspense,
-    useLayoutEffect,
+    useEffect,
     useMemo,
     useRef,
     useState,
@@ -99,8 +99,9 @@ export function PPRHydrationBoundary({ children }: { children?: any }) {
  * short tasks. On a PPR page that boundary holds the whole app, so scripts that start on window load
  * (analytics, tag managers) run between those tasks and the page's effects fire later than on a classic
  * page. An update that reaches a boundary not yet hydrated makes React hydrate it first, at the update's
- * priority. Re-rendering the boundary from a layout effect therefore hydrates the app right after the root
- * commits, in one pass, as on a classic page.
+ * priority. Re-rendering the boundary from an effect therefore hydrates the app soon after the root commits,
+ * at normal priority. From a layout effect React would hydrate it in the root's own task and run the app's
+ * effects, and the updates they cause, in that task too: one long task instead of several.
  *
  * The boundary changes for one render only. If the app suspends in that pass, for example because its layout
  * calls use(), React renders the update again, and a boundary that is still changed would lose its server HTML
@@ -109,7 +110,7 @@ export function PPRHydrationBoundary({ children }: { children?: any }) {
 function PPRHydrationSuspense({ children }: { children?: any }) {
     const [hydrateNow, setHydrateNow] = useState(false)
     const changed = useRef(false)
-    useLayoutEffect(() => {
+    useEffect(() => {
         setHydrateNow(true)
     }, [])
     const boundary = useMemo(() => <Suspense fallback={null}>{children}</Suspense>, [children])
