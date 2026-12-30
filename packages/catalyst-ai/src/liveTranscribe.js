@@ -189,6 +189,7 @@ export async function startLiveTranscription({ basePath = "/ai", model, onPartia
                 }
             }
         }, {
+            signal,
             onLost: (error) => {
                 if (ended) return
                 onError?.(error)
@@ -337,9 +338,19 @@ export function useLiveTranscribe({ provider = "gemini", basePath = "/ai", model
         }
     }, [provider, basePath, model, language, clear])
 
+    const cancel = useCallback(() => {
+        startId.current++
+        session.current?.cancel?.()
+        clear()
+    }, [clear])
+
     const stop = useCallback(async () => {
         const s = session.current
-        if (!s?.stop) return ""
+        if (!s?.stop) {
+            // Still opening: give it up, or the microphone would come on after the tap on Stop.
+            if (s) cancel()
+            return ""
+        }
         const mine = startId.current
         const final = await s.stop()
         // Cancelled, unmounted or started again meanwhile: what is there now belongs to someone else.
@@ -349,13 +360,7 @@ export function useLiveTranscribe({ provider = "gemini", basePath = "/ai", model
         clear()
         if (final) onFinishedRef.current?.(final)
         return final
-    }, [clear])
-
-    const cancel = useCallback(() => {
-        startId.current++
-        session.current?.cancel?.()
-        clear()
-    }, [clear])
+    }, [clear, cancel])
 
     useEffect(() => {
         mounted.current = true

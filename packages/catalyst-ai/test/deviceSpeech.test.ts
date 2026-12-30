@@ -292,6 +292,26 @@ describe("useLiveTranscribe with a fake microphone", () => {
         mic.done()
     })
 
+    it("stopped while the microphone still opens: it never comes on", async () => {
+        const mic = stub(), t = setup()
+        registerDeviceSpeechEngine(async () => t.engine)
+        const { getUserMedia } = (globalThis.navigator as any).mediaDevices
+        const give = getUserMedia.getMockImplementation()
+        let allow = () => {}
+        getUserMedia.mockImplementation(() => new Promise((r) => { allow = () => r(give()) }))
+        const onFinished = vi.fn()
+        const { result } = renderHook(() => useLiveTranscribe({ provider: "device", onFinished }))
+        let started: Promise<void> = Promise.resolve()
+        act(() => { started = result.current.start() })
+        expect(result.current.state).toBe("connecting")
+        await act(async () => { expect(await result.current.stop()).toBe("") })
+        expect(result.current.state).toBe("idle")
+        await act(async () => { allow(); await started })
+        expect([result.current.state, result.current.error, mic.live()]).toEqual(["idle", null, 0])
+        expect(onFinished).not.toHaveBeenCalled()
+        mic.done()
+    })
+
     it("refuses a provider it doesn't know, without opening the microphone", async () => {
         const mic = stub()
         const { result } = renderHook(() => useLiveTranscribe({ provider: "on-device" }))

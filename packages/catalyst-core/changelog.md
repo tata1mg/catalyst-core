@@ -9,6 +9,7 @@
 
 ### Fixed
 
+- `useLiveTranscribe`: `stop()` while it is still connecting gives up the start. It did nothing, and the microphone came on afterwards.
 - Web workers load in production. A worker made with `new Worker(new URL("./worker.js", import.meta.url))`, and any file it imports, was built into `build/assets`, which `catalyst serve` does not serve, so its request got the app's HTML page. They are now in `client/assets` with everything else. When `PUBLIC_STATIC_ASSET_URL` is on another origin, such as a CDN, browsers still refuse to start a worker from it; import that worker with `?worker&inline`.
 - `ErrorBoundary` from `catalyst-core/sentry` shows its fallback in an app that has not installed Sentry. It threw a second error, so the whole app was replaced by the router's error page. `captureException`, `captureMessage` and `addBreadcrumb` do nothing there. `init()` no longer throws when `SENTRY_CONFIG` is `null`.
 - On the simulator, `buildApp:ios` no longer waits about 10 seconds after the app has opened. It also takes the app from the folder it was built into, and searches Xcode's DerivedData folder only when the app is not there. That search was slow and could find another project's app.
