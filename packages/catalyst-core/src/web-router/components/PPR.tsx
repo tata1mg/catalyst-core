@@ -1,4 +1,14 @@
-import React, { createContext, useContext, use, Suspense } from "react"
+import React, {
+    cloneElement,
+    createContext,
+    useContext,
+    use,
+    Suspense,
+    useLayoutEffect,
+    useMemo,
+    useRef,
+    useState,
+} from "react"
 
 /**
  * PPR render context, set by the server on PPR routes only (null on the classic path and client):
@@ -79,9 +89,33 @@ let hydrationBoundaryRendered = false
 export function PPRHydrationBoundary({ children }: { children?: any }) {
     hydrationBoundaryRendered = true
     if (typeof window !== "undefined" && (window as any).__CATALYST_PPR__ === true) {
-        return <Suspense fallback={null}>{children}</Suspense>
+        return <PPRHydrationSuspense>{children}</PPRHydrationSuspense>
     }
     return children
+}
+
+/*
+ * React hydrates a Suspense boundary found during hydration in a later pass at idle priority, split into
+ * short tasks. On a PPR page that boundary holds the whole app, so scripts that start on window load
+ * (analytics, tag managers) run between those tasks and the page's effects fire later than on a classic
+ * page. An update that reaches a boundary not yet hydrated makes React hydrate it first, at the update's
+ * priority. Re-rendering the boundary from a layout effect therefore hydrates the app right after the root
+ * commits, in one pass, as on a classic page.
+ *
+ * The boundary changes for one render only. If the app suspends in that pass, for example because its layout
+ * calls use(), React renders the update again, and a boundary that is still changed would lose its server HTML
+ * to the fallback. With its first element back, it keeps the HTML and hydrates once the app is ready.
+ */
+function PPRHydrationSuspense({ children }: { children?: any }) {
+    const [hydrateNow, setHydrateNow] = useState(false)
+    const changed = useRef(false)
+    useLayoutEffect(() => {
+        setHydrateNow(true)
+    }, [])
+    const boundary = useMemo(() => <Suspense fallback={null}>{children}</Suspense>, [children])
+    if (!hydrateNow || changed.current) return boundary
+    changed.current = true
+    return cloneElement(boundary)
 }
 
 /** Client: on a PPR response, logs once if the root never rendered <PPRHydrationBoundary>. */
