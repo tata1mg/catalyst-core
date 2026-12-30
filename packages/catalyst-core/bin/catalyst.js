@@ -17,6 +17,7 @@ const platformScripts = {
     "setupEmulator:android": "../dist/native/androidSetup.js",
     "buildApp:ios": "../dist/native/buildAppIos.js",
     "buildApp:android": "../dist/native/buildAppAndroid.js",
+    "buildApp:mac": "../dist/native/buildAppMac.js",
     "credentials:export": "../dist/native/exportCredentials.js",
 }
 const validCommands = new Set([...webCommands, "buildApp", "setupEmulator", ...Object.keys(platformScripts)])
@@ -51,6 +52,7 @@ const HELP = [
             ["setupEmulator:ios", "Install the iOS simulator and finish Xcode setup"],
             ["buildApp:android", "Build and install the Android app"],
             ["buildApp:ios", "Build and install the iOS app"],
+            ["buildApp:mac", "Build and open the Mac app"],
             ["credentials:export", "Print credentials/<android|ios>/ as one CI secret"],
         ],
     ],

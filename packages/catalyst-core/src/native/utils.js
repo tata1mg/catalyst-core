@@ -574,6 +574,14 @@ const NATIVE_ERRORS = {
         message: "App icons do not cover iPad",
         hint: "For an iPhone-only app, set WEBVIEW_CONFIG.ios.deviceFamily to iphone. To keep iPad, replace the sized icons in public/ios/appIcons with a single 1024x1024 public/icon.png, which covers every device.",
     },
+    "MAC-001": {
+        message: "Mac app setting is not usable",
+        hint: 'Set the key named in the message under WEBVIEW_CONFIG.mac in config/config.json: window (width, height, minWidth, minHeight in points), titleBar ("standard" or "overlay"), settingsPath (a path such as /settings) or signingIdentity (a certificate name).',
+    },
+    "MAC-002": {
+        message: "Mac app builds need macOS and the Swift tools",
+        hint: "On a Mac, run xcode-select --install, or sudo xcodebuild -license accept when Xcode is installed. Elsewhere, build on a Mac or a macOS CI runner.",
+    },
     "NATIVE-001": {
         message: "Release build points at a local or private host",
         hint: "Set WEBVIEW_CONFIG.url to your production origin (e.g. https://shop.acme.com) or pass --url, or set WEBVIEW_CONFIG.allowPrivateHost to true for an internal app on a private network.",

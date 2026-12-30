@@ -16,7 +16,14 @@ import { nativeError } from "./utils.js"
 // ---------------------------------------------------------------------------
 
 /** Keys of the new shape that never reach the native emitters. */
-const RESOLVER_ONLY_KEYS = ["url", "appId", "appName", "allowPrivateHost"]
+const RESOLVER_ONLY_KEYS = ["url", "appId", "appName", "allowPrivateHost", "mac"]
+
+/**
+ * Whose block of the config a platform reads. The Mac app shares the iOS
+ * app's id, name and version, and only its own settings come from
+ * WEBVIEW_CONFIG.mac.
+ */
+const shellOf = (platform) => (platform === "mac" ? "ios" : platform)
 
 /** The ids the templates ship with: a release must never go out under one. */
 const TEMPLATE_APP_IDS = ["io.yourname.androidproject", "com.catalyst.framework.app", "com.debug.webview"]
@@ -86,11 +93,12 @@ function parseAppUrl(value, { source = "WEBVIEW_CONFIG.url" } = {}) {
  * iOS to localhost.
  */
 function computeStartUrl(platform, wv = {}, { release = false } = {}) {
+    const shell = shellOf(platform)
     const protocol = wv.useHttps ? "https" : "http"
     const fallbackHost = platform === "android" && release ? "127.0.0.1" : "localhost"
     const host = String(wv.LOCAL_IP || fallbackHost)
     let port
-    if (platform === "ios") port = wv.port ? (wv.useHttps ? 443 : wv.port) : null
+    if (shell === "ios") port = wv.port ? (wv.useHttps ? 443 : wv.port) : null
     else port = wv.port || 3005
     const initial = platform === "android" ? String(wv.initial_url || "") : ""
     const hostPart = host.includes(":") && !host.startsWith("[") ? `[${host}]` : host
@@ -188,7 +196,7 @@ function describePrivateHost(host, reason) {
  * `WEBVIEW_CONFIG.allowPrivateHost: true` downgrades the failure to a
  * warning for internal apps. Plain HTTP is only ever a warning.
  *
- * @param {"android"|"ios"} platform
+ * @param {"android"|"ios"|"mac"} platform
  * @param {object} wv - the resolved (legacy-shape) WEBVIEW_CONFIG
  * @param {object} [options]
  * @param {boolean} [options.allowPrivateHost]
@@ -298,17 +306,18 @@ function resolveAppVersion({ cwd = process.cwd(), env = process.env, now, legacy
  * shared `appId`. `key` is the path under WEBVIEW_CONFIG, e.g.
  * "android.packageName" or "appId". Null when none is set.
  *
- * @param {"android"|"ios"} platform
+ * @param {"android"|"ios"|"mac"} platform - the Mac app has the iOS app's id
  * @param {object} wv - WEBVIEW_CONFIG as written in config.json
  * @returns {{ key: string, value: string } | null}
  */
 function appIdSource(platform, wv = {}) {
-    const block = isPlainObject(wv[platform]) ? wv[platform] : {}
-    const keys = platform === "android" ? ["packageName"] : ["bundleIdentifier", "appBundleId"]
+    const shell = shellOf(platform)
+    const block = isPlainObject(wv[shell]) ? wv[shell] : {}
+    const keys = shell === "android" ? ["packageName"] : ["bundleIdentifier", "appBundleId"]
     for (const key of keys) {
         const value = block[key]
         if (typeof value === "string" && value.trim()) {
-            return { key: `${platform}.${key}`, value: value.trim() }
+            return { key: `${shell}.${key}`, value: value.trim() }
         }
     }
     if (typeof wv.appId === "string" && wv.appId.trim()) return { key: "appId", value: wv.appId.trim() }
@@ -416,7 +425,7 @@ function withDevOrigin(allowedUrls, devOrigin) {
  * The result is in memory; `configPath` is a 0600 temp copy for tools that
  * read a path (Gradle's -PconfigPath). Call `cleanup()` when done.
  *
- * @param {"android"|"ios"} platform
+ * @param {"android"|"ios"|"mac"} platform
  * @param {object} [options]
  * @param {boolean} [options.release] - `--release`
  * @param {string} [options.url] - `--url`, overrides WEBVIEW_CONFIG.url for a release
@@ -444,7 +453,8 @@ function resolveNativeConfig(
         log = () => {},
     } = {}
 ) {
-    if (platform !== "android" && platform !== "ios") throw new Error(`Unknown platform "${platform}"`)
+    if (!["android", "ios", "mac"].includes(platform)) throw new Error(`Unknown platform "${platform}"`)
+    const shell = shellOf(platform)
     // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - cwd is the local app directory; the file name is fixed.
     const sourcePath = configPath || path.join(cwd, "config", "config.json")
     const raw = config || JSON.parse(fs.readFileSync(sourcePath, "utf8"))
@@ -469,7 +479,7 @@ function resolveNativeConfig(
     for (const name of ["android", "ios"]) {
         WEBVIEW_CONFIG[name] = { ...(isPlainObject(base[name]) ? base[name] : {}) }
     }
-    const block = WEBVIEW_CONFIG[platform]
+    const block = WEBVIEW_CONFIG[shell]
     block.buildType = release ? "release" : "debug"
 
     // App id and name. The platform key wins over the shared appId. Every
@@ -478,7 +488,7 @@ function resolveNativeConfig(
     // both keys carry it, so simctl (appBundleId) and the xcconfig
     // (bundleIdentifier || appBundleId) always agree.
     const explicitAppId = configuredAppId(platform, base)
-    const appId = explicitAppId || DEFAULT_APP_IDS[platform]
+    const appId = explicitAppId || DEFAULT_APP_IDS[shell]
     if (explicitAppId) {
         const problem = appIdProblem(platform, explicitAppId)
         if (problem) throw nativeError("NATIVE-010", `"${explicitAppId}" ${problem}`)
@@ -571,7 +581,7 @@ function resolveNativeConfig(
 
     // The shipped ios.version object still decides the iOS version, so an
     // app already in the App Store never ships a lower one.
-    const legacyVersion = platform === "ios" ? legacyPlatformVersion(platformBlock.version) : null
+    const legacyVersion = shell === "ios" ? legacyPlatformVersion(base.ios?.version) : null
     if (legacyVersion) {
         log(
             "WEBVIEW_CONFIG.ios.version is deprecated: set the version in package.json and, for a " +

@@ -48,7 +48,7 @@ function thrown(fn: () => unknown): any {
 }
 
 /** Resolve with fixed time, no local addresses and a temp cwd. */
-function resolve(platform: "android" | "ios", config: any, options: Record<string, any> = {}) {
+function resolve(platform: "android" | "ios" | "mac", config: any, options: Record<string, any> = {}) {
     const cwd = options.cwd || tempDir()
     const resolved = resolveNativeConfig(platform, {
         config,
@@ -631,6 +631,48 @@ describe("resolveNativeConfig: debug", () => {
             buildType: "debug",
         })
         expect(resolved.WEBVIEW_CONFIG.android).toMatchObject({ packageName: "com.acme.shop" })
+    })
+})
+
+describe("the Mac app's config", () => {
+    const wv = {
+        LOCAL_IP: "localhost",
+        port: "3005",
+        appId: "com.acme.shop",
+        appName: "Shop",
+        url: "https://shop.acme.com",
+        ios: { bundleIdentifier: "com.acme.ios", appName: "Old name", cachePattern: ["*.css"] },
+        mac: { titleBar: "overlay" },
+    }
+
+    it("is the iOS app's: same id, name, ios block and start URL", () => {
+        for (const release of [false, true]) {
+            const mac = resolve("mac", { WEBVIEW_CONFIG: wv }, { release })
+            const ios = resolve("ios", { WEBVIEW_CONFIG: wv }, { release })
+            expect(mac.appId).toBe("com.acme.ios")
+            expect(mac.WEBVIEW_CONFIG).toEqual(ios.WEBVIEW_CONFIG)
+            expect(mac.version).toEqual(ios.version)
+        }
+    })
+
+    it("refuses a private host in a release, as the phones do", () => {
+        const config = { WEBVIEW_CONFIG: { ...wv, url: "http://localhost:3005" } }
+        expect(thrown(() => resolve("mac", config, { release: true })).code).toBe("NATIVE-001")
+        const allowed = { WEBVIEW_CONFIG: { ...config.WEBVIEW_CONFIG, allowPrivateHost: true } }
+        expect(resolve("mac", allowed, { release: true }).WEBVIEW_CONFIG).toMatchObject({
+            LOCAL_IP: "localhost",
+            useHttps: false,
+        })
+    })
+
+    it("leaves no trace of the mac block in what the phones build from", () => {
+        const { mac, ...without } = wv
+        expect(mac).toBeDefined()
+        for (const platform of ["android", "ios"] as const) {
+            expect(resolve(platform, { WEBVIEW_CONFIG: wv }).WEBVIEW_CONFIG).toEqual(
+                resolve(platform, { WEBVIEW_CONFIG: without }).WEBVIEW_CONFIG
+            )
+        }
     })
 })
 

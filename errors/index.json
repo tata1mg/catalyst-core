@@ -845,5 +845,26 @@
         "details": "The scaffolded project already contains a .gitignore file.",
         "suggestedAction": "Remove or rename the existing .gitignore before running again, or ignore this warning.",
         "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/CCA/CCA-009.md"
+    },
+    "MAC-000": {
+        "category": "MAC",
+        "message": "Mac app build failed in an upstream toolchain step",
+        "details": "This wraps an error from the Swift compiler or codesign while building the Mac app. See the printed upstream output for the cause.",
+        "suggestedAction": "Read the upstream error printed above. If it is about signing, check WEBVIEW_CONFIG.mac.signingIdentity against security find-identity -v -p codesigning. To compile from scratch, delete .catalyst/mac in the app and build again.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/MAC/MAC-000.md"
+    },
+    "MAC-001": {
+        "category": "MAC",
+        "message": "Mac app setting is not usable",
+        "details": "WEBVIEW_CONFIG.mac holds the settings of the Mac app. A key in it is unknown, has the wrong type or contradicts another one, so catalyst buildApp:mac stops before it compiles anything.",
+        "suggestedAction": "Set the key named in the message under WEBVIEW_CONFIG.mac in config/config.json: window (width, height, minWidth, minHeight in points), titleBar (\"standard\" or \"overlay\"), settingsPath (a path such as /settings) or signingIdentity (a certificate name).",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/MAC/MAC-001.md"
+    },
+    "MAC-002": {
+        "category": "MAC",
+        "message": "Mac app builds need macOS and the Swift tools",
+        "details": "catalyst buildApp:mac compiles with the Swift tools of Xcode or of the Command Line Tools. It stops when it does not run on macOS, or when xcrun swift does not start: nothing is installed, or the Xcode licence is not accepted.",
+        "suggestedAction": "On a Mac, run xcode-select --install, or sudo xcodebuild -license accept when Xcode is installed. Elsewhere, build on a Mac or a macOS CI runner.",
+        "docUrl": "https://github.com/tata1mg/catalyst-core/blob/main/errors/MAC/MAC-002.md"
     }
 }
