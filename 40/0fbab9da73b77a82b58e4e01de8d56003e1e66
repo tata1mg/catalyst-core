@@ -1,0 +1,161 @@
+.release-meta.json
+  s_e48a2feffa8808::t_27c5a58fa62f09 2,4-5
+docs/Dockerfile
+  s_e48a2feffa8808::t_986b105261481a 36,43-44,49-50,54
+docs/README.md
+  s_e48a2feffa8808::t_c4e32a16b9c353 31-37
+"docs/content/07-Lazy Loading/01-Code-Splitting.md"
+  s_e48a2feffa8808::t_e5beb1208b706d 95-129
+docs/content/12-Migration/08-1.5.0-to-1.6.0.md
+  s_e48a2feffa8808::t_b633f6f9497293 1-67
+docs/content/15-MCP.md
+  s_e48a2feffa8808::t_83553e4da8ef98 121-182
+docs/content/20-WebMCP.md
+  s_e48a2feffa8808::t_b65ecc50a7b6d7 16,48-77,121,133-137
+docs/contracts/public-surface.json
+  s_e48a2feffa8808::t_a541c0f052f896 1125
+docs/package-lock.json
+  s_e48a2feffa8808::t_2221221e924b66 12,18,20,31,35-37,40,49-52,55,59-74,76,78,80-81,84,91-145,147-150,153-157,161-195,199-202,205-206,208-209,212,216-219,222,226-228,231-232,238-241,244-248,252-269,271-275,278-295,297-305,310-319,321-323,330-332,339-342,345,349-352,355-356,359-393,397-400,403,409,412-416,419,422-436,439-440,443,456-459,462-464,467-515,518-524,526-529,532-538,541-555,558-598,600-602,605-606,1157-1160,1163,1177-1186,1188-1190,1197-1199,1279,1322-1330,1606-1612,1614-1617,1619-1880,1907-1908,1921-1922,1935-1936,1949-1950,1963-1964,1977-1978,1991-1992,2005-2006,2019-2020,2033-2034,2047-2048,2061-2062,2075-2076,2089-2090,2103-2104,2117-2118,2131-2710,2712-2715,2717-2726,2728-2731,2733-2735,2737-2740,2742-2752,2754-2757,2759-2761,2763-2766,2768-2774,2776-2779,2781-2789,2791-2794,2796-2803,2805-2808,2810-2821,2823-2826,2829-2830,2833,2849,2865,2881,2897,2913,2929,2945,2961,2987-2992,3020-3026,3037-3043,3110-3112,3115,3118,3121-3135,3446-3448,3508-3510,3527-3531,3619-3621,3639-3641,3648,3670,3673-3674,4244-4246,4251,4261-4272,4305-4307,4310,4353-4355,4358-4367,5286-5295,5923-5933,6663-6911,8326-8342,8396-8398,8520-8533,8803-8805,8824,9429-9462,9468-9469,9625-9627,9922-9924,9927,10548-10550,10620-10632,10664-10666,10669-10673,10679,10685-10686,10689-10691,10693-10697,10706,10709,10712-10715
+docs/package.json
+  s_e48a2feffa8808::t_bf798919fff565 28,34,36,47
+docs/release-pages.json
+  s_e48a2feffa8808::t_4e86b637d1f45d 2-15
+docs/release-stories/1.6.0.mdx
+  s_e48a2feffa8808::t_a1f20ab2c7c417 1-83
+docs/scripts/check-docs-fulltext.test.mjs
+  s_e48a2feffa8808::t_239d7c81537136 19-21,29,32-33,35-41,88-94,151,154,156-157
+docs/scripts/check-hydration-safety.test.mjs
+  s_e48a2feffa8808::t_cbe2d155862f62 23-30
+docs/scripts/generate-docs-manifest.mjs
+  s_e48a2feffa8808::t_8d6e4f2d531596 12-17,19-23,598-602,604-607,613-616,643-663,666-667,671,673,676,678,735,751,768-774
+docs/src/js/components/Navbar.js
+  s_e48a2feffa8808::t_1d438aec97ff93 5,125-138
+docs/src/js/components/SearchModal.js
+  s_e48a2feffa8808::t_bd3a0647c1fcc4 6,16,18,23,42-57,73,131-148
+docs/src/js/layouts/DocsLayout.js
+  s_e48a2feffa8808::t_6638aeae506191 65
+docs/src/js/search.js
+  s_e48a2feffa8808::t_0466ab12749d85 9-10,12-32,40
+examples/catalyst-core-test/client/index.js
+  s_e48a2feffa8808::t_84aa56a836ef57 7
+examples/catalyst-core-test/client/webBridge.mjs
+  s_e48a2feffa8808::t_af6f00fc985689 1-4
+package-lock.json
+  s_e48a2feffa8808::t_43703aa388119b 6833-6835,6840,6850-6861,6894-6896,6899,11671-11673,13492,13509,14183
+packages/catalyst-ai/package.json
+  s_e48a2feffa8808::t_6b3f80fcbaf6b5 32
+packages/catalyst-core/changelog.md
+  s_e48a2feffa8808::t_4d4051ad9f0192 7-39
+packages/catalyst-core/mcp_v2/.gitignore
+  s_e48a2feffa8808::t_2ed24fcaf04082 4
+packages/catalyst-core/mcp_v2/benchmark-protocol.json
+  s_e48a2feffa8808::t_66a125f4b9d2cd 1-139
+packages/catalyst-core/mcp_v2/browser-playbooks.json
+  s_e48a2feffa8808::t_43b538d5e7732d 1-355
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_e48a2feffa8808::t_946fff83d88516 1718,1735-1736,1747,2266,2277-2279,2368,2665-2771
+packages/catalyst-core/mcp_v2/lib/browser-context.js
+  s_e48a2feffa8808::t_adf619a355ae5a 1-497
+packages/catalyst-core/mcp_v2/lib/helpers.js
+  s_e48a2feffa8808::t_0f3e0fc652ed21 48-66,127-128,209,212,220,253-254,464
+packages/catalyst-core/mcp_v2/lib/recipe-engine.js
+  s_e48a2feffa8808::t_b916d5a785ddbe 1-126
+packages/catalyst-core/mcp_v2/lib/report-adapters/detect.js
+  s_e48a2feffa8808::t_30127e6ea8e69e 1-101
+packages/catalyst-core/mcp_v2/lib/report-adapters/lighthouse.js
+  s_e48a2feffa8808::t_7132a2442b3578 1-155
+packages/catalyst-core/mcp_v2/lib/report-adapters/party.js
+  s_e48a2feffa8808::t_c39edb939b0541 1-35
+packages/catalyst-core/mcp_v2/lib/report-adapters/psi.js
+  s_e48a2feffa8808::t_79b84352b53179 1-65
+packages/catalyst-core/mcp_v2/lib/report-adapters/wpt.js
+  s_e48a2feffa8808::t_f52b8e3921bf8c 1-108
+packages/catalyst-core/mcp_v2/mcp.js
+  s_e48a2feffa8808::t_fbf6315068f245 18,32-35,77-78,80-82,89,134-138,144-147,157-160,168-171,183-204,208-229,236-238,511,800-903,924-925,982-984,995
+packages/catalyst-core/mcp_v2/runtime-recipes.json
+  s_e48a2feffa8808::t_26e512791fa20e 1-217
+packages/catalyst-core/mcp_v2/setup.js
+  s_e48a2feffa8808::t_d10f383c1f6822 30
+packages/catalyst-core/mcp_v2/test/browser-performance.test.ts
+  s_e48a2feffa8808::t_cf4ea22d1f3cef 1-961
+packages/catalyst-core/mcp_v2/test/knowledge.test.ts
+  s_e48a2feffa8808::t_e1f040fe154a5f 112-123
+packages/catalyst-core/mcp_v2/test/startup.test.ts
+  s_e48a2feffa8808::t_297569f8a07373 1-61
+packages/catalyst-core/mcp_v2/tools/browser.js
+  s_e48a2feffa8808::t_d57c4fb37fa16f 1-173
+packages/catalyst-core/mcp_v2/tools/debug.js
+  s_e48a2feffa8808::t_4f07612bb29ae6 4-6,123-134
+packages/catalyst-core/mcp_v2/tools/performance.js
+  s_e48a2feffa8808::t_6b232009c75940 1-521
+packages/catalyst-core/package.json
+  s_e48a2feffa8808::t_02d37886817c2e 3,30-31,49
+packages/catalyst-core/scripts/check-consumer-types.mjs
+  s_e48a2feffa8808::t_af06bbd6dc2044 13,162,247,252,277,480
+packages/catalyst-core/src/WebBridge.ts
+  s_e48a2feffa8808::t_f7235973fcc195 1-3
+packages/catalyst-core/src/native/bridge/WebBridge.ts
+  s_e48a2feffa8808::t_42d6c01ec31f35 67
+packages/catalyst-core/src/offline/catalyst-sw.js
+  s_e48a2feffa8808::t_87abb3fb135dbf 47-48
+packages/catalyst-core/src/web-router/components/RouterDataProvider.tsx
+  s_e48a2feffa8808::t_23cb9230f4491e 199-201
+packages/catalyst-core/src/webmcp/WebMcpProvider.jsx
+  s_e48a2feffa8808::t_76d8deb1bec4dc 10-14,106-114,166-201
+packages/catalyst-core/src/webmcp/index.js
+  s_e48a2feffa8808::t_9c0b124c1ed04e 59
+packages/catalyst-core/src/webmcp/native.js
+  s_e48a2feffa8808::t_0ea1f2b20dda3d 7-9
+packages/catalyst-core/src/webmcp/registry.dom.test.js
+  s_e48a2feffa8808::t_e7836148ae4cca 148-175
+packages/catalyst-core/src/webmcp/registry.js
+  s_e48a2feffa8808::t_7f0f006f6f4e1d 21,179,197-198,222,246,257,262,267-269,292-293,299-300,332,334,337-340,344,346,359-363,370-372,374,378-393,502
+packages/catalyst-core/src/webmcp/registry.test.js
+  s_e48a2feffa8808::t_bec33b9711b974 11,23,222-419
+packages/catalyst-core/src/webmcp/runtimeSnapshot.js
+  s_e48a2feffa8808::t_530fde8ba1b75c 1-292
+packages/catalyst-core/src/webmcp/runtimeSnapshot.test.js
+  s_e48a2feffa8808::t_3c7793cc9e34c1 1-314
+packages/catalyst-core/src/webmcp/shim.js
+  s_e48a2feffa8808::t_3e3f8ec7d80bde 21,49,55,62,65-66,69-75,79,82
+packages/catalyst-core/src/webmcp/shim.test.js
+  s_e48a2feffa8808::t_d6cc84daa1c535 1-77
+packages/catalyst-core/src/webmcp/useTool.js
+  s_e48a2feffa8808::t_42524db99adb78 33
+packages/catalyst-core/test/vite/toolchainPackage.test.ts
+  s_e48a2feffa8808::t_b8400f64579bf0 114-115
+packages/create-catalyst-app/package.json
+  s_e48a2feffa8808::t_ca21c4c72b18f7 4
+packages/create-catalyst-app/templates/common/AGENTS.md
+  s_e48a2feffa8808::t_a7dbf30255137e 16,19-20
+packages/create-catalyst-app/templates/none-js/package.json
+  s_e48a2feffa8808::t_9fb06c8ceec029 30
+packages/create-catalyst-app/templates/none-ts/package.json
+  s_e48a2feffa8808::t_8243c42d2c098c 31
+packages/create-catalyst-app/templates/redux-js/package.json
+  s_e48a2feffa8808::t_c35cb4f0d24a40 33
+packages/create-catalyst-app/templates/redux-ts/package.json
+  s_e48a2feffa8808::t_7c576335956602 34
+packages/create-catalyst-app/templates/rtk-js/package.json
+  s_e48a2feffa8808::t_de6b5e062c59e4 33
+packages/create-catalyst-app/templates/rtk-ts/package.json
+  s_e48a2feffa8808::t_370bf3561ee532 34
+packages/create-catalyst-app/test/agentFiles.test.ts
+  s_e48a2feffa8808::t_28a28ff4723740 31-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "400fbab9da73b77a82b58e4e01de8d56003e1e66",
+  "prompts": {},
+  "sessions": {
+    "s_e48a2feffa8808": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ceedfcc-1345-47dc-a883-6aa2453145c1",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

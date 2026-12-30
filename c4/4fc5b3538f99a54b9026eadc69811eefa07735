@@ -1,0 +1,27 @@
+"docs/content/02-Guides and Tutorials/02-First Universal App/03-Configuration.mdx"
+  s_3d62146e710801::t_bf954d3c33aa5c 180
+packages/catalyst-core/changelog.md
+  s_3d62146e710801::t_8d6dc055eee736 16
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_3d62146e710801::t_4327baf9cf42c8 1384
+packages/catalyst-core/mcp_v2/test/config.test.ts
+  s_3d62146e710801::t_fee7029a6c4a99 108-119
+packages/catalyst-core/mcp_v2/tools/config.js
+  s_3d62146e710801::t_30f37fa9491c3b 18-19,595-597,608-613
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c44fc5b3538f99a54b9026eadc69811eefa07735",
+  "prompts": {},
+  "sessions": {
+    "s_3d62146e710801": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4fc41bdb-831e-470f-b8c5-bf4f2159b1bc",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

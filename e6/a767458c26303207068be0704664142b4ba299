@@ -1,0 +1,20 @@
+src/scripts/build.js
+  h_8f0187ee5d3081 68
+src/scripts/loadEnvironmentVariables.js
+  h_8f0187ee5d3081 22-26
+src/scripts/serve.js
+  h_8f0187ee5d3081 45
+src/scripts/start.js
+  h_8f0187ee5d3081 42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e6a767458c26303207068be0704664142b4ba299",
+  "prompts": {},
+  "humans": {
+    "h_8f0187ee5d3081": {
+      "author": "Vishal Polley <vishal.polley@1mg.com>"
+    }
+  }
+}

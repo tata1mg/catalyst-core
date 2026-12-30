@@ -1,0 +1,23 @@
+docs/README.md
+  s_433756d1723a75::t_da8512c730c8d2 31-37
+docs/scripts/generate-docs-manifest.mjs
+  s_433756d1723a75::t_da8512c730c8d2 13-16,18-21
+docs/src/js/components/SearchModal.js
+  s_433756d1723a75::t_da8512c730c8d2 43-44,47-49,51-57,131-143
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0151bb44cd444333fed6c427af2e11b192f2ec33",
+  "prompts": {},
+  "sessions": {
+    "s_433756d1723a75": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "437e9162-4e6a-4cfb-b5b3-5bf01b024127",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,78 @@
+"docs/content/02-Guides and Tutorials/02-First Universal App/04-Offline-Support.md"
+  s_a7822591e5d434::t_d85123c97b903c 20
+docs/content/03-Routing/01-Defining-Routes.md
+  s_a7822591e5d434::t_25b0b1ac8a9994 118
+"docs/content/09-Core Concepts/05-Route-Offline-Snapshots.md"
+  s_a7822591e5d434::t_885e37227b8744 72,136-160,164-178,181-182,201
+  s_a7822591e5d434::t_d5c0bc9e54010f 161-163
+packages/catalyst-core/changelog.md
+  s_a7822591e5d434::t_ff6ce477798133 8
+  s_39193b027fb299::t_f3d0d34020edb9 12-15
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_a7822591e5d434::t_7302dccf185ce4 29,391,680
+  s_a7822591e5d434::t_2613d02e59d52c 1163
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/CustomWebview.kt
+  s_a7822591e5d434::t_79d7901984b77e 87-89,237-256,992-1008,1256-1263
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/MainActivity.kt
+  s_a7822591e5d434::t_bc37d3ce030bf6 287,291,456
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/OfflineCacheService.kt
+  s_a7822591e5d434::t_0f0b45da0cecb4 12,18,44-52,73-74,77-79,144,158-235,238-243,245-253,293-300,302-305,336,346-391,412,427-428
+  s_a7822591e5d434::t_d476907b8dc706 236-237,244
+packages/catalyst-core/src/native/androidProject/app/src/test/java/io/yourname/androidproject/OfflineCacheServiceTest.kt
+  s_a7822591e5d434::t_e1239e791bca18 6,8,16,23-27,292-399,401-408,412-425,433-440
+  s_3d62146e710801::t_07042dda63cca4 400,409-411,426-432
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/Utils/OfflineCacheService.swift
+  s_a7822591e5d434::t_219c7aeee0a422 32-34,38,46-60,113-118,120-130,132-134,136-188,191-197,199-202,204-208,210,272-280,282,284,367-372,374-384,386,388-390,392-400,402-403,420,443-446,450-451
+  s_a7822591e5d434::t_e107340d1a8577 189-190,203
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/WebView/WebView.swift
+  s_a7822591e5d434::t_be8d822e6e5738 144-145,154-159
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/WebView/WebViewNavigationDelegate.swift
+  s_a7822591e5d434::t_070221baaf8257 20-21,31-61,159-164,332-334
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebView.xcodeproj/project.pbxproj
+  s_a7822591e5d434::t_7ddcecaf60dc17 20,61,147,316
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebViewTests/OfflineCacheServiceTests.swift
+  s_a7822591e5d434::t_aa031db5daaecc 1-93,95-112,117,120-162
+  s_a7822591e5d434::t_639ba33ac6f7e7 94,113-116,118-119
+packages/catalyst-core/src/scripts/generateOfflineManifest.js
+  s_a7822591e5d434::t_cf506079acbb62 40-41,46-48
+packages/catalyst-core/src/web-router/components/RouterDataProvider.test.jsx
+  s_3d62146e710801::t_5db9ac694c8d5c 331-397
+packages/catalyst-core/src/web-router/components/RouterDataProvider.tsx
+  s_3d62146e710801::t_1f5d1f3ddc7f6c 350-368
+packages/catalyst-core/test/scripts/generateOfflineManifestInProcess.test.ts
+  s_a7822591e5d434::t_5d968b0c59de2a 109-129
+packages/create-catalyst-app/templates/common/AGENTS.md
+  s_a7822591e5d434::t_026133dd8407b3 15-16,19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2dfcc8e0d83cbb80e4f682ffbb1f98194695a806",
+  "prompts": {},
+  "sessions": {
+    "s_39193b027fb299": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "559a3696-ddef-4c48-b69a-e500f895d563",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    },
+    "s_3d62146e710801": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4fc41bdb-831e-470f-b8c5-bf4f2159b1bc",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    },
+    "s_a7822591e5d434": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "26dc1454-a9bf-4025-a7df-e44a4f39c474",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

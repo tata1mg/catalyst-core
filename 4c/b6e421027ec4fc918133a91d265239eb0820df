@@ -1,0 +1,52 @@
+packages/catalyst-core/src/router/ServerRouter.ts
+  h_da86ad7c2c17ee 1-2,4,18-126,129-150
+packages/catalyst-core/src/router/fastMatchRoutes.ts
+  h_da86ad7c2c17ee 1-562
+packages/catalyst-core/src/server/expressServer.ts
+  h_da86ad7c2c17ee 14,224-244,253-271,273-281,284-287,301-316,318-350,364-383,444-449,452,454-488
+packages/catalyst-core/src/server/renderer/ChunkExtractor.ts
+  h_da86ad7c2c17ee 11-58,69-70,83,89,98-99,101-103,110-193,196-198,234-236,246,258-262,267-273,278-295,305-308,315-316,324,329,335,344-350,361-363,373
+packages/catalyst-core/src/server/renderer/document/Body.tsx
+  h_da86ad7c2c17ee 5,10-13,49
+packages/catalyst-core/src/server/renderer/extract.ts
+  h_da86ad7c2c17ee 12,27-36,38-39,41-44,55-61,65-66,80,83-85,87-91,94-99,102,114-115,122-129,133,135-156,158-181,279-288,301-302,304-305,312-314,351,353-362
+packages/catalyst-core/src/server/renderer/fastHtml.ts
+  h_da86ad7c2c17ee 1-473
+packages/catalyst-core/src/server/renderer/handler.tsx
+  h_da86ad7c2c17ee 8,10,14,31,36,40-51,86,186-194,199-202,204,220-255,415,427-437,440-449,457-466,493-500,603-607,610-622,634-636,659,706,736-771,783-786,789-791,803-1092,1102-1114,1140-1149,1176,1186,1246,1302-1306,1457,1459-1460,1465-1466,1489-1496,1509,1521,1526,1531,1533-1541,1569-1571,1579,1645-1649,1652,1845-1846,1850-1852,1866-1868,1871,1912-1913,1916-1918,1941,1959,1975,1982-1988,2010,2025-2027,2030,2044-2046,2052,2067-2069,2078,2094-2096,2101
+packages/catalyst-core/src/server/renderer/ppr.ts
+  h_da86ad7c2c17ee 197-200,202-205
+packages/catalyst-core/src/server/utils/botDetectionMiddleware.ts
+  h_da86ad7c2c17ee 1,21
+packages/catalyst-core/src/server/utils/userAgentUtil.ts
+  h_da86ad7c2c17ee 55-89,122-129
+packages/catalyst-core/src/web-router/components/DataFetcher.tsx
+  h_da86ad7c2c17ee 5-6,11,34-40,54-55,62,73-74,82,93,100-102,110,114-118,120,130-134,151,156-157
+packages/catalyst-core/src/web-router/components/MetaTag.tsx
+  h_da86ad7c2c17ee 4,29-45
+packages/catalyst-core/src/web-router/components/RouterDataProvider.tsx
+  h_da86ad7c2c17ee 12,15-49,91-92,127-128,143-147,156-176,178-183,203-206,247-252,254,267-268,297-321,511-524
+packages/catalyst-core/src/web-router/components/Split.tsx
+  h_da86ad7c2c17ee 37-38,189,191-200,265-266,272-286,330,336-339
+packages/catalyst-core/src/web-router/components/SsrRequestContext.tsx
+  h_da86ad7c2c17ee 12-17
+packages/catalyst-core/src/web-router/utils/metaDataUtils.tsx
+  h_da86ad7c2c17ee 157-158,161-162
+packages/catalyst-core/test/router/fastMatchRoutes.test.ts
+  h_da86ad7c2c17ee 1-165
+packages/catalyst-core/test/server/handler.perf.test.ts
+  h_da86ad7c2c17ee 1-519
+packages/catalyst-core/test/server/userAgentUtil.test.ts
+  h_da86ad7c2c17ee 2-6,49-78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4cb6e421027ec4fc918133a91d265239eb0820df",
+  "prompts": {},
+  "humans": {
+    "h_da86ad7c2c17ee": {
+      "author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}

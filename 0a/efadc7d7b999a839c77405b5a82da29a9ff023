@@ -1,0 +1,239 @@
+.gitattributes
+  s_28b300032cd7d9::t_2a5025b92d9be5 1-9
+.github/workflows/node.js.yml
+  s_28b300032cd7d9::t_995b993535a8bf 9-17,51-56,99-101,138,141,143-144,151,239-244,291-293,451-455,457-459,492-522,529-531,577-580,607-621,734-742,750-753,782-796,813-821,872-899,915-923,1072-1086,1131-1139,1181-1195,1251-1259,1278-1284,1415-1421,1423-1426,1435-1439,1450-1456,1458-1470,1472-1477,1487,1490,1493-1513,1515-1547,1556-1607,1616-1620,1626-1628,1633-1641,1740-1757,1770,1800,1824,1943-1963,1967-1968
+.release-meta.json
+  s_28b300032cd7d9::t_a5e82683cbbb67 2,4-5
+CONTRIBUTING.md
+  s_28b300032cd7d9::t_dd60ee183ff402 12-16
+README.md
+  s_28b300032cd7d9::t_6234bb02189155 49
+"docs/content/02-Guides and Tutorials/01-First Catalyst App/01-Installation.md"
+  s_28b300032cd7d9::t_835eb5e4428bda 4,11,13
+"docs/content/02-Guides and Tutorials/02-First Universal App/02-Running-Universal-Apps.md"
+  s_28b300032cd7d9::t_f23c3bef1faaa0 66-67
+"docs/content/02-Guides and Tutorials/03-Building Pet Adoption App/01-installation.md"
+  s_28b300032cd7d9::t_2631507ac04a81 17
+"docs/content/02-Guides and Tutorials/04-Android-Emulator-Setup.md"
+  s_28b300032cd7d9::t_5be616c96ab0b8 17,19,27-28,81-98
+docs/content/12-Migration/07-1.4.1-to-1.5.0.md
+  s_28b300032cd7d9::t_35ef33658419cd 1-52
+docs/content/16-CLI.md
+  s_28b300032cd7d9::t_2a9cdadff20076 99,119,194-195
+docs/content/17-FAQs.md
+  s_28b300032cd7d9::t_320941139e734f 11-14
+errors/ANDROID/ANDROID-007.md
+  s_28b300032cd7d9::t_0876c96ad2fd51 11,15
+errors/IOS/IOS-007.md
+  s_28b300032cd7d9::t_6f88f03b10319c 1-15
+errors/index.json
+  s_28b300032cd7d9::t_8d9308bf97309e 317-323,411-412
+examples/catalyst-core-test/package.json
+  s_28b300032cd7d9::t_7dc6199664e724 32
+examples/error-catalog/README.md
+  s_28b300032cd7d9::t_c9844da347876e 16,103,186
+examples/error-catalog/package.json
+  s_28b300032cd7d9::t_9ca42474ec48dd 16,41
+examples/error-catalog/scenarios/build-native.js
+  s_28b300032cd7d9::t_006a65798b96e5 125-127,218-229
+examples/error-catalog/scripts/demo.js
+  s_28b300032cd7d9::t_dcfd882073528b 226
+examples/error-catalog/scripts/test-error.js
+  s_28b300032cd7d9::t_2daa52ae281a47 486-489
+examples/error-catalog/test/scenarios.test.ts
+  s_28b300032cd7d9::t_36de6b8488750a 71-77,111-115,348-370,383,426-430
+examples/test-video-hook-poc/package.json
+  s_28b300032cd7d9::t_da92797fd627ab 46
+examples/useai/package.json
+  s_28b300032cd7d9::t_fdbe97d3a08b13 52
+examples/webmcp-poc/package.json
+  s_28b300032cd7d9::t_35f5ed22edb943 49
+examples/webmcpcooldemo/package.json
+  s_28b300032cd7d9::t_d720279375a491 40
+package-lock.json
+  s_28b300032cd7d9::t_623823f82411de 13486,13542,13554,14043-14045,14160
+packages/catalyst-core/bin/catalyst.js
+  s_28b300032cd7d9::t_af78fa378126a4 201-205
+packages/catalyst-core/changelog.md
+  s_28b300032cd7d9::t_d175338c88db70 7,13,22-37
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_28b300032cd7d9::t_8362669d5fc22d 1034
+packages/catalyst-core/mcp_v2/tools/github.js
+  s_28b300032cd7d9::t_e2c180e5c766e9 1259-1260
+packages/catalyst-core/package.json
+  s_28b300032cd7d9::t_df0b9854ccdb5a 3,62,98,137
+packages/catalyst-core/scripts/copy-native.cjs
+  s_28b300032cd7d9::t_6e3c2af9d21613 1-21
+packages/catalyst-core/scripts/strip-ts-sources.mjs
+  s_28b300032cd7d9::t_6123fd3cd49058 8-9
+packages/catalyst-core/src/cli/README.md
+  s_28b300032cd7d9::t_38672f84d694e2 62
+packages/catalyst-core/src/cli/buildErrors.js
+  s_28b300032cd7d9::t_712e050170b13e 24-25,27,29,52-53,59,71-75,112
+packages/catalyst-core/src/cli/devOutput.js
+  s_28b300032cd7d9::t_6457c1deb06914 4,499,510-553,556,573-574
+packages/catalyst-core/src/cli/diagnostic.js
+  s_28b300032cd7d9::t_23be70f44977e6 5,181,186,262-272,281,293-294
+packages/catalyst-core/src/cli/hints.js
+  s_28b300032cd7d9::t_3a0a79c11517da 3-4,30,42
+packages/catalyst-core/src/cli/platform.js
+  s_28b300032cd7d9::t_650f7f36363c0c 1-81
+packages/catalyst-core/src/errors/generateDocs.js
+  s_28b300032cd7d9::t_41d7d122f8f7ae 3,115
+packages/catalyst-core/src/errors/registry.js
+  s_28b300032cd7d9::t_b458ade0a8b49c 52,444-451,552,554
+packages/catalyst-core/src/native/androidProject/gradlew.bat
+  s_28b300032cd7d9::t_cf4f8a09dc8f28 1-89
+packages/catalyst-core/src/native/androidSetup.js
+  s_28b300032cd7d9::t_e5b905cb3a507b 4,62-63,118-122
+packages/catalyst-core/src/native/androidToolchain.js
+  s_28b300032cd7d9::t_fcbd62cc06fe2b 57,66-72,95-126,208-210,305-309,370-384,386,632-636,676-680,707
+packages/catalyst-core/src/native/buildAndroid/assets.js
+  s_28b300032cd7d9::t_b5ab77fadf19a0 7,18-27,111
+packages/catalyst-core/src/native/buildAndroid/build.js
+  s_28b300032cd7d9::t_0b5686d6236c53 5-6,94-95,114-117,120-124,293-295,297-319,323-332,334-336,446-448
+packages/catalyst-core/src/native/buildAndroid/config.js
+  s_28b300032cd7d9::t_54a3f33771ad60 4,67
+packages/catalyst-core/src/native/buildAndroid/index.js
+  s_28b300032cd7d9::t_330772a93ee7a1 7-14,83-84,204-207,219-220
+packages/catalyst-core/src/native/buildAppIos.js
+  s_28b300032cd7d9::t_6f386790e6b5c8 31,207-217
+packages/catalyst-core/src/native/credentials.js
+  s_28b300032cd7d9::t_779e7bfcd73dcc 7-18,103,122-124,156,161,174,275
+packages/catalyst-core/src/native/iosPlatform.js
+  s_28b300032cd7d9::t_5f5821cd68d022 1-14
+packages/catalyst-core/src/native/projectFiles.js
+  s_28b300032cd7d9::t_effb1295f02a49 1-116
+packages/catalyst-core/src/native/renameAndroidProject.js
+  s_28b300032cd7d9::t_b1703e4058d7f8 8,169,171-174,393-401,403-405,486-489,512,531,536,577,587-598,663,734,744-747,766-767,809-821,827-836,838-840,842,844-851,853-854
+packages/catalyst-core/src/native/setupEmulatorIos.js
+  s_28b300032cd7d9::t_e9c9d879eb1d99 8,43-44
+packages/catalyst-core/src/native/setupServer.js
+  s_28b300032cd7d9::t_5994533e53d09f 8,207-208,266,280,289-292,302,309-319,331-337,345-352
+packages/catalyst-core/src/native/utils.js
+  s_28b300032cd7d9::t_4ec1d387516f6a 8,12,129,147-151,229-239,244,270-272,295-304,314,322-327,333,335,339-340,427-450,466,468,472,507,813,816
+packages/catalyst-core/src/scripts/build.js
+  s_28b300032cd7d9::t_88de2994cf1294 42,48,168-173,191,304,309,623,631,639,643,650,665,727-728,768,781,793,815,828,837
+packages/catalyst-core/src/scripts/preServerInit.js
+  s_28b300032cd7d9::t_493d1e2fab1abb 4,67
+packages/catalyst-core/src/scripts/preflight.js
+  s_28b300032cd7d9::t_86cafa54ef7811 11,50-51,54,116,195,236,296
+packages/catalyst-core/src/scripts/serve.js
+  s_28b300032cd7d9::t_b9b303004a0e1a 5,17,20-21,40,43,50,52,58,82,91,101
+packages/catalyst-core/src/scripts/start.js
+  s_28b300032cd7d9::t_4aadd686d9da34 6,17,20-21,41,49,52,63-64,81
+packages/catalyst-core/src/server/expressServer.ts
+  s_28b300032cd7d9::t_ea0648d0e1f310 92-97,162,223,346,354
+packages/catalyst-core/src/vite/dependencyPath.mjs
+  s_28b300032cd7d9::t_c3b993934089bc 1-11
+packages/catalyst-core/src/vite/node-loader.mjs
+  s_28b300032cd7d9::t_b87c46c9ee99ab 8,509
+packages/catalyst-core/src/vite/routeFetcherHmrPlugin.js
+  s_28b300032cd7d9::t_a3d0ea8c6ca55e 232
+packages/catalyst-core/src/vite/toolchain.js
+  s_28b300032cd7d9::t_8cb6eceb4125aa 20,29,58
+packages/catalyst-core/src/vite/vite.config.js
+  s_28b300032cd7d9::t_ab6f81b67d1212 553-556
+packages/catalyst-core/test/cli/bin.test.ts
+  s_28b300032cd7d9::t_1c4645703ef53f 1-39
+packages/catalyst-core/test/cli/buildErrors.test.ts
+  s_28b300032cd7d9::t_3b3d846946e8ce 9,470-471,474-476,510-550
+packages/catalyst-core/test/cli/devOutput.test.ts
+  s_28b300032cd7d9::t_09a62431985fbe 9,29-30,46-47,505-538,544,561,569,573-592
+packages/catalyst-core/test/cli/diagnostic.test.ts
+  s_28b300032cd7d9::t_0d29e3fa0013b5 7,302-316
+packages/catalyst-core/test/cli/nativeFlags.test.ts
+  s_28b300032cd7d9::t_b22e9eb1fb63cf 43,47,51-54,85-90,94-99
+packages/catalyst-core/test/cli/platform.test.ts
+  s_28b300032cd7d9::t_e3dcc696bf5ab6 1-98
+packages/catalyst-core/test/cli/theme.test.ts
+  s_28b300032cd7d9::t_f4b51e9740a8d1 142-144
+packages/catalyst-core/test/native/androidOutput.test.ts
+  s_28b300032cd7d9::t_8d14b5b56e3b26 215-216
+packages/catalyst-core/test/native/androidSigning.test.ts
+  s_28b300032cd7d9::t_a38547bb6adc39 596,635,638,641,644,647
+packages/catalyst-core/test/native/androidToolchain.test.ts
+  s_28b300032cd7d9::t_daac279adb2b44 5,15,71-73,85-86,103-105,126-127,143,153-154,159-209,431-434,496-497,689-699,838-865
+packages/catalyst-core/test/native/credentials.test.ts
+  s_28b300032cd7d9::t_0d3f61b723511c 18,243-254
+packages/catalyst-core/test/native/iosConfigPhase.test.ts
+  s_28b300032cd7d9::t_c428e0e0b4f1c3 323-324,389-390
+packages/catalyst-core/test/native/iosSigning.test.ts
+  s_28b300032cd7d9::t_07239e51f33f88 588-589,927
+packages/catalyst-core/test/native/iosToolchain.test.ts
+  s_28b300032cd7d9::t_d091a3bae959fa 574-576
+packages/catalyst-core/test/native/nativeConfig.test.ts
+  s_28b300032cd7d9::t_58c06027c1bb1d 474-475
+packages/catalyst-core/test/native/projectFiles.test.ts
+  s_28b300032cd7d9::t_350c430c2fe232 1-207
+packages/catalyst-core/test/native/redactSecrets.test.ts
+  s_28b300032cd7d9::t_f7b7c088786909 17,19-20
+packages/catalyst-core/test/native/setupServer.test.ts
+  s_28b300032cd7d9::t_d58949dc34d2ff 157-158,221-256,343
+packages/catalyst-core/test/native/utils.test.ts
+  s_28b300032cd7d9::t_c476e9c23d2ec1 2,7,10-11,31,34,90,128-142,295,303-308,360,380-472,497
+packages/catalyst-core/test/onPlatform.ts
+  s_28b300032cd7d9::t_adb22884059726 1-21
+packages/catalyst-core/test/scripts/build.test.ts
+  s_28b300032cd7d9::t_75171f13f069da 21,190-191,255-256,283,308,325,350,651-667
+packages/catalyst-core/test/scripts/preflight.test.ts
+  s_28b300032cd7d9::t_4e3d808e255c37 7-8,223-273
+packages/catalyst-core/test/scripts/serve.test.ts
+  s_28b300032cd7d9::t_6a527b0b14c71d 44-45,77-87
+packages/catalyst-core/test/scripts/start.test.ts
+  s_28b300032cd7d9::t_76126869d8b813 7,67-68,161-176
+packages/catalyst-core/test/vite/dependencyPath.test.ts
+  s_28b300032cd7d9::t_11eee8def11306 1-23
+packages/catalyst-core/test/vite/nodeLoaderRuntime.test.ts
+  s_28b300032cd7d9::t_95f82cbc0c47fc 73
+packages/catalyst-core/test/vite/toolchain.test.ts
+  s_28b300032cd7d9::t_ee4378c149367c 79,193,203-205,226,257,275,284,294,314,380,415,422,518-519,526,560,567
+packages/catalyst-core/test/vite/toolchainPackage.test.ts
+  s_28b300032cd7d9::t_40c757a4756106 30,79
+packages/create-catalyst-app/codemod/new-route/index.js
+  s_28b300032cd7d9::t_bdb41f6b40800f 31-48,125-126
+packages/create-catalyst-app/codemod/new-route/utils.js
+  s_28b300032cd7d9::t_676dd0c6aee36c 6-8,61,68,70,87,89
+packages/create-catalyst-app/package.json
+  s_28b300032cd7d9::t_cadade7d90ef13 4
+packages/create-catalyst-app/scripts/cli.cjs
+  s_28b300032cd7d9::t_b5ebf685d6eea5 81-83,238-239,251-252,264,266,455-465
+packages/create-catalyst-app/templates/none-js/package.json
+  s_28b300032cd7d9::t_a197df1996d54a 30,40
+packages/create-catalyst-app/templates/none-ts/package.json
+  s_28b300032cd7d9::t_0b21aa012344cb 31,44
+packages/create-catalyst-app/templates/redux-js/package.json
+  s_28b300032cd7d9::t_0d7cc7c5cd38f7 33,44
+packages/create-catalyst-app/templates/redux-ts/package.json
+  s_28b300032cd7d9::t_bdac717f6e1619 34,48
+packages/create-catalyst-app/templates/rtk-js/package.json
+  s_28b300032cd7d9::t_9070519f17e79b 33,44
+packages/create-catalyst-app/templates/rtk-ts/package.json
+  s_28b300032cd7d9::t_c69205826279c7 34,48
+packages/create-catalyst-app/test/new-route.test.ts
+  s_28b300032cd7d9::t_64d30bf77928ad 1-179
+scripts/create-release-sandbox.js
+  s_28b300032cd7d9::t_a510f022d097d4 10-19,104-106,109,139-141,144
+scripts/native-elf-alignment.mjs
+  s_28b300032cd7d9::t_438a2c7611f25b 115-122
+scripts/setup.js
+  s_28b300032cd7d9::t_d5644e15347fb7 10-20,24-26,29
+scripts/test-windows-smoke.js
+  s_28b300032cd7d9::t_a8d2c06ffa274e 1-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0aefadc7d7b999a839c77405b5a82da29a9ff023",
+  "prompts": {},
+  "sessions": {
+    "s_28b300032cd7d9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6d0c8e84-694e-4acd-9480-e356b4e34401",
+        "model": "unknown"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}

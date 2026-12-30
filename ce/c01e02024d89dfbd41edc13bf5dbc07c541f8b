@@ -1,0 +1,14 @@
+.github/workflows/node.js.yml
+  h_3ac7a2feb39561 961,964-965,1303-1305,1307-1310,1443-1451,1457-1460,1483-1490,1512,1567-1568,1574,1576,1593-1597,1616-1629,1633-1634,1644-1666,1672,1698-1699,1711,1724,1728,1740,1796,1804,1843,1867,1873
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "cec01e02024d89dfbd41edc13bf5dbc07c541f8b",
+  "prompts": {},
+  "humans": {
+    "h_3ac7a2feb39561": {
+      "author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

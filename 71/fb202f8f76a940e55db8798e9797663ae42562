@@ -1,0 +1,37 @@
+"docs/content/09-Core Concepts/05-Route-Offline-Snapshots.md"
+  s_a7822591e5d434::t_d5c0bc9e54010f 161-163
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_a7822591e5d434::t_2613d02e59d52c 1163
+packages/catalyst-core/src/native/androidProject/app/src/main/java/io/yourname/androidproject/OfflineCacheService.kt
+  s_a7822591e5d434::t_d476907b8dc706 236-237,244
+packages/catalyst-core/src/native/androidProject/app/src/test/java/io/yourname/androidproject/OfflineCacheServiceTest.kt
+  s_3d62146e710801::t_07042dda63cca4 400,409-411,426-432
+packages/catalyst-core/src/native/iosnativeWebView/Sources/Core/Utils/OfflineCacheService.swift
+  s_a7822591e5d434::t_e107340d1a8577 189-190,203
+packages/catalyst-core/src/native/iosnativeWebView/iosnativeWebViewTests/OfflineCacheServiceTests.swift
+  s_a7822591e5d434::t_639ba33ac6f7e7 94,113-116,118-119
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "71fb202f8f76a940e55db8798e9797663ae42562",
+  "prompts": {},
+  "sessions": {
+    "s_3d62146e710801": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4fc41bdb-831e-470f-b8c5-bf4f2159b1bc",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    },
+    "s_a7822591e5d434": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "26dc1454-a9bf-4025-a7df-e44a4f39c474",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+packages/catalyst-core/src/webmcp/native.js
+  s_725e246b8858b4::t_afc5d9ca4c654e 7-9
+packages/catalyst-core/changelog.md
+  s_75e60e73563025::t_2f20b06696dc2a 12
+packages/catalyst-core/src/webmcp/registry.test.js
+  s_725e246b8858b4::t_8864392ff8521f 11,23,222-369
+  s_725e246b8858b4::t_b6f6cff1ef2c3d 370
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_75e60e73563025::t_2f20b06696dc2a 1383,1400-1401,1412,1918,1929-1931
+docs/content/20-WebMCP.md
+  s_75e60e73563025::t_2f20b06696dc2a 16,48-81,125,137-141
+  s_75e60e73563025::t_11918c22aee853 142
+packages/catalyst-core/src/webmcp/shim.js
+  s_725e246b8858b4::t_afc5d9ca4c654e 21,49,55,62,65-66,69-75,79,82
+packages/catalyst-core/src/webmcp/registry.js
+  s_725e246b8858b4::t_d79823ed0f836e 21,179,197-198,222,246,257,262,267-269,292-293,299-300,332,334,337-340,344,346,359-363,370-372,374,379,382-383,385-390,392,502
+  s_725e246b8858b4::t_afc5d9ca4c654e 378,380-381,384,391
+  s_725e246b8858b4::t_a24c64d3721aa9 393
+packages/catalyst-core/src/webmcp/useTool.js
+  s_725e246b8858b4::t_afc5d9ca4c654e 33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5fa78e6e0df6400e57e626c7bbfcd569e4a5b1d9",
+  "prompts": {},
+  "sessions": {
+    "s_725e246b8858b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a297f5-027a-7fc2-8035-2a2abb7ca482",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    },
+    "s_75e60e73563025": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e0fe0afb-cfb4-4698-ac36-23794552e82c",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

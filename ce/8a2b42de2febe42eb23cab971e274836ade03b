@@ -1,0 +1,21 @@
+packages/catalyst-ai/test/route.media.test.ts
+  s_4bd7a095a232ae::t_b1bab1dfea1107 200-201
+docs/scripts/generate-docs-manifest.mjs
+  s_4bd7a095a232ae::t_b1bab1dfea1107 562-566,645-646
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ce8a2b42de2febe42eb23cab971e274836ade03b",
+  "prompts": {},
+  "sessions": {
+    "s_4bd7a095a232ae": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bb463073-fabd-4d49-b740-777563f22021",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

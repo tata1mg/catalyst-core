@@ -1,0 +1,21 @@
+docs/release-stories/1.2.1.mdx
+  s_a8d3ca6bcae3b4::t_fc0dd61176fd9b 1-104
+packages/catalyst-core/mcp_v2/tools/conversion.js
+  s_a8d3ca6bcae3b4::t_b601df283318db 9-12,110-176,573-576,578
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "eeb7653774418b642e011bb5526337749e6578b0",
+  "prompts": {},
+  "sessions": {
+    "s_a8d3ca6bcae3b4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9f9a74fb-d703-4c6e-8218-26a64efaa9bf",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+docs/release-pages.json
+  s_7694ce4b58dcd4::t_6143a4d6023669 2-15
+docs/release-stories/1.7.0.mdx
+  s_7694ce4b58dcd4::t_59b09a3e438229 1-86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "885cd4255829335c820da20d0dfc5556b312dafa",
+  "prompts": {},
+  "sessions": {
+    "s_7694ce4b58dcd4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "399b177e-2782-4fc1-9fe5-e02660dec09b",
+        "model": "unknown"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

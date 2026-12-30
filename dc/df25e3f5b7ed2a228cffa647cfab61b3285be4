@@ -1,0 +1,25 @@
+docs/scripts/public-docs-markdown.mjs
+  s_1d7a3a545e352d::t_4ac04f3861b989 203,214
+docs/scripts/smoke-sri.mjs
+  s_1d7a3a545e352d::t_42429bfdf96eab 17
+package-lock.json
+  s_1d7a3a545e352d::t_31d910d9c26e51 2531-2561,3195-3215,3273-3275,3278,3880-3882,3896-3898,3912-3914,3928-3930,3944-3946,3960-3962,3976-3978,3992-3994,4008-4010,4024-4026,4040-4042,4056-4058,4072-4074,4087-4104,4106-4108,4122-4124,4858-4867,11500-11502,11505,11515-11530,12900-12902,12908,13552,14066-14068
+packages/catalyst-core/package.json
+  s_1d7a3a545e352d::t_96cf650685b324 88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "dcdf25e3f5b7ed2a228cffa647cfab61b3285be4",
+  "prompts": {},
+  "sessions": {
+    "s_1d7a3a545e352d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1186c001-203b-470b-94fd-078c29842c90",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

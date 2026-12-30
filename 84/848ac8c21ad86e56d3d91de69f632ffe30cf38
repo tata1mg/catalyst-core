@@ -1,0 +1,24 @@
+README.md
+  h_d7d9de1560f99e 10,14,40-44,48,50,54-55
+packages/catalyst-ai/README.md
+  h_d7d9de1560f99e 195
+packages/catalyst-core/README.md
+  h_d7d9de1560f99e 15,17,23-24,44-50
+packages/catalyst-core/package.json
+  h_d7d9de1560f99e 6-28
+packages/create-catalyst-app/Readme.md
+  h_d7d9de1560f99e 3,5,44
+packages/create-catalyst-app/package.json
+  h_d7d9de1560f99e 8-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "84848ac8c21ad86e56d3d91de69f632ffe30cf38",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

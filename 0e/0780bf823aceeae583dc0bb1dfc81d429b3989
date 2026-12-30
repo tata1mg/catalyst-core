@@ -1,0 +1,18 @@
+packages/create-catalyst-app/Readme.md
+  h_d7d9de1560f99e 5
+packages/create-catalyst-app/package.json
+  h_d7d9de1560f99e 6,8
+packages/create-catalyst-app/templates/common/README.md
+  h_d7d9de1560f99e 3,11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0e0780bf823aceeae583dc0bb1dfc81d429b3989",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

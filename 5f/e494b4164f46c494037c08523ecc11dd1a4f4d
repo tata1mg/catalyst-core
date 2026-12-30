@@ -1,0 +1,22 @@
+"docs/content/02-Guides and Tutorials/16-Android-Google-Sign-In-and-Push.md"
+  h_d7d9de1560f99e 44,90-107
+docs/src/js/components/docs/DocsSidebar.js
+  h_d7d9de1560f99e 60-79,99,105,122,233-236,267,275
+docs/src/js/components/docs/ErrorPage.js
+  h_d7d9de1560f99e 15-21,206
+docs/src/js/components/docs/ErrorsIndexPage.js
+  h_d7d9de1560f99e 8-14,232
+docs/src/js/data/errorsRoute.test.js
+  h_d7d9de1560f99e 107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5fe494b4164f46c494037c08523ecc11dd1a4f4d",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

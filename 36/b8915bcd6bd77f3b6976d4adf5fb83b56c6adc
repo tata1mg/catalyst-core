@@ -1,0 +1,23 @@
+packages/catalyst-core/changelog.md
+  s_e48a2feffa8808::t_92f6862c8ea851 5-8
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_e48a2feffa8808::t_730ebbe5e76929 952,962-963,1292,1305-1307,2467-2737,2794-2873
+packages/catalyst-core/mcp_v2/test/knowledge.test.ts
+  s_e48a2feffa8808::t_513e426d5150a7 149-161
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "36b8915bcd6bd77f3b6976d4adf5fb83b56c6adc",
+  "prompts": {},
+  "sessions": {
+    "s_e48a2feffa8808": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7ceedfcc-1345-47dc-a883-6aa2453145c1",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

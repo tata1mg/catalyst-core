@@ -1,0 +1,25 @@
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Sources/CatalystCoreLogic/Utils/FrameworkServerUtils.swift
+  s_28b300032cd7d9::t_0a54804a0b230c 568,574-593
+  s_28b300032cd7d9::t_2c969a46461797 594-595
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/FrameworkServerUtilsConnectionHandlerTests.swift
+  s_28b300032cd7d9::t_0a54804a0b230c 104-127
+packages/catalyst-core/src/native/iosnativeWebView/CoreLogic/Tests/CatalystCoreLogicTests/NetworkMonitorTests.swift
+  s_28b300032cd7d9::t_0a54804a0b230c 22-24,107-113
+  s_28b300032cd7d9::t_abf53a8def0555 114-115
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "bc59bd7b0503a03530234d1722ccdb765a9785d5",
+  "prompts": {},
+  "sessions": {
+    "s_28b300032cd7d9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "6d0c8e84-694e-4acd-9480-e356b4e34401",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "ajay upreti <ajay.upreti@1mg.com>"
+    }
+  }
+}
