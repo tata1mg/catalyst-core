@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterEach } from "vitest"
 import fs from "fs"
 import path from "path"
+import net from "net"
 import os from "os"
 import { spawn, execSync } from "child_process"
 import { fileURLToPath } from "url"
@@ -103,6 +104,27 @@ function killTree(child: any) {
     }
 }
 
+function isListening(host: string): Promise<boolean> {
+    return new Promise((resolve) => {
+        const socket = net.createConnection({ port: 3005, host })
+        socket.once("connect", () => {
+            socket.destroy()
+            resolve(true)
+        })
+        socket.once("error", () => resolve(false))
+    })
+}
+
+// The previous scenario's server is killed, not asked to stop, so wait for
+// the port itself. A fixed pause here was most of this suite's running time.
+async function waitForFreePort() {
+    const deadline = Date.now() + 10000
+    while ((await isListening("127.0.0.1")) || (await isListening("::1"))) {
+        if (Date.now() > deadline) throw new Error("Port 3005 is still in use; stop the other server")
+        await new Promise((r) => setTimeout(r, 50))
+    }
+}
+
 // Resolve how to invoke a Catalyst CLI subcommand, returning a COMPLETE
 // argv prefix for either path (local `node <dist>/<script>` vs
 // `npx -y catalyst <subcommand>`). Callers must not re-append the
@@ -126,7 +148,7 @@ function getCatalystScript(scriptRelativePath: string, subcommand: string) {
 
 async function executeCliStartup(scen: any): Promise<{ passed: boolean; output: string }> {
     killTree(null)
-    await new Promise((r) => setTimeout(r, 1500))
+    await waitForFreePort()
     return new Promise((resolve) => {
         const binInfo = getCatalystScript(`scripts/${scen.run.args[0]}.js`, scen.run.args[0])
         const cmdArgs = [...binInfo.argsPrefix, ...(scen.run.args.slice(1))]
@@ -199,7 +221,7 @@ async function executeCliStartup(scen: any): Promise<{ passed: boolean; output: 
 
 async function executeHttp(scen: any): Promise<{ passed: boolean; output: string }> {
     killTree(null)
-    await new Promise((r) => setTimeout(r, 1500))
+    await waitForFreePort()
     return new Promise((resolve) => {
         let output = ""
         const binInfo = getCatalystScript("scripts/start.js", "start")

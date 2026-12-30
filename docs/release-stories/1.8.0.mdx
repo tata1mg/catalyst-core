@@ -1,0 +1,116 @@
+<Kicker>
+Until now Catalyst had one AI hook. 1.8.0 has 10 AI and voice hooks. They take text, images and audio, and give back text, JSON, pictures and speech. The model can run in the cloud, in the browser or on the phone. There are no breaking changes to the public hooks or the CLI, and apps that do not use AI do not need the extra package.
+</Kicker>
+
+<Section eyebrow="01 / Try it" title="Install it, then ask.">
+
+<Snippets>
+
+<Snippet label="Terminal" note="Upgrade both together">
+
+```bash
+npm install catalyst-core@1.8.0 catalyst-ai@1.4.0
+```
+
+</Snippet>
+
+<Snippet label="A component" note="auto picks where the model runs">
+
+```javascript
+import { useAI } from "catalyst-core/hooks";
+
+function Ask() {
+  const ai = useAI({ provider: "auto" });
+  const messages = [
+    { role: "user", content: "Say hello" },
+  ];
+  const ask = () => ai.generate({ messages });
+
+  return (
+    <button onClick={ask}>
+      {ai.error?.message || ai.output || "Ask"}
+    </button>
+  );
+}
+```
+
+</Snippet>
+
+</Snippets>
+
+`auto` follows the rules you set in `AI_CONFIG.routing`. The [Quick Start](/content/Catalyst%20AI/quick-start) sets up the config, and the [recipes](/content/Catalyst%20AI/recipes) have a full routing example. If your native app opens pages from more than one address, read the [upgrade notes](/content/Migration/1.7.0-to-1.8.0) first.
+
+</Section>
+
+<Section eyebrow="02 / What's new" title="More ways in. More ways out.">
+
+<Features>
+
+<Feature title="Mix inputs and outputs" image="/img/releases/1.8.0/inputs.jpg" by="mayankmahavar1mg" pr="635">
+
+`useVision` reads an image into typed data. `useTranscribe` turns speech into text. `useImageGen` makes or edits pictures, and `useSpeech` reads text aloud. [Choosing a Hook](/content/Catalyst%20AI/choosing-a-hook) lists all of them.
+
+</Feature>
+
+<Feature title="Online, offline, same hook" image="/img/releases/1.8.0/offline.jpg" by="mayankmahavar1mg" pr="635">
+
+With `provider: "auto"`, Catalyst picks a model on the phone, in the browser or in the cloud, within your cost, speed and privacy rules. Once a model is on the phone, it answers with no internet. Images and audio go to the cloud only if you allow it.
+
+</Feature>
+
+<Feature title="Chain the steps, add your own" image="/img/releases/1.8.0/pipeline.jpg" by="mayankmahavar1mg" pr="635">
+
+`usePipeline` connects steps, such as voice to JSON to picture. `codeStage` puts your own function anywhere in the chain. The chain is checked before it runs, and you can cap what a run may spend.
+
+</Feature>
+
+<Feature title="Downloads that carry on" image="/img/releases/1.8.0/download.jpg" by="mayankmahavar1mg" pr="635">
+
+Models that run on the device are large. If the connection drops, the page reloads or the app restarts, the download continues from where it stopped.
+
+</Feature>
+
+<Feature title="On-device AI on all four platforms" image="/img/releases/1.8.0/platforms.jpg" by="mayankmahavar1mg" pr="635">
+
+Desktop web, mobile web, Android and iOS can each run a model on the device. Which models work depends on the device, and on-device pictures are for desktop browsers only.
+
+</Feature>
+
+<Feature title="A model that uses your functions" code="useAgent" by="mayankmahavar1mg" pr="635">
+
+Give `useAgent` a list of your functions and it decides which to call. You set the limits on steps and spend. A function marked `sideEffect` never runs until the person approves it.
+
+</Feature>
+
+</Features>
+
+</Section>
+
+<Section eyebrow="03 / How fast" title="First word in 50 ms.">
+
+| In the browser | Result |
+| --- | --- |
+| Text, Qwen2.5 0.5B | First word in 50 ms, then 55 tokens a second |
+| Speech to text, Whisper base | A 6.2 s recording in 354 ms |
+
+Medians of 5 runs in Chrome on an M3 Pro, with the model already downloaded.
+
+</Section>
+
+<Section eyebrow="04 / Also new" title="Smaller things, sorted.">
+
+<Fixes>
+
+<Fix by="mayankmahavar1mg" pr="635">`useMicrophone` records in the browser and in the apps. `useSpeechRecognition` uses the phone's own speech recogniser on Android and iOS.</Fix>
+
+<Fix by="mayankmahavar1mg" pr="635">In the Android and iOS apps, the camera, microphone, speech recognition and plugins answer only pages from your app's own address and the exact addresses you allow.</Fix>
+
+<Fix by="mayankmahavar1mg" pr="635">The AI route accepts requests up to 20 MB. Change that with `AI_CONFIG.maxRequestMB`, and cap the length of answers with `AI_CONFIG.maxOutputTokens`.</Fix>
+
+<Fix by="mayansharma" pr="635">Running `catalyst start` after `catalyst serve` on the same port no longer ends in "This site can't be reached".</Fix>
+
+</Fixes>
+
+</Section>
+
+<Thanks release="1.8.0" people={["mayankmahavar1mg", "mayansharma"]} />

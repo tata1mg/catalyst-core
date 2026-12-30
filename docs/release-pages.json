@@ -1,5 +1,19 @@
 [
     {
+        "version": "1.8.0",
+        "date": "2026-12-28",
+        "headline": "AI that runs where your user is.",
+        "summary": "10 AI and voice hooks, up from one. Text, images and audio in; text, JSON, pictures and speech out. The model runs in the cloud, in the browser or on the phone, online or offline.",
+        "tag": "catalyst-core@1.8.0",
+        "video": "https://github.com/tata1mg/catalyst-core/releases/download/catalyst-core%401.8.0/catalyst-core-1.8.0.mp4",
+        "poster": "/img/releases/1.8.0.jpg",
+        "notes": [
+            "Airplane mode on, and the same hook answers from the phone.",
+            "`codeStage` puts your own code in the middle of the chain."
+        ],
+        "videoSeconds": 35
+    },
+    {
         "version": "1.7.0",
         "date": "2026-12-28",
         "headline": "Your AI agent can now debug your app in Chrome.",
