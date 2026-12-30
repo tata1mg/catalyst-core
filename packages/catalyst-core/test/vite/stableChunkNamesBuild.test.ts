@@ -448,18 +448,20 @@ describe("app-scoped worker build format", () => {
             write(root, "main.js", 'new Worker(new URL("./worker.js", import.meta.url), { type: "module" })')
             write(root, "worker.js", "web-txt2img" in dependencies
                 ? 'self.onmessage = async () => self.postMessage((await import("./worker-dependency.js")).value)'
-                : "self.onmessage = () => self.postMessage(42)")
+                : 'self.onmessage = () => self.postMessage(new URL("./model.wasm", import.meta.url).href)')
+            write(root, "model.wasm", "model")
             write(root, "worker-dependency.js", "export const value = 42")
 
             const workerOptions = resolveWorkerOptions(root)
             expect(workerOptions.worker.format).toBe(format)
             const result = await build({
-                root, configFile: false, logLevel: "silent", ...workerOptions, build: { write: false },
+                root, configFile: false, logLevel: "silent", ...workerOptions, build: { write: false, assetsInlineLimit: 0 },
             })
             expect("output" in result).toBe(true)
             if (!("output" in result)) throw new Error("Expected a single build output")
             expect(result.output.some(({ fileName }) => /^client\/assets\/worker-/.test(fileName))).toBe(true)
             expect(result.output.some(({ fileName }) => /^client\/assets\/worker-dependency-/.test(fileName))).toBe(format === "es")
+            expect(result.output.some(({ fileName }) => /^client\/assets\/model-.*\.wasm$/.test(fileName))).toBe(format !== "es")
         } finally {
             fs.rmSync(root, { recursive: true, force: true })
         }
