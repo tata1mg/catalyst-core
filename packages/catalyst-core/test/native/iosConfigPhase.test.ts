@@ -280,6 +280,14 @@ describe("generateConfigConstants: defaults and failures", () => {
         expect(logs.map((l) => l.message)).toContain("EdgeToEdge not found in config, adding default (false)")
     })
 
+    it("keeps every Google key the Swift code reads when the config leaves one out", async () => {
+        const { swift } = await constants({ googleSignIn: { enabled: true, webClientId: "web" }, ios: {} })
+        const google = swift.slice(swift.indexOf("public enum GoogleSignIn"))
+        expect(google).toContain("public static let enabled = true")
+        expect(google).toContain('public static let clientId = "web"')
+        expect(google).toContain('public static let iosClientId = ""')
+    })
+
     it("uses the configured notifications instead of the default, and logs it", async () => {
         const { swift, logs } = await constants({
             notifications: { enabled: true },

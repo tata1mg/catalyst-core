@@ -11,6 +11,7 @@ enum SplashHTML {
 }
 
 /// Non-interactive, transparent WKWebView that renders the HTML splash above the native splash image.
+#if canImport(UIKit)
 struct SplashHTMLView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let webView = WKWebView(frame: .zero)
@@ -29,3 +30,18 @@ struct SplashHTMLView: UIViewRepresentable {
 
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 }
+#else
+struct SplashHTMLView: NSViewRepresentable {
+    func makeNSView(context: Context) -> WKWebView {
+        let webView = WKWebView(frame: .zero)
+        // WKWebView has no public name for this on macOS.
+        webView.setValue(false, forKey: "drawsBackground")
+        if let html = SplashHTML.content {
+            webView.loadHTMLString(html, baseURL: nil)
+        }
+        return webView
+    }
+
+    func updateNSView(_ nsView: WKWebView, context: Context) {}
+}
+#endif

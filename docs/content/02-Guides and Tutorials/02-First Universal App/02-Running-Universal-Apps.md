@@ -167,6 +167,17 @@ window.addEventListener("catalyst:settings", (event) => {
 })
 ```
 
+With `"urlSchemes": ["acme-shop"]`, a link such as `acme-shop://orders/12?from=mail` opens the app on its page `/orders/12?from=mail`. While the app is open, the page can go there itself, without a new load:
+
+```js
+window.addEventListener("catalyst:open-url", (event) => {
+    event.preventDefault()
+    navigate(event.detail.path) // "/orders/12?from=mail"; event.detail.url is the whole link
+})
+```
+
+Any app or website can open such a link, so a page must not act on it without asking, such as deleting or paying.
+
 The app is a window with the Mac's own web view and the same bridge as on the phones. `getEnvironmentInfo().platform` and `useDeviceInfo` say `mac`. What each hook does there:
 
 | Hook | In the Mac app |
@@ -174,13 +185,16 @@ The app is a window with the Mac's own web view and the same bridge as on the ph
 | `useDeviceInfo`, `useNetworkStatus`, `useSafeArea` | Native |
 | `useIntent` | Native. `openFile` downloads the file with the page's cookies and opens it in the app that owns its type; a program is refused with `UNSUPPORTED_FILE_TYPE` |
 | `useMicrophone`, `useTranscribe`, `useSpeechRecognition` | Native permission and on-device speech recognition; recording is the web view's, as on the phones |
-| `useNotification` | Native local notifications and Dock badge, with `notifications.enabled`. Push fails with `RUNTIME-NATIVE-014`: it needs a provisioning profile |
-| `useCamera`, `useFilePicker`, `useVideoStream` | Their browser version: `getUserMedia`, and the Mac's file dialog. `useFilePicker` keeps to the count and size limits, and `getFileObject` returns the picked `File` |
+| `useNotification` | Native local notifications, with buttons, picture and sound as on iOS, and Dock badge, with `notifications.enabled`. A click brings the window to the front and sends the event; the window stays on its page. Push fails with `RUNTIME-NATIVE-014`: it needs a provisioning profile |
+| `useCamera` | Native: a sheet with the picture, a button to take it and a choice of camera. The photo is a data URL |
+| `useFilePicker`, `useVideoStream` | Their browser version: the Mac's file dialog, and `getUserMedia`. `useFilePicker` keeps to the count and size limits, and `getFileObject` returns the picked `File` |
 | `useAI` | `provider: "auto"` reads `routing.onDevice.mac`, then `web-desktop`, then `web`. In-page models run on WebGPU |
 | `useHapticFeedback` | Native, on a trackpad with haptic feedback. macOS has three patterns, plays them only while a finger is on the trackpad, and cannot tell whether one was felt. `isSupported` is `false` without such a trackpad |
 | `useDataProtection` | Native. `setScreenSecure` keeps the window out of screenshots, and shows the app's icon instead of the page when it is minimised to the Dock. `clearWebData` clears cookies, storage and caches |
 | `useNativeTransition` | Its browser version |
-| `useGoogleSignIn` | As in a browser: `isNative` is `false` and `signIn` does nothing |
+| `useGoogleSignIn` | Native, in the system's sign-in window. Needs `googleSignIn.iosClientId` as well as `clientId`: Google returns to an app only through an iOS client |
+| Splash screen | `splashScreen`, `public/ios/splashscreen.*` and `public/splashscreen.html`, as on iOS. Without an image it shows the app's icon |
+| `navigator.geolocation` | With `location.enabled`, from macOS 27. Before that the web view refuses it |
 | Plugins | Native, for a plugin with a `mac` block (below). A command of any other plugin fails with `PLUGIN_NOT_FOUND`, and the build names the plugin |
 
 Also different on a Mac:

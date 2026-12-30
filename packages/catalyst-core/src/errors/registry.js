@@ -532,7 +532,7 @@ export const ERROR_DEFINITIONS = {
         defaultDetails:
             "WEBVIEW_CONFIG.mac holds the settings of the Mac app. A key in it is unknown, has the wrong type or contradicts another one, so catalyst buildApp:mac stops before it compiles anything.",
         suggestedAction:
-            'Set the key named in the message under WEBVIEW_CONFIG.mac in config/config.json: window (width, height, minWidth, minHeight in points), titleBar ("standard" or "overlay"), settingsPath (a path such as /settings) or signingIdentity (a certificate name).',
+            'Set the key named in the message under WEBVIEW_CONFIG.mac in config/config.json: window (width, height, minWidth, minHeight in points), titleBar ("standard" or "overlay"), settingsPath (a path such as /settings), signingIdentity (a certificate name) or urlSchemes (a list such as acme-shop).',
     },
     [ERROR_CODES.MAC_REQUIRES_MACOS]: {
         category: "MAC",

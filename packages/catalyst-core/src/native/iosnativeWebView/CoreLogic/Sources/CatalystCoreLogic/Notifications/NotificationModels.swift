@@ -40,6 +40,32 @@ public struct NotificationConfig: Codable {
         self.actions = actions
     }
 
+    /// What the page sent with scheduleLocalNotification. Nil without a title and a body; everything else is optional.
+    public static func fromPage(_ json: String?) -> NotificationConfig? {
+        guard let data = json?.data(using: .utf8),
+              let values = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let title = values["title"] as? String,
+              let body = values["body"] as? String else { return nil }
+        let actions = (values["actions"] as? [[String: Any]])?.compactMap { item -> NotificationAction? in
+            let title = item["title"] as? String ?? ""
+            let action = item["action"] as? String ?? ""
+            return title.isEmpty || action.isEmpty ? nil : NotificationAction(title: title, action: action)
+        }
+        return NotificationConfig(
+            title: title,
+            body: body,
+            channel: values["channel"] as? String ?? (values["sound"] as? String == "urgent" ? "urgent" : "default"),
+            badge: values["badge"] as? Int,
+            largeImage: values["largeImage"] as? String,
+            style: values["style"] as? String ?? "BASIC",
+            priority: values["priority"] as? Int ?? 0,
+            vibrate: values["vibrate"] as? Bool ?? true,
+            autoCancel: values["autoCancel"] as? Bool ?? true,
+            data: values["data"] as? [String: Any],
+            actions: actions
+        )
+    }
+
     public static func fromJSON(_ jsonString: String) -> NotificationConfig? {
         guard let data = jsonString.data(using: .utf8) else { return nil }
         do {

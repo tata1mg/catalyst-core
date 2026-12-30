@@ -17,8 +17,7 @@ const NATIVE_120 = "1.2.0"
 // The release that added ios.deviceFamily, IOS-016 and IOS-017.
 const DEVICE_FAMILY_VERSION = "1.3.2"
 const IOS_DEVICE_FAMILIES = ["iphone", "ipad", "universal"]
-const MAC_KEYS = ["window", "titleBar", "settingsPath", "signingIdentity"]
-
+const MAC_KEYS = ["window", "titleBar", "settingsPath", "signingIdentity", "urlSchemes"]
 
 /**
  * The model names catalyst-ai has built-in prices for, read as TEXT from its pricing.js. The file is never required: the
@@ -76,7 +75,9 @@ function keysOfObjectLiteral(source, open) {
 /** Every model name priced in pricing.js: `const PRICING = { ... }` (or a `PRICING: { ... }` property) plus each `Object.assign(PRICING, { ... })` block. */
 function priceKeysFromSource(source) {
     if (typeof source !== "string") return null
-    const starts = [...source.matchAll(/const PRICING = \{|Object\.assign\(\s*PRICING\s*,\s*\{|\bPRICING\s*:\s*\{/g)]
+    const starts = [
+        ...source.matchAll(/const PRICING = \{|Object\.assign\(\s*PRICING\s*,\s*\{|\bPRICING\s*:\s*\{/g),
+    ]
     if (!starts.length) return null
     const keys = []
     for (const m of starts) keys.push(...keysOfObjectLiteral(source, m.index + m[0].length - 1))
@@ -654,6 +655,13 @@ function handle_check_config({ project_path, platform = "both" } = {}) {
                 macIssue(".titleBar", 'must be "standard" or "overlay"')
             if (mac.settingsPath && !/^\/(?!\/)[^\s"\\]*$/.test(String(mac.settingsPath)))
                 macIssue(".settingsPath", "must be a path in the app such as /settings")
+            if (mac.urlSchemes != null && !Array.isArray(mac.urlSchemes))
+                macIssue(".urlSchemes", "must be a list")
+            else if ((mac.urlSchemes || []).some((scheme) => !/^[a-z][a-z0-9+.-]*$/.test(scheme)))
+                macIssue(
+                    ".urlSchemes",
+                    'must hold schemes such as "acme-shop", in small letters and without "://"'
+                )
             for (const [key, value] of Object.entries(mac.window || {})) {
                 if (!["width", "height", "minWidth", "minHeight"].includes(key))
                     macIssue(`.window.${key}`, "is not a setting (width, height, minWidth, minHeight)")
@@ -789,7 +797,8 @@ function handle_check_config({ project_path, platform = "both" } = {}) {
                 issues.push({
                     field: "AI_CONFIG.browser.download",
                     severity: "error",
-                    message: "AI_CONFIG.browser.download must be an object: { minBytesPerSec, windowSec, resumeDelaySec, maxIdleRetries, heldRetrySec }.",
+                    message:
+                        "AI_CONFIG.browser.download must be an object: { minBytesPerSec, windowSec, resumeDelaySec, maxIdleRetries, heldRetrySec }.",
                 })
             } else {
                 const limits = {
@@ -884,7 +893,11 @@ function _checkReleaseFlags(config, wc, platform, warnings, passed) {
 
     if (config.CSP_NONCE_ENABLE !== undefined) {
         // The renderer compares with `=== true`.
-        if (config.CSP_NONCE_ENABLE === true) passed.push({ field: "CSP_NONCE_ENABLE", note: "on: every script and modulepreload link gets a per-request nonce" })
+        if (config.CSP_NONCE_ENABLE === true)
+            passed.push({
+                field: "CSP_NONCE_ENABLE",
+                note: "on: every script and modulepreload link gets a per-request nonce",
+            })
         else if (config.CSP_NONCE_ENABLE !== false) {
             warnings.push({
                 field: "CSP_NONCE_ENABLE",
@@ -907,24 +920,34 @@ function _checkReleaseFlags(config, wc, platform, warnings, passed) {
     if (wc.location !== undefined) {
         const loc = wc.location
         if (loc === null || typeof loc !== "object" || Array.isArray(loc)) {
-            warnings.push({ field: "WEBVIEW_CONFIG.location", message: `WEBVIEW_CONFIG.location should be an object like { "enabled": true, "usageDescription": "..." }, got ${show(loc)}. It is ignored.` })
+            warnings.push({
+                field: "WEBVIEW_CONFIG.location",
+                message: `WEBVIEW_CONFIG.location should be an object like { "enabled": true, "usageDescription": "..." }, got ${show(loc)}. It is ignored.`,
+            })
         } else {
             if (loc.enabled !== undefined && typeof loc.enabled !== "boolean") {
                 // The build reads it by truthiness: any non-empty string, even "false", turns location ON.
                 warnings.push({
                     field: "WEBVIEW_CONFIG.location.enabled",
-                    message: `location.enabled is ${show(loc.enabled)}. The build reads it as true or false by truthiness, so ${typeof loc.enabled === "string" && loc.enabled ? "any non-empty string, even \"false\", turns location ON" : "this is not what you meant"}. Use true or false, without quotes.`,
+                    message: `location.enabled is ${show(loc.enabled)}. The build reads it as true or false by truthiness, so ${typeof loc.enabled === "string" && loc.enabled ? 'any non-empty string, even "false", turns location ON' : "this is not what you meant"}. Use true or false, without quotes.`,
                 })
             }
             if (loc.usageDescription !== undefined && typeof loc.usageDescription !== "string") {
-                warnings.push({ field: "WEBVIEW_CONFIG.location.usageDescription", message: `location.usageDescription should be a string (the iOS permission prompt text), got ${show(loc.usageDescription)}.` })
+                warnings.push({
+                    field: "WEBVIEW_CONFIG.location.usageDescription",
+                    message: `location.usageDescription should be a string (the iOS permission prompt text), got ${show(loc.usageDescription)}.`,
+                })
             }
             if (loc.enabled === true) {
-                passed.push({ field: "WEBVIEW_CONFIG.location", note: "on: Android location permissions and the geolocation prompt, iOS NSLocationWhenInUseUsageDescription" })
+                passed.push({
+                    field: "WEBVIEW_CONFIG.location",
+                    note: "on: Android location permissions and the geolocation prompt, iOS NSLocationWhenInUseUsageDescription",
+                })
                 if (platform !== "android" && typeof loc.usageDescription !== "string") {
                     warnings.push({
                         field: "WEBVIEW_CONFIG.location.usageDescription",
-                        message: "location.enabled is true but usageDescription is not set: the iOS prompt will use the generic default text. Set a specific reason for the user.",
+                        message:
+                            "location.enabled is true but usageDescription is not set: the iOS prompt will use the generic default text. Set a specific reason for the user.",
                     })
                 }
             }
@@ -939,15 +962,38 @@ function _checkWebBridgeInit(root, warnings, passed) {
     const field = `${r.entry ?? "client entry (client/index.js, .jsx, .ts or .tsx)"}: WebBridge.init()`
     const used = `${r.hookFiles.length} file(s) import native hooks from catalyst-core/hooks (e.g. ${r.hookFiles[0]})`
     if (r.state === "ok") passed.push({ field, note: `present in ${r.entry}, inside hydrationReady` })
-    else if (r.state === "no-entry") warnings.push({ field, message: `${used} but no client entry was found (looked for client/index.js, client/index.jsx, client/index.ts and client/index.tsx), so WebBridge.init() cannot run. Native hooks will report isNative=false.` })
-    else if (r.state === "missing-init") warnings.push({ field, message: `${used}, but ${r.entry} never calls WebBridge.init(). Native hooks silently run with isNative=false in the Android/iOS WebView. Add it inside hydrationReady().then(...) just before hydrateRoot:\n${WEBBRIDGE_INIT_SNIPPET}` })
-    else if (r.state === "missing-import") warnings.push({ field, message: `${r.entry} calls WebBridge.init() but does not import WebBridge. Add: import WebBridge from "catalyst-core/WebBridge"` })
-    else if (r.state === "misplaced") warnings.push({ field, message: `${r.entry} calls WebBridge.init() before hydrationReady(). At module scope it can throw "Cannot read properties of null (reading 'useContext')" during hydration. Move it inside hydrationReady().then(...) just before hydrateRoot:\n${WEBBRIDGE_INIT_SNIPPET}` })
+    else if (r.state === "no-entry")
+        warnings.push({
+            field,
+            message: `${used} but no client entry was found (looked for client/index.js, client/index.jsx, client/index.ts and client/index.tsx), so WebBridge.init() cannot run. Native hooks will report isNative=false.`,
+        })
+    else if (r.state === "missing-init")
+        warnings.push({
+            field,
+            message: `${used}, but ${r.entry} never calls WebBridge.init(). Native hooks silently run with isNative=false in the Android/iOS WebView. Add it inside hydrationReady().then(...) just before hydrateRoot:\n${WEBBRIDGE_INIT_SNIPPET}`,
+        })
+    else if (r.state === "missing-import")
+        warnings.push({
+            field,
+            message: `${r.entry} calls WebBridge.init() but does not import WebBridge. Add: import WebBridge from "catalyst-core/WebBridge"`,
+        })
+    else if (r.state === "misplaced")
+        warnings.push({
+            field,
+            message: `${r.entry} calls WebBridge.init() before hydrationReady(). At module scope it can throw "Cannot read properties of null (reading 'useContext')" during hydration. Move it inside hydrationReady().then(...) just before hydrateRoot:\n${WEBBRIDGE_INIT_SNIPPET}`,
+        })
 }
 
 const ROUTING_OBJECTIVES = ["balanced", "cost", "latency", "speed", "order"]
 const ROUTING_POLICIES = ["allow", "ask", "deny"]
-const ROUTING_TASKS = ["text.generate", "vision.read", "speech.transcribe", "speech.synthesize", "image.generate", "embed"]
+const ROUTING_TASKS = [
+    "text.generate",
+    "vision.read",
+    "speech.transcribe",
+    "speech.synthesize",
+    "image.generate",
+    "embed",
+]
 // One list for the check and its message: what an on-device native entry may name as its engine.
 const NATIVE_ROUTING_ENGINES = ["auto", "litert", "foundation-models", "platform-speech"]
 const ROUTING_PLATFORMS = ["ios", "android", "web-desktop", "web-mobile", "web"]
@@ -960,28 +1006,49 @@ function _checkPricing(config, root, issues, warnings, passed) {
     if (!ai || typeof ai !== "object") return
     const err = (field, message) => issues.push({ field, severity: "error", message })
     const configured = ai.pricing
-    if (configured !== undefined && (!configured || typeof configured !== "object" || Array.isArray(configured))) {
-        return err("AI_CONFIG.pricing", "AI_CONFIG.pricing must be an object keyed by model id: { \"<model>\": { \"input\": 2, \"output\": 10 } } (USD per 1M tokens).")
+    if (
+        configured !== undefined &&
+        (!configured || typeof configured !== "object" || Array.isArray(configured))
+    ) {
+        return err(
+            "AI_CONFIG.pricing",
+            'AI_CONFIG.pricing must be an object keyed by model id: { "<model>": { "input": 2, "output": 10 } } (USD per 1M tokens).'
+        )
     }
     const isNum = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0
     const before = issues.length
     for (const [model, p] of Object.entries(configured || {})) {
         const at = `AI_CONFIG.pricing.${model}`
-        if (!p || typeof p !== "object" || Array.isArray(p)) { err(at, "needs { input, output } in USD per 1M tokens, or { perImage } in USD per image."); continue }
-        if (p.perImage !== undefined && !isNum(p.perImage)) err(`${at}.perImage`, "perImage must be a non-negative number (USD per generated image).")
+        if (!p || typeof p !== "object" || Array.isArray(p)) {
+            err(at, "needs { input, output } in USD per 1M tokens, or { perImage } in USD per image.")
+            continue
+        }
+        if (p.perImage !== undefined && !isNum(p.perImage))
+            err(`${at}.perImage`, "perImage must be a non-negative number (USD per generated image).")
         // A model priced per image alone may leave the token rates out.
-        const perImageOnly = p.perImage !== undefined && p.input === undefined && p.output === undefined && p.cachedInput === undefined
-        if (!perImageOnly) for (const key of ["input", "output"]) if (!isNum(p[key])) err(`${at}.${key}`, `${key} must be a non-negative number (USD per 1M tokens).`)
-        if (p.cachedInput !== undefined && !isNum(p.cachedInput)) err(`${at}.cachedInput`, "cachedInput must be a non-negative number.")
-        if (p.audioInput !== undefined && p.audioInput !== null && !isNum(p.audioInput)) err(`${at}.audioInput`, "audioInput must be a number or null.")
+        const perImageOnly =
+            p.perImage !== undefined &&
+            p.input === undefined &&
+            p.output === undefined &&
+            p.cachedInput === undefined
+        if (!perImageOnly)
+            for (const key of ["input", "output"])
+                if (!isNum(p[key]))
+                    err(`${at}.${key}`, `${key} must be a non-negative number (USD per 1M tokens).`)
+        if (p.cachedInput !== undefined && !isNum(p.cachedInput))
+            err(`${at}.cachedInput`, "cachedInput must be a non-negative number.")
+        if (p.audioInput !== undefined && p.audioInput !== null && !isNum(p.audioInput))
+            err(`${at}.audioInput`, "audioInput must be a number or null.")
     }
 
     // Built-in prices come from the installed catalyst-ai; without it there is no way to say which models are covered.
     const builtIn = readBuiltInPriceKeys(root)
     if (builtIn) {
         const models = new Set()
-        for (const cfg of Object.values(ai.providers || {})) if (cfg && typeof cfg.defaultModel === "string") models.add(cfg.defaultModel)
-        for (const c of (ai.routing && Array.isArray(ai.routing.cloud) ? ai.routing.cloud : [])) if (c && typeof c.model === "string") models.add(c.model)
+        for (const cfg of Object.values(ai.providers || {}))
+            if (cfg && typeof cfg.defaultModel === "string") models.add(cfg.defaultModel)
+        for (const c of ai.routing && Array.isArray(ai.routing.cloud) ? ai.routing.cloud : [])
+            if (c && typeof c.model === "string") models.add(c.model)
         for (const model of [...models].sort()) {
             if (configured && Object.prototype.hasOwnProperty.call(configured, model)) continue
             if (builtIn.includes(model)) continue
@@ -992,7 +1059,10 @@ function _checkPricing(config, root, issues, warnings, passed) {
         }
     }
     if (issues.length === before && configured && Object.keys(configured).length) {
-        passed.push({ field: "AI_CONFIG.pricing", note: `${Object.keys(configured).length} model price(s) set` })
+        passed.push({
+            field: "AI_CONFIG.pricing",
+            note: `${Object.keys(configured).length} model price(s) set`,
+        })
     }
 }
 
@@ -1003,27 +1073,42 @@ const IMAGE_PROVIDERS = ["openai", "gemini"]
 function _checkImageModels(config, issues, warnings, passed) {
     const providers = config.AI_CONFIG && config.AI_CONFIG.providers
     if (!providers || typeof providers !== "object" || Array.isArray(providers)) return
-    const configured = config.AI_CONFIG.pricing && typeof config.AI_CONFIG.pricing === "object" ? config.AI_CONFIG.pricing : {}
+    const configured =
+        config.AI_CONFIG.pricing && typeof config.AI_CONFIG.pricing === "object"
+            ? config.AI_CONFIG.pricing
+            : {}
     const before = issues.length + warnings.length
     let count = 0
     for (const [name, cfg] of Object.entries(providers)) {
         if (!cfg || typeof cfg !== "object" || cfg.imageModel === undefined) continue
         const at = `AI_CONFIG.providers.${name}.imageModel`
         if (typeof cfg.imageModel !== "string" || !/^[a-zA-Z0-9._:-]+$/.test(cfg.imageModel)) {
-            issues.push({ field: at, severity: "error", message: "imageModel must be a model id string of letters, digits and . _ : - (for example \"gpt-image-1\")." })
+            issues.push({
+                field: at,
+                severity: "error",
+                message:
+                    'imageModel must be a model id string of letters, digits and . _ : - (for example "gpt-image-1").',
+            })
             continue
         }
         count++
         if (!IMAGE_PROVIDERS.includes(name)) {
-            warnings.push({ field: at, message: `Provider "${name}" cannot generate images (supported: ${IMAGE_PROVIDERS.join(", ")}), so this imageModel is never used and POST /ai/${name}/image fails.` })
+            warnings.push({
+                field: at,
+                message: `Provider "${name}" cannot generate images (supported: ${IMAGE_PROVIDERS.join(", ")}), so this imageModel is never used and POST /ai/${name}/image fails.`,
+            })
             continue
         }
         // There are no built-in image prices: without a developer-set one the image cost is reported as unknown.
         if (!Object.prototype.hasOwnProperty.call(configured, cfg.imageModel)) {
-            warnings.push({ field: `AI_CONFIG.pricing.${cfg.imageModel}`, message: `No price set for image model "${cfg.imageModel}": image cost is reported as unknown. Add AI_CONFIG.pricing["${cfg.imageModel}"] = { "perImage": <USD per image> } (and/or input/output per 1M tokens).` })
+            warnings.push({
+                field: `AI_CONFIG.pricing.${cfg.imageModel}`,
+                message: `No price set for image model "${cfg.imageModel}": image cost is reported as unknown. Add AI_CONFIG.pricing["${cfg.imageModel}"] = { "perImage": <USD per image> } (and/or input/output per 1M tokens).`,
+            })
         }
     }
-    if (count && issues.length + warnings.length === before) passed.push({ field: "AI_CONFIG.providers.*.imageModel", note: `${count} image model(s), valid` })
+    if (count && issues.length + warnings.length === before)
+        passed.push({ field: "AI_CONFIG.providers.*.imageModel", note: `${count} image model(s), valid` })
 }
 
 // AI_CONFIG.routing drives useAI({ provider: "auto" }). Mistakes here do not crash: the browser drops bad entries
@@ -1034,11 +1119,17 @@ function _checkRouting(config, wc, platform, issues, warnings, passed) {
     const err = (field, message) => issues.push({ field, severity: "error", message })
     const warn = (field, message) => warnings.push({ field, message })
     if (!routing || typeof routing !== "object" || Array.isArray(routing)) {
-        return err("AI_CONFIG.routing", "AI_CONFIG.routing must be an object with policy, onDevice and cloud.")
+        return err(
+            "AI_CONFIG.routing",
+            "AI_CONFIG.routing must be an object with policy, onDevice and cloud."
+        )
     }
     const before = issues.length
     if (routing.platformSpeech !== undefined && typeof routing.platformSpeech !== "boolean") {
-        err("AI_CONFIG.routing.platformSpeech", "platformSpeech must be true or false. Set it to false to stop useTranscribe().listen() using the phone's own speech recogniser.")
+        err(
+            "AI_CONFIG.routing.platformSpeech",
+            "platformSpeech must be true or false. Set it to false to stop useTranscribe().listen() using the phone's own speech recogniser."
+        )
     }
     // A block that is present must be an object. The runtime treats anything else as absent, so the config would say one thing and
     // the app do another.
@@ -1054,30 +1145,49 @@ function _checkRouting(config, wc, platform, issues, warnings, passed) {
     // A bad value can be anything JSON allows, including an object whose toString is null: interpolating it would throw and the tool would
     // return no report at all.
     const showValue = (v) => (typeof v === "string" ? `"${v}"` : JSON.stringify(v))
-    const policy = nested(routing.policy, "AI_CONFIG.routing.policy", "with objective, order, cloud, cloudMedia, weights and constraints")
+    const policy = nested(
+        routing.policy,
+        "AI_CONFIG.routing.policy",
+        "with objective, order, cloud, cloudMedia, weights and constraints"
+    )
     if (policy.objective !== undefined && !ROUTING_OBJECTIVES.includes(policy.objective)) {
-        err("AI_CONFIG.routing.policy.objective", `Unknown objective ${showValue(policy.objective)}. Use ${ROUTING_OBJECTIVES.join(", ")}.`)
+        err(
+            "AI_CONFIG.routing.policy.objective",
+            `Unknown objective ${showValue(policy.objective)}. Use ${ROUTING_OBJECTIVES.join(", ")}.`
+        )
     }
     for (const key of ["cloud", "cloudMedia"]) {
         if (policy[key] !== undefined && !ROUTING_POLICIES.includes(policy[key])) {
-            err(`AI_CONFIG.routing.policy.${key}`, `${showValue(policy[key])} is not valid. Use allow, ask or deny.`)
+            err(
+                `AI_CONFIG.routing.policy.${key}`,
+                `${showValue(policy[key])} is not valid. Use allow, ask or deny.`
+            )
         }
     }
     // Media leaves silently only when BOTH effective policies allow it: cloudMedia defaults to deny, and cloudMedia "allow" cannot
     // override a stricter cloud policy (ask or deny).
     if (policy.cloud === "allow" && policy.cloudMedia === "allow") {
-        warn("AI_CONFIG.routing.policy", "Cloud is allowed for image/audio: photos and voice can leave the device without asking. Keep cloudMedia at ask or deny for sensitive apps.")
+        warn(
+            "AI_CONFIG.routing.policy",
+            "Cloud is allowed for image/audio: photos and voice can leave the device without asking. Keep cloudMedia at ask or deny for sensitive apps."
+        )
     }
     const isCount = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0
-    const constraints = nested(policy.constraints, "AI_CONFIG.routing.policy.constraints", "with maxLatencyMs, minTps and maxCostUsd")
+    const constraints = nested(
+        policy.constraints,
+        "AI_CONFIG.routing.policy.constraints",
+        "with maxLatencyMs, minTps and maxCostUsd"
+    )
     for (const key of ["maxLatencyMs", "minTps", "maxCostUsd"]) {
         const v = constraints[key]
-        if (v !== undefined && !isCount(v)) err(`AI_CONFIG.routing.policy.constraints.${key}`, `${key} must be a non-negative number.`)
+        if (v !== undefined && !isCount(v))
+            err(`AI_CONFIG.routing.policy.constraints.${key}`, `${key} must be a non-negative number.`)
     }
     // The router drops a weight that is not a non-negative number and quietly ranks with the default, so say so here.
     const weights = nested(policy.weights, "AI_CONFIG.routing.policy.weights", "with cost, latency and tps")
     for (const key of ["cost", "latency", "tps"]) {
-        if (weights[key] !== undefined && !isCount(weights[key])) err(`AI_CONFIG.routing.policy.weights.${key}`, `${key} must be a non-negative number.`)
+        if (weights[key] !== undefined && !isCount(weights[key]))
+            err(`AI_CONFIG.routing.policy.weights.${key}`, `${key} must be a non-negative number.`)
     }
 
     const candidates = []
@@ -1090,58 +1200,118 @@ function _checkRouting(config, wc, platform, issues, warnings, passed) {
         if (!Array.isArray(list)) return err(where, `${where} must be an array of models.`)
         list.forEach((m, i) => {
             const at = `${where}[${i}]`
-            if (!m || typeof m !== "object" || typeof m.id !== "string" || !m.id) return err(at, `Each model needs a string "id".`)
-            if (m.modalities !== undefined && (!Array.isArray(m.modalities) || m.modalities.length === 0 || m.modalities.some((x) => !ROUTING_MODALITIES.includes(x)))) {
-                err(`${at}.modalities`, `modalities must be a non-empty subset of ${ROUTING_MODALITIES.join(", ")}. A model with none is dropped and never used.`)
+            if (!m || typeof m !== "object" || typeof m.id !== "string" || !m.id)
+                return err(at, `Each model needs a string "id".`)
+            if (
+                m.modalities !== undefined &&
+                (!Array.isArray(m.modalities) ||
+                    m.modalities.length === 0 ||
+                    m.modalities.some((x) => !ROUTING_MODALITIES.includes(x)))
+            ) {
+                err(
+                    `${at}.modalities`,
+                    `modalities must be a non-empty subset of ${ROUTING_MODALITIES.join(", ")}. A model with none is dropped and never used.`
+                )
             }
             if (m.tasks !== undefined) {
-                if (!Array.isArray(m.tasks) || !m.tasks.length || m.tasks.some((x) => !ROUTING_TASKS.includes(x))) {
-                    err(`${at}.tasks`, `tasks must be a non-empty subset of ${ROUTING_TASKS.join(", ")}. Leave it out to follow the modalities.`)
+                if (
+                    !Array.isArray(m.tasks) ||
+                    !m.tasks.length ||
+                    m.tasks.some((x) => !ROUTING_TASKS.includes(x))
+                ) {
+                    err(
+                        `${at}.tasks`,
+                        `tasks must be a non-empty subset of ${ROUTING_TASKS.join(", ")}. Leave it out to follow the modalities.`
+                    )
                 }
             }
             for (const key of ["ttftMs", "tps", "loadMs"]) {
-                if (m[key] !== undefined && !(typeof m[key] === "number" && m[key] >= 0)) err(`${at}.${key}`, `${key} must be a non-negative number.`)
+                if (m[key] !== undefined && !(typeof m[key] === "number" && m[key] >= 0))
+                    err(`${at}.${key}`, `${key} must be a non-negative number.`)
             }
             if (group === "cloud") {
                 const providers = (config.AI_CONFIG && config.AI_CONFIG.providers) || {}
                 if (m.price !== undefined) {
                     // A price the router cannot read is dropped, which leaves this model's cost unknown to routing.
                     if (!isRecord(m.price) || !isCount(m.price.input) || !isCount(m.price.output)) {
-                        err(`${at}.price`, "price must be { input, output }, both non-negative numbers (USD per 1M tokens).")
+                        err(
+                            `${at}.price`,
+                            "price must be { input, output }, both non-negative numbers (USD per 1M tokens)."
+                        )
                     }
                 }
                 if (typeof m.provider !== "string") err(`${at}.provider`, `Cloud models need a "provider".`)
-                else if (!isRecord(providers) || !Object.prototype.hasOwnProperty.call(providers, m.provider) || !providers[m.provider]) err(`${at}.provider`, `Provider "${m.provider}" is not in AI_CONFIG.providers, so this model can never be used.`)
+                else if (
+                    !isRecord(providers) ||
+                    !Object.prototype.hasOwnProperty.call(providers, m.provider) ||
+                    !providers[m.provider]
+                )
+                    err(
+                        `${at}.provider`,
+                        `Provider "${m.provider}" is not in AI_CONFIG.providers, so this model can never be used.`
+                    )
             } else if (platformKey && platformKey.startsWith("web")) {
                 // In a browser: Transformers.js (default) or Chrome's built-in model.
                 if (m.engine === "platform-speech") {
-                    warn(`${at}.engine`, "platform-speech is the phone's own speech recogniser and only exists in the iOS and Android apps; this browser entry is dropped and will never run.")
+                    warn(
+                        `${at}.engine`,
+                        "platform-speech is the phone's own speech recogniser and only exists in the iOS and Android apps; this browser entry is dropped and will never run."
+                    )
                 } else if (m.engine !== undefined && !["transformers", "prompt-api"].includes(m.engine)) {
-                    err(`${at}.engine`, `Unknown web engine "${m.engine}". Use prompt-api (Chrome's built-in model) or transformers.`)
+                    err(
+                        `${at}.engine`,
+                        `Unknown web engine "${m.engine}". Use prompt-api (Chrome's built-in model) or transformers.`
+                    )
                 } else if (m.engine === "prompt-api" && platformKey === "web-mobile") {
-                    warn(`${at}.engine`, "prompt-api is desktop-only; this web-mobile entry is dropped and will never run.")
+                    warn(
+                        `${at}.engine`,
+                        "prompt-api is desktop-only; this web-mobile entry is dropped and will never run."
+                    )
                 }
                 // No modality warning for prompt-api: the engine builds image and audio inputs for Chrome's model (expectedInputs), so
                 // declaring them is valid. Whether the user's Chrome supports them is answered at run time by the availability check.
             } else if (m.engine !== undefined && !NATIVE_ROUTING_ENGINES.includes(m.engine)) {
-                err(`${at}.engine`, `Unknown engine "${m.engine}". Use ${NATIVE_ROUTING_ENGINES.join(", ")} (platform-speech is the phone's own speech recogniser).`)
+                err(
+                    `${at}.engine`,
+                    `Unknown engine "${m.engine}". Use ${NATIVE_ROUTING_ENGINES.join(", ")} (platform-speech is the phone's own speech recogniser).`
+                )
             } else if (m.engine === "foundation-models" && platformKey === "android") {
                 warn(`${at}.engine`, "foundation-models is iOS-only; this Android entry will never run.")
             } else if (m.engine === "platform-speech") {
                 // It listens to the live microphone and only transcribes: whatever the entry lists is replaced.
-                const onlyAudio = !Array.isArray(m.modalities) || (m.modalities.length === 1 && m.modalities[0] === "audio")
-                const onlyTranscribe = !Array.isArray(m.tasks) || (m.tasks.length === 1 && m.tasks[0] === "speech.transcribe")
+                const onlyAudio =
+                    !Array.isArray(m.modalities) || (m.modalities.length === 1 && m.modalities[0] === "audio")
+                const onlyTranscribe =
+                    !Array.isArray(m.tasks) || (m.tasks.length === 1 && m.tasks[0] === "speech.transcribe")
                 if (!onlyAudio || !onlyTranscribe) {
-                    warn(`${at}`, "platform-speech always means audio in and speech.transcribe only; the modalities and tasks listed here are ignored. It is only used by useTranscribe().listen(), never by generate().")
+                    warn(
+                        `${at}`,
+                        "platform-speech always means audio in and speech.transcribe only; the modalities and tasks listed here are ignored. It is only used by useTranscribe().listen(), never by generate()."
+                    )
                 }
             }
             candidates.push({ id: m.id, group, where: at })
         })
     }
-    const onDevice = nested(routing.onDevice, "AI_CONFIG.routing.onDevice", "keyed by platform (ios, android, web, web-desktop, web-mobile)")
+    const onDevice = nested(
+        routing.onDevice,
+        "AI_CONFIG.routing.onDevice",
+        "keyed by platform (ios, android, web, web-desktop, web-mobile)"
+    )
     for (const key of Object.keys(onDevice)) {
-        if (!ROUTING_PLATFORMS.includes(key)) warn(`AI_CONFIG.routing.onDevice.${key}`, `Unknown platform "${key}". Use ${ROUTING_PLATFORMS.join(", ")}.`)
-        else collect(onDevice[key], "onDevice", `AI_CONFIG.routing.onDevice.${key}`, key, (platform === "ios" && key === "android") || (platform === "android" && key === "ios"))
+        if (!ROUTING_PLATFORMS.includes(key))
+            warn(
+                `AI_CONFIG.routing.onDevice.${key}`,
+                `Unknown platform "${key}". Use ${ROUTING_PLATFORMS.join(", ")}.`
+            )
+        else
+            collect(
+                onDevice[key],
+                "onDevice",
+                `AI_CONFIG.routing.onDevice.${key}`,
+                key,
+                (platform === "ios" && key === "android") || (platform === "android" && key === "ios")
+            )
     }
     collect(routing.cloud, "cloud", "AI_CONFIG.routing.cloud", "cloud")
 
@@ -1154,41 +1324,71 @@ function _checkRouting(config, wc, platform, issues, warnings, passed) {
     for (const c of candidates) {
         const prior = (firstOf.get(c.id) || []).find((p) => meet(p, c))
         if (prior) {
-            err(c.where, listOf(prior) === listOf(c)
-                ? `Duplicate id "${c.id}" in the same list. Only the first is used.`
-                : `Duplicate id "${c.id}": it is also in ${listOf(prior)}, and the router merges those lists and keeps only the first. Give it a different id.`)
+            err(
+                c.where,
+                listOf(prior) === listOf(c)
+                    ? `Duplicate id "${c.id}" in the same list. Only the first is used.`
+                    : `Duplicate id "${c.id}": it is also in ${listOf(prior)}, and the router merges those lists and keeps only the first. Give it a different id.`
+            )
         }
         firstOf.set(c.id, [...(firstOf.get(c.id) || []), c])
     }
-    if (!candidates.length) warn("AI_CONFIG.routing", 'routing has no models, so provider "auto" has nothing to route to.')
+    if (!candidates.length)
+        warn("AI_CONFIG.routing", 'routing has no models, so provider "auto" has nothing to route to.')
 
     for (const c of candidates) {
-        if (["cost", "latency", "tps"].includes(c.id)) warn(c.where, `Model id "${c.id}" collides with the order metric "${c.id}"; in policy.order it is read as the metric. Rename the model.`)
+        if (["cost", "latency", "tps"].includes(c.id))
+            warn(
+                c.where,
+                `Model id "${c.id}" collides with the order metric "${c.id}"; in policy.order it is read as the metric. Rename the model.`
+            )
     }
     if (policy.order !== undefined) {
         if (!Array.isArray(policy.order) || policy.order.some((x) => typeof x !== "string")) {
-            err("AI_CONFIG.routing.policy.order", 'order must be an array of model ids, the groups "onDevice"/"cloud", and/or the metrics "cost", "latency", "tps".')
+            err(
+                "AI_CONFIG.routing.policy.order",
+                'order must be an array of model ids, the groups "onDevice"/"cloud", and/or the metrics "cost", "latency", "tps".'
+            )
         } else {
-            const known = new Set(["onDevice", "cloud", "cost", "latency", "tps", ...candidates.map((c) => c.id)])
+            const known = new Set([
+                "onDevice",
+                "cloud",
+                "cost",
+                "latency",
+                "tps",
+                ...candidates.map((c) => c.id),
+            ])
             for (const entry of policy.order) {
-                if (!known.has(entry)) warn("AI_CONFIG.routing.policy.order", `"${entry}" matches no model id, group or metric (cost, latency, tps), so it is ignored.`)
+                if (!known.has(entry))
+                    warn(
+                        "AI_CONFIG.routing.policy.order",
+                        `"${entry}" matches no model id, group or metric (cost, latency, tps), so it is ignored.`
+                    )
             }
         }
     }
     // Plugin composition turns native AI on only for exactly true, so "true" or 1 here is NOT enabled.
     if (candidates.some((c) => c.group === "onDevice") && !(wc.ai && wc.ai.enabled === true)) {
-        warn("WEBVIEW_CONFIG.ai.enabled", "routing lists on-device models but WEBVIEW_CONFIG.ai.enabled is not true: the native AI module is not built into the app, so the app has no on-device model at all (in-browser models are only used in a plain browser, never inside the app) and only cloud models can run there.")
+        warn(
+            "WEBVIEW_CONFIG.ai.enabled",
+            "routing lists on-device models but WEBVIEW_CONFIG.ai.enabled is not true: the native AI module is not built into the app, so the app has no on-device model at all (in-browser models are only used in a plain browser, never inside the app) and only cloud models can run there."
+        )
     }
     // A native app (WebView build) only ever uses onDevice.ios / onDevice.android; onDevice.web is for plain browsers.
-    const hasNativeModels = candidates.some((c) => c.group === "onDevice" && /\.(ios|android)\[/.test(c.where))
-    const hasWebModels = candidates.some((c) => c.group === "onDevice" && /\.web(-desktop|-mobile)?\[/.test(c.where))
+    const hasNativeModels = candidates.some(
+        (c) => c.group === "onDevice" && /\.(ios|android)\[/.test(c.where)
+    )
+    const hasWebModels = candidates.some(
+        (c) => c.group === "onDevice" && /\.web(-desktop|-mobile)?\[/.test(c.where)
+    )
     if (wc.ai && wc.ai.enabled === true && hasWebModels && !hasNativeModels) {
         warn(
             "AI_CONFIG.routing.onDevice",
             "routing lists only in-browser (web) models, but this is a native app build: inside the app the native module owns the on-device model and web models are never used. Add onDevice.ios and/or onDevice.android entries, or the app can only route to the cloud."
         )
     }
-    if (issues.length === before) passed.push({ field: "AI_CONFIG.routing", note: `${candidates.length} model(s), valid` })
+    if (issues.length === before)
+        passed.push({ field: "AI_CONFIG.routing", note: `${candidates.length} model(s), valid` })
 }
 
 // Settings that only the JSON boolean true turns on (1.4.0): a string leaves them off without a message.
@@ -1255,4 +1455,11 @@ function _buildResult({ root, configPath, platform, config, issues, warnings, pa
     }
 }
 
-module.exports = { init, handle_check_config, isStaleLanAddress, STALE_LAN_ADDRESS_MESSAGE, priceKeysFromSource, readBuiltInPriceKeys }
+module.exports = {
+    init,
+    handle_check_config,
+    isStaleLanAddress,
+    STALE_LAN_ADDRESS_MESSAGE,
+    priceKeysFromSource,
+    readBuiltInPriceKeys,
+}

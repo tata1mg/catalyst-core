@@ -14,6 +14,7 @@ final class PageController: NSObject {
     private var retryTimer: Timer?
     /// Between a navigation the window agreed to and its first byte. What comes in between is a redirect of it.
     private var isLoading = false
+    private var splash: MacSplash?
     private weak var window: NSWindow?
 
     init(startURL: URL) {
@@ -39,11 +40,14 @@ final class PageController: NSObject {
         // A window takes the size of the view controller it is given.
         webView.frame = window.contentRect(forFrameRect: window.frame)
         window.contentViewController = host
+        splash = MacSplash(over: webView)
         bridge.watchTitleBar(of: window)
     }
 
-    func load() {
-        var request = URLRequest(url: startURL)
+    /// The first page: the app's start page, or the one a link opened the app with.
+    func load(_ link: URL? = nil) {
+        lastURL = link.flatMap { DeepLink.target(of: $0, appURL: startURL) } ?? startURL
+        var request = URLRequest(url: lastURL)
         if !ConfigConstants.appInfo.isEmpty { request.setValue(ConfigConstants.appInfo, forHTTPHeaderField: "X-App-Info") }
         // The server renders the first page with its insets, as for the phones.
         for (edge, value) in bridge.safeArea { request.setValue(String(value), forHTTPHeaderField: "X-Safe-Area-\(edge.capitalized)") }
@@ -75,6 +79,25 @@ final class PageController: NSObject {
         if (window.dispatchEvent(new CustomEvent("catalyst:settings", { cancelable: true })))
             window.location.assign("\(MacConfig.settingsPath)");
         """)
+    }
+
+    /// A link in one of mac.urlSchemes, while the app is open. The page hears "catalyst:open-url" and can go there
+    /// itself (preventDefault), without a new load; otherwise the window goes there.
+    func open(_ link: URL) {
+        window?.makeKeyAndOrderFront(nil)
+        guard let target = DeepLink.target(of: link, appURL: startURL) else { return }
+        guard let current = webView.url, isAppOrigin(current), !webView.isLoading else {
+            lastURL = target
+            stopRetrying()
+            webView.load(URLRequest(url: target))
+            return
+        }
+        webView.callAsyncJavaScript("""
+        const { pathname, search, hash } = new URL(target);
+        const path = pathname + search + hash;
+        if (window.dispatchEvent(new CustomEvent("catalyst:open-url", { cancelable: true, detail: { url, path } })))
+            window.location.assign(target);
+        """, arguments: ["url": link.absoluteString, "target": target.absoluteString], in: nil, in: .page)
     }
 
     // MARK: - Failed loads
@@ -177,6 +200,11 @@ extension PageController: WKNavigationDelegate {
         bridge.pageChanged()
     }
 
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        splash?.pageFinished()
+        splash = nil
+    }
+
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         isLoading = false
         let error = error as NSError
@@ -249,6 +277,24 @@ extension PageController: WKUIDelegate {
             isMainFrame: frame.isMainFrame
         )
         decisionHandler(trusted ? .grant : .deny)
+    }
+
+    /// navigator.geolocation, with WEBVIEW_CONFIG.location.enabled. macOS then asks the person. WebKit has this question
+    /// from macOS 27 on; before that it refuses the page itself. Named by its selector for the SDKs without it.
+    @objc(webView:requestGeolocationPermissionForOrigin:initiatedByFrame:decisionHandler:)
+    func webView(
+        _ webView: WKWebView,
+        requestGeolocationPermissionFor origin: WKSecurityOrigin,
+        initiatedByFrame frame: WKFrameInfo,
+        decisionHandler: @escaping (WKPermissionDecision) -> Void
+    ) {
+        let trusted = MediaPermissionPolicy.isTrustedOrigin(
+            origin: origin.originURL,
+            appURL: startURL,
+            allowedUrlRules: ConfigConstants.allowedUrls,
+            isMainFrame: frame.isMainFrame
+        )
+        decisionHandler(MacConfig.locationEnabled && trusted ? .grant : .deny)
     }
 
     func webView(

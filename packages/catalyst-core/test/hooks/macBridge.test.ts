@@ -67,3 +67,23 @@ it("haptic feedback that worked says so, in the words of each shell, and a Mac w
     ;(window as any).CatalystShell = { platform: "mac", commands: [] }
     expect(renderHook(() => useHapticFeedback()).result.current.isSupported).toBe(false)
 })
+
+it("the camera answers with a photo, a cancel or the reason it has none", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    ;(window as any).webkit = { messageHandlers: { NativeBridge: { postMessage: vi.fn() } } }
+    ;(window as any).CatalystShell = { platform: "mac", commands: ["openCamera"] }
+    const { useCamera } = await import("../../src/native/bridge/hooks")
+    const { result } = renderHook(() => useCamera())
+    expect(result.current.isNative).toBe(true)
+    const answer = (event: string, data: unknown) => act(() => window.WebBridge.callback(event, data))
+
+    answer("ON_CAMERA_CAPTURE", { fileSrc: "data:image/jpeg;base64,AA==", fileName: "p.jpg", size: 1 })
+    expect(result.current.data).toMatchObject({ fileName: "p.jpg", size: 1 })
+    answer("ON_CAMERA_CAPTURE", { message: "Cancelled" })
+    expect(result.current.error).toMatchObject({ code: "RUNTIME-NATIVE-009" })
+    expect(result.current.data).toMatchObject({ fileName: "p.jpg" })
+    answer("ON_CAMERA_ERROR", { error: "Camera permission denied", code: "CAMERA_ERROR" })
+    expect(result.current.error).toMatchObject({ message: "Camera permission denied" })
+    answer("ON_CAMERA_ERROR", { error: "The camera did not take a photo", code: "CAMERA_ERROR" })
+    expect(result.current.error).toMatchObject({ message: "The camera did not take a photo" })
+})

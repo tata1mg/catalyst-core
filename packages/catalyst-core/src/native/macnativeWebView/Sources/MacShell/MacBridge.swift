@@ -14,7 +14,7 @@ final class MacBridge: NSObject {
         "getSpeechRecognitionSupport", "startSpeechRecognition", "stopSpeechRecognition",
         "requestNotificationPermission", "checkNotificationPermissionStatus",
         "scheduleLocalNotification", "cancelLocalNotification", "updateBadgeCount",
-        "openFileWithIntent", "requestHapticFeedback",
+        "openCamera", "googleSignIn", "openFileWithIntent", "requestHapticFeedback",
         "setScreenSecure", "getScreenSecure", "clearWebData", "logger",
     ]
 
@@ -31,6 +31,9 @@ final class MacBridge: NSObject {
     private var page: BridgeJavaScriptInterface?
     private var speech: SpeechRecognitionManager?
     private let files = MacFiles()
+    private let google = MacGoogleSignIn()
+    private weak var host: NSViewController?
+    private var camera: MacCamera?
     private var isScreenSecure = false
     private var watchesNetwork = false
     private lazy var notifications = MacNotifications { [weak self] event, data in
@@ -60,6 +63,7 @@ final class MacBridge: NSObject {
     /// `host` is the view controller the page is in: plugins present from it.
     func connect(to webView: WKWebView, in host: NSViewController) {
         self.webView = webView
+        self.host = host
         page = BridgeJavaScriptInterface(webView: webView)
         let plugins = PluginBridge(
             webView: webView,
@@ -87,6 +91,9 @@ final class MacBridge: NSObject {
     func pageChanged() {
         speech?.cleanup()
         speech = nil
+        camera?.close()
+        camera = nil
+        google.cancel()
         sendTitleBar()
     }
 
@@ -163,6 +170,8 @@ extension MacBridge: WKScriptMessageHandler {
         case "updateBadgeCount":
             let count = text.flatMap(Int.init) ?? 0
             NSApp.dockTile.badgeLabel = count > 0 ? String(count) : nil
+        case "openCamera": openCamera(text)
+        case "googleSignIn": signIn(data)
         case "openFileWithIntent": openFile(text)
         case "requestHapticFeedback": playHaptic(text ?? "VIRTUAL_KEY")
         case "setScreenSecure": setScreenSecure(ScreenSecurePolicy.parseEnable(data))
@@ -211,13 +220,14 @@ extension MacBridge: WKScriptMessageHandler {
 
     private func requestCamera() {
         AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
-            DispatchQueue.main.async {
-                self?.page?.sendJSONCallback(eventName: "CAMERA_PERMISSION_STATUS", data: [
-                    "status": MediaPermissionPolicy.statusString(granted: granted),
-                    "platform": CatalystConstants.platform,
-                ])
-            }
+            DispatchQueue.main.async { self?.sendCameraPermission(MediaPermissionPolicy.statusString(granted: granted)) }
         }
+    }
+
+    private func sendCameraPermission(_ status: String) {
+        page?.sendJSONCallback(eventName: "CAMERA_PERMISSION_STATUS", data: [
+            "status": status, "platform": CatalystConstants.platform,
+        ])
     }
 
     private func speechManager() -> SpeechRecognitionManager {
@@ -324,6 +334,72 @@ extension MacBridge {
                     error: "Failed to export Catalyst trace",
                     code: "TRACE_EXPORT_ERROR"
                 )
+            }
+        }
+    }
+}
+
+// MARK: - Camera and sign-in
+
+extension MacBridge {
+    private func openCamera(_ options: String?) {
+        guard camera == nil, let host else { return cameraFailed("The camera is in use") }
+        let cameras = MacCamera.cameras
+        guard !cameras.isEmpty else { return cameraFailed("The camera is unavailable: none is attached") }
+        AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
+            DispatchQueue.main.async {
+                // The page may have left while macOS was asking.
+                guard let self, self.camera == nil, self.isTrusted(self.webView?.url) else { return }
+                guard granted else {
+                    self.sendCameraPermission("DENIED")
+                    return self.cameraFailed("Camera permission denied")
+                }
+                let camera = MacCamera(options: options, cameras: cameras) { [weak self] outcome in
+                    self?.camera = nil
+                    self?.sendPhoto(outcome)
+                }
+                self.camera = camera
+                self.window?.makeKeyAndOrderFront(nil)
+                host.presentAsSheet(camera)
+            }
+        }
+    }
+
+    private func sendPhoto(_ outcome: MacCamera.Outcome) {
+        switch outcome {
+        case .failed(let message): cameraFailed(message)
+        case .cancelled: page?.sendCallback(eventName: "ON_CAMERA_CAPTURE", data: "Cancelled")
+        case .photo(let data):
+            // Without the size limit of the phones: their local file server is not needed, and not there, on a Mac.
+            page?.sendJSONCallback(eventName: "ON_CAMERA_CAPTURE", data: [
+                "fileName": "photo_\(Int(Date().timeIntervalSince1970 * 1000)).jpg",
+                "fileSrc": "data:image/jpeg;base64,\(data.base64EncodedString())",
+                "size": data.count,
+                "mimeType": "image/jpeg",
+                "transport": "BASE64",
+                "source": "camera",
+                "timestamp": ISO8601DateFormatter().string(from: Date()),
+                "platform": CatalystConstants.platform,
+            ])
+        }
+    }
+
+    private func cameraFailed(_ message: String) {
+        page?.sendErrorCallback(eventName: "ON_CAMERA_ERROR", error: message, code: "CAMERA_ERROR")
+    }
+
+    private func signIn(_ params: Any?) {
+        google.start(params, in: window) { [weak self] result in
+            switch result {
+            case .success(let person): self?.page?.sendJSONCallback(eventName: "ON_GOOGLE_SIGN_IN_SUCCESS", data: person)
+            case .failure(.cancelled):
+                self?.page?.sendErrorCallback(
+                    eventName: "ON_GOOGLE_SIGN_IN_CANCELLED",
+                    error: "User cancelled Google sign-in",
+                    code: "OPERATION_CANCELLED"
+                )
+            case .failure(.refused(let message)):
+                self?.page?.sendErrorCallback(eventName: "ON_GOOGLE_SIGN_IN_ERROR", error: message, code: "GOOGLE_SIGN_IN_ERROR")
             }
         }
     }

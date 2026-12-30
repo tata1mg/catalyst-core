@@ -61,6 +61,7 @@ function createMacBuild(config, { release: releaseFlag, url, appRoot, nativeRoot
     // The shell reads the config in memory; the temp copy is for Gradle.
     resolved.cleanup()
     const { WEBVIEW_CONFIG, release, startUrl, usesDevServer, version } = resolved
+    const { location } = WEBVIEW_CONFIG
     const appName = resolved.appName || "Catalyst App"
     const productName = macProductName(appName)
     const outDir = macOutputDir(appRoot, { release, version })
@@ -125,6 +126,7 @@ function createMacBuild(config, { release: releaseFlag, url, appRoot, nativeRoot
             nativeRoot,
             mac,
             appName,
+            locationEnabled: Boolean(location?.enabled),
             generateConstants,
             composePlugins,
         })
@@ -157,6 +159,8 @@ function createMacBuild(config, { release: releaseFlag, url, appRoot, nativeRoot
                 version: { marketing: marketingVersion(version), build: version.buildNumber },
                 localHttp: startUrl.startsWith("http:"),
                 release,
+                urlSchemes: mac.urlSchemes,
+                location: location?.enabled ? location : null,
             },
         })
         progress.complete("sign")

@@ -5,7 +5,23 @@ const AD_HOC_IDENTITY = "-"
 
 const DEFAULT_WINDOW = { width: 1200, height: 800, minWidth: 480, minHeight: 360 }
 const TITLE_BARS = ["standard", "overlay"]
-const MAC_KEYS = ["window", "titleBar", "settingsPath", "signingIdentity"]
+const MAC_KEYS = ["window", "titleBar", "settingsPath", "signingIdentity", "urlSchemes"]
+
+/** Schemes macOS or a browser owns, or the shell itself uses. */
+const TAKEN_SCHEMES = [
+    "http",
+    "https",
+    "file",
+    "ftp",
+    "mailto",
+    "tel",
+    "sms",
+    "javascript",
+    "data",
+    "about",
+    "blob",
+    "catalyst",
+]
 
 const isPlainObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value)
 
@@ -48,7 +64,7 @@ function resolveWindow(raw) {
  * setting that is not usable.
  *
  * @param {unknown} raw - WEBVIEW_CONFIG.mac as written in config.json
- * @returns {{ window: { width: number, height: number, minWidth: number, minHeight: number }, titleBar: "standard"|"overlay", settingsPath: string, signingIdentity: string }}
+ * @returns {{ window: { width: number, height: number, minWidth: number, minHeight: number }, titleBar: "standard"|"overlay", settingsPath: string, signingIdentity: string, urlSchemes: string[] }}
  */
 function resolveMacConfig(raw) {
     if (raw === undefined || raw === null) raw = {}
@@ -73,11 +89,23 @@ function resolveMacConfig(raw) {
             `mac.signingIdentity is ${JSON.stringify(signingIdentity)}, not the name of a certificate`
         )
     }
+    const urlSchemes = raw.urlSchemes ?? []
+    if (!Array.isArray(urlSchemes)) throw nativeError("MAC-001", "mac.urlSchemes must be a list")
+    const badScheme = urlSchemes.find(
+        (scheme) => !/^[a-z][a-z0-9+.-]*$/.test(scheme) || TAKEN_SCHEMES.includes(scheme)
+    )
+    if (badScheme !== undefined) {
+        throw nativeError(
+            "MAC-001",
+            `mac.urlSchemes has ${JSON.stringify(badScheme)}, not a scheme of the app's own such as acme-shop`
+        )
+    }
     return {
         window: resolveWindow(raw.window),
         titleBar,
         settingsPath,
         signingIdentity: signingIdentity.trim(),
+        urlSchemes: [...new Set(urlSchemes)],
     }
 }
 

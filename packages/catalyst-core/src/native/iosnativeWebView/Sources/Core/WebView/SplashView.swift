@@ -1,12 +1,22 @@
 import SwiftUI
 import CatalystCoreLogic
 
+#if canImport(UIKit)
+typealias SplashImage = UIImage
+#else
+typealias SplashImage = NSImage
+#endif
+
 public struct SplashView: View {
     @ObservedObject var webViewModel: WebViewModel
     @StateObject private var splashViewModel = SplashViewModel()
 
-    public init(webViewModel: WebViewModel) {
+    private let onGone: () -> Void
+
+    /// `onGone` runs when the splash has faded out.
+    public init(webViewModel: WebViewModel, onGone: @escaping () -> Void = {}) {
         self.webViewModel = webViewModel
+        self.onGone = onGone
     }
 
     public var body: some View {
@@ -17,7 +27,7 @@ public struct SplashView: View {
                     VStack(spacing: 20) {
                         // Custom splash image from public folder or app icon fallback
                         if let splashImage = loadSplashImage() {
-                            Image(uiImage: splashImage)
+                            image(splashImage)
                                 .resizable()
                                 .aspectRatio(contentMode: .fit)
                                 .frame(width: ConfigConstants.splashScreenImageWidth, height: ConfigConstants.splashScreenImageHeight)
@@ -55,14 +65,23 @@ public struct SplashView: View {
                         splashViewModel.initialLoadFinished()
                     }
                 }
+                .onDisappear(perform: onGone)
         }
     }
 
+    private func image(_ splashImage: SplashImage) -> Image {
+        #if canImport(UIKit)
+        Image(uiImage: splashImage)
+        #else
+        Image(nsImage: splashImage)
+        #endif
+    }
+
     // Load custom splash screen image from Assets.xcassets (copied from public folder during build)
-    private func loadSplashImage() -> UIImage? {
+    private func loadSplashImage() -> SplashImage? {
         // Try to load the launch screen image from Assets.xcassets
         // The build process copies public/splashscreen.* to Assets.xcassets/launchscreen.imageset/
-        if let image = UIImage(named: "launchscreen") {
+        if let image = SplashImage(named: "launchscreen") {
             print("✅ Loaded launch screen image from Assets.xcassets")
             return image
         }
@@ -72,7 +91,7 @@ public struct SplashView: View {
 
         for ext in imageExtensions {
             if let path = Bundle.main.path(forResource: "launchscreen", ofType: ext),
-               let image = UIImage(contentsOfFile: path) {
+               let image = SplashImage(contentsOfFile: path) {
                 print("✅ Loaded launch screen from bundle path: \(path)")
                 return image
             }

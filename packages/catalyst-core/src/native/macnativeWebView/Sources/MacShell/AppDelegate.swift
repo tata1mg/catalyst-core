@@ -6,6 +6,7 @@ import CatalystCoreLogic
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var window: NSWindow?
     private var page: PageController?
+    private var link: URL?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard let url = URL(string: ConfigConstants.url + startPath) else {
@@ -20,7 +21,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         page.attach(to: window)
         window.makeKeyAndOrderFront(nil)
         NSApp.activate()
-        page.load()
+        page.load(link)
+        link = nil
+    }
+
+    /// A link in one of mac.urlSchemes. The one that starts the app comes before the window is there.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        // A plugin can have schemes too, such as the way back from a sign-in. Those are not pages.
+        guard let url = urls.last(where: { MacConfig.urlSchemes.contains($0.scheme?.lowercased() ?? "") }) else { return }
+        if let page { page.open(url) } else { link = url }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
