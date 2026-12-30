@@ -1,0 +1,14 @@
+package-lock.json
+  h_3ac7a2feb39561 12316-12318,12652-12654
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "5c216c902e91f1d27ef90db8fe2754ef21b27ff6",
+  "prompts": {},
+  "humans": {
+    "h_3ac7a2feb39561": {
+      "author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
