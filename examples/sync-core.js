@@ -130,6 +130,8 @@ try {
 }
 
 // 3. Install the local package without changing the example manifest or lockfile.
+//    --no-save does both. Do not add --package-lock=false: it also ignores the
+//    lockfile, so npm replaces every locked version with the newest one allowed.
 const packDir = fs.mkdtempSync(path.join(os.tmpdir(), 'catalyst-core-sync-'));
 try {
   log('Installing local catalyst-core package...');
@@ -141,7 +143,7 @@ try {
   const nodeModulesDir = path.join(EXAMPLE_DIR, 'node_modules');
   cleanNpmInstallStaging(nodeModulesDir);
   runWithRetry(
-    `npm install --no-save --package-lock=false "${tarballPath}"`,
+    `npm install --no-save "${tarballPath}"`,
     { cwd: EXAMPLE_DIR, stdio: 'inherit' },
     () => cleanNpmInstallStaging(nodeModulesDir)
   );
