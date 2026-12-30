@@ -10,6 +10,7 @@
 
 - Web workers load in production. A worker made with `new Worker(new URL("./worker.js", import.meta.url))`, and any file it imports, was built into `build/assets`, which `catalyst serve` does not serve, so its request got the app's HTML page. They are now in `client/assets` with everything else.
 - `ErrorBoundary` from `catalyst-core/sentry` shows its fallback in an app that has not installed Sentry. It threw a second error, so the whole app was replaced by the router's error page. `captureException`, `captureMessage` and `addBreadcrumb` do nothing there.
+- `buildApp:ios` no longer waits about 10 seconds after the app has opened on the simulator. It also takes the app from the folder it was built into, and searches Xcode's DerivedData folder only when the app is not there. That search was slow and could find another project's app.
 
 ## [1.8.0] - 2026-12-28
 
