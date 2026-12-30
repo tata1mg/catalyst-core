@@ -1,0 +1,114 @@
+import React, { createContext, useContext, use, useMemo } from "react";
+import { PPRRenderContext } from "./PPR.jsx";
+/**
+ * usePPRRouteData(fetcher): read route data with use(). On the server results are cached per
+ * request (never in module state) and the shell prerender suspends without fetching. On the
+ * client window.cachedData seeds a cache keyed by path and query, so hydration doesn't refetch
+ * and a navigation to another query fetches again.
+ */
+export const PPRDataContext = createContext(null);
+const NEVER = {
+  then() {}
+};
+
+/** Cache key for a URL's route data: the path and the sorted query (the server writes window.cachedData under it). */
+export const getRouteDataKey = url => {
+  const params = new URLSearchParams(url.searchParams);
+  params.sort();
+  const query = params.toString();
+  return query ? `${url.pathname}?${query}` : url.pathname;
+};
+const createRequestCache = () => ({
+  promises: new Map(),
+  data: new Map()
+});
+
+// Client-side cache only (one user per page). Bounded so long sessions don't grow it.
+const CLIENT_CACHE_MAX = 100;
+const clientCache = createRequestCache();
+// How long a failed client fetch keeps being returned before the next render retries it.
+const FAILED_FETCH_KEEP_MS = 2000;
+const remember = (map, key, value) => {
+  map.delete(key);
+  map.set(key, value);
+  if (map.size > CLIENT_CACHE_MAX) map.delete(map.keys().next().value);
+};
+function getSuspensePromise(cache, fetcher, cacheKey) {
+  const existing = cache.promises.get(cacheKey);
+  if (existing) {
+    // A failure is kept briefly (dropping it at once would refetch on every retry render), then
+    // dropped so a later render fetches again.
+    if (existing.status !== "rejected" || Date.now() - existing.failedAt < FAILED_FETCH_KEEP_MS) {
+      return existing;
+    }
+    cache.promises.delete(cacheKey);
+  }
+  const w = typeof window !== "undefined" ? window : null;
+  if (w && w.cachedData && w.cachedData[cacheKey] !== undefined) {
+    const value = w.cachedData[cacheKey];
+    delete w.cachedData[cacheKey];
+    const resolved = Promise.resolve(value);
+    // React reads these to return synchronously during hydration.
+    resolved.status = "fulfilled";
+    resolved.value = value;
+    remember(cache.promises, cacheKey, resolved);
+    remember(cache.data, cacheKey, value);
+    return resolved;
+  }
+  const promise = Promise.resolve().then(fetcher).then(value => {
+    remember(cache.data, cacheKey, value);
+    return value;
+  }, error => {
+    // Same fields React sets on a thenable it tracks, so use() throws at once.
+    promise.status = "rejected";
+    promise.reason = error;
+    promise.failedAt = Date.now();
+    throw error;
+  });
+  remember(cache.promises, cacheKey, promise);
+  return promise;
+}
+
+/** Server: one cache per request. The handler creates it so it can read the results afterwards. */
+export const createPPRRequestCache = createRequestCache;
+export function PPRDataProvider({
+  phase,
+  cacheKey,
+  cache,
+  children
+}) {
+  const ownCache = useMemo(createRequestCache, []);
+  const value = useMemo(() => ({
+    phase,
+    cacheKey,
+    cache: cache || ownCache
+  }), [phase, cacheKey, cache, ownCache]);
+  return <PPRDataContext.Provider value={value}>{children}</PPRDataContext.Provider>;
+}
+export function usePPRRouteData(fetcher) {
+  const ctx = useContext(PPRDataContext);
+  const renderPhase = useContext(PPRRenderContext)?.phase ?? ctx?.phase;
+  const isServer = typeof window === "undefined";
+  const cacheKey = ctx?.cacheKey ?? (isServer ? "/" : getRouteDataKey(new URL(window.location.href)));
+  const cache = isServer ? ctx?.cache : clientCache;
+  const promise = useMemo(() => {
+    if (renderPhase === "prerender") return NEVER;
+    if (!cache) {
+      // Server render without a provider: no shared cache, fetch for this render only.
+      return Promise.resolve().then(fetcher);
+    }
+    return getSuspensePromise(cache, fetcher, cacheKey);
+  }, [fetcher, cacheKey, cache, renderPhase]);
+  return use(promise);
+}
+
+/** Server: data this request's usePPRRouteData calls resolved, for window.cachedData. */
+export function getRequestCachedData(requestCache, cacheKey) {
+  return requestCache?.data.get(cacheKey);
+}
+
+/** Client: drop cached route data (e.g. after a mutation). */
+export function clearPPRCache() {
+  clientCache.promises.clear();
+  clientCache.data.clear();
+}
