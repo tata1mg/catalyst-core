@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- Pages no longer shift while they load on React 19.2. Once a response passed about 12,800 bytes, React sent each finished `<Suspense>` boundary as its fallback and swapped the content in at the end of the stream. Streaming and static responses now carry finished boundaries in place, for browsers and bots; a boundary that is still pending streams in later, as before.
+- Streaming and static pages no longer shift while they load on React 19.2 because of finished `<Suspense>` boundaries. Once a response passed about 12,800 bytes, React sent each of them as its fallback and swapped the content in at the end of the stream. They are now written in place, for browsers and bots; a boundary that is still pending streams in later, as before. PPR pages are unchanged: `PPR_PROGRESSIVE_CHUNK_SIZE` still controls them.
 
 ## [1.8.0] - 2026-12-28
 

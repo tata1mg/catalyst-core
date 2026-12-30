@@ -296,8 +296,17 @@ describe("SSR handler — finished Suspense boundaries stay in place", () => {
     })
 
     it("and a boundary that is still pending streams in later", async () => {
-        const get = await load()
-        const { html } = await get("/large-boundaries-pending")
+        const { handlerModule } = await load()
+        const routes: any = await import("./fixtures/template/src/js/routes/index.jsx")
+        const { req, res } = makeReqRes("/large-boundaries-pending")
+        const handled = handlerModule.default(req, res)
+        await vi.waitFor(() => expect(res.getHtml()).toContain("pending fallback"))
+        expect(res.getHtml()).not.toContain("pending content")
+        routes.finishPendingWidget()
+        await handled
+        await res.waitForEnd()
+
+        const html = res.getHtml()
         expect(lateBoundaries(html)).toHaveLength(1)
         expectInPlace(html)
         expect(html).toContain("pending fallback")

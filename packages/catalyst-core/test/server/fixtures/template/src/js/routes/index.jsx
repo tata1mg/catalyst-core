@@ -244,13 +244,14 @@ const largeBoundaries = (extra) => (
 function LargeBoundariesPage() {
     return largeBoundaries()
 }
-// Same, plus a boundary that is not ready when the page starts streaming.
-const PendingWidget = React.lazy(
-    () =>
-        new Promise((resolve) =>
-            setTimeout(() => resolve({ default: () => <p data-testid="pending">pending content</p> }), 30)
-        )
-)
+// Same, plus a boundary that stays pending until the test calls finishPendingWidget().
+let resolvePendingWidget
+const pendingWidget = new Promise((resolve) => {
+    resolvePendingWidget = resolve
+})
+export const finishPendingWidget = () =>
+    resolvePendingWidget({ default: () => <p data-testid="pending">pending content</p> })
+const PendingWidget = React.lazy(() => pendingWidget)
 function PendingBoundaryPage() {
     return largeBoundaries(
         <Suspense fallback={<i>pending fallback</i>}>
