@@ -58,6 +58,9 @@ export const ERROR_CODES = {
     IOS_DEVICE_HOST_UNREACHABLE: "IOS-015",
     IOS_DEVICE_FAMILY_INVALID: "IOS-016",
     IOS_APP_ICON_MISSING_IPAD: "IOS-017",
+    MAC_UPSTREAM_ERROR: "MAC-000",
+    MAC_CONFIG_INVALID: "MAC-001",
+    MAC_REQUIRES_MACOS: "MAC-002",
     ANDROID_UPSTREAM_ERROR: "ANDROID-000",
     ANDROID_EMULATOR_BOOT_TIMEOUT: "ANDROID-001",
     ANDROID_UPLOAD_KEY_MISSING: "ANDROID-005",
@@ -512,6 +515,32 @@ export const ERROR_DEFINITIONS = {
             "The app targets iPad (WEBVIEW_CONFIG.ios.deviceFamily is ipad or universal, and universal is what a config without the key gets), but its icons are the sized files in public/ios/appIcons, which cover iPhone sizes only. App Store Connect rejects an iPad-capable upload that has no iPad icons, so a release exported for App Store Connect stops here, before Xcode archives it. The release checks signing first, so when signing is not set up IOS-010 is reported before this. A release with another ios.exportMethod only warns, and debug builds are not checked.",
         suggestedAction:
             "For an iPhone-only app, set WEBVIEW_CONFIG.ios.deviceFamily to iphone. To keep iPad, replace the sized icons in public/ios/appIcons with a single 1024x1024 public/icon.png, which covers every device.",
+    },
+    // The messages and suggested actions of MAC-001 and MAC-002 are copied
+    // into src/native/utils.js NATIVE_ERRORS.
+    [ERROR_CODES.MAC_UPSTREAM_ERROR]: {
+        category: "MAC",
+        defaultMessage: "Mac app build failed in an upstream toolchain step",
+        defaultDetails:
+            "This wraps an error from the Swift compiler or codesign while building the Mac app. See the printed upstream output for the cause.",
+        suggestedAction:
+            "Read the upstream error printed above. If it is about signing, check WEBVIEW_CONFIG.mac.signingIdentity against security find-identity -v -p codesigning. To compile from scratch, delete .catalyst/mac in the app and build again.",
+    },
+    [ERROR_CODES.MAC_CONFIG_INVALID]: {
+        category: "MAC",
+        defaultMessage: "Mac app setting is not usable",
+        defaultDetails:
+            "WEBVIEW_CONFIG.mac holds the settings of the Mac app. A key in it is unknown, has the wrong type or contradicts another one, so catalyst buildApp:mac stops before it compiles anything.",
+        suggestedAction:
+            'Set the key named in the message under WEBVIEW_CONFIG.mac in config/config.json: window (width, height, minWidth, minHeight in points), titleBar ("standard" or "overlay"), settingsPath (a path such as /settings) or signingIdentity (a certificate name).',
+    },
+    [ERROR_CODES.MAC_REQUIRES_MACOS]: {
+        category: "MAC",
+        defaultMessage: "Mac app builds need macOS and the Swift tools",
+        defaultDetails:
+            "catalyst buildApp:mac compiles with the Swift tools of Xcode or of the Command Line Tools. It stops when it does not run on macOS, or when xcrun swift does not start: nothing is installed, or the Xcode licence is not accepted.",
+        suggestedAction:
+            "On a Mac, run xcode-select --install, or sudo xcodebuild -license accept when Xcode is installed. Elsewhere, build on a Mac or a macOS CI runner.",
     },
     [ERROR_CODES.ANDROID_UPSTREAM_ERROR]: {
         category: "ANDROID",

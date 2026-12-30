@@ -21,6 +21,7 @@ beforeAll(() => {
     for (const name of [
         "buildAppAndroid",
         "buildAppIos",
+        "buildAppMac",
         "androidSetup",
         "setupEmulatorIos",
         "exportCredentials",
@@ -57,6 +58,11 @@ describe("native build flags", () => {
         expect(run(["buildApp:android", "--release", "--url", "https://shop.acme.com"])).toEqual([
             { script: "buildAppAndroid", args: ["--release", "--url", "https://shop.acme.com"] },
         ])
+    })
+
+    it("runs the Mac build only for buildApp:mac", () => {
+        expect(run(["buildApp:mac", "--release"])).toEqual([{ script: "buildAppMac", args: ["--release"] }])
+        expect(run(["buildApp"]).map(({ script }) => script)).not.toContain("buildAppMac")
     })
 
     it("does not dispatch on a --url value that names a command", () => {

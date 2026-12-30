@@ -2,7 +2,7 @@
 import { useEffect, useState, useCallback, useRef } from "react"
 import nativeBridge from "../utils/NativeBridge.js"
 import WebBridge from "../WebBridge.js"
-import { NATIVE_CALLBACKS, PERMISSION_STATUS } from "../constants/NativeInterfaces.js"
+import { NATIVE_CALLBACKS, NATIVE_COMMANDS, PERMISSION_STATUS } from "../constants/NativeInterfaces.js"
 import { ERROR_CODES, createStandardError } from "../errors.js"
 import { useBaseHook } from "../useBaseHook.js"
 import type { StandardError } from "../errors.js"
@@ -62,7 +62,11 @@ export interface UseCameraResult extends HookState<CapturedPhoto>, WebFallbackSt
 }
 
 export const useCamera = ({ webFallback }: WebFallbackOptions = {}): UseCameraResult => {
-    const base = useBaseHook("useCamera", { hasWebFallback: true, webFallback })
+    const base = useBaseHook("useCamera", {
+        hasWebFallback: true,
+        webFallback,
+        command: NATIVE_COMMANDS.OPEN_CAMERA,
+    })
     const [permission, setPermission] = useState(null)
 
     if (typeof window === "undefined") {

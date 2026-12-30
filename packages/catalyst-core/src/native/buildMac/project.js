@@ -1,0 +1,98 @@
+import fs from "fs"
+import path from "path"
+import { ensureLocalStateDir } from "../localState.js"
+
+// The Swift package a Mac build compiles, put together in the app's
+// .catalyst/mac folder: the AppKit shell (macnativeWebView), and what it
+// shares with the iOS shell. `swift build` keeps its own output there too, so
+// the installed catalyst-core is never written to.
+
+/** The iOS shell's files that compile for macOS as they are, below iosnativeWebView/Sources/Core. */
+const SHARED_SOURCES = [
+    "WebView/BridgeJavaScriptInterface.swift",
+    "WebView/WeakScriptMessageHandler.swift",
+    "Utils/MicrophonePermission.swift",
+    "Utils/SpeechRecognitionManager.swift",
+]
+
+/** Relative path to contents, of every file in a folder. */
+function readTree(dir, prefix = "", files = new Map()) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        // What `swift test` leaves behind in a checkout.
+        if (entry.name === ".build") continue
+        const relative = path.join(prefix, entry.name)
+        const full = path.join(dir, entry.name)
+        if (entry.isDirectory()) readTree(full, relative, files)
+        else files.set(relative, fs.readFileSync(full))
+    }
+    return files
+}
+
+/** Make `dir` hold exactly these files. An unchanged file is not touched, so the compiler skips it. */
+function syncTree(dir, files) {
+    const existing = fs.existsSync(dir) ? readTree(dir) : new Map()
+    for (const relative of existing.keys()) {
+        if (!files.has(relative)) fs.rmSync(path.join(dir, relative))
+    }
+    for (const [relative, content] of files) {
+        if (existing.get(relative)?.equals(content)) continue
+        const target = path.join(dir, relative)
+        fs.mkdirSync(path.dirname(target), { recursive: true })
+        fs.writeFileSync(target, content)
+    }
+}
+
+/** The settings only the Mac shell reads. */
+function macConfigSwift({ window, titleBar, settingsPath }, appName) {
+    return `// This file is auto-generated. Do not edit.
+import Foundation
+
+enum MacConfig {
+    static let appName = ${JSON.stringify(appName)}
+    static let windowSize = NSSize(width: ${window.width}, height: ${window.height})
+    static let windowMinSize = NSSize(width: ${window.minWidth}, height: ${window.minHeight})
+    static let titleBarOverlay = ${titleBar === "overlay"}
+    static let settingsPath = "${settingsPath}"
+}
+`
+}
+
+/**
+ * @param {object} options
+ * @param {string} options.appRoot
+ * @param {string} options.nativeRoot - src/native of the installed catalyst-core
+ * @param {ReturnType<import("./config.js").resolveMacConfig>} options.mac
+ * @param {string} options.appName
+ * @param {(projectDir: string) => Promise<void>} options.generateConstants - writes ConfigConstants.swift below projectDir, as in an iOS project
+ * @returns {Promise<string>} the package folder
+ */
+async function writeMacProject({ appRoot, nativeRoot, mac, appName, generateConstants }) {
+    const root = path.join(ensureLocalStateDir(appRoot), "mac")
+    const ios = path.join(nativeRoot, "iosnativeWebView")
+
+    // The generator writes into a folder of its own; its files are compared
+    // with the last build's like the rest.
+    const generated = path.join(root, "generated")
+    await generateConstants(generated)
+
+    const shell = readTree(path.join(nativeRoot, "macnativeWebView"))
+    for (const file of SHARED_SOURCES) {
+        shell.set(
+            path.join("Sources/MacShell/Shared", path.basename(file)),
+            fs.readFileSync(path.join(ios, "Sources/Core", file))
+        )
+    }
+    shell.set("Sources/MacShell/MacConfig.swift", Buffer.from(macConfigSwift(mac, appName)))
+    for (const [file, content] of readTree(path.join(ios, "CoreLogic"))) {
+        shell.set(path.join("CoreLogic", file), content)
+    }
+    for (const [file, content] of readTree(path.join(generated, "CoreLogic"))) {
+        shell.set(path.join("CoreLogic", file), content)
+    }
+
+    const project = path.join(root, "MacShell")
+    syncTree(project, shell)
+    return project
+}
+
+export { SHARED_SOURCES, macConfigSwift, syncTree, writeMacProject }

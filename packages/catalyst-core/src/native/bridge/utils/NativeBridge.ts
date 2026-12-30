@@ -1,9 +1,10 @@
+import { ERROR_CODES, createStandardError } from "../errors.js"
 import { NATIVE_COMMANDS, isValidCommand } from "../constants/NativeInterfaces.js"
 
 /**
  * NativeBridge Utility
  * Handles communication from Web to Native platforms
- * Supports both Android (window.NativeBridge) and iOS (webkit.messageHandlers)
+ * Supports Android (window.NativeBridge), and iOS and the Mac app (webkit.messageHandlers)
  */
 class NativeBridgeUtil {
     /**
@@ -17,12 +18,14 @@ class NativeBridgeUtil {
      */
     isAndroid: boolean
     isIOS: boolean
+    isMac: boolean
     isNativeEnvironment: boolean
 
     constructor() {
         this.isAndroid = this._detectAndroid()
         this.isIOS = this._detectIOS()
-        this.isNativeEnvironment = this.isAndroid || this.isIOS
+        this.isMac = this._detectMac()
+        this.isNativeEnvironment = this.isAndroid || this.isIOS || this.isMac
 
         if (typeof window !== "undefined") {
             this._logEnvironmentInfo()
@@ -38,11 +41,25 @@ class NativeBridgeUtil {
     }
 
     /**
+     * The WebKit message handler, which the iOS app and the Mac app both have
+     */
+    _hasWebKitBridge() {
+        if (typeof window === "undefined") return false
+        return !!window.webkit?.messageHandlers?.NativeBridge
+    }
+
+    /**
      * Detect if running on iOS WebView
      */
     _detectIOS() {
-        if (typeof window === "undefined") return false
-        return !!window.webkit?.messageHandlers?.NativeBridge
+        return this._hasWebKitBridge() && !this._detectMac()
+    }
+
+    /**
+     * Detect if running in the Mac app. It has the message handler of the iOS app, so the shell says what it is.
+     */
+    _detectMac() {
+        return this._hasWebKitBridge() && (window as any).CatalystShell?.platform === "mac"
     }
 
     /**
@@ -52,6 +69,7 @@ class NativeBridgeUtil {
         console.log("🌉 NativeBridge Environment Detection:", {
             isAndroid: this.isAndroid,
             isIOS: this.isIOS,
+            isMac: this.isMac,
             isNativeEnvironment: this.isNativeEnvironment,
             hasAndroidBridge: !!window.NativeBridge,
             hasIOSBridge: !!window.webkit?.messageHandlers?.NativeBridge,
@@ -77,6 +95,13 @@ class NativeBridgeUtil {
                 "Native bridge not available. Ensure you are running in a native WebView environment."
             )
         }
+
+        if (!this.isAvailable(command)) {
+            throw createStandardError(
+                ERROR_CODES.FEATURE_UNSUPPORTED,
+                `${command} is not available in the ${this.getEnvironmentInfo().platform} app`
+            )
+        }
     }
 
     /**
@@ -100,7 +125,7 @@ class NativeBridgeUtil {
     }
 
     /**
-     * Execute command on iOS platform
+     * Execute command on iOS and in the Mac app
      */
     _executeIOSCommand(command, data) {
         try {
@@ -135,7 +160,7 @@ class NativeBridgeUtil {
             // Execute on appropriate platform
             if (this.isAndroid) {
                 return this._executeAndroidCommand(command, data)
-            } else if (this.isIOS) {
+            } else if (this.isIOS || this.isMac) {
                 return this._executeIOSCommand(command, data)
             }
 
@@ -454,16 +479,20 @@ class NativeBridgeUtil {
         return {
             isAndroid: this.isAndroid,
             isIOS: this.isIOS,
+            isMac: this.isMac,
             isNativeEnvironment: this.isNativeEnvironment,
-            platform: this.isAndroid ? "android" : this.isIOS ? "ios" : "web",
+            platform: this.isAndroid ? "android" : this.isIOS ? "ios" : this.isMac ? "mac" : "web",
         }
     }
 
     /**
-     * Check if native bridge is available — live check, never stale
+     * Check if native bridge is available: a live check, never stale. With a command, also whether this app answers it:
+     * the Mac app announces its commands in CatalystShell.commands, and the phones, which announce none, have them all.
      */
-    isAvailable() {
-        return this._detectAndroid() || this._detectIOS()
+    isAvailable(command?: string) {
+        if (!this._detectAndroid() && !this._hasWebKitBridge()) return false
+        const commands = (window as any).CatalystShell?.commands
+        return !command || !Array.isArray(commands) || commands.includes(command)
     }
 
     /**
@@ -478,8 +507,8 @@ class NativeBridgeUtil {
             console.log("Android bridge methods:", Object.getOwnPropertyNames(window.NativeBridge))
         }
 
-        if (this.isIOS && window.webkit?.messageHandlers?.NativeBridge) {
-            console.log("iOS webkit bridge available")
+        if ((this.isIOS || this.isMac) && window.webkit?.messageHandlers?.NativeBridge) {
+            console.log("WebKit bridge available")
         }
 
         console.groupEnd()

@@ -33,6 +33,14 @@
       "verification": "reference check"
     },
     {
+      "id": "cli:buildApp:mac",
+      "source": "packages/catalyst-core/bin/catalyst.js#buildApp:mac",
+      "page": "16-CLI.md",
+      "anchor": "universal-app-commands",
+      "changeType": "patch",
+      "verification": "reference check"
+    },
+    {
       "id": "cli:credentials:export",
       "source": "packages/catalyst-core/bin/catalyst.js#credentials:export",
       "page": "16-CLI.md",

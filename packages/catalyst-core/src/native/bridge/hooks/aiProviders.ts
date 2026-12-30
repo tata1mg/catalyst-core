@@ -8,18 +8,21 @@ const NATIVE_ENGINE_BY_PROVIDER: Record<string, string | undefined> = {
     "foundation-models": "foundation-models",
 }
 
+type Shell = { android: boolean; ios: boolean; mac?: boolean }
+
 /**
  * Which on-device target this page runs on. A page inside a native app (a WebView build) is that app's platform and is
  * never "web", whatever its user agent says; a phone browser (Safari, Chrome) has no native module and is "web".
  */
-export function resolvePlatform(shell: { android: boolean; ios: boolean }): "ios" | "android" | "web" {
+export function resolvePlatform(shell: Shell): "ios" | "android" | "mac" | "web" {
     if (shell.android) return "android"
     if (shell.ios) return "ios"
+    if (shell.mac) return "mac"
     return "web"
 }
 
-/** The routing targets: four on-device places a model can live. "web" in a config means both web ones. */
-export type RoutingPlatform = "ios" | "android" | "web-desktop" | "web-mobile"
+/** The routing targets: five on-device places a model can live. "web" in a config means both web ones. */
+export type RoutingPlatform = "ios" | "android" | "mac" | "web-desktop" | "web-mobile"
 
 /**
  * Whether a plain browser is a phone/tablet. Client Hints first (`userAgentData.mobile`, Chromium), then the user
@@ -32,7 +35,7 @@ export function isMobileWeb(env: { uaMobile?: boolean; userAgent?: string; platf
 }
 
 /** resolvePlatform, with the browser split into desktop and mobile (they have different models to offer). */
-export function resolveRoutingPlatform(shell: { android: boolean; ios: boolean }, mobileWeb: boolean): RoutingPlatform {
+export function resolveRoutingPlatform(shell: Shell, mobileWeb: boolean): RoutingPlatform {
     const platform = resolvePlatform(shell)
     if (platform !== "web") return platform
     return mobileWeb ? "web-mobile" : "web-desktop"

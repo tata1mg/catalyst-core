@@ -17,6 +17,7 @@ const NATIVE_120 = "1.2.0"
 // The release that added ios.deviceFamily, IOS-016 and IOS-017.
 const DEVICE_FAMILY_VERSION = "1.3.2"
 const IOS_DEVICE_FAMILIES = ["iphone", "ipad", "universal"]
+const MAC_KEYS = ["window", "titleBar", "settingsPath", "signingIdentity"]
 
 
 /**
@@ -631,6 +632,36 @@ function handle_check_config({ project_path, platform = "both" } = {}) {
                     : 'The app targets iPad (ios.deviceFamily is "ipad" or "universal", and a config without the key is universal), but the sized icons in public/ios/appIcons cover iPhone only. A release for App Store Connect fails with IOS-017. For an iPhone-only app set ios.deviceFamily to "iphone"; to keep iPad, replace the sized icons with a single 1024x1024 public/icon.png.',
             })
         }
+    }
+
+    // ── mac (the Mac app, catalyst buildApp:mac) ──
+    // The same rules as resolveMacConfig in catalyst-core's buildMac/config.js, for the mistakes people make.
+    const mac = wc.mac
+    if (mac !== undefined && mac !== null) {
+        const macIssue = (key, problem) =>
+            issues.push({
+                field: `WEBVIEW_CONFIG.mac${key}`,
+                severity: "error",
+                message: `mac${key} ${problem}, so catalyst buildApp:mac fails with MAC-001.`,
+            })
+        const before = issues.length
+        if (typeof mac !== "object" || Array.isArray(mac)) {
+            macIssue("", "must be an object")
+        } else {
+            const unknown = Object.keys(mac).filter((key) => !MAC_KEYS.includes(key))
+            for (const key of unknown) macIssue(`.${key}`, `is not a setting (${MAC_KEYS.join(", ")})`)
+            if (mac.titleBar != null && !["standard", "overlay"].includes(mac.titleBar))
+                macIssue(".titleBar", 'must be "standard" or "overlay"')
+            if (mac.settingsPath && !/^\/(?!\/)[^\s"\\]*$/.test(String(mac.settingsPath)))
+                macIssue(".settingsPath", "must be a path in the app such as /settings")
+            for (const [key, value] of Object.entries(mac.window || {})) {
+                if (!["width", "height", "minWidth", "minHeight"].includes(key))
+                    macIssue(`.window.${key}`, "is not a setting (width, height, minWidth, minHeight)")
+                else if (!Number.isInteger(value) || value < 1)
+                    macIssue(`.window.${key}`, "must be a whole number of points")
+            }
+        }
+        if (issues.length === before) passed.push({ field: "WEBVIEW_CONFIG.mac", value: mac })
     }
 
     // ── splashScreen (inside WEBVIEW_CONFIG; the native builds read only that) ──

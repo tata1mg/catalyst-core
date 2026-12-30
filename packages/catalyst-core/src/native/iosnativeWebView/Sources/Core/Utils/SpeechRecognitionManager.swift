@@ -19,6 +19,9 @@ final class SpeechRecognitionManager {
 
     private let send: Send
     private let audioEngine = AVAudioEngine()
+    /// Whether this object ever asked the engine for its input. Asking opens the microphone, which on a Mac stops the main thread until the
+    /// permission prompt is answered, so a teardown before the first start must not be what asks.
+    private var openedInput = false
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
     private var silenceTimer: Timer?
@@ -32,12 +35,14 @@ final class SpeechRecognitionManager {
     /// Moves on with every recognition task that begins; a callback from an earlier task is recognised by an older number and ignored.
     private var taskSerial = 0
     private var authorizationPending = false
+    #if !os(macOS)
     private struct SavedSession {
         let category: AVAudioSession.Category
         let mode: AVAudioSession.Mode
         let options: AVAudioSession.CategoryOptions
     }
     private var savedSession: SavedSession?
+    #endif
     private var backgroundObserver: NSObjectProtocol?
 
     init(send: @escaping Send) {
@@ -144,6 +149,7 @@ final class SpeechRecognitionManager {
             request.requiresOnDeviceRecognition = true
             self.request = request
 
+            openedInput = true
             let input = audioEngine.inputNode
             input.removeTap(onBus: 0)
             // Microphone permission does not guarantee a usable input: with no input (or one that reports no format) installing a tap raises
@@ -283,7 +289,7 @@ final class SpeechRecognitionManager {
             audioEngine.stop()
         }
         // The tap is installed before the engine starts, so a start that threw leaves a tap on an engine that is not running: always remove it.
-        audioEngine.inputNode.removeTap(onBus: 0)
+        if openedInput { audioEngine.inputNode.removeTap(onBus: 0) }
         request = nil
         task = nil
         restoreSession()
@@ -291,6 +297,11 @@ final class SpeechRecognitionManager {
 
     // MARK: - Audio session (the web view's own audio must come back as it was)
 
+    #if os(macOS)
+    // A Mac app has no audio session to share.
+    private func activateSession() throws {}
+    private func restoreSession() {}
+    #else
     private func activateSession() throws {
         let session = AVAudioSession.sharedInstance()
         savedSession = SavedSession(category: session.category, mode: session.mode, options: session.categoryOptions)
@@ -307,4 +318,5 @@ final class SpeechRecognitionManager {
         try? session.setActive(false, options: .notifyOthersOnDeactivation)
         try? session.setCategory(saved.category, mode: saved.mode, options: saved.options)
     }
+    #endif
 }

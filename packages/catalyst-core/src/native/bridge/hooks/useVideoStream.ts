@@ -1,7 +1,7 @@
 /* eslint-disable react-compiler/react-compiler, react-hooks/exhaustive-deps */
 import { useEffect, useState, useCallback, useRef } from "react"
 import nativeBridge from "../utils/NativeBridge.js"
-import { NATIVE_CALLBACKS } from "../constants/NativeInterfaces.js"
+import { NATIVE_CALLBACKS, NATIVE_COMMANDS } from "../constants/NativeInterfaces.js"
 import { useBaseHook } from "../useBaseHook.js"
 import type { WebFallbackOptions } from "../useBaseHook.js"
 import { ERROR_CODES, createStandardError } from "../errors.js"
@@ -35,7 +35,11 @@ export interface VideoStreamOptions extends WebFallbackOptions {
 }
 
 export const useVideoStream = ({ onQRDetected, webFallback }: VideoStreamOptions = {}) => {
-    const base = useBaseHook("useVideoStream", { hasWebFallback: true, webFallback })
+    const base = useBaseHook("useVideoStream", {
+        hasWebFallback: true,
+        webFallback,
+        command: NATIVE_COMMANDS.START_VIDEO_STREAM,
+    })
 
     // Native stream state
     const [isStreaming, setIsStreaming] = useState(false)
@@ -234,7 +238,12 @@ export const useVideoStream = ({ onQRDetected, webFallback }: VideoStreamOptions
 
     // Native event registration — skipped on web (WebBridge absent or native bridge unavailable)
     useEffect(() => {
-        if (typeof window === "undefined" || !window.WebBridge || !nativeBridge.isAvailable()) return
+        if (
+            typeof window === "undefined" ||
+            !window.WebBridge ||
+            !nativeBridge.isAvailable(NATIVE_COMMANDS.START_VIDEO_STREAM)
+        )
+            return
 
         window.WebBridge.register(NATIVE_CALLBACKS.ON_VIDEO_STREAM_READY, () => {
             console.log("📹 Video stream ready")

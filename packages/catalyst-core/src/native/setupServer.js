@@ -466,7 +466,7 @@ function planLanAddressMigration(config, { localHosts = localMachineHosts() } = 
  * @param {string} [options.configPath] - defaults to <cwd>/config/config.json
  * @param {boolean} [options.force] - run even when already recorded
  * @param {boolean} [options.release] - `--release`
- * @param {"android"|"ios"} [options.platform] - whose buildType to check
+ * @param {"android"|"ios"|"mac"} [options.platform] - whose buildType to check
  * @param {Record<string, string | undefined>} [options.env]
  * @param {Set<string>} [options.localHosts] - this machine's addresses; detected when omitted
  * @param {(message: string, type?: string) => void} [options.log]
@@ -654,7 +654,7 @@ function checkTypedSite(answer, { allowPrivateHost, localHosts }) {
  * answer fixes, it throws the resolver's own error and writes nothing, so the
  * build reports exactly what it always did.
  *
- * @param {"android"|"ios"} platform
+ * @param {"android"|"ios"|"mac"} platform
  * @param {object} [options]
  * @param {boolean} [options.release] - `--release` (the deprecated buildType "release" counts too)
  * @param {string} [options.url] - `--url`

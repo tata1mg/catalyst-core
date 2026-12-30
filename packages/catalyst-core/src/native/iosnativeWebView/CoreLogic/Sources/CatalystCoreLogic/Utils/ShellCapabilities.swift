@@ -14,4 +14,11 @@ public enum ShellCapabilities {
         let flags = names.map { "\"\($0)\":true" }.joined(separator: ",")
         return "window.CatalystShell = {\"capabilities\":{\(flags)}};"
     }
+
+    /// For a shell that is not iOS but has its message handler: which one it is, and the only commands it answers. A
+    /// shell that says neither is iOS and answers them all.
+    public static func scriptSource(platform: String, commands: [String]) -> String {
+        let list = commands.map { "\"\($0)\"" }.joined(separator: ",")
+        return scriptSource + "Object.assign(window.CatalystShell,{\"platform\":\"\(platform)\",\"commands\":[\(list)]});"
+    }
 }

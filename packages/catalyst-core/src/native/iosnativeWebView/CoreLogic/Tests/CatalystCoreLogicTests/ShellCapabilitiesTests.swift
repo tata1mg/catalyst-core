@@ -15,4 +15,12 @@ final class ShellCapabilitiesTests: XCTestCase {
         let object = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: [String: Bool]]
         XCTAssertEqual(object?["capabilities"]?.count, ShellCapabilities.names.count)
     }
+
+    func testAnotherShellAddsItsNameAndCommandsAfterTheSameScript() {
+        let script = ShellCapabilities.scriptSource(platform: "mac", commands: ["getDeviceInfo", "openInBrowser"])
+        XCTAssertTrue(script.hasPrefix(ShellCapabilities.scriptSource))
+        XCTAssertTrue(script.hasSuffix(
+            "Object.assign(window.CatalystShell,{\"platform\":\"mac\",\"commands\":[\"getDeviceInfo\",\"openInBrowser\"]});"
+        ))
+    }
 }

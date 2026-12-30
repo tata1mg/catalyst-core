@@ -82,7 +82,7 @@ class BridgeJavaScriptInterface {
             "error": error,
             "code": code,
             "timestamp": ISO8601DateFormatter().string(from: Date()),
-            "platform": "ios"
+            "platform": CatalystConstants.platform
         ]
 
         do {
@@ -143,7 +143,7 @@ class BridgeJavaScriptInterface {
         sendJSONCallback(eventName: "BRIDGE_TEST", data: [
             "message": "Bridge JavaScript interface is working",
             "timestamp": ISO8601DateFormatter().string(from: Date()),
-            "platform": "ios",
+            "platform": CatalystConstants.platform,
             "component": "BridgeJavaScriptInterface"
         ])
     }

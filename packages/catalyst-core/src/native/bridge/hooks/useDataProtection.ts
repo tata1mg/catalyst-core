@@ -1,13 +1,17 @@
 /* eslint-disable react-compiler/react-compiler, react-hooks/exhaustive-deps */
 import { useEffect, useState, useCallback, useRef } from "react"
 import nativeBridge from "../utils/NativeBridge.js"
-import { NATIVE_CALLBACKS } from "../constants/NativeInterfaces.js"
+import { NATIVE_CALLBACKS, NATIVE_COMMANDS } from "../constants/NativeInterfaces.js"
 import { useBaseHook } from "../useBaseHook.js"
 import { registerNativeHandlers } from "./utils.js"
 import type { WebFallbackOptions } from "../useBaseHook.js"
 
 export const useDataProtection = ({ webFallback }: WebFallbackOptions = {}) => {
-    const base = useBaseHook("useDataProtection", { hasWebFallback: true, webFallback })
+    const base = useBaseHook("useDataProtection", {
+        hasWebFallback: true,
+        webFallback,
+        command: NATIVE_COMMANDS.SET_SCREEN_SECURE,
+    })
     const [screenSecure, setScreenSecureState] = useState(false)
 
     // Web fallback state — always declared (Rules of Hooks)

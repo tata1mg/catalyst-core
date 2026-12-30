@@ -11,6 +11,13 @@ import CoreGraphics // For CGFloat on macOS during testing
 // Centralized configuration used across the project
 // Mirrors the Android-side constants to keep behavior consistent
 public enum CatalystConstants {
+    /// What the shell calls itself in its answers to the page.
+    #if os(macOS)
+    public static let platform = "mac"
+    #else
+    public static let platform = "ios"
+    #endif
+
     // MARK: - File Transport
     public enum FileTransport {
         // Max size to inline over the JS bridge as Base64 (2 MB)

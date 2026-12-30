@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { useSafeNavigate } from "./useSafeNavigate.js"
 import nativeBridge from "../utils/NativeBridge.js"
-import { NATIVE_CALLBACKS } from "../constants/NativeInterfaces.js"
+import { NATIVE_CALLBACKS, NATIVE_COMMANDS } from "../constants/NativeInterfaces.js"
 
 import type { HookEnvironment } from "../useBaseHook.js"
 
@@ -65,7 +65,8 @@ export interface UseNativeTransitionResult extends HookEnvironment {
  */
 export const useNativeTransition = (defaults: NativeTransitionOptions = {}): UseNativeTransitionResult => {
     const router = useSafeNavigate()
-    const isNative = typeof window !== "undefined" && nativeBridge.isAvailable()
+    const isNative =
+        typeof window !== "undefined" && nativeBridge.isAvailable(NATIVE_COMMANDS.START_TRANSITION)
 
     const [transitioning, setTransitioning] = useState(false)
     const overlayRef = useRef<any>(null)

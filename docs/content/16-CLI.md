@@ -156,9 +156,11 @@ Generated applications wrap web and native commands in `package.json`:
 |---------|---------|
 | `catalyst buildApp:android` | Start the dev server if needed, build the Android debug APK (saved to `build-output/android/debug/`), and launch it on an emulator or device |
 | `catalyst buildApp:ios` | Build and install the iOS debug app on a simulator or connected iPhone |
+| `catalyst buildApp:mac` | Build the debug Mac app (saved to `build-output/mac/debug/`) and open it |
 | `catalyst buildApp` | Run `buildApp:ios` followed sequentially by `buildApp:android` (stops immediately if either platform fails) |
 | `catalyst buildApp:android --release` | Build the signed Android App Bundle (`.aab`) and signed APK under `build-output/android/` |
 | `catalyst buildApp:ios --release` | Build and export the signed iOS `.ipa` |
+| `catalyst buildApp:mac --release` | Build a Mac app that loads `WEBVIEW_CONFIG.url`, under `build-output/mac/` |
 | `catalyst setupEmulator:android` | Install/verify JDK and Android SDK/AVD components and boot the configured emulator (no app build) |
 | `catalyst setupEmulator:ios` | Verify Xcode setup and install/boot an iOS simulator runtime and simulator (no app build) |
 | `catalyst setupEmulator` | Run `setupEmulator:ios` followed sequentially by `setupEmulator:android` |
@@ -191,7 +193,7 @@ In an interactive terminal (`stdin` and `stdout` are both TTYs and `CI` is unset
 
 See [Universal App Deployment](/content/Deployment/universal-app-deployment) for CI and store release workflows, and [Running Universal Apps](/content/Guides%20and%20Tutorials/First%20Universal%20App/RunUniversalApp) for local debugging.
 
-The iOS commands need macOS and Xcode. On Windows and Linux, `catalyst buildApp` and `catalyst setupEmulator` skip iOS and run Android, and `buildApp:ios` and `setupEmulator:ios` exit with [IOS-007](/errors/IOS/IOS-007).
+The iOS commands need macOS and Xcode. On Windows and Linux, `catalyst buildApp` and `catalyst setupEmulator` skip iOS and run Android, `buildApp:ios` and `setupEmulator:ios` exit with [IOS-007](/errors/IOS/IOS-007), and `buildApp:mac` exits with [MAC-002](/errors/MAC/MAC-002). `catalyst buildApp` never builds the Mac app.
 
 ## Production Web Flow
 

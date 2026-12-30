@@ -1,6 +1,6 @@
 // Auto routing for useAI ({ provider: "auto" }).
 //
-// Candidates come from AI_CONFIG.routing in config.json, split into on-device (per platform: ios, android, web-desktop, web-mobile, or web for both; each
+// Candidates come from AI_CONFIG.routing in config.json, split into on-device (per platform: ios, android, mac, web-desktop, web-mobile, or web for both; each
 // may list several models) and cloud (provider + model). Every call is decided in three steps:
 //   1. availability: can this candidate run right now, does it do the call's task, and does it take its modalities?
 //   2. privacy:      may this call leave the device? (cloud / cloudMedia policy, download consent)
@@ -9,7 +9,7 @@
 // accumulate. Everything here is pure; useAI supplies the signals and stores the observed metrics.
 
 /** "web" is accepted as "a plain browser, either kind"; the router itself resolves to web-desktop / web-mobile. */
-export type Platform = "ios" | "android" | "web" | "web-desktop" | "web-mobile"
+export type Platform = "ios" | "android" | "mac" | "web" | "web-desktop" | "web-mobile"
 export type Target = "onDevice" | "cloud"
 export type Modality = "text" | "image" | "audio"
 /** What a call asks a model to do. Candidates declare the tasks they can serve; modalities say what goes in. */
@@ -180,7 +180,7 @@ export const withoutLiveEngines = (candidates: Candidate[]): Candidate[] => cand
 
 /**
  * The candidates for a caller that is listening live (useTranscribe.listen): the configured ones, plus the platform
- * recogniser first on iOS and Android unless the config lists its own entry (to place it) or turns it off with
+ * recogniser first on iOS, Android and in the Mac app unless the config lists its own entry (to place it) or turns it off with
  * `routing.platformSpeech: false`. It is never added in a browser. Opt out is one line, because it keeps voice on the phone.
  */
 export function withPlatformSpeech(candidates: Candidate[], platform: Platform, raw: any = null): Candidate[] {
@@ -243,10 +243,12 @@ function normalizeCandidate(raw: any, target: Target, platform: string, warn: (m
         return { id: raw.id, target, mode: "cloud", provider: raw.provider, model: raw.model, modalities, tasks, priors, price }
     }
     const web = isWebPlatform(platform)
+    // The Mac app has no on-device model of its own yet, so it runs the web ones, in its web view.
+    const local = web || platform === "mac"
     // The phone's recogniser exists only inside an app, and only for transcribing: whatever the entry lists is overridden.
     if (raw.engine === PLATFORM_SPEECH) {
         if (web) {
-            warn(`routing: "${raw.id}" uses the platform speech recogniser, which only exists in the iOS and Android apps; dropped from ${platform}`)
+            warn(`routing: "${raw.id}" uses the platform speech recogniser, which only exists in the iOS, Android and Mac apps; dropped from ${platform}`)
             return null
         }
         return {
@@ -262,8 +264,8 @@ function normalizeCandidate(raw: any, target: Target, platform: string, warn: (m
     return {
         id: raw.id,
         target,
-        mode: web ? "local" : "native",
-        engine: web ? (raw.engine === PROMPT_API ? PROMPT_API : undefined) : raw.engine,
+        mode: local ? "local" : "native",
+        engine: local ? (raw.engine === PROMPT_API ? PROMPT_API : undefined) : raw.engine,
         model: raw.model,
         modelPath: raw.modelPath,
         modalities,
@@ -274,6 +276,7 @@ function normalizeCandidate(raw: any, target: Target, platform: string, warn: (m
 
 /** onDevice lists a page may use, most specific first: a phone browser reads web-mobile, then the shared "web". */
 function onDeviceKeys(platform: Platform): string[] {
+    if (platform === "mac") return ["mac", "web-desktop", "web"]
     return platform === "web-desktop" || platform === "web-mobile" ? [platform, "web"] : [platform]
 }
 
@@ -283,11 +286,12 @@ function onDeviceKeys(platform: Platform): string[] {
  *
  *   routing: {
  *     policy: { objective, weights, constraints: { maxLatencyMs, minTps, maxCostUsd }, cloud, cloudMedia, autoDownload },
- *     onDevice: { ios: [...], android: [...], "web-desktop": [...], "web-mobile": [...], web: [...] },
+ *     onDevice: { ios: [...], android: [...], mac: [...], "web-desktop": [...], "web-mobile": [...], web: [...] },
  *     cloud: [{ id, provider, model, modalities, tasks, ttftMs, tps, price: { input, output } }]
  *
  * `tasks` (text.generate, vision.read, speech.transcribe, speech.synthesize, image.generate, embed) is optional; left
  * out, it follows from `modalities`. A browser reads onDevice["web-desktop"] or ["web-mobile"] and falls back to ["web"].
+ * The Mac app reads onDevice.mac, then the desktop browser's lists.
  *   }
  */
 export function normalizeRouting(

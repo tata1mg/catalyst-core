@@ -51,7 +51,7 @@ function detectPlatform(): Platform {
     if (typeof window === "undefined") return "web-desktop"
     const nav: any = typeof navigator !== "undefined" ? navigator : {}
     const mobileWeb = isMobileWeb({ uaMobile: nav.userAgentData?.mobile, userAgent: nav.userAgent, platform: nav.platform, maxTouchPoints: nav.maxTouchPoints })
-    return resolveRoutingPlatform({ android: nativeBridge._detectAndroid(), ios: nativeBridge._detectIOS() }, mobileWeb)
+    return resolveRoutingPlatform({ android: nativeBridge._detectAndroid(), ios: nativeBridge._detectIOS(), mac: nativeBridge._detectMac() }, mobileWeb)
 }
 
 // Observed ttft/tps per candidate, kept per device so routing improves with use. Best-effort: no storage, no memory.

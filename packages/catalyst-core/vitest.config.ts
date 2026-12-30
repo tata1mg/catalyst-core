@@ -85,8 +85,13 @@ export default defineConfig({
                     // badly, so the reported line coverage of this one file
                     // moved between 57% and 97% from run to run and tripped
                     // the CI coverage gate. Loading it natively everywhere
-                    // leaves one copy.
-                    server: { deps: { external: [/\/src\/cli\/theme\.js$/] } },
+                    // leaves one copy. buildIos/config.js is CommonJS too:
+                    // its own tests require it, and buildMac imports it.
+                    server: {
+                        deps: {
+                            external: [/\/src\/cli\/theme\.js$/, /\/src\/native\/buildIos\/config\.js$/],
+                        },
+                    },
                     include: [
                         "test/**/*.test.ts",
                         "src/web-router/**/*.server.test.{js,jsx}",

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react"
 import nativeBridge from "../utils/NativeBridge.js"
 import WebBridge from "../WebBridge.js"
-import { NATIVE_CALLBACKS, RESPONSE_STATUS } from "../constants/NativeInterfaces.js"
+import { NATIVE_CALLBACKS, NATIVE_COMMANDS, RESPONSE_STATUS } from "../constants/NativeInterfaces.js"
 import { useBaseHook } from "../useBaseHook.js"
 import type { WebFallbackOptions } from "../useBaseHook.js"
 import { ERROR_CODES, createStandardError } from "../errors.js"
@@ -16,7 +16,7 @@ export const requestHapticFeedback = (feedbackType = "light") => {
 
     return new Promise((resolve, reject) => {
         try {
-            if (!nativeBridge.isAvailable()) {
+            if (!nativeBridge.isAvailable(NATIVE_COMMANDS.REQUEST_HAPTIC_FEEDBACK)) {
                 reject(new Error("Native bridge not available"))
                 return
             }
@@ -62,7 +62,11 @@ const detectHapticCapabilities = (isNative) => {
 }
 
 export const useHapticFeedback = ({ webFallback }: WebFallbackOptions = {}) => {
-    const base = useBaseHook("useHapticFeedback", { hasWebFallback: true, webFallback })
+    const base = useBaseHook("useHapticFeedback", {
+        hasWebFallback: true,
+        webFallback,
+        command: NATIVE_COMMANDS.REQUEST_HAPTIC_FEEDBACK,
+    })
     const [capabilities, setCapabilities] = useState(() => detectHapticCapabilities(base.isNative))
 
     if (base.webFallbackDisabled) {
