@@ -84,6 +84,7 @@ it("reports what an app hands it, and what the boundary caught", async () => {
 
 it.each([
     ["no configuration", undefined, "Sentry configuration not found, skipping initialization"],
+    ["an empty configuration", null, "Sentry DSN not found in configuration, skipping initialization"],
     ["no DSN", {}, "Sentry DSN not found in configuration, skipping initialization"],
 ])("does not start with %s", async (_, config, words) => {
     const { init } = await load(config)
@@ -95,14 +96,14 @@ it.each([
 it.each([
     ["the browser", {}],
     ["the server", { window: undefined }],
-])("says so when Sentry is configured but not installed, in %s", async (_, globals) => {
+])("says so when Sentry is configured but cannot be loaded, in %s", async (_, globals) => {
     for (const [name, value] of Object.entries(globals)) vi.stubGlobal(name, value)
     installed(() => {
         throw new Error("Cannot find module")
     })
     const { init, captureException } = await load(CONFIG)
     init()
-    expect(warn).toHaveBeenCalledWith("Sentry is configured but not installed, skipping initialization")
+    expect(warn).toHaveBeenCalledWith("Sentry is configured but could not be loaded, skipping initialization")
     expect(() => captureException(new Error("mine"))).not.toThrow()
 })
 

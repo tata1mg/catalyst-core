@@ -1104,7 +1104,7 @@
     {
         "section": "observability",
         "title": "Sentry ErrorBoundary",
-        "content": "catalyst-core/sentry exports an ErrorBoundary React component for catching render errors.\n\nUSAGE:\nimport { ErrorBoundary } from 'catalyst-core/sentry'\n\n<ErrorBoundary fallback={<MyErrorUI />}>\n  <App />\n</ErrorBoundary>\n\nBEHAVIOR: On error, calls captureException with the error and componentStack. Renders fallback prop if provided, otherwise renders <h1>Something went wrong.</h1>.\n\nNo fallback prop needed — it has a default. Wrapping the top-level app or critical subtrees is the typical usage.",
+        "content": "catalyst-core/sentry exports an ErrorBoundary React component for catching render errors.\n\nUSAGE, in the App container:\nimport { ErrorBoundary } from 'catalyst-core/sentry'\nimport { Outlet, useLocation } from 'react-router'\n\nconst { pathname } = useLocation()\n\n<ErrorBoundary key={pathname} fallback={<MyErrorUI />}>\n  <Outlet />\n</ErrorBoundary>\n\nBEHAVIOR: On error, calls captureException with the error and componentStack. Renders fallback prop if provided, otherwise renders <h1>Something went wrong.</h1>. The fallback stays until the boundary is mounted again; key={pathname} does that when the user opens another page.\n\nNo fallback prop needed — it has a default. Put it around the page or a critical subtree, not the whole app: the key mounts everything inside again on each path change.",
         "layer": "Observability",
         "source": "static",
         "tags": [

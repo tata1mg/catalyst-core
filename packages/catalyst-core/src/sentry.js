@@ -52,13 +52,13 @@ export function init() {
 
     const isServer = typeof window === "undefined"
 
-    if (!sentryConfig.dsn) {
+    if (!sentryConfig?.dsn) {
         console.warn("Sentry DSN not found in configuration, skipping initialization")
         return
     }
 
     if (!Sentry) {
-        console.warn("Sentry is configured but not installed, skipping initialization")
+        console.warn("Sentry is configured but could not be loaded, skipping initialization")
         return
     }
 
