@@ -8,15 +8,21 @@ import { formatSwiftPackageEntries, formatSwiftProductEntries } from "../swiftPa
 // shares with the iOS shell. `swift build` keeps its own output there too, so
 // the installed catalyst-core is never written to.
 
-/** The iOS shell's files that compile for macOS too, below iosnativeWebView/Sources/Core. */
+/** The iOS shell's files that compile for macOS too, below iosnativeWebView/Sources. */
 const SHARED_SOURCES = [
-    "Plugins/CatalystPlugin.swift",
-    "Plugins/PluginBridge.swift",
-    "WebView/BridgeJavaScriptInterface.swift",
-    "WebView/WeakScriptMessageHandler.swift",
-    "Utils/DeviceInfoUtils.swift",
-    "Utils/MicrophonePermission.swift",
-    "Utils/SpeechRecognitionManager.swift",
+    "CatalystNotifications/LocalNotificationHandler.swift",
+    "CatalystNotifications/NotificationChannelManager.swift",
+    "Core/Plugins/CatalystPlugin.swift",
+    "Core/Plugins/PluginBridge.swift",
+    "Core/Utils/DeviceInfoUtils.swift",
+    "Core/Utils/MicrophonePermission.swift",
+    "Core/Utils/SpeechRecognitionManager.swift",
+    "Core/WebView/BridgeJavaScriptInterface.swift",
+    "Core/WebView/GoogleSignInOptions.swift",
+    "Core/WebView/SplashHTMLView.swift",
+    "Core/WebView/SplashView.swift",
+    "Core/WebView/SplashViewModel.swift",
+    "Core/WebView/WeakScriptMessageHandler.swift",
 ]
 
 /** Relative path to contents, of every file in a folder. */
@@ -47,7 +53,7 @@ function syncTree(dir, files) {
 }
 
 /** The settings only the Mac shell reads. */
-function macConfigSwift({ window, titleBar, settingsPath }, appName) {
+function macConfigSwift({ window, titleBar, settingsPath, urlSchemes }, appName, locationEnabled) {
     return `// This file is auto-generated. Do not edit.
 import Foundation
 
@@ -57,6 +63,8 @@ enum MacConfig {
     static let windowMinSize = NSSize(width: ${window.minWidth}, height: ${window.minHeight})
     static let titleBarOverlay = ${titleBar === "overlay"}
     static let settingsPath = "${settingsPath}"
+    static let urlSchemes: [String] = [${urlSchemes.map((scheme) => `"${scheme}"`).join(", ")}]
+    static let locationEnabled = ${locationEnabled}
 }
 `
 }
@@ -80,11 +88,20 @@ function packageSwift(template, dependencies) {
  * @param {string} options.nativeRoot - src/native of the installed catalyst-core
  * @param {ReturnType<import("./config.js").resolveMacConfig>} options.mac
  * @param {string} options.appName
+ * @param {boolean} [options.locationEnabled]
  * @param {(projectDir: string) => Promise<void>} options.generateConstants - writes ConfigConstants.swift below projectDir, as in an iOS project
  * @param {(projectDir: string) => ReturnType<import("../pluginComposerIos.js").composeMacPlugins>} options.composePlugins - writes the plugins' Swift below projectDir, as in an iOS project
  * @returns {Promise<{ project: string, plugins: object }>} the package folder, and what the plugins add to the .app
  */
-async function writeMacProject({ appRoot, nativeRoot, mac, appName, generateConstants, composePlugins }) {
+async function writeMacProject({
+    appRoot,
+    nativeRoot,
+    mac,
+    appName,
+    locationEnabled = false,
+    generateConstants,
+    composePlugins,
+}) {
     const root = path.join(ensureLocalStateDir(appRoot), "mac")
     const ios = path.join(nativeRoot, "iosnativeWebView")
 
@@ -98,7 +115,7 @@ async function writeMacProject({ appRoot, nativeRoot, mac, appName, generateCons
     for (const file of SHARED_SOURCES) {
         shell.set(
             path.join("Sources/MacShell/Shared", path.basename(file)),
-            fs.readFileSync(path.join(ios, "Sources/Core", file))
+            fs.readFileSync(path.join(ios, "Sources", file))
         )
     }
     for (const [file, content] of readTree(path.join(generated, "Sources/Core/Plugins"))) {
@@ -108,7 +125,7 @@ async function writeMacProject({ appRoot, nativeRoot, mac, appName, generateCons
         "Package.swift",
         Buffer.from(packageSwift(shell.get("Package.swift").toString(), plugins.dependencies))
     )
-    shell.set("Sources/MacShell/MacConfig.swift", Buffer.from(macConfigSwift(mac, appName)))
+    shell.set("Sources/MacShell/MacConfig.swift", Buffer.from(macConfigSwift(mac, appName, locationEnabled)))
     for (const [file, content] of readTree(path.join(ios, "CoreLogic"))) {
         shell.set(path.join("CoreLogic", file), content)
     }

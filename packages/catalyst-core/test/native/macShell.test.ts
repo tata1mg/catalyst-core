@@ -38,7 +38,14 @@ describe.runIf(process.env.TEST_MAC_SHELL)("the Mac shell", () => {
             appName: "Shell Tests",
             generateConstants: (projectDir: string) =>
                 createIosConfigPhase({
-                    WEBVIEW_CONFIG: { ios: {} },
+                    WEBVIEW_CONFIG: {
+                        ios: {},
+                        googleSignIn: {
+                            enabled: true,
+                            clientId: "web.apps.googleusercontent.com",
+                            iosClientId: "ios.apps.googleusercontent.com",
+                        },
+                    },
                     iosConfig: {},
                     PROJECT_DIR: projectDir,
                     PUBLIC_PATH: path.join(root, "public"),

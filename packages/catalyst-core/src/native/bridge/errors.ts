@@ -96,10 +96,14 @@ export const translateError = (nativeError: any): StandardError => {
     // Already one of ours: the bridge refused a command this app does not have.
     if (nativeError.code === ERROR_CODES.FEATURE_UNSUPPORTED) return nativeError
 
-    const errorString = nativeError.toString().toLowerCase()
+    // iOS and the Mac send { error, code }, Android and some callers the text itself.
+    const given = typeof nativeError === "string" ? nativeError : nativeError.error
+    const reason: string | null = typeof given === "string" ? given : null
+    const errorText = reason ?? nativeError.toString()
+    const errorString = errorText.toLowerCase()
 
     if (errorString.includes("disabled") && errorString.includes("config")) {
-        return createStandardError(ERROR_CODES.FEATURE_UNSUPPORTED, nativeError.toString(), nativeError)
+        return createStandardError(ERROR_CODES.FEATURE_UNSUPPORTED, errorText, nativeError)
     }
 
     // Permission errors
@@ -183,8 +187,8 @@ export const translateError = (nativeError: any): StandardError => {
         }
     }
 
-    // Default to internal error
-    return createStandardError(ERROR_CODES.INTERNAL_ERROR, null, nativeError)
+    // Default to internal error, with the reason if the app gave one
+    return createStandardError(ERROR_CODES.INTERNAL_ERROR, reason, nativeError)
 }
 
 /**

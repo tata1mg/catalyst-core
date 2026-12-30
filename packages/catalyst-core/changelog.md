@@ -7,6 +7,8 @@
 - Mac apps: `catalyst buildApp:mac` builds a Mac app around your site and opens it, and `--release` builds one that loads your website. It needs Xcode or its Command Line Tools, but no Apple account. The window, the title bar and a Settings menu item are set in `WEBVIEW_CONFIG.mac`. The page sees the platform `mac`, and a hook the Mac app has no native code for uses its browser version. iOS and Android builds do not change. See [Mac app](https://github.com/tata1mg/catalyst-core/blob/main/docs/content/02-Guides%20and%20Tutorials/02-First%20Universal%20App/02-Running-Universal-Apps.md#mac-app).
 - Mac apps run native plugins. A plugin's `manifest.json` lists `mac` and has a `mac` block with the keys of the `ios` one; `"sources": "ios"` shares the Swift files. The device info plugin does. A build names a plugin that is turned on and has no Mac version.
 - In a Mac app `useIntent().openFile`, `useHapticFeedback` and `useDataProtection` are native.
+- In a Mac app `useCamera` and `useGoogleSignIn` are native, the splash screen of the iOS app shows, local notifications have their buttons, picture and sound and open `/notification` when clicked, and `navigator.geolocation` works from macOS 27.
+- `WEBVIEW_CONFIG.mac.urlSchemes`: links such as `acme-shop://orders/12` open a page of the Mac app. An open page can handle them with the `catalyst:open-url` event.
 - `useFilePicker` in a browser, and in a Mac app, keeps to `minFiles`, `maxFiles`, `minFileSize` and `maxFileSize`, and `getFileObject` and `getAllFileObjects` return the picked files.
 - Catalyst MCP: `query_knowledge` answers upgrade questions for every release from 1.3.4 to 1.8.0. It also has new entries for `usePipeline`, `useLiveTranscribe`, AI size limits, moving to Vite 8, Windows, `AGENTS.md`, and native features on a second address.
 
@@ -14,6 +16,11 @@
 
 - `useHapticFeedback` reported each successful haptic of the iOS app as a failure.
 - In the iOS app, `setScreenSecure` with a text other than `true`, `false`, `1` or `0` turned the protection off. It now answers with an error.
+- `useCamera` stored an empty photo when the person closed the iOS camera without one. It now reports a cancelled operation.
+- A hook error keeps the reason the iOS app gave, instead of "An unexpected error occurred".
+- In the iOS app, a clicked notification lost the part of its data after an `&`, and closing a notification with buttons opened `/notification`.
+- In the iOS app, a notification with `autoCancel: false` and without `data` left Notification Center when clicked.
+- An iOS build with `googleSignIn.enabled` and without `iosClientId` did not compile.
 
 ## [1.8.0] - 2026-12-28
 

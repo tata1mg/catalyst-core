@@ -41,6 +41,7 @@ const DEFAULTS = {
     titleBar: "standard",
     settingsPath: "",
     signingIdentity: "-",
+    urlSchemes: [],
 }
 
 describe("resolveMacConfig", () => {
@@ -54,12 +55,14 @@ describe("resolveMacConfig", () => {
             titleBar: "overlay",
             settingsPath: "/settings?tab=voice",
             signingIdentity: " Apple Development: Acme (ABCDE12345) ",
+            urlSchemes: ["acme-shop", "acme-shop"],
         }
         expect(resolveMacConfig(raw)).toEqual({
             window: { width: 1000, height: 800, minWidth: 700, minHeight: 360 },
             titleBar: "overlay",
             settingsPath: "/settings?tab=voice",
             signingIdentity: "Apple Development: Acme (ABCDE12345)",
+            urlSchemes: ["acme-shop"],
         })
     })
 
@@ -86,6 +89,11 @@ describe("resolveMacConfig", () => {
         ["a settings path that would end the string", { settingsPath: '/a"+x' }, "mac.settingsPath"],
         ["a settings path without a slash", { settingsPath: "settings" }, "mac.settingsPath"],
         ["an identity with a line break", { signingIdentity: "a\nOTHER = b" }, "mac.signingIdentity"],
+        ["one scheme without a list", { urlSchemes: "acme" }, "mac.urlSchemes must be a list"],
+        ["a whole address as a scheme", { urlSchemes: ["acme://"] }, 'mac.urlSchemes has "acme://"'],
+        ["a scheme with a capital", { urlSchemes: ["Acme"] }, 'mac.urlSchemes has "Acme"'],
+        ["a scheme that is not text", { urlSchemes: [true] }, "mac.urlSchemes has true"],
+        ["a scheme that is not the app's", { urlSchemes: ["acme", "https"] }, 'mac.urlSchemes has "https"'],
         ["an empty identity", { signingIdentity: "" }, "mac.signingIdentity"],
     ])("fails %s with MAC-001", (_name, raw, text) => {
         const error = thrown(() => resolveMacConfig(raw))
@@ -122,11 +130,12 @@ describe("the Swift package a Mac build compiles", () => {
             titleBar: "overlay",
             settingsPath: "/settings",
             window: { width: 900 },
+            urlSchemes: ["acme", "acme-shop"],
         })
         expect(path.relative(appRoot, project)).toBe(path.join(".catalyst", "mac", "MacShell"))
         for (const file of SHARED_SOURCES) {
             const copy = path.join(project, "Sources/MacShell/Shared", path.basename(file))
-            const original = path.join(nativeRoot, "iosnativeWebView/Sources/Core", file)
+            const original = path.join(nativeRoot, "iosnativeWebView/Sources", file)
             expect(fs.readFileSync(copy, "utf8")).toBe(fs.readFileSync(original, "utf8"))
         }
         expect(fs.readFileSync(path.join(project, constants), "utf8")).toBe("// one")
@@ -134,6 +143,8 @@ describe("the Swift package a Mac build compiles", () => {
         expect(config).toContain("NSSize(width: 900, height: 800)")
         expect(config).toContain("titleBarOverlay = true")
         expect(config).toContain('settingsPath = "/settings"')
+        expect(config).toContain('urlSchemes: [String] = ["acme", "acme-shop"]')
+        expect(config).toContain("locationEnabled = false")
         expect(config).toContain('appName = "Acme \\"Shop\\""')
     })
 

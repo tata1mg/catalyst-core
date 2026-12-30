@@ -131,6 +131,14 @@ function marketingVersionOf(versionName) {
 
 const DEFAULT_LOCATION_USAGE_DESCRIPTION = "This app needs your location to provide location-based services"
 
+/** The Swift code reads all three, so a config that leaves one out must still have it, empty. */
+const withClientIds = (googleSignIn) => ({
+    ...googleSignIn,
+    enabled: googleSignIn?.enabled ?? false,
+    clientId: googleSignIn?.clientId || googleSignIn?.webClientId || "",
+    iosClientId: googleSignIn?.iosClientId || "",
+})
+
 module.exports = function createConfigPhase(ctx) {
     const {
         WEBVIEW_CONFIG,
@@ -234,7 +242,9 @@ public enum ConfigConstants {
                     if (SKIPPED_TOP_LEVEL_KEYS.has(key)) continue
                     if (key === "notifications")
                         progress.log(`Processing notifications config: ${JSON.stringify(value)}`, "info")
-                    configContent += "\n" + generateSwiftProperty(key, value)
+                    configContent +=
+                        "\n" +
+                        generateSwiftProperty(key, key === "googleSignIn" ? withClientIds(value) : value)
                     addedKeys.add(key)
                 }
             }

@@ -165,6 +165,12 @@ export const useCamera = ({ webFallback }: WebFallbackOptions = {}): UseCameraRe
                 const result = typeof data === "string" ? JSON.parse(data) : data
                 console.log("📷 Camera capture result:", result)
 
+                // iOS and the Mac say so when the person closed the camera without a photo.
+                if (!result.fileSrc && result.message === "Cancelled") {
+                    base.handleNativeError("Camera capture cancelled")
+                    return
+                }
+
                 const photoData = result.fileSrc
                     ? {
                           fileSrc: result.fileSrc,

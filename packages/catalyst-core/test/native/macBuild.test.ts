@@ -190,6 +190,27 @@ describe("a debug build", () => {
         expect(read(appRoot, ".catalyst", "mac", file)).toContain('url = "http://localhost:4000"')
     })
 
+    it("adds the app's link schemes, location and the files of the iPhone app it shares", async () => {
+        write("public/ios/splashscreen.png", "picture")
+        write("public/ios/notification-sound-urgent.caf", "ping")
+        const { build, appPath } = createBuild({
+            mac: { urlSchemes: ["acme-shop"] },
+            location: { enabled: true, usageDescription: "To find a shop" },
+        })
+        await build()
+        const contents = path.join(appPath, "Contents")
+        expect(JSON.parse(read(contents, "Info.plist"))).toMatchObject({
+            CFBundleURLTypes: [{ CFBundleURLName: "com.acme.shop", CFBundleURLSchemes: ["acme-shop"] }],
+            NSLocationWhenInUseUsageDescription: "To find a shop",
+        })
+        expect(JSON.parse(read(appRoot, ".catalyst", "mac", "MacShell.entitlements"))).toHaveProperty(
+            ["com.apple.security.personal-information.location"],
+            true
+        )
+        expect(read(contents, "Resources", "launchscreen.png")).toBe("picture")
+        expect(read(contents, "Resources", "notification_sound_urgent.caf")).toBe("ping")
+    })
+
     it("adds the plugins the app turned on, and rejects one it does not know", async () => {
         const { build, appPath, progress } = createBuild({ plugins: { deviceInfo: true } })
         await build()

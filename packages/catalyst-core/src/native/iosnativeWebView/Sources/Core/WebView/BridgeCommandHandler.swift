@@ -47,78 +47,6 @@ class BridgeCommandHandler {
     private var hasAttemptedGoogleRestore = false
     private var lastConfiguredGoogleClientId: String?
 
-    private struct GoogleSignInOptions {
-        let clientId: String?
-        let nonce: String?
-        let hint: String?
-        let additionalScopes: [String]?
-        let autoSelect: Bool
-        let filterByAuthorizedAccounts: Bool
-
-        static func from(params: Any?) -> GoogleSignInOptions {
-            if let stringParam = params as? String, !stringParam.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                if let data = stringParam.data(using: .utf8),
-                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
-                    return GoogleSignInOptions.fromDictionary(json)
-                }
-
-                let trimmed = stringParam.trimmingCharacters(in: .whitespacesAndNewlines)
-                return GoogleSignInOptions(
-                    clientId: trimmed,
-                    nonce: nil,
-                    hint: nil,
-                    additionalScopes: nil,
-                    autoSelect: false,
-                    filterByAuthorizedAccounts: false
-                )
-            }
-
-            if let dict = params as? [String: Any] {
-                return GoogleSignInOptions.fromDictionary(dict)
-            }
-
-            return GoogleSignInOptions(
-                clientId: nil,
-                nonce: nil,
-                hint: nil,
-                additionalScopes: nil,
-                autoSelect: false,
-                filterByAuthorizedAccounts: false
-            )
-        }
-
-        private static func fromDictionary(_ dict: [String: Any]) -> GoogleSignInOptions {
-            func clean(_ value: String?) -> String? {
-                guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else { return nil }
-                return value
-            }
-
-            let resolvedClientId = clean(dict["clientId"] as? String) ??
-                clean(dict["webClientId"] as? String)
-
-            let nonce = clean(dict["nonce"] as? String)
-            let hint = clean(dict["hint"] as? String ?? dict["email"] as? String)
-            var scopes: [String]?
-
-            if let scopesArray = dict["additionalScopes"] as? [String] {
-                let filtered = scopesArray.compactMap { clean($0) }
-                scopes = filtered.isEmpty ? nil : filtered
-            } else if let scopesString = clean(dict["additionalScopes"] as? String) {
-                let splitScopes = scopesString.split(separator: ",").map { clean(String($0)) }.compactMap { $0 }
-                scopes = splitScopes.isEmpty ? nil : splitScopes
-            }
-
-            return GoogleSignInOptions(
-                clientId: resolvedClientId,
-                nonce: nonce,
-                hint: hint,
-                additionalScopes: scopes,
-                autoSelect: dict["autoSelect"] as? Bool ?? false,
-                filterByAuthorizedAccounts: dict["filterByAuthorizedAccounts"] as? Bool ?? false
-            )
-        }
-    }
-
     init(viewController: UIViewController, imageHandler: ImageHandler, filePickerHandler: FilePickerHandler) {
         self.viewController = viewController
         self.imageHandler = imageHandler
@@ -769,11 +697,7 @@ class BridgeCommandHandler {
             commandLogger.error("Received nil config string")
         }
 
-        guard let configString = configString,
-              let data = configString.data(using: .utf8),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let title = json["title"] as? String,
-              let body = json["body"] as? String else {
+        guard let config = NotificationConfig.fromPage(configString) else {
             commandLogger.error("Invalid notification configuration - failed to parse JSON")
             if let configString = configString {
                 commandLogger.error("Failed config string was: \(configString)")
@@ -784,39 +708,6 @@ class BridgeCommandHandler {
             ])
             return
         }
-
-        // Parse notification config and map to NotificationConfig model
-        let channel = (json["channel"] as? String)
-            ?? ((json["sound"] as? String) == "urgent" ? "urgent" : "default")
-        let style = (json["style"] as? String) ?? "BASIC"
-        let largeImage = json["largeImage"] as? String
-        let priority = json["priority"] as? Int ?? 0
-        let vibrate = json["vibrate"] as? Bool ?? true
-        let autoCancel = json["autoCancel"] as? Bool ?? true
-        let dataDict = json["data"] as? [String: Any]
-
-        var actionsConfig: [NotificationAction]?
-        if let actionsArray = json["actions"] as? [[String: Any]] {
-            actionsConfig = actionsArray.compactMap { item in
-                let title = item["title"] as? String ?? ""
-                let action = item["action"] as? String ?? ""
-                return (title.isEmpty || action.isEmpty) ? nil : NotificationAction(title: title, action: action)
-            }
-        }
-
-        let config = NotificationConfig(
-            title: title,
-            body: body,
-            channel: channel,
-            badge: json["badge"] as? Int,
-            largeImage: largeImage,
-            style: style,
-            priority: priority,
-            vibrate: vibrate,
-            autoCancel: autoCancel,
-            data: dataDict,
-            actions: actionsConfig
-        )
 
         commandLogger.debug("Scheduling local notification")
         let notificationId = notificationHandler.scheduleLocal(config)

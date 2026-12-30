@@ -184,6 +184,7 @@ The Mac app of `catalyst buildApp:mac` takes its id and name from the same keys 
 | `WEBVIEW_CONFIG.mac.titleBar` | `"standard"` | `"overlay"` draws the page under a transparent title bar. The bar's height is the top inset of `useSafeArea`, which the page pads by (it replaces `edgeToEdge` in the Mac app) |
 | `WEBVIEW_CONFIG.mac.settingsPath` | none | A path such as `"/settings"`. Adds Settings (Cmd+,) to the app menu |
 | `WEBVIEW_CONFIG.mac.signingIdentity` | `"-"` | The certificate to sign with, as `security find-identity -v -p codesigning` lists it. `"-"` signs ad hoc, for this Mac, without an Apple account |
+| `WEBVIEW_CONFIG.mac.urlSchemes` | `[]` | Schemes of the app's own, such as `["acme-shop"]`. `acme-shop://orders/12` then opens the app on its page `/orders/12` |
 
 > Never store signing keys, certificates, or App Store Connect API keys in `config.json`. Keep them in `credentials/android/` and `credentials/ios/`, exported via `catalyst credentials:export` to `CATALYST_ANDROID_CREDENTIALS` and `CATALYST_IOS_CREDENTIALS`.
 
@@ -253,8 +254,8 @@ See [Cache Management](/content/02-Guides%20and%20Tutorials/02-First%20Universal
 
 | Key | Type | Notes |
 |-----|------|-------|
-| `WEBVIEW_CONFIG.location.enabled` | `boolean` | When `true`, injects `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` into `AndroidManifest.xml` and `NSLocationWhenInUseUsageDescription` into iOS plists |
-| `WEBVIEW_CONFIG.location.usageDescription` | `string` | Custom iOS location permission prompt string |
+| `WEBVIEW_CONFIG.location.enabled` | `boolean` | When `true`, injects `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` into `AndroidManifest.xml` and `NSLocationWhenInUseUsageDescription` into iOS plists. The Mac app needs macOS 27 for it |
+| `WEBVIEW_CONFIG.location.usageDescription` | `string` | Custom iOS and Mac location permission prompt string |
 
 ### Notifications, Google Sign-In, Edge-to-Edge, Native AI, and Plugins
 
@@ -266,7 +267,7 @@ See [Cache Management](/content/02-Guides%20and%20Tutorials/02-First%20Universal
 | `WEBVIEW_CONFIG.googleSignIn` | `object` | Native Google Sign-In OAuth configuration block (`enabled`, `clientId`, `iosClientId`, `webClientId`) |
 | `WEBVIEW_CONFIG.googleSignIn.enabled` | `boolean` | Enables native Google Sign-In bridge support |
 | `WEBVIEW_CONFIG.googleSignIn.clientId` | `string` | Default OAuth client ID (fallback for `webClientId` and iOS URL scheme reversal) |
-| `WEBVIEW_CONFIG.googleSignIn.iosClientId` | `string` | Explicit iOS OAuth client ID merged into iOS `CFBundleURLTypes` / `ConfigConstants.GoogleSignIn` |
+| `WEBVIEW_CONFIG.googleSignIn.iosClientId` | `string` | Explicit iOS OAuth client ID merged into iOS `CFBundleURLTypes` / `ConfigConstants.GoogleSignIn`. The Mac app requires it |
 | `WEBVIEW_CONFIG.googleSignIn.webClientId` | `string` | Web OAuth client ID used for Android/iOS ID token audience checks |
 | `WEBVIEW_CONFIG.edgeToEdge` | `object` | Native Android/iOS edge-to-edge display configuration block (`enabled`, `statusBarStyle`) |
 | `WEBVIEW_CONFIG.edgeToEdge.enabled` | `boolean` | Enables Android/iOS edge-to-edge system bar drawing (`false` by default) |

@@ -2,12 +2,12 @@ import CatalystCoreLogic
 import Foundation
 import UserNotifications
 
-/// Local notifications, with the answers useNotification reads. Like the phones, only with
-/// WEBVIEW_CONFIG.notifications.enabled. There is no push: it needs a provisioning profile.
+/// Local notifications: the iPhone app's LocalNotificationHandler, with the answers useNotification reads. Like the
+/// phones, only with WEBVIEW_CONFIG.notifications.enabled. There is no push: it needs a provisioning profile.
 @MainActor
-final class MacNotifications: NSObject {
+final class MacNotifications {
     private let send: (_ event: String, _ data: [String: Any]) -> Void
-    private var onOpen: () -> Void = {}
+    private let handler = LocalNotificationHandler(baseURL: ConfigConstants.url)
     private var center: UNUserNotificationCenter { .current() }
     private var enabled: Bool { ConfigConstants.Notifications.enabled }
 
@@ -15,81 +15,63 @@ final class MacNotifications: NSObject {
         self.send = send
     }
 
-    func start(onOpen: @escaping () -> Void) {
-        self.onOpen = onOpen
-        center.delegate = self
+    /// `open` gets the page of a clicked notification, as on the phones: /notification with the button and the data.
+    /// The page that is there hears of it first. macOS repeats the click that started the app once this is set.
+    func start(open: @escaping (URL) -> Void) {
+        handler.onNotificationReceived = { [weak self] event, data in
+            DispatchQueue.main.async { self?.send(event, data) }
+        }
+        handler.onDeepLinkRequested = { url in DispatchQueue.main.async { open(url) } }
+        center.delegate = handler
+        NotificationChannelManager.setupChannels()
     }
 
     func permission(ask: Bool, completion: @escaping (String) -> Void) {
         guard enabled else { return completion("DENIED") }
         Task {
             if ask { _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge]) }
-            switch await center.notificationSettings().authorizationStatus {
-            case .authorized, .provisional: completion("GRANTED")
-            case .denied: completion("DENIED")
-            default: completion(ask ? "DENIED" : "NOT_DETERMINED")
-            }
+            let status = await status()
+            completion(ask && status == "NOT_DETERMINED" ? "DENIED" : status)
+        }
+    }
+
+    private func status() async -> String {
+        switch await center.notificationSettings().authorizationStatus {
+        case .authorized, .provisional: "GRANTED"
+        case .denied: "DENIED"
+        default: "NOT_DETERMINED"
         }
     }
 
     func schedule(_ json: String?) {
         let event = "LOCAL_NOTIFICATION_SCHEDULED"
-        guard enabled else {
-            return send(event, ["success": false, "error": "Notifications disabled in configuration"])
-        }
-        guard let data = json?.data(using: .utf8),
-              let config = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let title = config["title"] as? String, let body = config["body"] as? String else {
+        guard enabled else { return send(event, ["success": false, "error": "Notifications disabled in configuration"]) }
+        guard let config = NotificationConfig.fromPage(json) else {
             return send(event, ["success": false, "error": "Invalid configuration"])
         }
-        let content = UNMutableNotificationContent()
-        content.title = title
-        content.body = body
-        if config["vibrate"] as? Bool ?? true { content.sound = .default }
-        if let extra = config["data"] as? [String: Any] { content.userInfo = ["notificationData": extra] }
-        let id = UUID().uuidString
-        center.add(UNNotificationRequest(identifier: id, content: content, trigger: nil)) { [weak self] error in
-            DispatchQueue.main.async {
-                if let error {
-                    self?.send(event, ["success": false, "error": error.localizedDescription])
-                } else {
-                    self?.send(event, ["notificationId": id, "scheduled": true])
-                }
+        Task {
+            // macOS takes a notification it will not show without a word.
+            guard await status() == "GRANTED" else {
+                return send(event, ["success": false, "error": "Notification permission denied"])
+            }
+            let id = UUID().uuidString
+            do {
+                try await center.add(handler.createNotificationRequest(config, identifier: id))
+                send(event, ["notificationId": id, "scheduled": true])
+            } catch {
+                send(event, ["success": false, "error": error.localizedDescription])
             }
         }
     }
 
     func cancel(_ id: String?) {
-        guard enabled, let id else {
-            return send("LOCAL_NOTIFICATION_CANCELLED", ["success": false, "error": "Notifications disabled in configuration"])
+        let event = "LOCAL_NOTIFICATION_CANCELLED"
+        guard enabled else {
+            return send(event, ["notificationId": id ?? "", "success": false, "error": "Notifications disabled in configuration"])
         }
+        guard let id else { return send(event, ["success": false, "error": "Missing notification ID"]) }
         center.removePendingNotificationRequests(withIdentifiers: [id])
         center.removeDeliveredNotifications(withIdentifiers: [id])
-        send("LOCAL_NOTIFICATION_CANCELLED", ["notificationId": id, "success": true])
-    }
-}
-
-extension MacNotifications: UNUserNotificationCenterDelegate {
-    nonisolated func userNotificationCenter(
-        _ center: UNUserNotificationCenter,
-        willPresent notification: UNNotification
-    ) async -> UNNotificationPresentationOptions {
-        let content = notification.request.content
-        let extra = content.userInfo["notificationData"] as? [String: Any] ?? [:]
-        await MainActor.run {
-            send("NOTIFICATION_RECEIVED", ["title": content.title, "body": content.body, "data": extra, "foreground": true])
-        }
-        return [.banner, .sound]
-    }
-
-    nonisolated func userNotificationCenter(
-        _ center: UNUserNotificationCenter,
-        didReceive response: UNNotificationResponse
-    ) async {
-        let extra = response.notification.request.content.userInfo["notificationData"] as? [String: Any] ?? [:]
-        await MainActor.run {
-            onOpen()
-            send("NOTIFICATION_TAPPED", ["data": extra])
-        }
+        send(event, ["notificationId": id, "success": true])
     }
 }

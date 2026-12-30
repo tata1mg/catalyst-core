@@ -12,6 +12,9 @@ import { AD_HOC_IDENTITY } from "./config.js"
 
 const MIN_MACOS = "14.0"
 
+/** The words of the iOS app (buildIos/config.js). */
+const DEFAULT_LOCATION_USAGE_DESCRIPTION = "This app needs your location to provide location-based services"
+
 /** The sizes of a Mac icon, in points; each also at twice the size. */
 const ICON_SIZES = [16, 32, 128, 256, 512]
 
@@ -28,9 +31,9 @@ function macProductName(appName) {
 }
 
 /**
- * @param {{ appId: string, appName: string, version: { marketing: string, build: string|number }, localHttp: boolean, release: boolean, icon: boolean }} app
+ * @param {{ appId: string, appName: string, version: { marketing: string, build: string|number }, localHttp: boolean, release: boolean, icon: boolean, urlSchemes?: string[], location?: { usageDescription?: string }|null }} app
  */
-function infoPlist({ appId, appName, version, localHttp, release, icon }) {
+function infoPlist({ appId, appName, version, localHttp, release, icon, urlSchemes = [], location = null }) {
     // A debug build loads the dev server and whatever a developer points it
     // at. A release loads plain HTTP only from this Mac or its network, and
     // only when its own address is one (WEBVIEW_CONFIG.allowPrivateHost).
@@ -56,6 +59,15 @@ function infoPlist({ appId, appName, version, localHttp, release, icon }) {
         NSMicrophoneUsageDescription: "This app uses the microphone when a page asks to record audio",
         NSSpeechRecognitionUsageDescription:
             "This app uses speech recognition to turn what you say into text on your device",
+        ...(location
+            ? {
+                  NSLocationWhenInUseUsageDescription:
+                      location.usageDescription || DEFAULT_LOCATION_USAGE_DESCRIPTION,
+              }
+            : {}),
+        ...(urlSchemes.length
+            ? { CFBundleURLTypes: [{ CFBundleURLName: appId, CFBundleURLSchemes: urlSchemes }] }
+            : {}),
     }
 }
 
@@ -78,6 +90,33 @@ function withPlugins(plist, { infoPlist: added = {}, urlSchemes = [] } = {}) {
     }))
     if (types.length) merged.CFBundleURLTypes = [...(merged.CFBundleURLTypes ?? []), ...types]
     return merged
+}
+
+/** What the shared Swift looks for in the app: the splash image and the notification sounds of the iPhone app. */
+const IOS_ASSETS = [
+    { source: "splashscreen", target: "launchscreen", extensions: ["png", "jpg", "jpeg"] },
+    {
+        source: "notification-sound-default",
+        target: "notification_sound_default",
+        extensions: ["caf", "wav", "m4a"],
+    },
+    {
+        source: "notification-sound-urgent",
+        target: "notification_sound_urgent",
+        extensions: ["caf", "wav", "m4a"],
+    },
+]
+
+function copyIosAssets(from, to) {
+    for (const { source, target, extensions } of IOS_ASSETS) {
+        const extension = extensions.find((ext) => fs.existsSync(path.join(from, `${source}.${ext}`)))
+        if (extension) {
+            fs.copyFileSync(
+                path.join(from, `${source}.${extension}`),
+                path.join(to, `${target}.${extension}`)
+            )
+        }
+    }
 }
 
 function writePlist(file, value) {
@@ -140,6 +179,8 @@ function writeApp(appPath, { executable, publicPath, workDir, identity, plugins,
     const offline = path.join(publicPath, "offline.html")
     if (fs.existsSync(offline)) fs.copyFileSync(offline, path.join(resources, "offline.html"))
 
+    copyIosAssets(path.join(publicPath, "ios"), resources)
+
     // Where an iOS app has them too: PluginResources/<plugin id>/... in the main bundle.
     for (const { sourcePath, bundleRelativePath } of plugins.resources) {
         // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - the composer keeps bundleRelativePath below PluginResources.
@@ -149,7 +190,11 @@ function writeApp(appPath, { executable, publicPath, workDir, identity, plugins,
     }
 
     const entitlements = path.join(workDir, "MacShell.entitlements")
-    writePlist(entitlements, { ...ENTITLEMENTS, ...plugins.entitlements })
+    writePlist(entitlements, {
+        ...ENTITLEMENTS,
+        ...(app.location ? { "com.apple.security.personal-information.location": true } : {}),
+        ...plugins.entitlements,
+    })
     try {
         execFileSync("codesign", codesignArgs(appPath, { identity, entitlements, release: app.release }), {
             encoding: "utf8",
