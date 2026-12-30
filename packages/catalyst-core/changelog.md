@@ -6,6 +6,10 @@
 
 - Catalyst MCP: `query_knowledge` answers upgrade questions for every release from 1.3.4 to 1.8.0. It also has new entries for `usePipeline`, `useLiveTranscribe`, AI size limits, moving to Vite 8, Windows, `AGENTS.md`, and native features on a second address.
 
+### Fixed
+
+- Pages no longer shift while they load on React 19.2. Once a response passed about 12,800 bytes, React sent each finished `<Suspense>` boundary as its fallback and swapped the content in at the end of the stream. Streaming and static responses now carry finished boundaries in place, for browsers and bots; a boundary that is still pending streams in later, as before.
+
 ## [1.8.0] - 2026-12-28
 
 ### Added

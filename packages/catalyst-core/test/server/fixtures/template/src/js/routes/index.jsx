@@ -226,6 +226,43 @@ function StaticPage() {
 }
 StaticPage.renderMode = "static"
 
+// Finished Suspense boundaries well past React's default progressiveChunkSize (12800 bytes), with
+// content below them that would move if React sent them late.
+const LARGE_CONTENT = "x".repeat(20000)
+const largeBoundaries = (extra) => (
+    <main>
+        <Suspense fallback={<i>first fallback</i>}>
+            <section data-testid="large-first">{LARGE_CONTENT}</section>
+        </Suspense>
+        <Suspense fallback={<i>second fallback</i>}>
+            <section data-testid="large-second">{LARGE_CONTENT}</section>
+        </Suspense>
+        {extra}
+        <footer data-testid="below">below</footer>
+    </main>
+)
+function LargeBoundariesPage() {
+    return largeBoundaries()
+}
+// Same, plus a boundary that is not ready when the page starts streaming.
+const PendingWidget = React.lazy(
+    () =>
+        new Promise((resolve) =>
+            setTimeout(() => resolve({ default: () => <p data-testid="pending">pending content</p> }), 30)
+        )
+)
+function PendingBoundaryPage() {
+    return largeBoundaries(
+        <Suspense fallback={<i>pending fallback</i>}>
+            <PendingWidget />
+        </Suspense>
+    )
+}
+function StaticLargeBoundariesPage() {
+    return largeBoundaries()
+}
+StaticLargeBoundariesPage.renderMode = "static"
+
 const routes = [
     { path: "/", component: HomePage },
     { path: "/ppr", component: PPRLoadable },
@@ -239,6 +276,9 @@ const routes = [
     { path: "/static-partial", component: StaticPartialPage },
     { path: "/static-error", component: StaticErrorPage },
     { path: "/static", component: StaticPage },
+    { path: "/large-boundaries", component: LargeBoundariesPage },
+    { path: "/large-boundaries-pending", component: PendingBoundaryPage },
+    { path: "/static-large-boundaries", component: StaticLargeBoundariesPage },
     { path: "/render-error", component: RenderErrorPage },
     { path: "/widget", component: WidgetPage },
     { path: "/fetcher-error", component: FetcherErrorLoadable },

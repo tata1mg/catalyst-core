@@ -38,6 +38,8 @@ export default LiveOrders
 
 Unlike PPR, there's no static/dynamic split here — the entire page is gated on `serverFetcher` resolving, every time. That's the tradeoff: simplest mental model (one fetch, one render, nothing cached), at the cost of paying full data-fetch + render latency on every request, for every visitor.
 
+A `<Suspense>` boundary that is ready when the page starts streaming is written in place. One that is still pending is written as its fallback, and its content streams in later, so give that fallback the content's size to avoid a layout shift. Static pages are rendered in full, so all their boundaries are in place.
+
 ## Partial Prerendering (PPR)
 
 Opt a route in by setting `renderMode` (and optionally a static skeleton) on its component, and turn PPR on with `PPR_ENABLE: true` in `config.json`:

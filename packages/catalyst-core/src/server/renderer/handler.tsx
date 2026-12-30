@@ -641,6 +641,11 @@ const renderDocument = (finalProps: any) => {
 }
 
 // ── Render and stream ──────────────────────────────────────────────────
+// React 19.2 writes a finished Suspense boundary as its fallback, and swaps the content in at the end
+// of the stream, once about progressiveChunkSize (12800) bytes are out. Whatever is below it then
+// moves. With no limit, finished boundaries are written in place; pending ones still stream in later.
+const KEEP_BOUNDARIES_IN_PLACE = Infinity
+
 const _renderMarkUp = async (
     errorCode: any,
     req: any,
@@ -747,6 +752,7 @@ const _renderMarkUp = async (
             tail.pipe(res)
 
             const { pipe } = renderToPipeableStream(<CompleteDocument />, {
+                progressiveChunkSize: KEEP_BOUNDARIES_IN_PLACE,
                 // Nonces React's own streamed inline scripts (Suspense boundary swaps)
                 nonce,
                 onShellReady() {
@@ -844,6 +850,7 @@ const _renderMarkUpStatic = async (
     try {
         // No abort signal: waits for the whole tree, so the result is the complete page.
         const result: any = await prerenderToNodeStream(<CompleteDocument />, {
+            progressiveChunkSize: KEEP_BOUNDARIES_IN_PLACE,
             onError(error: any) {
                 boundaryError ??= error
             },
