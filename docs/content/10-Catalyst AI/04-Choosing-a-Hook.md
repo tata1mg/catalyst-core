@@ -50,7 +50,7 @@ function Ask() {
 | `usePipeline` | Chain steps (speech, text, JSON, picture) and stop when a step would send data off the device | Whatever the steps use | Web, iOS, Android |
 | `useImageGen`, `requestImage` | Make pictures | `catalyst-ai`; a provider key, or `web-txt2img` for pictures on the device | Web, iOS, Android (on-device pictures: desktop browsers with WebGPU) |
 | `useSpeech`, `requestSpeech` | Turn text into speech | `catalyst-ai`; a provider key | Web, iOS, Android |
-| `useLiveTranscribe` | Stream the microphone to a live model and show words as they arrive | `catalyst-ai`; a provider with a live model | Web, iOS, Android |
+| `useLiveTranscribe` | Stream the microphone to a live model and show words as they arrive | `catalyst-ai`; a provider with a live model, or a speech engine of your app (no key or route) | Web, iOS, Android |
 | `useMicrophone` | Record from the microphone (permission, level, silence stop) | Microphone permission | Web, iOS, Android |
 | `useSpeechRecognition` | Use the phone's own speech recogniser | The native app (iOS or Android) | iOS, Android |
 
@@ -145,7 +145,7 @@ export async function createSession({ language, onPartial, onFinal, onProgress, 
 }
 ```
 
-The microphone opens at the tap. What is said while the engine still loads is kept, so nobody has to wait before they can speak.
+The microphone opens at the tap. What is said while the engine still loads is kept, up to two minutes, so nobody has to wait before they can speak. Catalyst sends the audio nowhere; whether it stays on the device is up to your engine.
 
 ### Pictures on the device (desktop browsers)
 

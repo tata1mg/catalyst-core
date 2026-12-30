@@ -85,9 +85,11 @@ export function createGenerationApi(getPkg: () => any) {
         /** Live speech-to-text over the Gemini Live API, or with provider "device" in the app's own engine: { start, stop, cancel, state, listening, partial, text, level, seconds, progress, error }. */
         useLiveTranscribe(options: Record<string, unknown> = {}): any {
             const pkg = getPkg()
-            return pkg?.useLiveTranscribe
+            // A catalyst-ai from before the engines ignores `provider`, and would stream the microphone to Gemini instead.
+            const isTooOld = options.provider === "device" && !pkg?.registerDeviceSpeechEngine
+            return pkg?.useLiveTranscribe && !isTooOld
                 ? pkg.useLiveTranscribe(options)
-                : { ...idle("useLiveTranscribe", {}), state: "idle", listening: false, partial: "", text: "", level: 0, seconds: 0, progress: null, error: missing("useLiveTranscribe", getPkg).message, start: async () => {}, stop: async () => "" }
+                : { ...idle("useLiveTranscribe", {}), state: "idle", listening: false, partial: "", text: "", level: 0, seconds: 0, progress: null, error: missing(isTooOld ? 'useLiveTranscribe({ provider: "device" })' : "useLiveTranscribe", getPkg).message, start: async () => {}, stop: async () => "" }
         },
         /** { speak(text, overrides), audio, url, loading, error, usage, cancel, reset }. */
         useSpeech(options: Record<string, unknown> = {}): any {

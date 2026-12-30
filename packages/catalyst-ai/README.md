@@ -156,7 +156,7 @@ browser opens the WebSocket itself with a one-use token, so the API key never le
   its own.
 - **On the device.** `useLiveTranscribe({ provider: "device", language })` runs an engine of your own instead, registered once with
   `registerDeviceSpeechEngine(() => import("./speech-engine.js"))`. The engine exports `createSession({ language, onPartial, onFinal,
-  onProgress, onError, signal })` and gets mono 16 kHz samples. The audio never leaves the page, and there is no route or key.
+  onProgress, onError, signal })` and gets mono 16 kHz samples. Catalyst sends the audio nowhere (your engine decides about it), and there is no route or key.
   `deviceSpeechSupport()` tells whether it can run, and `prepareDeviceSpeech(options)` loads it ahead of time.
 
 ## Long recordings

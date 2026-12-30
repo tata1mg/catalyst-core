@@ -28,6 +28,17 @@ describe("aiGeneration wrappers", () => {
         expect(idle.error).toMatch(/useLiveTranscribe requires catalyst-ai.*npm install catalyst-ai/)
     })
 
+    it("never lets a catalyst-ai without device engines send the microphone to the cloud", async () => {
+        const pkg = { useLiveTranscribe: vi.fn().mockReturnValue("live") }
+        const api = createGenerationApi(() => pkg)
+        const live = api.useLiveTranscribe({ provider: "device" })
+        expect(pkg.useLiveTranscribe).not.toHaveBeenCalled()
+        expect(live.error).toMatch(/provider: "device".*Update catalyst-ai/)
+        await live.start()
+        expect(live.listening).toBe(false)
+        expect(api.useLiveTranscribe({ provider: "gemini" })).toBe("live")
+    })
+
     it("forwards the device speech engine, and says so when catalyst-ai is missing", async () => {
         const pkg = { registerDeviceSpeechEngine: vi.fn(), deviceSpeechSupport: vi.fn().mockResolvedValue({ available: true }), prepareDeviceSpeech: vi.fn().mockResolvedValue(true) }
         const api = createGenerationApi(() => pkg)

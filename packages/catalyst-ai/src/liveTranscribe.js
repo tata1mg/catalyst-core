@@ -239,6 +239,8 @@ export async function startLiveTranscription({ basePath = "/ai", model, onPartia
     }
 }
 
+const PROVIDERS = { gemini: startLiveTranscription, device: startDeviceTranscription }
+
 /**
  * React wrapper: { start, stop, cancel, state, partial, text, level, seconds, progress, error }. `onFinished(text)` fires after
  * stop(). `provider: "device"` uses the engine from registerDeviceSpeechEngine(), so nothing leaves the page: `language` goes to
@@ -273,18 +275,23 @@ export function useLiveTranscribe({ provider = "gemini", basePath = "/ai", model
 
     const start = useCallback(async () => {
         if (session.current) return
+        // A typo must not send the microphone to a cloud.
+        const begin = Object.hasOwn(PROVIDERS, provider) ? PROVIDERS[provider] : null
+        if (!begin) return setError(`Unknown provider "${provider}" for live transcription. Use "gemini" or "device".`)
         setError(null)
         setPartial("")
         setText("")
         setSeconds(0)
-        session.current = { starting: true }
+        // Also what cancel() reaches until the session is there.
+        const startup = new AbortController()
+        session.current = { cancel: () => startup.abort() }
         const mine = ++startId.current
         try {
-            const begin = provider === "device" ? startDeviceTranscription : startLiveTranscription
             const s = await begin({
                 basePath,
                 model,
                 language,
+                signal: startup.signal,
                 onProgress: (p) => { if (mine === startId.current) setProgress(p) },
                 // Every callback is tied to this start: a cancelled or replaced startup can still be connecting, and must not
                 // write into the state of the one that replaced it.
@@ -333,7 +340,10 @@ export function useLiveTranscribe({ provider = "gemini", basePath = "/ai", model
     const stop = useCallback(async () => {
         const s = session.current
         if (!s?.stop) return ""
+        const mine = startId.current
         const final = await s.stop()
+        // Cancelled, unmounted or started again meanwhile: what is there now belongs to someone else.
+        if (mine !== startId.current) return ""
         setText(final)
         setPartial("")
         clear()
