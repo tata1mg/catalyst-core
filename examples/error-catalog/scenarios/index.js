@@ -137,6 +137,14 @@ export const LEDGER = {
     // test/native/iosToolchain.test.ts.
     "IOS-014": "not-example-reproducible",
     "IOS-015": "not-example-reproducible",
+    // MAC-000 (swift build or codesign failed), MAC-001 (bad
+    // WEBVIEW_CONFIG.mac) and MAC-002 (no Swift tools): the Mac build checks
+    // for macOS first, so on the Linux runners every mistake ends in MAC-002,
+    // and on a Mac that one needs the tools to be missing. Covered by
+    // test/native/macApp.test.ts and macBuild.test.ts in catalyst-core.
+    "MAC-000": "not-example-reproducible",
+    "MAC-001": "not-example-reproducible",
+    "MAC-002": "not-example-reproducible",
     // ── NATIVE ──────────────────────────────────────────────────────────────
     // NATIVE-002 needs CATALYST_BUILD_NUMBER set, and scenarios run with the
     // runner's own environment. Covered by test/native/nativeConfig.test.ts.
