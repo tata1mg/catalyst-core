@@ -236,7 +236,7 @@ it("useLiveTranscribe({ provider: 'device' }) runs the registered engine and nev
         sampleRate = 16000
         destination = {}
         createMediaStreamSource() { return { connect() {}, disconnect() {} } }
-        createScriptProcessor() { return (node = { connect() { queueMicrotask(() => node.onaudioprocess({ inputBuffer: { getChannelData: () => [] } })) }, disconnect() {} }) }
+        createScriptProcessor() { return (node = { connect() { queueMicrotask(() => node.onaudioprocess({ inputBuffer: { getChannelData: () => [0.01] } })) }, disconnect() {} }) }
         async close() {}
     })
     registerDeviceSpeechEngine(async () => t.engine)
@@ -267,7 +267,7 @@ describe("useLiveTranscribe with a fake microphone", () => {
         const tracks: any[] = []
         vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: vi.fn(async () => { const track = { on: true, stop() { track.on = false } }; tracks.push(track); return { getTracks: () => [track] } }) } })
         Object.assign(URL, { createObjectURL: () => "blob:x", revokeObjectURL: () => {} })
-        const context: any = { state: "running", sampleRate: 16000, destination: {}, async close() { context.state = "closed" }, async suspend() {}, createMediaStreamSource: () => ({ connect() {}, disconnect() {} }), createScriptProcessor() { const node: any = { connect: () => queueMicrotask(() => node.onaudioprocess({ inputBuffer: { getChannelData: () => [] } })), disconnect() {} }; return node } }
+        const context: any = { state: "running", sampleRate: 16000, destination: {}, async close() { context.state = "closed" }, async suspend() {}, createMediaStreamSource: () => ({ connect() {}, disconnect() {} }), createScriptProcessor() { const node: any = { connect: () => queueMicrotask(() => node.onaudioprocess({ inputBuffer: { getChannelData: () => [0.01] } })), disconnect() {} }; return node } }
         vi.stubGlobal("AudioContext", class { constructor() { return context } })
         return { live: () => tracks.filter((t) => t.on).length, done: () => { context.state = "closed" } }
     }

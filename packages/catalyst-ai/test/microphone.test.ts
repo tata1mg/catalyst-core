@@ -6,6 +6,7 @@ const tone = (n: number, rate: number, hz: number) => Float32Array.from({ length
 const loudness = (x: Float32Array | number[]) => Math.sqrt([...x].reduce((a, v) => a + v * v, 0) / x.length) * Math.SQRT2
 
 let contexts: any[], nodes: any[], tracks: any[], rate: number, isSilent: (n: number) => boolean
+const sound = () => new Float32Array(1024).fill(0.01)
 class FakeContext {
     state = "suspended"
     sampleRate = rate
@@ -24,7 +25,7 @@ class FakeNode {
     port: any = { onmessage: null }
     disconnect = vi.fn()
     constructor() { nodes.push(this) }
-    connect() { const n = nodes.length; if (!isSilent(n)) queueMicrotask(() => this.say(new Float32Array(1024))) }
+    connect() { const n = nodes.length; if (!isSilent(n)) queueMicrotask(() => this.say(sound())) }
     say(samples: Float32Array) { this.port.onmessage?.({ data: samples }) }
 }
 const open = async (...args: any[]) => (await import("../src/microphone.js")).openMicrophone(...(args as [any, any]))
@@ -54,7 +55,7 @@ describe("openMicrophone", () => {
             close()
             expect(contexts[0].state).toBe("suspended")
             expect(tracks[i].stop).toHaveBeenCalledTimes(1)
-            nodes[i].say(new Float32Array(1024))
+            nodes[i].say(sound())
             expect(heard).toHaveLength(1)
         }
         expect(contexts).toHaveLength(1)
@@ -75,23 +76,66 @@ describe("openMicrophone", () => {
         await vi.waitFor(() => expect(nodes).toHaveLength(1))
         await new Promise((r) => setTimeout(r, 20))
         expect(isOpen).toBe(false)
+        // What WebKit gives until the microphone is on.
         nodes[0].say(new Float32Array(1024))
+        await new Promise((r) => setTimeout(r, 20))
+        expect(isOpen).toBe(false)
+        nodes[0].say(sound())
         ;(await opening)()
     })
 
-    it("tries a new context when one gives no sound, and says so when that one is silent too", async () => {
+    it.each([["nothing", false], ["only zeros", true]])("opens it all afresh when it gives %s, and says so when that is silent too", async (_, isZeros) => {
         vi.useFakeTimers()
+        const { getUserMedia } = (globalThis.navigator as any).mediaDevices
         isSilent = (n) => n === 1
-        const opening = open(() => {})
-        await vi.advanceTimersByTimeAsync(1600)
+        const heard = vi.fn()
+        const opening = open(heard)
+        await vi.advanceTimersByTimeAsync(100)
+        if (isZeros) nodes[0].say(new Float32Array(1024))
+        expect(heard).not.toHaveBeenCalled()
+        await vi.advanceTimersByTimeAsync(2600)
         const close = await opening
-        expect([contexts.length, contexts[0].state]).toEqual([2, "closed"])
+        expect([contexts.length, contexts[0].state, contexts[1].state]).toEqual([2, "closed", "running"])
+        expect(tracks[0].stop).toHaveBeenCalled()
+        expect(getUserMedia.mock.calls.map(([o]: any) => o.audio.echoCancellation)).toEqual([true, false])
+        expect(heard).toHaveBeenCalled()
         close()
         isSilent = () => true
         const failing = expect(open(() => {})).rejects.toThrow("gives no sound")
-        await vi.advanceTimersByTimeAsync(3200)
+        await vi.advanceTimersByTimeAsync(5200)
         await failing
-        expect(tracks[1].stop).toHaveBeenCalled()
+        expect(tracks.every((t) => t.stop.mock.calls.length)).toBe(true)
+        // The next one starts with nothing of that.
+        isSilent = () => false
+        ;(await open(() => {}))()
+    })
+
+    it("stays awake when the next recording begins while it falls asleep", async () => {
+        const close = await open(() => {})
+        let asleep = () => {}
+        contexts[0].suspend = vi.fn(() => new Promise<void>((done) => { asleep = () => { contexts[0].state = "suspended"; contexts[0].listeners.statechange(); done() } }))
+        close()
+        const again = await open(() => {})
+        asleep()
+        expect(contexts[0].state).toBe("running")
+        again()
+        asleep()
+        expect(contexts[0].state).toBe("suspended")
+    })
+
+    it("lets go at once when it is given up while it opens, and leaves the next recording alone", async () => {
+        isSilent = (n) => n === 1
+        const giveUp = new AbortController()
+        const first = expect(open(() => {}, { signal: giveUp.signal })).rejects.toThrow("cancelled")
+        await vi.waitFor(() => expect(nodes).toHaveLength(1))
+        const next = open(() => {})
+        giveUp.abort()
+        await first
+        expect(tracks[0].stop).toHaveBeenCalled()
+        const close = await next
+        expect(contexts[0].state).toBe("running")
+        close()
+        expect(contexts[0].state).toBe("suspended")
     })
 
     it("goes on after an interruption, and tells when the microphone is taken away", async () => {

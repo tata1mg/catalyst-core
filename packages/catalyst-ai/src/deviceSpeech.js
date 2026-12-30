@@ -173,7 +173,7 @@ export async function startDeviceTranscription({ language, onPartial, onFinal, o
                     push(chunk)
                 }
             }
-        }, { onLost: fail })
+        }, { onLost: fail, signal: abort.signal })
         closeMic = close
     } catch (error) {
         if (!over) {

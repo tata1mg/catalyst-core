@@ -204,15 +204,15 @@ function stubAudio({ worklet = true, moduleFails = false } = {}) {
         }
         createMediaStreamSource() { return { connect: vi.fn(), disconnect: vi.fn() } }
         createScriptProcessor() {
-            const n: any = { connect: vi.fn(() => queueMicrotask(() => n.onaudioprocess?.({ inputBuffer: { getChannelData: () => [] } }))), disconnect: vi.fn(), onaudioprocess: null }
+            const n: any = { connect: vi.fn(() => queueMicrotask(() => n.onaudioprocess?.({ inputBuffer: { getChannelData: () => [0.01] } }))), disconnect: vi.fn(), onaudioprocess: null }
             nodes.push(n)
             return n
         }
     }
     class FakeWorkletNode {
         port: any = { onmessage: null }
-        // The first, empty piece says that the microphone is on.
-        connect = vi.fn(() => queueMicrotask(() => this.port.onmessage?.({ data: new Float32Array(0) })))
+        // The first sound says that the microphone is on.
+        connect = vi.fn(() => queueMicrotask(() => this.port.onmessage?.({ data: Float32Array.of(0.01) })))
         disconnect = vi.fn()
         constructor() { nodes.push(this) }
     }

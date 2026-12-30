@@ -6,7 +6,7 @@
 // (https://bugs.webkit.org/show_bug.cgi?id=251350), so the conversion happens here.
 
 export const LIVE_RATE = 16000
-const FIRST_SOUND_MS = 1500 // a microphone that is on gives samples within a few hundred milliseconds, also in a silent room
+const FIRST_SOUND_MS = 2500 // a microphone that is on gives sound within a second or two, also in a silent room
 
 const WORKLET = `class P extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0}
 process(i){const c=i[0]&&i[0][0];if(c)for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===1024){this.port.postMessage(this.b);this.b=new Float32Array(1024);this.n=0}}return true}}
@@ -60,7 +60,9 @@ export function createResampler(rate, to = LIVE_RATE) {
     }
 }
 
-let shared = null // { context, ready } of this page
+// { context, ready, users } of this page. `users` counts the recordings that need it: one that is given up while it opens may
+// close after the next has begun, and must not take the sound away from that one.
+let shared = null
 
 function audioContext() {
     if (shared && shared.context.state !== "closed") return shared
@@ -69,76 +71,97 @@ function audioContext() {
     const url = URL.createObjectURL(new Blob([WORKLET], { type: "application/javascript" }))
     const ready = context.audioWorklet ? context.audioWorklet.addModule(url).finally(() => URL.revokeObjectURL(url)) : Promise.resolve()
     ready.catch(() => {})
-    return (shared = { context, ready })
+    const mine = (shared = { context, ready, users: 0 })
+    // Falling asleep takes a moment. When the next recording begins before that is over, it would sleep through it.
+    context.addEventListener?.("statechange", () => mine.users && context.state !== "running" && wake(context))
+    return mine
 }
 
-function discard() {
-    const old = shared
-    shared = null
-    try { old?.context.close?.()?.catch?.(() => {}) } catch { /* closed already */ }
+const quietly = (act) => { try { act()?.catch?.(() => {}) } catch { /* closed already, or it says so by giving no sound */ } }
+const wake = (context) => { if (context.state !== "closed") quietly(() => context.resume?.()) }
+
+function use() {
+    const mine = audioContext()
+    mine.users++
+    wake(mine.context)
+    return mine
+}
+/** Kept for the next time, and asleep until then. One that went silent isn't kept. */
+function leave(mine, isBroken) {
+    mine.users--
+    if (isBroken && shared === mine) shared = null
+    if (mine.users) return
+    quietly(() => (shared === mine ? mine.context.suspend?.() : mine.context.close?.()))
 }
 
-const wake = (context) => { if (context.state !== "running") { try { context.resume?.()?.catch?.(() => {}) } catch { /* it says so by giving no sound */ } } }
+const aborted = () => Object.assign(new Error("Listening was cancelled"), { name: "AbortError" })
 
 /**
  * Opens the microphone. Call it inside the tap. Resolves once sound arrives, so that nobody is told to speak too early.
- * -> a function that releases it. `onSamples(samples, 16000)`; `onLost(error)` when the device takes the microphone away.
+ * -> a function that releases it. `onSamples(samples, 16000)`; `onLost(error)` when the device takes the microphone away;
+ * `signal` gives up on one that is still opening.
  */
-export async function openMicrophone(onSamples, { audio = CLEANED, onLost } = {}) {
-    // Before the first await: a browser starts sound only within the tap.
-    wake(audioContext().context)
-    const media = await navigator.mediaDevices.getUserMedia({ audio })
-    const [track] = media.getTracks()
-    let disconnect = () => {}
-    try {
-        for (let tries = 1; ; tries++) {
-            disconnect = await listen(media, onSamples).catch((error) => {
-                // A context can stay silent for good, after a call for example. A new one may not.
-                discard()
-                if (tries === 2) throw error
-                return null
-            })
-            if (disconnect) break
+export async function openMicrophone(onSamples, { audio = CLEANED, onLost, signal } = {}) {
+    // A context can stay silent for good, after a call for example, and so can a microphone that was closed a moment ago. Then
+    // all of it is opened afresh, once, and without the browser's cleanup, in case that is the part that got stuck.
+    for (let wanted = audio; ; wanted = { ...audio, echoCancellation: false, noiseSuppression: false }) {
+        // Before the first await: a browser starts sound only within the tap.
+        const mine = use()
+        let media
+        try {
+            media = await navigator.mediaDevices.getUserMedia({ audio: wanted })
+        } catch (error) {
+            leave(mine)
+            throw error
         }
-    } catch (error) {
-        media.getTracks().forEach((t) => t.stop())
-        throw error
-    }
-    let isOpen = true
-    const { context } = shared
-    const keepAwake = () => isOpen && wake(context)
-    context.addEventListener?.("statechange", keepAwake)
-    const lost = () => isOpen && onLost?.(new Error("The microphone was taken away"))
-    track?.addEventListener?.("ended", lost)
-    return () => {
-        if (!isOpen) return
-        isOpen = false
-        context.removeEventListener?.("statechange", keepAwake)
-        track?.removeEventListener?.("ended", lost)
-        disconnect()
-        media.getTracks().forEach((t) => t.stop())
-        // Kept for the next time, and asleep until then.
-        try { context.suspend?.()?.catch?.(() => {}) } catch { /* closed already */ }
+        const release = () => media.getTracks().forEach((t) => t.stop())
+        let disconnect
+        try {
+            disconnect = await listen(mine, media, onSamples, signal)
+        } catch (error) {
+            release()
+            const isBroken = error.name !== "AbortError"
+            leave(mine, isBroken)
+            if (!isBroken || wanted !== audio) throw error
+            continue
+        }
+        const [track] = media.getTracks()
+        let isOpen = true
+        const lost = () => isOpen && onLost?.(new Error("The microphone was taken away"))
+        track?.addEventListener?.("ended", lost)
+        return () => {
+            if (!isOpen) return
+            isOpen = false
+            track?.removeEventListener?.("ended", lost)
+            disconnect()
+            release()
+            leave(mine)
+        }
     }
 }
 
-/** Resolves when the first samples are there. -> a function that disconnects. */
-async function listen(media, onSamples) {
-    const { context, ready } = audioContext()
+/** Resolves when the first sound is there. -> a function that disconnects. */
+async function listen({ context, ready }, media, onSamples, signal) {
     await ready
+    if (signal?.aborted) throw aborted()
     wake(context)
     const source = context.createMediaStreamSource(media)
     const convert = createResampler(context.sampleRate)
-    let node, heard
+    let node, heard, timer, giveUp
     const first = new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error("The microphone gives no sound")), FIRST_SOUND_MS)
+        timer = setTimeout(() => reject(new Error("The microphone gives no sound")), FIRST_SOUND_MS)
+        giveUp = () => reject(aborted())
+        let isOn = false
         heard = (samples) => {
-            clearTimeout(timer)
+            // WebKit gives zeros until the microphone is on, and forever when it doesn't come on. A real one always has some noise.
+            if (!isOn && samples.every((v) => v === 0)) return
+            isOn = true
             resolve()
             const out = convert(samples)
             if (out.length) onSamples(out, LIVE_RATE)
         }
     })
+    signal?.addEventListener?.("abort", giveUp, { once: true })
     if (context.audioWorklet) {
         node = new AudioWorkletNode(context, "pcm-capture")
         node.port.onmessage = (e) => heard(e.data)
@@ -159,6 +182,9 @@ async function listen(media, onSamples) {
     } catch (error) {
         disconnect()
         throw error
+    } finally {
+        clearTimeout(timer)
+        signal?.removeEventListener?.("abort", giveUp)
     }
     return disconnect
 }
