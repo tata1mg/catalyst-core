@@ -6,6 +6,10 @@
 
 - Catalyst MCP: `query_knowledge` answers upgrade questions for every release from 1.3.4 to 1.8.0. It also has new entries for `usePipeline`, `useLiveTranscribe`, AI size limits, moving to Vite 8, Windows, `AGENTS.md`, and native features on a second address.
 
+### Fixed
+
+- `ErrorBoundary` from `catalyst-core/sentry` shows its fallback in an app that has not installed Sentry. It threw a second error, so the whole app was replaced by the router's error page. `captureException`, `captureMessage` and `addBreadcrumb` do nothing there.
+
 ## [1.8.0] - 2026-12-28
 
 ### Added
