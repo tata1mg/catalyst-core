@@ -65,6 +65,21 @@ const ENTITLEMENTS = {
     "com.apple.security.device.camera": true,
 }
 
+/** What the app's plugins add to a plist. A text the shell sets, such as a usage description, may be replaced. */
+function withPlugins(plist, { infoPlist: added = {}, urlSchemes = [] } = {}) {
+    const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value)
+    const merged = { ...plist }
+    for (const [key, value] of Object.entries(added)) {
+        merged[key] = isObject(merged[key]) && isObject(value) ? { ...merged[key], ...value } : value
+    }
+    const types = urlSchemes.map(({ name, schemes }) => ({
+        CFBundleURLName: name,
+        CFBundleURLSchemes: schemes,
+    }))
+    if (types.length) merged.CFBundleURLTypes = [...(merged.CFBundleURLTypes ?? []), ...types]
+    return merged
+}
+
 function writePlist(file, value) {
     execFileSync("plutil", ["-convert", "xml1", "-o", file, "-"], { input: JSON.stringify(value) })
 }
@@ -111,9 +126,9 @@ function codesignArgs(appPath, { identity, entitlements, release }) {
  * Write and sign the .app at appPath from the compiled shell.
  *
  * @param {string} appPath
- * @param {{ executable: string, publicPath: string, workDir: string, identity: string, app: Parameters<typeof infoPlist>[0] }} parts
+ * @param {{ executable: string, publicPath: string, workDir: string, identity: string, plugins: object, app: Parameters<typeof infoPlist>[0] }} parts
  */
-function writeApp(appPath, { executable, publicPath, workDir, identity, app }) {
+function writeApp(appPath, { executable, publicPath, workDir, identity, plugins, app }) {
     const contents = path.join(appPath, "Contents")
     const resources = path.join(contents, "Resources")
     fs.rmSync(appPath, { recursive: true, force: true })
@@ -121,12 +136,20 @@ function writeApp(appPath, { executable, publicPath, workDir, identity, app }) {
     fs.mkdirSync(resources)
     fs.copyFileSync(executable, path.join(contents, "MacOS", macProductName(app.appName)))
     const icon = writeIcon(path.join(publicPath, "icon.png"), path.join(resources, "AppIcon.icns"))
-    writePlist(path.join(contents, "Info.plist"), infoPlist({ ...app, icon }))
+    writePlist(path.join(contents, "Info.plist"), withPlugins(infoPlist({ ...app, icon }), plugins))
     const offline = path.join(publicPath, "offline.html")
     if (fs.existsSync(offline)) fs.copyFileSync(offline, path.join(resources, "offline.html"))
 
+    // Where an iOS app has them too: PluginResources/<plugin id>/... in the main bundle.
+    for (const { sourcePath, bundleRelativePath } of plugins.resources) {
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - the composer keeps bundleRelativePath below PluginResources.
+        const target = path.join(resources, bundleRelativePath)
+        fs.mkdirSync(path.dirname(target), { recursive: true })
+        fs.copyFileSync(sourcePath, target)
+    }
+
     const entitlements = path.join(workDir, "MacShell.entitlements")
-    writePlist(entitlements, ENTITLEMENTS)
+    writePlist(entitlements, { ...ENTITLEMENTS, ...plugins.entitlements })
     try {
         execFileSync("codesign", codesignArgs(appPath, { identity, entitlements, release: app.release }), {
             encoding: "utf8",
@@ -185,5 +208,6 @@ export {
     macProductName,
     pidsRunningFrom,
     quitRunningApp,
+    withPlugins,
     writeApp,
 }

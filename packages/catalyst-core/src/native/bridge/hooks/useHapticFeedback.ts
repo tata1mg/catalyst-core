@@ -23,10 +23,12 @@ export const requestHapticFeedback = (feedbackType = "light") => {
 
             const handleHapticResponse = (data) => {
                 window.WebBridge.unregister(NATIVE_CALLBACKS.HAPTIC_FEEDBACK)
-                if (data === RESPONSE_STATUS.SUCCESS) {
-                    resolve(data)
+                // Android answers "SUCCESS", iOS and Mac {status: "success"} or {error}.
+                const status = String(data?.status ?? data).toUpperCase()
+                if (status === RESPONSE_STATUS.SUCCESS) {
+                    resolve(RESPONSE_STATUS.SUCCESS)
                 } else {
-                    reject(new Error(`Haptic feedback failed: ${data}`))
+                    reject(new Error(`Haptic feedback failed: ${data?.error ?? data}`))
                 }
             }
 

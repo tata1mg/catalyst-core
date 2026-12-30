@@ -29,13 +29,6 @@ async function main() {
             await askReleaseConfig("mac", { release: true, url: flags.url, cwd, log })
         }
         const config = loadAppConfig()
-        const enabled = Object.entries(config.WEBVIEW_CONFIG?.plugins || {}).filter(([, on]) => on === true)
-        if (enabled.length) {
-            log(
-                `Native plugins are not part of the Mac app: ${enabled.map(([name]) => name).join(", ")}`,
-                "warning"
-            )
-        }
         const mac = createMacBuild(config, { ...flags, appRoot: cwd, nativeRoot: __dirname, progress })
 
         if (mac.usesDevServer) {

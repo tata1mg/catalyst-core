@@ -49,7 +49,7 @@ function cloneJsonValue(value, fieldName, sourcePath) {
     }
 }
 
-function readIosUrlSchemes(value, fieldName, sourcePath) {
+function readAppleUrlSchemes(value, fieldName, sourcePath) {
     if (value == null) {
         return []
     }
@@ -76,7 +76,7 @@ function readIosUrlSchemes(value, fieldName, sourcePath) {
     })
 }
 
-function readLocalIosDependency(entry, entryField, sourcePath) {
+function readLocalAppleDependency(entry, entryField, sourcePath) {
     const pluginDir = path.dirname(sourcePath)
     const relativePath = mustBeNonEmptyString(entry.path, `${entryField}.path`, sourcePath)
     // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - containment within pluginDir is enforced immediately below.
@@ -124,7 +124,7 @@ function readLocalIosDependency(entry, entryField, sourcePath) {
     }
 }
 
-function readIosDependencies(value, fieldName, sourcePath) {
+function readAppleDependencies(value, fieldName, sourcePath) {
     if (value == null) {
         return []
     }
@@ -143,7 +143,7 @@ function readIosDependencies(value, fieldName, sourcePath) {
         // the plugin itself ({ path }, relative to the plugin directory). Local packages let a plugin
         // pin a vendored copy instead of cloning a large or LFS-backed upstream repo.
         if (entry.path != null) {
-            return readLocalIosDependency(entry, entryField, sourcePath)
+            return readLocalAppleDependency(entry, entryField, sourcePath)
         }
 
         const url = mustBeNonEmptyString(entry.url, `${entryField}.url`, sourcePath)
@@ -198,6 +198,35 @@ function derivePackageIdentityFromUrl(url, fieldName, sourcePath) {
     return packageIdentity
 }
 
+/**
+ * What the `ios` and the `mac` block of a manifest have in common. The Swift files are in the
+ * folder of the same name; `"sources": "ios"` in a `mac` block compiles the ones of the iPhone app.
+ */
+function readAppleConfig(config, platform, pluginDir, manifestPath) {
+    const sources = platform === "mac" ? (config.sources ?? "mac") : platform
+    if (sources !== "mac" && sources !== "ios") {
+        throw new Error(`'mac.sources' must be "mac" or "ios" in ${manifestPath}`)
+    }
+    return {
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - pluginDir is discovered from the internal plugin root and the child directory is "ios" or "mac".
+        sourceDir: path.join(pluginDir, sources),
+        dependencies: readAppleDependencies(config.dependencies, `${platform}.dependencies`, manifestPath),
+        className: mustBeNonEmptyString(config.className, `${platform}.className`, manifestPath),
+        infoPlist: cloneJsonValue(
+            readPlainObject(config.infoPlist, `${platform}.infoPlist`, manifestPath),
+            `${platform}.infoPlist`,
+            manifestPath
+        ),
+        urlSchemes: readAppleUrlSchemes(config.urlSchemes, `${platform}.urlSchemes`, manifestPath),
+        entitlements: cloneJsonValue(
+            readPlainObject(config.entitlements, `${platform}.entitlements`, manifestPath),
+            `${platform}.entitlements`,
+            manifestPath
+        ),
+        resources: readStringArray(config.resources, `${platform}.resources`, manifestPath),
+    }
+}
+
 function parsePluginManifest(pluginDir) {
     // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - pluginDir is discovered from the internal plugin root and the filename is fixed.
     const manifestPath = path.join(pluginDir, "manifest.json")
@@ -228,11 +257,16 @@ function parsePluginManifest(pluginDir) {
     const androidConfig = platforms.includes("android") ? manifest.android : null
     const iosConfig = platforms.includes("ios") ? manifest.ios : null
 
+    const macConfig = platforms.includes("mac") ? manifest.mac : null
+
     if (platforms.includes("android") && (!androidConfig || typeof androidConfig !== "object")) {
         throw new Error(`'android' config is required for plugin '${id}' in ${manifestPath}`)
     }
     if (platforms.includes("ios") && (!iosConfig || typeof iosConfig !== "object")) {
         throw new Error(`'ios' config is required for plugin '${id}' in ${manifestPath}`)
+    }
+    if (platforms.includes("mac") && (!macConfig || typeof macConfig !== "object")) {
+        throw new Error(`'mac' config is required for plugin '${id}' in ${manifestPath}`)
     }
 
     return {
@@ -268,25 +302,11 @@ function parsePluginManifest(pluginDir) {
             : null,
         ios: iosConfig
             ? {
-                  // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal - pluginDir is discovered from the internal plugin root and the child directory is fixed.
-                  sourceDir: path.join(pluginDir, "ios"),
-                  dependencies: readIosDependencies(iosConfig.dependencies, "ios.dependencies", manifestPath),
-                  className: mustBeNonEmptyString(iosConfig.className, "ios.className", manifestPath),
-                  infoPlist: cloneJsonValue(
-                      readPlainObject(iosConfig.infoPlist, "ios.infoPlist", manifestPath),
-                      "ios.infoPlist",
-                      manifestPath
-                  ),
-                  urlSchemes: readIosUrlSchemes(iosConfig.urlSchemes, "ios.urlSchemes", manifestPath),
+                  ...readAppleConfig(iosConfig, "ios", pluginDir, manifestPath),
                   querySchemes: readStringArray(iosConfig.querySchemes, "ios.querySchemes", manifestPath),
-                  entitlements: cloneJsonValue(
-                      readPlainObject(iosConfig.entitlements, "ios.entitlements", manifestPath),
-                      "ios.entitlements",
-                      manifestPath
-                  ),
-                  resources: readStringArray(iosConfig.resources, "ios.resources", manifestPath),
               }
             : null,
+        mac: macConfig ? readAppleConfig(macConfig, "mac", pluginDir, manifestPath) : null,
     }
 }
 

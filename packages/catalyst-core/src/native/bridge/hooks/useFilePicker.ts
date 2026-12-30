@@ -86,6 +86,26 @@ export const sanitizeFilePickerOptions = (input) => {
     return options
 }
 
+/** Why a selection made in a browser breaks the picker's options, in the words of the native pickers, or null. */
+const selectionError = (files: File[], options: any) => {
+    const { minFiles, maxFiles, minFileSize, maxFileSize } = options
+    if (minFiles && files.length < minFiles) {
+        return `Select at least ${minFiles} file(s). You selected ${files.length}.`
+    }
+    if (maxFiles && files.length > maxFiles) {
+        return `You can select up to ${maxFiles} file(s). You selected ${files.length}.`
+    }
+    for (const [index, { size }] of files.entries()) {
+        if (minFileSize && size < minFileSize) {
+            return `File ${index + 1} is too small (${size} bytes). Minimum size is ${minFileSize} bytes.`
+        }
+        if (maxFileSize && size > maxFileSize) {
+            return `File ${index + 1} exceeds maximum size (${size} > ${maxFileSize} bytes).`
+        }
+    }
+    return null
+}
+
 const resolvePickPayload = (input) => {
     if (input == null) return "*/*"
     if (typeof input === "string") return input.trim() || "*/*"
@@ -226,14 +246,13 @@ export const useFilePicker = ({ webFallback }: WebFallbackOptions = {}): UseFile
     const webPickFile = useCallback(
         (input = null) => {
             let accept = "*/*"
-            let multiple = false
+            let options: any = {}
             if (typeof input === "string") {
                 accept = input.trim() || "*/*"
             } else if (input && typeof input === "object") {
                 try {
-                    const opts = sanitizeFilePickerOptions(input)
-                    accept = opts.mimeType || "*/*"
-                    multiple = Boolean(opts.multiple)
+                    options = sanitizeFilePickerOptions(input)
+                    accept = options.mimeType || "*/*"
                 } catch (err) {
                     base.handleNativeError(err instanceof Error ? err.message : "Invalid file picker options")
                     return
@@ -243,11 +262,18 @@ export const useFilePicker = ({ webFallback }: WebFallbackOptions = {}): UseFile
             const el = document.createElement("input")
             el.type = "file"
             el.accept = accept
-            el.multiple = multiple
+            el.multiple = Boolean(options.multiple)
 
             el.onchange = () => {
                 const fileList = Array.from(el.files || [])
                 if (!fileList.length) return
+
+                const refused = selectionError(fileList, options)
+                if (refused) {
+                    base.handleNativeError(refused)
+                    return
+                }
+                fileObjectCache.current = new Map(fileList.entries())
 
                 const files = fileList.map((f) => ({
                     fileName: f.name,
@@ -278,6 +304,19 @@ export const useFilePicker = ({ webFallback }: WebFallbackOptions = {}): UseFile
     )
 
     const webFiles = useMemo(() => extractFiles(base.data), [base.data])
+    const webClear = useCallback(() => {
+        fileObjectCache.current.clear()
+        base.clear()
+    }, [base])
+    const webGetFileObject = useCallback(async (index = 0) => {
+        const file = fileObjectCache.current.get(Number(index))
+        if (!file) throw new Error("No file data available. Please pick a file first.")
+        return file
+    }, [])
+    const webGetAllFileObjects = useCallback(async () => {
+        if (!fileObjectCache.current.size) throw new Error("No file data available. Please pick a file first.")
+        return [...fileObjectCache.current.values()]
+    }, [])
 
     if (typeof window === "undefined") {
         // The stub under-delivers on UseFilePickerResult (no web-fallback keys).
@@ -323,18 +362,18 @@ export const useFilePicker = ({ webFallback }: WebFallbackOptions = {}): UseFile
             webFallbackDisabled: false,
             setWebFallback: base.setWebFallback,
             execute: webPickFile,
-            clear: base.clear,
+            clear: webClear,
             clearError: base.clearError,
-            getFileObject: createSSRUnavailable("getFileObject"),
-            getAllFileObjects: createSSRUnavailable("getAllFileObjects"),
-            canCreateFileObject: false,
-            canCreateFileObjects: [],
+            getFileObject: webGetFileObject,
+            getAllFileObjects: webGetAllFileObjects,
+            canCreateFileObject: webFiles.length > 0,
+            canCreateFileObjects: webFiles.map(() => true),
             selectedFile: webFiles[0] || null,
             selectedFiles: webFiles,
             pickFile: webPickFile,
             isLoading: base.loading,
             processingState: null,
-            clearFile: base.clear,
+            clearFile: webClear,
         }
     }
 

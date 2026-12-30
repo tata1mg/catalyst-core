@@ -4,6 +4,7 @@ const fs = require("fs")
 const path = require("path")
 const crypto = require("crypto")
 const { execSync } = require("child_process")
+const { formatSwiftPackageEntries, formatSwiftProductEntries } = require("../swiftPackage.js")
 
 const PLUGIN_RESOURCE_ROOT = "PluginResources"
 
@@ -35,27 +36,6 @@ function mergePackageDependency(map, dependency, sourceLabel) {
         )
     }
     existing.products = [...new Set([...existing.products, ...dependency.products])].sort()
-}
-
-function formatSwiftPackageRequirement(dependency) {
-    if (dependency.requirement.type === "from") return `from: "${dependency.requirement.version}"`
-    if (dependency.requirement.type === "exact") return `exact: "${dependency.requirement.version}"`
-    throw new Error(`Unsupported iOS package requirement type: ${dependency.requirement.type}`)
-}
-
-function formatSwiftPackageEntries(dependencies) {
-    return dependencies.map((d) =>
-        // Local packages (requirement.type "path") are addressed by directory, not URL + version.
-        d.requirement.type === "path"
-            ? `        .package(path: ${JSON.stringify(d.url)})`
-            : `        .package(url: "${d.url}", ${formatSwiftPackageRequirement(d)})`
-    )
-}
-
-function formatSwiftProductEntries(dependencies) {
-    return dependencies.flatMap((d) =>
-        d.products.map((p) => `                .product(name: "${p}", package: "${d.package}")`)
-    )
 }
 
 function formatPbxprojPath(value) {

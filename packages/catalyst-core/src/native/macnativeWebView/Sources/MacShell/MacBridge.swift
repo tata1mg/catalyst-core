@@ -14,13 +14,24 @@ final class MacBridge: NSObject {
         "getSpeechRecognitionSupport", "startSpeechRecognition", "stopSpeechRecognition",
         "requestNotificationPermission", "checkNotificationPermissionStatus",
         "scheduleLocalNotification", "cancelLocalNotification", "updateBadgeCount",
+        "openFileWithIntent", "requestHapticFeedback",
+        "setScreenSecure", "getScreenSecure", "clearWebData", "logger",
     ]
 
+    /// The list for this Mac. Without a trackpad that can move, useHapticFeedback reports that it is not supported.
+    private static var available: [String] {
+        let list = MacHaptics.isSupported ? commands : commands.filter { $0 != "requestHapticFeedback" }
+        return CatalystConstants.Bridge.isTraceExportEnabled() ? list + ["exportCatalystTrace"] : list
+    }
+
     private let appURL: URL
+    private var plugins: PluginBridge?
     private weak var window: NSWindow?
     private weak var webView: WKWebView?
     private var page: BridgeJavaScriptInterface?
     private var speech: SpeechRecognitionManager?
+    private let files = MacFiles()
+    private var isScreenSecure = false
     private var watchesNetwork = false
     private lazy var notifications = MacNotifications { [weak self] event, data in
         self?.page?.sendJSONCallback(eventName: event, data: data)
@@ -33,15 +44,31 @@ final class MacBridge: NSObject {
     func register(in controller: WKUserContentController) {
         controller.add(WeakScriptMessageHandler(delegate: self), name: "NativeBridge")
         controller.addUserScript(WKUserScript(
-            source: ShellCapabilities.scriptSource(platform: CatalystConstants.platform, commands: Self.commands),
+            source: ShellCapabilities.scriptSource(platform: CatalystConstants.platform, commands: Self.available),
             injectionTime: .atDocumentStart,
             forMainFrameOnly: true
         ))
+        if CatalystConstants.Bridge.isTraceExportEnabled() {
+            controller.addUserScript(WKUserScript(
+                source: "window.__CATALYST_PROFILER_ENABLED = true;",
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true
+            ))
+        }
     }
 
-    func connect(to webView: WKWebView) {
+    /// `host` is the view controller the page is in: plugins present from it.
+    func connect(to webView: WKWebView, in host: NSViewController) {
         self.webView = webView
         page = BridgeJavaScriptInterface(webView: webView)
+        let plugins = PluginBridge(
+            webView: webView,
+            viewController: host,
+            trustedOrigin: appURL,
+            allowedUrlRules: ConfigConstants.allowedUrls
+        )
+        plugins.register()
+        self.plugins = plugins
         if ConfigConstants.Notifications.enabled { notifications.start { [weak self] in self?.window?.makeKeyAndOrderFront(nil) } }
     }
 
@@ -102,7 +129,7 @@ final class MacBridge: NSObject {
 extension MacBridge: WKScriptMessageHandler {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         // Only the app's own page drives native code: not a frame in it, and not a website it was taken to.
-        guard message.frameInfo.isMainFrame, isTrusted(message.frameInfo.securityOrigin.url),
+        guard message.frameInfo.isMainFrame, isTrusted(message.frameInfo.securityOrigin.originURL),
               let body = message.body as? [String: Any], let command = body["command"] as? String else { return }
         run(command, data: body["data"])
     }
@@ -112,7 +139,7 @@ extension MacBridge: WKScriptMessageHandler {
     private func run(_ command: String, data: Any?) {
         let text = (data as? String).flatMap { $0.isEmpty ? nil : $0 }
         switch command {
-        case "getDeviceInfo": page?.sendJSONCallback(eventName: "ON_DEVICE_INFO_SUCCESS", data: deviceInfo())
+        case "getDeviceInfo": page?.sendJSONCallback(eventName: "ON_DEVICE_INFO_SUCCESS", data: DeviceInfoUtils.getDeviceInfo())
         case "getNetworkStatus": sendNetworkStatus()
         case "getSafeArea": page?.sendJSONCallback(eventName: "ON_SAFE_AREA_INSETS_UPDATED", data: safeArea)
         case "openInBrowser": openInBrowser(text)
@@ -136,27 +163,18 @@ extension MacBridge: WKScriptMessageHandler {
         case "updateBadgeCount":
             let count = text.flatMap(Int.init) ?? 0
             NSApp.dockTile.badgeLabel = count > 0 ? String(count) : nil
+        case "openFileWithIntent": openFile(text)
+        case "requestHapticFeedback": playHaptic(text ?? "VIRTUAL_KEY")
+        case "setScreenSecure": setScreenSecure(ScreenSecurePolicy.parseEnable(data))
+        case "getScreenSecure": sendScreenSecure("ON_SCREEN_SECURE_STATUS")
+        case "clearWebData": clearWebData()
+        case "logger": page?.sendJSONCallback(eventName: "ON_LOGGER", data: ["message": "From native, with regards"])
+        case "exportCatalystTrace" where CatalystConstants.Bridge.isTraceExportEnabled(): exportTrace(data)
         case "dragWindow": TitleBar.drag(window)
         case "zoomWindow": TitleBar.doubleClick(window)
         default:
             page?.sendErrorCallback(eventName: "BRIDGE_ERROR", error: "Unsupported command: \(command)", code: "UNSUPPORTED_COMMAND")
         }
-    }
-
-    private func deviceInfo() -> [String: Any] {
-        let screen = window?.screen ?? NSScreen.main
-        let scale = screen?.backingScaleFactor ?? 1
-        let version = ProcessInfo.processInfo.operatingSystemVersion
-        return [
-            "model": "Mac",
-            "manufacturer": "Apple",
-            "platform": CatalystConstants.platform,
-            "systemVersion": "\(version.majorVersion).\(version.minorVersion).\(version.patchVersion)",
-            "screenWidth": Int((screen?.frame.width ?? 0) * scale),
-            "screenHeight": Int((screen?.frame.height ?? 0) * scale),
-            "screenDensity": scale,
-            "appInfo": ConfigConstants.appInfo,
-        ]
     }
 
     private func sendNetworkStatus() {
@@ -210,5 +228,103 @@ extension MacBridge: WKScriptMessageHandler {
         }
         speech = created
         return created
+    }
+}
+
+// MARK: - Files, feedback and data
+
+extension MacBridge {
+    private func openFile(_ params: String?) {
+        guard let webView else { return }
+        files.open(params, in: webView) { [weak self] result in
+            switch result {
+            case .success(let file): self?.sendIntent(["message": "File opened successfully", "filename": file.lastPathComponent])
+            case .failure(let failure):
+                self?.page?.sendErrorCallback(eventName: "ON_INTENT_ERROR", error: failure.message, code: failure.code)
+            }
+        }
+    }
+
+    private func sendIntent(_ data: [String: Any], event: String = "ON_INTENT_SUCCESS") {
+        page?.sendJSONCallback(eventName: event, data: data.merging([
+            "timestamp": ISO8601DateFormatter().string(from: Date()),
+            "platform": CatalystConstants.platform,
+        ]) { value, _ in value })
+    }
+
+    private func playHaptic(_ type: String) {
+        // Asked again: a trackpad can be unplugged.
+        guard MacHaptics.isSupported else {
+            page?.sendErrorCallback(
+                eventName: "HAPTIC_FEEDBACK",
+                error: "No trackpad with haptic feedback is attached",
+                code: "HAPTIC_NOT_SUPPORTED"
+            )
+            return
+        }
+        MacHaptics.play(type)
+        page?.sendJSONCallback(eventName: "HAPTIC_FEEDBACK", data: [
+            "status": "success", "type": type.uppercased(), "platform": CatalystConstants.platform,
+        ])
+    }
+
+    /// Keeps the window out of the captures macOS lets an app refuse, and its page out of the Dock when minimised.
+    private func setScreenSecure(_ enable: Bool?) {
+        guard let enable, let window else {
+            page?.sendJSONCallback(eventName: "ON_SCREEN_SECURE_ERROR", data: [
+                "success": false, "error": "Invalid params: expected {enable: bool}",
+            ])
+            return
+        }
+        isScreenSecure = enable
+        window.sharingType = enable ? .none : .readOnly
+        window.miniwindowImage = enable ? NSApp.applicationIconImage : nil
+        sendScreenSecure("ON_SCREEN_SECURE_SET")
+    }
+
+    private func sendScreenSecure(_ event: String) {
+        page?.sendJSONCallback(eventName: event, data: ["secure": isScreenSecure, "success": true])
+    }
+
+    /// Cookies, storage, caches and service workers of the app's web view, as on iOS.
+    private func clearWebData() {
+        webView?.configuration.websiteDataStore.removeData(
+            ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(),
+            modifiedSince: .distantPast
+        ) { [weak self] in
+            URLCache.shared.removeAllCachedResponses()
+            self?.page?.sendJSONCallback(eventName: "ON_WEB_DATA_CLEARED", data: ["success": true])
+        }
+    }
+
+    /// The profiler's trace, to where the person saves it. Debug builds with the profiler on.
+    private func exportTrace(_ data: Any?) {
+        guard let values = data as? [String: Any], let name = values["filename"] as? String,
+              let trace = values["trace"] as? String, !name.isEmpty, !trace.isEmpty else {
+            page?.sendErrorCallback(
+                eventName: "ON_INTENT_ERROR",
+                error: "Invalid Catalyst trace export payload",
+                code: "INVALID_PARAMETERS"
+            )
+            return
+        }
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = name.replacingOccurrences(of: "/", with: "-")
+        panel.begin { [weak self] answer in
+            guard answer == .OK, let url = panel.url else {
+                self?.sendIntent(["message": "Trace export cancelled"], event: "ON_INTENT_CANCELLED")
+                return
+            }
+            do {
+                try trace.write(to: url, atomically: true, encoding: .utf8)
+                self?.sendIntent(["message": "Catalyst trace exported", "filename": url.lastPathComponent])
+            } catch {
+                self?.page?.sendErrorCallback(
+                    eventName: "ON_INTENT_ERROR",
+                    error: "Failed to export Catalyst trace",
+                    code: "TRACE_EXPORT_ERROR"
+                )
+            }
+        }
     }
 }

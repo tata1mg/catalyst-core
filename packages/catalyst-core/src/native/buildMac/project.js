@@ -1,16 +1,20 @@
 import fs from "fs"
 import path from "path"
 import { ensureLocalStateDir } from "../localState.js"
+import { formatSwiftPackageEntries, formatSwiftProductEntries } from "../swiftPackage.js"
 
 // The Swift package a Mac build compiles, put together in the app's
 // .catalyst/mac folder: the AppKit shell (macnativeWebView), and what it
 // shares with the iOS shell. `swift build` keeps its own output there too, so
 // the installed catalyst-core is never written to.
 
-/** The iOS shell's files that compile for macOS as they are, below iosnativeWebView/Sources/Core. */
+/** The iOS shell's files that compile for macOS too, below iosnativeWebView/Sources/Core. */
 const SHARED_SOURCES = [
+    "Plugins/CatalystPlugin.swift",
+    "Plugins/PluginBridge.swift",
     "WebView/BridgeJavaScriptInterface.swift",
     "WebView/WeakScriptMessageHandler.swift",
+    "Utils/DeviceInfoUtils.swift",
     "Utils/MicrophonePermission.swift",
     "Utils/SpeechRecognitionManager.swift",
 ]
@@ -57,6 +61,19 @@ enum MacConfig {
 `
 }
 
+/** The shell's Package.swift with the packages the app's plugins need. */
+function packageSwift(template, dependencies) {
+    const insert = (text, marker, lines) => {
+        if (!text.includes(marker)) throw new Error(`The Mac shell's Package.swift has no "${marker.trim()}"`)
+        return text.replace(marker, () => lines.map((line) => `${line},\n`).join(""))
+    }
+    return insert(
+        insert(template, "        // plugin packages\n", formatSwiftPackageEntries(dependencies)),
+        "                // plugin products\n",
+        formatSwiftProductEntries(dependencies)
+    )
+}
+
 /**
  * @param {object} options
  * @param {string} options.appRoot
@@ -64,9 +81,10 @@ enum MacConfig {
  * @param {ReturnType<import("./config.js").resolveMacConfig>} options.mac
  * @param {string} options.appName
  * @param {(projectDir: string) => Promise<void>} options.generateConstants - writes ConfigConstants.swift below projectDir, as in an iOS project
- * @returns {Promise<string>} the package folder
+ * @param {(projectDir: string) => ReturnType<import("../pluginComposerIos.js").composeMacPlugins>} options.composePlugins - writes the plugins' Swift below projectDir, as in an iOS project
+ * @returns {Promise<{ project: string, plugins: object }>} the package folder, and what the plugins add to the .app
  */
-async function writeMacProject({ appRoot, nativeRoot, mac, appName, generateConstants }) {
+async function writeMacProject({ appRoot, nativeRoot, mac, appName, generateConstants, composePlugins }) {
     const root = path.join(ensureLocalStateDir(appRoot), "mac")
     const ios = path.join(nativeRoot, "iosnativeWebView")
 
@@ -74,6 +92,7 @@ async function writeMacProject({ appRoot, nativeRoot, mac, appName, generateCons
     // with the last build's like the rest.
     const generated = path.join(root, "generated")
     await generateConstants(generated)
+    const plugins = composePlugins(generated)
 
     const shell = readTree(path.join(nativeRoot, "macnativeWebView"))
     for (const file of SHARED_SOURCES) {
@@ -82,6 +101,13 @@ async function writeMacProject({ appRoot, nativeRoot, mac, appName, generateCons
             fs.readFileSync(path.join(ios, "Sources/Core", file))
         )
     }
+    for (const [file, content] of readTree(path.join(generated, "Sources/Core/Plugins"))) {
+        shell.set(path.join("Sources/MacShell/Plugins", file), content)
+    }
+    shell.set(
+        "Package.swift",
+        Buffer.from(packageSwift(shell.get("Package.swift").toString(), plugins.dependencies))
+    )
     shell.set("Sources/MacShell/MacConfig.swift", Buffer.from(macConfigSwift(mac, appName)))
     for (const [file, content] of readTree(path.join(ios, "CoreLogic"))) {
         shell.set(path.join("CoreLogic", file), content)
@@ -92,7 +118,7 @@ async function writeMacProject({ appRoot, nativeRoot, mac, appName, generateCons
 
     const project = path.join(root, "MacShell")
     syncTree(project, shell)
-    return project
+    return { project, plugins }
 }
 
 export { SHARED_SOURCES, macConfigSwift, syncTree, writeMacProject }
