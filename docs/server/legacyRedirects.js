@@ -5,6 +5,8 @@
 // folder names ("Guides and Tutorials/First\nCatalyst App"). Google still has
 // both forms indexed, so they must resolve to the real permalink in one hop.
 
+import { resolveArchivedOrRenamed } from './archivedPages.js'
+
 const LEGACY_PREFIXES = ['/public_docs', '/private_docs']
 
 /**
@@ -46,7 +48,8 @@ export function canonicalPathFor(pathname) {
         .flatMap((segment) => segment.split('\\'))
         .map((segment) => segment.replace(/\s+/g, ' ').trim())
         .filter((segment) => segment !== '')
-    return '/' + parts.map(encodeURIComponent).join('/')
+    const stripped = '/' + parts.map(encodeURIComponent).join('/')
+    return resolveArchivedOrRenamed(stripped) ?? stripped
 }
 
 /**

@@ -31,6 +31,23 @@ const cases = [
     // protocol-relative lookalikes must not become open redirects
     ['/public_docs//evil.com', '/evil.com'],
     ['/public_docs/\\evil.com', '/evil.com'],
+    // renamed and archived paths resolve in a single hop
+    [
+        '/public_docs/content/Universal%20App/universal-app',
+        '/content/Introduction/universal-app',
+    ],
+    [
+        '/public_docs/content/Features%20and%20Customization/csrf',
+        '/content/Best%20Practices/security',
+    ],
+    [
+        '/public_docs/content/Migration/0.0.1-beta.4/',
+        '/content/Migration/version-upgrades',
+    ],
+    [
+        '/public_docs/content/Guides%20and%20Tutorials/webpack-customization',
+        '/v/0/content/Guides%20and%20Tutorials/webpack-customization',
+    ],
 ]
 
 for (const [input, expected] of cases) {

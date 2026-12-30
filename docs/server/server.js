@@ -77,6 +77,11 @@ export function addMiddlewares(app) {
         res.redirect(301, '/content/Introduction/why-catalyst')
     })
 
+    // Archived 0.x root → first 0.x docs page.
+    app.get(['/v/0', '/v/0/'], (req, res) => {
+        res.redirect(301, '/v/0/content/Introduction/why-catalyst')
+    })
+
     // Google still has the old Docusaurus configuration page indexed as a 404.
     app.get(['/docs/configuration', '/docs/configuration/'], (req, res) => {
         res.redirect(301, '/content/API%20Reference/configuration-api')
@@ -113,6 +118,8 @@ export function addMiddlewares(app) {
             '/access',
             '/create',
             '/create-doc',
+            '/login',
+            '/login/',
             '/blog',
             '/markdown-page',
         ],

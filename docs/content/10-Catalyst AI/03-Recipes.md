@@ -1,5 +1,6 @@
 ---
-title: Recipes
+title: "Catalyst AI Recipes: Chat, Vision & Voice"
+sidebar_label: "Recipes"
 description: "Copy-paste Catalyst AI recipes: adaptive chat, photo to typed data, voice note summaries, app-function assistants and voice to picture flows."
 slug: recipes
 id: recipes

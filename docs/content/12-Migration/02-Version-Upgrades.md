@@ -1,7 +1,7 @@
 ---
-title: "Catalyst Version Upgrades Index"
+title: "Upgrade Catalyst: 0.3.x to 1.8.0 Guides"
 sidebar_label: "Version Upgrades"
-description: "Index of Catalyst 1.x version upgrade notes from 0.3.x through 1.8.0, covering release behavior changes, breaking checks, and 0.x archive links."
+description: "Step-by-step upgrade guides for Catalyst framework versions from 0.3.x through 1.8.0, covering Vite 8, React 19.2 PPR, breaking checks, and 0.x archives."
 slug: version-upgrades
 id: version-upgrades
 ---

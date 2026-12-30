@@ -11,10 +11,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import matter from 'gray-matter'
 import { fileURLToPath } from 'node:url'
+import { releaseVideoObject } from '../src/js/containers/Releases/releaseVideoMeta.js'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8')
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2}))?$/
+const ISO_DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/
 const ISO_DURATION = /^PT(\d+H)?(\d+M)?(\d+S)?$/
 const YT_ID = /^[A-Za-z0-9_-]{11}$/
 
@@ -42,6 +44,24 @@ test('the releases sitemap lists every release film with a duration', () => {
     const films = releases.filter((x) => x.video)
     assert.equal((xml.match(/<video:video>/g) || []).length, films.length)
     assert.equal((xml.match(/<video:duration>/g) || []).length, films.length)
+    const dates = [...xml.matchAll(/<video:publication_date>([^<]+)<\/video:publication_date>/g)].map((m) => m[1])
+    assert.equal(dates.length, films.length)
+    for (const date of dates) {
+        assert.match(date, ISO_DATETIME, `video:publication_date missing timezone: ${date}`)
+    }
+    for (const r of films) {
+        const vo = releaseVideoObject(
+            r,
+            `Catalyst ${r.version}`,
+            `https://catalyst.1mg.com/releases/${r.version}`,
+            'https://catalyst.1mg.com'
+        )
+        assert.match(vo.uploadDate, ISO_DATETIME, `${r.version}: VideoObject uploadDate missing timezone`)
+    }
+})
+
+test('self-hosted PNG social preview card exists', () => {
+    assert.ok(fs.existsSync(path.join(root, 'static/img/og-card.png')), 'static/img/og-card.png missing')
 })
 
 // Pages with talks: authored content that has a <VideoLinkGrid> or `videos:`.

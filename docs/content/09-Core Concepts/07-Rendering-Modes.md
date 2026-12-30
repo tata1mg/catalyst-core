@@ -1,5 +1,6 @@
 ---
-title: Rendering Modes
+title: "Rendering Modes: SSR, PPR & Static Cache"
+sidebar_label: "Rendering Modes"
 description: "Choose per route between streaming SSR, partial prerendering (PPR) with a cached shell, and a static full-page cache, and what each mode may depend on."
 slug: rendering-modes
 id: rendering-modes
@@ -7,7 +8,7 @@ id: rendering-modes
 
 # Rendering Modes
 
-Every route in Catalyst renders in one of three modes. They trade off how fresh the content is against how cheap it is to serve — pick per route based on whether the content is personalized, semi-dynamic, or truly the same for everyone. PPR and static are explicit per-route opt-ins via `Component.renderMode`; an unset `renderMode` is the streaming default. PPR also needs `PPR_ENABLE: true` in `config.json` (default off), which doubles as its kill switch.
+Every route in Catalyst renders in one of three modes. They trade off how fresh the content is against how cheap it is to serve — pick per route based on whether the content is personalized, semi-dynamic, or truly the same for everyone. PPR and static are explicit per-route opt-ins via `Component.renderMode`; an unset `renderMode` is the streaming default. PPR also needs `PPR_ENABLE: true` in `config.json` (default off), which doubles as its kill switch. Partial prerendering and static page caching shipped in [Catalyst 1.4.0](/releases/1.4.0).
 
 | Mode      | What's cached      | What's fresh per request          | Applies to bots | Data fetching API |
 | --------- | ------------------- | ----------------------------------- | ---------------- | ------------------- |

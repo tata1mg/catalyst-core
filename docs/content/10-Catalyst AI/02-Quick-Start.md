@@ -1,5 +1,6 @@
 ---
-title: Quick Start
+title: "Catalyst AI Quick Start: Web & Mobile"
+sidebar_label: "Quick Start"
 description: "Install Catalyst AI, configure a provider, ask your first question, move it on-device and handle errors, in about five minutes."
 slug: quick-start
 id: quick-start

@@ -2,14 +2,12 @@ import React from 'react'
 import { Head, Body } from 'catalyst-core'
 import manifest from '../src/js/generated/docsManifest.json'
 
-// Carried over from the Docusaurus config's headTags — without these every
-// shared link loses its social card.
-const SOCIAL_PREVIEW_IMAGE =
-    'https://onemg.gumlet.io/staging/2fdb0975-8f51-4fd1-bd7d-6375d793f581.svg'
 const SITE_URL = (process.env.SITE_URL || 'https://catalyst.1mg.com').replace(
     /\/$/,
     ''
 )
+// Self-hosted PNG social preview card: X, LinkedIn, Slack, and Discord ignore SVGs.
+const SOCIAL_PREVIEW_IMAGE = `${SITE_URL}/img/og-card.png`
 // originalUrl is percent-encoded; manifest URLs are not (53 old pages have spaces).
 const CANONICAL_BY_PATH = new Map(
     manifest.map((page) => [encodeURI(page.url), encodeURI(page.canonical)])
@@ -57,8 +55,10 @@ function Document(props) {
                 <meta property="og:image:secure_url" content={image} />
                 <meta
                     property="og:image:type"
-                    content={release ? 'image/jpeg' : 'image/svg+xml'}
+                    content={release ? 'image/jpeg' : 'image/png'}
                 />
+                {!release && <meta property="og:image:width" content="1200" />}
+                {!release && <meta property="og:image:height" content="630" />}
                 {release && (
                     <meta property="og:video" content={release.video} />
                 )}

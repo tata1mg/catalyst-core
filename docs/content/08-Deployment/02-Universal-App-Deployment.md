@@ -78,7 +78,7 @@ A release build checks the device when it opens, and on an emulator it shows a S
 
 `android.outputPath` moves the folder. The app targets Android API 36 (minimum 24), and its 64-bit native libraries are aligned for 16 KB memory pages, which Google Play requires for apps that target Android 15 and later.
 
-To upload, open the app in Play Console and go to Test and release > Testing > Internal testing. Create a release, upload the `.aab`, then review and roll it out to your tester list. On the first upload, Play App Signing keeps the app signing key and your key becomes the upload key.
+To upload, open the app in Play Console and go to Test and release > Testing > Internal testing. Create a release, upload the `.aab`, then review and roll it out to your tester list. On the first upload, Play App Signing keeps the app signing key and your key becomes the upload key. If your app uses Google Sign-In or FCM push notifications, see [Android Google Sign-In & Push Setup](/content/Guides%20and%20Tutorials/android-google-sign-in-and-push) for Play App Signing SHA-1 fingerprints, `google-services.json`, and what requires a new `.aab`.
 
 With `android.buildOptimisation` on, the release copies the whole `build/` folder into the app, so run a production `catalyst build` first. The app does not currently serve those files; see [Android Build Optimization](/content/Best%20Practices/android-build-optimization). Otherwise the app loads `url` and needs no web build.
 

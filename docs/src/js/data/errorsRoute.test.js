@@ -1,6 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { resolveErrorRequest, errorPageMeta, sanitizeCatalog, lookupEntry } from './errorsRoute.js'
+import {
+    resolveErrorRequest,
+    errorPageMeta,
+    sanitizeCatalog,
+    lookupEntry,
+    categoryContext,
+    relatedCodes,
+    errorStructuredData,
+} from './errorsRoute.js'
 
 const catalog = {
     'NATIVE-001': {
@@ -94,4 +102,53 @@ test('lookupEntry finds own codes only', () => {
         assert.equal(lookupEntry(catalog, code), null, String(code))
     }
     assert.equal(lookupEntry(null, 'NATIVE-001'), null)
+})
+
+test('categoryContext covers all supported error categories and falls back cleanly', () => {
+    const categories = [
+        'AI',
+        'ANDROID',
+        'BUNDLE',
+        'CCA',
+        'IOS',
+        'NATIVE',
+        'PREFLIGHT',
+        'PROCESS',
+        'RUNTIME-NATIVE',
+        'RUNTIME-WEB',
+    ]
+    for (const category of categories) {
+        const ctx = categoryContext(category)
+        assert.ok(ctx.summary.length >= 40, category)
+        assert.ok(ctx.guideLabel, category)
+        assert.ok(ctx.guideUrl.startsWith('/content/'), `${category}: ${ctx.guideUrl}`)
+    }
+    const fallback = categoryContext('constructor')
+    assert.equal(fallback.guideUrl, '/content/API Reference/error-api')
+})
+
+test('relatedCodes returns sorted same-category siblings without the current code', () => {
+    const multi = {
+        'NATIVE-003': { category: 'NATIVE', message: 'three' },
+        'NATIVE-001': { category: 'NATIVE', message: 'one' },
+        'NATIVE-002': { category: 'NATIVE', message: 'two' },
+        'IOS-001': { category: 'IOS', message: 'ios' },
+    }
+    assert.deepEqual(relatedCodes(multi, 'NATIVE', 'NATIVE-002'), [
+        { code: 'NATIVE-001', message: 'one' },
+        { code: 'NATIVE-003', message: 'three' },
+    ])
+    assert.equal(relatedCodes(multi, 'NATIVE', 'NATIVE-002', 1).length, 1)
+    assert.deepEqual(relatedCodes(null, 'NATIVE', 'NATIVE-001'), [])
+})
+
+test('errorStructuredData emits TechArticle and BreadcrumbList JSON-LD', () => {
+    const schema = errorStructuredData('NATIVE-001', catalog['NATIVE-001'], 'https://catalyst.1mg.com/')
+    assert.equal(schema.length, 2)
+    assert.equal(schema[0]['@type'], 'TechArticle')
+    assert.equal(schema[0].url, 'https://catalyst.1mg.com/errors/NATIVE/NATIVE-001')
+    assert.equal(schema[1]['@type'], 'BreadcrumbList')
+    assert.equal(schema[1].itemListElement.length, 4)
+    assert.equal(schema[1].itemListElement[2].item, 'https://catalyst.1mg.com/errors#NATIVE')
+    assert.equal(schema[1].itemListElement[3].item, 'https://catalyst.1mg.com/errors/NATIVE/NATIVE-001')
 })

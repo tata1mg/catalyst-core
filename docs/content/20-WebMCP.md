@@ -9,11 +9,11 @@ sidebar_position: 40
 
 # WebMCP
 
-WebMCP lets a page expose **tools** (named actions with a JSON-schema input) to an AI agent running in the browser. Catalyst ships it as `catalyst-core/webmcp`.
+WebMCP lets a page expose **tools** (named actions with a JSON-schema input) to an AI agent running in the browser. Catalyst ships it as `catalyst-core/webmcp` (introduced in [Catalyst 1.1.0](/releases/1.1.0)).
 
 WebMCP support is experimental. Its API, including `useTool`, `WebMcpProvider`, the route `tool` field, the `webmcp:*` document events, and `inspect`/`invokeTool`, may change in a minor release.
 
-> **Not the same as [MCP Integration](/content/mcp-integration).** That page is about a Node-side MCP server that helps AI *coding* tools understand your project. WebMCP runs in your *app's* browser tab and exposes the app's own actions to agents. AI coding tools using [Catalyst MCP](/content/mcp-integration) are told whether `WebMcpProvider` is mounted in the project and can offer to add it.
+> **Not the same as [MCP Integration](/content/mcp-integration) or [Chrome DevTools MCP](/content/chrome-devtools-mcp).** That page is about a Node-side MCP server that helps AI *coding* tools understand your project. WebMCP runs in your *app's* browser tab and exposes the app's own actions to agents. AI coding tools using [Catalyst MCP](/content/mcp-integration) are told whether `WebMcpProvider` is mounted in the project and can offer to add it.
 
 > **Status.** The opt-in DOM shim (`catalyst-core/webmcp/shim`) is the primary tested path. When a native `document.modelContext` or `navigator.modelContext` is already present, Catalyst selects it automatically and calls `registerTool(spec)` without a registration `AbortSignal`, unregistering via `receipt.unregister()` or `api.unregisterTool(name)`. Native implementations that require an `AbortSignal` to unregister may leave stale registrations after navigation; force the shim with `?webmcp=shim` or `localStorage.setItem("webmcp", "shim")` when needed.
 

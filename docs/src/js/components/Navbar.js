@@ -199,9 +199,20 @@ const Navbar = ({ onToggleSidebar, hasSidebar }) => {
                 >
                     Documentation
                 </Link>
-                <a href="/#features" onClick={closeMenu}>
+                <Link
+                    to="/#features"
+                    onClick={() => {
+                        closeMenu()
+                        if (
+                            window.location.pathname === '/' &&
+                            window.location.hash === '#features'
+                        ) {
+                            document.getElementById('features')?.scrollIntoView()
+                        }
+                    }}
+                >
                     Features
-                </a>
+                </Link>
                 <Link to="/releases" onClick={closeMenu}>
                     Releases
                 </Link>

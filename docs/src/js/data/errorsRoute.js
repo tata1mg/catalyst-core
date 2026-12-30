@@ -98,3 +98,130 @@ export function errorPageMeta(code, entry) {
         ),
     }
 }
+
+const CATEGORY_CONTEXT = {
+    AI: {
+        summary:
+            'AI errors come from the Catalyst AI server route, browser WebGPU workers, or on-device native model bridges when a provider, key, package, or capability is missing.',
+        guideLabel: 'Catalyst AI errors guide',
+        guideUrl: '/content/Catalyst AI/errors',
+    },
+    ANDROID: {
+        summary:
+            'Android errors happen while checking the Android SDK, emulators, Gradle toolchains, signing keys, or device builds during CLI commands.',
+        guideLabel: 'Android emulator setup guide',
+        guideUrl: '/content/Guides and Tutorials/android-emulator-setup',
+    },
+    BUNDLE: {
+        summary:
+            'Bundle errors are raised while Vite compiles or optimizes client and server builds for a Catalyst project.',
+        guideLabel: 'Vite customization guide',
+        guideUrl: '/content/Guides and Tutorials/vite-customization',
+    },
+    CCA: {
+        summary:
+            'CCA errors are emitted by create-catalyst-app when scaffolding a new Catalyst workspace or installing starter dependencies.',
+        guideLabel: 'Getting started guide',
+        guideUrl: '/content/Introduction/getting-started',
+    },
+    IOS: {
+        summary:
+            'iOS errors happen when Xcode, Command Line Tools, CocoaPods, simulators, or signing settings are missing or misconfigured during iOS commands.',
+        guideLabel: 'iOS simulator setup guide',
+        guideUrl: '/content/Guides and Tutorials/ios-emulator-setup',
+    },
+    NATIVE: {
+        summary:
+            'Native errors cover universal app configuration, WebBridge setup, and native shell integration shared across Android and iOS builds.',
+        guideLabel: 'Universal app overview',
+        guideUrl: '/content/Introduction/universal-app',
+    },
+    PREFLIGHT: {
+        summary:
+            'Preflight errors come from Catalyst CLI environment checks that run before starting dev servers or native builds.',
+        guideLabel: 'CLI reference',
+        guideUrl: '/content/cli-reference',
+    },
+    PROCESS: {
+        summary:
+            'Process errors indicate a CLI subprocess, dev server, or native build command exited unexpectedly or could not be spawned.',
+        guideLabel: 'CLI reference',
+        guideUrl: '/content/cli-reference',
+    },
+    'RUNTIME-NATIVE': {
+        summary:
+            'Native runtime errors occur inside the iOS or Android WebView shell when a bridge action, permission prompt, or device API fails.',
+        guideLabel: 'Error API reference',
+        guideUrl: '/content/API Reference/error-api',
+    },
+    'RUNTIME-WEB': {
+        summary:
+            'Web runtime errors occur during SSR, streaming, PPR, hydration, or client navigation in a Catalyst app.',
+        guideLabel: 'Rendering modes guide',
+        guideUrl: '/content/Core Concepts/rendering-modes',
+    },
+}
+
+const DEFAULT_CATEGORY_CONTEXT = {
+    summary:
+        'This error is part of the Catalyst framework error catalog. Check the details and suggested action above to resolve it.',
+    guideLabel: 'Error API reference',
+    guideUrl: '/content/API Reference/error-api',
+}
+
+/** Category description and related guide link for an error reference page. */
+export function categoryContext(category) {
+    return (
+        (category && Object.hasOwn(CATEGORY_CONTEXT, category)
+            ? CATEGORY_CONTEXT[category]
+            : null) || DEFAULT_CATEGORY_CONTEXT
+    )
+}
+
+/** Up to `limit` sibling error codes in the same category, excluding `currentCode`. */
+export function relatedCodes(catalog, category, currentCode, limit = 6) {
+    if (!catalog || !category || limit <= 0) return []
+    return Object.entries(catalog)
+        .filter(([code, entry]) => entry?.category === category && code !== currentCode)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .slice(0, limit)
+        .map(([code, entry]) => ({ code, message: entry.message }))
+}
+
+/** schema.org TechArticle + BreadcrumbList JSON-LD for a valid error code page. */
+export function errorStructuredData(
+    code,
+    entry,
+    siteUrl = 'https://catalyst.1mg.com'
+) {
+    const origin = siteUrl.replace(/\/$/, '')
+    const { title, description } = errorPageMeta(code, entry)
+    const category = entry.category
+    const url = `${origin}/errors/${encodeURIComponent(category)}/${encodeURIComponent(code)}`
+    return [
+        {
+            '@context': 'https://schema.org',
+            '@type': 'TechArticle',
+            headline: title.replace(/ \| Catalyst$/, ''),
+            description,
+            url,
+            inLanguage: 'en',
+            isPartOf: { '@type': 'WebSite', name: 'Catalyst', url: origin },
+        },
+        {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Catalyst', item: origin },
+                { '@type': 'ListItem', position: 2, name: 'Errors', item: `${origin}/errors` },
+                {
+                    '@type': 'ListItem',
+                    position: 3,
+                    name: category,
+                    item: `${origin}/errors#${encodeURIComponent(category)}`,
+                },
+                { '@type': 'ListItem', position: 4, name: code, item: url },
+            ],
+        },
+    ]
+}

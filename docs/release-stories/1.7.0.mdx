@@ -37,7 +37,7 @@ The home page loads slowly. Make it faster.
 
 </Snippets>
 
-After you upgrade, restart the MCP server in your editor or agent. Chrome DevTools MCP is a separate server from the Chrome team. Without it, the agent gives you the same steps to follow by hand. Details: [browser debugging setup](/content/mcp-integration#browser-debugging-benchmarking-and-report-analysis) and the [upgrade notes](/content/Migration/1.6.1-to-1.7.0).
+After you upgrade, restart the MCP server in your editor or agent. Chrome DevTools MCP is a separate server from the Chrome team. Without it, the agent gives you the same steps to follow by hand. Details: [Chrome DevTools MCP setup](/content/chrome-devtools-mcp) and the [upgrade notes](/content/Migration/1.6.1-to-1.7.0).
 
 </Section>
 
@@ -59,7 +59,7 @@ Tell your agent what looks wrong: an empty widget, a blank page, a hydration err
 
 <Feature title="Page state in one call" code="get_runtime_snapshot" by="samarpit-sachan" pr="687">
 
-If your app mounts `WebMcpProvider`, development builds register this WebMCP tool. It returns the route's data keys, fetch errors, the shape of the data and Web Vitals. It never returns the data's values, and production builds do not register it.
+If your app mounts `WebMcpProvider`, development builds register this [WebMCP](/content/webmcp) tool. It returns the route's data keys, fetch errors, the shape of the data and Web Vitals. It never returns the data's values, and production builds do not register it.
 
 </Feature>
 

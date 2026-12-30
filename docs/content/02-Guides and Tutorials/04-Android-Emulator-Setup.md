@@ -1,7 +1,7 @@
 ---
-title: "Android Emulator Setup for Catalyst Apps"
+title: "Android Emulator Setup: SDK, API 36 & CLI"
 sidebar_label: "Android Emulator Setup"
-description: "Set up the Android emulator to run your Catalyst universal app without Android Studio: automatic JDK, SDK and system image install, plus troubleshooting."
+description: "Install the Android SDK, accept licenses with sdkmanager, create an API 36 emulator, and run Catalyst Android apps from the CLI without Android Studio."
 slug: android-emulator-setup
 id: android-emulator-setup
 ---
@@ -35,7 +35,7 @@ A release build or a run on a connected phone skips the emulator and its system 
 
 ## Without a terminal
 
-In CI, or when an agent runs the command, nothing is asked. A step that needs an answer fails at once with [NATIVE-005](https://github.com/tata1mg/catalyst-core/blob/main/errors/NATIVE/NATIVE-005.md), and the message names the flag that answers it:
+In CI, or when an agent runs the command, nothing is asked. A step that needs an answer fails at once with [NATIVE-005](/errors/NATIVE/NATIVE-005), and the message names the flag that answers it:
 
 ```bash
 npx catalyst buildApp:android --yes --accept-licenses
@@ -44,7 +44,7 @@ npx catalyst buildApp:android --yes --accept-licenses
 - `--yes` allows the downloads and installs: the JDK through Homebrew, the SDK packages and the emulator.
 - `--accept-licenses` accepts the Android SDK licences.
 
-Commands also run without prompts when the `CI` environment variable is set. A declined install fails with [ANDROID-008](https://github.com/tata1mg/catalyst-core/blob/main/errors/ANDROID/ANDROID-008.md), and a missing JDK with [ANDROID-007](https://github.com/tata1mg/catalyst-core/blob/main/errors/ANDROID/ANDROID-007.md).
+Commands also run without prompts when the `CI` environment variable is set. A declined install fails with [ANDROID-008](/errors/ANDROID/ANDROID-008), and a missing JDK with [ANDROID-007](/errors/ANDROID/ANDROID-007).
 
 ---
 
@@ -110,12 +110,35 @@ To set the app icon, replace `public/icon.png` with a square PNG of at least 102
 
 ---
 
+## Useful SDK and emulator commands
+
+If you need to accept licenses, install API 36 packages manually, or verify an emulator or device:
+
+```bash
+# Review and accept pending Android SDK licenses
+sdkmanager --licenses
+
+# Install the API 36 SDK packages Catalyst targets
+sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "emulator"
+
+# List available Android Virtual Devices (AVDs)
+emulator -list-avds
+
+# Check connected phones and running emulators
+adb devices
+```
+
+Setting up Google Sign-In or FCM push notifications on Android (including `~/.android/debug.keystore` SHA-1 fingerprints and `google-services.json`)? See [Android Google Sign-In & Push Setup](/content/Guides%20and%20Tutorials/android-google-sign-in-and-push).
+
+---
+
 ## Troubleshooting
 
 | Issue | Solution |
 |-------|----------|
-| [ANDROID-007](https://github.com/tata1mg/catalyst-core/blob/main/errors/ANDROID/ANDROID-007.md) No JDK 17 to 23 found | Install JDK 17 or 21 (`brew install --cask zulu@17` or `openjdk-17-jdk`) and set `JAVA_HOME`, or run again in a terminal or with `--yes` |
-| [ANDROID-008](https://github.com/tata1mg/catalyst-core/blob/main/errors/ANDROID/ANDROID-008.md) Android SDK setup was declined | Run again and answer yes, or pass `--yes` and `--accept-licenses` |
-| [ANDROID-009](https://github.com/tata1mg/catalyst-core/blob/main/errors/ANDROID/ANDROID-009.md) Command-line tools did not install | Check your network or proxy, then retry |
-| [ANDROID-011](https://github.com/tata1mg/catalyst-core/blob/main/errors/ANDROID/ANDROID-011.md) No Android phone connected | Turn on USB debugging, accept the prompt on the phone and check `adb devices`, or drop `--device` |
+| [ANDROID-007](/errors/ANDROID/ANDROID-007) No JDK 17 to 23 found | Install JDK 17 or 21 (`brew install --cask zulu@17` or `openjdk-17-jdk`) and set `JAVA_HOME`, or run again in a terminal or with `--yes` |
+| [ANDROID-008](/errors/ANDROID/ANDROID-008) Android SDK setup was declined | Run again and answer yes, or pass `--yes` and `--accept-licenses` |
+| [ANDROID-009](/errors/ANDROID/ANDROID-009) Command-line tools did not install | Check your network or proxy, then retry |
+| [ANDROID-011](/errors/ANDROID/ANDROID-011) No Android phone connected | Turn on USB debugging, accept the prompt on the phone and check `adb devices`, or drop `--device` |
+| SDK licenses not accepted | Run `sdkmanager --licenses`, or pass `--accept-licenses` to `npx catalyst buildApp:android` |
 | Slow first boot | The first boot of a new emulator takes a few minutes |
