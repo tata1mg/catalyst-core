@@ -1,0 +1,23 @@
+packages/catalyst-core/changelog.md
+  s_3c99cfd5719784::t_3067a0a20a5a30 14
+packages/catalyst-core/src/web-router/components/PPR.test.jsx
+  s_3c99cfd5719784::t_2f9a3749244a99 2,139-140,142,144-145,147,149-150,184,186,197,199-200
+packages/catalyst-core/src/web-router/components/PPR.tsx
+  s_3c99cfd5719784::t_32c630f33e92d9 7,102-104,113
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "01f92053604080ff90490a52cc730059a62330ab",
+  "prompts": {},
+  "sessions": {
+    "s_3c99cfd5719784": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "742bd765-9d55-4cce-b9d8-0c8dd0723987",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
