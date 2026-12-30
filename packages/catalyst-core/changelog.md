@@ -6,6 +6,10 @@
 
 - Catalyst MCP: `query_knowledge` answers upgrade questions for every release from 1.3.4 to 1.8.0. It also has new entries for `usePipeline`, `useLiveTranscribe`, AI size limits, moving to Vite 8, Windows, `AGENTS.md`, and native features on a second address.
 
+### Fixed
+
+- Web workers load in production. A worker made with `new Worker(new URL("./worker.js", import.meta.url))`, and any file it imports, was built into `build/assets`, which `catalyst serve` does not serve, so its request got the app's HTML page. They are now in `client/assets` with everything else.
+
 ## [1.8.0] - 2026-12-28
 
 ### Added
