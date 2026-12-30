@@ -150,6 +150,10 @@ browser opens the WebSocket itself with a one-use token, so the API key never le
   `onStatus` is `"connecting"`, `"listening"`, `"finishing"` or `"closed"`. `useLiveTranscribe({ basePath, model, onFinished })`
   wraps it as `{ start, stop, cancel, state, listening, partial, text, level, seconds, error }`. The microphone is released
   however the session ends (stop, cancel, an unexpected close, unmount).
+- **On the device.** `useLiveTranscribe({ provider: "device", language })` runs an engine of your own instead, registered once with
+  `registerDeviceSpeechEngine(() => import("./speech-engine.js"))`. The engine exports `createSession({ language, onPartial, onFinal,
+  onProgress, onError, signal })` and gets mono 16 kHz samples. The audio never leaves the page, and there is no route or key.
+  `deviceSpeechSupport()` tells whether it can run, and `prepareDeviceSpeech(options)` loads it ahead of time.
 
 ## Long recordings
 

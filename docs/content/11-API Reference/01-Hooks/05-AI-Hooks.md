@@ -166,7 +166,7 @@ Import these symbols from `catalyst-core/hooks`. Their implementation requires a
 
 ### `useLiveTranscribe`
 
-`useLiveTranscribe({ basePath, model, onFinished } = {})` streams the microphone to Gemini Live. It returns `start`, `stop`, `cancel`, `state`, `listening`, `partial`, `text`, `level`, `seconds`, and `error`. `stop()` resolves the transcript; permission and connection failures surface in `error`. Example: `const live = useLiveTranscribe({ onFinished: (text) => setNote(text) })`, then call `live.start()` from a button.
+`useLiveTranscribe({ provider, basePath, model, language, onFinished } = {})` streams the microphone to Gemini Live, or with `provider: "device"` to the engine from `registerDeviceSpeechEngine`, which gets `language` as you pass it. It returns `start`, `stop`, `cancel`, `state`, `listening`, `partial`, `text`, `level`, `seconds`, `progress`, and `error`. `progress` is `{ percent }` while an on-device engine downloads its model, otherwise `null`. `stop()` resolves the transcript; permission and connection failures surface in `error`. Example: `const live = useLiveTranscribe({ onFinished: (text) => setNote(text) })`, then call `live.start()` from a button.
 
 ### `registerDeviceImageEngine`
 
@@ -179,3 +179,15 @@ Import these symbols from `catalyst-core/hooks`. Their implementation requires a
 ### `unloadDeviceImage`
 
 `unloadDeviceImage()` resolves `void` after releasing an initialized device model from memory. Cached downloads remain. Missing loaders and unavailable models are treated as no-ops; an engine unload failure can reject. Example: `await unloadDeviceImage()`.
+
+### `registerDeviceSpeechEngine`
+
+`registerDeviceSpeechEngine(loader)` synchronously registers an async loader for `useLiveTranscribe({ provider: "device" })`. The loader resolves an engine: an object, or a module with such a default export, that has `createSession({ language, onPartial, onFinal, onProgress, onError, signal })`. A session has `push(samples)`, which gets mono `Float32Array` pieces at 16 kHz, `finish()`, which resolves the whole text, and `cancel()`. An optional `prepare(options)` loads what the engine needs ahead of time. The microphone opens as soon as `start()` is called, and what is said while the engine still loads is kept for it. The audio stays on the page. Pass `null` to clear the registration. Example: `registerDeviceSpeechEngine(() => import("./speech-engine.js"))`.
+
+### `deviceSpeechSupport`
+
+`deviceSpeechSupport()` resolves `{ available, reason? }` without loading anything. Unavailable results explain a missing engine, a page that cannot use the microphone, a browser without WebAssembly, or a missing `catalyst-ai` installation. Example: `const { available } = await deviceSpeechSupport()`.
+
+### `prepareDeviceSpeech`
+
+`prepareDeviceSpeech(options)` loads the registered engine and calls its `prepare(options)`, so the first words do not wait for a download. It resolves `true`, or `false` when the engine could not load, and never rejects. Example: `await prepareDeviceSpeech({ language: "en" })`.

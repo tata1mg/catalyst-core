@@ -111,6 +111,42 @@ function Reader({ text }) {
 - `useLiveTranscribe()` streams the microphone to a live model and gives you `listening`, `partial`, `text`, `level`, `seconds`, `start()` and
   `stop()`. It uses Gemini Live: set `liveModel` in the `gemini` entry of `AI_CONFIG.providers`. Without one the route answers 400 ("no model specified and provider has no liveModel configured").
 
+### Live speech on the device
+
+Set `provider: "device"` to transcribe with an engine of your own, such as a speech model compiled to WebAssembly. Words appear while the
+person talks, nothing leaves the page, and there is no server route or key. Register the engine once:
+
+```javascript
+import { registerDeviceSpeechEngine, useLiveTranscribe } from "catalyst-core/hooks";
+
+registerDeviceSpeechEngine(() => import("./speech-engine.js"));
+
+function Dictate({ onText }) {
+  const { start, stop, listening, partial, progress, error } = useLiveTranscribe({ provider: "device", language: "en", onFinished: onText });
+  return (
+    <>
+      <button onClick={listening ? stop : start}>{listening ? "Done" : "Speak"}</button>
+      {progress && <p>Getting the speech model: {progress.percent}%</p>}
+      <p>{partial}</p>
+      {error && <p role="alert">{error}</p>}
+    </>
+  );
+}
+```
+
+```javascript title="speech-engine.js"
+export async function createSession({ language, onPartial, onFinal, onProgress, onError, signal }) {
+  const recogniser = await loadRecogniser(language, onProgress); // yours
+  return {
+    push: (samples) => onPartial(recogniser.hear(samples)), // Float32Array, mono, 16 kHz
+    finish: async () => recogniser.end(), // the whole text
+    cancel: () => recogniser.free(),
+  };
+}
+```
+
+The microphone opens at the tap. What is said while the engine still loads is kept, so nobody has to wait before they can speak.
+
 ### Pictures on the device (desktop browsers)
 
 Set `provider: "device"` to make the picture in the browser with SD-Turbo on WebGPU: free, nothing leaves the machine. The engine is not

@@ -63,18 +63,31 @@ export function createGenerationApi(getPkg: () => any) {
         async unloadDeviceImage(): Promise<void> {
             await getPkg()?.unloadDeviceImage?.()
         },
+        /** Registers the app's on-device speech engine once at startup: registerDeviceSpeechEngine(() => import("./speech-engine.js")). Then useLiveTranscribe accepts provider "device". */
+        registerDeviceSpeechEngine(loader: (() => Promise<unknown>) | null) {
+            getPkg()?.registerDeviceSpeechEngine?.(loader)
+        },
+        /** { available, reason? }: whether live speech-to-text on the device can run here (a registered engine and a microphone). */
+        async deviceSpeechSupport(): Promise<{ available: boolean; reason?: string }> {
+            const pkg = getPkg()
+            return pkg?.deviceSpeechSupport ? pkg.deviceSpeechSupport() : { available: false, reason: missing("deviceSpeechSupport", getPkg).message }
+        },
+        /** Loads the speech engine before anyone speaks. Resolves false when it could not; never rejects. */
+        async prepareDeviceSpeech(options: Record<string, unknown> = {}): Promise<boolean> {
+            return (await getPkg()?.prepareDeviceSpeech?.(options)) ?? false
+        },
         /** Decodes one recorded clip and returns it as 16 kHz mono WAV chunks that each fit an on-device encoder: { chunks: [{ data, startSec, endSec, silent }], durationSec, truncated }. */
         async prepareAudioChunks(dataUrl: string, options: { chunkSeconds?: number; maxSeconds?: number } = {}): Promise<{ chunks: { data: string; startSec: number; endSec: number; silent: boolean }[]; durationSec: number; truncated: boolean }> {
             const pkg = getPkg()
             if (!pkg?.prepareAudioChunks) throw missing("prepareAudioChunks", getPkg)
             return pkg.prepareAudioChunks(dataUrl, options)
         },
-        /** Live speech-to-text over the Gemini Live API: { start, stop, cancel, state, listening, partial, text, level, seconds, error }. */
+        /** Live speech-to-text over the Gemini Live API, or with provider "device" in the app's own engine: { start, stop, cancel, state, listening, partial, text, level, seconds, progress, error }. */
         useLiveTranscribe(options: Record<string, unknown> = {}): any {
             const pkg = getPkg()
             return pkg?.useLiveTranscribe
                 ? pkg.useLiveTranscribe(options)
-                : { ...idle("useLiveTranscribe", {}), state: "idle", listening: false, partial: "", text: "", level: 0, seconds: 0, error: missing("useLiveTranscribe", getPkg).message, start: async () => {}, stop: async () => "" }
+                : { ...idle("useLiveTranscribe", {}), state: "idle", listening: false, partial: "", text: "", level: 0, seconds: 0, progress: null, error: missing("useLiveTranscribe", getPkg).message, start: async () => {}, stop: async () => "" }
         },
         /** { speak(text, overrides), audio, url, loading, error, usage, cancel, reset }. */
         useSpeech(options: Record<string, unknown> = {}): any {
@@ -91,6 +104,9 @@ export const useImageGen = api.useImageGen
 export const useSpeech = api.useSpeech
 export const useLiveTranscribe = api.useLiveTranscribe
 export const registerDeviceImageEngine = api.registerDeviceImageEngine
+export const registerDeviceSpeechEngine = api.registerDeviceSpeechEngine
+export const deviceSpeechSupport = api.deviceSpeechSupport
+export const prepareDeviceSpeech = api.prepareDeviceSpeech
 export const deviceImageSupport = api.deviceImageSupport
 export const unloadDeviceImage = api.unloadDeviceImage
 export const prepareAudioChunks = api.prepareAudioChunks
