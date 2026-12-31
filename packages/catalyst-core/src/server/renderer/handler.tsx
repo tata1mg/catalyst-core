@@ -750,7 +750,7 @@ const _renderMarkUp = async (
                 // Nonces React's own streamed inline scripts (Suspense boundary swaps)
                 nonce,
                 onShellReady() {
-                    res.setHeader("content-type", "text/html")
+                    res.setHeader("content-type", "text/html; charset=utf-8")
                     pipe(tail)
                 },
 

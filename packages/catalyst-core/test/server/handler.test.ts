@@ -114,6 +114,18 @@ describe("SSR handler", () => {
         expect(res.isEnded()).toBe(true)
     })
 
+    it("keeps charset=utf-8 on the content-type once the shell starts streaming (#231)", async () => {
+        const { default: handler } = await import("../../src/server/renderer/handler.jsx")
+        const { req, res } = makeReqRes("/")
+
+        await handler(req, res)
+        await res.waitForEnd()
+
+        // onShellReady used to overwrite this with a bare "text/html", so
+        // browsers fell back to a non-UTF-8 decoding for non-ASCII text.
+        expect(res.headers["content-type"]).toBe("text/html; charset=utf-8")
+    })
+
     it("returns a 404 status for a catch-all (no concrete) route match", async () => {
         const { default: handler } = await import("../../src/server/renderer/handler.jsx")
         const { req, res } = makeReqRes("/does-not-exist")
