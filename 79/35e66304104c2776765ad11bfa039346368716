@@ -1,0 +1,39 @@
+"docs/content/02-Guides and Tutorials/07-Sentry.md"
+  s_3c99cfd5719784::t_f688eb250cd204 23-24
+"docs/content/02-Guides and Tutorials/12-Vite-Customization.md"
+  s_3c99cfd5719784::t_cb6491f2a670fc 130-149
+"docs/content/10-Catalyst AI/01-What-is-Catalyst-AI.md"
+  s_3c99cfd5719784::t_5a0374f32ad987 80
+"docs/content/10-Catalyst AI/04-Choosing-a-Hook.md"
+  s_3c99cfd5719784::t_3670b175e1e369 116
+"docs/content/10-Catalyst AI/05-Errors.md"
+  s_3c99cfd5719784::t_e8b728f9b19d4e 29
+docs/content/12-Migration/02-Version-Upgrades.md
+  s_3c99cfd5719784::t_d5aa132164ad98 4,13-14
+docs/content/12-Migration/12-1.8.0-to-1.9.0.md
+  s_3c99cfd5719784::t_c82fff07eacb0b 1-52
+packages/catalyst-ai/README.md
+  s_3c99cfd5719784::t_91a0594d62668f 20,151,160,192-193,195-196,233-237,243-244
+packages/catalyst-core/changelog.md
+  s_3c99cfd5719784::t_cd6c21a788098e 5-6,9-10
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_3c99cfd5719784::t_5cc3a4c34be732 1292,1307-1308,2647-2695,2874-2875,2888-2889,2899-2927
+packages/catalyst-core/mcp_v2/test/knowledge.test.ts
+  s_3c99cfd5719784::t_e2e6d7774b7c81 158
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7935e66304104c2776765ad11bfa039346368716",
+  "prompts": {},
+  "sessions": {
+    "s_3c99cfd5719784": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "742bd765-9d55-4cce-b9d8-0c8dd0723987",
+        "model": "unknown"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

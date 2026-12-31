@@ -1,0 +1,30 @@
+docs/content/15-MCP.md
+  h_d7d9de1560f99e 123,125
+docs/content/20-WebMCP.md
+  h_d7d9de1560f99e 16
+docs/content/21-Chrome-DevTools-MCP.md
+  h_d7d9de1560f99e 1-100
+docs/release-stories/1.7.0.mdx
+  h_d7d9de1560f99e 40
+docs/src/js/components/Navbar.js
+  h_d7d9de1560f99e 202-213,215
+docs/src/js/components/ScrollReset.js
+  h_d7d9de1560f99e 11-15,19,23-24,27-28,31-44
+docs/src/js/components/SearchModal.js
+  h_d7d9de1560f99e 3,7,18-23,27,31,66,68-69,71,76-82,114-117
+docs/src/js/containers/Landing/Landing.js
+  h_d7d9de1560f99e 347-349
+docs/src/static/css/base/docs.scss
+  h_d7d9de1560f99e 562,567-582
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1ac0d106931805ffb896a4ecb3ff94453c8ca8b6",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

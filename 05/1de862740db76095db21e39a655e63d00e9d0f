@@ -1,0 +1,14 @@
+docs/src/js/containers/Releases/Releases.scss
+  h_d7d9de1560f99e 495,599,609,832-833,856,860,871
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "051de862740db76095db21e39a655e63d00e9d0f",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+docs/src/js/containers/Releases/ReleaseWatchPage.js
+  h_d7d9de1560f99e 4-10,13-20,30-32,37,45-58,62-68,70-77,80-134,138-244
+docs/src/js/containers/Releases/Releases.scss
+  h_d7d9de1560f99e 208,495,499-509,512-524,528-551,554,557-565,568-584,586-587,589,592,595,597-601,606-633,638-643,646-650,653-660,662-709,711-732,738,741-744,746,748-751,754-774,778-803,805-866,868-870,873-879,882-922
+docs/src/js/containers/Releases/ReleasesIndex.js
+  h_d7d9de1560f99e 56-58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6db0ae7fd4849920b2f00cb627ef98c372c015be",
+  "prompts": {},
+  "humans": {
+    "h_d7d9de1560f99e": {
+      "author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

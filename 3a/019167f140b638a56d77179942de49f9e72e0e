@@ -1,0 +1,14 @@
+packages/catalyst-core/changelog.md
+  h_3ac7a2feb39561 3,16-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "3a019167f140b638a56d77179942de49f9e72e0e",
+  "prompts": {},
+  "humans": {
+    "h_3ac7a2feb39561": {
+      "author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

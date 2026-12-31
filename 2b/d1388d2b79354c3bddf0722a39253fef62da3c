@@ -1,0 +1,23 @@
+packages/catalyst-core/changelog.md
+  s_3c99cfd5719784::t_a31ed06390b8ea 11,13
+packages/catalyst-core/test/vite/stableChunkNamesBuild.test.ts
+  s_3c99cfd5719784::t_8e585833034e36 451-452,458,464
+packages/catalyst-core/test/vite/viteConfigResolve.test.ts
+  s_3c99cfd5719784::t_ffc8ded21bedc2 7,48,51,54-55,69-76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "2bd1388d2b79354c3bddf0722a39253fef62da3c",
+  "prompts": {},
+  "sessions": {
+    "s_3c99cfd5719784": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "742bd765-9d55-4cce-b9d8-0c8dd0723987",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+"docs/content/02-Guides and Tutorials/10-Customising-Shell.md"
+  s_725e246b8858b4::t_35c1b414188a2a 83
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_725e246b8858b4::t_1e546d48db6e09 36
+"docs/content/14-Best Practices/04-CSRF.md"
+  s_725e246b8858b4::t_eb1271f6679fe7 34,53,66
+packages/catalyst-core/context.md
+  s_725e246b8858b4::t_403bb475904f3c 135
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_725e246b8858b4::t_52ec628337c32b 1552
+packages/catalyst-core/src/server/renderer/document/Head.tsx
+  s_725e246b8858b4::t_e2b6087ee37865 41,45
+packages/catalyst-core/src/server/renderer/handler.tsx
+  s_725e246b8858b4::t_6b0dc99dae77e8 525,528,681,734,914,916,1287
+packages/catalyst-core/src/server/utils/cspNonce.ts
+  s_725e246b8858b4::t_591137eb6ce469 3-4
+packages/catalyst-core/src/web-router/components/MetaTag.tsx
+  s_725e246b8858b4::t_a5dfbf50b08008 54
+packages/catalyst-core/test/server/handler.assets.test.ts
+  s_725e246b8858b4::t_bec8b3e87306c4 423,437-438,452
+packages/catalyst-core/test/server/handler.ppr.test.ts
+  s_725e246b8858b4::t_9c4b8d130b5e5a 625,627,699
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7030ae07741977e4cb8f8297ae8af69428f98461",
+  "prompts": {},
+  "sessions": {
+    "s_725e246b8858b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a297f5-027a-7fc2-8035-2a2abb7ca482",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+packages/catalyst-core/test/server/cspNonce.test.ts
+  s_725e246b8858b4::t_5ec22485093433 30,53
+"docs/content/11-API Reference/02-Configuration.mdx"
+  s_725e246b8858b4::t_1eb427b349ddfd 36
+packages/catalyst-core/src/server/renderer/document/Head.tsx
+  s_725e246b8858b4::t_f956a4053b9639 45-47
+  s_725e246b8858b4::t_c82c785aa420ef 41
+packages/catalyst-core/test/server/handler.assets.test.ts
+  s_725e246b8858b4::t_5ec22485093433 423,437-440,454-460,485
+"docs/content/14-Best Practices/04-CSRF.md"
+  s_725e246b8858b4::t_20500bbf4e9032 53-62
+  s_725e246b8858b4::t_1eb427b349ddfd 34,75
+packages/catalyst-core/context.md
+  s_725e246b8858b4::t_1eb427b349ddfd 135
+packages/catalyst-core/test/server/handler.ppr.test.ts
+  s_725e246b8858b4::t_5ec22485093433 625-626,628-629,631,633-635,705-706,716-719,725-740
+packages/catalyst-core/mcp_v2/knowledge-base.json
+  s_725e246b8858b4::t_1eb427b349ddfd 1552
+packages/catalyst-core/src/server/renderer/handler.tsx
+  s_725e246b8858b4::t_dc4ddb6b73e28d 525-526,529,682,926,998,1239
+  s_725e246b8858b4::t_f956a4053b9639 915-924
+  s_725e246b8858b4::t_c82c785aa420ef 735,1299
+packages/catalyst-core/src/web-router/components/SsrRequestContext.tsx
+  s_725e246b8858b4::t_dc4ddb6b73e28d 12
+packages/catalyst-core/src/web-router/components/MetaTag.tsx
+  s_725e246b8858b4::t_f956a4053b9639 58-60
+  s_725e246b8858b4::t_dc4ddb6b73e28d 5,27,56-57,61-67
+"docs/content/02-Guides and Tutorials/10-Customising-Shell.md"
+  s_725e246b8858b4::t_1eb427b349ddfd 83
+  s_725e246b8858b4::t_20500bbf4e9032 94
+packages/catalyst-core/src/server/utils/cspNonce.ts
+  s_725e246b8858b4::t_c82c785aa420ef 3-4,26-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c0f46363a6a501524c798e939daf5c012ca4af92",
+  "prompts": {},
+  "sessions": {
+    "s_725e246b8858b4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a297f5-027a-7fc2-8035-2a2abb7ca482",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "mayankmahavar1mg <mayank.mahavar@1mg.com>"
+    }
+  }
+}

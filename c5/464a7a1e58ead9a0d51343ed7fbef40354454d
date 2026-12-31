@@ -1,0 +1,27 @@
+"docs/content/09-Core Concepts/07-Rendering-Modes.md"
+  s_3abc2d2bdc7543::t_6ea79c2ddd0584 41-42
+packages/catalyst-core/changelog.md
+  s_3abc2d2bdc7543::t_21dae5391ae34e 9-12
+packages/catalyst-core/src/server/renderer/handler.tsx
+  s_3abc2d2bdc7543::t_b577c117b030b7 644-648,755,853
+packages/catalyst-core/test/server/fixtures/template/src/js/routes/index.jsx
+  s_3abc2d2bdc7543::t_7b762ae57bd924 229-265,279-281
+packages/catalyst-core/test/server/handler.ppr.test.ts
+  s_3abc2d2bdc7543::t_7efdf351f3615f 264-307
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c5464a7a1e58ead9a0d51343ed7fbef40354454d",
+  "prompts": {},
+  "sessions": {
+    "s_3abc2d2bdc7543": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "848514ed-2a11-4b16-8553-6e865688d7f5",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Ashref Raj <ashref.raj@1mg.com>"
+    }
+  }
+}

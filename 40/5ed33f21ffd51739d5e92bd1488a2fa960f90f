@@ -1,0 +1,19 @@
+docs/package-lock.json
+  s_3c99cfd5719784::t_773c42e3cfa4cc 5634-5636,6527-6529
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "405ed33f21ffd51739d5e92bd1488a2fa960f90f",
+  "prompts": {},
+  "sessions": {
+    "s_3c99cfd5719784": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "742bd765-9d55-4cce-b9d8-0c8dd0723987",
+        "model": "unknown"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}

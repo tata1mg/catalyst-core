@@ -1,0 +1,18 @@
+packages/catalyst-core/changelog.md
+  h_3ac7a2feb39561 9-12
+packages/catalyst-core/src/native/buildIos/build.js
+  h_3ac7a2feb39561 236-245,323-325
+packages/catalyst-core/test/native/iosBuildPhase.test.ts
+  h_3ac7a2feb39561 1-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e3b2adf3911550cfc2dafac81e8cb0a4fca17d73",
+  "prompts": {},
+  "humans": {
+    "h_3ac7a2feb39561": {
+      "author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
