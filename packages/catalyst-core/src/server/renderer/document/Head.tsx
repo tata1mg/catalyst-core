@@ -10,6 +10,7 @@ export function Head(props) {
     const {
         inlineCss,
         deferredRouteInlineCss,
+        inlinedCssMarkers,
         jsScripts,
         criticalPreloadLinks,
         deferredPreloadLinks,
@@ -43,6 +44,9 @@ export function Head(props) {
             {/* Deferred CSS from prior SSRs on this route — avoids late layout from post-body <style> */}
             {/* nosemgrep: typescript.react.security.audit.react-dangerouslysetinnerhtml.react-dangerouslysetinnerhtml - deferredRouteInlineCss is compiled CSS read from disk (readCssFromDisk), sourced from the app's own build output, never from request/user input. */}
             {deferredRouteInlineCss && <style dangerouslySetInnerHTML={{ __html: deferredRouteInlineCss }} />}
+
+            {/* Disabled links for the CSS inlined above, so Vite's preload helper does not download it again */}
+            {!isBot && inlinedCssMarkers}
 
             {/* JS modules */}
             {!isBot && jsScripts}

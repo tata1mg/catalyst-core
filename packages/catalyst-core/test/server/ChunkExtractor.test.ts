@@ -141,7 +141,10 @@ describe("ChunkExtractor", () => {
         const ce = new ChunkExtractor({
             includeStaticImports: true,
             manifest: {
-                "pages/Home": { file: "assets/home.js", imports: ["_missing.js", "_vendor.js", "_vendor.js"] },
+                "pages/Home": {
+                    file: "assets/home.js",
+                    imports: ["_missing.js", "_vendor.js", "_vendor.js"],
+                },
                 "_vendor.js": { file: "assets/vendor.js", imports: ["pages/Home"] },
             },
         })
@@ -162,7 +165,11 @@ describe("ChunkExtractor", () => {
         ce.addComponent("widgets/Lazy")
         ce.preloadRouteCss([{ route: { component: { __cacheKey: "widgets/Shared" } } }])
         const shared = "https://cdn.example.com/static/assets/shared.js"
-        expect(ce.getCriticalAssets()).toEqual({ js: [shared], scripts: [shared], css: ["assets/shared.css"] })
+        expect(ce.getCriticalAssets()).toEqual({
+            js: [shared],
+            scripts: [shared],
+            css: ["assets/shared.css"],
+        })
         expect(ce.getDeferredAssets().js).toEqual(["https://cdn.example.com/static/assets/lazy.js"])
     })
 
@@ -171,5 +178,29 @@ describe("ChunkExtractor", () => {
         new ChunkExtractor({ registerGlobal: false })
         expect((global as any).__CHUNK_EXTRACTOR__).toBe(rendering)
         delete (global as any).__CHUNK_EXTRACTOR__
+    })
+
+    it("orders a chunk's CSS dependencies first, then its own CSS", () => {
+        const ce = new ChunkExtractor({
+            manifest: {
+                "pages/Home": {
+                    file: "assets/home.js",
+                    css: ["assets/home.css"],
+                    allCss: ["assets/base.css", "assets/button.css", "assets/home.css"],
+                },
+            },
+        })
+        ce.preloadRouteCss([{ route: { component: { __cacheKey: "pages/Home" } } }])
+        expect(ce.getCriticalAssets().css).toEqual([
+            "assets/base.css",
+            "assets/button.css",
+            "assets/home.css",
+        ])
+    })
+
+    it("toCssUrl turns a relative CSS path into its public URL", () => {
+        const ce = new ChunkExtractor()
+        expect(ce.toCssUrl("/assets/a.css")).toBe("https://cdn.example.com/static/assets/a.css")
+        expect(ce._toCssUrl("assets/a.css")).toBe("https://cdn.example.com/static/assets/a.css")
     })
 })

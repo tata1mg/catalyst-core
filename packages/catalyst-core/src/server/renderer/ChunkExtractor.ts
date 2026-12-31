@@ -127,10 +127,11 @@ export class ChunkExtractor {
         // a deferred chunk's static dep requested as critical moves to the critical bucket
         else if (bucket === this.critical && this.deferred.js.delete(jsUrl)) this.critical.js.add(jsUrl)
 
-        // Collect direct + transitive CSS as relative file paths (not URLs)
+        // Collect transitive + direct CSS as relative file paths (not URLs). allCss is dependencies-first
+        // and already ends with the chunk's own CSS, so it goes first to keep that order.
         const cssPart = Array.isArray(manifestEntry.css) ? manifestEntry.css : []
         const allCssPart = Array.isArray(manifestEntry.allCss) ? manifestEntry.allCss : []
-        const cssFiles = [...cssPart, ...allCssPart]
+        const cssFiles = [...allCssPart, ...cssPart]
         for (const cssFile of cssFiles) {
             if (!this._allCssPaths.has(cssFile)) {
                 this._allCssPaths.add(cssFile)
@@ -163,6 +164,11 @@ export class ChunkExtractor {
     }
 
     _toCssUrl(filePath: string) {
+        return this.toCssUrl(filePath)
+    }
+
+    /** Public URL of a CSS file given its relative build path (as the manifest lists it). */
+    toCssUrl(filePath: string) {
         const cleaned = filePath.replace(/^\/+/, "")
         return `${this.publicPath}${cleaned}`
     }
