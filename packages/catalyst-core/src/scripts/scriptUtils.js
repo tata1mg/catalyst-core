@@ -83,6 +83,26 @@ export function loaderImportArg(loaderPath) {
     )
 }
 
+/** True when this process runs on Bun (`bun --bun catalyst ...`). */
+export const isBunRuntime = () => Boolean(process.versions.bun)
+
+/**
+ * Flags that install Catalyst's module loader in a child spawned with
+ * process.execPath, for whichever runtime that is.
+ *
+ * Bun accepts module.register() but never runs the hooks, so on Bun the
+ * loader is a Bun.plugin installed with --preload instead. Both must come
+ * before any other --import, since they only apply to modules loaded after
+ * them.
+ *
+ * @param {{ node: string, bun: string }} loaders - absolute paths of node-loader.mjs and bun-loader.mjs
+ * @param {boolean} [bun] - defaults to the current runtime
+ * @returns {string[]}
+ */
+export function runtimeLoaderArgs(loaders, bun = isBunRuntime()) {
+    return bun ? ["--preload", loaders.bun] : ["--import", loaderImportArg(loaders.node)]
+}
+
 export function arrayToObject(array) {
     const obj = {}
     array.forEach((item) => {

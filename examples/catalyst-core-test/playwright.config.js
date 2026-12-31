@@ -18,7 +18,8 @@ export default defineConfig({
         },
     ],
     webServer: {
-        command: "npm run serve",
+        // CATALYST_RUNTIME=bun serves the fixture on Bun (scripts/test-catalyst-core.sh).
+        command: process.env.CATALYST_RUNTIME === "bun" ? "bun --bun run serve" : "npm run serve",
         url: "http://localhost:3005",
     },
 })

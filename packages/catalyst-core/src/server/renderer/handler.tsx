@@ -8,8 +8,11 @@ import { Head } from "./document/Head.jsx"
 import { StaticRouter, matchRoutes as NestedMatchRoutes } from "react-router"
 import ServerRouter from "../../router/ServerRouter.js"
 // Namespace import: resumeToPipeableStream only exists from React 19.2.
-import * as ReactDOMServer from "react-dom/server"
-import { prerenderToNodeStream } from "react-dom/static"
+// The explicit .node subpaths keep every runtime on React's standard Node
+// stream build. Under Bun the bare "react-dom/server" resolves to
+// server.bun.js, which has no renderToPipeableStream and no working resume.
+import * as ReactDOMServer from "react-dom/server.node"
+import { prerenderToNodeStream } from "react-dom/static.node"
 import { getUserAgentDetails } from "../utils/userAgentUtil.js"
 import { generateNonce, isCspNonceEnabled, isValidNonce } from "../utils/cspNonce.js"
 import { generateRouteKey, serverDataFetcher } from "../../web-router/components/RouterDataProvider.jsx"
