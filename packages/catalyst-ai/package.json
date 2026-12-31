@@ -1,6 +1,6 @@
 {
     "name": "catalyst-ai",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "description": "AI provider for catalyst-core — cloud/web/native useAI hooks + OpenAI/Gemini SSE route",
     "main": "src/index.js",
     "exports": {
