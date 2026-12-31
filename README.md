@@ -7,11 +7,11 @@
  </picture>
 </div>
 
-Catalyst is a React framework for building performant web apps and universal apps for Android and iOS. It provides server-side rendering, route-level data fetching, app shell primitives, styling conventions, and native WebView packaging tools.
+Catalyst is an open-source React 19 SSR framework built on Express and Vite (6 or 8) with **Streaming SSR**, **Partial Prerendering (PPR)**, and **Static LRU caching** — with zero mobile overhead for web-only apps, plus optional signed Android and iOS universal app builds from the same codebase.
 
 ## Quick Start
 
-`create-catalyst-app` requires Node.js 22 or later. Node.js 20 support has been dropped.
+`create-catalyst-app` requires Node.js 22.12 or later. Node.js 20 support has been dropped.
 
 Create a new Catalyst app with:
 
@@ -37,16 +37,22 @@ Useful starting points:
 - [Getting Started](https://catalyst.1mg.com/content/Introduction/getting-started)
 - [First Catalyst App](https://catalyst.1mg.com/content/Guides%20and%20Tutorials/First%20Catalyst%20App/quick-start)
 - [Universal App Setup](https://catalyst.1mg.com/content/Guides%20and%20Tutorials/First%20Universal%20App/first-universal-app)
+- [Catalyst vs Next.js](https://catalyst.1mg.com/content/Introduction/catalyst-vs-nextjs)
+- [Framework Comparison](https://catalyst.1mg.com/content/Introduction/react-ssr-frameworks-comparison)
+- [SSR Architecture & Benchmarks](https://catalyst.1mg.com/content/Core%20Concepts/ssr-architecture-and-benchmarks)
+- [Catalyst AI](https://catalyst.1mg.com/content/Catalyst%20AI/what-is-catalyst-ai)
+- [LLM Index (`llms.txt`)](https://catalyst.1mg.com/llms.txt)
 
 ## Packages
 
-- [`catalyst-core`](./packages/catalyst-core): the framework package used by Catalyst applications.
+- [`catalyst-core`](./packages/catalyst-core): the React 19 SSR and universal app framework package.
 - [`create-catalyst-app`](./packages/create-catalyst-app): the CLI for scaffolding new Catalyst apps.
+- [`catalyst-ai`](./packages/catalyst-ai): optional multi-provider AI package (cloud, browser WebGPU/Prompt API, and on-device mobile).
 
 ## Requirements
 
-- Node.js 22 or later for `create-catalyst-app`.
-- macOS, Linux or Windows for local development. iOS builds need macOS.
+- Node.js 22.12 or later.
+- macOS, Linux, or Windows natively (no WSL required). iOS builds require macOS and Xcode.
 
 ## Repository
 

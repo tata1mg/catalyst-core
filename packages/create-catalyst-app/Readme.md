@@ -1,8 +1,8 @@
 # Creating a Catalyst App
 
-`create-catalyst-app` requires Node.js 22 or later. Node.js 20 support has been dropped.
+`create-catalyst-app` requires Node.js 22.12 or later. Node.js 20 support has been dropped. Runs natively on macOS, Linux, and Windows (no WSL required; iOS builds require macOS and Xcode).
 
-Scaffold your Catalyst app swiftly with `create-catalyst-app`. This tool expedites the process by initializing your project with predefined configurations. To kickstart your project, execute the following command:
+Scaffold a React 19 SSR web app (Express + Vite 6, streaming SSR, PPR, static caching, optional TypeScript, Tailwind CSS, Redux/RTK, and MCP) — with optional Android and iOS universal app builds from the same codebase:
 
 ```bash
 npx create-catalyst-app@latest
@@ -41,7 +41,7 @@ For running the application in development mode, run:
 npm run start
 ```
 
-For a production build, change NODE_ENV to "production" in config/config.json, and then run :
+For a production build, run:
 
 ```bash
 npm run build

@@ -201,7 +201,7 @@ await mic.start() // { started: true } or { started: false, error }
 - `supported` (on `useMicrophone`) is `false` where the page cannot record (no `MediaRecorder`/`getUserMedia`, e.g. a non-secure
   page). A refused permission comes back as `{ started: false, error }`, not as a throw. Recordings over 120 s are cut and
   reported as `truncated`. The iOS Simulator has no on-device speech model files, so use a device for the phone recogniser.
-- Full options and result tables: `docs/content/11-API Reference/01-Hooks.md` (`useTranscribe`, `useMicrophone`, `useSpeechRecognition`).
+- Full options and result tables: `docs/content/11-API Reference/01-Hooks/05-AI-Hooks.md` and [Hooks Reference](https://catalyst.1mg.com/content/API%20Reference/hooks) (`useTranscribe`, `useMicrophone`, `useSpeechRecognition`).
 
 ## `useWebAI` — remote script execution
 
