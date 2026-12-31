@@ -127,6 +127,26 @@ export default {
 }
 ```
 
+## Web Workers
+
+Create a worker with a URL relative to the file, and Vite builds it and everything it imports:
+
+```javascript
+const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+```
+
+From `1.9.0`, workers are written to `build/client/assets` with the other browser files, so `catalyst serve` serves them.
+
+Browsers do not start a worker from another origin. When `PUBLIC_STATIC_ASSET_URL` points to a CDN, put the worker inside the bundle instead:
+
+```javascript
+import SearchWorker from "./worker.js?worker&inline";
+
+const worker = new SearchWorker();
+```
+
+An inline worker starts from a `blob:` URL, so a Content Security Policy has to allow `blob:` in `worker-src`.
+
 ## Output Layout
 
 The default production layout is:

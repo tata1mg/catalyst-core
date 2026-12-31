@@ -28,6 +28,32 @@ describe("aiGeneration wrappers", () => {
         expect(idle.error).toMatch(/useLiveTranscribe requires catalyst-ai.*npm install catalyst-ai/)
     })
 
+    it("never lets a catalyst-ai without device engines send the microphone to the cloud", async () => {
+        const pkg = { useLiveTranscribe: vi.fn().mockReturnValue("live") }
+        const api = createGenerationApi(() => pkg)
+        const live = api.useLiveTranscribe({ provider: "device" })
+        expect(pkg.useLiveTranscribe).not.toHaveBeenCalled()
+        expect(live.error).toMatch(/provider: "device".*Update catalyst-ai/)
+        await live.start()
+        expect(live.listening).toBe(false)
+        expect(api.useLiveTranscribe({ provider: "gemini" })).toBe("live")
+    })
+
+    it("forwards the device speech engine, and says so when catalyst-ai is missing", async () => {
+        const pkg = { registerDeviceSpeechEngine: vi.fn(), deviceSpeechSupport: vi.fn().mockResolvedValue({ available: true }), prepareDeviceSpeech: vi.fn().mockResolvedValue(true) }
+        const api = createGenerationApi(() => pkg)
+        const loader = async () => ({})
+        api.registerDeviceSpeechEngine(loader)
+        expect(pkg.registerDeviceSpeechEngine).toHaveBeenCalledWith(loader)
+        expect(await api.deviceSpeechSupport()).toEqual({ available: true })
+        expect(await api.prepareDeviceSpeech({ language: "en" })).toBe(true)
+        expect(pkg.prepareDeviceSpeech).toHaveBeenCalledWith({ language: "en" })
+        const none = createGenerationApi(() => null)
+        expect(() => none.registerDeviceSpeechEngine(loader)).not.toThrow()
+        expect((await none.deviceSpeechSupport()).available).toBe(false)
+        expect(await none.prepareDeviceSpeech()).toBe(false)
+    })
+
     it("forwards the device image engine registration and support check", async () => {
         const pkg = { registerDeviceImageEngine: vi.fn(), deviceImageSupport: vi.fn().mockResolvedValue({ available: true }) }
         const api = createGenerationApi(() => pkg)

@@ -1,4 +1,7 @@
-import React, { Suspense } from "react"
+/* global globalThis */
+import React, { startTransition, Suspense, use, useLayoutEffect, useState } from "react"
+import { hydrateRoot } from "react-dom/client"
+import { renderToString } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { act, render, screen } from "@testing-library/react"
 import {
@@ -112,10 +115,133 @@ describe("PPRHydrationBoundary", () => {
 
     it("wraps children in a Suspense boundary on a PPR response", () => {
         window.__CATALYST_PPR__ = true
-        const element = PPRHydrationBoundary({ children: <p>root</p> })
-        expect(element.type).toBe(Suspense)
-        render(element)
+        render(
+            <PPRHydrationBoundary>
+                <p>root</p>
+            </PPRHydrationBoundary>
+        )
         expect(screen.getByText("root")).toBeInTheDocument()
+    })
+
+    describe("hydrating a PPR response", () => {
+        let previousActEnvironment
+        beforeEach(() => {
+            // Real scheduling: act() would flush the idle-priority pass too and hide the difference
+            previousActEnvironment = globalThis.IS_REACT_ACT_ENVIRONMENT
+            globalThis.IS_REACT_ACT_ENVIRONMENT = false
+        })
+        afterEach(() => {
+            globalThis.IS_REACT_ACT_ENVIRONMENT = previousActEnvironment
+        })
+
+        const hydratePPRPage = async () => {
+            const order = []
+            let duringRootTask = null
+            // Its transition stands for any work less urgent than the app
+            function OutsideBoundary() {
+                const [updated, setUpdated] = useState(false)
+                useLayoutEffect(() => {
+                    order.push(updated ? "less urgent work" : "root commit")
+                    if (updated) return
+                    queueMicrotask(() => {
+                        duringRootTask = [...order]
+                    })
+                    startTransition(() => setUpdated(true))
+                }, [updated])
+                return <span>header</span>
+            }
+            function InsideBoundary() {
+                useLayoutEffect(() => {
+                    order.push("boundary hydrated")
+                }, [])
+                return <p>page</p>
+            }
+            const container = document.createElement("div")
+            container.innerHTML = renderToString(
+                <>
+                    <OutsideBoundary />
+                    <Suspense fallback={null}>
+                        <InsideBoundary />
+                    </Suspense>
+                </>
+            )
+            document.body.appendChild(container)
+            const serverParagraph = container.querySelector("p")
+            const recoverableErrors = []
+            window.__CATALYST_PPR__ = true
+            let root
+            try {
+                root = hydrateRoot(
+                    container,
+                    <>
+                        <OutsideBoundary />
+                        <PPRHydrationBoundary>
+                            <InsideBoundary />
+                        </PPRHydrationBoundary>
+                    </>,
+                    { onRecoverableError: (error) => recoverableErrors.push(error) }
+                )
+                await vi.waitFor(() => expect(order).toHaveLength(3))
+                return {
+                    duringRootTask,
+                    order,
+                    keptServerDom: container.querySelector("p") === serverParagraph,
+                    recoverableErrors,
+                }
+            } finally {
+                root?.unmount()
+                container.remove()
+            }
+        }
+
+        it("hydrates the boundary before less urgent work, in a task of its own, keeping the server DOM", async () => {
+            const result = await hydratePPRPage()
+            expect(result.duringRootTask).toEqual(["root commit"])
+            expect(result.order).toEqual(["root commit", "boundary hydrated", "less urgent work"])
+            expect(result.keptServerDom).toBe(true)
+            expect(result.recoverableErrors).toEqual([])
+        })
+
+        it("keeps the server HTML while the app is still loading something", async () => {
+            let arrive
+            const late = new Promise((resolve) => {
+                arrive = resolve
+            })
+            let hydrated
+            const isHydrated = new Promise((resolve) => {
+                hydrated = resolve
+            })
+            function Page() {
+                const text = use(late)
+                useLayoutEffect(() => hydrated(), [])
+                return <p>{text}</p>
+            }
+            const container = document.createElement("div")
+            container.innerHTML = renderToString(
+                <Suspense fallback={null}>
+                    <p>page</p>
+                </Suspense>
+            )
+            document.body.appendChild(container)
+            const serverParagraph = container.querySelector("p")
+            window.__CATALYST_PPR__ = true
+            const root = hydrateRoot(
+                container,
+                <PPRHydrationBoundary>
+                    <Page />
+                </PPRHydrationBoundary>
+            )
+            try {
+                await new Promise((resolve) => setTimeout(resolve, 50))
+                expect(container.textContent).toBe("page")
+                arrive("page")
+                await isHydrated
+                expect(container.querySelector("p")).toBe(serverParagraph)
+            } finally {
+                root.unmount()
+                container.remove()
+            }
+        })
     })
 })
 

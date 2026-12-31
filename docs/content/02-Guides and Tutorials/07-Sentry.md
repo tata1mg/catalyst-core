@@ -20,6 +20,8 @@ First, install the required Sentry packages for your application:
 npm install @sentry/react @sentry/node
 ```
 
+From `1.9.0`, `catalyst-core/sentry` also works in an app without these packages: `ErrorBoundary` still shows its fallback, and `captureException`, `captureMessage` and `addBreadcrumb` do nothing.
+
 ## Basic Setup
 
 Import the Sentry object from catalyst-core:
@@ -135,15 +137,20 @@ Wrap React UI trees in `ErrorBoundary` from `"catalyst-core/sentry"` to catch re
 
 ```jsx
 import { ErrorBoundary } from "catalyst-core/sentry";
+import { Outlet, useLocation } from "react-router";
 
-export function AppWrapper({ children }) {
+export default function App() {
+  const { pathname } = useLocation();
+
   return (
-    <ErrorBoundary fallback={<p>Something went wrong.</p>}>
-      {children}
+    <ErrorBoundary key={pathname} fallback={<p>Something went wrong.</p>}>
+      <Outlet />
     </ErrorBoundary>
   );
 }
 ```
+
+After an error, the fallback stays until the boundary is mounted again. `key={pathname}` does that when the user opens another page. It also mounts everything inside the boundary again, so put the boundary around the page, not around the whole app.
 
 ## Production Guidance
 

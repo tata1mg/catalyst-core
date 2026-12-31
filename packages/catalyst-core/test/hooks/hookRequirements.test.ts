@@ -40,6 +40,7 @@ const CLASSIFIED: Record<string, Kind> = {
     requestMicrophonePermission: "notAHook", requestCameraPermission: "notAHook", requestHapticFeedback: "notAHook",
     requestNotificationPermission: "notAHook", requestImage: "notAHook", requestSpeech: "notAHook",
     registerDeviceImageEngine: "notAHook", deviceImageSupport: "notAHook", unloadDeviceImage: "notAHook",
+    registerDeviceSpeechEngine: "notAHook", deviceSpeechSupport: "notAHook", prepareDeviceSpeech: "notAHook",
     runPipeline: "notAHook", transcribeStage: "notAHook", jsonStage: "notAHook", imageStage: "notAHook", speechStage: "notAHook", codeStage: "notAHook",
     VisionError: "notAHook", TranscribeError: "notAHook",
 }

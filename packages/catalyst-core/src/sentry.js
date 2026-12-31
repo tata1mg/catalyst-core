@@ -26,6 +26,8 @@ function getSentryInstance() {
     return instance
 }
 
+// @sentry/react and @sentry/node are for the app to install. Without them there
+// is nothing to report to, and reporting must not become an error of its own.
 const Sentry = getSentryInstance()
 
 /** @docs export:catalyst-core/sentry:init */
@@ -50,8 +52,13 @@ export function init() {
 
     const isServer = typeof window === "undefined"
 
-    if (!sentryConfig.dsn) {
+    if (!sentryConfig?.dsn) {
         console.warn("Sentry DSN not found in configuration, skipping initialization")
+        return
+    }
+
+    if (!Sentry) {
+        console.warn("Sentry is configured but could not be loaded, skipping initialization")
         return
     }
 
@@ -79,17 +86,17 @@ export function init() {
 
 /** @docs export:catalyst-core/sentry:captureException */
 export function captureException(error, context = {}) {
-    Sentry.captureException(error, context)
+    Sentry?.captureException(error, context)
 }
 
 /** @docs export:catalyst-core/sentry:captureMessage */
 export function captureMessage(message, level = "info") {
-    Sentry.captureMessage(message, level)
+    Sentry?.captureMessage(message, level)
 }
 
 /** @docs export:catalyst-core/sentry:addBreadcrumb */
 export function addBreadcrumb(breadcrumb) {
-    Sentry.addBreadcrumb(breadcrumb)
+    Sentry?.addBreadcrumb(breadcrumb)
 }
 
 /** @docs export:catalyst-core/sentry:ErrorBoundary */
@@ -114,7 +121,7 @@ export class ErrorBoundary extends React.Component {
                 // eslint-disable-next-line react/prop-types
                 return this.props.fallback
             }
-            return <h1>Something went wrong.</h1>
+            return React.createElement("h1", null, "Something went wrong.")
         }
 
         // eslint-disable-next-line react/prop-types

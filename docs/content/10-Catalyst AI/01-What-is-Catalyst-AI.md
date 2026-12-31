@@ -77,6 +77,7 @@ working.
 | Chat, summarise, rewrite, answer | [`useAI`](/content/Catalyst%20AI/choosing-a-hook) |
 | Read a receipt, form or screenshot into typed data | `useVision` |
 | Turn speech into text, live or from a recording | `useTranscribe` |
+| Show the words while someone talks, in the cloud or with your own engine on the device | `useLiveTranscribe` |
 | Let a model use your app's functions | `useAgent` |
 | Chain speech, text, data and pictures into one flow | `usePipeline` |
 | Make pictures, or speak text aloud | `useImageGen`, `useSpeech` |

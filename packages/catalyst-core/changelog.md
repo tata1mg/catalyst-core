@@ -2,9 +2,20 @@
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-31
+
 ### Added
 
-- Catalyst MCP: `query_knowledge` answers upgrade questions for every release from 1.3.4 to 1.8.0. It also has new entries for `usePipeline`, `useLiveTranscribe`, AI size limits, moving to Vite 8, Windows, `AGENTS.md`, and native features on a second address.
+- `useLiveTranscribe({ provider: "device" })` transcribes with a speech engine of the app, registered once with `registerDeviceSpeechEngine()`. The audio stays on the page, the microphone opens at the tap, and what is said while the engine loads is kept. `deviceSpeechSupport()` tells whether it can run, and `prepareDeviceSpeech()` loads it ahead of time. Needs `catalyst-ai` 1.5.0.
+- Catalyst MCP: `query_knowledge` answers upgrade questions for every release from 1.3.4 to 1.9.0. It also has new entries for `usePipeline`, `useLiveTranscribe`, live speech on the device, web workers, AI size limits, moving to Vite 8, Windows, `AGENTS.md`, and native features on a second address.
+
+### Fixed
+
+- `useLiveTranscribe`: `stop()` while it is still connecting gives up the start. It did nothing, and the microphone came on afterwards.
+- Web workers load in production. A worker made with `new Worker(new URL("./worker.js", import.meta.url))`, and any file it imports, was built into `build/assets`, which `catalyst serve` does not serve, so its request got the app's HTML page. They are now in `client/assets` with everything else. When `PUBLIC_STATIC_ASSET_URL` is on another origin, such as a CDN, browsers still refuse to start a worker from it; import that worker with `?worker&inline`.
+- `ErrorBoundary` from `catalyst-core/sentry` shows its fallback in an app that has not installed Sentry. It threw a second error, so the whole app was replaced by the router's error page. `captureException`, `captureMessage` and `addBreadcrumb` do nothing there. `init()` no longer throws when `SENTRY_CONFIG` is `null`.
+- On the simulator, `buildApp:ios` no longer waits about 10 seconds after the app has opened. It also takes the app from the folder it was built into, and searches Xcode's DerivedData folder only when the app is not there. That search was slow and could find another project's app.
+- A PPR page runs its effects sooner when other scripts are busy. React hydrated the Suspense boundary of `<PPRHydrationBoundary>`, which holds the whole app, in a later idle-priority pass split into short tasks, so scripts started on `window.load` ran in between and the app's effects fired up to a second later on slow devices. `<PPRHydrationBoundary>` now re-renders the boundary once from an effect, which makes React hydrate it at normal priority, as on a classic page. No public API or app-code change is required.
 
 ## [1.8.0] - 2026-12-28
 

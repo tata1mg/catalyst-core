@@ -26,6 +26,7 @@ When a requirement is missing, the AI hooks report it through `error`. What is m
 | The browser has no WebGPU, or the worker could not start | `error` with the reason; the other models are still available | `AI-008`, `AI-009` |
 | Microphone permission was refused | `error.code` is `PERMISSION_DENIED`, not a generic failure | |
 | The shell is too old to know a command (iOS) | The hook answers at once that the feature is unavailable. It does not wait | |
+| No speech engine is registered (`useLiveTranscribe({ provider: "device" })`) | "No on-device speech engine registered. Call registerDeviceSpeechEngine(...) once at startup." | |
 | `web-txt2img` is not installed (on-device pictures) | "On-device image generation needs the web-txt2img package. Install it with: npm i web-txt2img @xenova/transformers onnxruntime-web" | |
 
 Check `error.code` and show `error.message`: it already says what to do.

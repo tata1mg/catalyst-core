@@ -4,6 +4,7 @@ import path from "node:path"
 import { afterAll, beforeAll, expect, it, vi } from "vitest"
 
 import { isVite8 } from "../../src/vite/toolchain.js"
+import { resolveWorkerOptions } from "../../src/vite/workerFormat.js"
 
 // tsconfig.json `paths` (#660). Vite 8 turns on resolve.tsconfigPaths so dev
 // SSR and the offline manifest resolve the same aliases as the bundles. Vite 6
@@ -44,12 +45,13 @@ afterAll(() => {
     fs.rmSync(app, { recursive: true, force: true })
 })
 
-async function sharedResolve(vite8: boolean) {
+async function sharedConfig(vite8: boolean) {
     vi.mocked(isVite8).mockReturnValue(vite8)
     vi.resetModules()
-    const { sharedViteConfig } = await import("../../src/vite/vite.config.js")
-    return sharedViteConfig.resolve
+    return (await import("../../src/vite/vite.config.js")).sharedViteConfig
 }
+
+const sharedResolve = async (vite8: boolean) => (await sharedConfig(vite8)).resolve
 
 it("turns on tsconfig paths on Vite 8, after the _moduleAliases alias", async () => {
     const resolve = await sharedResolve(true)
@@ -63,4 +65,12 @@ it("leaves the Vite 6 resolve block without tsconfigPaths", async () => {
 
     expect(Object.keys(resolve)).toEqual(["alias", "dedupe"])
     expect(resolve.alias["@ui"]).toBe(path.join(app, "src", "ui-alt"))
+})
+
+// stableChunkNamesBuild.test.ts builds a worker with these options. This checks that apps get them.
+it.each([
+    ["Vite 6", false],
+    ["Vite 8", true],
+])("builds web workers with the worker options, on %s", async (_, vite8) => {
+    expect((await sharedConfig(vite8)).worker).toEqual(resolveWorkerOptions(app).worker)
 })

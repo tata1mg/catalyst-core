@@ -17,7 +17,7 @@ authentication, session checks, or rate limiting. It only gates requests on
 `AI_CONFIG.enabled` and on a provider having a configured API key.
 
 `catalyst-core` mounts app-defined middleware (`addMiddlewares` from `server/server.js`)
-*before* this router, so any auth/session/rate-limit middleware your app registers via
+_before_ this router, so any auth/session/rate-limit middleware your app registers via
 `addMiddlewares` already applies to `/ai/*` routes. **If you expose these routes beyond a
 trusted internal network, add authentication and per-caller rate limiting in your app's
 `addMiddlewares` — the framework does not provide this for you.** Each request that reaches
@@ -148,8 +148,17 @@ browser opens the WebSocket itself with a one-use token, so the API key never le
 - **Client.** `requestLiveToken({ basePath, model, signal })` fetches it (abortable). `startLiveTranscription({ basePath, model, onPartial, onFinal, onLevel, onStatus, onError, signal })`
   opens the microphone and the socket, and resolves `{ stop(): Promise<string>, cancel() }` once Gemini accepted the session;
   `onStatus` is `"connecting"`, `"listening"`, `"finishing"` or `"closed"`. `useLiveTranscribe({ basePath, model, onFinished })`
-  wraps it as `{ start, stop, cancel, state, listening, partial, text, level, seconds, error }`. The microphone is released
+  wraps it as `{ start, stop, cancel, state, listening, partial, text, level, seconds, progress, error }`. The microphone is released
   however the session ends (stop, cancel, an unexpected close, unmount).
+- **Microphone.** `openMicrophone(onSamples, { audio, onLost, signal })` opens it on its own and gives mono 16 kHz samples. Call it inside
+  the tap. It resolves, and `state` becomes `"listening"`, once sound really arrives, so say "speak now" only then. WebKit
+  gives zeros while the microphone isn't on yet, or doesn't come on at all, and those don't count: after 2.5 seconds of them everything is opened afresh. All recordings
+  of a page share one `AudioContext` at the device's own rate, because WebKit can lose the start of a recording when each one opens
+  its own.
+- **On the device.** `useLiveTranscribe({ provider: "device", language })` runs an engine of your own instead, registered once with
+  `registerDeviceSpeechEngine(() => import("./speech-engine.js"))`. The engine exports `createSession({ language, onPartial, onFinal,
+onProgress, onError, signal })` and gets mono 16 kHz samples. Catalyst sends the audio nowhere (your engine decides about it), and there is no route or key.
+  `deviceSpeechSupport()` tells whether it can run, and `prepareDeviceSpeech(options)` loads it ahead of time.
 
 ## Long recordings
 
@@ -180,11 +189,11 @@ The hooks are in `catalyst-core/hooks`; they use this package for the model call
 import { useTranscribe, useMicrophone } from "catalyst-core/hooks"
 
 const voice = useTranscribe({ language: "en-US" })
-const heard = await voice.listen()                 // { text, engine, durationSec, truncated, ... } or null (read voice.status)
-if (voice.status === "needs-consent") await voice.approve({ cloud: true })   // only after the person agreed
+const heard = await voice.listen() // { text, engine, durationSec, truncated, ... } or null (read voice.status)
+if (voice.status === "needs-consent") await voice.approve({ cloud: true }) // only after the person agreed
 
-const mic = useMicrophone({ onRecorded: (clip) => voice.transcribe(clip) })  // or record yourself, then transcribe the clip
-await mic.start()                                  // { started: true } or { started: false, error }
+const mic = useMicrophone({ onRecorded: (clip) => voice.transcribe(clip) }) // or record yourself, then transcribe the clip
+await mic.start() // { started: true } or { started: false, error }
 ```
 
 - Inside the iOS and Android apps `listen()` uses the phone's own on-device recogniser; in a browser it records and sends the
@@ -221,18 +230,18 @@ is vendored (`plugins/ai/LiteRTLM`), so no Git LFS or large clone is needed.
 
 **Engines.** Two on-device engines sit behind the same hook, chosen when `initAI` runs (`engine` option):
 
-| `engine` | Behaviour |
-| --- | --- |
-| `"auto"` (default) | LiteRT-LM if its model is already downloaded; otherwise Apple Foundation Models if available; otherwise LiteRT-LM, which downloads the model first. |
-| `"litert"` | LiteRT-LM (Gemma 4 E2B by default). The model, about 2.6 GB, is downloaded once into Application Support (excluded from iCloud backup). Progress arrives as `nativeDownloadProgress`. Needs an iPhone 13 Pro or newer (6 GB RAM). |
-| `"foundation-models"` | Apple's system model: no download, iOS 26+ on Apple Intelligence devices, about 4,000 tokens of context shared by the system prompt, history and reply. |
+| `engine`              | Behaviour                                                                                                                                                                                                                         |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"auto"` (default)    | LiteRT-LM if its model is already downloaded; otherwise Apple Foundation Models if available; otherwise LiteRT-LM, which downloads the model first.                                                                               |
+| `"litert"`            | LiteRT-LM (Gemma 4 E2B by default). The model, about 2.6 GB, is downloaded once into Application Support (excluded from iCloud backup). Progress arrives as `nativeDownloadProgress`. Needs an iPhone 13 Pro or newer (6 GB RAM). |
+| `"foundation-models"` | Apple's system model: no download, iOS 26+ on Apple Intelligence devices, about 4,000 tokens of context shared by the system prompt, history and reply.                                                                           |
 
 `auto` never starts the large download on its own just because Foundation Models happens to be
 available. To use the downloadable model on such a device, pass `engine: "litert"`:
 
 ```js
-const ai = useAI({ provider: "litert", model: "gemma-4-E2B" })      // pin LiteRT-LM
-const ai = useAI({ provider: "foundation-models" })                  // pin Apple Foundation Models
+const ai = useAI({ provider: "litert", model: "gemma-4-E2B" }) // pin LiteRT-LM
+const ai = useAI({ provider: "foundation-models" }) // pin Apple Foundation Models
 ```
 
 With `auto`, LiteRT-LM is the preferred engine and Apple Foundation Models is its fallback: if LiteRT-LM cannot load its
