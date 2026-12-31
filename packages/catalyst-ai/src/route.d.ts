@@ -32,6 +32,11 @@ interface NormalizedUsage {
     cachedTokens: number
     completionTokens: number
     reasoningTokens: number
+    /**
+     * The audio subset of promptTokens. Absent when no audio was used. Audio is billed at the model's `audioInput` rate only when
+     * one is configured or confirmed; otherwise it is left out of the cost and `audioCostUnknown` is set (it is never priced at the text rate).
+     */
+    audioTokens?: number
 }
 
 interface RequestLike {
@@ -55,7 +60,7 @@ interface RouterInternal {
     getAIConfig(): AIConfig
     isAIEnabled(): boolean
     getProviderConfig(provider: string): AIProviderConfig | null
-    validateRequestBody(req: RequestLike, cfg: ProviderConfigLike): string | null
+    validateRequestBody(req: RequestLike, cfg: ProviderConfigLike, provider?: string): string | null
     MODEL_NAME_RE: RegExp
     normalizeOpenAIChatUsage(usage: Record<string, unknown> | null | undefined, model: string): NormalizedUsage | null
     normalizeOpenAIResponsesUsage(usage: Record<string, unknown> | null | undefined, model: string): NormalizedUsage | null

@@ -53,6 +53,17 @@ class NativeBridge: NSObject, BridgeCommandHandlerDelegate, BridgeFileHandlerDel
         )
         handler.setDelegate(self)
         handler.setNotificationHandler(notificationHandler)
+        // Recognised text is only delivered to the app's own page: if the web view has navigated elsewhere since recognition started, the
+        // transcript must not reach that page (the bridge callbacks are evaluated in whatever document is loaded).
+        handler.isSpeechPageTrusted = { [weak self] in
+            guard let self else { return false }
+            return PluginBridgeOriginPolicy.isAllowed(
+                isMainFrame: true,
+                sourceURL: self.webView?.url,
+                trustedURL: self.trustedOriginURL,
+                allowedUrlRules: self.allowedUrlRules
+            )
+        }
         if let wv = webView { handler.setWebView(wv) }
         return handler
     }()
@@ -74,6 +85,20 @@ class NativeBridge: NSObject, BridgeCommandHandlerDelegate, BridgeFileHandlerDel
         handler.setDelegate(self)
         return handler
     }()
+
+    /// The page the app loaded, plus explicit origin-prefix entries from `WEBVIEW_CONFIG.accessControl.allowedUrls`.
+    var trustedOriginURL: URL?
+    var allowedUrlRules: [String] = []
+
+    /// Bridge commands that open the microphone, run speech recognition, or access the camera.
+    static let restrictedOriginCommands: Set<String> = [
+        "requestMicrophonePermission",
+        "startSpeechRecognition",
+        "stopSpeechRecognition",
+        "getSpeechRecognitionSupport",
+        "openCamera",
+        "requestCameraPermission",
+    ]
 
     init(webView: WKWebView, viewController: UIViewController, cameraManager: NativeCameraManager? = nil) {
         let initStart = CFAbsoluteTimeGetCurrent()
@@ -243,7 +268,35 @@ class NativeBridge: NSObject, BridgeCommandHandlerDelegate, BridgeFileHandlerDel
 
 // MARK: - WKScriptMessageHandler
 extension NativeBridge: WKScriptMessageHandler {
-    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+    private func shouldDropRestrictedCommand(_ command: String, for message: PluginBridgeMessage) -> Bool {
+        guard Self.restrictedOriginCommands.contains(command),
+              !PluginBridgeOriginPolicy.isAllowed(
+                  isMainFrame: message.isMainFrame,
+                  sourceURL: message.sourceURL,
+                  trustedURL: trustedOriginURL,
+                  allowedUrlRules: allowedUrlRules
+              ) else {
+            return false
+        }
+        logger.warning("Ignored \(command) from an origin that is not the app's own page")
+        return true
+    }
+
+    func userContentController(
+        _ userContentController: WKUserContentController,
+        didReceive message: WKScriptMessage
+    ) {
+        handleScriptMessage(message)
+    }
+
+    internal func handleScriptMessage(_ message: PluginBridgeMessage) {
+        // Check origin before emitting any validation error callback so an external page or iframe cannot even probe
+        // microphone/speech bridge schemas.
+        if let rawCommand = (message.body as? [String: Any])?["command"] as? String,
+           shouldDropRestrictedCommand(rawCommand, for: message) {
+            return
+        }
+
         // Use the new BridgeMessageValidator
         let validationResult = BridgeMessageValidator.validate(message: message)
 
@@ -257,6 +310,12 @@ extension NativeBridge: WKScriptMessageHandler {
 
         guard let command = validationResult.command else {
             sendErrorCallback(eventName: "BRIDGE_ERROR", error: "Missing command in validated message", code: "VALIDATION_ERROR")
+            return
+        }
+
+        // Commands for microphone, speech, or camera only run on the app's own main-frame page
+        // (second check covers JSON-string bodies).
+        if shouldDropRestrictedCommand(command, for: message) {
             return
         }
 
@@ -287,6 +346,15 @@ extension NativeBridge: WKScriptMessageHandler {
             // Pass raw params - command handler will extract config
             let configString = delegateHandler.extractStringParam(from: params)
             commandHandler.requestCameraPermission(config: configString)
+        case "getSpeechRecognitionSupport":
+            commandHandler.getSpeechRecognitionSupport(config: delegateHandler.extractStringParam(from: params))
+        case "startSpeechRecognition":
+            commandHandler.startSpeechRecognition(config: delegateHandler.extractStringParam(from: params))
+        case "stopSpeechRecognition":
+            commandHandler.stopSpeechRecognition()
+        case "requestMicrophonePermission":
+            let configString = delegateHandler.extractStringParam(from: params)
+            commandHandler.requestMicrophonePermission(config: configString)
         case "getDeviceInfo":
             commandHandler.getDeviceInfo()
         case "getNetworkStatus":

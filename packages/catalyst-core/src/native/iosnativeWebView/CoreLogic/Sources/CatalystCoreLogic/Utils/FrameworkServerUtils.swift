@@ -120,7 +120,8 @@ public class FrameworkServerUtils {
     var servedFiles: [String: ServedFile] = [:]
     let fileQueue = DispatchQueue(label: "framework.server.files", attributes: .concurrent)
 
-    // Cache directory
+    // Cache directory. Guarded by fileQueue: startServer() writes it while the async cleanup that
+    // stopServer() queued may still be reading it, and an unsynchronised URL write/read over-releases it.
     private var cacheDirectory: URL?
 
     // Cleanup timer
@@ -134,19 +135,32 @@ public class FrameworkServerUtils {
 
     // Requests whose headers/body arrive across several reads, keyed by connection.
     var pendingRequests: [ObjectIdentifier: Data] = [:]
+    // Declared/buffered body bytes reserved per in-flight connection so concurrent slots cannot exceed maxTotalPendingBodyBytes.
+    var pendingBodyReservations: [ObjectIdentifier: Int] = [:]
     // In-flight AI stream tasks, cancelled when the client goes away.
     var aiStreamTasks: [ObjectIdentifier: Task<Void, Never>] = [:]
     let requestStateLock = NSLock()
 
     static let maxHeaderBytes = 16 * 1024
-    static let maxBodyBytes = 1024 * 1024
+    // Only AI POST routes allow large audio/image payloads; non-AI routes are capped strictly before body buffering.
+    static let maxNonAIBodyBytes = 64 * 1024
+    // Match the Express server's 20 MB AI body limit so 28-30s 16 kHz WAV audio chunks (~1.3 MB base64 JSON) and image
+    // payloads are accepted without hitting 413 past ~24s.
+    static let maxAIBodyBytes = 20 * 1024 * 1024
+    static let maxBodyBytes = maxAIBodyBytes
+    static let defaultMaxTotalPendingBodyBytes = 32 * 1024 * 1024
+    var maxTotalPendingBodyBytes = FrameworkServerUtils.defaultMaxTotalPendingBodyBytes
 
     private init() {}
 
     // MARK: - Public API
 
     /**
-     * Initialize and start the framework server
+     * Initialize and start the framework server.
+     *
+     * The server listens on the loopback interface only. Clients must connect through `localhost`: both `127.0.0.1` and
+     * `::1` work. Addresses on the local network (the device's Wi-Fi or cellular IP) are intentionally unreachable, so nothing
+     * else on the network can talk to it.
      * @return Boolean indicating success/failure of server startup
      */
     public func startServer() -> Bool {
@@ -214,8 +228,13 @@ public class FrameworkServerUtils {
         cleanupTimer?.invalidate()
         cleanupTimer = nil
 
-        // Cleanup served files
+        // Cleanup served files and any pending request buffers/reservations
         cleanupAllFiles()
+        requestStateLock.lock()
+        pendingRequests.removeAll()
+        pendingBodyReservations.removeAll()
+        maxTotalPendingBodyBytes = Self.defaultMaxTotalPendingBodyBytes
+        requestStateLock.unlock()
 
         logger.info("Framework server stopped successfully")
     }
@@ -299,7 +318,7 @@ public class FrameworkServerUtils {
      * @return URL where the file can be accessed, or nil if failed
      */
     public func copyAndServeFile(originalFile: URL, fileName: String, mimeType: String) -> String? {
-        guard isServerRunning, let cacheDirectory = cacheDirectory else {
+        guard isServerRunning, let cacheDirectory = fileQueue.sync(execute: { self.cacheDirectory }) else {
             logger.error("Cannot copy and serve file - server not running or cache not initialized")
             return nil
         }
@@ -382,7 +401,7 @@ public class FrameworkServerUtils {
      * Validate file path for security - prevent path traversal attacks
      */
     private func validateFilePath(_ fileUrl: URL) -> Bool {
-        guard let cacheDirectory = cacheDirectory else {
+        guard let cacheDirectory = fileQueue.sync(execute: { self.cacheDirectory }) else {
             logger.error("Cache directory not initialized")
             return false
         }
@@ -416,12 +435,9 @@ public class FrameworkServerUtils {
             throw FrameworkServerError.cacheInitializationFailed("Documents directory unavailable")
         }
 
-        self.cacheDirectory = documentsDirectory.appendingPathComponent("framework_server_files", isDirectory: true)
-
-        guard let cacheDirectory = self.cacheDirectory else {
-            logger.error("Failed to create cache directory path")
-            throw FrameworkServerError.cacheInitializationFailed("Cache directory path creation failed")
-        }
+        let cacheDirectory = documentsDirectory.appendingPathComponent("framework_server_files", isDirectory: true)
+        // Barrier: waits for any cleanup queued by an earlier stopServer() before replacing the URL.
+        fileQueue.sync(flags: .barrier) { self.cacheDirectory = cacheDirectory }
 
         if !FileManager.default.fileExists(atPath: cacheDirectory.path) {
             try FileManager.default.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
@@ -554,10 +570,11 @@ public class FrameworkServerUtils {
             logger.warning("⚠️ Failed to load TLS identity - falling back to HTTP server")
         }
 
-        // Bind to localhost only for security
-        _ = NWEndpoint.Host("127.0.0.1")
+        // Accept connections on the loopback interface only, so nothing on the network can reach the listener.
+        // The interface restriction (rather than requiredLocalEndpoint pinned to 127.0.0.1) keeps both
+        // "localhost" resolutions working: 127.0.0.1 and ::1.
+        parameters.requiredInterfaceType = .loopback
         let port = NWEndpoint.Port(integerLiteral: serverPort)
-        // parameters.requiredLocalEndpoint = .hostPort(host: host, port: port)
 
         let newListener = try NWListener(using: parameters, on: port)
         listener = newListener
@@ -567,27 +584,32 @@ public class FrameworkServerUtils {
         }
 
         newListener.stateUpdateHandler = { [weak self, weak newListener] state in
-            // NWListener delivers state changes asynchronously, so a cancelled
-            // or failed listener can report after stopServer() -> startServer()
-            // has already installed a replacement. Only the current listener
-            // may flip isServerRunning; a stale callback would otherwise mark a
-            // healthy new server as stopped.
-            let isCurrent = { self?.listener === newListener }
-            switch state {
-            case .ready:
-                logger.debug("NW server ready on port \(self?.serverPort ?? 0)")
-            case .failed(let error):
-                logger.error("NW server failed: \(error.localizedDescription)")
-                if isCurrent() { self?.isServerRunning = false }
-            case .cancelled:
-                logger.debug("NW server cancelled")
-                if isCurrent() { self?.isServerRunning = false }
-            default:
-                break
-            }
+            self?.handleListenerStateChange(state, on: newListener)
         }
 
         newListener.start(queue: .global(qos: .utility))
+    }
+
+    /// Internal for the same reason as handleConnectionStateChange.
+    func handleListenerStateChange(_ state: NWListener.State, on changedListener: NWListener?) {
+        // NWListener delivers state changes asynchronously, so a cancelled
+        // or failed listener can report after stopServer() -> startServer()
+        // has already installed a replacement. Only the current listener
+        // may flip isServerRunning; a stale callback would otherwise mark a
+        // healthy new server as stopped.
+        let isCurrent = { self.listener === changedListener }
+        switch state {
+        case .ready:
+            logger.debug("NW server ready on port \(self.serverPort)")
+        case .failed(let error):
+            logger.error("NW server failed: \(error.localizedDescription)")
+            if isCurrent() { isServerRunning = false }
+        case .cancelled:
+            logger.debug("NW server cancelled")
+            if isCurrent() { isServerRunning = false }
+        default:
+            break
+        }
     }
 
     private func handleNewConnection(_ connection: NWConnection) {
