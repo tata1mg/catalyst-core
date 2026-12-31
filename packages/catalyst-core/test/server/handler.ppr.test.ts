@@ -261,6 +261,59 @@ describe("SSR handler — static full-page cache", () => {
     })
 })
 
+// React 19.2 writes a finished Suspense boundary as its fallback, and its content at the end of the
+// stream, once progressiveChunkSize bytes are out. The content below then moves when it is swapped in.
+describe("SSR handler — finished Suspense boundaries stay in place", () => {
+    const lateBoundaries = (html: string) => html.match(/<template id="B:/g) || []
+    const expectInPlace = (html: string) => {
+        expect(html).not.toContain("first fallback")
+        expect(html).not.toContain("second fallback")
+        const positions = ["large-first", "large-second", "below"].map((id) =>
+            html.indexOf(`data-testid="${id}"`)
+        )
+        expect(positions).not.toContain(-1)
+        expect(positions).toEqual([...positions].sort((a, b) => a - b))
+    }
+
+    it.each([
+        ["a browser", "Mozilla/5.0 test"],
+        ["a bot", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"],
+    ])("on a streaming response to %s", async (_label, userAgent) => {
+        const get = await load()
+        const { html } = await get("/large-boundaries", { userAgent })
+        expect(lateBoundaries(html)).toHaveLength(0)
+        expectInPlace(html)
+    })
+
+    it("on a static response, on a miss and on a hit", async () => {
+        const get = await load()
+        for (const mode of ["static-cache-miss", "static-cache-hit"]) {
+            const page = await get("/static-large-boundaries")
+            expect(page.mode).toBe(mode)
+            expect(lateBoundaries(page.html)).toHaveLength(0)
+            expectInPlace(page.html)
+        }
+    })
+
+    it("and a boundary that is still pending streams in later", async () => {
+        const { handlerModule } = await load()
+        const routes: any = await import("./fixtures/template/src/js/routes/index.jsx")
+        const { req, res } = makeReqRes("/large-boundaries-pending")
+        const handled = handlerModule.default(req, res)
+        await vi.waitFor(() => expect(res.getHtml()).toContain("pending fallback"))
+        expect(res.getHtml()).not.toContain("pending content")
+        routes.finishPendingWidget()
+        await handled
+        await res.waitForEnd()
+
+        const html = res.getHtml()
+        expect(lateBoundaries(html)).toHaveLength(1)
+        expectInPlace(html)
+        expect(html).toContain("pending fallback")
+        expect(html.indexOf("pending content")).toBeGreaterThan(html.indexOf('data-testid="below"'))
+    })
+})
+
 describe("SSR handler — PPR request handling", () => {
     beforeEach(() => {
         ;(process.env as any).PPR_ENABLE = true

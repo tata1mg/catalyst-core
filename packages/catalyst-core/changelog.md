@@ -17,6 +17,10 @@
 - On the simulator, `buildApp:ios` no longer waits about 10 seconds after the app has opened. It also takes the app from the folder it was built into, and searches Xcode's DerivedData folder only when the app is not there. That search was slow and could find another project's app.
 - A PPR page runs its effects sooner when other scripts are busy. React hydrated the Suspense boundary of `<PPRHydrationBoundary>`, which holds the whole app, in a later idle-priority pass split into short tasks, so scripts started on `window.load` ran in between and the app's effects fired up to a second later on slow devices. `<PPRHydrationBoundary>` now re-renders the boundary once from an effect, which makes React hydrate it at normal priority, as on a classic page. No public API or app-code change is required.
 
+### Fixed
+
+- Streaming and static pages no longer shift while they load on React 19.2 because of finished `<Suspense>` boundaries. Once a response passed about 12,800 bytes, React sent each of them as its fallback and swapped the content in at the end of the stream. They are now written in place, for browsers and bots; a boundary that is still pending streams in later, as before. PPR pages are unchanged: `PPR_PROGRESSIVE_CHUNK_SIZE` still controls them.
+
 ## [1.8.0] - 2026-12-28
 
 ### Added
