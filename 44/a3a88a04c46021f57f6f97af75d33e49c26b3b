@@ -1,0 +1,21 @@
+docs/release-pages.json
+  s_3c99cfd5719784::t_565cce9f64b6b6 2-15
+docs/release-stories/1.9.0.mdx
+  s_3c99cfd5719784::t_43d7f68380d223 1-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "44a3a88a04c46021f57f6f97af75d33e49c26b3b",
+  "prompts": {},
+  "sessions": {
+    "s_3c99cfd5719784": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "742bd765-9d55-4cce-b9d8-0c8dd0723987",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Mayan Sharma <mayan.sharma@1mg.com>"
+    }
+  }
+}
