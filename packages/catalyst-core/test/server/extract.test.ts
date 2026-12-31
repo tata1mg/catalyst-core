@@ -168,6 +168,32 @@ describe("readCssFromDisk", () => {
         )
         expect(out).toBe("")
     })
+
+    it("bounds joinedCssCache with a 512-entry LRU eviction policy", () => {
+        const prevCache = process.cssFileCache
+        const memCache: Record<string, string> = {}
+        process.cssFileCache = memCache
+        try {
+            for (let i = 0; i <= 512; i++) {
+                memCache[`/mem/f${i}.css`] = `/* css-${i} */`
+            }
+            for (let i = 0; i < 512; i++) {
+                expect(readCssFromDisk([`/mem/f${i}.css`], "")).toBe(`/* css-${i} */`)
+            }
+            // Promote f0 so f1 becomes the oldest (LRU) entry before inserting f512.
+            expect(readCssFromDisk(["/mem/f0.css"], "")).toBe("/* css-0 */")
+            expect(readCssFromDisk(["/mem/f512.css"], "")).toBe("/* css-512 */")
+
+            memCache["/mem/f0.css"] = "/* updated-0 */"
+            memCache["/mem/f1.css"] = "/* updated-1 */"
+
+            // f0 stayed cached (MRU); f1 was evicted and recomputes from process.cssFileCache.
+            expect(readCssFromDisk(["/mem/f0.css"], "")).toBe("/* css-0 */")
+            expect(readCssFromDisk(["/mem/f1.css"], "")).toBe("/* updated-1 */")
+        } finally {
+            process.cssFileCache = prevCache
+        }
+    })
 })
 
 describe("Early Hints Link header values", () => {

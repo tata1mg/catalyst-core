@@ -27,6 +27,7 @@ if (!process.deferredAssetsByRoute) process.deferredAssetsByRoute = new Map()
 // Cache joined CSS output tied to the current process.cssFileCache identity so resetting
 // process.cssFileCache in tests automatically invalidates derived joined strings.
 let joinedCssCacheOwner: Record<string, string> | null = null
+const JOINED_CSS_CACHE_MAX = 512
 const joinedCssCache = new Map<string, string>()
 
 function ensureDeferredMap() {
@@ -284,7 +285,11 @@ export const readCssFromDisk = (cssPaths: any = [], basePath?: string) => {
 
     const cacheKey = `${basePath || ""}\0${cssPaths.join("\0")}`
     const cachedJoined = joinedCssCache.get(cacheKey)
-    if (cachedJoined !== undefined) return cachedJoined
+    if (cachedJoined !== undefined) {
+        joinedCssCache.delete(cacheKey)
+        joinedCssCache.set(cacheKey, cachedJoined)
+        return cachedJoined
+    }
 
     const seen = new Set()
     const chunks: any[] = []
@@ -310,6 +315,9 @@ export const readCssFromDisk = (cssPaths: any = [], basePath?: string) => {
     }
 
     const joined = chunks.join("\n")
+    if (joinedCssCache.size >= JOINED_CSS_CACHE_MAX) {
+        joinedCssCache.delete(joinedCssCache.keys().next().value as string)
+    }
     joinedCssCache.set(cacheKey, joined)
     return joined
 }
