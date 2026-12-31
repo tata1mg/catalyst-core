@@ -1,0 +1,16 @@
+packages/catalyst-core/src/server/renderer/extract.ts
+  h_da86ad7c2c17ee 30,288-292,318-320
+packages/catalyst-core/test/server/extract.test.ts
+  h_da86ad7c2c17ee 171-196
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "111a1e2aeb60b980f46fae25e2f28d206eb9a29f",
+  "prompts": {},
+  "humans": {
+    "h_da86ad7c2c17ee": {
+      "author": "Vaibhav Misra <vaibhav.misra@1mg.com>"
+    }
+  }
+}
