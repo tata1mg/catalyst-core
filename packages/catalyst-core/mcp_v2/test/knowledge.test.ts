@@ -155,6 +155,7 @@ describe("query_knowledge: upgrade notes stay out of normal answers", () => {
         ["how do I upgrade from 1.6.0 to 1.6.1", "1.6.0 to 1.6.1"],
         ["how do I upgrade from 1.6.1 to 1.7.0", "1.6.1 to 1.7.0"],
         ["how do I upgrade to 1.8.0", "1.7.0 to 1.8.0"],
+        ["how do I upgrade to 1.9.0", "1.8.0 to 1.9.0"],
     ])("answers %s with that version's entry first", async (query, versions) => {
         const results = await ask(query)
         expect(results[0].title).toBe(`Upgrading catalyst-core ${versions}`)

@@ -1289,7 +1289,7 @@
     {
         "section": "framework_identity",
         "title": "Catalyst Runtime Generations",
-        "content": "Always determine the installed catalyst-core version before giving web runtime guidance. Catalyst 0.2.x is the legacy webpack generation and uses @tata1mg/router plus @loadable/component. Catalyst 0.3.x, beginning with 0.3.0-beta.1, is the Vite/ESM generation: router APIs are exported by catalyst-core and split()/hydrationReady() replace loadable APIs. Catalyst 1.0.0 is the API freeze (there is no 0.4.0 release); see 'Upgrading catalyst-core 0.3.x to 1.0.0'. Do not combine instructions from different generations. If no version can be detected, ask which version the project targets. Releases after 1.0.0 keep the frozen web API. 1.0.1 and 1.0.2 are patches (see 'Upgrading catalyst-core 1.0.x to 1.0.2'); 1.1.0 is 1.0.2 plus a WebMcpProvider fix. 1.2.0 builds, runs and releases the Android and iOS apps from the CLI (npm run android, npm run ios, npm run android:release, npm run ios:release; signing files in credentials/<platform>/, outputs in build-output/) with no breaking web changes, but its native breaking changes include NATIVE-003 for a placeholder app id, NATIVE-001 for a release pointing at a private host, NATIVE-010 for an iOS bundle id with an underscore, a one-time LAN-address rewrite of config/config.json on the first debug build, and debug builds no longer picking a connected phone by default; see 'Upgrading catalyst-core 1.1.x to 1.2.0'. Native guidance differs before and after 1.2.0, so check the installed version for native work too. 1.3.0 to 1.8.0 keep the public API; the one breaking change is in 1.6.0, where the app declares vite and @vitejs/plugin-react itself. For a jump over several versions, read each 'Upgrading catalyst-core X to Y' entry in between, in order.",
+        "content": "Always determine the installed catalyst-core version before giving web runtime guidance. Catalyst 0.2.x is the legacy webpack generation and uses @tata1mg/router plus @loadable/component. Catalyst 0.3.x, beginning with 0.3.0-beta.1, is the Vite/ESM generation: router APIs are exported by catalyst-core and split()/hydrationReady() replace loadable APIs. Catalyst 1.0.0 is the API freeze (there is no 0.4.0 release); see 'Upgrading catalyst-core 0.3.x to 1.0.0'. Do not combine instructions from different generations. If no version can be detected, ask which version the project targets. Releases after 1.0.0 keep the frozen web API. 1.0.1 and 1.0.2 are patches (see 'Upgrading catalyst-core 1.0.x to 1.0.2'); 1.1.0 is 1.0.2 plus a WebMcpProvider fix. 1.2.0 builds, runs and releases the Android and iOS apps from the CLI (npm run android, npm run ios, npm run android:release, npm run ios:release; signing files in credentials/<platform>/, outputs in build-output/) with no breaking web changes, but its native breaking changes include NATIVE-003 for a placeholder app id, NATIVE-001 for a release pointing at a private host, NATIVE-010 for an iOS bundle id with an underscore, a one-time LAN-address rewrite of config/config.json on the first debug build, and debug builds no longer picking a connected phone by default; see 'Upgrading catalyst-core 1.1.x to 1.2.0'. Native guidance differs before and after 1.2.0, so check the installed version for native work too. 1.3.0 to 1.9.0 keep the public API; the one breaking change is in 1.6.0, where the app declares vite and @vitejs/plugin-react itself. For a jump over several versions, read each 'Upgrading catalyst-core X to Y' entry in between, in order.",
         "layer": "Framework",
         "source": "static",
         "tags": [
@@ -1304,7 +1304,8 @@
             "1.2.0",
             "native",
             "1.6.0",
-            "1.8.0"
+            "1.8.0",
+            "1.9.0"
         ],
         "github_files": [
             "packages/catalyst-core/package.json",
@@ -2644,6 +2645,55 @@
         ]
     },
     {
+        "section": "version_migration",
+        "title": "Upgrading catalyst-core 1.8.0 to 1.9.0",
+        "content": "1.9.0 has no breaking changes, and no code has to change.\n\n1. DEPENDENCIES: set catalyst-core to 1.9.0 and reinstall. If the app uses catalyst-ai, move it to 1.5.0 at the same time.\n\n2. NEW, OPT-IN: useLiveTranscribe({ provider: \"device\" }) with registerDeviceSpeechEngine, deviceSpeechSupport and prepareDeviceSpeech. See 'Live speech on the device — registerDeviceSpeechEngine (1.9.0+)'. Do not add catalyst-ai as part of an upgrade unless the user asks.\n\n3. WEB WORKERS: a worker made with new Worker(new URL(\"./worker.js\", import.meta.url)) is now built into build/client/assets, which catalyst serve serves. Before, it was in build/assets and its request got the app's HTML page. Remove any step that copied workers out of build/assets. When PUBLIC_STATIC_ASSET_URL is on another origin, import the worker with ?worker&inline.\n\n4. FIXED:\n- ErrorBoundary from catalyst-core/sentry shows its fallback in an app without Sentry; captureException, captureMessage and addBreadcrumb do nothing there. init() accepts SENTRY_CONFIG null.\n- stop() of useLiveTranscribe while it is still connecting gives up the start.\n- buildApp:ios on the simulator no longer waits about 10 seconds after the app has opened, and installs the app it has just built.\n- Pages with renderMode \"ppr\" run their effects sooner when other scripts are busy.",
+        "tags": [
+            "1.9.0",
+            "migration",
+            "upgrade",
+            "update",
+            "bump",
+            "new in 1.9.0",
+            "catalyst-ai",
+            "web worker",
+            "sentry",
+            "useLiveTranscribe",
+            "ppr"
+        ],
+        "layer": "Framework",
+        "source": "static",
+        "github_files": [
+            "docs/content/12-Migration/12-1.8.0-to-1.9.0.md",
+            "packages/catalyst-core/changelog.md"
+        ]
+    },
+    {
+        "section": "known_errors",
+        "title": "Web worker does not load in production",
+        "content": "SYMPTOM: new Worker(new URL(\"./worker.js\", import.meta.url)) works with catalyst start, but after catalyst build and catalyst serve the worker request returns the app's HTML page, or the browser reports a wrong MIME type or a SecurityError.\n\nCAUSE 1, catalyst-core before 1.9.0: the build wrote workers to build/assets, which catalyst serve does not serve. FIX: upgrade to 1.9.0. They are then in build/client/assets with the other browser files.\n\nCAUSE 2, any version: PUBLIC_STATIC_ASSET_URL is on another origin, such as a CDN, and browsers do not start a worker from another origin. FIX: put it inside the bundle:\nimport SearchWorker from \"./worker.js?worker&inline\"\nconst worker = new SearchWorker()\nWith a Content Security Policy, allow blob: in worker-src.",
+        "tags": [
+            "web worker",
+            "worker",
+            "new Worker",
+            "worker.js",
+            "MIME type",
+            "SecurityError",
+            "production",
+            "build/assets",
+            "CDN",
+            "PUBLIC_STATIC_ASSET_URL",
+            "?worker&inline",
+            "1.9.0"
+        ],
+        "layer": "Build",
+        "source": "static",
+        "github_files": [
+            "packages/catalyst-core/src/vite/workerFormat.js",
+            "docs/content/02-Guides and Tutorials/12-Vite-Customization.md"
+        ]
+    },
+    {
         "section": "build_system",
         "title": "Moving an app from Vite 6 to Vite 8 — catalyst migrate check (1.6.0+)",
         "content": "catalyst-core 1.6.0+ runs on the Vite the app installs: Vite 6, or Vite 8 with Rolldown and Oxc. There is no flag. Staying on Vite 6 is supported.\n\nSTEPS: 1) npx catalyst migrate check from the app root. It only reads source, runs no app code and writes nothing. It prints locations and fixes for Vite 8 risks. --json after check prints only the findings array. Exit status: 0 no errors or warnings, 1 any error or warning, 2 wrong usage or a failed scan. 2) npm install catalyst-core@latest (1.6.1 or later on Vite 8). 3) npm install -D vite@8 @vitejs/plugin-react@6 @babel/core@8. @babel/core@8 is there because npm can stop with ERESOLVE without it when the app has a lockfile. 4) Run catalyst build and read its warnings: it shows deprecated or ignored options from plugins, which the scan cannot see. Then catalyst serve.\n\nGOING BACK: npm install -D vite@6 @vitejs/plugin-react@4 and rebuild. Vite 8 caches in node_modules/.vite8 and Vite 6 in node_modules/.vite.\n\nSTABLE_CHUNK_NAMES_ENABLE works on Vite 6 only for now.",
@@ -2821,8 +2871,8 @@
     },
     {
         "section": "native_hooks",
-        "title": "useLiveTranscribe — show words while the user talks (Gemini Live)",
-        "content": "useLiveTranscribe({ basePath, model, onFinished }) from catalyst-core/hooks (1.8.0+, needs catalyst-ai) streams the microphone to Gemini Live and shows text as the user speaks. It is CLOUD ONLY: the audio goes to Google. For speech that stays on the phone use useTranscribe or useSpeechRecognition.\n\nSETUP: npm install catalyst-ai, then in config/config.json set AI_CONFIG.providers.gemini.apiKey and AI_CONFIG.providers.gemini.liveModel to a Gemini Live model id. Without liveModel (or a model option) the token route answers 400. The API key stays on the server: the browser gets a one-use token from POST /ai/gemini/live-token and opens the connection itself.\n\nRETURNS: { start, stop, cancel, state, listening, partial, text, level, seconds, error }. state is idle, connecting, listening or finishing. partial is the phrase being spoken, text the finished text. await stop() resolves the final text and calls onFinished(text); cancel() drops the session. error is a plain string, not an object.\n\nEXAMPLE:\nconst live = useLiveTranscribe({ onFinished: (text) => setNote(text) })\n<button onClick={() => (live.listening ? live.stop() : live.start())}>{live.listening ? \"Stop\" : \"Talk\"}</button>\n<p>{live.text} {live.partial}</p>\nCall start() from a button press, and show live.error. The page needs HTTPS or localhost for the microphone.",
+        "title": "useLiveTranscribe — show words while the user talks (Gemini Live or on the device)",
+        "content": "useLiveTranscribe({ provider, basePath, model, language, onFinished }) from catalyst-core/hooks (1.8.0+, needs catalyst-ai) streams the microphone to Gemini Live and shows text as the user speaks. By default the audio goes to Google. From 1.9.0, provider: \"device\" uses a speech engine of the app instead, see 'Live speech on the device — registerDeviceSpeechEngine (1.9.0+)'. useTranscribe and useSpeechRecognition can also keep speech on the phone.\n\nSETUP FOR GEMINI: npm install catalyst-ai, then in config/config.json set AI_CONFIG.providers.gemini.apiKey and AI_CONFIG.providers.gemini.liveModel to a Gemini Live model id. Without liveModel (or a model option) the token route answers 400. The API key stays on the server: the browser gets a one-use token from POST /ai/gemini/live-token and opens the connection itself.\n\nRETURNS: { start, stop, cancel, state, listening, partial, text, level, seconds, progress, error }. state is idle, connecting, listening or finishing. partial is the phrase being spoken, text the finished text. await stop() resolves the final text and calls onFinished(text); cancel() drops the session. From 1.9.0, stop() while still connecting gives up the start. progress is null with Gemini. error is a plain string, not an object.\n\nEXAMPLE:\nconst live = useLiveTranscribe({ onFinished: (text) => setNote(text) })\n<button onClick={() => (live.listening ? live.stop() : live.start())}>{live.listening ? \"Stop\" : \"Talk\"}</button>\n<p>{live.text} {live.partial}</p>\nCall start() from a button press, and show live.error. The page needs HTTPS or localhost for the microphone.",
         "tags": [
             "useLiveTranscribe",
             "live transcription",
@@ -2835,7 +2885,8 @@
             "streaming",
             "microphone",
             "ai",
-            "1.8.0"
+            "1.8.0",
+            "1.9.0"
         ],
         "layer": "Runtime",
         "source": "static",
@@ -2843,6 +2894,35 @@
             "packages/catalyst-core/src/native/bridge/hooks/aiGeneration.ts",
             "packages/catalyst-ai/src/liveTranscribe.js",
             "docs/content/11-API Reference/01-Hooks/05-AI-Hooks.md"
+        ]
+    },
+    {
+        "section": "native_hooks",
+        "title": "Live speech on the device — registerDeviceSpeechEngine (1.9.0+)",
+        "content": "useLiveTranscribe({ provider: \"device\", language }) transcribes with a speech engine that the app brings, such as a recogniser compiled to WebAssembly. No server route and no key. Needs catalyst-core 1.9.0 and catalyst-ai 1.5.0. Catalyst includes no engine and sends the audio nowhere; whether it stays on the device is up to the engine.\n\nREGISTER ONCE, outside the component:\nimport { registerDeviceSpeechEngine, useLiveTranscribe } from \"catalyst-core/hooks\"\nregisterDeviceSpeechEngine(() => import(\"./speech-engine.js\"))\n\nUSE:\nconst live = useLiveTranscribe({ provider: \"device\", language: \"en\", onFinished: (text) => setNote(text) })\n<button onClick={() => (live.listening ? live.stop() : live.start())}>{live.listening ? \"Done\" : \"Speak\"}</button>\n{live.progress && <p>{live.progress.percent}%</p>}\n<p>{live.text} {live.partial}</p>\nShow live.error, a plain string. Call start() from a tap.\n\nTHE ENGINE FILE exports createSession, by name or on its default export:\nexport async function createSession({ language, onPartial, onFinal, onProgress, onError, signal }) {\n  return { push(samples) {}, async finish() { return wholeText }, cancel() {} }\n}\npush gets mono Float32Array pieces at 16 kHz. onPartial(text) is the phrase being spoken, onFinal(text) all finished text so far. finish() resolves the whole text; after 20 seconds without any report it is given up on and the text so far is the result. onProgress({ percent }) reports a model download. An optional prepare(options) export loads things ahead of time.\n\nThe microphone opens at the tap, and up to two minutes said while the engine loads are kept for it.\n\nHELPERS: await deviceSpeechSupport() gives { available, reason? } and loads nothing. await prepareDeviceSpeech({ language: \"en\" }) loads the engine early, resolves true or false and never rejects.\n\nERRORS: \"No on-device speech engine registered\" means registerDeviceSpeechEngine was not called. An error that asks for catalyst-ai with provider \"device\" means the installed catalyst-ai is older than 1.5.0.",
+        "tags": [
+            "registerDeviceSpeechEngine",
+            "deviceSpeechSupport",
+            "prepareDeviceSpeech",
+            "useLiveTranscribe",
+            "provider device",
+            "on-device speech",
+            "live transcription",
+            "speech engine",
+            "wasm",
+            "WebAssembly",
+            "offline speech",
+            "private speech",
+            "microphone",
+            "ai",
+            "1.9.0"
+        ],
+        "layer": "Runtime",
+        "source": "static",
+        "github_files": [
+            "packages/catalyst-ai/src/deviceSpeech.js",
+            "packages/catalyst-core/src/native/bridge/hooks/aiGeneration.ts",
+            "docs/content/10-Catalyst AI/04-Choosing-a-Hook.md"
         ]
     },
     {

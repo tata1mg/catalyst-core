@@ -113,7 +113,7 @@ function Reader({ text }) {
 
 ### Live speech on the device
 
-Set `provider: "device"` to transcribe with an engine of your own, such as a speech model compiled to WebAssembly. Words appear while the
+Needs `catalyst-core` 1.9.0 and `catalyst-ai` 1.5.0. Set `provider: "device"` to transcribe with an engine of your own, such as a speech model compiled to WebAssembly. Words appear while the
 person talks, nothing leaves the page, and there is no server route or key. Register the engine once:
 
 ```javascript

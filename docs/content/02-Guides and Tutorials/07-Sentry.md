@@ -20,6 +20,8 @@ First, install the required Sentry packages for your application:
 npm install @sentry/react @sentry/node
 ```
 
+From `1.9.0`, `catalyst-core/sentry` also works in an app without these packages: `ErrorBoundary` still shows its fallback, and `captureException`, `captureMessage` and `addBreadcrumb` do nothing.
+
 ## Basic Setup
 
 Import the Sentry object from catalyst-core:
