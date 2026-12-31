@@ -1,5 +1,19 @@
 [
     {
+        "version": "1.9.0",
+        "date": "2026-12-31",
+        "headline": "Live speech, on the device.",
+        "summary": "Your app can turn speech into text as people talk, with a speech engine you choose, and no server in between. People can start talking while the engine is still loading.",
+        "tag": "catalyst-core@1.9.0",
+        "video": "https://github.com/tata1mg/catalyst-core/releases/download/catalyst-core%401.9.0/catalyst-core-1.9.0.mp4",
+        "poster": "/img/releases/1.9.0.jpg",
+        "notes": [
+            "The sound goes to your own engine. Catalyst sends it nowhere.",
+            "Talk while it loads. Up to two minutes are kept."
+        ],
+        "videoSeconds": 25
+    },
+    {
         "version": "1.8.0",
         "date": "2026-12-28",
         "headline": "AI that runs where your user is.",

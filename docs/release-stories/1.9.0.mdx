@@ -1,0 +1,93 @@
+<Kicker>
+`useLiveTranscribe` shows words while someone talks. Until now the sound had to go to Gemini. In 1.9.0 it can go to a speech engine of your own, inside the page, with no server route and no key. There are no breaking changes, and no code has to change when you upgrade.
+</Kicker>
+
+<Section eyebrow="01 / Try it" title="Bring an engine, then talk.">
+
+<Snippets>
+
+<Snippet label="Terminal" note="Upgrade both together">
+
+```bash
+npm install catalyst-core@1.9.0 catalyst-ai@1.5.0
+```
+
+</Snippet>
+
+<Snippet label="A component" note="Your engine is one file">
+
+```javascript
+import {
+  registerDeviceSpeechEngine,
+  useLiveTranscribe,
+} from "catalyst-core/hooks";
+
+registerDeviceSpeechEngine(
+  () => import("./speech-engine.js")
+);
+
+function Dictate() {
+  const live = useLiveTranscribe({
+    provider: "device",
+  });
+  const { listening, start, stop } = live;
+
+  return (
+    <button onClick={listening ? stop : start}>
+      {live.error || live.partial || "Speak"}
+    </button>
+  );
+}
+```
+
+</Snippet>
+
+</Snippets>
+
+Catalyst does not include a speech engine. [Live speech on the device](/content/Catalyst%20AI/choosing-a-hook#live-speech-on-the-device) shows what the engine file exports. The [upgrade notes](/content/Migration/1.8.0-to-1.9.0) cover the rest.
+
+</Section>
+
+<Section eyebrow="02 / What's new" title="Talk. It types.">
+
+<Features>
+
+<Feature title="Words while you talk" image="/img/releases/1.9.0/live.jpg" by="sauravvarma" pr="743">
+
+`partial` holds the phrase being spoken and `text` holds what is finished. The same hook works with Gemini Live and with your own engine, so changing between them is one option.
+
+</Feature>
+
+<Feature title="It stays on the device" image="/img/releases/1.9.0/device.jpg" by="sauravvarma" pr="743">
+
+With `provider: "device"`, the microphone goes straight to the engine you registered, such as a speech model compiled to WebAssembly. Catalyst sends the sound nowhere. What the engine does with it is up to the engine.
+
+</Feature>
+
+<Feature title="Start before it is ready" image="/img/releases/1.9.0/waiting.jpg" by="sauravvarma" pr="743">
+
+A speech model can take a while to download the first time. The microphone opens at the tap, up to two minutes of speech are kept, and the engine catches up when it has loaded. `prepareDeviceSpeech()` loads it ahead of time.
+
+</Feature>
+
+</Features>
+
+</Section>
+
+<Section eyebrow="03 / Also new" title="Smaller things, sorted.">
+
+<Fixes>
+
+<Fix by="sauravvarma" pr="742">Web workers load in production. `catalyst build` now puts them with the other browser files, so `catalyst serve` serves them.</Fix>
+
+<Fix by="mayansharma" pr="736">On the simulator, `buildApp:ios` finishes about 10 seconds sooner, because it no longer waits after the app has opened.</Fix>
+
+<Fix by="AshrefRaj" pr="705">Partially prerendered pages run their effects sooner when other scripts, such as analytics, are busy.</Fix>
+
+<Fix by="sauravvarma" pr="747">`ErrorBoundary` from `catalyst-core/sentry` shows its fallback in an app that has not installed Sentry.</Fix>
+
+</Fixes>
+
+</Section>
+
+<Thanks release="1.9.0" people={["sauravvarma", "AshrefRaj", "mayansharma"]} />
